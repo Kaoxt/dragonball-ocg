@@ -1,0 +1,914 @@
+/* Arena-only layout and colors. Shared site styles remain unchanged. */
+body.arena-table-page {
+  --bg: #0d0e10;
+  --page-overlay: linear-gradient(110deg, #0d0e10f2, #121315e8 55%, #0d0e10f2);
+  --muted: #b9b9c0;
+  --arena-border: rgba(255, 255, 255, .12);
+  --arena-red: #87253f;
+  --arena-red-border: #ac3654;
+}
+.arena-table-page main {padding-top: 30px; padding-bottom: 38px}
+/* Match the Decks page's heading inset without changing the game table layout. */
+.arena-table-page main:has(> .lobby:not([hidden])) {max-width: 1500px; padding: 38px 4%}
+.arena-table-page .lobby {max-width: none; margin: 0 auto 10px; gap: clamp(32px, 6vw, 90px); align-items: start}
+body.arena-table-page .lobby-panel {
+  padding: 28px; border: 1px solid var(--arena-border); border-radius: 18px;
+  background: #191919; box-shadow: 0 20px 50px #0003;
+}
+.arena-table-page .lobby-panel .divider {margin: 24px 0 8px; color: #aaaab2}
+.arena-table-page .lobby-panel .fine {line-height: 1.7; color: #aaaab2}
+.arena-table-page .feature-row {color: #d6d6dc}
+.arena-table-page .feature-row b {color: #aaaab2}
+
+.arena-lobby-tools, .arena-table-page #turn-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.arena-table-page #turn-bar {flex: 1; min-width: 0}
+.arena-table-page #turn-bar > div {min-width: 0; overflow-wrap: anywhere}
+.arena-table-page .arena-fullscreen-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none;
+  min-height: 44px; padding: 8px 12px; font-size: .875rem; white-space: nowrap;
+}
+.arena-fullscreen-toggle::before {
+  --screen-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'/%3E%3C/svg%3E");
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--screen-icon) center / contain no-repeat;
+  mask: var(--screen-icon) center / contain no-repeat;
+}
+.arena-expanded .arena-fullscreen-toggle::before {
+  --screen-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5'/%3E%3C/svg%3E");
+}
+body.arena-table-page {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+html.arena-expanded body.arena-table-page {min-height: 100vh; min-height: 100dvh}
+html.arena-expanded body.arena-table-page:not(.at-table) {padding-bottom: env(safe-area-inset-bottom, 0px)}
+html.arena-expanded body.arena-table-page > :is(.site-header, .site-footer) {display: none}
+html.arena-expanded body.arena-table-page.at-table main {
+  max-width: none; padding-top: 8px; padding-inline: 8px;
+}
+
+/* Quiet surfaces frame each player, with a compact shared status row. */
+.arena-table-page .workspace {gap: 20px; align-items: start}
+body.arena-table-page :is(.turn-bar, .setup-bar, .practice-notice, .hand-panel, .player-field, .side-panel, .table-management) {
+  background: #191919; border: 1px solid var(--arena-border); box-shadow: none;
+}
+body.arena-table-page .turn-bar {gap: 20px; padding: 18px 20px; border-radius: 14px 14px 0 0}
+.arena-table-page .turn-bar h2 {font-size: 21px; line-height: 1.3}
+.arena-table-page .turn-bar p {color: #b9b9c0; margin-top: 5px}
+body.arena-table-page .practice-notice {
+  padding: 10px 20px; border-top: 0; border-bottom: 0; color: #b9b9c0; line-height: 1.6;
+}
+body.arena-table-page .setup-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin-bottom: 18px; padding: 14px 20px; border-top: 0; border-radius: 0 0 14px 14px;
+  color: #c9c9d0; font-size: 12px; line-height: 1.65;
+}
+.arena-table-page .setup-bar label {display: flex; align-items: center; gap: 10px; margin: 0; white-space: nowrap}
+.arena-table-page .setup-bar select {width: auto; max-width: 190px; margin: 0; padding: 9px 30px 9px 11px}
+.arena-table-page .setup-bar button {margin: 0}
+.arena-table-page .setup-bar[hidden] + .shared-playmat {margin-top: 6px}
+.arena-table-page .turn-bar:has(~ .setup-bar[hidden]) {border-radius: 14px}
+body.arena-table-page .player-field {padding: 14px; margin: 0 0 16px; border-radius: 14px}
+.arena-table-page .player-meta {gap: 12px; margin: 0 0 12px; padding: 0 0 12px; border-color: var(--arena-border)}
+.arena-table-page .player-meta > strong {font-size: 13px; line-height: 1.5}
+.arena-table-page .player-meta .mp-readout {gap: 8px 12px}
+.arena-table-page .player-meta .power-readout {font-size: 11px; color: #bfc0c7}
+.arena-table-page .power-readout strong {color: #fff; font-size: 15px; font-variant-numeric: tabular-nums}
+.arena-table-page .counter {background: #222225 !important; border-color: var(--arena-border); border-radius: 7px}
+.arena-table-page .counter button {background: #303034; border-color: #48484e; color: #f5f5f5; border-radius: 5px}
+.arena-table-page .counter button:hover {background: #404046}
+.arena-table-page .power-readout button {background: #252528; border-color: #44444b}
+/* Keep the bright texture beneath the dark overlay and out of the border. */
+.arena-table-page .arena-mat {min-height: 0; border-color: #303135; border-radius: 10px; padding: 10px; background-clip: padding-box}
+.arena-table-page .arena-mat .free-table {height: auto; min-height: 20px}
+.arena-table-page .arena-mat .free-table.manual-drop {min-height: 112px}
+.arena-table-page .arena-dock {grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 8px 0 2px}
+.arena-table-page .arena-dock .zone {width: 100%; max-width: 100%; min-width: 0}
+.arena-table-page .arena-dock .zone-label {width: 100%; overflow-wrap: anywhere}
+.arena-table-page .arena-dock .card, .arena-table-page .arena-dock .pile-cover {max-width: min(70px, 100%)}
+.sensei-stack-card {display: flex; flex-direction: column; align-items: center; gap: 8px; width: 120px}
+.sensei-stack-card > strong {font-size: 12px}
+#pile-cards .sensei-stack-card .card {width: 100%}
+.arena-table-page .arena-mat .empty-cover {background: #191a1c; border-color: #4e5055; color: #babcc3}
+.arena-table-page .pile-cover {background: #191a1c; border-color: #54565d}
+.arena-table-page .card:is(.has-image, .back),
+.arena-table-page .pile-cover:has(> img) {border: 0; background-color: transparent; box-shadow: none}
+.arena-table-page .card.has-image:not(.selected, :focus-visible) {outline: none}
+.arena-table-page .card:focus-visible {outline: 2px solid #d8dee2; outline-offset: 2px}
+.arena-table-page .pile-cover.stacked {box-shadow: 3px 3px 0 #252528, 4px 4px 0 #54565d, 6px 6px 0 #252528, 7px 7px 0 #54565d}
+.arena-table-page .card.selected {outline-color: #dddde5}
+.arena-table-page .zone.drop-target {background: #ffffff0a; border-color: #b9b9c0}
+.arena-table-page .card-state {background: #171719ed}
+.arena-table-page .mp-stack-card {background: #191919; border-color: var(--arena-border)}
+.arena-table-page .mp-stack-card.active-level {background: #29292d; border-color: #b8b8c0}
+
+/* Fit the actions to the play column, which shares desktop space with the Battle Log. */
+.arena-table-page #controls {
+  container: arena-actions / inline-size;
+  display: block; margin: 0 0 8px; padding: 0;
+}
+.arena-action-layout {display: grid; grid-template-areas: 'deck' 'player' 'game'; gap: 4px 8px}
+.arena-action-layout > [role="group"] {display: grid; min-width: 0; gap: 4px}
+.arena-deck-actions {grid-area: deck; grid-template-columns: repeat(2, minmax(min-content, 3fr)) repeat(2, minmax(0, 7fr))}
+.arena-player-actions {grid-area: player; grid-template-columns: minmax(min-content, 1.15fr) minmax(min-content, .85fr) minmax(min-content, 1fr)}
+.arena-game-actions {grid-area: game; grid-template-columns: minmax(min-content, 4fr) minmax(min-content, 6fr)}
+.arena-deck-actions :is([data-action="draw3"], [data-action="draw"], span), .arena-player-actions [data-action="powerUp"] {white-space: nowrap}
+.arena-table-page #controls button {
+  min-width: 0; min-height: 32px; padding: 1px 3px; font-size: 12px; line-height: 1.15; text-align: center;
+}
+.arena-table-page #controls [data-action="concede"] {background: transparent; border-color: #675056; color: #e6c5c9}
+.arena-table-page #controls [data-action="concede"]:is(:hover:not(:disabled), :focus-visible) {
+  background: #38292d; border-color: #96616a; color: #fff;
+}
+@container arena-actions (min-width: 20rem) {
+  .arena-action-layout {grid-template-areas: 'deck deck' 'player game'; grid-template-columns: minmax(0, 2.05fr) minmax(6.5rem, 1fr)}
+}
+@container arena-actions (min-width: 36rem) {
+  .arena-action-layout {grid-template-areas: 'deck player game'; grid-template-columns: minmax(0, 4.7fr) minmax(min-content, 3.4fr) minmax(6.5rem, 1.6fr)}
+}
+@media (any-pointer: coarse) {
+  .arena-table-page #controls button {min-height: 36px}
+}
+body.arena-table-page .hand-panel {padding: 18px; border-radius: 14px}
+.arena-table-page .hand-panel .section-label {margin-bottom: 16px; color: #c8c8d0}
+.arena-table-page .play-column {min-width: 0}
+.arena-table-page .player-hand {padding-top: 8px}
+.arena-table-page .player-hand .section-label {margin: 0; color: #c8c8d0}
+.arena-table-page #hand {
+  --hand-width: clamp(76px, 23vw, 112px);
+  position: relative; isolation: isolate; display: flex; flex-wrap: nowrap; align-items: center; gap: 0;
+  height: calc(var(--hand-width) * 1.64 + 18px); overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain; scroll-snap-type: x proximity; overflow-anchor: none;
+  scrollbar-width: none; contain: layout style;
+}
+.arena-table-page #hand::-webkit-scrollbar {display: none}
+#hand:has(.hand-slot)::before, #hand:has(.hand-slot)::after {
+  content: ''; flex: 0 0 calc((100% - var(--hand-width)) / 2); height: 1px;
+}
+#hand .hand-slot {
+  position: relative; flex: 0 0 var(--hand-width); height: calc(var(--hand-width) * 1.4);
+  scroll-snap-align: center; pointer-events: none;
+}
+#hand .hand-slot + .hand-slot {margin-inline-start: calc(var(--hand-width) * -.38)}
+.arena-table-page #hand .card {
+  width: 100%; height: 100%; min-height: 0; pointer-events: auto; touch-action: pan-x pinch-zoom;
+  transform-origin: center;
+  transition: transform 100ms ease-out;
+}
+.arena-table-page #hand[data-hand-fits] .card {touch-action: pinch-zoom}
+.arena-table-page #hand.is-panning {scroll-snap-type: none; cursor: grabbing; user-select: none}
+.arena-table-page #hand.is-scrolling {scroll-snap-type: none}
+.arena-table-page #hand:is(.is-scrolling, .is-panning) .card {transition: none}
+.arena-table-page #hand .hand-slot[data-hand-near] > .card {will-change: transform}
+.arena-table-page #hand:has(> .empty) {height: auto; min-height: 38px}
+@media (any-pointer: coarse), (prefers-reduced-motion: reduce) { .arena-table-page #hand .card {transition: none} }
+.arena-table-page #arena-sound {text-transform: capitalize}
+/* Locations and Battlegrounds fill a wide slot. Keep the hand's horizontal
+   spacing and center a shorter card inside it. The source selector also
+   responds to an artwork preference change while a card is on the table. */
+.arena-table-page #hand .hand-slot > .card[data-orientation="landscape"] {
+  top: calc(var(--hand-width) * .19); height: calc(var(--hand-width) / 1.4);
+}
+:is(#pile-cards,#search-cards) .card[data-orientation="landscape"] {
+  align-self: center; min-height: 0; height: auto; aspect-ratio: 7 / 5;
+}
+.arena-table-page .card[data-orientation="landscape"] > img[src*="/assets/cards/restored/"] {
+  position: absolute; left: 50%; top: 50%; width: calc(100% / 1.4); height: 140%;
+  object-fit: contain; transform: translate(-50%, -50%) rotate(90deg);
+}
+/* Compact dock, log and choice thumbnails stay within their portrait slots. */
+.arena-table-page img.arena-landscape-thumb[src*="/assets/cards/restored/"] {
+  object-fit: contain; rotate: 90deg; scale: calc(5 / 7);
+}
+#hand-preview[data-landscape] {container-type: size}
+#hand-preview[data-landscape] img {width: min(78cqw, 140cqh); height: auto}
+#hand-preview[data-landscape] img[src*="/assets/cards/restored/"] {
+  width: min(calc(78cqw / 1.4), 100cqh); rotate: 90deg;
+}
+.arena-table-page .drag-ghost {will-change: transform; left: 0; top: 0}
+.arena-table-page .drag-ghost[data-orientation="landscape"] {
+  width: 112px !important; height: 80px !important;
+}
+.arena-table-page .card.back[data-orientation="landscape"] {background: transparent}
+.arena-table-page .card.back[data-orientation="landscape"]::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(100% / 1.4); height: 140%;
+  background: url('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1') center / contain no-repeat;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.arena-table-page .side-panel {padding: 18px; border-radius: 14px}
+.arena-table-page #battle-log {padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none}
+.arena-table-page #battle-log-toggle,
+.arena-table-page #battle-log-toggle:is(:hover, :focus, :active) {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: var(--log-toggle-padding, 4px 12px 4px 20px);
+  color: #f5f5f5; background: var(--log-toggle-surface, var(--site-header-texture, #131417)); border: 0; border-radius: var(--log-toggle-radius, 0); box-shadow: none;
+  font-size: 14px; font-weight: 600; text-align: left; transform: none; transition: none;
+}
+.arena-table-page #battle-log-toggle:focus-visible {outline: 2px solid #fff; outline-offset: 3px}
+@media(min-width:1001px){
+  .arena-table-page .workspace{grid-template-columns:minmax(0,1fr) clamp(300px,23vw,360px)}
+}
+.battle-log-menu {
+  box-sizing:border-box;flex:none;width:var(--log-disc-size,44px);height:var(--log-disc-size,44px);
+  background:var(--site-header-texture,#09090b);border:2px solid #faf9f4;border-radius:50%;
+  box-shadow:0 0 5px #fffc,0 0 12px #fff5;fill:none;stroke:#fff8d9;stroke-width:1.35;
+}
+.battle-log-menu path {filter:drop-shadow(0 0 1px #ffc135) drop-shadow(0 0 2px #ffab00)}
+.battle-log-menu .menu-close,
+#battle-log-toggle[aria-expanded=true] .menu-open {display: none}
+#battle-log-toggle[aria-expanded=true] .menu-close {display: block}
+.arena-table-page #battle-log-content {
+  display: flex; flex-direction: column; min-height: 0; margin-top: 8px; padding: 14px;
+  background: var(--surface-panel, #1e2428); border: 1px solid #39434b; border-radius: 10px;
+  box-shadow: 0 16px 30px #0009;
+}
+.arena-table-page #battle-log-content[hidden] {display: none}
+.arena-table-page #battle-log #log {min-height: 0; margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin}
+.arena-table-page #battle-log #chat-form {flex: none; align-items: center}
+.arena-table-page #battle-log #chat {min-width: 0; margin: 0}
+.arena-table-page #battle-log #chat-form button {min-width: 44px; min-height: 44px}
+.arena-table-page #log {line-height: 1.65; color: #c1c1c9}
+.arena-table-page #log li {padding: 9px 0; border-color: #ffffff0a}
+.arena-table-page #log time {color: #95959f}
+.arena-table-page #chat-form {margin-top: 14px; gap: 8px}
+body.arena-table-page .table-management {margin-top: 18px; padding: 16px 0 0; border-width: 1px 0 0; border-radius: 0; gap: 14px; background: transparent}
+.arena-table-page .table-management h1 {margin: 0; font-size: 17px}
+.arena-table-page .table-management .toolbar {gap: 8px}
+body.arena-table-page :is(#deck-dialog, #pile-dialog) {background: #191919; border: 1px solid var(--arena-border)}
+body.arena-table-page #toast {background: #29292e; border: 1px solid #505058; color: #fff; box-shadow: 0 8px 28px #0006}
+
+/* Match the compact corners on Decks actions, including controls added during play. */
+body.arena-table-page :is(main, dialog) button:not(.card, .pile-open, .site-close, #battle-log-toggle) {
+  border-radius: 6px;
+}
+
+/* Primary buttons reuse the News page's red fill and hover treatment. */
+body.arena-table-page main :is(#create, #join-form button, #start-practice-match, #turn-bar button, #setup-bar [data-action], #controls [data-action="draw3"]),
+body.arena-table-page dialog :is(#move-selected, #deck-form button[type="submit"]) {
+  background: var(--arena-red); border: 1px solid var(--arena-red-border); color: #f5f5f5;
+  box-shadow: none; font-weight: 600;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+body.arena-table-page main :is(#create, #join-form button, #start-practice-match, #turn-bar button, #setup-bar [data-action], #controls [data-action="draw3"]):hover:not(:disabled),
+body.arena-table-page dialog :is(#move-selected, #deck-form button[type="submit"]):hover:not(:disabled) {
+  background: #a52c4b; border-color: #c14965; color: #f5f5f5;
+}
+
+/* One card view contains both the interactive artwork and its game controls. */
+body.arena-table-page #card-zoom {
+  width: min(960px, 96vw); max-height: 92dvh; scrollbar-width:none; padding: 16px 20px 24px;
+  border: 1px solid var(--arena-border); border-radius: 18px; background: #191919;
+}
+.arena-table-page #card-zoom::-webkit-scrollbar {display:none}
+.arena-table-page #close-card-zoom {margin: 0 0 4px auto}
+.arena-card-layout {display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(220px, 1fr); align-items: center; gap: 28px}
+.arena-table-page #card-zoom .card-motion-view {--card-motion-height: 70dvh; align-self: center}
+.arena-card-info {min-width: 0; padding: 12px 8px 16px 0}
+.arena-card-info .eyebrow {font-size: 10px; color: #b9b9c0; letter-spacing: 1.5px; text-transform: uppercase}
+.arena-card-info h2 {font-size: clamp(23px, 2.5vw, 30px); line-height: 1.2; margin: 12px 0; overflow-wrap: anywhere}
+.arena-card-info .inspect-meta {font-size: 12px; color: #aaaab3; line-height: 1.6; overflow-wrap: anywhere}
+.arena-card-info button {min-height: 42px}
+.arena-card-info .inspect-actions {margin-top: 26px}
+.arena-card-info label {margin: 0 0 8px; color: #c8c8d0}
+.arena-card-info select {margin: 0 0 12px; font-size: 13px}
+.arena-card-info .toolbar {gap: 10px; margin-top: 12px}
+.arena-card-info .toolbar button {flex: 1; padding: 10px 12px}
+.arena-card-info .wide {margin-top: 12px}
+.arena-card-info .fine {margin-top: 18px; color: #b9b9c0}
+.arena-table-page #card-zoom-placeholder {display: grid; place-items: center; min-height: 280px; border: 1px dashed #52525a; border-radius: 12px; color: #b9b9c0}
+
+@media (min-width: 800px) and (orientation: landscape) {
+  .arena-table-page .workspace > aside {top: 12px; max-height: calc(100dvh - 24px)}
+}
+/* A compact menu stays within reach in either phone orientation. */
+@media (max-width: 1000px) {
+  .arena-table-page.at-table main {padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px))}
+  .arena-table-page .workspace {grid-template-columns: minmax(0, 1fr)}
+  .arena-table-page .workspace > aside {position: static; max-height: none; overflow: visible}
+  .arena-table-page #battle-log {
+    position: fixed; z-index: 35; left: max(12px, env(safe-area-inset-left, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: var(--log-disc-size);
+    --log-disc-size:54px;--log-toggle-padding:0;--log-toggle-surface:transparent;--log-toggle-radius:50%;
+  }
+  .arena-table-page #battle-log-label {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  .arena-table-page #battle-log-content {
+    position: absolute; left: 0; bottom: calc(100% + 8px); margin: 0;
+    width: min(360px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+  }
+  .arena-table-page #battle-log #log {max-height: min(44dvh, 320px); font-size: 12px}
+  .arena-table-page #battle-log #chat {font-size: 16px}
+}
+@media (max-width: 700px) {
+  .arena-table-page main {padding: 22px 4% 30px}
+  .arena-table-page .lobby-panel {padding: 22px}
+  body.arena-table-page .turn-bar {display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 15px; gap: 8px 12px}
+  .arena-table-page #turn-bar {display: contents}
+  .arena-table-page .turn-bar > .arena-fullscreen-toggle {grid-area: 1 / 2}
+  .arena-table-page #turn-bar > :nth-child(2) {grid-column: 1 / -1; justify-self: start}
+  .arena-table-page .turn-bar h2 {font-size: 19px}
+  .arena-table-page .practice-notice {padding: 8px 15px}
+  .arena-table-page .setup-bar {padding: 12px 15px; gap: 10px}
+  .arena-table-page .player-field {padding: 10px; border-radius: 12px}
+  .arena-table-page .player-meta {gap: 8px}
+  .arena-table-page .player-meta .mp-readout {width: 100%; justify-content: space-between}
+  .arena-table-page .arena-mat {padding: 6px}
+  .arena-table-page .arena-dock {gap: 4px}
+  .sensei-stack-card {width: calc((100% - 14px) / 2)}
+  .arena-table-page #card-zoom {padding: 12px 14px 20px}
+  .arena-card-layout {grid-template-columns: minmax(0, 1fr); gap: 18px}
+  .arena-table-page #card-zoom .card-motion-view {--card-motion-height: 48dvh}
+  .arena-card-info {padding: 16px 4px 0; border-top: 1px solid var(--arena-border)}
+  .arena-card-info h2 {font-size: 23px; margin: 8px 0}
+  .arena-card-info .inspect-actions {margin-top: 18px}
+}
+@media (max-width: 480px) {
+  .arena-table-page main:has(> .lobby:not([hidden])) {padding-top: 25px}
+}
+
+/* One continuous table, with the two players' readouts on its outer edges. */
+.arena-table-page.at-table main {max-width: 1600px; padding-top: 10px; padding-left: 12px; padding-right: 12px}
+.arena-table-page .shared-playmat {
+  position: relative; isolation: isolate; margin: 10px 0 22px;
+  padding: 28px clamp(32px, 5%, 72px) 30px; border: 0; border-radius: 20px 20px 38px 38px;
+  background: none;
+}
+/* One static surface gives the table depth without repainting during hand motion. */
+.arena-table-page .shared-playmat::before {
+  content: ''; position: absolute; inset: -8% 0 4px; z-index: -1; pointer-events: none;
+  border: 2px solid #8e4653; border-radius: inherit;
+  background: linear-gradient(180deg, #22171bd9, #251219a6 50%, #38131fc4),
+    url('/assets/crimson-shatter-playmat.webp') center / cover no-repeat #2d171e;
+  transform: perspective(var(--mat-perspective, 1800px)) rotateX(8deg); transform-origin: 50% 100%;
+  box-shadow: inset 0 0 0 2px #f9a6ad13, inset 0 -28px 50px #0b080b60,
+    0 7px 0 #261016, 0 9px 0 #64303c, 0 20px 26px #0006;
+}
+.arena-table-page .shared-playmat > .player-hand {
+  position: relative; margin-top: 2px; padding: 8px 0 0;
+}
+.arena-table-page .shared-playmat > .player-hand::before {
+  content: ''; position: absolute; inset: 0 5% auto; height: 1px;
+  background: linear-gradient(90deg, transparent, #e3a0aa42, transparent);
+}
+body.arena-table-page .shared-playmat .player-field {
+  display: flex; flex-direction: column; position: relative;
+  padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.shared-playmat .player-field:not(.opponent)::before {
+  content: ''; position: absolute; top: 0; left: 5%; right: 5%; height: 1px;
+  background: linear-gradient(90deg, transparent, #be53615e, transparent); pointer-events: none;
+}
+.arena-table-page .shared-playmat .arena-mat {
+  min-height: 0; margin: 0; padding: 6px 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.arena-table-page .shared-playmat .opponent .arena-mat {flex-direction: column-reverse}
+.arena-table-page .shared-playmat .arena-mat .free-table {min-height: 26px}
+.arena-table-page .shared-playmat .arena-mat .free-table.manual-drop {min-height: 112px}
+.arena-table-page .shared-playmat .arena-dock {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+  align-items: end; max-width: 760px; margin: 0 auto; padding: 6px 0; gap: 9px;
+}
+.arena-table-page .shared-playmat .arena-dock :is(.card, .pile-cover) {max-width: min(88px, 100%)}
+.arena-table-page .shared-playmat .arena-dock [data-zone="mp"] :is(.card, .pile-cover) {max-width: min(128px, 100%)}
+/* Tilt each resting card, leaving its layout slot and drop coordinates stable.
+   Turn only opposing pile faces, so their layered edges still face the viewer. */
+.arena-table-page .shared-playmat .arena-mat :is(.card, .pile-cover),
+.arena-table-page .shared-playmat .free-table .card.rested:hover {
+  transform: perspective(650px) rotateX(20deg) rotate(var(--table-card-turn, 0deg));
+  transform-origin: center;
+  box-shadow: 0 2px 2px #0006;
+}
+.arena-table-page .shared-playmat .arena-dock .card.rested {--table-card-turn: 8deg}
+.arena-table-page .shared-playmat .free-table .card.rested {--table-card-turn: 90deg}
+.arena-table-page .shared-playmat .arena-mat .pile-cover.stacked {box-shadow: 1px 2px 0 #494a4f, 1px 3px 0 #17181b, 2px 5px 0 #414247, 2px 6px 0 #1d1e22, 2px 9px 7px #0008}
+.shared-playmat .opponent .arena-dock :is([data-zone="discard"], [data-zone="removed"]) .pile-cover > :is(img, span) {transform: rotate(180deg)}
+/* Keep the pointer clear of the card's nearer, wider edge after perspective. */
+.shared-playmat .arena-mat .scouter-pointer {transform: translateX(4px)}
+@font-face{font-family:'DB OCG Personality Numbers';src:url('/assets/fonts/db-ocg-personality-numbers.ttf?v=20261026-open-zero') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+.arena-table-page .shared-playmat .arena-dock .zone-label {font-family:'DB OCG Personality Numbers',var(--font-ui,sans-serif);font-size:clamp(18px,3vw,23px);font-weight:400;font-synthesis:none;line-height:1;min-height:0;margin-bottom:6px;color:#fff;white-space:nowrap;letter-spacing:0}
+.arena-table-page .shared-playmat .arena-dock :is(.empty-cover, .starting-slot > .empty.pile-cover) {
+  background: #180e1424; border: 1.5px solid #ecd6dd70; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #110b1040, 0 1px 0 #f3d8df14;
+  color: transparent; font-size: 0;
+}
+.arena-table-page .shared-playmat .empty-cover > span {font-size: 0}
+.arena-table-page .shared-playmat .player-meta {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 4px 10px; margin: 0; padding: 7px 10px;
+  border: 0; background: #121317d9; border-radius: 12px 12px 0 0;
+}
+.arena-table-page .shared-playmat .player-field:not(.opponent) .player-meta {
+  order: 1; border-radius: 0 0 12px 12px;
+}
+.shared-playmat .player-identity {display: flex; align-items: baseline; gap: 8px; min-width: 0}
+.shared-playmat .player-identity > strong {
+  min-width: 0; font-size: 12px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.shared-playmat .player-identity .hand-size {flex: none; font-size: 10px; color: #bfc0c7; white-space: nowrap}
+.arena-table-page .shared-playmat .player-meta .mp-readout {display: contents}
+.arena-table-page .shared-playmat .power-readout {justify-self: end; gap: 5px; font-size: 10px}
+.arena-table-page .shared-playmat .power-readout strong {font-size: 14px}
+.arena-table-page .shared-playmat .player-meta .mp-readout .counter-row {grid-column: 1 / -1; justify-content: flex-start; gap: 6px; margin: 0}
+.arena-table-page .shared-playmat .player-meta .mp-readout .counter {padding: 2px 4px; gap: 4px; font-size: 10px; line-height: 1.2}
+.arena-table-page .shared-playmat .player-meta .mp-readout .counter strong {font-size: 14px; font-variant-numeric: tabular-nums}
+.arena-table-page .shared-playmat .player-meta .mp-readout .counter button {width: 28px; height: 28px; min-height: 28px; padding: 0; font-size: 14px}
+.arena-table-page .shared-playmat .opponent .player-meta {grid-template-columns: auto minmax(0, 1fr)}
+.shared-playmat .opponent .player-identity {grid-column: 2; grid-row: 1; justify-content: flex-end}
+.arena-table-page .shared-playmat .opponent .power-readout {grid-column: 1; grid-row: 1; justify-self: start}
+.arena-table-page .shared-playmat .opponent .player-meta .mp-readout .counter-row {justify-content: flex-end}
+.arena-table-page .shared-playmat .sensei-choices {margin: 0; padding: 6px 10px}
+body.arena-table-page.at-table .turn-bar {padding: 8px 10px; gap: 8px}
+.arena-table-page.at-table .turn-bar h2 {font-size: 16px}
+.arena-table-page.at-table .turn-bar p {font-size: 11px; margin-top: 2px}
+.arena-table-page.at-table .arena-fullscreen-toggle {font-size: 12px; min-height: 36px; padding: 6px 8px}
+.arena-table-page .player-hand {padding-top: 2px}
+
+@media (min-width: 701px) {
+  .arena-table-page .shared-playmat .player-meta {display: flex; flex-wrap: wrap; gap: 6px 10px}
+  .shared-playmat .player-identity {flex: 1}
+  .arena-table-page .shared-playmat .player-meta .mp-readout {display: flex; gap: 6px 12px}
+  .arena-table-page .shared-playmat .opponent .player-meta,
+  .arena-table-page .shared-playmat .opponent .mp-readout {flex-direction: row-reverse}
+}
+@media (max-width: 700px) {
+  .arena-table-page.at-table main {padding-left: 6px; padding-right: 6px}
+  .arena-table-page .turn-bar:has(~ .setup-bar[hidden]) {grid-template-columns: minmax(0, 1fr) auto auto}
+  .arena-table-page .turn-bar:has(~ .setup-bar[hidden]) > .arena-fullscreen-toggle {grid-area: 1 / 3; min-width: 36px; font-size: 0; gap: 0}
+  .arena-table-page .turn-bar:has(~ .setup-bar[hidden]) #turn-bar > :nth-child(2) {grid-area: 1 / 2}
+  .arena-table-page .turn-bar:has(~ .setup-bar[hidden]) #turn-bar > :nth-child(n+3) {grid-column: 1 / -1}
+  .arena-table-page .shared-playmat {padding: 22px 24px 28px; border-radius: 15px 15px 28px 28px}
+  .arena-table-page .shared-playmat .arena-dock {gap: 5px}
+  .arena-table-page .shared-playmat .player-meta {padding: 6px 8px}
+  .arena-table-page .shared-playmat .player-meta .mp-readout .counter-row {gap: 4px}
+  .arena-table-page .shared-playmat .player-meta .mp-readout .counter {font-size: 9px; gap: 3px; padding: 2px 3px}
+  .arena-table-page .shared-playmat .player-field:not(.opponent) .counter-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .arena-table-page .shared-playmat .player-field:not(.opponent) .counter {justify-content: space-between}
+  .arena-table-page .shared-playmat .player-meta .mp-readout .counter button {width: 25px; height: 28px; flex: none}
+}
+@media (max-width: 360px) {
+  .arena-table-page .shared-playmat .player-field:not(.opponent) .counter {flex-wrap: wrap; justify-content: center; gap: 3px 5px}
+  .arena-table-page .shared-playmat .player-field:not(.opponent) .counter > span {flex-basis: 55%; text-align: right}
+}
+
+/* Frameless card previews keep the artwork and its available actions together. */
+body.arena-table-page #card-zoom.table-card-preview {
+  --preview-card-width:min(calc(100% - clamp(56px,12vw,64px)),42.857dvh,calc((92dvh - 130px) * .714286));
+  width:min(520px,96vw);box-sizing:border-box;padding:6px 12px 14px;
+  background:transparent;border:0;box-shadow:none;
+}
+.table-card-preview .arena-card-layout {grid-template-columns:minmax(0,1fr);gap:12px}
+.table-card-preview .arena-card-info {padding:0;border:0;background:transparent;box-shadow:none}
+.table-card-preview .card-motion-stage {width:min(100%,var(--preview-card-width));padding:0;margin-inline:auto}
+.table-card-preview .card-motion-stage .card-object {width:100%;aspect-ratio:var(--card-ratio,5/7)}
+.table-card-preview .arena-card-info .inspect-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
+.table-card-preview .inspect-actions button {min-height:44px;max-width:100%;margin:0}
+.table-card-preview .attack-damage-preview {flex-basis:100%}
+.table-card-preview #inspect > .attack-damage-preview {
+  margin:0;text-wrap:balance;overflow-wrap:anywhere;
+  font:700 clamp(16px,4.5vw,22px)/1.25 var(--font-ui,sans-serif);
+  color:#fff;text-shadow:0 2px 4px #000,0 0 10px #000;
+}
+
+
+/* A play moves one existing card image with compositor-only transform and opacity. */
+.arena-play-ghost{position:fixed;z-index:1000;pointer-events:none;object-fit:contain;transform-origin:top left;border-radius:5%;contain:layout paint;will-change:transform,opacity}
+body.arena-table-page #inspect .arena-play-card{display:flex;align-items:center;justify-content:center;gap:8px}
+body.arena-table-page #inspect .arena-play-destination{margin:4px 0 14px;color:#b8c0c6;font-size:13px;text-align:center}
+@media(prefers-reduced-motion:reduce){.arena-play-ghost{display:none}}
+html[data-site-design=v2] body.arena-table-page #inspect button.arena-play-card,
+html[data-site-design=v2] body.arena-table-page #inspect button.arena-play-card:is(:hover,:focus-visible){background:var(--action-red,#b50d1b);border-color:var(--action-red,#b50d1b);color:#fff}
+
+
+/* Only the light layer pulses; the drop geometry stays fixed above the hand. */
+.arena-play-target{box-sizing:border-box;position:fixed;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;border:2px solid #94e8b0;border-radius:14px;background:#16382b9c;color:#fff;text-align:center;pointer-events:none;isolation:isolate}
+.arena-play-target::before{content:'';position:absolute;inset:-2px;border:2px solid #c8ffd9;border-radius:inherit;box-shadow:0 0 16px #8cffb59c,inset 0 0 20px #8cffb55c;background:#9dffc51a;z-index:-1;animation:play-target-pulse 1.3s ease-in-out infinite}
+@keyframes play-target-pulse{0%,100%{opacity:.35;transform:scale(.99)}50%{opacity:.9;transform:scale(1.015)}}
+.arena-play-target[hidden]{display:none}
+.arena-play-target>svg{color:#c8ffd9;flex:none;width:25px;height:25px}
+.arena-play-target>strong{font-size:18px;line-height:1.2}
+.arena-play-target.is-ready{border-color:#effff4;background:#23623fac}
+.arena-play-target.is-ready>svg{color:#fff}
+.arena-table-page #hand .card.is-dragging-from-hand{opacity:.25}
+@media(prefers-reduced-motion:reduce){.arena-play-target::before{animation:none;opacity:.7}}
+
+
+/* Large public card reveal; one image, a reading pause, then a short flight. */
+.arena-play-reveal{position:fixed;inset:0;z-index:1100;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;display:grid;place-items:center;background:transparent;color:#f5f6fa;pointer-events:none}
+.arena-play-reveal[hidden]{display:none}
+.arena-play-reveal::backdrop{background:transparent;pointer-events:none}
+.arena-play-reveal-panel{box-sizing:border-box;width:min(700px,calc(100vw - 24px));height:min(740px,calc(100dvh - 32px));display:grid;grid-template-rows:minmax(0,1fr);padding:0;border:0;background:transparent;contain:layout;backface-visibility:hidden;transform-origin:center}
+/* Keep the play announcement available to screen readers without covering the table. */
+.arena-play-reveal-player,.arena-play-reveal-caption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.arena-play-reveal-art{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.arena-play-reveal-art img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:5%}
+.arena-play-reveal-art img[hidden]{display:none}
+#arena-play-reveal[data-landscape] .arena-play-reveal-panel {
+  width: min(700px, 82vw, 98dvh); height: auto; aspect-ratio: 7 / 5;
+}
+#arena-play-reveal[data-landscape] .arena-play-ghost {display:flex;align-items:center;justify-content:center}
+#arena-play-reveal[data-landscape] :is(.arena-play-ghost,.arena-play-reveal-art) > img {
+  flex: none; width: 100%; height: 100%; max-height: none; object-fit: contain;
+}
+#arena-play-reveal[data-landscape] :is(.arena-play-ghost,.arena-play-reveal-art) > img[src*="/assets/cards/restored/"] {
+  width: calc(100% / 1.4); height: 140%; rotate: 90deg;
+}
+.arena-play-reveal.is-flying .arena-play-reveal-panel{visibility:hidden}
+.arena-play-pending{visibility:hidden!important}
+.arena-play-reveal-back{position:fixed;pointer-events:none;overflow:hidden;border-radius:5%;backface-visibility:hidden;transform-origin:center;will-change:transform}
+.arena-play-reveal-back[hidden]{display:none}
+.arena-play-reveal-back img {display: block; width: 100%; height: 100%}
+.arena-play-reveal-back.is-landscape img {
+  position: absolute; left: 50%; top: 50%; width: calc(100% / 1.4); max-width: none; height: 140%;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.arena-play-reveal.is-revealing .arena-play-reveal-art img{animation:arena-card-arrival 650ms ease-out both}
+@keyframes arena-card-arrival{0%,25%,100%{filter:drop-shadow(0 4px 8px #0005)}55%{filter:drop-shadow(0 0 6px #fff9) drop-shadow(0 0 14px #7ce7f588)}}
+@media(prefers-reduced-motion:reduce){.arena-play-reveal.is-revealing .arena-play-reveal-art img{animation:none}.arena-play-reveal-back{display:none}}
+
+/* A shuffle uses card backs at the Life Deck; it never reveals private cards. */
+.arena-table-page .card.back.is-shuffling{z-index:3;overflow:visible}
+.arena-table-page .card.back img.arena-shuffle-card{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;pointer-events:none;transform-origin:center;box-shadow:0 7px 12px #0009;will-change:transform}
+
+#arena-draw-layer, #arena-effect-notice {position:fixed; margin:0; pointer-events:none}
+#arena-draw-layer {inset:0; z-index:1100; width:100%; height:100%; max-width:none; max-height:none; padding:0; border:0; overflow:hidden; background:transparent}
+#arena-draw-layer::backdrop, #arena-effect-notice::backdrop {background:transparent; pointer-events:none}
+#arena-draw-layer[hidden], #arena-effect-notice[hidden] {display:none}
+.arena-draw-pending {visibility:hidden}
+.arena-draw-card {position:absolute; top:0; left:0; aspect-ratio:5/7; perspective:1100px; will-change:transform,opacity}
+.arena-draw-turn {position:absolute; inset:0; transform-style:preserve-3d}
+.arena-draw-back, .arena-draw-face {position:absolute; inset:0; width:100%; height:100%; border-radius:5%; backface-visibility:hidden; -webkit-backface-visibility:hidden}
+.arena-draw-face {overflow:hidden; background:#17191d; transform:rotateY(180deg)}
+.arena-draw-face img {position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+/* The draw turns the whole card clockwise, including the back. Only the
+   native landscape image needs a counter-rotation inside that card. */
+.arena-draw-face img.landscape:not([src*="/assets/cards/restored/"]) {
+  inset:50% auto auto 50%; width:140%; max-width:none; height:calc(100% / 1.4);
+  transform:translate(-50%,-50%) rotate(-90deg);
+}
+#arena-effect-notice {inset:max(16px, env(safe-area-inset-top)) auto auto 50%; transform:translateX(-50%); z-index:1110; display:flex; align-items:center; gap:12px; width:max-content; max-width:min(430px, calc(100vw - 28px)); padding:10px 16px; border:1px solid #545057; border-left:3px solid #b43742; border-radius:10px; color:#f5f5f6; background:#1c1d21; box-shadow:0 5px 20px #0006; text-align:left}
+#arena-effect-art {width:43px; height:auto; aspect-ratio:5/7; object-fit:contain; border-radius:3px}
+#arena-effect-notice strong, #arena-effect-notice span, #arena-effect-notice small {display:block}
+#arena-effect-player, #arena-effect-detail {font-size:12px; line-height:1.4; color:#d6d5d8}
+#arena-effect-title {font-size:15px; line-height:1.3}
+#arena-effect-detail:not(:empty) {margin-top:3px}
+
+/* Mastery costs travel between public piles; anger is announced at its counter. */
+#arena-mastery-layer {position:fixed; inset:0; z-index:1105; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:transparent; pointer-events:none}
+#arena-mastery-layer::backdrop {background:transparent; pointer-events:none}
+#arena-mastery-layer[hidden] {display:none}
+.arena-mastery-arriving {visibility:hidden}
+.arena-banish-card {position:absolute; left:0; top:0; aspect-ratio:5/7; will-change:transform,opacity}
+.arena-banish-card img {display:block; width:100%; height:100%; border-radius:5%; object-fit:contain; box-shadow:0 2px 14px #ed693a80}
+.arena-banish-card span {position:absolute; left:50%; bottom:-20px; transform:translateX(-50%); padding:2px 6px; border-radius:4px; background:#3a1019; color:#fff1df; font:700 11px/1.3 system-ui,sans-serif; white-space:nowrap}
+.arena-anger-gain {position:absolute; top:0; left:0; min-width:104px; padding:7px 12px; border:1px solid #ffb276; border-radius:8px; background:#46131a; color:#fff2df; box-shadow:0 3px 16px #0008; text-align:center; white-space:nowrap; will-change:transform,opacity}
+.arena-anger-gain strong {display:block; font:800 16px/1.2 system-ui,sans-serif}
+.arena-anger-gain span {display:block; margin-top:3px; color:#ffd0a9; font:600 12px/1.2 system-ui,sans-serif}
+.arena-anger-raised strong {color:#ffd3a2; text-shadow:0 0 12px #ef6939b3}
+
+/* A public combat cut-in uses the card's own art and the Arena's brush lettering. */
+@font-face {font-family: 'Arena Brush'; src: url('/assets/fonts/edo-sz.woff2') format('woff2'); font-display: swap}
+.arena-play-reveal[data-combat] {
+  --ki: #ffbd63; --ink: #8a253b; --flare: #f27d3d;
+  background: radial-gradient(ellipse at center, #19151a30, #0c0c13aa);
+  overflow: hidden;
+}
+.arena-play-reveal:is([data-combat="block"], [data-combat="defense"]) {--ki: #a8eeff; --ink: #184563; --flare: #66cce4}
+.arena-play-reveal[data-combat] .arena-play-reveal-panel {
+  width: min(480px, 91vw); height: min(530px, 60dvh); isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-art {
+  width: 100%; height: 80%; flex: none; transform: rotate(-4deg);
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-art img {
+  filter: drop-shadow(0 6px 11px #050608ba); animation: none;
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-player,
+.arena-play-reveal[data-combat] .arena-play-reveal-caption {
+  z-index: 1; width: max-content; max-width: 100%; height: auto; overflow: visible;
+  clip-path: none; white-space: normal; text-align: center; color: white; text-shadow: 0 2px 4px #000b;
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-player {
+  top: 4%; padding: .28rem 1.1rem; background: #17191ded; border-bottom: 2px solid var(--ki);
+  font: 700 clamp(.8rem, 2.3vw, 1rem)/1.3 var(--font-ui);
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-caption {
+  position: absolute; bottom: 0; min-width: 60%; min-height: 3.6rem; padding: .9rem 1.4rem;
+  display: grid; align-content: center; gap: .15rem; transform: rotate(-3deg); isolation: isolate;
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-caption::before {
+  content: ''; position: absolute; inset: 0 -2% -3%; z-index: -1;
+  background: linear-gradient(100deg, var(--ink), #1a1c24 83%, var(--ink));
+  -webkit-mask: url('/assets/navigation-title-v2-mask.svg') center / 100% 100% no-repeat;
+  mask: url('/assets/navigation-title-v2-mask.svg') center / 100% 100% no-repeat;
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-caption strong {
+  display: block; font: 400 clamp(1.35rem, 5vw, 2.35rem)/1.04 'Arena Brush', var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.arena-play-reveal[data-combat] .arena-play-reveal-caption span {color: var(--ki); font-size: clamp(.8rem, 2.1vw, .95rem); font-weight: 700}
+.arena-play-reveal[data-combat]::before, .arena-play-reveal[data-combat]::after {
+  content: ''; position: absolute; width: min(130vw, 900px); height: 2px; top: 36%;
+  transform: rotate(-17deg); background: linear-gradient(90deg, transparent 5%, var(--flare) 42%, #fff8dc 52%, transparent 85%);
+  box-shadow: 0 -7px 0 -0.6px var(--ki); opacity: .6;
+}
+.arena-play-reveal[data-combat]::after {top: 67%; width: min(110vw, 780px); z-index: -1}
+@media (prefers-reduced-motion: no-preference) {
+  .arena-play-reveal[data-combat].is-revealing .arena-play-reveal-art {animation: combat-card-in 340ms cubic-bezier(.18,.75,.21,1) both}
+  .arena-play-reveal[data-combat].is-revealing .arena-play-reveal-caption {animation: combat-name-in 310ms 70ms cubic-bezier(.16,.8,.24,1) both}
+  .arena-play-reveal[data-combat].is-revealing::before, .arena-play-reveal[data-combat].is-revealing::after {animation: combat-ki-pass 440ms ease-out both}
+}
+@keyframes combat-card-in {from {opacity: 0; transform: translate(-14%,8%) rotate(-10deg) scale(.85)} to {opacity: 1; transform: rotate(-4deg)}}
+@keyframes combat-name-in {from {opacity: 0; transform: translateX(18%) rotate(-3deg)} to {opacity: 1; transform: rotate(-3deg)}}
+@keyframes combat-ki-pass {from {opacity: 0; transform: translateX(-30%) rotate(-17deg)} to {opacity: .6; transform: rotate(-17deg)}}
+.arena-play-reveal[data-combat].is-flying {background: transparent}
+.arena-play-reveal[data-combat].is-flying::before, .arena-play-reveal[data-combat].is-flying::after {display: none}
+
+#combat-response {
+  position: fixed; z-index: 82; inset: max(10px, env(safe-area-inset-top)) 0 auto;
+  width: max-content; max-width: calc(100% - 20px); margin-inline: auto; padding: 10px 14px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+  background: #191b20f7; color: #faf9fa; border: 1px solid #5b4146; border-left: 3px solid #de8453;
+  border-radius: 6px; box-shadow: 0 5px 22px #09080aac;
+}
+#combat-response[hidden], #combat-response [hidden], #defense-picker [hidden] {display: none}
+#combat-response [role="status"] {min-width: 0; flex: 1 1 11rem; line-height: 1.2}
+#combat-response-status, #combat-response-name, #combat-response-detail {display: block; overflow-wrap: anywhere}
+#combat-response-status {color: #f4bc8c; font-size: .78rem; font-weight: 600}
+#combat-response-name {font-size: 1.03rem; margin: 2px 0}
+#combat-response-detail {color: #e0dce0; font-size: .81rem}
+#combat-defender-actions {display: flex; gap: 6px; flex-wrap: wrap}
+#combat-response button, #defense-picker button {min-height: 42px; font: 600 .9rem/1.2 var(--font-ui); border-radius: 5px}
+#combat-response button {padding: 8px 12px; background: #31343b; border: 1px solid #5b5d62; color: white}
+#combat-response #choose-defense {background: #87253f; border-color: #ac3654}
+#combat-response button:focus-visible, #defense-picker button:focus-visible {outline: 2px solid #ffd09a; outline-offset: 2px}
+body.arena-table-page #defense-picker {width: min(500px, 94vw); max-height: 84dvh; padding: clamp(16px, 4vw, 24px); background: #1c1e22; border: 1px solid #4d464c}
+#defense-picker .dialog-heading {align-items: center}
+#defense-picker h2 {margin: 0}
+#defense-against {margin: 4px 0 16px; color: #e3b996}
+#defense-options {display: grid; gap: 8px}
+#defense-picker .defense-option {display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 12px; padding: 10px; color: #fff; background: #292c31; text-align: left}
+#defense-picker .defense-option:hover {background: #343239; border-color: #c77e87}
+.defense-option > span {grid-column: 2; min-width: 0; overflow-wrap: anywhere}
+.defense-option img {width: 42px; max-height: 60px; object-fit: contain; border-radius: 3px}
+.defense-option strong, .defense-option small, .defense-option-area {display: block}
+.defense-option-area {color: #eabd91; font-size: .76rem}
+.defense-option strong {margin: 3px 0; font-size: .99rem}
+.defense-option small {color: #dbdde0; font: 400 .83rem/1.35 var(--font-ui)}
+#defense-manual {margin-top: 15px}
+@media (max-height: 480px) {
+  #combat-response {inset-block-start: 4px; padding: 5px 10px}
+  .arena-play-reveal[data-combat] .arena-play-reveal-panel {height: 66dvh; margin-top: 9dvh}
+  .arena-play-reveal[data-combat] .arena-play-reveal-caption strong {font-size: 1.3rem}
+  .arena-play-reveal[data-combat] .arena-play-reveal-caption {min-height: 0; padding-block: .4rem}
+}
+
+
+/* An eligible defense remains a player choice; static light avoids touch jank. */
+.arena-table-page #hand .card.can-defend {
+  outline: 3px solid #71e5d2;
+  outline-offset: 2px;
+  filter: drop-shadow(0 0 5px #35ccbca8);
+}
+.hand-defense-label {
+  position: absolute; inset: 5px auto auto 5px; z-index: 2;
+  padding: 2px 6px; border-radius: 3px;
+  color: #06241e; background: #9af4e5;
+  font: 800 11px/1.3 var(--font-ui); text-transform: uppercase;
+  pointer-events: none;
+}
+#combat-response-note {display: block; color: #b9d8cf; font-size: .76rem; margin-top: 3px; max-width: 48rem}
+#combat-response #use-endurance {background: #236454; border-color: #67c2ae}
+
+
+/* Shared Mastery / Sensei choices. Hidden cards are only supplied to their chooser. */
+.arena-power-response{margin:12px 0;padding:16px;border:1px solid #88404a;border-radius:12px;background:#201c20;color:#f5f6fa;box-shadow:0 8px 30px #0003}
+.arena-power-response[hidden]{display:none}.arena-power-response h3{margin:0 0 8px}.arena-power-response p{margin:8px 0}.arena-power-response form{display:grid;gap:10px}.arena-power-response input[type=search]{width:100%}
+.arena-power-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));grid-auto-rows:max-content;gap:8px;max-height:min(46vh,390px);overflow:auto;overscroll-behavior:contain}
+.arena-power-options label{display:flex;gap:10px;align-items:center;min-width:0;min-height:44px;margin:0;padding:9px;border:1px solid #ffffff24;border-radius:8px;cursor:pointer}
+.arena-power-options label:has(input:checked){border-color:#dc4758;background:#66233355}
+.arena-power-options label:has(input:disabled){opacity:.55;cursor:not-allowed}
+.arena-power-options input:disabled{cursor:not-allowed}
+.arena-power-options img{flex:none;width:40px;height:56px;object-fit:contain}
+.arena-power-options input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:#cb2137;cursor:pointer}
+.arena-power-options span{min-width:0;overflow-wrap:anywhere}
+.piccolo-swap-options{max-height:220px;overflow:auto}.arena-power-counter{z-index:5}.arena-power-response .toolbar{flex-wrap:wrap}
+@media(max-width:650px){.arena-power-options{grid-template-columns:1fr}.arena-power-response{padding:12px}.arena-power-response button{min-height:44px}}
+
+/* Avatar, name and hand count share one brush stroke on the mat. */
+@font-face{font-family:'Arena Navigation';src:url('/assets/fonts/db-ocg-navigation.ttf') format('truetype');font-display:swap}
+body.arena-table-page .shared-playmat .player-meta,
+body.arena-table-page .shared-playmat .player-meta .counter{background:none!important;box-shadow:none;border:0}
+.shared-playmat .player-identity{align-items:center;gap:6px}
+.shared-playmat .player-badge{display:flex;align-items:center;gap:8px;position:relative;isolation:isolate;flex:1;min-width:0;width:100%;max-width:380px;padding:6px 28px}
+.shared-playmat .player-badge::before{content:'';position:absolute;inset:-3px -18px;z-index:-1;pointer-events:none;background:var(--v2-brush-fill,#111);mask:url('/assets/navigation-title-v2-mask.svg') center/100% 100% no-repeat}
+.shared-playmat .opponent .player-badge{flex-direction:row-reverse}
+.shared-playmat .player-avatar{width:28px;height:28px;object-fit:cover;border-radius:50%;flex:none}
+.shared-playmat .player-identity .player-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.3}
+.shared-playmat .opponent .player-name{text-align:right}
+.table-exit-actions{display:inline-flex;gap:8px;flex:none}
+body.arena-table-page .shared-playmat .player-meta .mp-readout .counter-row{display:flex;grid-column:auto;gap:9px;justify-content:flex-end}
+body.arena-table-page .shared-playmat .player-meta{grid-template-columns:minmax(0,1fr) auto;margin-inline:10px;padding:4px 8px;gap:1px 8px}
+body.arena-table-page .shared-playmat .player-meta .power-readout{grid-column:1;grid-row:2;justify-self:start;padding-left:4px}
+body.arena-table-page .shared-playmat .player-meta .counter-row{grid-column:2;grid-row:2}
+body.arena-table-page .shared-playmat .player-identity{grid-column:1/-1;grid-row:1}
+body.arena-table-page .shared-playmat .opponent .player-identity{flex-direction:row-reverse;justify-content:flex-start}
+body.arena-table-page .turn-bar{border:0;background:none;box-shadow:none;border-radius:0;padding:3px 2px;gap:8px}
+body.arena-table-page #turn-bar{display:flex;gap:8px;align-items:center}
+body.arena-table-page .turn-bar h2{font-size:12px;line-height:1.3}
+body.arena-table-page .turn-bar p{font-size:10px}
+body.arena-table-page .turn-commands{justify-content:flex-end;flex-wrap:wrap;gap:4px}
+html[data-site-design=v2] body.arena-table-page main :is(#turn-bar,#setup-bar) button.arena-command{font:600 12px/1.2 var(--font-ui,sans-serif);color:#fff;letter-spacing:0;text-transform:none;background:#b50d1b;border:1px solid #d14a55;border-radius:7px;box-shadow:inset 0 1px #ffffff1a;padding:10px 14px;min-height:40px;text-shadow:none;white-space:nowrap;transition:transform .15s ease,background-color .15s ease;animation:arena-command-enter .18s ease-out}
+body.arena-table-page .arena-command:focus-visible{outline:2px solid #f0bdc4;outline-offset:3px}
+body.arena-table-page .arena-command:disabled{opacity:.35}
+body.arena-table-page .setup-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:none;border:0;padding:4px 0;margin:0}
+body.arena-table-page .setup-bar label{display:flex;align-items:center;gap:6px;font-size:10px;margin:0}
+body.arena-table-page .setup-bar select{width:auto;max-width:145px;margin:0;padding:6px;font-size:11px;min-height:34px}
+body.arena-table-page .turn-bar>.arena-fullscreen-toggle{font-size:0!important;min-width:36px;min-height:36px;padding:8px;grid-area:auto!important}
+#attack-options{margin-top:14px;gap:10px}
+#attack-options .card{width:100px}
+.personality-scouter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+.arena-table-page .card:has(> .personality-scouter){overflow:visible}
+.arena-table-page .shared-playmat .free-table{overflow:visible}
+#card-zoom-scouter{position:absolute;inset:0;pointer-events:none}
+#arena-matchup{width:min(720px,100vw);height:min(660px,100dvh);max-width:100vw;max-height:100dvh;padding:0;border:0;background:transparent;overflow:hidden;color:#fff;box-shadow:none}
+#arena-matchup::backdrop{background:#07090dd9}
+.matchup-banner{position:absolute;left:5%;right:5%;height:35%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;isolation:isolate}
+.matchup-banner::before{content:'';position:absolute;inset:0 -3%;z-index:-1;transform:rotate(-3deg);background:linear-gradient(110deg,#211719,#521421 50%,#24161c);mask:url('/assets/navigation-title-v2-mask.svg') center/100% 100% no-repeat}
+.matchup-banner::after{content:'';position:absolute;inset:4% 0;z-index:-2;transform:rotate(-5deg);background:#9e263d;mask:url('/assets/navigation-title-v2-mask.svg') center/100% 100% no-repeat}
+.matchup-opponent{top:10%;animation:matchup-left .55s cubic-bezier(.2,.8,.25,1) both}
+.matchup-self{bottom:10%;animation:matchup-right .55s .12s cubic-bezier(.2,.8,.25,1) both}
+.matchup-self::before{background:linear-gradient(110deg,#19191c,#302326 50%,#151719);transform:rotate(3deg)}
+.matchup-self::after{background:#69303b;transform:rotate(5deg)}
+.matchup-banner > *{flex-shrink:0}
+.matchup-banner img{width:clamp(64px,12vw,94px);height:clamp(64px,12vw,94px);border-radius:50%;object-fit:cover;border:2px solid #e9d8d9;box-shadow:0 0 0 4px #1b111780,0 5px 20px #0005}
+.matchup-banner strong{font-size:clamp(19px,4vw,30px);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 4px #000}
+.matchup-banner span{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#ddd}
+.matchup-vs{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(62px,12vw,100px)/1 'Arena Navigation',sans-serif;text-shadow:3px 3px #510b19;pointer-events:none;animation:matchup-vs .4s .35s both}
+.matchup-skip{position:absolute;bottom:0;right:15px;background:#111a;border:1px solid #ffffff40;font-size:12px;padding:8px 12px}
+.matchup-coin[hidden]{display:none}
+.matchup-coin{position:absolute;inset:23% 4% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;perspective:1000px;text-align:center}
+.matchup-coin h2{font:400 clamp(18px,4vw,26px)/1.2 'Arena Navigation',sans-serif;margin:0;color:#fff}
+.matchup-coin-phase .matchup-vs{display:none}
+.matchup-coin-phase .matchup-banner{height:20%;gap:3px}
+.matchup-coin-phase .matchup-opponent{top:2%}
+.matchup-coin-phase .matchup-self{bottom:8%}
+.matchup-coin-phase .matchup-banner img{width:58px;height:58px}
+.matchup-coin-phase .matchup-banner strong{font-size:clamp(17px,4vw,22px)}
+.matchup-coin-phase .matchup-skip{min-height:44px}
+.coin-launch{width:clamp(164px,45vmin,228px);height:clamp(164px,45vmin,228px);flex-shrink:0;transform-style:preserve-3d}
+.coin-rotor{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(0deg)}
+.coin-face{position:absolute;inset:0;background-image:url('/assets/arena-coin.webp?v=20261208');background-size:200% 100%;background-repeat:no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin-front{background-position:left center;transform:translateZ(2px)}
+.coin-back{background-position:right center;transform:rotateX(180deg) translateZ(2px)}
+.coin-edge{position:absolute;inset:4%;border-radius:50%;background:linear-gradient(135deg,#151820,#aeb1b5 25%,#2b2f36 50%,#797d81 75%,#151820);transform:translateZ(var(--coin-depth))}
+.coin-rotor.is-flipping{animation:arena-coin-spin 2.2s cubic-bezier(.12,.45,.35,1) both}
+.coin-launch.is-flipping{animation:arena-coin-toss 2.2s ease-out both}
+.coin-rotor.coin-landed{transform:rotateX(var(--coin-end))}
+.coin-result{min-height:2.8em;margin:0;max-width:100%;font-size:clamp(13px,3.5vw,17px);line-height:1.4;color:#ffda94;overflow-wrap:anywhere}
+@keyframes arena-coin-spin{from{transform:rotateX(0deg)}to{transform:rotateX(var(--coin-end))}}
+@keyframes arena-coin-toss{0%{transform:translateY(14px) scale(.82)}35%{transform:translateY(-28px) scale(1.08)}82%{transform:translateY(0) scale(1)}90%{transform:translateY(-5px)}100%{transform:none}}
+@media(max-height:480px){
+  #arena-matchup:not(.matchup-coin-phase) .matchup-banner{left:1%;right:auto;top:12%;bottom:auto;width:42%;height:70%}
+  #arena-matchup:not(.matchup-coin-phase) .matchup-self{left:auto;right:1%}
+  #arena-matchup:not(.matchup-coin-phase) .matchup-banner img{width:clamp(54px,20vh,78px);height:clamp(54px,20vh,78px)}
+  #arena-matchup:not(.matchup-coin-phase) .matchup-banner strong{font-size:clamp(16px,2.5vw,24px)}
+  #arena-matchup:not(.matchup-coin-phase) .matchup-vs{font-size:62px}
+  .matchup-coin-phase .matchup-banner{width:28%;height:65%;top:15%;bottom:auto;right:auto;left:1%}.matchup-coin-phase .matchup-self{left:auto;right:1%}.matchup-coin{inset:4% 29% 10%;gap:3px}.coin-launch{width:clamp(110px,40vmin,168px);height:clamp(110px,40vmin,168px)}.matchup-coin-phase .matchup-banner strong{font-size:17px}.matchup-coin-phase .matchup-banner span{font-size:10px}.matchup-coin h2{font-size:18px}.coin-result{font-size:13px}
+}
+@keyframes matchup-left{from{transform:translateX(-110%);opacity:0}to{transform:none;opacity:1}}
+@keyframes matchup-right{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+@keyframes matchup-vs{from{transform:scale(1.7);opacity:0}to{transform:scale(1);opacity:1}}
+@media(min-width:701px){body.arena-table-page .shared-playmat .player-meta{display:flex}.shared-playmat .player-identity{flex:1}.shared-playmat .player-avatar{width:32px;height:32px}}
+@media(max-width:700px){body.arena-table-page .turn-bar{display:flex!important;flex-wrap:wrap}body.arena-table-page #turn-bar{flex:1}body.arena-table-page .turn-status{max-width:115px}body.arena-table-page .shared-playmat .player-meta .counter{justify-content:flex-start}body.arena-table-page .shared-playmat .player-meta .counter>span{flex-basis:auto}.shared-playmat .player-identity .hand-size{margin-left:auto}.shared-playmat .opponent .player-identity .hand-size{margin-left:0;margin-right:auto}}
+@media(max-width:700px){
+  body.arena-table-page .shared-playmat .player-meta .mp-readout{
+    display:flex;flex-wrap:wrap;align-items:center;grid-column:1/-1;gap:4px 12px;min-width:0;
+  }
+  body.arena-table-page .shared-playmat .player-meta .power-readout{flex:none;padding:2px 3px}
+  body.arena-table-page .shared-playmat .player-meta .mp-readout .counter-row{justify-content:flex-start;gap:6px;flex:0 1 auto}
+  body.arena-table-page .shared-playmat .player-meta .mp-readout .counter{white-space:nowrap;flex-wrap:nowrap}
+}
+@media(prefers-reduced-motion:reduce){.matchup-banner,.matchup-vs,.coin-launch.is-flipping,.coin-rotor.is-flipping{animation:none}}
+
+.first-player-choice{flex:1;font-size:12px}.first-player-choice .toolbar{gap:12px;flex-wrap:wrap}.setup-start-note{font-size:11px;color:var(--muted,#c0c2c8)}
+
+/* Compact game controls use the site's red buttons. */
+html[data-site-design=v2] body.arena-table-page main :is(#turn-bar,#setup-bar) button.arena-command:hover:not(:disabled){background:#cd1828;transform:translateY(-1px)}
+html[data-site-design=v2] body.arena-table-page main :is(#turn-bar,#setup-bar) button.arena-command:active:not(:disabled){transform:scale(.97)}
+@keyframes arena-command-enter{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.turn-auto-status{font-size:12px;color:#d5d9dd;padding:8px}
+body.arena-table-page #arena-turn-confirm{width:min(390px,92vw);padding:24px;border:1px solid #69333d;background:#1e2024;border-radius:14px;box-shadow:0 20px 70px #0009}
+#arena-turn-confirm h2{font-size:23px;line-height:1.25;margin:0 0 14px;letter-spacing:0}
+#arena-turn-confirm p{font-size:13px;line-height:1.5;margin:10px 0;color:#e1e2e6}
+#arena-turn-confirm .fine{font-size:12px;color:#b7bdc5}
+.turn-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.turn-confirm-actions button{min-width:100px}
+html[data-site-design=v2] body.arena-table-page #arena-turn-confirm [data-confirm-turn]{background:#b50d1b;border-color:#d14a55;color:#fff}
+
+/* Hand and anger stay together inside the player's brush. */
+.shared-playmat .player-identity{container-type:inline-size;container-name:player-badge}
+.shared-playmat .player-badge{max-width:470px;padding-inline:32px}
+.shared-playmat .badge-stats{display:inline-flex;align-items:center;gap:12px;flex:none;margin-left:auto}
+.shared-playmat .opponent .badge-stats{margin-left:0;margin-right:auto}
+body.arena-table-page .shared-playmat .player-identity .hand-size{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#fff;margin:0;white-space:nowrap}
+.shared-playmat .hand-count-icon{width:15px;height:21px;object-fit:contain;flex:none;border-radius:2px}
+.shared-playmat .anger-readout{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:11px;font-weight:700;white-space:nowrap;color:#fff}
+.shared-playmat .anger-readout strong{font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
+.anger-aura{width:18px;height:23px;flex:none}
+.arena-table-page .shared-playmat .arena-mat:has(.free-table [data-card]){row-gap:clamp(20px,3vw,32px)}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack{
+  --deck-depth:7px;background:none;overflow:visible;
+  box-shadow:.2px calc(var(--deck-depth)*.15) 0 #55565b,
+    .4px calc(var(--deck-depth)*.3) 0 #18191c,
+    .6px calc(var(--deck-depth)*.45) 0 #494a4f,
+    .8px calc(var(--deck-depth)*.6) 0 #17181b,
+    1px calc(var(--deck-depth)*.8) 0 #414247,
+    1.2px var(--deck-depth) 0 #1d1e22,
+    1px calc(var(--deck-depth) + 4px) 9px #000a;
+}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#10131c url('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1') center/100% 100% no-repeat}
+.shared-playmat .opponent .arena-dock .life-deck-stack::before{transform:rotate(180deg)}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-0{--deck-depth:0px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-1{--deck-depth:1px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-2{--deck-depth:2px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-3{--deck-depth:3px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-4{--deck-depth:4px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-5{--deck-depth:5px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-6{--deck-depth:6px}
+.arena-table-page .shared-playmat .arena-dock .life-deck-empty{background:#180e1424;border:1.5px solid #ecd6dd70;border-radius:6px;box-shadow:none}
+@container player-badge (max-width:360px){
+  .shared-playmat .player-badge{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-areas:'avatar name' 'stats stats';gap:3px 8px;padding-inline:28px}
+  .shared-playmat .opponent .player-badge{grid-template-columns:minmax(0,1fr) 28px;grid-template-areas:'name avatar' 'stats stats'}
+  .shared-playmat .player-avatar{grid-area:avatar}
+  .shared-playmat .player-name{grid-area:name}
+  .shared-playmat .player-badge .badge-stats{grid-area:stats;justify-self:center;margin:0}
+}
+
+/* Card art floats over the dimmed table; Mastery has one centered action. */
+html[data-site-design=v2] body.arena-table-page #close-card-zoom{display:grid;place-items:center;width:40px;height:40px;padding:6px;color:#fff;background:none;border:0;box-shadow:none;border-radius:0}
+html[data-site-design=v2] body.arena-table-page .table-card-preview #close-card-zoom{
+  width:50px!important;height:50px!important;padding:4px!important;margin:0 max(0px,calc((100% - var(--preview-card-width)) / 2)) 4px auto;
+  color:#fff!important;filter:drop-shadow(0 1px 2px #130406);
+}
+.table-card-preview #close-card-zoom .site-close-icon{display:none!important}
+.table-card-preview #close-card-zoom::before{
+  content:"";display:block;width:42px;height:42px;background:currentColor;
+  -webkit-mask:var(--nav-close-shape) center/contain no-repeat;mask:var(--nav-close-shape) center/contain no-repeat;
+}
+
+html[data-site-design=v2] body.arena-table-page #inspect .inspect-actions button{background:#b50d1b;border:1px solid #d14a55;color:#fff;box-shadow:0 2px 8px #0006;opacity:1}
+html[data-site-design=v2] body.arena-table-page #inspect .inspect-actions button:hover:not(:disabled){background:#cd1828}
+html[data-site-design=v2] body.arena-table-page #inspect .inspect-actions button:disabled{background:#30343b;border-color:#62666e;color:#e0e2e7;opacity:1}
+
+/* An explicit SVG remains centered at every font size and fullscreen state. */
+.arena-fullscreen-toggle::before{content:none}
+.fullscreen-icon{display:block;width:22px;height:22px;flex:none}
+.fullscreen-exit,.arena-expanded .fullscreen-enter{display:none}
+.arena-expanded .fullscreen-exit{display:block}
+html[data-site-design=v2] body.arena-table-page .turn-bar>.arena-fullscreen-toggle{width:42px;height:42px;min-width:42px;min-height:42px;padding:9px;gap:0;align-self:center;line-height:1}
+.turn-bar .fullscreen-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Short event cards make the Battle Log readable without tall panels. */
+.arena-table-page #battle-log-content{padding:8px;gap:8px}
+.arena-table-page #battle-log #log{max-height:min(54dvh,470px);line-height:1.4}
+.arena-table-page #log .battle-entry{display:flex;align-items:flex-start;gap:8px;margin:0 0 5px;padding:8px;border:0;border-left:2px solid #9d3e4a;border-radius:5px;background:#3e1e264d;font-size:11px}
+.arena-table-page #log .battle-opponent{border-left-color:#617a91;background:#25333f66}
+.arena-table-page #log .battle-system{border-left-color:#666d76;background:#2c303566}
+.battle-entry-art{width:34px;height:48px;object-fit:contain;flex:none;border-radius:2px}
+.battle-entry-icon{display:grid;place-items:center;width:26px;min-height:28px;flex:none;color:#f1b0b6;font-size:21px;font-weight:700}
+.battle-opponent .battle-entry-icon{color:#bed6e9}
+.battle-entry-body{flex:1;min-width:0}
+.battle-entry-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;margin-bottom:3px}
+.battle-entry-heading>strong{font-size:11px;color:#fff;overflow-wrap:anywhere}
+.battle-entry-kind{font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:#c9ced5}
+.arena-table-page #log .battle-entry time{margin-left:auto;margin-right:0;font-size:9px;white-space:nowrap;color:#9ca7b1}
+.arena-table-page #log .battle-entry p{font-size:11px;line-height:1.45;margin:0;color:#e1e3e8;overflow-wrap:anywhere}
+.arena-table-page #log .battle-turn{padding:8px 3px;margin:2px 0;border:0;font-size:10px;font-weight:700;color:#e6bec4}
+.arena-table-page #battle-log #chat-form{margin-top:0}
+@media(prefers-reduced-motion:reduce){html[data-site-design=v2] body.arena-table-page main :is(#turn-bar,#setup-bar) button.arena-command{animation:none;transition:none}}
+
+/* A deliberate setup choice, with private outgoing cards handled by the room. */
+body.arena-table-page #sensei-setup{width:min(600px,94vw);padding:22px;background:#191b20;border:1px solid #4b4e55}
+#sensei-setup .dialog-heading{gap:16px}
+#sensei-setup h2{font-size:22px}
+#sensei-setup h3{margin:18px 0 8px;font-size:15px}
+#sensei-setup [data-close-sensei]{flex:none;font-size:30px;line-height:1;background:none;border:0;color:#fff;padding:0 5px}
+.sensei-setup-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.sensei-setup-options label{display:flex;align-items:center;gap:9px;min-width:0;margin:0;padding:8px;background:#24272d;border:1px solid #4b4e55;border-radius:7px;cursor:pointer}
+.sensei-setup-options label:has(:checked){border-color:#e25361;background:#48212a}
+.sensei-setup-options input{width:18px;height:18px;margin:0;flex:none;accent-color:#cb2137}
+.sensei-setup-options img{width:42px;height:59px;object-fit:contain;flex:none}
+.sensei-setup-options span{overflow-wrap:anywhere;font-size:12px}
+#sensei-selection-detail{font-size:12px;color:#d8dce2;min-height:2.8em}
+.sensei-setup-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+html[data-site-design=v2] body.arena-table-page #sensei-setup button[data-confirm-sensei]{background:#b50d1b;border-color:#d14a55;color:#fff}
+html[data-site-design=v2] body.arena-table-page #sensei-setup button[data-skip-sensei],html[data-site-design=v2] body.arena-table-page #sensei-setup button:disabled{background:#30343b;border:1px solid #62666e;color:#e0e2e7;opacity:1}

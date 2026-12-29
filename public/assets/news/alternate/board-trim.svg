@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 80" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#86272c"/>
+      <stop offset=".16" stop-color="#d83f43"/>
+      <stop offset=".5" stop-color="#a32933"/>
+      <stop offset=".84" stop-color="#d83f43"/>
+      <stop offset="1" stop-color="#86272c"/>
+    </linearGradient>
+  </defs>
+  <path d="M3 74 39 30h72l15-16h748l15 16h72l36 44" stroke="url(#ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>

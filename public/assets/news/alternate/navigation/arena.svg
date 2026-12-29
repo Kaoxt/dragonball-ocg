@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="405" height="87" viewBox="0 0 405 87">
+  <!-- M PLUS 1 Black, using the navigation's 28-degree shear. -->
+  <defs><g id="letters">
+    <path d="M0.6 0 23.1 -73H50.1L72.6 0H50.6L36.7 -56H36.5L22.6 0ZM17.1 -13.5V-30H56.1V-13.5Z"/>
+    <path d="M79.2 0V-73H104.4Q121.1 -73 129.15 -67.2Q137.2 -61.4 137.2 -49.5Q137.2 -37.8 129.85 -31.6Q122.5 -25.4 108.5 -25.4H89.2V-40H105.4Q111.3 -40 114 -42.05Q116.7 -44.1 116.7 -48.5Q116.7 -52.9 114 -54.95Q111.3 -57 105.4 -57H99.2V0ZM120.2 0 94.3 -32.7H115.5L142.2 0Z"/>
+    <path d="M150.6 0V-73H203.6V-57H170.6V-45.2H201.6V-29.8H170.6V-16H203.6V0Z"/>
+    <path d="M214.7 0V-73H234.7L256.5 -34H256.7V-73H276.7V0H256.7L234.9 -39H234.7V0Z"/>
+    <path d="M283.3 0 305.8 -73H332.8L355.3 0H333.3L319.4 -56H319.2L305.3 0ZM299.8 -13.5V-30H338.8V-13.5Z"/>
+  </g></defs>
+  <g transform="translate(4 76) skewX(-28)">
+    <use href="#letters" transform="translate(7 7)" fill="#000"/>
+    <use href="#letters" stroke="#000" stroke-width="4" stroke-linejoin="round" fill="#fff" paint-order="stroke fill"/>
+  </g>
+</svg>
