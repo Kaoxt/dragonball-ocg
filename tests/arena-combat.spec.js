@@ -28,7 +28,7 @@ test('two seats see combat reveals and a defender can keep a block, reconnect, a
     }
     for(const [i,page] of pages.entries()) {
       const deck = practiceDeck(!!i);
-      await page.locator('#lobby-import').click();
+      await page.selectOption('#lobby-deck','@import');
       await page.locator('#deck-text').fill(JSON.stringify(deck));
       await page.locator('#deck-form button[type=submit]').click();
     }
@@ -117,7 +117,7 @@ test('two seats see combat reveals and a defender can keep a block, reconnect, a
   }
 });
 
-test('a public table is unlisted on join and both players stay in chat until the host starts setup',async({browser,baseURL})=>{
+test('a public table is unlisted on join and both players stay in chat until the host starts setup',async({browser,baseURL},info)=>{
   test.setTimeout(90000);
   const host=await browser.newPage({baseURL,viewport:{width:1240,height:900}});
   const guest=await browser.newPage({baseURL,viewport:{width:390,height:844}});
@@ -132,6 +132,11 @@ test('a public table is unlisted on join and both players stay in chat until the
     await expect(host.locator('#match-room #leave-match')).toBeVisible();
     await expect(host.locator('#table')).toBeHidden();
     await expect(host.locator('[data-action=start]')).toBeDisabled();
+    await expect(host.locator('#match-room #chat')).toBeInViewport();
+    await host.locator('#chat').fill('Want to play Expanded?');
+    await host.locator('#chat').press('Enter');
+    await expect(host.locator('.match-self p')).toHaveText('Want to play Expanded?');
+    await host.screenshot({path:info.outputPath('waiting-host.png')});
     await guest.goto('/arena/');
     await guest.locator('#name').fill('Guest');
     await guest.selectOption('#arena-format','z');
@@ -145,9 +150,17 @@ test('a public table is unlisted on join and both players stay in chat until the
       await expect(page.locator('#close-match-chat')).toBeHidden();
     }
     await expect.poll(async()=>(await tables()).some(t=>t.id===room)).toBe(false);
+    await expect(guest.locator('.match-rival p')).toHaveText('Want to play Expanded?');
+    await host.locator('#chat').fill('Good luck!');
     await guest.locator('#chat').fill('Ready!');
     await guest.locator('#chat').press('Enter');
     await expect(host.locator('.match-rival p')).toHaveText('Ready!');
+    await expect(host.locator('#chat')).toHaveValue('Good luck!');
+    await guest.reload();
+    await expect(guest.locator('#match-room .match-self p')).toHaveText('Ready!');
+    await expect(guest.locator('#match-room .match-rival p')).toHaveText('Want to play Expanded?');
+    await expect(guest.locator('#match-room #chat')).toBeInViewport();
+    await guest.screenshot({path:info.outputPath('guest-chat.png')});
     await host.getByRole('button',{name:'Go to Table'}).click();
     for(const page of [host,guest]){
       await expect(page.locator('#match-room')).toBeHidden();
@@ -155,7 +168,10 @@ test('a public table is unlisted on join and both players stay in chat until the
       await expect(page.locator('.shared-playmat')).toBeVisible();
       await expect(page.locator('#setup-bar .setup-format')).toHaveText('Expanded');
     }
+    await guest.selectOption('#advancement-choice','discard');
+    await expect(host.locator('#battle-log #log')).toContainText('will advance using 10 discarded cards.');
     await guest.reload();
+    await expect(guest.locator('#advancement-choice')).toHaveValue('discard');
     await expect(guest.locator('#table')).toBeVisible();
     await expect(guest.locator('#match-room')).toBeHidden();
     await guest.locator('#battle-log-toggle').click();
@@ -164,4 +180,20 @@ test('a public table is unlisted on join and both players stay in chat until the
   } finally {
     await host.close();await guest.close();
   }
+});
+
+test('leaving an open table clears the chat draft before practice',async({page},info)=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/arena/');
+  await page.locator('#name').fill('Mobile host');
+  await page.locator('#create').click();
+  const back=page.getByRole('button',{name:'Back to Lobby'});
+  await expect(back).toBeInViewport();
+  await expect(page.locator('#match-room [data-action=start]')).toBeDisabled();
+  await page.screenshot({path:info.outputPath('mobile-host.png')});
+  await page.locator('#chat').fill('An unsent message');
+  await back.click();
+  await page.locator('#practice').click();
+  await expect(page.locator('.shared-playmat #start-practice-match')).toBeVisible();
+  await expect(page.locator('#battle-log #chat')).toHaveValue('');
 });
