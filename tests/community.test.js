@@ -1614,6 +1614,7 @@ test('legacy links remain unlisted and forum restrictions roll back failed publi
 
 test('official OCG decks publish once with independent shares, PNG codes and discussions',async()=>{
  const {publishOfficialDecks}=await import('../src/community/official-decks.js');
+ const avatar='/assets/news/navigation-logo-456.webp';
  const {catalog}=await import('../public/cards/catalog.js');
  const {encodeDeck,decodeDeck}=await import('../public/decks/deck-code.js');
  const {exportDeck,deckSize}=await import('../public/decks/store.js');
@@ -1629,6 +1630,8 @@ test('official OCG decks publish once with independent shares, PNG codes and dis
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_members').first().n,0);
  db.prepare('UPDATE forum_settings SET posting_open=1').run();
  assert.equal(publishOfficialDecks(db),true);
+ const publisher=db.prepare("SELECT * FROM forum_members WHERE user_id='publisher:dragonballocg'").first();
+ assert.equal(publisher.avatar_url,avatar);
  assert.equal(publishOfficialDecks(db),false);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM auth_accounts').first().n,0);
  const {decks}=await get('list=1');
@@ -1651,12 +1654,26 @@ test('official OCG decks publish once with independent shares, PNG codes and dis
   assert.deepEqual(exportDeck(imported),exportDeck(deck));
   const {data}=await f.forum(null,null,{view:'topic',id:info.topic_id});
   assert.equal(data.topic.author,info.author);
+  assert.equal(data.topic.avatar_url,avatar);
   assert.equal(data.topic.deck.share_id,info.share_id);
   assert.equal(data.topic.deck.format,info.format);
  }
  db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(decks[0].topic_id).run();
+ // Simulate a deployment from before the publisher had an avatar and a member
+ // with the same display name. Only the original publisher may be updated.
+ db.prepare("UPDATE forum_members SET avatar_url='' WHERE id=?").bind(publisher.id).run();
+ db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES('other','other',?,?)")
+   .bind(publisher.author,publisher.created_at).run();
  assert.equal(publishOfficialDecks(db),false);
+ assert.deepEqual(db.prepare('SELECT * FROM forum_members WHERE id=?').bind(publisher.id).first(),publisher);
+ assert.equal(db.prepare("SELECT avatar_url FROM forum_members WHERE id='other'").first().avatar_url,'');
+ assert.equal((await f.forum(null,null,{view:'member',id:publisher.id})).data.member.avatar_url,avatar);
  assert.deepEqual((await get('list=1')).decks,decks.slice(1));
+ // The release marker and publisher identity must agree.
+ db.prepare("UPDATE auth_settings SET value='other' WHERE key='official-decks-2026-12-24'").run();
+ db.prepare("UPDATE forum_members SET avatar_url='' WHERE id=?").bind(publisher.id).run();
+ assert.equal(publishOfficialDecks(db),false);
+ assert.equal(db.prepare("SELECT COUNT(*) AS n FROM forum_members WHERE avatar_url<>''").first().n,0);
 });
 
 test('Arena reports persist a bounded public log with server identity and admin-only access', async () => {

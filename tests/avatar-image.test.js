@@ -33,6 +33,8 @@ test('Forums and Arena share the profile fallback and keep working avatars',()=>
  const document={documentElement:{dataset:{defaultAvatar:DEFAULT_AVATAR}},addEventListener(type,fn){if(type==='error')onError=fn;}};
  vm.runInNewContext(read('forum/media.js'),{window,document,URL});
  const forumAvatar=url=>window.DragonIssueMedia.avatar('Player',url).match(/src="([^"]+)"/)[1];
+ assert.equal(forumAvatar('/assets/news/navigation-logo-456.webp'),'/assets/news/navigation-logo-456.webp');
+ assert.equal(forumAvatar('/assets/news/navigation-logo-456.webp/other'),DEFAULT_AVATAR);
  for(const url of ['',undefined,'/assets/default-avatar-dragonball.webp?v=20261103-card-back']){
   assert.equal(forumAvatar(url),DEFAULT_AVATAR);
   assert.equal(arenaAvatar(url),DEFAULT_AVATAR);

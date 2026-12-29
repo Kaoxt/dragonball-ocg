@@ -5,6 +5,10 @@ body{background:#050608;color:#f1f1f5;font-family:var(--font-ui)}.issues-shell{-
 
 /* The initial is a fallback only; it must never paint over an avatar image. */
 .issue-avatar:has(>img)>span{visibility:hidden}
+/* Keep the whole official deck publisher wordmark inside the circular crop. */
+.issue-avatar img[src="/assets/news/navigation-logo-456.webp"] {
+  box-sizing:border-box; object-fit:contain; padding:5%; background:#090909;
+}
 
 /* Shared select treatment for Issues and Discussions, including their forms. */
 .issues-shell select,#issue-dialog select{-webkit-appearance:none;appearance:none;padding-right:46px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c3c5d5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px 16px;color-scheme:dark}
