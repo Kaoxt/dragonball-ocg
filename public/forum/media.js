@@ -1,17 +1,18 @@
 (() => {
   'use strict';
   const drafts = new WeakMap();
-  const defaultAvatar = document.documentElement.dataset.defaultAvatar || '/assets/default-avatar-dragonball.webp?v=20261103-card-back';
+  const defaultAvatar = name => window.DragonDefaultAvatar?.(name) || document.documentElement.dataset.defaultAvatar || '/assets/default-avatar-dragonball.webp?v=20261103-card-back';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function avatar(author, url, color) {
     let safe = /^\/api\/avatars\/[0-9a-f-]{36}$/.test(url || '') ? url : ''; try { const u = new URL(url); if(u.protocol === 'https:') safe = u.href; } catch {}
-    return `<span class="issue-avatar" aria-hidden="true"><span>${esc((author || 'N')[0].toUpperCase())}</span><img src="${esc(safe || defaultAvatar)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
+    return `<span class="issue-avatar" aria-hidden="true"><span>${esc((author || 'N')[0].toUpperCase())}</span><img data-avatar-name="${esc(author)}" src="${esc(safe || defaultAvatar(author))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
   }
   document.addEventListener('error', event => {
     const image = event.target;
     if (!image.matches?.('.issue-avatar img')) return;
-    if (image.getAttribute('src') === defaultAvatar) image.remove();
-    else image.setAttribute('src', defaultAvatar);
+    const fallback = defaultAvatar(image.dataset?.avatarName);
+    if (image.getAttribute('src') === fallback) image.remove();
+    else image.setAttribute('src', fallback);
   }, true);
   function gallery(images) {
     return `<div class="issue-images">${(images || []).filter(url => /^\/api\/issues\/\d+\/images\/[0-2](\?comment=\d+)?$/.test(url)).map((url,i) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open attached image ${i+1}"><img src="${esc(url)}" alt="Attached error screenshot ${i+1}" loading="lazy"></a>`).join('')}</div>`;

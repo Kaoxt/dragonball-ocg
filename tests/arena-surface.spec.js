@@ -732,7 +732,8 @@ for(const width of [360,1280])test(`public table list follows the host format an
   await expect(page.locator('#tables-count')).toHaveText('1');
   await expect(page.locator('#open-tables time')).toHaveText('2 min');
   const avatar=page.locator('#open-tables img.avatar');
-  await expect(avatar).toHaveAttribute('src','/assets/icons/default-avatar.svg');
+  await expect(avatar).toHaveAttribute('src',await page.evaluate(name=>window.DragonDefaultAvatar(name),host));
+  await expect(page.locator('#open-tables strong b')).toHaveCSS('color','rgb(255, 255, 255)');
   await avatar.evaluate(img=>img.decode());
   await expect(avatar).toHaveCSS('width',width===360?'22px':'33px');
   await page.locator('#open-create').click();

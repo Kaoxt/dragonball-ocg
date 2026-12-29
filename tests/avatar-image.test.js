@@ -4,6 +4,25 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {DEFAULT_AVATAR,arenaAvatar} from '../public/arena-identity.js';
 
+test('default profile colors are stable across case, whitespace and pages, with no user text in the icon',()=>{
+ const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8');
+ const window={};
+ vm.runInNewContext(read('account/avatar-colors.js'),{window});
+ const icon=window.DragonDefaultAvatar;
+ assert.equal(icon('  Player One '),icon('player one'));
+ assert.equal(icon('ＧＡＭＥ'),icon('game'));
+ const icons=new Set(Array.from({length:120},(_,i)=>icon('Player '+i)));
+ assert.ok(icons.size>=8);
+ assert.ok([...icons].some(url=>decodeURIComponent(url).includes('#ca1033')));
+ assert.ok(!decodeURIComponent(icon('<script>')).includes('script'));
+ for(const page of ['forums/index.html','forums/admin/index.html','arena/index.html']){
+  assert.match(read(page),/src="\/account\/avatar-colors\.js[^"]*" defer/);
+ }
+ const document={addEventListener(){}};
+ vm.runInNewContext(read('forum/media.js'),{window,document,URL});
+ assert.equal(window.DragonIssueMedia.avatar('player one','').match(/src="([^"]+)"/)[1],icon('Player One'));
+});
+
 test('Forums and Arena share the profile fallback and keep working avatars',()=>{
  const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8');
  for(const page of ['forums/index.html','forums/admin/index.html','arena/index.html']){

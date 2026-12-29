@@ -1,6 +1,6 @@
 import {formats} from './arena-formats.js?v=20261228-regional-deck';
 import {validRoom} from './arena-session.js?v=20261229-match-chat';
-import {arenaAvatar, DEFAULT_AVATAR} from './arena-identity.js?v=20261229-default-avatar';
+import {setArenaAvatar} from './arena-identity.js?v=20261229-avatar-colors';
 
 const $ = id => document.getElementById(id);
 
@@ -13,8 +13,7 @@ function tableRow(table, join) {
   avatar.alt = '';
   avatar.loading = 'lazy';
   avatar.referrerPolicy = 'no-referrer';
-  avatar.addEventListener('error', () => { avatar.src = DEFAULT_AVATAR; }, {once:true});
-  avatar.src = arenaAvatar(table.avatarUrl);
+  setArenaAvatar(avatar,table.avatarUrl,table.host);
   name.textContent = table.host;
   host.append(avatar, name);
   const format = document.createElement('span'), wait = document.createElement('time');

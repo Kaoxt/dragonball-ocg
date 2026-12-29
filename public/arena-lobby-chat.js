@@ -1,4 +1,4 @@
-import {arenaAvatar, DEFAULT_AVATAR} from './arena-identity.js?v=20261229-default-avatar';
+import {setArenaAvatar} from './arena-identity.js?v=20261229-avatar-colors';
 import {element} from './decks/presentation.js?v=20261228-avatars';
 
 const $ = id => document.getElementById(id);
@@ -9,8 +9,7 @@ function messageRow({name,avatarUrl,at,text}) {
   const avatar = element('img','avatar');
   avatar.alt = '';
   avatar.referrerPolicy = 'no-referrer';
-  avatar.onerror = () => { avatar.onerror = null; avatar.src = DEFAULT_AVATAR; };
-  avatar.src = arenaAvatar(avatarUrl);
+  setArenaAvatar(avatar,avatarUrl,name);
   const detail = element('div'), sender = element('div','sender');
   const time = element('time','',clock.format(at));
   time.dateTime = new Date(at).toISOString();

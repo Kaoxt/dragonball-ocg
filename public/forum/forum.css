@@ -639,3 +639,5 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
 }
 #forum-content .forum-sort-dialog select:focus-visible {outline:2px solid #fa4969;outline-offset:2px}
 #forum-content dialog.forum-sort-dialog footer button[type]:hover {background:#d9143e}
+/* Name colors stay independent of the profile icon. */
+.community-page #forum-content :is(.forum-post-bar-author,.forum-author,.forum-topic-author-info a,.forum-profile-head h2) {color:#fff}

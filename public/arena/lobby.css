@@ -117,6 +117,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & #lobby-messages:empty::before {content:"Start a conversation or find an opponent.";color:var(--dim);font-size:13px;margin:auto;text-align:center}
   & .message {display:flex;gap:12px;align-items:flex-start;flex:none;overflow-wrap:anywhere}
   & .message .avatar {margin-top:3px}
+  & .sender b {color:white}
   & .sender {display:flex;align-items:baseline;gap:12px;font-size:12px}
   & .message time {flex:none;font-size:11px;color:#a6aab4;font-variant-numeric:tabular-nums}
   & .message p {margin:3px 0 0;color:#f0f1f6;font-size:14px;line-height:1.45;white-space:pre-wrap}
