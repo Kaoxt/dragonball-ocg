@@ -4,7 +4,8 @@
   const defaultAvatar = name => window.DragonDefaultAvatar?.(name) || document.documentElement.dataset.defaultAvatar || '/assets/default-avatar-dragonball.webp?v=20261103-card-back';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function avatar(author, url, color) {
-    let safe = /^\/api\/avatars\/[0-9a-f-]{36}$/.test(url || '') ? url : ''; try { const u = new URL(url); if(u.protocol === 'https:') safe = u.href; } catch {}
+    let safe = url === '/assets/news/navigation-logo-456.webp' || /^\/api\/avatars\/[0-9a-f-]{36}$/.test(url || '') ? url : '';
+    try { const u = new URL(url); if(u.protocol === 'https:') safe = u.href; } catch {}
     return `<span class="issue-avatar" aria-hidden="true"><span>${esc((author || 'N')[0].toUpperCase())}</span><img data-avatar-name="${esc(author)}" src="${esc(safe || defaultAvatar(author))}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`;
   }
   document.addEventListener('error', event => {

@@ -1,5 +1,5 @@
 import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261229-avatar-colors';
-import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-avatar-colors';
+import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-lobby-session';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
 import {setupMatchResults} from './arena-results.js?v=20261228-avatars';
@@ -23,7 +23,7 @@ import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261228-regional-deck';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
-import { setupArenaReports } from './arena-reports.js?v=20261228-reports';
+import { setupArenaReports } from './arena-reports.js?v=20261229-report-replies';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20261228-regional-deck';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
@@ -155,6 +155,8 @@ async function resumeTable(id) {
   }
 }
 async function restoreTable() {
+  // Open explicit chat notifications without discarding a saved table.
+  if (lobbyMessageId) return;
   await window.DragonSession?.ready;
   const saved = sessionToRestore(location.hash, readArenaSession());
   if (saved?.kind === 'room') { resumeTable(saved.room); return; }
@@ -1221,7 +1223,9 @@ $('join-form').onsubmit = e => { e.preventDefault(); join(false); };
 $('room-code').oninput = () => { $('join-error').textContent = ''; };
 const refreshTables = setupPublicTables(join);
 const showLobbyOptions = setupLobbyOptions();
-setupLobbyChat();
+const chatLink = new URLSearchParams(location.search).get('lobbyMessage');
+const lobbyMessageId = !location.hash && /^[1-9]\d{0,14}$/.test(chatLink) ? Number(chatLink) : null;
+setupLobbyChat(lobbyMessageId);
 $('practice').onclick = practice;
 $('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; hidePileCount(); battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
 $('concede').onclick = () => {

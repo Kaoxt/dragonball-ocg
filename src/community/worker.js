@@ -1,7 +1,7 @@
 import { mailSchema, mailRequest } from './mail.js';
 import { uploadSchema, uploadRequest } from './uploads.js';
 import { arenaReportsSchema, arenaReportsRequest } from './arena-reports.js';
-import { arenaChatSchema, arenaChatRequest } from './arena-chat.js';
+import { arenaChatSchema, arenaChatRequest, presenceWindow } from './arena-chat.js';
 import { arenaLobbySchema, setArenaTable, listArenaTables, setArenaInvite, resolveArenaInvite, clearArenaInvite } from './arena-lobby.js';
 import { decksRequest } from './decks-api.js';
 import { publishOfficialDecks } from './official-decks.js';
@@ -33,7 +33,16 @@ export class Community extends DurableObject{
  clearArenaInvite(id){clearArenaInvite(this.db,id);}
  async fetch(request){
   const u=new URL(request.url);
-  if(u.pathname==='/api/arena-lobby')return arenaChatRequest(request,this.communityEnv,this.arenaVisitors);
+  if(u.pathname==='/api/arena-lobby'){
+   const response=await arenaChatRequest(request,this.communityEnv,this.arenaVisitors);
+   // Keep recent check-ins in memory across the object's idle hibernation
+   // interval. Leave no timer or visitor history once everyone is gone.
+   if(response.ok){
+    clearTimeout(this.visitorExpiry);
+    this.visitorExpiry=setTimeout(()=>this.arenaVisitors.clear(),presenceWindow);
+   }
+   return response;
+  }
   if(u.pathname==='/api/mail'||u.pathname.startsWith('/api/mail/')||u.pathname==='/api/admin/mailboxes')return mailRequest(request,this.communityEnv);
   if(u.pathname.startsWith('/api/admin/uploads')||u.pathname.startsWith('/api/files/'))return uploadRequest(request,this.communityEnv);
   if(u.pathname.startsWith('/api/avatars/')||['/api/auth/avatar','/api/auth/avatar-remove'].includes(u.pathname))return avatarRequest(request,this.communityEnv);

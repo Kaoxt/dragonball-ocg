@@ -53,11 +53,11 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & .lobby-title h1 {margin:0;padding:0;line-height:1}
   & .lobby-title img {display:block;width:clamp(142px,13.05vw,178px);height:auto}
   & .lobby-online {margin:8px 0 0 6px;display:flex;align-items:center;gap:9px;font-size:13px;color:#f0f1f5}
-  & .lobby-online::before, & #lobby-chat .lobby-bar::after {
+  & .lobby-online::before, & #lobby-members-toggle::before {
     content:"";display:block;width:8px;height:8px;border-radius:50%;
     background:#60dc78;box-shadow:0 0 9px #51dc664d;
   }
-  &:not(.connected) .lobby-online::before,&:not(.connected) #lobby-chat .lobby-bar::after {background:#8c939e;box-shadow:none}
+  &:not(.connected) .lobby-online::before {background:#8c939e;box-shadow:none}
   /* Retain the original fan angles and stacking from battle-theme.css. */
   & .lobby-card-fan {position:absolute;inset:0 25%;width:auto;height:100%;margin:0;z-index:-1}
   & .lobby-card-fan img {height:80%;width:auto;top:8%;border-radius:6% / 4.3%;box-shadow:0 4px 12px #0009}
@@ -107,28 +107,89 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & .lobby-deck img {width:28px;height:auto;transform:rotate(-9deg);border-radius:2px;box-shadow:1px 1px 3px #000}
   & #lobby-deck {font-size:14px;font-weight:600}
   & #lobby-deck-status {grid-column:1/-1;font-size:12px}
-  & #lobby-chat {grid-area:chat;display:flex;flex-direction:column;min-height:385px;min-width:0}
+  & #lobby-chat {grid-area:chat;display:flex;flex-direction:column;min-height:410px;min-width:0}
   & #lobby-chat .lobby-bar>svg {color:#f23256;width:22px;height:22px}
-  & #lobby-chat .lobby-bar::after {margin-left:auto;margin-right:3px}
+  & #lobby-chat #lobby-members-toggle {margin-left:auto;gap:7px;padding:0 6px;height:36px;font-weight:600;font-size:12px}
+  & #lobby-chat #lobby-members-toggle:hover {background:#ffffff12}
+  & #lobby-members-toggle svg {width:15px;height:15px;color:var(--dim)}
+  & #lobby-members-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+  & #lobby-members {
+    flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:9px 18px;
+    list-style:none;margin:0;padding:12px 0;border-bottom:1px solid var(--line);
+    max-height:90px;overflow:auto;overscroll-behavior:contain;
+  }
+  & #lobby-members:focus-visible {outline:2px solid #ffb1bf;outline-offset:2px}
+  & #lobby-members li {max-width:100%;display:flex;align-items:center;gap:7px;font-size:12px;color:white;overflow-wrap:anywhere}
+  & #lobby-chat #lobby-members button {font:inherit;white-space:normal;gap:7px;text-align:left}
+  & #lobby-members button:hover b {text-decoration:underline;text-underline-offset:3px}
+  & #lobby-members button:focus-visible {outline-offset:-1px}
+  & #lobby-members .avatar {width:28px;height:28px}
+  & #lobby-members #lobby-guests {color:var(--dim);min-height:28px}
+  & #lobby-guests svg {width:17px;height:17px;stroke-width:1.7}
   & #lobby-messages {
-    height:0;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+    contain:size;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
     display:flex;flex-direction:column;gap:28px;padding:22px 0 25px;list-style:none;margin:0;
   }
   & #lobby-messages:empty::before {content:"Start a conversation or find an opponent.";color:var(--dim);font-size:13px;margin:auto;text-align:center}
   & .message {display:flex;gap:12px;align-items:flex-start;flex:none;overflow-wrap:anywhere}
   & .message .avatar {margin-top:3px}
   & .sender b {color:white}
-  & .sender {display:flex;align-items:baseline;gap:12px;font-size:12px}
-  & .message time {flex:none;font-size:11px;color:#a6aab4;font-variant-numeric:tabular-nums}
+  & .sender {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12px}
+  & .message time,& .edited {flex:none;font-size:11px;color:#a6aab4;font-variant-numeric:tabular-nums}
   & .message p {margin:3px 0 0;color:#f0f1f6;font-size:14px;line-height:1.45;white-space:pre-wrap}
+  & .message .lobby-mention {color:#ff91a8}
+  & .message.lobby-target {background:#d80a352b;box-shadow:0 0 0 8px #d80a352b;border-radius:3px}
+  & .message-controls {display:flex;gap:4px;margin:2px 0 -6px -5px}
+  & #lobby-chat :is(.message-controls,#lobby-editing,#lobby-image-preview) button {
+    min-height:28px;padding-inline:6px;font-size:12px;font-weight:600;color:var(--dim);
+  }
+  & #lobby-chat :is(.message-controls,#lobby-editing,#lobby-image-preview) button:hover {color:white;background:#ffffff14}
+  & #lobby-chat .message-controls button:last-child {color:#ff91a8}
+  & .lobby-attachment {display:block;margin-top:6px;width:fit-content;max-width:100%}
+  & .lobby-attachment img {display:block;background:#101216;border-radius:5px;width:180px;max-width:100%;height:112px;object-fit:contain}
+  & #lobby-editing,& #lobby-image-preview {display:flex;align-items:center;justify-content:space-between;color:white;font-size:12px;gap:10px}
+  & #lobby-image-preview img {height:48px;width:72px;object-fit:contain;background:#101216;margin:4px 0;border-radius:4px}
+  & #lobby-image-status {font-size:12px;color:var(--dim);padding-block:4px}
   & #lobby-chat-status {font-size:13px;color:#ff96a6;padding-block:10px}
   & #lobby-chat-form, & #lobby-chat-login {flex:none;height:var(--bottom);display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);margin:0}
   & #lobby-chat-login {color:white;text-decoration:underline;text-underline-offset:4px;font-size:13px;font-weight:600;justify-content:center}
-  & #lobby-input {flex:1}
+  & #lobby-chat-form {position:relative}
+  & .lobby-compose {
+    display:flex;align-items:center;flex:1;background:#161b20;border:1px solid #424951;
+    border-radius:5px;height:42px;padding-right:3px;
+  }
+  & .lobby-compose:focus-within {border-color:#d7dce2}
+  & #lobby-chat .lobby-compose button {flex:none;width:33px;height:36px;color:var(--dim)}
+  & #lobby-chat .lobby-compose #lobby-tag {font-size:19px;font-weight:600}
+  & #lobby-chat .lobby-compose button:is(:hover,[aria-expanded=true]) {color:white;background:#ffffff10}
+  & #lobby-chat #lobby-input {flex:1;padding:0 4px 0 10px;background:none;border:0;height:100%;text-overflow:ellipsis;outline:none}
+  & #lobby-input::placeholder {font-size:13px}
+  & #lobby-emojis, & #lobby-mention-picker {
+    position:absolute;z-index:2;bottom:calc(50% + 26px);width:100%;overflow:auto;
+    border:1px solid #424951;border-radius:6px;background:#171b21;box-shadow:0 6px 22px #0009;
+  }
+  & #lobby-emojis {display:grid;grid-template-columns:repeat(6,1fr);padding:6px;right:0;max-width:294px;max-height:40dvh}
+  & #lobby-chat #lobby-emojis button {font-size:21px;height:42px}
+  & #lobby-chat #lobby-emojis button:hover {background:#ffffff15}
+  & #lobby-mention-status {padding:12px;color:var(--dim);font-size:13px}
+  & #lobby-mention-list {position:relative;max-height:min(220px,33dvh);overflow:auto;overscroll-behavior:contain}
+  & #lobby-chat #lobby-mention-list button {
+    width:100%;min-height:44px;padding:7px 12px;gap:10px;justify-content:flex-start;text-align:left;
+    white-space:normal;overflow-wrap:anywhere;border-radius:0;
+  }
+  & #lobby-chat #lobby-mention-list button[aria-selected=true] {background:#b614333f;box-shadow:inset 3px 0 var(--news-red)}
+  & #lobby-mention-list .avatar {width:28px;height:28px}
   & #lobby-send {width:90px;height:42px;flex:none}
   & #lobby-chat #lobby-send {border-radius:6px}
   & #lobby-send svg {width:16px}
-  & :is(#lobby-messages,#open-tables) {scrollbar-width:thin;scrollbar-color:#555960 transparent}
+  & :is(#lobby-messages,#lobby-members,#open-tables) {scrollbar-width:thin;scrollbar-color:#555960 transparent}
+  @media(max-width:1080px) and (min-width:751px),(max-width:440px) {
+    & #lobby-chat .lobby-compose button {width:30px}
+    & #lobby-chat #lobby-send {width:47px}
+    & #lobby-send svg {width:19px}
+    & #lobby-editing[hidden] ~ form #lobby-send span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & #lobby-editing:not([hidden]) ~ form #lobby-send svg {display:none}
+  }
   @media(max-width:1100px){
     --in:18px;column-gap:14px;--columns:1.35fr 1fr .73fr 68px;
     & :is(.lobby-columns,#open-tables li) {padding:0}
@@ -197,7 +258,8 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     & #tables-expand {display:flex;width:100%;height:40px;font-weight:500;font-size:12px}
     & #tables-expand::after {content:"";width:14px;height:14px;background:url(/assets/icons/chevron-down.svg) center/contain no-repeat}
     & .expanded #tables-expand::after {transform:rotate(180deg)}
-    & #lobby-chat {min-height:326px}
+    & #lobby-chat {min-height:385px}
+    & #lobby-members {gap:8px 14px;padding:10px 0;max-height:85px}
     & #lobby-messages {gap:16px;padding:17px 0 19px}
     & .message .avatar {width:30px;height:30px}
     & .message p {font-size:13px;margin:1px 0 0}
@@ -205,7 +267,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     & #lobby-chat .lobby-bar>svg {width:19px}
     & #lobby-chat-form {gap:8px}
     & #lobby-send {width:77px;gap:6px}
-    & #lobby-input, & #lobby-send {height:39px}
+    & .lobby-compose, & #lobby-send {height:39px}
     & .option-fields, & [data-mode=create] .option-fields {grid-template-columns:1fr 1fr;gap:12px}
     & .option-fields :is(input,select), & #lobby-input {font-size:16px}
     & .option-fields button {margin-top:24px}

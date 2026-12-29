@@ -5,7 +5,7 @@ import { IssueError, profileIdentity, textField } from './issues.js';
 import { assertSameOrigin, isAdminUser, readSession, refreshSessionIfNeeded } from './session.js';
 import { messageSchema } from './forum-messages.js';
 import { reportSchema } from './forum-reports.js';
-import { notificationSchema } from './forum-mentions.js';
+import { migrateNotificationSources, notificationSchema } from './forum-mentions.js';
 const schemas = new WeakMap();
 
 async function addColumns(db,table,definitions) {
@@ -80,6 +80,7 @@ export async function forumDb(env) {
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
     await migrateSubforums(db);
     await addColumns(db,'forum_notifications',{followed_category_id:'INTEGER REFERENCES forum_categories(id)',reason:'TEXT'});
+    await migrateNotificationSources(db);
     await db.prepare('CREATE INDEX IF NOT EXISTS forum_categories_section ON forum_categories(section_id,position,id)').run();
     const columns=await db.prepare('PRAGMA table_info(forum_topics)').all();
     if(!columns.results.some(c=>c.name==='news_category')){

@@ -2,6 +2,7 @@
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icon=path=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
  const chevron=icon('m6 9 6 6 6-6'),message=icon('M21 11a8 8 0 0 1-8 8H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z'),bell=icon('M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4');
+ const settings=icon('M10 2h4l.5 2.6 2.6 1.5 2.5-.9 2 3.5-2 1.7v3.2l2 1.7-2 3.5-2.5-.9-2.6 1.5L14 22h-4l-.5-2.6-2.6-1.5-2.5.9-2-3.5 2-1.7v-3.2l-2-1.7 2-3.5 2.5.9 2.6-1.5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z');
  const mobileMenu=window.matchMedia('(max-width:899px), (max-width:1200px) and (orientation:portrait)');
  const isMobileMenu=()=>mobileMenu.matches;
  const syncAccountMode=()=>{const menu=document.querySelector('.account-dropdown');if(menu)menu.open=isMobileMenu();};
@@ -69,7 +70,7 @@
    const key=JSON.stringify([user.id,user.username,user.displayName,user.avatarUrl,user.isAdmin]);
    if(identity!==key){
     identity=key;
-    actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><a class="account-menu-profile" href="/account/"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span>'+icon('m9 5 7 7-7 7')+'</a><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
+    actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><div class="account-menu-profile"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span></div><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
     syncAccountMode();
     renderAlerts({});
     actions.querySelectorAll('img').forEach(image=>{image.onerror=()=>{image.onerror=null;image.hidden=false;image.src=defaultAvatar(avatarName);};});
@@ -93,7 +94,7 @@
    const count=n=>Math.max(0,Math.floor(Number(n)||0));
    const badge=n=>count(n)?'<span class="account-badge">'+count(n)+'</span>':'';
    const markup='<a href="/forums/#messages">'+message+'<span>Messages</span>'+badge(counts.messages)+'</a><a href="/forums/#notifications">'+bell+'<span>Notifications</span>'+badge(counts.notifications)+'</a>';
-   document.getElementById('community-nav-alerts').innerHTML=markup+'<a href="/mail/">'+icon('M3 5h18v14H3ZM3 5l9 7 9-7')+'<span>Mailbox</span></a>';
+   document.getElementById('community-nav-alerts').innerHTML='<a href="/account/">'+settings+'<span>Settings</span></a>'+markup+'<a href="/mail/">'+icon('M3 5h18v14H3ZM3 5l9 7 9-7')+'<span>Mailbox</span></a>';
    const fa=document.getElementById('forum-alerts');if(fa){fa.hidden=false;fa.innerHTML=markup;}
    const toggle=document.getElementById('nav-toggle'),total=count(counts.messages)+count(counts.notifications);
    let mobile=document.getElementById('mobile-alert-count');if(toggle&&total){if(!mobile){mobile=document.createElement('span');mobile.id='mobile-alert-count';mobile.className='account-badge';toggle.append(mobile);}mobile.textContent=String(total);}else mobile?.remove();

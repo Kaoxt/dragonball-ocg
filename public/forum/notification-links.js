@@ -4,6 +4,7 @@ export function notificationLink(notification, esc) {
   const title = `<strong>${esc(topicTitle)}</strong>`;
   let message = `mentioned or quoted you in ${title}`; // Older notifications did not record the reason.
   if (notification.reason === 'quote') message = `quoted you in ${title}`;
+  else if (notification.reason === 'report-update' || notification.reason === 'report-reply') message = `replied to ${title}`;
   else if (notification.reason === 'mention') message = `tagged you in ${title}`;
   else if (followedForum) message = `started a new topic in ${esc(followedForum)} · ${title}`;
   return `<a data-notification="${id}" href="${esc(url)}">${esc(actor.author)} ${message}</a>`;

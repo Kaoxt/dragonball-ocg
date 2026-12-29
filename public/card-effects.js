@@ -1082,9 +1082,22 @@ export function runCardEffectJob(g,job) {
     } else if(op.op==='levelUp') {
       if(g.players[seat].level<g.players[seat].personalities.length)levelUp(g,job,seat,{keepDrills:op.keepDrills});
     } else if(op.op==='levelDown') {
-      if(op.atZero && (mp(g.players[seat]).uid!==job.source.uid || g.players[seat].stages!==0)){job.pc++;continue;}
-      const player=g.players[seat],before=player.level;player.level=Math.max(1,player.level-1);
-      if(before!==player.level){player.stages=Math.min(5,mp(player).maxStages||10);player.power=null;if(player.tablePowers)delete player.tablePowers.allyControl;discardDrillsOnLevelChange(g,job,seat);event(g,job).counters.push({owner:seat,counter:'level',before,after:player.level});}
+      const player=g.players[seat],before=player.level;
+      if(op.atZero && (mp(player).uid!==job.source.uid || player.stages!==0)){job.pc++;continue;}
+      const after=Math.max(1,op.toLevel??(before-1));
+      if(after<before) {
+        if(seat!==job.owner && activeSensei(g,seat)==='kid-buu-102-goku-sensei') {
+          note(g,job,'Goku Sensei protects '+player.name+'’s MP level.');
+        } else {
+          player.level=after;
+          player.stages=Math.min(5,mp(player).maxStages??10);
+          player.power=null;
+          delete player.tablePowers?.allyControl;
+          discardDrillsOnLevelChange(g,job,seat);
+          event(g,job).counters.push({owner:seat,counter:'level',before,after});
+          note(g,job,player.name+' moved to level '+after+'.');
+        }
+      }
     } else if(op.op==='edgeCount') {
       const max=Math.min(op.amount,p.zones.discard.length),r=choose(g,job,key,'How many cards from the '+op.edge+' of your discard pile?',Array.from({length:max+1},(_,i)=>({value:String(i),label:String(i)})));if(r===null)return false;
       job.ops.splice(job.pc+1,0,{op:'move',target:'self',from:'discard',to:op.to,edge:op.edge,amount:Number(r[0])});

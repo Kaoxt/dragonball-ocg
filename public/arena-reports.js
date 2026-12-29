@@ -71,7 +71,9 @@ export function setupArenaReports(currentGame) {
         return;
       }
       get('fields').hidden = send.hidden = true;
-      status.textContent = 'Report #' + result.id + ' sent to the admins. Thank you!';
+      status.textContent = 'Report #' + result.id + ' sent to the admins. ' + (result.linked
+        ? 'You’ll get a notification when an admin replies.'
+        : 'Thank you!');
       close.textContent = 'Done';
       close.focus();
     } catch {

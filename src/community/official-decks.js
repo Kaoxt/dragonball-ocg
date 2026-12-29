@@ -5,7 +5,7 @@ import {syncDiscussions} from './deck-discussions.js';
 import {collection} from './official-deck-lists.js';
 
 const release = 'official-decks-2026-12-24';
-const publisher = {id: 'publisher:dragonballocg'};
+const publisher = {id: 'publisher:dragonballocg', avatarUrl: '/assets/news/navigation-logo-456.webp'};
 
 function buildDecks() {
   const byId = new Map(catalog.map(card => [card.id, card]));
@@ -28,11 +28,18 @@ function buildDecks() {
 // Never match an existing member by display name or restore moderated entries.
 export function publishOfficialDecks(db) {
   return db.transaction(() => {
-    if (db.prepare('SELECT 1 FROM auth_settings WHERE key=?').bind(release).first()) return false;
+    const published = db.prepare('SELECT value FROM auth_settings WHERE key=?').bind(release).first();
+    if (published) {
+      // The release records the original forum member ID. Update only that
+      // publisher's avatar without recreating any members or discussions.
+      db.prepare('UPDATE forum_members SET avatar_url=? WHERE id=? AND user_id=? AND avatar_url<>?')
+        .bind(publisher.avatarUrl, published.value, publisher.id, publisher.avatarUrl).run();
+      return false;
+    }
     const decks = buildDecks();
     const member = crypto.randomUUID();
-    db.prepare('INSERT INTO forum_members(id,user_id,author,avatar_color,about,created_at) VALUES(?,?,?,?,?,?)')
-      .bind(member, publisher.id, 'Dragon Ball OCG', '#ca1030',
+    db.prepare('INSERT INTO forum_members(id,user_id,author,avatar_url,avatar_color,about,created_at) VALUES(?,?,?,?,?,?,?)')
+      .bind(member, publisher.id, 'Dragon Ball OCG', publisher.avatarUrl, '#ca1030',
         'OCG deck builds inspired by classic Expanded strategies.', new Date().toISOString()).run();
     syncDiscussions(db, publisher, decks, new Map());
     for (const deck of decks) {

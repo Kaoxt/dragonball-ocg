@@ -48,6 +48,7 @@ export function compileClause(input) {
   if (/^Banish 5 cards from your Sensei Deck to make the HIT effects of your next Red attack secondary effects instead$/i.test(text))
     return [{op:'payForEarlyHit',amount:5}];
   if (/^advance your MP 1 level$/i.test(text))return [{op:'levelUp'}];
+  if (/^Lower your opponent's MP to Level 1$/i.test(text))return [{op:'levelDown',target:'opponent',toLevel:1}];
   if (/^put a Trunks or Kid Trunks Named card from your discard pile into your hand$/i.test(text))
     return [{op:'search',from:'discard',filter:'Trunks or Kid Trunks Named card',to:'hand',amount:1}];
   if (/^search your Life Deck for a Dragon Ball and play it$/i.test(text))
