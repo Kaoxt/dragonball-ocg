@@ -1,3 +1,4 @@
+import {arenaCardBack} from '../public/arena-card-back.js';
 import {isLandscapeCard,needsLandscapeRotation} from '../public/cards/card-view.js';
 import {renderGatefoldDetail} from '../public/cards/gatefold-detail.js';
 import {scouterHTML, scouterPosition} from '../public/arena-scouter.js';
@@ -34,8 +35,8 @@ function arena() {
   const elements = Object.fromEntries(ids.map(id => [id, node()]));
   elements['arena-play-target'].hidden=true;
   elements['pile-dialog'].querySelector = () => elements['pile-help'];
-  const document = {createElement:node,addEventListener:(type, handler) => {events[type] = handler;},querySelectorAll:() => [],body:{append(){}},elementFromPoint:() => null};
-  const context = vm.createContext({isLandscapeCard,renderGatefoldDetail,selected:null, openPile:null, seat:0, game:view(game,0), labels, scouterHTML, cardImage, cardPlayPlan, attackPower, defensePower, handAttackRestriction, needsSenseiChoice,
+  const document = {documentElement:{dataset:{}},createElement:node,addEventListener:(type, handler) => {events[type] = handler;},querySelectorAll:() => [],body:{append(){}},elementFromPoint:() => null};
+  const context = vm.createContext({arenaCardBack:()=>arenaCardBack(document.documentElement.dataset.cardView),isLandscapeCard,renderGatefoldDetail,selected:null, openPile:null, seat:0, game:view(game,0), labels, scouterHTML, cardImage, cardPlayPlan, attackPower, defensePower, handAttackRestriction, needsSenseiChoice,
     isHandDefense, ResizeObserver: class {observe() {}}, powerChoices:{discardId:()=>null},
     $:id => elements[id], esc:value => String(value ?? '').replaceAll('<','&lt;'), document,
     innerWidth:900, innerHeight:900, setTimeout:fn => timers.push(fn), requestAnimationFrame(){}, window:{scrollBy(){},addEventListener:(type,handler)=>{events['window:'+type]=handler;}},
@@ -150,7 +151,10 @@ test('opponent face-down cards show only a back and never expose private details
   act(a.game,0,{type:'flip',from:'combat',uid:card.uid});
   a.context.seat = 1; a.refresh(); a.tap('combat',card,0);
   assert.equal(a.elements['card-zoom'].open,true);
-  assert.match(a.elements['card-zoom-image'].src,/card-back/);
+  assert.equal(a.elements['card-zoom-image'].src,'/assets/dragon-ball-online-card-back.webp?v=burnt-red-1');
+  a.context.document.documentElement.dataset.cardView = 'classic';
+  a.refresh();
+  assert.equal(a.elements['card-zoom-image'].src,'/assets/score-dbz-shenron-r01.webp');
   assert.equal(a.elements['card-zoom-image'].alt,'Face-down card');
   assert.ok(!a.elements.inspect.innerHTML.includes(card.name));
   assert.ok(!a.elements.inspect.innerHTML.includes(card.id));

@@ -1,3 +1,4 @@
+import {arenaCardBack} from '../public/arena-card-back.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,8 @@ import vm from 'node:vm';
 import {newGame,addPlayer,act,view} from '../public/game.js';
 import {practiceDeck} from '../public/practice-deck.js';
 
-const source = readFileSync(new URL('../public/arena-shuffle-motion.js',import.meta.url),'utf8').replaceAll('export function','function');
+const source = readFileSync(new URL('../public/arena-shuffle-motion.js',import.meta.url), 'utf8')
+  .replace("import {arenaCardBack} from './arena-card-back.js';", '').replaceAll('export function','function');
 function table({setup=false}={}) {
   const g = newGame(); addPlayer(g,'a','Alice'); addPlayer(g,'b','Bob');
   for (const seat of [0,1]) {
@@ -23,11 +25,11 @@ function harness({reduced=false}={}) {
   const timers=new Map(), events={}, cards=[], animations=[];
   const pile=()=>({cards:[],classList:{values:new Set(),add(c){this.values.add(c);},remove(c){this.values.delete(c);}},append(card){this.cards.push(card);}});
   const piles=[pile(),pile()];
-  const document={hidden:false,addEventListener:(name,fn)=>{events[name]=fn;},
+  const document={documentElement:{dataset:{}},hidden:false,addEventListener:(name,fn)=>{events[name]=fn;},
     querySelector:selector=>piles[Number(selector.match(/data-owner="([01])"/)[1])],
     createElement(tag){assert.equal(tag,'img');const card={attrs:{},setAttribute(k,v){this.attrs[k]=v;},remove(){this.removed=true;},
       animate(frames,options){const animation={frames,options,cancel(){this.cancelled=true;}};animations.push(animation);return animation;}};cards.push(card);return card;}};
-  const context=vm.createContext({document,performance:{now:()=>now},matchMedia:()=>({matches:reduced}),
+  const context=vm.createContext({document,arenaCardBack:()=>arenaCardBack(document.documentElement.dataset.cardView),performance:{now:()=>now},matchMedia:()=>({matches:reduced}),
     setTimeout(fn,delay){const id=++nextTimer;timers.set(id,{fn,at:now+delay});return id;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(source,context);
   function advance(ms){now+=ms;for(const [id,timer] of [...timers])if(timer.at<=now){timers.delete(id);timer.fn();}}
@@ -73,6 +75,16 @@ test('both clients animate only card backs on the shuffled deck and clean up aft
     h.render(g);assert.equal(h.cards.length,3,'duplicate state never starts another animation');
     h.advance(900);assert.equal(h.visible().length,0);assert.equal(h.timers.size,0);assert.equal(h.piles[1].classList.values.has('is-shuffling'),false);
   }
+});
+
+test('each player sees their own card view even when the opponent shuffles',()=>{
+  const g=table(),clients=[harness(),harness()];
+  clients.forEach((h,i)=>h.render(g,i));
+  clients[1].document.documentElement.dataset.cardView='classic';
+  act(g,0,{type:'shuffle'});
+  clients.forEach((h,i)=>h.render(g,i));
+  assert.deepEqual(clients[0].visible().map(card=>card.src),Array(3).fill('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1'));
+  assert.deepEqual(clients[1].visible().map(card=>card.src),Array(3).fill('/assets/score-dbz-shenron-r01.webp'));
 });
 
 test('playing, drawing and moving cards never starts a shuffle animation',()=>{

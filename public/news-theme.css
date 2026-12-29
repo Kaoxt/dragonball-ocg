@@ -572,7 +572,7 @@
   }
   html[data-site-variant=v3] .opponent-hand-backs i {
     flex:0 0 auto;width:var(--back-width);aspect-ratio:5/7;
-    background:#1b1414 url('/assets/dragon-ball-online-card-back.webp') center/100% 100%;
+    background:#1b1414 var(--arena-card-back) center/100% 100%;
     border:1px solid #110f10;border-radius:5%;box-shadow:0 2px 3px #0009;
     transform:translateY(calc(max(var(--fan-step),-1 * var(--fan-step)) * -1px)) rotate(calc(180deg - var(--fan-step) * 3deg));
   }

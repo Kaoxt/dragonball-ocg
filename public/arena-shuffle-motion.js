@@ -1,4 +1,4 @@
-const cardBack = '/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
+import {arenaCardBack} from './arena-card-back.js';
 const duration = 900;
 let initialized = false, lastVersion = -1;
 const active = new Map();
@@ -60,7 +60,7 @@ export function animateDeckShuffle(game, sound, openingShuffle = null) {
     for (let layer = 0; layer < 3; layer++) {
       const card = document.createElement('img');
       if (!card.animate) { finish(owner); break; }
-      card.className = 'arena-shuffle-card'; card.src = cardBack;
+      card.className = 'arena-shuffle-card'; card.src = arenaCardBack();
       card.alt = ''; card.draggable = false; card.setAttribute('aria-hidden','true');
       pile.append(card); state.cards.push(card);
       // Three packets lift, cut vertically past each other, and square up.

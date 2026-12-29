@@ -214,6 +214,46 @@ async function openPracticeTable(page) {
   await expect(page.locator('#start-practice-match')).toBeVisible();
 }
 
+test('Arena waits for the account before loading any backs and updates all three lobby cards and the board',async({page})=>{
+  const classic='/assets/score-dbz-shenron-r01.webp';
+  const standard='/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
+  const requests=[];
+  page.on('request',request=>{
+    const url=new URL(request.url());
+    if([classic,standard.split('?')[0]].includes(url.pathname))requests.push(url.pathname);
+  });
+  const session=Promise.withResolvers();
+  await page.route('**/api/auth/session',async route=>{
+    await session.promise;
+    await route.fulfill({json:{user:{username:'player',cardView:'classic'}}});
+  });
+  await page.goto('/arena/',{waitUntil:'domcontentloaded'});
+  const fan=page.locator('.lobby-card-fan img');
+  await expect(fan).toHaveCount(3);
+  expect(await fan.evaluateAll(cards=>cards.map(c=>c.getAttribute('src')))).toEqual([null,null,null]);
+  expect(requests).toEqual([]);
+  session.resolve();
+  await expect(fan.first()).toHaveAttribute('src',classic);
+  await fan.evaluateAll(cards=>Promise.all(cards.map(c=>c.decode())));
+  expect(requests).toEqual([classic]);
+  await page.locator('#open-practice').press('Enter');
+  await page.locator('#practice').press('Enter');
+  await expect(page.locator('#start-practice-match')).toBeVisible();
+  for(const [view,src] of [['classic',classic],['v3',standard],['classic',classic]]){
+    await page.evaluate(view=>{
+      document.documentElement.dataset.cardView=view;
+      window.dispatchEvent(new Event('dragon:card-view-change'));
+    },view);
+    expect(await fan.evaluateAll(cards=>cards.map(c=>c.getAttribute('src')))).toEqual([src,src,src]);
+    await expect(page.locator('label[for="lobby-deck"] img')).toHaveAttribute('src',src);
+    await expect(page.locator('#arena-play-reveal-back img')).toHaveAttribute('src',src);
+    await expect(page.locator('#board .hand-count-icon').first()).toHaveAttribute('src',src);
+    const decks=page.locator('#board .life-deck-stack');
+    await expect(decks).toHaveCount(2);
+    for(const deck of await decks.all())expect(await deck.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain(src);
+  }
+});
+
 test('a wide Score Hi-Tech and its scouter share the Arena dock slot when switching editions',async({page})=>{
   const id='majin-buu-160-goku';
   await page.route('**/cards/card-view.js*',async route=>{
