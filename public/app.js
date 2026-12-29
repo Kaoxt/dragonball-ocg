@@ -1,4 +1,4 @@
-import {setupPublicTables} from './arena-lobby.js?v=20261229-match-chat';
+import {setupPublicTables} from './arena-lobby.js?v=20261229-invite-codes';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261228-avatars';
 import {setupMatchResults} from './arena-results.js?v=20261228-avatars';
@@ -20,7 +20,7 @@ import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } fr
 import { newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261229-match-chat';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261229-match-chat';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261228-regional-deck';
-import {setupMatchChat} from './arena-match-chat.js?v=20261229-match-chat';
+import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
 import { setupArenaReports } from './arena-reports.js?v=20261228-reports';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
@@ -31,7 +31,7 @@ import { setupArenaHand } from './arena-hand.js?v=20261226-wide-cards';
 const $ = id => document.getElementById(id);
 const cardImage = card => cardViewImage(gameCardImage(card));
 const battleLog = setupBattleLog(catalog, cardImage);
-const matchChat = setupMatchChat(catalog);
+const matchChat = setupMatchChat(catalog, () => room, toast);
 const matchup = setupMatchup(cardImage);
 const results = setupMatchResults(cardImage);
 let arenaProfile = null;
@@ -251,13 +251,27 @@ async function join(create, listing = null, joinButton = null) {
     if(create || listing)validateFormat(parseDeck(chosen),format);
   } catch (e) { return toast(e.message); }
   const name = $('name').value.trim() || 'Player'; localStorage.setItem('score-name', name);
-  let id = listing?.id || $('room-code').value.trim();
-  if (!create) { try { id = new URL(id).hash.slice(1); } catch { id = id.replace(/^#/, ''); } if (!/^[a-f0-9]{32}$/.test(id)) return toast('Paste a valid room link or 32-character code.'); }
+  let path = '/api/rooms', code;
+  if (!create) {
+    let id = listing?.id || $('room-code').value.trim();
+    $('join-error').textContent = '';
+    // Existing room links and direct public joins still use the long room ID.
+    try { id = new URL(id).hash.slice(1); } catch { id = id.replace(/^#/, ''); }
+    if (/^[a-z0-9]{6}$/i.test(id)) {
+      code = id.toUpperCase();
+      path = '/api/rooms/join';
+    } else if (/^[a-f0-9]{32}$/.test(id)) path = `/api/room/${id}/join`;
+    else {
+      $('join-error').textContent = 'Enter a 6-character invite code or paste an existing room link.';
+      $('room-code').focus();
+      return;
+    }
+  }
   const button = create ? $('create') : joinButton || $('join-form').querySelector('button');
   button.disabled = joining = true;
   const visibility = create ? $('table-visibility').value : undefined;
   try {
-    const res = await (window.DragonNetwork?.fetch || fetch)(create ? '/api/rooms' : `/api/room/${id}/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, format:create?format:undefined, visibility }) });
+    const res = await (window.DragonNetwork?.fetch || fetch)(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code, format:create?format:undefined, visibility }) });
     const data = await res.json(); if (!res.ok) throw new Error(data.error || 'Unable to join.');
     resumeAttempt++; disconnect(); room = data.id; seat = data.seat; location.hash = room; practiceGame = null; intentional = false;
     if (!create && data.format) {
@@ -267,7 +281,11 @@ async function join(create, listing = null, joinButton = null) {
     }
     pendingLobbyLoad = chosen ? {room, deck:chosen, sent:false} : null;
     rememberTable(); connect();
-  } catch (e) { toast(e.message); if (listing) refreshTables(); } finally { button.disabled = joining = false; }
+  } catch (e) {
+    if (code) $('join-error').textContent = e.message;
+    else toast(e.message);
+    if (listing) refreshTables();
+  } finally { button.disabled = joining = false; }
 }
 function connect() {
   clearTimeout(reconnectTimer); status('Connecting…'); connected = false;
@@ -1197,6 +1215,7 @@ window.addEventListener('resize',resizeCardDrag);
 window.visualViewport?.addEventListener('resize',resizeCardDrag);
 $('room-form').onsubmit = e => { e.preventDefault(); join(true); };
 $('join-form').onsubmit = e => { e.preventDefault(); join(false); };
+$('room-code').oninput = () => { $('join-error').textContent = ''; };
 const refreshTables = setupPublicTables(join);
 $('practice').onclick = practice;
 $('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; hidePileCount(); battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
@@ -1216,10 +1235,11 @@ $('resume-lobby').onclick = returnToLobby;
 $('leave-match').onclick = () => {
   const retry = !game.players[seat].loaded;
   const code = room;
+  if (!retry && seat === 0 && !game.players[1] && socket?.readyState === WebSocket.OPEN)
+    socket.close(4002,'Back to Lobby');
   returnToLobby();
   if (retry) $('room-code').value = code;
 };
-$('copy-invite').onclick = async () => { try { await navigator.clipboard.writeText(`${location.origin}/arena/#${room}`); toast('Invite copied. Share it with your opponent.'); } catch { toast(`Room code: ${room}`); } };
 let availableBuilderDecks=[];
 let lobbyDecks = [], lobbyDeckRequest = 0;
 let chosenDeckId = '';

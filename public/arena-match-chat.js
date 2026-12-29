@@ -54,7 +54,94 @@ function listedDeck(snapshot, catalog) {
   };
 }
 
-export function setupMatchChat(catalog) {
+function setupInvite(getRoom, toast) {
+  const panel = $('match-invite'), details = $('invite-details'), form = $('invite-editor');
+  const input = $('invite-input'), error = $('invite-error'), change = $('change-invite');
+  const copy = $('copy-invite'), save = $('save-invite'), cancel = $('cancel-invite');
+  const display = $('invite-code');
+  let pending = null;
+
+  function showCode(code) {
+    if (display.textContent !== code) display.textContent = code;
+    $('invite-label').hidden = !code;
+    copy.textContent = code ? 'Copy Code' : 'Copy Invite';
+  }
+  function clearError() {
+    error.textContent = '';
+    input.removeAttribute('aria-invalid');
+  }
+  function closeEditor() {
+    pending = null;
+    input.disabled = save.disabled = cancel.disabled = false;
+    form.hidden = true;
+    details.hidden = false;
+    input.value = '';
+    clearError();
+    if (!panel.hidden) change.focus();
+  }
+  copy.onclick = async () => {
+    const code = display.textContent;
+    const room = getRoom();
+    try {
+      await navigator.clipboard.writeText(code || `${location.origin}/arena/#${room}`);
+      toast(code ? 'Invite code copied.' : 'Invite link copied.');
+    } catch {
+      toast('Share this code with your opponent: ' + (code || room));
+    }
+  };
+  change.onclick = () => {
+    details.hidden = true;
+    form.hidden = false;
+    input.value = display.textContent;
+    input.focus();
+    input.select();
+  };
+  cancel.onclick = closeEditor;
+  form.onkeydown = event => {
+    if (event.key === 'Escape' && !pending) closeEditor();
+  };
+  input.oninput = clearError;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (pending || panel.hidden) return;
+    const code = input.value.trim();
+    if (!/^[a-z0-9]{6}$/i.test(code)) {
+      input.setAttribute('aria-invalid', 'true');
+      error.textContent = 'Enter exactly 6 letters or numbers.';
+      input.focus();
+      return;
+    }
+    const request = pending = {};
+    input.disabled = save.disabled = cancel.disabled = true;
+    clearError();
+    try {
+      const response = await (window.DragonNetwork?.fetch || fetch)(`/api/room/${getRoom()}/invite`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:code.toUpperCase()})
+      });
+      const data = await response.json();
+      if (pending !== request) return; // The host left or an opponent joined.
+      if (!response.ok) throw Error(data.error || 'Unable to change the invite code.');
+      showCode(data.code);
+      closeEditor();
+      toast('Invite code saved.');
+    } catch (e) {
+      if (pending !== request) return;
+      pending = null;
+      input.disabled = save.disabled = cancel.disabled = false;
+      error.textContent = e.message;
+      input.focus();
+    }
+  };
+  return function renderInvite(code) {
+    if (panel.hidden && code === null) return;
+    panel.hidden = code === null;
+    showCode(code || '');
+    if (panel.hidden) closeEditor();
+  };
+}
+
+export function setupMatchChat(catalog, getRoom, toast) {
+  const renderInvite = setupInvite(getRoom, toast);
   const byId = new Map(catalog.map(card => [card.id, card]));
   const panel = $('match-panel'), messages = $('match-messages'), form = $('chat-form');
   const room = $('match-room'), tableChat = $('table-chat'), open = $('open-match-chat');
@@ -108,7 +195,6 @@ export function setupMatchChat(catalog) {
     $('match-format').textContent = format || '';
     $('leave-match').hidden = player.loaded ? !!opponent : loading;
     $('leave-match').textContent = player.loaded ? 'Back to Lobby' : 'Choose Deck in Lobby';
-    $('copy-invite').hidden = !!opponent;
     $('match-start').hidden = seat !== 0;
     $('match-start').disabled = !ready;
   }
@@ -120,6 +206,7 @@ export function setupMatchChat(catalog) {
     $('match-actions').hidden = !waiting;
     $('match-format').hidden = !waiting;
     $('close-match-chat').hidden = waiting;
+    renderInvite(waiting && seat === 0 && !game.players[1] ? game.inviteCode || '' : null);
     if (waiting) waitingActions(game, seat, loading, format);
     // Move the conversation only once at setup, keeping the draft and history.
     if (!waiting && panel.parentElement !== tableChat) {
@@ -149,6 +236,7 @@ export function setupMatchChat(catalog) {
   }
 
   function reset() {
+    renderInvite(null);
     tableChat.close();
     open.hidden = room.hidden = panel.hidden = true;
     room.append(panel);

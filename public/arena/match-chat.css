@@ -37,6 +37,20 @@ body.arena-table-page dialog#table-chat {
 #match-format,#match-status {color:#c9cdd2;font-size:13px}
 #match-status {margin-right:auto;overflow-wrap:anywhere}
 #match-actions #match-start:disabled {opacity:.55}
+#match-invite {grid-column:1/-1;margin:0 0 10px;padding:10px;border:1px solid #ffffff24;border-left:3px solid var(--news-red);border-radius:5px;background:#17191e}
+#invite-details:not([hidden]),#invite-editor:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#invite-label,#invite-editor label {margin:0;color:#c9cdd2;font:600 13px/1.4 var(--font-ui)}
+#invite-label {display:flex;gap:14px;align-items:center;margin-right:auto}
+#invite-code,#invite-input {font:700 20px/1.25 ui-monospace,monospace;letter-spacing:.1em;color:#fff}
+#invite-code {user-select:all}
+#invite-editor #invite-input {
+  min-width:0;flex:1;max-width:210px;height:44px;padding:0 10px;margin:0;text-transform:uppercase;
+  background:#101215;border:1px solid #62656d;border-radius:5px;
+}
+#invite-hint,#invite-error,#join-error {flex-basis:100%;font:400 13px/1.4 var(--font-ui)}
+#invite-hint {color:#c9cdd2}
+#invite-error,#join-error {color:#ff96a6}
+#invite-error:empty,#join-error:empty {display:none}
 @container (min-width:740px) {
   #match-room #match-chat {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding-top:6px}
   #match-room #match-chat .match-heading {justify-content:start;gap:16px;margin-bottom:6px}
@@ -74,16 +88,17 @@ body.arena-table-page dialog#table-chat {
 #match-chat #chat-form {display:flex;gap:8px;margin:9px 0 0}
 #match-chat #chat {min-width:0;flex:1;margin:0;min-height:44px;background:#151619;border:1px solid #52575e;border-radius:5px;padding:9px 11px;font-size:16px}
 #match-chat #chat-form svg {display:none}
-#match-panel #chat-form button,#match-panel #open-deck-image,#match-panel #match-actions button {
+#match-panel #chat-form button,#match-panel #open-deck-image,#match-panel :is(#match-actions,#match-invite) button {
   justify-content:center;min-height:44px;padding:8px 16px;font:700 14px/1.2 var(--font-ui);
   border:1px solid #ec405c;border-radius:5px;background:var(--news-red);color:white;box-shadow:none;
 }
-#match-panel #open-deck-image,#match-panel #match-actions :is(#copy-invite,#leave-match) {background:#25272d;border-color:#62656d}
+#match-panel #open-deck-image,#match-panel #match-actions #leave-match,#match-panel #match-invite :is(#change-invite,#cancel-invite) {background:#25272d;border-color:#62656d}
 #match-panel #open-deck-image {margin-top:10px;width:100%}
 @container (max-width:510px) {
-  #match-actions:has(#copy-invite:not([hidden])) #match-status {width:100%}
-  #match-panel #match-actions button {padding-inline:8px;font-size:13px}
-  #match-actions :is(#copy-invite,#leave-match) {flex:1}
+  #match-panel :is(#match-actions,#match-invite) button {padding-inline:8px;font-size:13px}
+  #match-invite button {flex:1}
+  #invite-label {width:100%;justify-content:space-between}
+  #invite-editor #invite-input {max-width:none;flex-basis:100%}
   #match-actions #match-start:disabled {display:none}
 }
 #match-panel button:hover {filter:brightness(1.2)}

@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { newGame, addPlayer, act, view } from '../public/game.js';
 import { API_SECURITY_HEADERS } from '../src/community/security.js';
+import { inviteCode, inviteLifetime } from '../src/community/arena-lobby.js';
 
 // Exercise the real Worker routing and GameRoom handler with the Cloudflare host supplied by a small test double.
 const source = readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8')
@@ -11,7 +12,7 @@ const source = readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8'
   .replace(/^import [^\n]*\n/gm, '')
   .replace('export default {', 'const worker = {')
   .replace('export class GameRoom', 'class GameRoom');
-const context = vm.createContext({ crypto, TextEncoder, Request, Response, URL, newGame, addPlayer, act, view, API_SECURITY_HEADERS,
+const context = vm.createContext({ crypto, TextEncoder, Request, Response, URL, newGame, addPlayer, act, view, API_SECURITY_HEADERS, inviteCode, inviteLifetime,
   DurableObject: class { constructor(ctx) { this.ctx = ctx; } },
   WebSocketRequestResponsePair: class {} });
 vm.runInContext(source + '\nglobalThis.handlers = { worker, GameRoom };', context);
@@ -57,7 +58,7 @@ test('new seats use authenticated forum identity and ignore body-supplied avatar
   for (const user of [{displayName:'Kaoxt',avatarUrl:'/api/avatars/12345678-1234-1234-1234-123456789abc'},null]) {
     let ready,seenCookie;
     const ctx={storage:{get:async()=>null,put:async()=>{},setAlarm:async()=>{}},blockConcurrencyWhile:fn=>{ready=fn();},setWebSocketAutoResponse(){},getWebSockets:()=>[]};
-    const room=new GameRoom(ctx,{COMMUNITY:{getByName:()=>({fetch:async req=>{seenCookie=req.headers.get('Cookie');return Response.json({user});}})}});await ready;
+    const room=new GameRoom(ctx,{COMMUNITY:{getByName:()=>({setArenaInvite:async ()=>'ROOM42',fetch:async req=>{seenCookie=req.headers.get('Cookie');return Response.json({user});}})}});await ready;
     const response=await room.fetch(new Request('https://arena.test/api/room/'+id+'/create',{method:'POST',headers:{Cookie:'community_session=authenticated'},body:JSON.stringify({name:'Guest name',avatarUrl:'https://untrusted.test/avatar.png'})}));
     assert.equal(response.status,200);assert.equal(seenCookie,'community_session=authenticated');
     const player=view(room.game,0).players[0];assert.equal(player.name,user?'Kaoxt':'Guest name');

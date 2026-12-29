@@ -1,6 +1,66 @@
 import {test, expect} from '@playwright/test';
 import {practiceDeck} from '../public/practice-deck.js';
 
+test('a host can copy, change and resume a six-character invite before a guest joins', async ({page:host,browser,baseURL}) => {
+  test.setTimeout(60000);
+  const guest = await browser.newPage({baseURL});
+  try {
+    await host.setViewportSize({width:360,height:800});
+    await host.addInitScript(() => Object.defineProperty(navigator,'clipboard',{
+      value:{writeText:async text=>{window.copiedInvite=text;}}
+    }));
+    await host.goto('/arena/');
+    await host.locator('#name').fill('Host');
+    await host.selectOption('#table-visibility','private');
+    await host.locator('#create').click();
+    await expect(host.locator('#match-deck')).toBeVisible();
+    const roomURL = host.url();
+    const code = host.locator('#invite-code');
+    await expect(code).toBeVisible();
+    await expect(code).toHaveText(/^[A-Z0-9]{6}$/);
+    const original = await code.innerText();
+    await host.locator('#copy-invite').click();
+    await expect.poll(() => host.evaluate(() => window.copiedInvite)).toBe(original);
+
+    // Distinct per table so parallel tests and interrupted runs don't reserve one shared code.
+    const custom = (original.startsWith('0') ? '1Z' : '0Z') + roomURL.slice(-4).toUpperCase();
+    await host.locator('#change-invite').click();
+    await host.locator('#invite-input').fill('ABC');
+    await host.locator('#save-invite').click();
+    await expect(host.locator('#invite-error')).toBeVisible();
+    await host.locator('#cancel-invite').click();
+    await expect(code).toHaveText(original);
+    await host.locator('#change-invite').click();
+    await host.locator('#invite-input').fill(custom.toLowerCase());
+    await host.locator('#save-invite').click();
+    await expect(code).toHaveText(custom);
+    await host.reload();
+    await expect(code).toBeVisible();
+    await expect(code).toHaveText(custom);
+    await host.locator('#copy-invite').click();
+    await expect.poll(() => host.evaluate(() => window.copiedInvite)).toBe(custom);
+
+    await guest.goto('/arena/');
+    await guest.locator('#name').fill('Guest');
+    await guest.locator('#room-code').fill(original);
+    const rejected = guest.waitForResponse('**/api/rooms/join');
+    await guest.locator('#join-form button').click();
+    expect((await rejected).status()).toBe(404);
+    await expect(guest.locator('#join-error')).toBeVisible();
+    await expect(guest.locator('#match-room')).toBeHidden();
+    await guest.locator('#room-code').fill(custom.toLowerCase());
+    await guest.locator('#join-form button').click();
+    await expect(guest).toHaveURL(roomURL);
+    await expect(guest.locator('#match-room')).toBeVisible();
+    await expect(host.locator('#match-start')).toBeEnabled();
+    for (const page of [host,guest]) {
+      await expect(page.locator('#invite-code:visible, #copy-invite:visible, #change-invite:visible')).toHaveCount(0);
+    }
+  } finally {
+    await guest.close();
+  }
+});
+
 test('two seats see combat reveals and a defender can keep a block, reconnect, and play it later', async ({browser, baseURL}) => {
   test.setTimeout(120000);
   const host = await browser.newPage({baseURL, viewport:{width:1120,height:840}});
@@ -191,8 +251,13 @@ test('leaving an open table clears the chat draft before practice',async({page},
   await expect(back).toBeInViewport();
   await expect(page.locator('#match-room [data-action=start]')).toBeDisabled();
   await page.screenshot({path:info.outputPath('mobile-host.png')});
+  const code=await page.locator('#invite-code').innerText();
+  expect(code).toMatch(/^[A-Z0-9]{6}$/);
   await page.locator('#chat').fill('An unsent message');
   await back.click();
+  await expect.poll(()=>page.evaluate(async code=>(await fetch('/api/rooms/join',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),redirect:'manual'
+  })).status,code)).toBe(404);
   await page.locator('#practice').click();
   await expect(page.locator('.shared-playmat #start-practice-match')).toBeVisible();
   await expect(page.locator('#battle-log #chat')).toHaveValue('');

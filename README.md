@@ -22,6 +22,8 @@ The home page contains site news. The Arena is available at `/arena/`; old `/pla
 
 Arena refresh restores the current solo practice game and selected seat from tab-local session storage, including the shuffled deck, hands, positions, counters, log, and Undo. Multiplayer refresh verifies the existing room cookie and reconnects automatically; opening an invite does not claim a seat until Join is selected. Leave table clears automatic restoration. Storage failure is reported in solo practice, and reconnect failures keep the saved room available for retry.
 
+When a host creates a table, Match Chat shows a random six-character invite code. Choose **Copy Code** to share it or **Change Code** to set any available combination of six letters and digits. Codes ignore case and preserve leading zeros. Changing a code retires the old one immediately. Refreshing keeps the code, while **Back to Lobby** or an opponent joining releases it. Waiting codes expire after seven days. Players can paste a short code or an existing room link into the Arena invite field. Public tables still offer a direct **Join** button.
+
 
 ## Run locally
 

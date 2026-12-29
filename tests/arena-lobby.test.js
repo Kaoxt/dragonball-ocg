@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import {newGame, addPlayer, act, view, log, cardImage} from '../public/game.js';
 import {gtPracticeDeck, practiceDeck} from '../public/practice-deck.js';
 import {database} from '../src/community/database.js';
-import {arenaLobbySchema, setArenaTable, listArenaTables} from '../src/community/arena-lobby.js';
+import {arenaLobbySchema, setArenaTable, listArenaTables, setArenaInvite, resolveArenaInvite, clearArenaInvite, inviteCode, inviteLifetime} from '../src/community/arena-lobby.js';
 import {API_SECURITY_HEADERS} from '../src/community/security.js';
 
 function lobby() {
@@ -49,7 +49,7 @@ const source = readFileSync(new URL('../src/worker.js',import.meta.url),'utf8')
   .replace(/^export \{ Community \}[^\n]*\n/m,'').replace(/^import [^\n]*\n/gm,'')
   .replace('export default {','const worker = {').replace('export class GameRoom','class GameRoom');
 const context=vm.createContext({
-  crypto,TextEncoder,Request,URL,structuredClone,newGame,addPlayer,act,view,API_SECURITY_HEADERS,
+  crypto,TextEncoder,Request,URL,structuredClone,newGame,addPlayer,act,view,API_SECURITY_HEADERS,inviteCode,inviteLifetime,
   Response:class extends Response {
     constructor(body,init) {if(init?.status===101)return init;super(body,init);}
   },
@@ -66,6 +66,9 @@ async function fixture(options={}) {
   const db=lobby(), sockets=[], updates=[];
   const community={
     fetch:async()=>Response.json({user:null}),
+    setArenaInvite:(id,code)=>setArenaInvite(db,id,code),
+    resolveArenaInvite:code=>resolveArenaInvite(db,code),
+    clearArenaInvite:id=>clearArenaInvite(db,id),
     setArenaTable(id,table) {updates.push(table);setArenaTable(db,id,table);},
     listArenaTables:()=>listArenaTables(db)
   };
@@ -82,14 +85,16 @@ async function fixture(options={}) {
   };
   room=new GameRoom(ctx,env);
   await ready;
-  const post=(path,body)=>worker.fetch(new Request(origin+path,{
-    method:'POST',headers:{Origin:origin},body:JSON.stringify(body)
+  const post=(path,body,headers={})=>worker.fetch(new Request(origin+path,{
+    method:'POST',headers:{Origin:origin,...headers},body:JSON.stringify(body)
   }),env);
   const created=await post('/api/rooms',{name:'Host',...options});
   assert.equal(created.status,200);
   const cookie=created.headers.get('Set-Cookie').split(';')[0];
   const {id,format}=await created.json();
-  return {room,id,format,updates,community,env,
+  return {room,id,format,updates,community,env,post,cookie,
+    edit:(code,session=cookie)=>post('/api/room/'+id+'/invite',{code},{Cookie:session}),
+    lookup:code=>post('/api/rooms/join',{code,name:'Guest'}),
     async connect(session=cookie) {
       const res=await worker.fetch(new Request(origin+'/api/room/'+id+'/socket',{
         headers:{Origin:origin,Upgrade:'WebSocket',Cookie:session}
@@ -101,6 +106,94 @@ async function fixture(options={}) {
     list:(headers={})=>worker.fetch(new Request(origin+'/api/rooms',{headers}),env)
   };
 }
+
+test('only the waiting host sees and changes the code, and a filled table releases it',async()=>{
+  const f=await fixture();
+  const ws=await f.connect();
+  const original=ws.messages.at(-1).game.inviteCode;
+  assert.match(original,/^[A-Z0-9]{6}$/);
+  assert.equal(f.community.resolveArenaInvite(original),f.id);
+  const code=original==='GOKU42'?'GOKU43':'GOKU42';
+  assert.equal((await f.edit(code,'')).status,403);
+  assert.equal((await f.edit('ABC12!')).status,400);
+  assert.equal((await f.edit(null)).status,400);
+  assert.equal((await f.edit(123456)).status,400);
+  const other='a'.repeat(32);
+  f.community.setArenaInvite(other,code);
+  assert.equal((await f.edit(code)).status,409);
+  assert.equal(f.community.resolveArenaInvite(original),f.id);
+  f.community.clearArenaInvite(other);
+  const edit=await f.edit(code.toLowerCase());
+  assert.deepEqual(await edit.json(),{code});
+  assert.equal(ws.messages.at(-1).game.inviteCode,code);
+  assert.equal((await f.lookup(original)).status,404);
+  const lookup=await f.lookup(code.toLowerCase());
+  assert.equal(lookup.status,307);
+  assert.equal(lookup.headers.get('Cache-Control'),'no-store');
+  const url=new URL(lookup.headers.get('Location'));
+  assert.equal(url.href,origin+'/api/room/'+f.id+'/join');
+  assert.equal(f.room.game.players.length,1);
+  const host=await f.post(url.pathname,{code},{Cookie:f.cookie});
+  assert.equal((await host.json()).seat,0);
+  assert.equal(f.room.game.players.length,1);
+  const joined=await f.post(url.pathname,{code:code.toLowerCase(),name:'Guest'});
+  assert.equal((await joined.json()).seat,1);
+  const guestCookie=joined.headers.get('Set-Cookie').split(';')[0];
+  const guest=await f.connect(guestCookie);
+  assert.equal('inviteCode' in guest.messages[0].game,false);
+  assert.equal('inviteCode' in ws.messages.at(-1).game,false);
+  assert.equal((await f.lookup(code)).status,404);
+  assert.equal((await f.edit('ABCDE1',guestCookie)).status,403);
+  assert.equal((await f.edit('ABCDE1')).status,409);
+});
+
+test('code rotation invalidates an in-flight join, including during guest profile lookup',async()=>{
+  const f=await fixture();
+  await f.edit('001234');
+  const lookup=await f.lookup('001234');
+  f.community.fetch=async()=>{
+    assert.equal((await f.edit('ABCDEF')).status,200);
+    return Response.json({user:null});
+  };
+  const path=new URL(lookup.headers.get('Location')).pathname;
+  assert.equal((await f.post(path,{code:'001234'})).status,404);
+  assert.equal(f.room.game.players.length,1);
+  await f.room.alarm();
+  assert.equal((await f.lookup('ABCDEF')).status,404);
+});
+
+test('short codes follow the same origin, rate, size and public availability rules as joins',async()=>{
+  const f=await fixture({visibility:'public'});
+  await f.edit('123456');
+  assert.equal((await f.lookup('A'.repeat(2049))).status,413);
+  assert.equal((await f.lookup('12345!')).status,400);
+  assert.equal((await f.post('/api/rooms/join',{code:'123456'},{Origin:'https://other.test'})).status,403);
+  const result=await f.lookup('123456');
+  const path=new URL(result.headers.get('Location')).pathname;
+  assert.equal((await f.post(path,{code:'123456'})).status,409);
+  f.env.ROOM_LIMITER={limit:async()=>({success:false})};
+  assert.equal((await f.lookup('123456')).status,429);
+  assert.equal((await f.edit('000000')).status,429);
+  assert.equal(f.room.game.players.length,1);
+});
+
+test('a waiting invite survives a disconnect but Back to Lobby releases it for reuse',async()=>{
+  const f=await fixture();
+  const ws=await f.connect();
+  await f.edit('ABC001');
+  await f.room.webSocketClose(ws,1000);
+  assert.equal((await f.lookup('ABC001')).status,307);
+  const resumed=await f.connect();
+  assert.equal(resumed.messages.at(-1).game.inviteCode,'ABC001');
+  await f.room.webSocketClose(resumed,4002);
+  assert.equal((await f.lookup('ABC001')).status,404);
+  assert.equal(f.community.setArenaInvite('b'.repeat(32),'ABC001'),'ABC001');
+  const restored=await f.connect();
+  const replacement=restored.messages.at(-1).game.inviteCode;
+  assert.match(replacement,/^[A-Z0-9]{6}$/);
+  assert.notEqual(replacement,'ABC001');
+  assert.equal(f.community.resolveArenaInvite(replacement),f.id);
+});
 
 test('private is the default and the invite works even without the host online',async()=>{
   const f=await fixture();

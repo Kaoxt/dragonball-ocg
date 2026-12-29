@@ -1,7 +1,7 @@
 import { mailSchema, mailRequest } from './mail.js';
 import { uploadSchema, uploadRequest } from './uploads.js';
 import { arenaReportsSchema, arenaReportsRequest } from './arena-reports.js';
-import { arenaLobbySchema, setArenaTable, listArenaTables } from './arena-lobby.js';
+import { arenaLobbySchema, setArenaTable, listArenaTables, setArenaInvite, resolveArenaInvite, clearArenaInvite } from './arena-lobby.js';
 import { decksRequest } from './decks-api.js';
 import { publishOfficialDecks } from './official-decks.js';
 import { avatarRequest } from './avatar-upload.js';
@@ -25,6 +25,9 @@ export class Community extends DurableObject{
  getPublicTopic(id, news){return publicTopic(this.db,id,news);}
  setArenaTable(id, table){setArenaTable(this.db,id,table);}
  listArenaTables(){return listArenaTables(this.db);}
+ setArenaInvite(id, code = null){return setArenaInvite(this.db,id,code);}
+ resolveArenaInvite(code){return resolveArenaInvite(this.db,code);}
+ clearArenaInvite(id){clearArenaInvite(this.db,id);}
  async fetch(request){
   const u=new URL(request.url);
   if(u.pathname==='/api/mail'||u.pathname.startsWith('/api/mail/')||u.pathname==='/api/admin/mailboxes')return mailRequest(request,this.communityEnv);

@@ -11,7 +11,7 @@ export function setupPublicTables(join) {
     $('create-label').textContent = publicTable ? 'Create Public Table' : 'Create Private Table';
     $('visibility-hint').textContent = publicTable
       ? 'Anyone can see your display name and join while you wait.'
-      : 'Only players with your invite link or code can join.';
+      : 'Share your 6-character code from Match Chat to invite an opponent.';
   };
   visibility.addEventListener('change', syncVisibility);
   syncVisibility();
