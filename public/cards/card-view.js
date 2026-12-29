@@ -35,11 +35,13 @@ for(const card of catalog){
  const number=Number(card.number);
  const hasRestoration=(card.set==='Saiyan Saga'&&number>=1&&number<=200)||extraRestorations.has(card.id);
  const hiTech=card.rarity==='Hi-Tech'||/(?:^|-)ht(?:-|$)/i.test(card.id);
+ // Wide Score Hi-Techs are stored sideways, like Battlegrounds and Locations.
+ if(hiTech&&restoredOnlyWide.has(card.id))sidewaysThumbnails.add(card.id);
  if(!hasRestoration&&!hiTech)continue;
  for(const [original,folder] of [[card.image,''],[card.downloadImage,'downloads/']]){
   if(!original)continue;
   const path=original.split('?')[0];
-  const pair={original,path};
+  const pair={original,path,card};
   if(hasRestoration){
    // Restorations use the stable card ID, independent of V3 artwork revisions.
    const suffix=folder+card.id+'.webp';
@@ -85,8 +87,8 @@ export function needsLandscapeRotation(source){
 // Saved deck snapshots can lack dimensions. Use the catalog ID so both editions
 // fill a portrait slot, without changing the reading orientation of previews.
 export function thumbnailLayout(card){
- if(sidewaysThumbnails.has(card.id))return 'sideways';
- return isLandscapeCard(card)?'landscape':'portrait';
+ if(!isLandscapeCard(card))return 'portrait';
+ return sidewaysThumbnails.has(card.id)?'sideways':'landscape';
 }
 
 export function cardViewImage(source,view=globalThis.document?.documentElement?.dataset?.cardView,origin=globalThis.location?.origin){
@@ -112,6 +114,9 @@ if(typeof window!=='undefined')window.addEventListener('dragon:card-view-change'
   if(wide===isLandscapeCard(current))continue;
   // The gallery and deck views stay mounted while the edition changes.
   const frame=element.closest('#card-detail,#card-preview,.catalog-card-art,.card-art,.row-name,.shared-card-grid .gallery-card');
-  if(frame&&frame.dataset.layout!=='sideways')frame.dataset.layout=wide?'landscape':'portrait';
+  if(!frame)continue;
+  const preview=frame.id==='card-detail'||frame.id==='card-preview';
+  const card=images.get(next.split('?')[0])?.card;
+  frame.dataset.layout=preview||!card?(wide?'landscape':'portrait'):thumbnailLayout(card);
  }
 });

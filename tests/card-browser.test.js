@@ -338,12 +338,19 @@ test('Majin Buu and Movie 8 use V3 unless the viewer opts in to Score, including
  const viewer=readFileSync(new URL('../public/cards/card-view.js',import.meta.url),'utf8')
   .replace(/^import .*\n/gm,'').replace(/^export /gm,'')
   .replace('const extraRestorations=new Set([]);','const extraRestorations=new Set(ids);');
- const dataset={},ctx=vm.createContext({catalog,ids:batch.map(c=>c.id),URL,
-  document:{documentElement:{dataset}},location:{origin:'https://dragonballocg.com'}});
+ const dataset={},mounted=[],events={},ctx=vm.createContext({catalog,ids:batch.map(c=>c.id),URL,
+  document:{documentElement:{dataset},querySelectorAll:()=>mounted},location:{origin:'https://dragonballocg.com'},
+  window:{addEventListener:(name,handler)=>{events[name]=handler;}}});
  vm.runInContext(viewer,ctx);
  for(const c of batch){
   const v3wide=c.width>c.height;
   const scoreWide=v3wide||(c.set==='Majin Buu Saga'&&wide.has(+c.number));
+  for(const view of ['v3','classic']){
+   dataset.cardView=view;
+   const expected=(view==='classic'?scoreWide:v3wide)?'sideways':'portrait';
+   assert.equal(ctx.thumbnailLayout(c),expected,c.id);
+   assert.equal(ctx.thumbnailLayout({id:c.id}),expected,c.id+' saved deck');
+  }
   for(const [src,folder] of [[c.image,''],[c.downloadImage,'downloads/']]){
    const print='/assets/cards/restored/'+folder+c.id+'.webp';
    if(priorMovieImages.includes(c)){
@@ -362,6 +369,23 @@ test('Majin Buu and Movie 8 use V3 unless the viewer opts in to Score, including
    dataset.cardView='v3';
    assert.equal(ctx.cardViewImage(print),src);
    assert.equal(ctx.isLandscapeCard(c),v3wide);
+  }
+ }
+ // Keep mounted thumbnails in portrait slots while detail dialogs open wide.
+ for(const c of batch.filter(c=>c.set==='Majin Buu Saga'&&wide.has(+c.number))){
+  for(const selector of ['.catalog-card-art','.card-art','.row-name','.shared-card-grid .gallery-card','#card-detail','#card-preview']){
+   const frame={id:selector.startsWith('#')?selector.slice(1):'',dataset:{layout:'portrait'}};
+   const img={tagName:'IMG',src:c.image,getAttribute(key){return this[key];},setAttribute(key,value){this[key]=value;},
+    closest:selectors=>selectors.split(',').includes(selector)?frame:null};
+   mounted.push(img);
+   for(const view of ['classic','v3']){
+    dataset.cardView=view;
+    events['dragon:card-view-change']();
+    assert.equal(img.src,view==='classic'?'/assets/cards/restored/'+c.id+'.webp':c.image);
+    const layout=frame.id?'landscape':'sideways';
+    assert.equal(frame.dataset.layout,view==='classic'?layout:'portrait',c.id+' '+selector);
+   }
+   mounted.pop();
   }
  }
 });

@@ -14,6 +14,8 @@
 .arena-table-page .shared-playmat .arena-dock .zone{display:flex;flex-direction:column;align-items:center;position:relative;min-height:0;padding:0;border:0;background:none;overflow:visible}
 .arena-table-page .shared-playmat .arena-dock :is(.card,.pile-cover){width:100%;max-width:88px;min-height:0;height:auto;aspect-ratio:5/7;padding:0;flex:none;border-radius:5%;overflow:visible}
 .arena-table-page .shared-playmat .arena-dock [data-zone=mp] :is(.card,.pile-cover){max-width:128px}
+/* The Score front and its scouter share the same upright landscape box. */
+.arena-table-page .shared-playmat .arena-dock [data-zone=mp] .card[data-orientation=landscape]{aspect-ratio:7/5}
 .arena-table-page .shared-playmat .arena-dock :is(.pile,.pile-open){width:100%;max-width:88px;display:flex;justify-content:center;min-height:0;height:auto;padding:0;border:0;background:none;overflow:visible}
 .arena-table-page .shared-playmat .arena-dock :is(.starting-slot,.sensei-pile){padding-top:0}
 .arena-table-page .shared-playmat .arena-dock .pile-count-badge{
@@ -27,7 +29,7 @@
 @container (max-width:360px) {
   .arena-table-page .shared-playmat .arena-dock .pile-count-badge{padding:3px 5px;gap:2px;min-height:0}
 }
-.arena-table-page .shared-playmat .arena-dock .card.has-image>img,
+.arena-table-page .shared-playmat .arena-dock .card.has-image:not([data-orientation=landscape])>img,
 .arena-table-page .shared-playmat .pile-cover>img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;border-radius:5%}
 .arena-table-page .shared-playmat .free-table .card.has-image>img{object-fit:contain}
 .arena-table-page .shared-playmat .arena-mat :is(.card,.pile-cover),

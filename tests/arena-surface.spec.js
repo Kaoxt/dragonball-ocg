@@ -211,6 +211,37 @@ async function openPracticeTable(page) {
   await expect(page.locator('#start-practice-match')).toBeVisible();
 }
 
+test('a wide Score Hi-Tech and its scouter share the Arena dock slot when switching editions',async({page})=>{
+  const id='majin-buu-160-goku';
+  await page.route('**/cards/card-view.js*',async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace('const extraRestorations=new Set([]);',
+      'const extraRestorations=new Set(["'+id+'"]);');
+    await route.fulfill({response,body});
+  });
+  await page.setViewportSize({width:390,height:844});
+  await openPracticeTable(page);
+  await page.evaluate(async id=>{
+    const {catalog}=await import('/cards/catalog.js');
+    const key='score-arena-session-v1',saved=JSON.parse(sessionStorage.getItem(key));
+    saved.game.players[0].personalities[0]={...catalog.find(c=>c.id===id),uid:crypto.randomUUID()};
+    sessionStorage.setItem(key,JSON.stringify(saved));
+  },id);
+  await page.reload();
+  const mp=page.locator('#board [data-card^="0:mp:"]');
+  await expect(mp.locator('.personality-scouter')).toBeVisible();
+  for(const view of ['classic','v3']){
+    await page.evaluate(view=>{
+      document.documentElement.dataset.cardView=view;
+      window.dispatchEvent(new Event('dragon:card-view-change'));
+    },view);
+    await expect(mp.locator('img')).toHaveAttribute('src',view==='classic'?/\/restored\/majin-buu-160-goku/:/\/cards\/majin-buu-160-goku/);
+    const [image,overlay]=await Promise.all([mp.locator('img').boundingBox(),mp.locator('.personality-scouter').boundingBox()]);
+    for(const key of ['x','y','width','height'])expect(Math.abs(image[key]-overlay[key])).toBeLessThan(1);
+    expect(image.width/image.height).toBeCloseTo(view==='classic'?7/5:5/7,1);
+  }
+});
+
 for(const width of [390,1440])test(`scouter follows the displayed Score and V3 artwork on the mat and in zoom at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
