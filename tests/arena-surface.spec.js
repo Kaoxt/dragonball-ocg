@@ -48,8 +48,9 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await settings.click();
   await expect(page).toHaveURL(/\/account\/(?:#overview)?$/);
   const nav=page.getByRole('navigation',{name:'Account settings'});
-  await expect(nav.getByRole('link')).toHaveCount(5);
-  for(const [id,label] of [['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],['password','Password'],['notifications','Notifications']]){
+  await page.route('**/api/arena-reports',route=>route.fulfill({json:{reports:[],nextBefore:null}}));
+  await expect(nav.getByRole('link')).toHaveCount(6);
+  for(const [id,label] of [['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],['password','Password'],['arena-reports','Arena reports'],['notifications','Notifications']]){
     if(id!=='overview')await nav.getByRole('link',{name:label,exact:true}).click();
     const current=nav.locator('[aria-current=page]');
     await expect(current).toHaveText(label);
@@ -69,7 +70,9 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await page.goto('/admin/');
   const admin=page.getByRole('navigation',{name:'Admin tools'});
   await expect(admin).toBeVisible();
-  expect(settingsStyle).toEqual(await admin.evaluate(tabStyle));
+  const adminStyle=await admin.evaluate(tabStyle);
+  // Settings has three tabs in its first mobile row, Admin has two.
+  expect(settingsStyle).toEqual({...adminStyle,sizes:[adminStyle.sizes[0],...adminStyle.sizes]});
 });
 
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:440,height:858},{width:844,height:390},{width:1440,height:900}])

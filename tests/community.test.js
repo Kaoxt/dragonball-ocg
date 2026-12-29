@@ -1740,3 +1740,129 @@ test('Arena reports persist a bounded public log with server identity and admin-
   assert.deepEqual(last.reports.map(r=>r.id),[id]);
   assert.equal(last.nextBefore,null);
 });
+
+async function reportFixture() {
+  const f=await fixture(), db=f.env.DB;
+  for(const name of ['staff','player','other'])await f.register(name);
+  await f.auth('staff','claim-owner',{code:'test-owner-code'});
+  const origin='https://dragonball.test';
+  const request=async (who,path,data,source=origin)=>{
+    const response=await arenaReportsRequest(new Request(origin+path,{
+      method:data?'POST':'GET',headers:{Origin:source,Cookie:f.cookies[who]||'','Content-Type':'application/json'},
+      body:JSON.stringify(data)
+    }),f.env);
+    return {status:response.status,...await response.json()};
+  };
+  const payload={mode:'practice',format:'z',phase:'Combat',turnNumber:2,version:7,status:'playing',seat:0,
+    players:[{name:'Private player stats',personality:'Goku',level:3,anger:2,stages:4,handCount:1,deckCount:40}],
+    log:[{at:Date.now(),text:'Private log'}],lastError:'Private error',matchId:'Private match ID',
+    comment:'Opponent stayed at Level 3.',reporter:'other',reporter_id:'other'};
+  const reports='/api/arena-reports', admin='/api/admin/arena-reports';
+  const inbox=async who=>(await f.forum(who,null,{view:'notifications'})).data;
+  return {...f,db,request,payload,reports,admin,inbox};
+}
+
+test('private Arena report replies notify both sides, keep logs admin-only and survive display name changes',async()=>{
+  const {db,request,payload,reports,admin,inbox,forum,auth}=await reportFixture();
+  arenaReportsSchema(db);
+  const {id,linked}=await request('player',reports,payload);
+  assert.equal(linked,true);
+  const detail=reports+'?id='+id, manage=admin+'?id='+id;
+  await auth('player','profile',{displayName:'Changed name'});
+  await auth('other','profile',{displayName:'player'});
+  assert.equal((await request('guest',reports)).status,401);
+  assert.equal((await request('guest',detail,{body:'Hi'})).status,401);
+  assert.deepEqual((await request('other',reports)).reports,[]);
+  assert.equal((await request('other',detail)).status,404);
+  assert.equal((await request('other',detail,{body:'Mine'})).status,404);
+  assert.equal((await request('player',manage,{body:'Staff'})).status,403);
+  assert.equal((await request('staff',manage,{body:'Invalid'},'https://other.test')).status,403);
+  for (const body of ['  ','x'.repeat(2001),4])
+    assert.equal((await request('staff',manage,{body})).status,400);
+  const original=await request('staff',manage);
+  assert.equal(original.thread.recipient,'Changed name');
+  assert.equal(original.report.lastError,payload.lastError);
+  assert.equal(original.report.reporter,'player');
+  assert.equal((await request('staff',manage,{body:'Fixed',confirmMemberId:'other'})).status,409);
+  const update=await request('staff',manage,{body:'  Fixed <today>.  ',isAdmin:false});
+  assert.equal(update.status,201);
+  assert.equal(update.thread.comments[0].body,'Fixed <today>.');
+  assert.equal(update.thread.comments[0].isAdmin,true);
+  assert.equal((await inbox('staff')).unreadCount,0);
+  assert.equal((await inbox('other')).unreadCount,0);
+  const first=await inbox('player'),alert=first.notifications[0];
+  assert.equal(first.unreadCount,1);
+  assert.equal(alert.url,'/account/#arena-reports/'+id);
+  assert.equal(alert.reason,'report-update');
+  assert.doesNotMatch(JSON.stringify(first),/Fixed|Opponent stayed|Private/);
+  assert.equal((await forum('player',null,{view:'alerts'})).data.notifications,1);
+  assert.equal((await forum('player',{action:'notificationsRead',ids:[alert.id]})).data.unreadCount,0);
+  assert.deepEqual((await request('player',reports)).reports.map(r=>r.id),[id]);
+  const mine=await request('player',detail);
+  assert.doesNotMatch(JSON.stringify(mine),/Private|reporter_id|lastError|players|matchId|memberId/);
+  assert.deepEqual(mine.thread,update.thread);
+  const response=await request('player',detail,{body:'Works now.',isAdmin:true,author:'staff'});
+  assert.equal(response.status,201);
+  assert.equal(response.thread.comments[1].author,'Changed name');
+  assert.equal(response.thread.comments[1].isAdmin,false);
+  const reply=(await inbox('staff')).notifications[0];
+  assert.equal(reply.url,'/admin/#arena-reports/'+id);
+  assert.equal(reply.reason,'report-reply');
+  assert.equal((await inbox('other')).unreadCount,0);
+  assert.equal((await request('staff',manage)).thread.comments.length,2);
+  await request('staff',manage,{body:'Thanks.'});
+  assert.equal((await forum('player',{action:'notificationsRead',ids:[alert.id]})).data.unreadCount,1);
+  assert.equal((await inbox('player')).notifications.length,1);
+  assert.equal((await request('staff',manage)).thread.comments.length,3);
+  db.prepare("UPDATE auth_accounts SET role='member' WHERE username='staff'").run();
+  assert.equal((await inbox('staff')).unreadCount,0);
+  assert.equal((await request('staff',manage)).status,403);
+});
+
+test('older Arena reports require an admin-confirmed unique account and save replies atomically with their alerts',async()=>{
+  const {db,request,admin,reports,auth,inbox,payload}=await reportFixture();
+  db.prepare(`CREATE TABLE arena_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL,
+    reporter TEXT NOT NULL, comment TEXT NOT NULL, mode TEXT NOT NULL, format TEXT NOT NULL,
+    turn_number INTEGER NOT NULL, phase TEXT NOT NULL, details TEXT NOT NULL)`).run();
+  db.prepare("INSERT INTO arena_reports VALUES(3,?,'player','Original report','practice','z',3,'Combat','{}')").bind(Date.now()).run();
+  arenaReportsSchema(db);
+  arenaReportsSchema(db);
+  const detail=admin+'?id=3', mine=reports+'?id=3';
+  const {memberId}=(await auth('player','session')).data.user;
+  const data={body:'Update',confirmMemberId:memberId};
+  assert.equal((await request('player',mine)).status,404);
+  assert.deepEqual((await request('staff',detail)).thread.candidate,{memberId,name:'player'});
+  assert.equal((await request('staff',detail,{body:'Hi'})).status,409);
+  assert.equal((await request('player',mine,data)).status,404);
+  await auth('other','profile',{displayName:'PLAYER'});
+  assert.equal((await request('staff',detail)).thread.canReply,false);
+  assert.equal((await request('staff',detail,data)).status,409);
+  await auth('other','profile',{displayName:'Another'});
+  db.prepare("CREATE TRIGGER fail_notice BEFORE INSERT ON forum_notifications BEGIN SELECT RAISE(ABORT,'unavailable'); END").run();
+  assert.equal((await request('staff',detail,data)).status,503);
+  assert.equal((await request('player',mine)).status,404);
+  assert.deepEqual((await request('staff',detail)).thread.comments,[]);
+  db.prepare('DROP TRIGGER fail_notice').run();
+  const posted=await request('staff',detail,data);
+  assert.equal(posted.status,201);
+  assert.equal(posted.thread.candidate,null);
+  assert.equal((await request('player',mine)).report.comment,'Original report');
+  assert.equal((await inbox('player')).unreadCount,1);
+  assert.equal((await request('staff',detail,data)).status,409);
+  const guest=await request('guest',reports,payload);
+  assert.equal(guest.linked,false);
+  const guestPath=admin+'?id='+guest.id;
+  assert.equal((await request('staff',guestPath)).thread.canReply,false);
+  assert.equal((await request('staff',guestPath,data)).status,409);
+  for(let n=0;n<31;n++)db.prepare('INSERT INTO arena_report_comments(report_id,member_id,is_admin,body,created_at) VALUES(3,?,0,?,?)')
+    .bind(memberId,String(n),Date.now()).run();
+  const latest=(await request('player',mine)).thread;
+  assert.equal(latest.comments.length,30);
+  assert.equal(latest.comments.at(-1).body,'30');
+  const earlier=(await request('player',mine+'&before='+latest.nextBefore)).thread;
+  assert.deepEqual(earlier.comments.map(c=>c.body),['Update','0']);
+  assert.equal(earlier.nextBefore,null);
+  db.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(memberId).run();
+  assert.equal((await request('player',mine,{body:'Comment'})).status,403);
+  assert.equal((await request('staff',detail)).thread.canReply,false);
+});
