@@ -429,6 +429,52 @@ test('Score scouters follow the displayed print, including Hi-Tech and irregular
   assert.deepEqual(scouterPosition({image:'/assets/cards/classic/' + id + '.webp'}, 10), restored);
 });
 
+test('Buu and Movie 8 scouters follow upright Score artwork only when that print is displayed', () => {
+  const movie = 'movie-8-broly-the-legendary-super-saiyan-';
+  // Measured left edge and numeral centers at 10, 5 and 0 stages.
+  for (const [id, left, centers] of [
+    ['majin-buu-041-bee', 770, [173,568,965]],
+    ['majin-buu-154-gotenks', 770, [184,577,971]],
+    ['majin-buu-162-gohan', 770, [171,567,964]],
+    ['majin-buu-166-kid-trunks', 764, [185,574,963]],
+    ['majin-buu-192-majin-vegeta', 765, [195,587,976]],
+    ['majin-buu-p5-kid-trunks-the-fighter', 764, [184,574,962]],
+    ['fusion-saga-previews-06-gohan-mystic', 777, [171,566,963]],
+    [movie + '001-broly', 767, [256,643,1033]],
+    [movie + '002-broly-the-enraged-saiyan', 765, [214,601,990]],
+    [movie + '004-broly-the-legendary-saiyan', 765, [185,575,966]],
+    [movie + '027-master-roshi', 770, [174,561,952]],
+    ['majin-buu-160-goku', 1278, [138,412,686]],
+    ['majin-buu-165-gohan', 1278, [148,422,696]],
+    ['majin-buu-170-kid-trunks', 1278, [141,415,688]],
+    ['majin-buu-175-goten', 1278, [146,421,696]],
+    ['majin-buu-179-piccolo', 1203, [131,526,920]],
+    ['majin-buu-183-majin-dabura', 1203, [131,525,918]],
+    ['majin-buu-188-majin-babidi', 1276, [145,422,698]],
+    ['majin-buu-193-majin-vegeta', 1276, [146,421,694]],
+    ['majin-buu-197-majin-buu', 1203, [133,526,918]],
+    ['majin-buu-198-majin-buu', 1276, [137,412,685]],
+    ['majin-buu-199-majin-buu', 1203, [136,529,921]],
+    ['majin-buu-200-majin-buu', 1276, [130,405,679]]
+  ]) {
+    const image = '/assets/cards/' + id + '.webp?v=test';
+    const restored = image.replace('/cards/', '/cards/restored/');
+    const wide = left > 1060;
+    assert.equal(needsLandscapeRotation(restored), wide, id);
+    assert.equal(needsLandscapeRotation(image), false, id);
+    for (const [i,stage] of [10,5,0].entries()) {
+      const row = scouterPosition({id, image:restored},stage);
+      const v3 = scouterPosition({id,image},stage);
+      assert.ok(Math.abs(row.left * (wide ? 14.84 : 10.6) - left) < 6, id);
+      assert.ok(Math.abs(row.top * (wide ? 10.6 : 14.84) - centers[i]) < 4, id);
+      assert.ok(Math.abs(v3.top * 14.84 - [176,499,822][i]) < 1, id);
+      assert.equal(v3.left,817 / 1060 * 100);
+      assert.equal(row.value,v3.value);
+      if (id === 'majin-buu-162-gohan' && stage === 5) assert.equal(row.value,2150000);
+    }
+  }
+});
+
 test('V3 stage markers use the actual chart size and GT Backer slots in top-to-bottom order', () => {
   for (const [id,max,first,last] of [
     ['saiyan-158-goku',10,176,822],

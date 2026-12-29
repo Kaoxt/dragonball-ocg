@@ -327,6 +327,44 @@ test('Battleground and Location thumbnails are sideways while their details open
  }
 });
 
+test('Majin Buu and Movie 8 use V3 unless the viewer opts in to Score, including downloads and saved images',()=>{
+ const batch=catalog.filter(c=>c.set==='Majin Buu Saga'||c.set==='Movie 8: Broly – The Legendary Super Saiyan');
+ assert.equal(batch.length,253);
+ const wide=new Set([160,165,170,175,179,183,188,193,197,198,199,200]);
+ const priorMovieImages=batch.filter(c=>c.id.startsWith('movie-8-')&&c.type==='Main Personality');
+ assert.equal(priorMovieImages.length,7);
+ // The production packager fills this set only after both resolutions are registered.
+ const viewer=readFileSync(new URL('../public/cards/card-view.js',import.meta.url),'utf8')
+  .replace(/^import .*\n/gm,'').replace(/^export /gm,'')
+  .replace('const extraRestorations=new Set([]);','const extraRestorations=new Set(ids);');
+ const dataset={},ctx=vm.createContext({catalog,ids:batch.map(c=>c.id),URL,
+  document:{documentElement:{dataset}},location:{origin:'https://dragonballocg.com'}});
+ vm.runInContext(viewer,ctx);
+ for(const c of batch){
+  const v3wide=c.width>c.height;
+  const scoreWide=v3wide||(c.set==='Majin Buu Saga'&&wide.has(+c.number));
+  for(const [src,folder] of [[c.image,''],[c.downloadImage,'downloads/']]){
+   const print='/assets/cards/restored/'+folder+c.id+'.webp';
+   if(priorMovieImages.includes(c)){
+    const saved='https://dragonballocg.com/assets/cards/'+folder+c.id+'.webp?v=prior';
+    assert.equal(ctx.cardViewImage(saved,'classic'),print);
+    assert.equal(ctx.cardViewImage(saved,'v3'),src);
+   }
+   delete dataset.cardView;
+   assert.equal(ctx.cardViewImage(src),src);
+   assert.equal(ctx.cardViewImage(print),src);
+   assert.equal(ctx.isLandscapeCard(c),v3wide);
+   dataset.cardView='classic';
+   assert.equal(ctx.cardViewImage(src),print);
+   assert.equal(ctx.isLandscapeCard(c),scoreWide);
+   assert.equal(ctx.needsLandscapeRotation(print),scoreWide);
+   dataset.cardView='v3';
+   assert.equal(ctx.cardViewImage(print),src);
+   assert.equal(ctx.isLandscapeCard(c),v3wide);
+  }
+ }
+});
+
 test('Cards opens the set directory without fetching a card results grid',()=>{
  const b=browser();
  assert.equal(grid(b).length,0);

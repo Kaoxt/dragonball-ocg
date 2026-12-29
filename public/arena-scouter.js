@@ -2,8 +2,8 @@ import {powerChart} from './personality-power.js';
 import {catalog} from './cards/catalog.js';
 const byId = new Map(catalog.map(c => [c.id, c]));
 
-// Measured on the 1060 × 1484 Score restorations. First/last are row centers,
-// highest power first. Some printings have irregular spacing in the middle.
+// Measured on upright Score restorations (1060 × 1484 or 1484 × 1060).
+// First/last are row centers, highest power first.
 function scoreRail(card, count) {
   const hiTech = card.rarity === 'Hi-Tech' || /-ht$/.test(card.id);
   switch (card.set) {
@@ -25,6 +25,38 @@ function scoreRail(card, count) {
     case 'Movie 7: Super Android 13':
       if (count !== 11) return;
       return {x:769, width:264, height:74, first:182, last:1214};
+    case 'Majin Buu Saga': {
+      if (count !== 11) return;
+      // Open gatefolds have a smaller rail on the right panel. Four other
+      // sideways Hi-Tech prints use full-size rows across the same canvas.
+      const gatefold = {
+        160:[138,686], 165:[148,696], 170:[141,688], 175:[146,696],
+        188:[145,698], 193:[146,694], 198:[137,685], 200:[130,679]
+      }[card.number];
+      if (gatefold) return {landscape:true, x:1276, width:182, height:40, first:gatefold[0], last:gatefold[1]};
+      if ([179,183,197,199].includes(Number(card.number))) {
+        return {landscape:true, x:1200, width:253, height:56, first:133, last:919};
+      }
+      if (hiTech) {
+        const [first,last] = {
+          154:[184,971], 155:[167,965], 159:[180,966], 164:[191,975],
+          169:[174,964], 174:[193,971], 187:[188,971], 192:[195,976]
+        }[card.number] || [174,965];
+        return {x:766, width:258, height:56, first, last};
+      }
+      if (card.number === 'P5' || card.number === '166') return {x:764, width:250, height:56, first:185, last:963};
+      if (card.number === 'Pre6') return {x:777, width:248, height:64, first:171, last:963};
+      return {x:770, width:260, height:56, first:174, last:965};
+    }
+    case 'Movie 8: Broly – The Legendary Super Saiyan': {
+      if (count !== 11) return;
+      const [first,last] = {
+        1:[256,1033], 2:[214,990], 3:[217,993], 4:[185,966],
+        5:[177,957], 27:[174,952], 31:[177,956]
+      }[card.number] || [];
+      if (first) return {x:765, width:240, height:64, first, last};
+      return;
+    }
     case 'Cell Saga':
       if (count < 11 || count > 13) return;
       if (hiTech) {
@@ -59,8 +91,9 @@ export function scouterPosition(card, stages) {
     width = 226;
     height = Math.min(54, pitch - (gt ? 6 : 10));
   }
-  return {left:x / 1060 * 100, width:width / 1060 * 100, top:center / 1484 * 100,
-    height:height / 1484 * 100, value:chart[stages]};
+  const w = original?.landscape ? 1484 : 1060, h = original?.landscape ? 1060 : 1484;
+  return {left:x / w * 100, width:width / w * 100, top:center / h * 100,
+    height:height / h * 100, value:chart[stages]};
 }
 
 export function scouterHTML(card, stages) {

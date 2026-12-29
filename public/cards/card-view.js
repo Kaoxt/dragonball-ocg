@@ -6,8 +6,23 @@ const extraRestorations=new Set([]);
 const images=new Map();
 const landscapeIds=new Set(),landscapeSources=new Set();
 const sidewaysThumbnails=new Set();
-// These Movie 7 drills have portrait V3 layouts and sideways Score prints.
-const restoredOnlyWide=new Set(['movie7-m11-goku-s-defensive-drill','movie7-m24-trunks-swordplay-drill']);
+// These cards have portrait V3 layouts and sideways Score prints.
+const restoredOnlyWide=new Set([
+ 'movie7-m11-goku-s-defensive-drill',
+ 'movie7-m24-trunks-swordplay-drill',
+ 'majin-buu-160-goku',
+ 'majin-buu-165-gohan',
+ 'majin-buu-170-kid-trunks',
+ 'majin-buu-175-goten',
+ 'majin-buu-179-piccolo',
+ 'majin-buu-183-majin-dabura',
+ 'majin-buu-188-majin-babidi',
+ 'majin-buu-193-majin-vegeta',
+ 'majin-buu-197-majin-buu',
+ 'majin-buu-198-majin-buu',
+ 'majin-buu-199-majin-buu',
+ 'majin-buu-200-majin-buu'
+]);
 for(const card of catalog){
  if(card.width>card.height){
   landscapeIds.add(card.id);
@@ -32,6 +47,10 @@ for(const card of catalog){
    images.set(path,pair);
    images.set(prefix+'classic/'+suffix,pair);
    images.set(pair.restored,pair);
+   // Movie 8 personalities saved before the V3 art review used the bare ID.
+   if(card.id.startsWith('movie-8-')&&path===prefix+folder+card.id+'-art-review.webp'){
+    images.set(prefix+suffix,pair);
+   }
   }
   // Saved Hi-Tech URLs must follow the selected view at either resolution.
   if(hiTech&&(hasRestoration||/-(?:powers|opened|paint)\.webp$/.test(path))){
