@@ -9,7 +9,7 @@ export const notificationSchema = [
     created_at TEXT NOT NULL, read_at TEXT, active INTEGER NOT NULL DEFAULT 1,
     followed_category_id INTEGER REFERENCES forum_categories(id), reason TEXT,
     CHECK((kind IN ('topic','reply') AND topic_id IS NOT NULL) OR
-      (kind='arena' AND topic_id IS NULL AND reply_id IS NULL AND followed_category_id IS NULL)),
+      (kind IN ('arena','arena-report') AND topic_id IS NULL AND reply_id IS NULL AND followed_category_id IS NULL)),
     UNIQUE(recipient_id,kind,post_id))`,
   'CREATE INDEX IF NOT EXISTS forum_notifications_inbox ON forum_notifications(recipient_id,active,id DESC)',
   'CREATE INDEX IF NOT EXISTS forum_notifications_unread ON forum_notifications(recipient_id,read_at,active)',
@@ -18,9 +18,9 @@ export const notificationSchema = [
 ];
 
 export async function migrateNotificationSources(db) {
-  const columns = (await db.prepare('PRAGMA table_info(forum_notifications)').all()).results;
-  if (!columns.some(column => column.name === 'topic_id' && column.notnull)) return;
-  // SQLite cannot relax the old topic requirement in place. Keep inbox IDs,
+  const schema = await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='forum_notifications'").first('sql');
+  if (schema.includes("'arena-report'")) return;
+  // SQLite cannot extend the source CHECK in place. Keep inbox IDs,
   // including the high-water mark if the newest forum post was deleted.
   const fields = 'id,recipient_id,actor_id,kind,post_id,topic_id,reply_id,created_at,read_at,active,followed_category_id,reason';
   await db.batch([
@@ -139,7 +139,19 @@ const visibleJoins = `FROM forum_notifications n
   JOIN forum_members m ON m.id=n.actor_id AND m.banned=0
   LEFT JOIN forum_replies r ON n.kind='reply' AND r.id=n.reply_id AND r.topic_id=t.id`;
 const visibleWhere = `n.recipient_id=? AND n.active=1 AND (n.kind='arena'
+  OR (n.kind='arena-report' AND (n.reason='report-update' OR EXISTS (
+    SELECT 1 FROM forum_members recipient JOIN auth_accounts a ON a.id=recipient.user_id
+    WHERE recipient.id=n.recipient_id AND a.role='admin')))
   OR (n.kind='topic' AND n.post_id=t.id) OR (n.kind='reply' AND r.id=n.post_id AND r.hidden=0))`;
+
+function notificationTarget(row) {
+  if (row.kind === 'arena-report') {
+    const page = row.reason === 'report-update' ? 'account' : 'admin';
+    return {topicTitle:`Arena report #${row.post_id}`, url:`/${page}/#arena-reports/${row.post_id}`};
+  }
+  if (row.kind === 'arena') return {topicTitle:'Arena Lobby Chat', url:`/arena/?lobbyMessage=${row.post_id}`};
+  return {topicTitle:row.topic_title, url:`/forums/topic/${row.topic_id}${row.reply_id ? '?reply=' + row.reply_id : ''}`};
+}
 
 export async function unreadNotifications(db, member) {
   if (!member || member.banned) return 0;
@@ -163,8 +175,7 @@ export async function notifications(db, member, cursor) {
       actor: { member_id: row.member_id, author: row.author, avatar_url: row.avatar_url, avatar_color: row.avatar_color },
       topicId: row.topic_id, replyId: row.reply_id, followedForum: row.followed_forum,
       createdAt: row.created_at, readAt: row.read_at,
-      topicTitle: row.kind === 'arena' ? 'Arena Lobby Chat' : row.topic_title,
-      url: row.kind === 'arena' ? `/arena/?lobbyMessage=${row.post_id}` : `/forums/topic/${row.topic_id}${row.reply_id ? '?reply=' + row.reply_id : ''}`,
+      ...notificationTarget(row),
     })),
     unreadCount, hasMore: rows.length > 20, nextCursor: rows.length > 20 ? page.at(-1).id : null,
   };

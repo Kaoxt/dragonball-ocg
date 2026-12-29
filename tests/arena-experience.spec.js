@@ -280,3 +280,120 @@ test('Arena reports are admin-only and export the selected match with comments a
  }
  await expect(list).toHaveCount(1);
 });
+
+test('admin can confirm a legacy Arena reporter, reply privately and keep the diagnostic export separate',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:844});
+ const createdAt=Date.UTC(2026,11,29),candidate={memberId:'player-id',name:'Test Player'};
+ const report={id:3,comment:'Opponent stayed at level 3.',reporter:candidate.name,createdAt,mode:'practice',format:'expanded',
+   turnNumber:4,phase:'Combat',status:'playing',players:[],log:[],matchId:'example',version:12};
+ const thread={comments:[],nextBefore:null,canReply:true,candidate,recipient:null};
+ const sent=[];
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'admin',displayName:'Staff',isAdmin:true}}}));
+ await page.route('**/api/admin/arena-reports*',route=>{
+  const request=route.request(),id=new URL(request.url()).searchParams.get('id');
+  if(!id)return route.fulfill({json:{reports:[report],nextBefore:null}});
+  if(request.method()==='POST'){
+   sent.push(request.postDataJSON());
+   thread.candidate=null;thread.recipient=candidate.name;
+   thread.comments.push({id:1,author:'Staff',body:sent.at(-1).body,isAdmin:true,createdAt});
+  }
+  return route.fulfill({json:{report,thread}});
+ });
+ await page.goto('/admin/#arena-reports/3');
+ const dialog=page.locator('#report-dialog');
+ const send=dialog.getByRole('button',{name:'Send reply'});
+ await dialog.getByLabel('Your reply').fill('  Fixed! Please try again.  ');
+ await expect(send).toBeDisabled();
+ await expect(dialog.getByRole('link',{name:candidate.name})).toHaveAttribute('href','/forums/#member/player-id');
+ await dialog.getByRole('checkbox').check();
+ await dialog.screenshot({path:testInfo.outputPath('admin-arena-reply.png'),animations:'disabled'});
+ await send.click();
+ await expect(dialog.locator('.report-thread li')).toContainText('Fixed! Please try again.');
+ expect(sent).toEqual([{body:'Fixed! Please try again.',confirmMemberId:candidate.memberId}]);
+ await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+ await expect(dialog.getByLabel('Your reply')).toHaveValue('');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download-report').click()]);
+ expect(JSON.parse(readFileSync(await download.path(),'utf8'))).toEqual(report);
+ await page.locator('#close-report').click();
+ await expect(page).toHaveURL(/#arena-reports$/);
+ await expect(page.locator('.report-thread')).toHaveCount(0);
+});
+
+test('reporter follows a notification, replies to admins and can return from their report list',async({page},testInfo)=>{
+ await page.setViewportSize({width:360,height:800});
+ const createdAt=Date.UTC(2026,11,29),report={id:3,comment:'Opponent stayed at level 3.',createdAt};
+ const thread={comments:[{id:1,author:'Admin',isAdmin:true,body:'Fixed <b data-untrusted>today</b>.',createdAt}],
+   nextBefore:null,canReply:true,recipient:'Tester',candidate:null};
+ const notification={id:11,reason:'report-update',actor:{author:'Admin'},url:'/account/#arena-reports/3',topicTitle:'Arena report #3'};
+ const sent=[],reads=[];
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'player',username:'tester',displayName:'Tester'}}}));
+ await page.route('**/api/forum*',route=>{
+  if(route.request().method()==='POST')reads.push(route.request().postDataJSON());
+  return route.fulfill({json:{notifications:[notification]}});
+ });
+ await page.route('**/api/arena-reports*',route=>{
+  const request=route.request(),id=new URL(request.url()).searchParams.get('id');
+  if(!id)return route.fulfill({json:{reports:[report],nextBefore:null}});
+  if(request.method()==='POST'){
+   sent.push(request.postDataJSON());
+   if(sent.length===1)return route.fulfill({status:429,json:{error:'Please try again.'}});
+   thread.comments.push({id:2,author:'Tester',isAdmin:false,body:sent.at(-1).body,createdAt});
+  }
+  return route.fulfill({json:{report,thread}});
+ });
+ await page.goto('/account/#notifications');
+ await page.getByRole('link',{name:'Admin replied to Arena report #3'}).click();
+ await expect(page).toHaveURL(/#arena-reports\/3$/);
+ expect(reads).toEqual([{action:'notificationsRead',ids:[11]}]);
+ const reports=page.locator('#my-reports'),reply=reports.getByLabel('Your reply'),send=reports.getByRole('button',{name:'Send reply'});
+ await expect(reports.locator('.report-thread li')).toContainText(thread.comments[0].body);
+ await expect(page.locator('[data-untrusted],#report-log')).toHaveCount(0);
+ await reply.fill('Working now.');
+ await send.click();
+ await expect(reports).toContainText('Please try again.');
+ await expect(reply).toHaveValue('Working now.');
+ await send.click();
+ await expect(reports.locator('.report-thread li')).toHaveCount(2);
+ expect(sent[1]).toEqual({body:'Working now.'});
+ await expect(reply).toHaveValue('');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('player-arena-reply.png'),fullPage:true,animations:'disabled'});
+ await reports.getByRole('link',{name:'All Arena reports'}).click();
+ await reports.getByRole('link',{name:/Report #3/}).click();
+ await expect(reports).toContainText('Working now.');
+ await page.evaluate(()=>window.dispatchEvent(new Event('dragon:auth-signed-out')));
+ await expect(page.locator('#my-reports')).toHaveCount(0);
+});
+
+test('report conversations page older comments and cannot leak late replies into a guest report',async({page})=>{
+ const createdAt=Date.UTC(2026,11,29);
+ const reports=[3,2].map(id=>({id,comment:'Report '+id,reporter:id===3?'Tester':'Guest',createdAt,mode:'practice',format:'z',
+   turnNumber:4,phase:'Combat',status:'playing',players:[],log:[],matchId:'example',version:12}));
+ let pending;
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'admin',displayName:'Staff',isAdmin:true}}}));
+ await page.route('**/api/admin/arena-reports*',route=>{
+  const request=route.request(),q=new URL(request.url()).searchParams;
+  if(!q.has('id'))return route.fulfill({json:{reports,nextBefore:null}});
+  const report=reports.find(row=>row.id===Number(q.get('id')));
+  const thread={comments:[],canReply:report.id===3,recipient:report.id===3?'Tester':null};
+  if(report.id===3){
+   const older=q.get('before')==='2';
+   thread.comments.push({id:older?1:2,author:'Tester',body:older?'First':'Second',createdAt});
+   thread.nextBefore=older?null:2;
+  }
+  if(request.method()==='POST'){pending=route;return;}
+  return route.fulfill({json:{report,thread}});
+ });
+ await page.goto('/admin/#arena-reports/3');
+ await page.getByRole('button',{name:'Load earlier comments'}).click();
+ await expect(page.locator('.report-thread li p')).toHaveText(['First','Second']);
+ await page.getByLabel('Your reply').fill('Private reply');
+ await page.getByRole('button',{name:'Send reply'}).click();
+ await expect.poll(()=>!!pending).toBe(true);
+ await page.locator('#close-report').click();
+ await page.locator('[data-report-id="2"]').click();
+ await expect(page.locator('.thread-audience')).toContainText('Replies are unavailable');
+ await pending.fulfill({json:{thread:{comments:[{author:'Staff',body:'Private reply',createdAt}],canReply:true,recipient:'Tester'}}});
+ await expect(page.locator('.report-thread textarea')).toBeHidden();
+ await expect(page.locator('#report-dialog')).not.toContainText('Private reply');
+});

@@ -172,9 +172,9 @@
   for (const name of ['dragenter','dragover']) drop.addEventListener(name, event => { event.preventDefault(); if (!active) drop.classList.add('dragging'); });
   for (const name of ['dragleave','drop']) drop.addEventListener(name, event => { event.preventDefault(); drop.classList.remove('dragging'); });
   drop.addEventListener('drop', event => { resumeId = null; selectFile(event.dataTransfer.files[0]); });
-  async function reportApi(query) {
+  async function reportApi(query, options) {
     try {
-      return await request('/api/admin/arena-reports' + (query ? '?' + new URLSearchParams(query) : ''));
+      return await request('/api/admin/arena-reports' + (query ? '?' + new URLSearchParams(query) : ''), options);
     } catch (error) {
       if (error.status === 401 || error.status === 403) lockAdmin();
       throw error;
@@ -211,7 +211,10 @@
       textNode('strong', report.comment || 'No comment provided'),
       textNode('span', label(report))
     );
-    button.onclick = () => openReport(report.id);
+    button.onclick = () => {
+      history.replaceState(null, '', '#arena-reports/' + report.id);
+      openReport(report.id);
+    };
     item.append(button);
     return item;
   }
@@ -263,16 +266,20 @@
     $('report-detail').hidden = false;
   }
   async function openReport(id) {
-    const version = ++detailVersion;
-    selectedReport = null;
+    clearDetail();
+    const version = detailVersion;
     $('report-title').textContent = 'Arena report #' + id;
     $('report-status').textContent = 'Loading report…';
-    $('report-detail').hidden = true;
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
     try {
-      const {report} = await reportApi({id});
-      if (version === detailVersion && dialog.open) renderReport(report);
+      const {report, thread} = await reportApi({id});
+      if (version !== detailVersion || !dialog.open) return;
+      renderReport(report);
+      if (thread) {
+        const {showThread} = await import('/arena-report-thread.js?v=20261229-report-replies');
+        if (version === detailVersion && dialog.open) showThread($('report-thread'), id, thread, reportApi, true);
+      }
     } catch (error) {
       if (version === detailVersion && dialog.open) $('report-status').textContent = error.message;
     }
@@ -281,7 +288,7 @@
     detailVersion++;
     selectedReport = null;
     $('report-detail').hidden = true;
-    for (const id of ['report-title','report-status','report-meta','report-comment','report-error-text','report-match','report-players','report-log'])
+    for (const id of ['report-title','report-status','report-meta','report-comment','report-thread','report-error-text','report-match','report-players','report-log'])
       $(id).replaceChildren();
   }
   function clearReports() {
@@ -294,7 +301,11 @@
     nextBefore = null;
   }
   $('close-report').onclick = () => dialog.close();
-  dialog.onclose = () => { if (!dialog.open) clearDetail(); };
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    clearDetail();
+    if (location.hash.startsWith('#arena-reports/')) history.replaceState(null, '', '#arena-reports');
+  };
   $('more-reports').onclick = () => loadReports(nextBefore);
   $('refresh-reports').onclick = () => loadReports();
   $('copy-report').onclick = async () => {
@@ -321,13 +332,17 @@
 
   function showAdminTool() {
     if ($('admin-tools').hidden) return;
-    const reports = location.hash === '#arena-reports';
+    const path = /^#arena-reports(?:\/([1-9]\d{0,14}))?$/.exec(location.hash);
+    const reports = !!path;
     $('uploads').hidden = reports;
     $('arena-reports').hidden = !reports;
     $(reports ? 'uploads-tab' : 'arena-reports-tab').removeAttribute('aria-current');
     $(reports ? 'arena-reports-tab' : 'uploads-tab').setAttribute('aria-current', 'page');
-    if (reports) loadReports();
-    else {
+    if (reports) {
+      loadReports();
+      if (path[1]) openReport(Number(path[1]));
+      else if (dialog.open) dialog.close();
+    } else {
       clearReports();
       if (!config) refresh().catch(error => notice(error.message, true));
     }
@@ -347,6 +362,7 @@
   window.addEventListener('pagehide', clearReports);
   window.addEventListener('pageshow', event => { if (event.persisted) showAdminTool(); });
   async function init() {
+    if (location.hash.startsWith('#arena-reports')) $('admin-login').href = '/account/?next=' + encodeURIComponent('/admin/' + location.hash);
     try {
       const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw Error('Unable to check your session. Reload to try again.');

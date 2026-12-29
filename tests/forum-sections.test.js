@@ -9,6 +9,7 @@ test('both inboxes label quote and tag alerts and preserve older notifications',
  const link=(reason,followedForum)=>notificationLink({id:3,actor:{author:'Kai & Jo'},topicTitle:'Deck <ideas>',url:'/forums/topic/2?reply=7',reason,followedForum},DragonForumFormat.esc);
  assert.equal(link('quote','General'),'<a data-notification="3" href="/forums/topic/2?reply=7">Kai &amp; Jo quoted you in <strong>Deck &lt;ideas&gt;</strong></a>');
  assert.match(link('mention','General'),/tagged you in/);
+ for (const reason of ['report-update','report-reply']) assert.match(link(reason),/replied to <strong>Deck &lt;ideas&gt;/);
  assert.match(link(null,'General'),/started a new topic in General/);
  assert.match(link(),/mentioned or quoted you in/);
 });

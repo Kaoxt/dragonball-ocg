@@ -6,7 +6,8 @@
  root.addEventListener('error',event=>{const image=event.target;if(image.matches?.('.account-avatar-preview,.settings-identity img')&&image.getAttribute('src')!==defaultAvatar())image.setAttribute('src',defaultAvatar());},true);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let mode=new URLSearchParams(location.search).get('mode')==='register'?'register':'login',ownerCode=new URLSearchParams(location.hash.slice(1)).get('setup')||'',user=null;
- const next=(()=>{try{const u=new URL(new URLSearchParams(location.search).get('next')||'/forums/',location.origin);return u.origin===location.origin?u.pathname+u.search+u.hash:'/forums/';}catch{return '/forums/';}})();
+ const reportPath=/^#arena-reports(?:\/([1-9]\d{0,14}))?$/;
+ const next=(()=>{try{const u=new URL(new URLSearchParams(location.search).get('next')||(reportPath.test(location.hash)?'/account/'+location.hash:'/forums/'),location.origin);return u.origin===location.origin?u.pathname+u.search+u.hash:'/forums/';}catch{return '/forums/';}})();
  async function api(action,data){const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/'+action,{credentials:'same-origin',cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});const result=await r.json();if(!r.ok)throw Error(result.error||'Please try again.');return result;}
  const status='<p class="account-status" role="status" tabindex="-1"></p>';
  function bind(id,action,after){const form=document.getElementById(id);form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button[type=submit]'),out=form.querySelector('.account-status');button.disabled=true;out.textContent='';try{const data=Object.fromEntries(new FormData(form));if(data.confirmPassword!==undefined&&data.confirmPassword!==data.password)throw Error('Passwords do not match.');if(['register','login','recover'].includes(action))window.DragonSecurity.validate();const r=await api(action,data);await after(r,out,data);}catch(e){out.textContent=e.message;out.focus();if(['register','login','recover'].includes(action))window.DragonSecurity.reset();}finally{button.disabled=['register','login','recover'].includes(action)&&!window.DragonSecurity.canSubmit();}};}
@@ -54,12 +55,13 @@
  }
  const settingsSections=[
   ['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],
-  ['password','Password'],['notifications','Notifications']
+  ['password','Password'],['notifications','Notifications'],['arena-reports','Arena reports']
  ];
  function showSetting(){
   const layout=root.querySelector('.settings-layout');
   if(!layout)return;
-  const section=settingsSections.find(([id])=>'#'+id===location.hash)?.[0]||'overview';
+  const report=reportPath.exec(location.hash);
+  const section=report?'arena-reports':settingsSections.find(([id])=>'#'+id===location.hash)?.[0]||'overview';
   for(const link of layout.querySelectorAll('.settings-nav a')){
    const active=link.hash==='#'+section;
    if(active)link.setAttribute('aria-current','page');
@@ -68,8 +70,21 @@
   }
   // Only fetch the inbox when the user opens it, including direct links.
   if(section==='notifications' && document.getElementById('account-notifications').hasAttribute('data-unloaded'))notifications();
+  const reports=document.getElementById('my-reports');
+  reports.replaceChildren();
+  if(report){
+   // A new mount for each URL keeps late responses out of other conversations.
+   const mount=document.createElement('div');
+   reports.append(mount);
+   import('/arena-report-thread.js?v=20261229-report-replies')
+    .then(({showMyReports})=>mount.isConnected && showMyReports(mount,Number(report[1])))
+    .catch(error=>{mount.textContent=error.message;});
+  }
  }
  window.addEventListener('hashchange',showSetting);
+ window.addEventListener('pagehide',()=>document.getElementById('my-reports')?.replaceChildren());
+ window.addEventListener('pageshow',event=>{if(event.persisted && reportPath.test(location.hash))load();});
+ window.addEventListener('dragon:auth-signed-out',()=>{if(user){user=null;credentials();}});
  async function account(){
   clearAvatarEditor();
   if(ownerCode){try{await claimOwner();user=(await api('session')).user;}catch(e){root.innerHTML=`<section class="account-card"><h1>Owner setup</h1><p role="alert">${esc(e.message)}</p><a href="/account/">Continue to account</a></section>`;return;}}
@@ -88,6 +103,7 @@
     <p id="card-view-help">Use original Score designs where available. Turn off to use V3 artwork for all cards.</p>${status}
    </section>
    <section class="account-card" id="community-profile" hidden><h2>Your profile</h2><form id="avatar-form" class="account-avatar-form"><img class="account-avatar-preview" src="${esc(user.avatarUrl||defaultAvatar())}" alt="Your avatar" width="72" height="72"><div class="account-avatar-fields"><label>Avatar image<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required aria-describedby="avatar-help"></label><small id="avatar-help">PNG, JPG, or WebP up to 20 MB. Choose your crop before uploading. GIF up to 500 KB.</small><div class="avatar-crop-editor" hidden><p id="avatar-crop-help">Drag the image in any direction. Zoom out or choose Fit whole image to keep more inside the circle. You can also focus the preview and use the arrow keys.</p><div class="avatar-crop-frame"><canvas width="640" height="640" tabindex="0" role="img" aria-label="Avatar crop preview" aria-describedby="avatar-crop-help"></canvas></div><label class="avatar-crop-zoom">Zoom <output for="avatar-crop-zoom">100%</output><input id="avatar-crop-zoom" data-crop-zoom type="range" min="0.25" max="3" step="any" value="1"></label><small data-crop-quality></small><div class="account-form-actions"><button data-crop-fit type="button">Fit whole image</button><button data-crop-reset type="button">Center image</button><button data-crop-cancel type="button">Cancel</button></div></div>${status}<div class="account-form-actions"><button type="submit">Upload avatar</button>${user.avatarUrl?'<button id="remove-avatar" type="button">Remove avatar</button>':''}</div></div></form><hr><form id="profile-form"><label>Display name<input name="displayName" value="${esc(user.displayName)}" minlength="3" maxlength="40" required></label><label>Avatar image URL (optional)<input name="avatarUrl" type="url" placeholder="https://…" value="${esc(user.avatarUrl?.startsWith('/api/avatars/')?'':user.avatarUrl)}" maxlength="2048"></label><label>About me<textarea name="about" rows="3" maxlength="1000">${esc(user.about)}</textarea></label>${status}<button type="submit" class="primary">Save profile</button></form></section><section class="account-card" id="password" hidden><h2>Change password</h2><form id="password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><small>This signs out your other sessions and gives you a new recovery code.</small>${status}<button type="submit">Change password</button></form></section><section class="account-card" id="notifications" hidden><h2>Notifications</h2><div id="account-notifications" data-unloaded><div class="page-loader" role="status" aria-label="Loading notifications"></div></div></section>
+   <section class="account-card" id="arena-reports" hidden><h2>Arena reports</h2><div id="my-reports"></div></section>
    </div></div>`;
   document.title='Settings | Dragon Ball OCG';
   showSetting();
@@ -134,7 +150,7 @@
    const r=await request('/api/forum?view=notifications',{cache:'no-store'});
    const d=await r.json();if(!r.ok)throw Error(d.error);
    if(!d.notifications.length){box.innerHTML='<p>No notifications yet. Mentions, quotes and new topics in forums you follow will appear here.</p>';return;}
-   const {notificationLink,bindNotificationLinks}=await import('/forum/notification-links.js?v=20261223-quote-tags');
+   const {notificationLink,bindNotificationLinks}=await import('/forum/notification-links.js?v=20261229-report-replies');
    box.innerHTML=`<ul class="account-notification-list">${d.notifications.map(n=>`<li>${notificationLink(n,esc)}${n.readAt?'':'<span class="account-badge">New</span>'}</li>`).join('')}</ul><button id="mark-notifications" type="button">Mark all as read</button>`;
    bindNotificationLinks(box,id=>markRead({ids:[id]}),showError);
    box.querySelector('#mark-notifications').onclick=async()=>{
