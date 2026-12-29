@@ -58,8 +58,10 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     background:#60dc78;box-shadow:0 0 9px #51dc664d;
   }
   &:not(.connected) .lobby-online::before,&:not(.connected) #lobby-chat .lobby-bar::after {background:#8c939e;box-shadow:none}
-  & .lobby-scene {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-  & .lobby-scene img {position:absolute;left:48.5%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);mask-image:linear-gradient(90deg,transparent,black 9%,black 94%,transparent)}
+  /* Retain the original fan angles and stacking from battle-theme.css. */
+  & .lobby-card-fan {position:absolute;inset:0 25%;width:auto;height:100%;margin:0;z-index:-1}
+  & .lobby-card-fan img {height:80%;width:auto;top:8%;border-radius:6% / 4.3%;box-shadow:0 4px 12px #0009}
+  & .lobby-card-fan img:nth-child(2) {top:4%}
   & .lobby-actions {display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;justify-content:end;row-gap:10px}
   & #open-create {width:100%;padding:0 30px;grid-column:1/-1;height:45px;font-size:15px}
   & #open-create svg {stroke-width:2.5}
@@ -143,7 +145,6 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     & #open-create {height:38px;font-size:14px}
     & #open-join,& #open-practice {padding:5px 8px;gap:5px;font-size:12px}
     & .lobby-actions svg {width:14px}
-    & .lobby-scene img {left:46%}
     & .lobby-bar {gap:7px}
     & #open-tables li, & .lobby-columns {gap:5px;padding:0}
     & #open-tables strong {font-size:14px;gap:8px}
@@ -163,8 +164,8 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     --in:14px;--row:48px;--bottom:66px;--bar:53px;--columns:1.4fr 1.03fr .83fr 56px;
     --hero:clamp(60px,16.5vw,118px);
     & .lobby-banner {height:auto;display:grid;grid-template-rows:var(--hero) auto;grid-template-columns:1fr;gap:10px;margin-bottom:11px}
-    & .lobby-scene {height:var(--hero);mask-image:linear-gradient(180deg,black 0 89%,transparent)}
-    & .lobby-scene img {right:1%;left:auto;transform:none}
+    & .lobby-card-fan {inset:0 0 auto 50%;height:var(--hero)}
+    & .lobby-card-fan img {box-shadow:0 2px 6px #0009}
     & .lobby-title img {width:clamp(112px,27vw,150px)}
     & .lobby-online {font-size:11px;margin:3px 0 0 4px;gap:6px}
     & .lobby-actions {display:flex;align-items:center;justify-content:space-between}

@@ -612,7 +612,17 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/arena/');
  await expect(page.locator('#lobby-options')).toBeHidden();
- await expect(page.locator('.lobby-scene img')).toBeVisible();
+ const fan=page.locator('.lobby-banner .lobby-card-fan img');
+ await expect(fan).toHaveCount(3);
+ for (const card of await fan.all()) {
+   await expect(card).toBeVisible();
+   await expect(card).toHaveAttribute('src',/^\/assets\/dragon-ball-online-card-back\.webp/);
+   await card.evaluate(img=>img.decode());
+   const bounds=await card.boundingBox();
+   const actions=await page.locator('.lobby-actions').boundingBox();
+   if(viewport.width<=750) expect(bounds.y+bounds.height).toBeLessThanOrEqual(actions.y);
+   else expect(bounds.x+bounds.width).toBeLessThanOrEqual(actions.x);
+ }
  await expect(page.locator('#open-create')).toHaveCSS('background-color','rgb(202, 16, 51)');
  expect((await page.locator('#open-create').boundingBox()).height).toBeGreaterThanOrEqual(38);
  if(viewport.width>750){
