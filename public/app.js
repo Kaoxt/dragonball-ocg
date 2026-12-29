@@ -1,7 +1,7 @@
-import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261229-arena-lobby';
-import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-arena-lobby';
+import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261229-default-avatar';
+import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-default-avatar';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
-import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261228-avatars';
+import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-default-avatar';
 import {setupMatchResults} from './arena-results.js?v=20261228-avatars';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';

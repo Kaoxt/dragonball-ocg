@@ -731,7 +731,10 @@ for(const width of [360,1280])test(`public table list follows the host format an
   await expect(page.locator('#public-tables h2')).toHaveText('Open Tables');
   await expect(page.locator('#tables-count')).toHaveText('1');
   await expect(page.locator('#open-tables time')).toHaveText('2 min');
-  await expect(page.locator('#open-tables img.avatar')).toHaveAttribute('src',/^\/assets\/default-avatar-dragonball\.webp/);
+  const avatar=page.locator('#open-tables img.avatar');
+  await expect(avatar).toHaveAttribute('src','/assets/icons/default-avatar.svg');
+  await avatar.evaluate(img=>img.decode());
+  await expect(avatar).toHaveCSS('width',width===360?'22px':'33px');
   await page.locator('#open-create').click();
   await expect(page.locator('#room-form')).toBeVisible();
   await expect(page.locator('#arena-format')).toHaveValue('expanded');

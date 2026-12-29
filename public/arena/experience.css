@@ -83,7 +83,7 @@ body.arena-table-page .shared-playmat .player-badge .anger-aura{width:27px;heigh
 }
 .character-art{display:block;position:absolute;bottom:3px;left:0;width:100%;aspect-ratio:1;overflow:hidden}
 .character-cutout .character-art{mask:linear-gradient(to bottom,#000 94%,transparent 100%)}
-.character-card-crop .character-art,.character-fallback .character-art{mask:url('/assets/arena/portrait-mask.svg') center/100% 100% no-repeat}
+.character-card-crop .character-art{mask:url('/assets/arena/portrait-mask.svg') center/100% 100% no-repeat}
 body.arena-table-page :is(.shared-playmat,#arena-matchup,#arena-results) .character-art>.player-avatar{position:absolute;top:var(--portrait-top);left:var(--portrait-left);display:block;width:var(--portrait-width);height:auto;max-width:none;border:0;border-radius:0;box-shadow:none;object-fit:contain}
 body.arena-table-page :is(.shared-playmat,#arena-matchup,#arena-results) :is(.character-cutout,.character-fallback) .character-art>.player-avatar{inset:0;width:100%;height:100%;object-fit:contain}
 /* Every card rests in the fan; only direct pointer/keyboard selection lifts one. */

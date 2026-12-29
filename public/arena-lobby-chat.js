@@ -1,4 +1,4 @@
-import {arenaAvatar, DEFAULT_AVATAR} from './arena-identity.js';
+import {arenaAvatar, DEFAULT_AVATAR} from './arena-identity.js?v=20261229-default-avatar';
 import {element} from './decks/presentation.js?v=20261228-avatars';
 
 const $ = id => document.getElementById(id);

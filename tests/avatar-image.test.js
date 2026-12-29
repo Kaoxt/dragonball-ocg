@@ -2,6 +2,33 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
+import {DEFAULT_AVATAR,arenaAvatar} from '../public/arena-identity.js';
+
+test('Forums and Arena share the profile fallback and keep working avatars',()=>{
+ const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8');
+ for(const page of ['forums/index.html','forums/admin/index.html','arena/index.html']){
+  assert.equal(read(page).match(/data-default-avatar="([^"]+)"/)?.[1],DEFAULT_AVATAR);
+ }
+ const window={};
+ let onError;
+ const document={documentElement:{dataset:{defaultAvatar:DEFAULT_AVATAR}},addEventListener(type,fn){if(type==='error')onError=fn;}};
+ vm.runInNewContext(read('forum/media.js'),{window,document,URL});
+ const forumAvatar=url=>window.DragonIssueMedia.avatar('Player',url).match(/src="([^"]+)"/)[1];
+ for(const url of ['',undefined,'/assets/default-avatar-dragonball.webp?v=20261103-card-back']){
+  assert.equal(forumAvatar(url),DEFAULT_AVATAR);
+  assert.equal(arenaAvatar(url),DEFAULT_AVATAR);
+ }
+ for(const url of ['/api/avatars/12345678-1234-1234-1234-123456789abc','https://example.org/photo.png']){
+  assert.equal(forumAvatar(url),url);
+  assert.equal(arenaAvatar(url),url);
+ }
+ let src='https://example.org/missing.png';
+ const target={matches:()=>true,getAttribute:()=>src,setAttribute:(_,value)=>{src=value;},remove:()=>{src=null;}};
+ onError({target});
+ assert.equal(src,DEFAULT_AVATAR);
+ onError({target});
+ assert.equal(src,null);
+});
 
 const source=readFileSync(new URL('../public/account/avatar-image.js',import.meta.url),'utf8');
 const limit=500*1024;
