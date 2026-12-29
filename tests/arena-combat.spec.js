@@ -1,6 +1,37 @@
 import {test, expect} from '@playwright/test';
 import {practiceDeck} from '../public/practice-deck.js';
 
+test('lobby chat shares member messages with guests before anyone creates a table', async ({page, browser, baseURL}) => {
+  test.setTimeout(90000);
+  test.skip(!['localhost','127.0.0.1'].includes(new URL(baseURL).hostname), 'Local accounts only');
+  const name = 'lobby_' + Date.now();
+  const registered = await page.request.post('/api/auth/register', {
+    headers:{Origin:new URL(baseURL).origin},
+    data:{username:name,password:crypto.randomUUID()}
+  });
+  expect(registered.status()).toBe(201);
+  const guest = await browser.newPage({baseURL,viewport:{width:360,height:780}});
+  try {
+    await Promise.all([page.goto('/arena/'),guest.goto('/arena/')]);
+    await expect(guest.locator('#lobby-chat-login')).toBeVisible();
+    await expect(guest.locator('#lobby-input')).toBeHidden();
+    await expect(page.locator('#lobby-send')).toBeVisible();
+    const message = 'Anyone for <b>Expanded</b>? ' + name;
+    await page.locator('#lobby-input').fill(message);
+    await page.locator('#lobby-send').click();
+    await expect(page.locator('#lobby-input')).toHaveValue('');
+    for (const client of [page,guest]) {
+      const row = client.locator('#lobby-messages li').filter({hasText:message});
+      await expect(row).toHaveCount(1,{timeout:20000});
+      await expect(row.locator('.sender b')).toHaveText(name);
+      await expect(row.locator('p b')).toHaveCount(0);
+      await expect(client.locator('#match-room')).toBeHidden();
+    }
+  } finally {
+    await guest.close();
+  }
+});
+
 test('a host can copy, change and resume a six-character invite before a guest joins', async ({page:host,browser,baseURL}) => {
   test.setTimeout(60000);
   const guest = await browser.newPage({baseURL});
@@ -10,6 +41,7 @@ test('a host can copy, change and resume a six-character invite before a guest j
       value:{writeText:async text=>{window.copiedInvite=text;}}
     }));
     await host.goto('/arena/');
+    await host.locator('#open-create').click();
     await host.locator('#name').fill('Host');
     await host.selectOption('#table-visibility','private');
     await host.locator('#create').click();
@@ -41,6 +73,7 @@ test('a host can copy, change and resume a six-character invite before a guest j
     await expect.poll(() => host.evaluate(() => window.copiedInvite)).toBe(custom);
 
     await guest.goto('/arena/');
+    await guest.locator('#open-join').click();
     await guest.locator('#name').fill('Guest');
     await guest.locator('#room-code').fill(original);
     const rejected = guest.waitForResponse('**/api/rooms/join');
@@ -92,6 +125,7 @@ test('two seats see combat reveals and a defender can keep a block, reconnect, a
       await page.locator('#deck-text').fill(JSON.stringify(deck));
       await page.locator('#deck-form button[type=submit]').click();
     }
+    await host.locator('#open-create').click();
     await host.selectOption('#arena-format','z');
     await host.selectOption('#table-visibility','private');
     await host.locator('#name').fill('Goku'); await host.locator('#create').click();
@@ -101,6 +135,7 @@ test('two seats see combat reveals and a defender can keep a block, reconnect, a
     const room = new URL(host.url()).hash.slice(1);
     const directory=await guest.request.get('/api/rooms');
     expect((await directory.json()).tables.some(t=>t.id===room)).toBe(false);
+    await guest.locator('#open-join').click();
     await guest.locator('#name').fill('Vegeta'); await guest.locator('#room-code').fill(room);
     await guest.locator('#join-form button').click();
     await host.locator('[data-action=start]').click();
@@ -184,11 +219,17 @@ test('a public table is unlisted on join and both players stay in chat until the
   const tables=async()=> (await (await guest.request.get('/api/rooms')).json()).tables;
   try {
     await host.goto('/arena/');
+    await host.locator('#open-create').click();
     await host.locator('#name').fill('Lobby host');
     await host.locator('#create').click();
     await expect(host).toHaveURL(/#[a-f0-9]{32}$/);
     const room=host.url().split('#')[1];
-    await expect.poll(tables).toContainEqual({id:room,host:'Lobby host',format:'expanded'});
+    await expect.poll(tables).toContainEqual(expect.objectContaining({
+      id:room,host:'Lobby host',format:'expanded',avatarUrl:expect.any(String),openedAt:expect.any(Number)
+    }));
+    const publicTable=(await tables()).find(t=>t.id===room);
+    expect(Object.keys(publicTable).sort()).toEqual(['avatarUrl','format','host','id','openedAt']);
+    expect(publicTable).not.toHaveProperty('inviteCode');
     await expect(host.locator('#match-room #leave-match')).toBeVisible();
     await expect(host.locator('#table')).toBeHidden();
     await expect(host.locator('[data-action=start]')).toBeDisabled();
@@ -198,8 +239,10 @@ test('a public table is unlisted on join and both players stay in chat until the
     await expect(host.locator('.match-self p')).toHaveText('Want to play Expanded?');
     await host.screenshot({path:info.outputPath('waiting-host.png')});
     await guest.goto('/arena/');
+    await guest.locator('#open-create').click();
     await guest.locator('#name').fill('Guest');
     await guest.selectOption('#arena-format','z');
+    await guest.locator('#close-lobby-options').click();
     await guest.locator('[data-room="'+room+'"]').click();
     await expect(host.locator('[data-action=start]')).toBeEnabled();
     await expect(guest.locator('#match-format')).toHaveText('Expanded');
@@ -245,6 +288,7 @@ test('a public table is unlisted on join and both players stay in chat until the
 test('leaving an open table clears the chat draft before practice',async({page},info)=>{
   await page.setViewportSize({width:360,height:800});
   await page.goto('/arena/');
+  await page.locator('#open-create').click();
   await page.locator('#name').fill('Mobile host');
   await page.locator('#create').click();
   const back=page.getByRole('button',{name:'Back to Lobby'});
@@ -258,6 +302,7 @@ test('leaving an open table clears the chat draft before practice',async({page},
   await expect.poll(()=>page.evaluate(async code=>(await fetch('/api/rooms/join',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),redirect:'manual'
   })).status,code)).toBe(404);
+  await page.locator('#open-practice').click();
   await page.locator('#practice').click();
   await expect(page.locator('.shared-playmat #start-practice-match')).toBeVisible();
   await expect(page.locator('#battle-log #chat')).toHaveValue('');

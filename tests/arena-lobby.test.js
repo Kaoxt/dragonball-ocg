@@ -19,13 +19,15 @@ function lobby() {
   return db;
 }
 
-test('Arena listings expose three public fields and expire two minutes after the last heartbeat', () => {
+test('public listings retain wait times on heartbeat and expire after two minutes without exposing private data', () => {
   const db=lobby(), a='a'.repeat(32), b='b'.repeat(32), host={host:'Alice',format:'expanded'};
   arenaLobbySchema(db);
   setArenaTable(db,a,{...host,token:'secret',deck:'private'},0);
   setArenaTable(db,b,{host:'Bob',format:'gt'},1000);
   setArenaTable(db,a,host,90000);
-  assert.deepEqual(listArenaTables(db,120000).map(row=>({...row})),[{id:b,host:'Bob',format:'gt'},{id:a,...host}]);
+  assert.deepEqual(listArenaTables(db,120000).map(row=>({...row})),[
+    {id:b,host:'Bob',format:'gt',avatarUrl:'',openedAt:1000},{id:a,...host,avatarUrl:'',openedAt:0}
+  ]);
   assert.equal(listArenaTables(db,121000).length,1);
   assert.equal(listArenaTables(db,210000).length,0);
   assert.throws(()=>setArenaTable(db,'invalid',host));
@@ -216,7 +218,9 @@ test('public rooms require a connected host and a loaded deck, throttle refreshe
   await f.room.webSocketMessage(ws,load);
   const response=await f.list();
   assert.equal(response.headers.get('Cache-Control'),'no-store');
-  assert.deepEqual(await response.json(),{tables:[{id:f.id,host:'Host',format:'z'}]});
+  const {tables}=await response.json();
+  assert.ok(Number.isSafeInteger(tables[0].openedAt));
+  assert.deepEqual(tables,[{id:f.id,host:'Host',format:'z',avatarUrl:f.room.game.players[0].avatarUrl,openedAt:tables[0].openedAt}]);
   const version=f.room.game.version;
   for(let i=0;i<4;i++)await f.room.webSocketMessage(ws,'listing');
   assert.equal(f.updates.length,2);

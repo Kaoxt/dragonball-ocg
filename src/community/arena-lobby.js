@@ -9,6 +9,8 @@ export function arenaLobbySchema(db) {
     opened_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
   )`).run();
   db.prepare('CREATE INDEX IF NOT EXISTS arena_lobby_expiry ON arena_lobby(expires_at)').run();
+  if (!db.prepare('PRAGMA table_info(arena_lobby)').all().results.some(col => col.name === 'avatar_url'))
+    db.prepare("ALTER TABLE arena_lobby ADD COLUMN avatar_url TEXT NOT NULL DEFAULT ''").run();
   // Private invitations outlive the short heartbeat used for the public list.
   db.prepare(`CREATE TABLE IF NOT EXISTS arena_invites (
     id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL
@@ -72,12 +74,13 @@ export function setArenaTable(db, id, table, now = Date.now()) {
     throw new Error('Invalid Arena table.');
   // Prune on writes so abandoned entries never accumulate, even without a reader.
   db.prepare('DELETE FROM arena_lobby WHERE expires_at <= ?').bind(now).run();
-  db.prepare(`INSERT INTO arena_lobby(id, host, format, opened_at, expires_at) VALUES(?,?,?,?,?)
-    ON CONFLICT(id) DO UPDATE SET host=excluded.host, format=excluded.format, expires_at=excluded.expires_at`)
-    .bind(id, table.host.trim().slice(0,24), table.format, now, now + lifetime).run();
+  db.prepare(`INSERT INTO arena_lobby(id, host, format, avatar_url, opened_at, expires_at) VALUES(?,?,?,?,?,?)
+    ON CONFLICT(id) DO UPDATE SET host=excluded.host, format=excluded.format,
+      avatar_url=excluded.avatar_url, expires_at=excluded.expires_at`)
+    .bind(id, table.host.trim().slice(0,24), table.format, table.avatarUrl || '', now, now + lifetime).run();
 }
 
 export function listArenaTables(db, now = Date.now()) {
-  return db.prepare(`SELECT id, host, format FROM arena_lobby WHERE expires_at > ?
+  return db.prepare(`SELECT id, host, format, avatar_url AS avatarUrl, opened_at AS openedAt FROM arena_lobby WHERE expires_at > ?
     ORDER BY opened_at DESC, id LIMIT 100`).bind(now).all().results;
 }

@@ -29,8 +29,9 @@ test('generated invitations survive a restart without disclosing codes in the lo
   assert.equal(setArenaInvite(db, first), code);
   assert.equal(resolveArenaInvite(db, code), first);
   assert.deepEqual(listArenaTables(db), []);
-  setArenaTable(db, first, {host:'Host', format:'expanded'});
-  assert.deepEqual(listArenaTables(db).map(row => ({...row})), [{id:first, host:'Host', format:'expanded'}]);
+  const openedAt = Date.now();
+  setArenaTable(db, first, {host:'Host', format:'expanded'},openedAt);
+  assert.deepEqual(listArenaTables(db).map(row => ({...row})), [{id:first, host:'Host', format:'expanded', avatarUrl:'', openedAt}]);
   setArenaTable(db, first, null);
   assert.equal(resolveArenaInvite(db, code), first);
 });

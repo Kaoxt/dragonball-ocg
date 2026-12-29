@@ -29,7 +29,7 @@ for(const width of [390,1440])test(`only the current navigation link is underlin
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:440,height:858},{width:844,height:390},{width:1440,height:900}])
 test(`continuous mat, brush intro and external scouter at ${viewport.width}px`,async({page},testInfo)=>{
   await page.setViewportSize(viewport);
-  await page.goto('/arena/');await page.selectOption('#arena-format','z');await page.locator('#practice').click();
+  await page.goto('/arena/');await page.locator('#open-practice').click();await page.selectOption('#arena-format','z');await page.locator('#practice').click();
   await page.clock.install({time:new Date('2026-12-09T11:59:00Z')});await page.clock.pauseAt(new Date('2026-12-09T12:00:00Z'));
   await page.locator('#start-practice-match').click();await page.clock.runFor(700);
   const intro=page.locator('#arena-matchup');await expect(intro).toBeVisible();
@@ -118,6 +118,7 @@ test(`continuous mat, brush intro and external scouter at ${viewport.width}px`,a
 
 test('level arrows browse either MP stack outside the card without changing the match',async({page})=>{
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.locator('#practice').click();
   const dialog=page.locator('#card-zoom'), art=dialog.locator('#card-zoom-image');
   const previous=dialog.getByRole('button',{name:'Previous level'});
@@ -158,6 +159,7 @@ test('level arrows browse either MP stack outside the card without changing the 
 // Activate the focused button and wait for the saved table before inspecting it.
 async function openPracticeTable(page) {
   await page.goto('/arena/');
+  await page.locator('#open-practice').press('Enter');
   await page.selectOption('#arena-format','z');
   await page.locator('#practice').press('Enter');
   await expect(page.locator('#start-practice-match')).toBeVisible();
@@ -344,7 +346,7 @@ test('desktop hover, fine wheel, keyboard and large hands stay responsive withou
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:844,height:390},{width:1440,height:900}])
 test(`deliberate play target, compact log and controls at ${viewport.width}px`,async({page},testInfo)=>{
   await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/arena/');await page.selectOption('#arena-format','z');await page.locator('#practice').press('Enter');await page.locator('#start-practice-match').click();await expect(page.locator('#arena-matchup')).toBeHidden();
+  await page.goto('/arena/');await page.locator('#open-practice').click();await page.selectOption('#arena-format','z');await page.locator('#practice').press('Enter');await page.locator('#start-practice-match').click();await expect(page.locator('#arena-matchup')).toBeHidden();
   await expect(page.locator('#hand .card')).toHaveCount(3);
   await expect(page.locator('#turn-bar')).toContainText('Planning');
   await page.evaluate(async()=>{
@@ -426,7 +428,7 @@ test(`deliberate play target, compact log and controls at ${viewport.width}px`,a
 
 test('Sensei setup offers an explicit swap or skip and preserves Piccolo choices',async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/arena/');await page.locator('#practice').click();
+  await page.goto('/arena/');await page.locator('#open-practice').click();await page.locator('#practice').click();
   const prepare=async(piccolo=false)=>{
     const result=await page.evaluate(async piccolo=>{
       const {newGame,addPlayer,act}=await import('/game.js');
@@ -486,6 +488,7 @@ test('Playtest loads two independent My Decks and keeps the computer deck throug
   opponent.cards[0].qty=2;
   await page.route('**/api/decks',r=>r.fulfill({json:{data:{active:'mine',decks:[mine,opponent]}}}));
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
   const own=page.locator('#lobby-deck'),cpu=page.getByRole('combobox',{name:'Computer deck',exact:true});
   await expect(own.locator('option')).toHaveText(['Vegeta Red','Goku Red','Practice Deck','Import Deck…']);
@@ -543,6 +546,7 @@ test('guest Playtest rejects incomplete opponent decks and supports a mirror mat
   await expect(page.locator('#lobby-deck option').first()).toHaveText('Draft');
   await expect(page.locator('#lobby-deck')).toHaveValue('@practice');
   await page.locator('#lobby-deck').selectOption('goku');
+  await page.locator('#open-practice').click();
   const cpu=page.locator('#computer-deck');
   await cpu.selectOption('draft');
   await page.locator('#practice').click();
@@ -570,6 +574,7 @@ test('lobby selects a saved deck before setup; table tools stay outside the batt
   });
   await page.reload();
   await expect(page.locator('#lobby-deck option[value=test]')).toHaveText('Vegeta Test Deck');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
   await page.locator('#lobby-deck').selectOption('test');
   await expect(page.locator('#lobby-deck-status')).toBeHidden();
@@ -590,7 +595,7 @@ test('lobby selects a saved deck before setup; table tools stay outside the batt
 });
 for(const width of [390,844,1440])test('all six dock cards use consistent spacing at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:844});
-  await page.goto('/arena/');await page.locator('#practice').click();
+  await page.goto('/arena/');await page.locator('#open-practice').click();await page.locator('#practice').click();
   for(const dock of await page.locator('.arena-dock').all()){
     const gaps=await dock.evaluate(el=>{
       const zones=['removed','discard','deck','mp','mastery','senseiDeck'];
@@ -606,15 +611,29 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440
 test('compact lobby commands, striped player panels and Arena controls at '+viewport.width+'px',async({page},testInfo)=>{
  await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/arena/');
+ await expect(page.locator('#lobby-options')).toBeHidden();
+ await expect(page.locator('.lobby-scene img')).toBeVisible();
+ await expect(page.locator('#open-create')).toHaveCSS('background-color','rgb(202, 16, 51)');
+ expect((await page.locator('#open-create').boundingBox()).height).toBeGreaterThanOrEqual(38);
+ if(viewport.width>750){
+   const list=await page.locator('#public-tables').boundingBox();
+   const deck=await page.locator('.lobby-deck').boundingBox();
+   expect(Math.abs(list.y+list.height-deck.y)).toBeLessThan(1);
+ }
+ for(const [action,button] of [['create','#create'],['join','#join-form button'],['practice','#practice']]){
+   await page.locator('#open-'+action).press('Enter');
+   const submit=page.locator(button);
+   await expect(submit).toBeVisible();
+   const bounds=await submit.boundingBox();
+   expect(bounds.width).toBeLessThanOrEqual(224);
+   expect(Math.round(bounds.height)).toBeGreaterThanOrEqual(44);
+   await expect(page.locator('#lobby-deck')).toBeVisible();
+ }
  const lobbyPanel=page.locator('#lobby .lobby-panel');
  const stripes=await lobbyPanel.evaluate(el=>getComputedStyle(el).backgroundImage);
  const shade=await lobbyPanel.evaluate(el=>getComputedStyle(el).backgroundColor);
  expect(stripes).toContain('repeating-linear-gradient');
- for(const button of await lobbyPanel.locator('button.wide').all()){
-   const bounds=await button.boundingBox();
-   expect(bounds.width).toBeLessThanOrEqual(224);
-   expect(Math.round(bounds.height)).toBeGreaterThanOrEqual(44);
- }
+ await expect(page.locator('#practice')).toHaveAccessibleName('Start Playtest');
  await page.locator('#practice').press('Enter');
  const start=page.locator('#start-practice-match');
  await expect(start).toBeVisible();
@@ -664,6 +683,7 @@ test('Expanded draw on a phone lets the player inspect and swap cards before dra
   await page.setViewportSize({width:320,height:568});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await expect(page.locator('#arena-format')).toHaveValue('expanded');
   await page.locator('#practice').click();
   await expect(page.locator('.setup-format')).toHaveText('Expanded');
@@ -692,11 +712,18 @@ test('Expanded draw on a phone lets the player inspect and swap cards before dra
 for(const width of [360,1280])test(`public table list follows the host format and respects visibility at ${width}px`,async({page},info)=>{
   await page.setViewportSize({width,height:900});
   const id='1'.repeat(32), host='<i>Player</i>';
-  const tables=[{id,host,format:'gt'}];
+  const tables=[{id,host,format:'gt',openedAt:Date.now()-125000,avatarUrl:'javascript:alert(1)'}];
   await page.route('**/api/decks',route=>route.fulfill({status:401,json:{error:'Sign in required'}}));
   await page.route('**/api/rooms',route=>route.fulfill({json:{tables}}));
   await page.route('**/api/room/*/join',route=>route.fulfill({status:409,json:{error:'Table already filled.'}}));
   await page.goto('/arena/');
+  await expect(page.locator('#lobby-options')).toBeHidden();
+  await expect(page.locator('#public-tables h2')).toHaveText('Open Tables');
+  await expect(page.locator('#tables-count')).toHaveText('1');
+  await expect(page.locator('#open-tables time')).toHaveText('2 min');
+  await expect(page.locator('#open-tables img.avatar')).toHaveAttribute('src',/^\/assets\/default-avatar-dragonball\.webp/);
+  await page.locator('#open-create').click();
+  await expect(page.locator('#room-form')).toBeVisible();
   await expect(page.locator('#arena-format')).toHaveValue('expanded');
   await expect(page.locator('#arena-format option')).toHaveText(['Expanded','Z Focused','GT Focused']);
   await expect(page.locator('#table-visibility')).toHaveValue('public');
@@ -704,12 +731,12 @@ for(const width of [360,1280])test(`public table list follows the host format an
   await expect(page.locator('#lobby .lobby-deck-actions,#lobby-import,#lobby a[href*="/decks/"]')).toHaveCount(0);
   await expect(page.locator('#lobby-deck-status')).toBeHidden();
   const selects=page.locator('#lobby select');
-  await expect(selects).toHaveCount(4);
+  await expect(selects).toHaveCount(5);
   for(const select of await selects.all()){
     await expect(select).toHaveCSS('background-image',/chevron-down\.svg/);
     expect(await select.evaluate(el=>parseFloat(getComputedStyle(el).paddingRight))).toBeGreaterThanOrEqual(36);
   }
-  await page.locator('#room-form').screenshot({path:info.outputPath('room-form.png')});
+  await page.locator('#lobby-options').screenshot({path:info.outputPath('room-form.png')});
   await expect(page.locator('#open-tables li strong')).toHaveText(host);
   await expect(page.locator('#public-tables h2')).toHaveCSS('font-family',/^["']?Teko/);
   await expect(page.locator('#open-tables li strong')).toHaveCSS('font-family',/JetBrains Sans/);
@@ -721,6 +748,8 @@ for(const width of [360,1280])test(`public table list follows the host format an
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await page.selectOption('#table-visibility','private');
   await expect(page.locator('#create-label')).toHaveText('Create Private Table');
+  await page.locator('#close-lobby-options').click();
+  await expect(page.locator('#lobby-options')).toBeHidden();
   tables.length=0;
   const joining=page.waitForRequest('**/api/room/'+id+'/join');
   await page.locator('#open-tables button').click();
@@ -730,6 +759,33 @@ for(const width of [360,1280])test(`public table list follows the host format an
   tables.push({id,host,format:'expanded'});
   await page.locator('#tables-refresh').click();
   await expect(page.locator('#open-tables li span')).toHaveText('Expanded');
+  await expect(page.locator('#open-tables time')).toHaveText('—');
+  for (const format of ['z','gt','expanded']) {
+    tables.push({id:String(tables.length+1).repeat(32),host:'Host '+format,format,openedAt:Date.now()});
+  }
+  await page.locator('#tables-refresh').click();
+  await expect(page.locator('#tables-count')).toHaveText('4');
+  const entries=page.locator('#open-tables li:visible');
+  const expand=page.locator('#tables-expand');
+  if (width===360) {
+    await expect(entries).toHaveCount(3);
+    await expand.click();
+    await expect(entries).toHaveCount(4);
+    await expect(expand).toHaveAttribute('aria-expanded','true');
+    await expand.click();
+    await expect(entries).toHaveCount(3);
+  } else {
+    await expect(entries).toHaveCount(4);
+    await expect(expand).toBeHidden();
+  }
+  await page.selectOption('#tables-filter','gt');
+  await expect(entries).toHaveCount(1);
+  await expect(entries.locator('strong')).toHaveText('Host gt');
+  await expect(page.locator('#tables-count')).toHaveText('1');
+  await expect(expand).toBeHidden();
+  await expect(page.locator('#arena-format')).toHaveValue('expanded');
+  await page.selectOption('#tables-filter','all');
+  await expect(page.locator('#tables-count')).toHaveText('4');
 });
 
 test('regional deck changes eligibility with the format and reaches the Expanded draw on a phone',async({page})=>{
@@ -741,6 +797,7 @@ test('regional deck changes eligibility with the format and reaches the Expanded
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   const own=page.locator('#lobby-deck'),format=page.locator('#arena-format');
   const status=page.locator('#lobby-deck-status');
   await own.selectOption('tf');
@@ -858,6 +915,7 @@ test('draw order swaps by dragging across groups, cancels safely and submits the
   await page.setViewportSize({width:1150,height:830});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.locator('#practice').click();
   await page.locator('#start-practice-match').click();
   const tiles=page.locator('.draw-order button'),ghost=page.locator('.draw-drag-card');
@@ -917,6 +975,7 @@ test('drag a kept card into the Expanded draw on a phone',async({page,browserNam
   await page.setViewportSize({width:360,height:700});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.locator('#practice').click();
   await page.locator('#start-practice-match').click();
   const tiles=page.locator('.draw-order button');

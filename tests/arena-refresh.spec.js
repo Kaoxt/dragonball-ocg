@@ -39,8 +39,9 @@ test('returning during a turn-start Drill reveal restores the human Expanded dra
 
 test('practice refresh retains the current hand, deck count, counters and turn; confirmed concession returns to the lobby', async ({page}) => {
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
-  await page.getByRole('button', {name:'Playtest', exact:true}).click();
+  await page.getByRole('button', {name:'Start Playtest', exact:true}).click();
   await page.getByRole('button', {name:'Start', exact:true}).click();
   await expect(page.locator('#arena-matchup')).toBeHidden();
   await page.getByRole('button', {name:'Continue', exact:true}).click();
@@ -81,8 +82,9 @@ test('practice refresh retains the current hand, deck count, counters and turn; 
 test('Playtest computer blocks, responds with an attack and waits for the player through refresh', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
-  await page.getByRole('button',{name:'Playtest',exact:true}).click();
+  await page.getByRole('button',{name:'Start Playtest',exact:true}).click();
   // Fix only the opening shuffle so the same real deck always offers the
   // defender a matching block and an affordable counterattack.
   await page.evaluate(() => {

@@ -37,15 +37,19 @@ export default {
     if (u.pathname === '/admin/mail' || u.pathname === '/admin/mail/') return Response.redirect(u.origin + '/mail/', 302);
     if (u.pathname.startsWith('/api/admin/uploads') || u.pathname.startsWith('/api/files/')) return env.COMMUNITY.getByName('dragonball-community-v1').fetch(req);
     const arenaReport = u.pathname === '/api/arena-reports';
-    const communityRoute = arenaReport || u.pathname === '/api/admin/arena-reports' ||
+    const arenaLobby = u.pathname === '/api/arena-lobby';
+    const communityRoute = arenaLobby || arenaReport || u.pathname === '/api/admin/arena-reports' ||
       u.pathname === '/api/decks' || u.pathname === '/api/forum' || u.pathname.startsWith('/api/forum/images') || u.pathname.startsWith('/api/auth/') || u.pathname.startsWith('/api/avatars/');
     if (communityRoute) {
       if (!['GET','POST'].includes(req.method)) return json({error:'Method not allowed.'},405);
-      if (req.method === 'POST' && req.headers.get('Origin') !== u.origin) return json({error:'Same-origin requests only.'},403);
+      if ((req.method === 'POST' || (arenaLobby && req.headers.has('Origin'))) && req.headers.get('Origin') !== u.origin)
+        return json({error:'Same-origin requests only.'},403);
       const ip = req.headers.get('CF-Connecting-IP') || 'local';
       if (env.COMMUNITY_LIMITER && !(await env.COMMUNITY_LIMITER.limit({key:ip})).success) return json({error:'Too many requests. Please try again shortly.'},429,{'Retry-After':'60'});
       if (u.pathname.startsWith('/api/auth/') && req.method === 'POST' && env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({key:ip})).success) return json({error:'Too many requests. Please try again shortly.'},429,{'Retry-After':'60'});
       if (arenaReport && req.method === 'POST' && env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key:'arena-report:'+ip})).success) return json({error:'Too many reports. Try again in a minute.'},429,{'Retry-After':'60'});
+      if (arenaLobby && req.method === 'POST' && env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key:'arena-chat:'+ip})).success)
+        return json({error:'Too many messages. Try again in a minute.'},429,{'Retry-After':'60'});
       return env.COMMUNITY.getByName('dragonball-community-v1').fetch(req);
     }
     if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
@@ -147,7 +151,9 @@ export class GameRoom extends DurableObject {
   async syncListing(exclude, id = this.game?.publicRoomId) {
     const game = this.game;
     if (!id) return;
-    const table = this.publicSeatAvailable(exclude) ? {host:game.players[0].name, format:game.format} : null;
+    const table = this.publicSeatAvailable(exclude) ? {
+      host:game.players[0].name, avatarUrl:game.players[0].avatarUrl, format:game.format
+    } : null;
     // Serialize across asynchronous RPCs so a delayed refresh can't restore a
     // table after the guest joined or the host left.
     this.listingUpdate = (this.listingUpdate || Promise.resolve()).then(() =>

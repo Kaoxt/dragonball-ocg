@@ -1,4 +1,5 @@
-import {setupPublicTables} from './arena-lobby.js?v=20261229-invite-codes';
+import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261229-arena-lobby';
+import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-arena-lobby';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261228-avatars';
 import {setupMatchResults} from './arena-results.js?v=20261228-avatars';
@@ -116,6 +117,7 @@ function returnToLobby() {
   room = ''; game = practiceGame = null; selected = openPile = null; pendingLobbyLoad = null;
   history.replaceState(null, '', location.pathname + location.search);
   $('arena-resume').hidden = $('table').hidden = true; $('lobby').hidden = false;
+  showLobbyOptions(null);
   $('search-panel').hidden = true;
   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
   document.body.classList.remove('at-table'); status('Online card game');
@@ -136,6 +138,7 @@ async function resumeTable(id) {
     if (res.status === 401 || res.status === 404) {
       if (readArenaSession()?.room === id) clearArenaSession();
       $('arena-resume').hidden = true; $('lobby').hidden = false; status('Online card game');
+      showLobbyOptions('join');
       if (res.status === 404) toast('This table has expired. You can create a new table.');
       return;
     }
@@ -1217,6 +1220,8 @@ $('room-form').onsubmit = e => { e.preventDefault(); join(true); };
 $('join-form').onsubmit = e => { e.preventDefault(); join(false); };
 $('room-code').oninput = () => { $('join-error').textContent = ''; };
 const refreshTables = setupPublicTables(join);
+const showLobbyOptions = setupLobbyOptions();
+setupLobbyChat();
 $('practice').onclick = practice;
 $('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; hidePileCount(); battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
 $('concede').onclick = () => {
@@ -1238,7 +1243,7 @@ $('leave-match').onclick = () => {
   if (!retry && seat === 0 && !game.players[1] && socket?.readyState === WebSocket.OPEN)
     socket.close(4002,'Back to Lobby');
   returnToLobby();
-  if (retry) $('room-code').value = code;
+  if (retry) { $('room-code').value = code; showLobbyOptions('join'); }
 };
 let availableBuilderDecks=[];
 let lobbyDecks = [], lobbyDeckRequest = 0;
@@ -1424,8 +1429,8 @@ $('chat-form').onsubmit = e => { e.preventDefault(); const text = $('chat').valu
 try { $('name').value = localStorage.getItem('score-name') || ''; const draft = JSON.parse(localStorage.getItem('score-deck') || 'null'); if (draft) { $('mp-ids').value = draft.leader; $('deck-text').value = draft.text; $('mastery-id').value=draft.mastery||''; $('sensei-id').value=draft.sensei||''; $('tokui').value=draft.tokui||''; } } catch { /* invalid saved draft */ }
 // Failed image URLs leave the readable card name and ID available.
 document.addEventListener('error', e => {
-  // The reusable deck preview handles unavailable artwork and retries on the next card.
-  if (e.target.tagName !== 'IMG' || e.target.id === 'deck-card-image') return;
+  // The deck preview and lobby avatars handle their own fallback images.
+  if (e.target.tagName !== 'IMG' || e.target.matches('#deck-card-image,#lobby .avatar')) return;
   e.target.hidden = true;
   e.target.parentElement?.classList.remove('has-image');
 }, true);

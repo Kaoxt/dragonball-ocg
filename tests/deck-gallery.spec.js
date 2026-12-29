@@ -445,6 +445,7 @@ test('deck advancement saves per deck and travels from Deck Builder into an Aren
  await expect(advancement).toHaveValue('discard');
  await page.goto('/arena/');
  await page.locator('#lobby-deck').selectOption(first.id);
+ await page.locator('#open-practice').click();
  await page.locator('#practice').click();
  await expect(page.locator('#setup-bar button')).toHaveText('Start');
  const players=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.players);

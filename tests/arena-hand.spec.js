@@ -9,6 +9,7 @@ test.beforeEach(async ({page}) => {
 
 test('swiping browses the hand while holding or tapping enlarges the chosen card', async ({page,browserName}) => {
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
   await page.locator('#practice').click();
   await page.locator('#start-practice-match').click();
@@ -65,6 +66,7 @@ test('swiping browses the hand while holding or tapping enlarges the chosen card
 test('the default board lifts the selected card slightly inside the bottom fan', async ({page}) => {
   await page.goto('/arena/');
   await expect(page.locator('html')).toHaveAttribute('data-site-variant', 'v3');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
   await page.locator('#practice').click();
   await page.locator('#start-practice-match').click();
@@ -123,6 +125,7 @@ test('the default board lifts the selected card slightly inside the bottom fan',
 
 test('browsing the hand lifts a card without inspecting or playing it', async ({page,browserName}) => {
   await page.goto('/arena/');
+  await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
   await page.locator('#practice').click();
   await page.locator('#start-practice-match').click();
