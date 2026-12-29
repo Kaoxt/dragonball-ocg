@@ -655,3 +655,36 @@ test('GT Promotional Cards lists only GT releases across pages and preserves car
  assert.equal(preview.elements.set.value,GT_PROMOTIONAL_SET);
  assert.equal(preview.elements.subset.value,'GT Previews');
 });
+
+test('Fusion and its companion promos switch both image sizes together without changing V3 defaults',()=>{
+ const batch=catalog.filter(c=>c.set==='Fusion Saga'||c.set==='Cosmic Anthology'||
+  (c.set==='Broly Movie Promos'&&/^B[1-4]$/.test(c.number)));
+ assert.equal(batch.length,181);
+ const registered=new Set(JSON.parse(readFileSync(new URL('../tools/deployment/restored-score.json',import.meta.url))).cards.map(c=>c.id));
+ const wide=new Set(['fusion-061-majin-buus-stomach','fusion-109-majin-buus-new-house','cosmic-anthology-ca20-tree-of-might']);
+ const viewer=readFileSync(new URL('../public/cards/card-view.js',import.meta.url),'utf8')
+  .replace(/^import .*\n/gm,'').replace(/^export /gm,'')
+  .replace('const extraRestorations=new Set([]);','const extraRestorations=new Set(ids);');
+ const dataset={},ctx=vm.createContext({catalog,ids:registered,URL,
+  document:{documentElement:{dataset}},location:{origin:'https://dragonballocg.com'}});
+ vm.runInContext(viewer,ctx);
+ for(const c of batch){
+  assert.ok(registered.has(c.id),c.id);
+  for(const [source,folder] of [[c.image,''],[c.downloadImage,'downloads/']]){
+   const print='/assets/cards/restored/'+folder+c.id+'.webp';
+   const saved='/assets/cards/classic/'+folder+c.id+'.jpg';
+   delete dataset.cardView;
+   assert.equal(ctx.cardViewImage(source),source);
+   assert.equal(ctx.cardViewImage(print),source);
+   dataset.cardView='classic';
+   assert.equal(ctx.cardViewImage(source),print);
+   assert.equal(ctx.cardViewImage(saved),print);
+   assert.equal(ctx.needsLandscapeRotation(print),wide.has(c.id),c.id);
+   assert.equal(ctx.thumbnailLayout({id:c.id}),wide.has(c.id)?'sideways':'portrait');
+   dataset.cardView='v3';
+   assert.equal(ctx.cardViewImage(print),source);
+   assert.equal(ctx.cardViewImage(saved),source);
+   assert.equal(ctx.needsLandscapeRotation(source),false);
+  }
+ }
+});

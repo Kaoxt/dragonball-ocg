@@ -4,7 +4,7 @@ const byId = new Map(catalog.map(c => [c.id, c]));
 
 // Measured on upright Score restorations (1060 × 1484 or 1484 × 1060).
 // First/last are row centers, highest power first.
-function scoreRail(card, count) {
+function scoreRail(card, count, row) {
   const hiTech = card.rarity === 'Hi-Tech' || /-ht$/.test(card.id);
   switch (card.set) {
     case 'Saiyan Saga':
@@ -57,6 +57,35 @@ function scoreRail(card, count) {
       if (first) return {x:765, width:240, height:64, first, last};
       return;
     }
+    case 'Fusion Saga': {
+      if (count !== 11) return;
+      // The silver plates, foil variants and promos differ from the regular frame.
+      const [x,width,first,last] = {
+        92:[782,245,178,967], 99:[766,262,175,964], 101:[778,244,193,964],
+        103:[766,262,176,964], 105:[782,245,178,967], 106:[782,245,178,967],
+        108:[778,246,172,964], 123:[765,262,178,965], 124:[760,260,192,962],
+        125:[765,268,166,975], P7:[771,236,184,960], Pre3:[768,239,171,954]
+      }[card.number] || [782,245,174,965];
+      return {x, width, height:54, first, last};
+    }
+    case 'Cosmic Anthology': {
+      // The longer rails use tighter spacing. The 13-row prints have a
+      // slightly larger gap above the middle row.
+      if (count === 13) {
+        const offset = {CA3:-2, CA9:3}[card.number] || 0;
+        const centers = [155,242,327,412,501,585,675,760,845,929,1019,1103,1187];
+        return {x:759, width:245, height:62, centers:centers.map(y => y + offset)};
+      }
+      if (count === 12) return {x:759, width:245, height:68, first:150, last:1188};
+      if (count !== 11) return;
+      // The Icarus rail slopes left toward zero.
+      if (card.number === 'CA19') return {x:789 - 2.4 * row, width:245, height:74, first:167, last:1204};
+      const first = card.number === 'CA14' ? 156 : ['CA1','CA4','CA7'].includes(card.number) ? 153 : 149;
+      return {x:759, width:245, height:74, first, last:first + 1036};
+    }
+    case 'Broly Movie Promos':
+      if (count !== 11 || !/^B[1-4]$/.test(card.number)) return;
+      return {x:card.number === 'B1' ? 780 : 761, width:244, height:54, first:157, last:947};
     case 'Cell Saga':
       if (count < 11 || count > 13) return;
       if (hiTech) {
@@ -76,7 +105,7 @@ export function scouterPosition(card, stages) {
   const count = chart.length, row = count - 1 - stages;
   // Use the artwork actually displayed. Original Score view falls back to V3
   // for cards without restorations, including GT composites.
-  const original = /\/assets\/cards\/(?:restored|classic)\//.test(path) && scoreRail(data, count);
+  const original = /\/assets\/cards\/(?:restored|classic)\//.test(path) && scoreRail(data, count, row);
   let x, width, height, center;
   if (original) {
     ({x, width, height} = original);

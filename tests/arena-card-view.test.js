@@ -475,6 +475,68 @@ test('Buu and Movie 8 scouters follow upright Score artwork only when that print
   }
 });
 
+test('Fusion, Cosmic Anthology and Broly scouters follow the Score numeral rows and retain V3 power values', () => {
+  // Left edge of the top plate and all numeral centers measured on 1060 × 1484 proofs.
+  for (const [id, left, centers] of [
+    ['fusion-010-majin-buu-evil-buu', 784, [174,254,332,411,490,569,649,727,806,885,965]],
+    ['fusion-057-majin-buu-piccolo-absorbed', 782, [174,253,332,410,490,569,649,727,806,885,965]],
+    ['fusion-058-majin-buu-super-buu', 784, [174,254,332,410,490,570,649,728,806,885,965]],
+    ['fusion-092-yamcha-the-amazing', 783, [178,258,336,414,493,572,652,730,809,887,967]],
+    ['fusion-099-den-goku', 767, [175,254,334,412,491,570,649,728,807,885,964]],
+    ['fusion-100-gohan-earths-protector', 782, [173,253,331,410,489,569,649,727,806,885,965]],
+    ['fusion-101-gohan-mystic-empowered', 779, [193,271,347,424,501,579,656,733,810,886,964]],
+    ['fusion-103-hercule-goku', 764, [176,255,334,413,492,571,649,728,807,886,964]],
+    ['fusion-105-majin-buu-gohan-absorbed', 783, [178,257,335,413,492,572,652,730,809,887,967]],
+    ['fusion-106-majin-buu-gotenks-absorbed', 782, [178,258,336,414,493,573,652,730,809,887,967]],
+    ['fusion-108-majin-buus-kamikaze-ghost', 779, [172,251,329,409,488,568,647,726,805,884,964]],
+    ['fusion-123-vegito', 765, [178,257,335,414,493,572,650,729,808,887,965]],
+    ['fusion-124-gotenks-super-saiyan-3', 762, [192,268,346,423,501,577,654,730,808,884,962]],
+    ['fusion-125-vegito-super-saiyan', 764, [166,246,327,408,488,570,651,731,812,893,976]],
+    ['fusion-p7-vegeta-the-celestial', 772, [184,262,339,416,493,572,650,727,804,882,960]],
+    ['kid-buu-saga-previews-03-majin-bibidi-the-mastermind', 770, [171,249,328,406,485,563,641,720,800,876,954]],
+    ['cosmic-anthology-ca1-supreme-west-kai', 759, [154,257,360,463,567,671,775,879,982,1086,1189]],
+    ['cosmic-anthology-ca2-supreme-west-kai', 759, [151,246,339,434,527,622,717,812,905,1000,1094,1187]],
+    ['cosmic-anthology-ca3-supreme-west-kai', 759, [154,241,325,409,498,584,674,759,844,927,1017,1101,1188]],
+    ['cosmic-anthology-ca4-dr-willow', 759, [152,256,359,462,566,669,774,877,981,1085,1189]],
+    ['cosmic-anthology-ca5-dr-willow', 759, [150,245,338,432,527,621,716,811,904,999,1093,1188]],
+    ['cosmic-anthology-ca6-dr-willow', 759, [155,242,327,412,501,585,675,760,845,929,1019,1103,1187]],
+    ['cosmic-anthology-ca7-zarbon', 759, [154,257,360,464,568,672,776,880,983,1086,1190]],
+    ['cosmic-anthology-ca8-zarbon-transformed', 759, [149,244,337,432,525,621,716,810,904,999,1093,1187]],
+    ['cosmic-anthology-ca9-zarbon-fanatical', 759, [158,245,330,415,504,588,678,763,848,931,1021,1105,1189]],
+    ['cosmic-anthology-ca10-turles-the-mysterious', 759, [149,251,355,459,563,667,771,874,978,1081,1185]],
+    ['cosmic-anthology-ca11-turles-the-proud', 759, [149,252,355,459,563,667,771,875,978,1082,1185]],
+    ['cosmic-anthology-ca12-turles-the-saiyan-warrior', 759, [148,251,355,459,563,666,770,874,977,1080,1184]],
+    ['cosmic-anthology-ca13-caterpy', 759, [150,253,357,459,563,667,771,875,978,1082,1186]],
+    ['cosmic-anthology-ca14-caterpy-the-grappler', 759, [156,259,363,467,571,674,778,881,984,1088,1192]],
+    ['cosmic-anthology-ca15-caterpy-the-tenacious', 759, [150,253,357,459,563,667,771,875,978,1082,1186]],
+    ['cosmic-anthology-ca19-icarus', 789, [167,272,375,479,583,687,790,893,997,1100,1204]],
+    ['broly-movie-promos-b1-broly-the-gentle', 781, [157,236,314,392,471,551,630,709,788,867,947]],
+    ['broly-movie-promos-b2-broly-the-electrified', 761, [157,236,314,393,472,551,631,710,790,868,948]],
+    ['broly-movie-promos-b3-broly-the-ferocious', 762, [156,235,312,391,470,550,630,708,787,866,946]],
+    ['broly-movie-promos-b4-broly-the-unbeatable', 762, [158,238,315,394,473,553,633,711,790,869,950]]
+  ]) {
+    const image = '/assets/cards/restored/' + id + '.webp';
+    let previousBottom = 0;
+    for (const [i,y] of centers.entries()) {
+      const stage = centers.length - 1 - i;
+      const marker = scouterPosition({id,image},stage);
+      const v3 = scouterPosition({id},stage);
+      const label = id + ' at stage ' + stage;
+      assert.ok(Math.abs(marker.top * 14.84 - y) < 4, label);
+      if (i === 0) assert.ok(Math.abs(marker.left * 10.6 - left) < 6, label);
+      if (id === 'cosmic-anthology-ca19-icarus' && stage === 0) {
+        assert.ok(Math.abs(marker.left * 10.6 - 765) < 6, label);
+      }
+      assert.ok(marker.left + marker.width < 100, label);
+      assert.ok(marker.top - marker.height / 2 > previousBottom, label);
+      previousBottom = marker.top + marker.height / 2;
+      assert.equal(v3.left,817 / 1060 * 100, label);
+      assert.equal(marker.value,v3.value, label);
+    }
+    assert.equal(scouterPosition({id,image},centers.length),null,id);
+  }
+});
+
 test('V3 stage markers use the actual chart size and GT Backer slots in top-to-bottom order', () => {
   for (const [id,max,first,last] of [
     ['saiyan-158-goku',10,176,822],
