@@ -68,6 +68,50 @@ function scoreRail(card, count, row) {
       }[card.number] || [782,245,174,965];
       return {x, width, height:54, first, last};
     }
+    case 'Kid Buu Saga':
+    case 'Movie 9: Bojack Unbound': {
+      if (count !== 11) return;
+      // x, width, height, then the end rows for evenly spaced panels.
+      // Irregular panels have eleven measured centers, including sideways Trunks.
+      const movie = card.set === 'Movie 9: Bojack Unbound';
+      const rail = (movie ? {
+        3:[1204,256,54,165,939],
+        4:[762,248,64,186,289,391,492,592,695,801,906,1013,1114,1215],
+        5:[762,248,64,192,294,396,496,597,699,806,911,1017,1118,1219],
+        6:[762,248,64,189,291,393,494,597,699,802,909,1010,1117,1219],
+        7:[762,248,64,177,1205],
+        8:[762,248,64,183,286,387,486,587,692,799,902,1004,1105,1206],
+        9:[762,248,64,189,291,392,492,592,697,804,908,1010,1110,1213],
+        10:[762,248,64,190,291,391,490,590,694,801,904,1006,1108,1209]
+      } : {
+        34:[782,242,54,158,956],
+        45:[782,242,54,161,957],
+        47:[782,242,54,163,956],
+        52:[782,242,54,170,958],
+        53:[773,235,54,174,954],
+        55:[773,235,54,189,956],
+        56:[773,235,54,181,955],
+        58:[782,242,54,164,959],
+        66:[782,242,54,168,959],
+        86:[782,242,54,169,961],
+        87:[782,242,54,169,961],
+        89:[782,242,54,165,959],
+        91:[773,235,54,181,958],
+        92:[773,235,54,180,954],
+        101:[773,235,54,182,959],
+        104:[773,235,54,182,959],
+        105:[773,235,54,178,950],
+        106:[773,235,54,180,955],
+        121:[773,235,54,190,958],
+        122:[782,242,54,165,956],
+        Pre5:[809,204,52,227,928]
+      })[card.number];
+      if (!rail) return;
+      const [x,width,height,...centers] = rail;
+      const landscape = movie && card.number === '3';
+      if (centers.length === 2) return {x, width, height, landscape, first:centers[0], last:centers[1]};
+      return {x, width, height, centers, landscape};
+    }
     case 'Cosmic Anthology': {
       // The longer rails use tighter spacing. The 13-row prints have a
       // slightly larger gap above the middle row.

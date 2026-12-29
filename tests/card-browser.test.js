@@ -656,12 +656,19 @@ test('GT Promotional Cards lists only GT releases across pages and preserves car
  assert.equal(preview.elements.subset.value,'GT Previews');
 });
 
-test('Fusion and its companion promos switch both image sizes together without changing V3 defaults',()=>{
- const batch=catalog.filter(c=>c.set==='Fusion Saga'||c.set==='Cosmic Anthology'||
+test('Fusion, Kid Buu and their companion promos switch both image sizes together without changing V3 defaults',()=>{
+ const fusion=catalog.filter(c=>c.set==='Fusion Saga'||c.set==='Cosmic Anthology'||
   (c.set==='Broly Movie Promos'&&/^B[1-4]$/.test(c.number)));
- assert.equal(batch.length,181);
+ const kidBuu=catalog.filter(c=>['Kid Buu Saga','Movie 9: Bojack Unbound','Collectors Tin'].includes(c.set));
+ assert.equal(fusion.length,181);
+ assert.equal(kidBuu.length,181);
+ const batch=[...fusion,...kidBuu];
  const registered=new Set(JSON.parse(readFileSync(new URL('../tools/deployment/restored-score.json',import.meta.url))).cards.map(c=>c.id));
- const wide=new Set(['fusion-061-majin-buus-stomach','fusion-109-majin-buus-new-house','cosmic-anthology-ca20-tree-of-might']);
+ const wide=new Set(['fusion-061-majin-buus-stomach','fusion-109-majin-buus-new-house','cosmic-anthology-ca20-tree-of-might',
+  'movie-9-bojack-unbound-002-krillins-smoothness-drill',
+  'movie-9-bojack-unbound-003-trunks-the-weaponsmaster',
+  'movie-9-bojack-unbound-012-snake-way',
+  'movie-9-bojack-unbound-018-master-roshis-gawking-drill']);
  const viewer=readFileSync(new URL('../public/cards/card-view.js',import.meta.url),'utf8')
   .replace(/^import .*\n/gm,'').replace(/^export /gm,'')
   .replace('const extraRestorations=new Set([]);','const extraRestorations=new Set(ids);');
@@ -676,12 +683,18 @@ test('Fusion and its companion promos switch both image sizes together without c
    delete dataset.cardView;
    assert.equal(ctx.cardViewImage(source),source);
    assert.equal(ctx.cardViewImage(print),source);
+   assert.equal(ctx.isLandscapeCard(c),c.width>c.height,c.id);
    dataset.cardView='classic';
+   assert.equal(ctx.isLandscapeCard(c),wide.has(c.id),c.id);
+   if(c.id.startsWith('movie-9-')&&source.includes('-art-review.webp')){
+    assert.equal(ctx.cardViewImage('/assets/cards/'+folder+c.id+'.webp'),print);
+   }
    assert.equal(ctx.cardViewImage(source),print);
    assert.equal(ctx.cardViewImage(saved),print);
    assert.equal(ctx.needsLandscapeRotation(print),wide.has(c.id),c.id);
    assert.equal(ctx.thumbnailLayout({id:c.id}),wide.has(c.id)?'sideways':'portrait');
    dataset.cardView='v3';
+   assert.equal(ctx.isLandscapeCard(c),c.width>c.height,c.id);
    assert.equal(ctx.cardViewImage(print),source);
    assert.equal(ctx.cardViewImage(saved),source);
    assert.equal(ctx.needsLandscapeRotation(source),false);

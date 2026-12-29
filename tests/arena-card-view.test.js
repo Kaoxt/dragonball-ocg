@@ -588,3 +588,55 @@ test('crowded Drill rows fit both dock edges and repack turned, sideways and dra
     }
   }
 });
+
+test('Kid Buu and Bojack scouters line up with printed rows and preserve V3 stages', () => {
+  for (const [id,left,centers] of [
+    ['kid-buu-034-android-18-the-mom', 782, [158,237,318,398,478,558,637,716,796,876,956]],
+    ['kid-buu-045-bulma-the-wife', 782, [161,240,320,400,481,560,640,718,798,877,957]],
+    ['kid-buu-047-chi-chi-the-grandmother', 782, [163,243,322,402,481,560,639,718,798,877,956]],
+    ['kid-buu-052-hercule-the-everlasting-world-champ', 782, [170,248,327,407,486,564,643,722,801,880,958]],
+    ['kid-buu-053-kid-trunks-teenager', 773, [174,253,331,409,487,565,643,720,799,876,954]],
+    ['kid-buu-055-kid-buu-majin-buu', 773, [189,265,342,419,496,572,651,726,803,881,956]],
+    ['kid-buu-056-kid-buu-majin-buu', 773, [181,257,335,413,491,567,646,722,801,880,955]],
+    ['kid-buu-058-majin-dabura-the-redeemed', 782, [164,243,324,403,483,562,642,721,801,879,959]],
+    ['kid-buu-066-pan-granddaughter-of-goku', 782, [168,247,327,406,486,564,643,721,801,880,959]],
+    ['kid-buu-086-uub', 782, [169,248,328,407,486,565,645,724,804,882,961]],
+    ['kid-buu-087-uub-the-quick-learner', 782, [169,248,328,407,486,565,645,724,803,882,961]],
+    ['kid-buu-089-videl-the-heroic', 782, [165,245,324,403,484,563,642,721,801,880,959]],
+    ['kid-buu-091-yajirobe-retired', 773, [181,258,337,414,493,570,648,724,805,883,958]],
+    ['kid-buu-092-yamcha-the-single', 773, [180,256,336,412,490,567,644,721,800,879,954]],
+    ['kid-buu-101-gohan-the-bookworm', 773, [182,260,338,416,494,571,649,726,804,883,959]],
+    ['kid-buu-104-king-kai-earth-s-mentor', 773, [182,259,338,414,493,570,649,725,804,881,959]],
+    ['kid-buu-105-kid-buu-majin-buu', 773, [178,255,333,409,487,564,641,717,796,874,950]],
+    ['kid-buu-106-kid-buu-majin-buu', 773, [180,257,335,413,491,568,646,723,801,878,955]],
+    ['kid-buu-121-uub-enraged', 773, [190,267,344,420,497,575,651,727,805,883,958]],
+    ['kid-buu-122-vegeta-settled-down', 782, [165,244,322,402,481,560,641,719,799,877,956]],
+    ['kid-buu-pre5-goku-young-again', 809, [227,296,366,435,508,581,651,719,788,858,928]],
+    ['movie-9-bojack-unbound-003-trunks-the-weaponsmaster', 1204, [165,241,320,397,475,551,627,704,781,860,939]],
+    ['movie-9-bojack-unbound-004-kogu', 762, [186,289,391,492,592,695,801,906,1013,1114,1215]],
+    ['movie-9-bojack-unbound-005-zangya', 762, [192,294,396,496,597,699,806,911,1017,1118,1219]],
+    ['movie-9-bojack-unbound-006-bujin', 762, [189,291,393,494,597,699,802,909,1010,1117,1219]],
+    ['movie-9-bojack-unbound-007-bido', 762, [177,280,382,484,586,689,792,894,1000,1101,1205]],
+    ['movie-9-bojack-unbound-008-bojack', 762, [183,286,387,486,587,692,799,902,1004,1105,1206]],
+    ['movie-9-bojack-unbound-009-bojack-the-villainous', 762, [189,291,392,492,592,697,804,908,1010,1110,1213]],
+    ['movie-9-bojack-unbound-010-bojack-the-notorious', 762, [190,291,391,490,590,694,801,904,1006,1108,1209]]
+  ]) {
+    const image = '/assets/cards/restored/' + id + '.webp';
+    const wide = id === 'movie-9-bojack-unbound-003-trunks-the-weaponsmaster';
+    const w = wide ? 1484 : 1060, h = wide ? 1060 : 1484;
+    let bottom = 0;
+    for (const [i,y] of centers.entries()) {
+      const stage = 10 - i;
+      const row = scouterPosition({id,image},stage);
+      const v3 = scouterPosition({id},stage);
+      assert.equal(row.value,v3.value,id);
+      assert.equal(v3.left,817 / 1060 * 100,id);
+      assert.ok(Math.abs(row.left * w / 100 - left) < 4,id);
+      assert.ok(Math.abs(row.top * h / 100 - y) < 4,id + ' stage ' + stage);
+      assert.ok(row.left + row.width < 100 && row.top - row.height / 2 > bottom,id);
+      bottom = row.top + row.height / 2;
+    }
+    assert.ok(bottom < 100,id);
+    assert.equal(scouterPosition({id,image},11),null,id);
+  }
+});

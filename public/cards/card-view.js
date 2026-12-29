@@ -10,6 +10,9 @@ const sidewaysThumbnails=new Set();
 const restoredOnlyWide=new Set([
  'movie7-m11-goku-s-defensive-drill',
  'movie7-m24-trunks-swordplay-drill',
+ 'movie-9-bojack-unbound-002-krillins-smoothness-drill',
+ 'movie-9-bojack-unbound-003-trunks-the-weaponsmaster',
+ 'movie-9-bojack-unbound-018-master-roshis-gawking-drill',
  'majin-buu-160-goku',
  'majin-buu-165-gohan',
  'majin-buu-170-kid-trunks',
@@ -35,8 +38,8 @@ for(const card of catalog){
  const number=Number(card.number);
  const hasRestoration=(card.set==='Saiyan Saga'&&number>=1&&number<=200)||extraRestorations.has(card.id);
  const hiTech=card.rarity==='Hi-Tech'||/(?:^|-)ht(?:-|$)/i.test(card.id);
- // Wide Score Hi-Techs are stored sideways, like Battlegrounds and Locations.
- if(hiTech&&restoredOnlyWide.has(card.id))sidewaysThumbnails.add(card.id);
+ // Wide Score Hi-Techs and Bojack inserts are stored sideways, like Battlegrounds and Locations.
+ if(restoredOnlyWide.has(card.id)&&(hiTech||card.id.startsWith('movie-9-')))sidewaysThumbnails.add(card.id);
  if(!hasRestoration&&!hiTech)continue;
  for(const [original,folder] of [[card.image,''],[card.downloadImage,'downloads/']]){
   if(!original)continue;
@@ -49,8 +52,8 @@ for(const card of catalog){
    images.set(path,pair);
    images.set(prefix+'classic/'+suffix,pair);
    images.set(pair.restored,pair);
-   // Movie 8 personalities saved before the V3 art review used the bare ID.
-   if(card.id.startsWith('movie-8-')&&path===prefix+folder+card.id+'-art-review.webp'){
+   // Movie 8 and 9 personalities saved before the V3 art review used the bare ID.
+   if(/^movie-[89]-/.test(card.id)&&path===prefix+folder+card.id+'-art-review.webp'){
     images.set(prefix+suffix,pair);
    }
   }
