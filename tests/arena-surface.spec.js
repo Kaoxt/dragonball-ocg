@@ -809,6 +809,38 @@ for (const width of [360,1280]) test(`Lobby Chat lists current viewers independe
   expect(await messages.evaluate(el=>el.scrollTop>0 && el.scrollHeight-el.clientHeight-el.scrollTop<2)).toBe(true);
 });
 
+test('Lobby Chat clears drafts and image previews when another tab changes accounts',async({page})=>{
+  let username='first';
+  const imageUrl='/api/forum/images/7ac116a4-9351-432d-ae01-a7380c81cd74';
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{username,displayName:username,memberId:username}}}));
+  await page.route('**/api/arena-lobby',route=>route.fulfill({json:{
+    members:[],guests:0,online:1,canPost:true,signedIn:true,
+    messages:[{id:1,at:123,name:'first',text:'Sent',imageUrl,canEdit:username==='first'}]
+  }}));
+  await page.route('**/api/forum/images/*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
+  await page.goto('/arena/');
+  await page.evaluate(()=>window.DragonSession.ready);
+  const input=page.locator('#lobby-input');
+  const refocus=()=>page.evaluate(()=>new Promise(resolve=>{
+    window.addEventListener('dragon:session-member',()=>resolve(),{once:true});
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+  }));
+  await input.fill('Private draft');
+  await refocus();
+  await expect(input).toHaveValue('Private draft');
+  await page.locator('.message-controls').getByText('Edit').click();
+  await expect(page.locator('#lobby-image-preview')).toBeVisible();
+  await input.fill('Unsent edit');
+  username='second';
+  await refocus();
+  await expect(input).toBeVisible();
+  await expect(input).toHaveValue('');
+  await expect(page.locator('#lobby-editing')).toBeHidden();
+  await expect(page.locator('#lobby-image-preview img')).not.toHaveAttribute('src');
+  await expect(page.locator('.message-controls')).toHaveCount(0);
+});
+
 test('Lobby Chat keeps a tagged draft through a canceled edit and ignores emails',async({page})=>{
   await page.setViewportSize({width:360,height:780});
   const memberId='7ac116a4-9351-432d-ae01-a7380c81cd74';

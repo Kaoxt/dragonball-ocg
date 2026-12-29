@@ -1,5 +1,5 @@
 import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261229-avatar-colors';
-import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-lobby-members';
+import {setupLobbyChat} from './arena-lobby-chat.js?v=20261229-lobby-session';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
 import {setupMatchResults} from './arena-results.js?v=20261228-avatars';

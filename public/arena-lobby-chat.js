@@ -213,6 +213,7 @@ export function setupLobbyChat(targetId) {
         if (!post) disconnected();
         if (response.status === 401 || response.status === 403) {
           form.hidden = true;
+          finishEdit(false);
           login.hidden = response.status !== 401;
         }
         status.textContent = data.error || 'Lobby chat is unavailable. Please try again.';
@@ -264,5 +265,12 @@ export function setupLobbyChat(targetId) {
   document.addEventListener('visibilitychange',refresh);
   window.addEventListener('dragon:auth-signed-in',accountChanged);
   window.addEventListener('dragon:auth-signed-out',accountChanged);
+  // The navigation rechecks the session on focus, including changes in other tabs.
+  let owner = window.DragonSession?.profile?.username;
+  window.addEventListener('dragon:session-member',()=>{
+    const current = window.DragonSession?.profile?.username ?? null;
+    if (owner !== undefined && owner !== current) accountChanged();
+    owner = current;
+  });
   refresh();
 }
