@@ -41,14 +41,14 @@ export async function topicPage(request, assets, lookup) {
       intro = `<article data-topic-intro class="forum-topic-heading">
         <div class="forum-topic-title"><h2 class="forum-topic-name">${esc(topic.title)}</h2></div>
         <div class="forum-rich forum-topic-intro-body">${render(topic.body)}</div>
-        <div class="forum-topic-details"><span role="status">Loading discussion…</span><a data-topic-retry href="${esc(retry)}">Retry loading</a></div>
+        <div class="forum-topic-details"><a data-topic-retry href="${esc(retry)}">Retry loading</a></div>
       </article>`;
     }
   }
   let html = (await shell.text()).replace(/<title>[^<]*<\/title>/,()=>`<title>${esc(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/,'').replace('</head>',()=>meta+'</head>');
   html = news ? html.replace('<div id="news-home">',()=>intro+'<div id="news-home" hidden>')
-    : html.replace('<p>Loading forums…</p>',()=>intro);
+    : html.replace(/<div data-forum-loading\b[^>]*><\/div>/,()=>intro);
   const headers = new Headers(shell.headers);
   for (const name of ['content-length','content-encoding','etag','last-modified']) headers.delete(name);
   headers.set('Content-Type','text/html; charset=utf-8');

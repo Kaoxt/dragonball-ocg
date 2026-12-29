@@ -319,6 +319,78 @@ test('staff can open an unread post report from Notifications',async({page})=>{
   expect(reads).toEqual([{action:'reportRead',id:18}]);
 });
 
+const forumIndex={
+  sections:[{id:1,name:'Community'}],
+  categories:[{id:1,section_id:1,name:'Gameplay',topic_count:2,reply_count:3}]
+};
+for(const {device,viewport,reducedMotion} of [
+  {device:'desktop',viewport:{width:1440,height:900},reducedMotion:'no-preference'},
+  {device:'mobile',viewport:{width:390,height:844},reducedMotion:'reduce'}
+]){
+  test(`forum reload on ${device} shares the early category request and shows only a delayed indicator`,async({page})=>{
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({reducedMotion});
+    await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+    await page.route('**/api/forum?view=categories',route=>route.fulfill({json:forumIndex}));
+    const root=page.locator('#forum-content');
+    const category=root.getByRole('link',{name:'Gameplay',exact:true});
+    await page.goto('/forums/');
+    await expect(category).toBeVisible();
+
+    // The first read must start while the renderer is still downloading.
+    const renderer=Promise.withResolvers(),data=Promise.withResolvers();
+    let reads=0;
+    await page.route('**/forum/forum.js*',async route=>{
+      await renderer.promise;
+      await route.continue();
+    });
+    await page.route('**/api/forum?view=categories',async route=>{
+      reads++;
+      await data.promise;
+      await route.fulfill({json:forumIndex});
+    });
+    try{
+      await page.reload({waitUntil:'commit'});
+      await expect.poll(()=>reads).toBe(1);
+      const loader=root.getByRole('status',{name:'Loading forums'});
+      await expect(loader).toHaveAttribute('data-forum-loading','');
+      await expect(root).toHaveText('',{useInnerText:true});
+      renderer.resolve();
+      await page.waitForLoadState('load');
+      await expect(root).toHaveAttribute('aria-busy','true');
+      await expect(root).toHaveText('',{useInnerText:true});
+      const spinner=()=>loader.evaluate(el=>{
+        const style=getComputedStyle(el,'::before');
+        return {delay:parseFloat(style.animationDelay),spins:style.animationName.includes('loader-spin'),opacity:style.opacity};
+      });
+      await expect.poll(spinner).toEqual({delay:0.22,spins:reducedMotion==='no-preference',opacity:'1'});
+    }finally{
+      renderer.resolve();
+      data.resolve();
+    }
+    await expect(category).toBeVisible();
+    await expect(root).not.toHaveAttribute('aria-busy','true');
+    await expect(root.getByRole('status')).toHaveCount(0);
+    expect(reads).toBe(1);
+  });
+}
+
+test('a forum index error replaces the indicator with a working retry',async({page})=>{
+  let available=false;
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+  await page.route('**/api/forum?view=categories',route=>route.fulfill(
+    available?{json:forumIndex}:{status:500,json:{error:'Forums unavailable'}}
+  ));
+  await page.goto('/forums/');
+  await expect(page.locator('#forum-error')).toHaveText('Forums unavailable');
+  await expect(page.locator('#forum-content .page-loader')).toHaveCount(0);
+  await expect(page.locator('#forum-content')).not.toHaveAttribute('aria-busy','true');
+  available=true;
+  await page.getByRole('button',{name:'Try again'}).click();
+  await expect(page.locator('#forum-list')).toContainText('Gameplay');
+  await expect(page.locator('#forum-error')).toBeEmpty();
+});
+
 test('reloading a direct topic renders the discussion while the account menu is stalled',async({page})=>{
   const topic={id:2,author:'Kaoxt',member_id:'member',created_at:'2026-10-09T12:00:00Z',
     title:'Test for forum view',body:'Testing',category_id:1,category_name:'General Discussion'};

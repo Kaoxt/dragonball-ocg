@@ -1,15 +1,46 @@
 import {test,expect} from '@playwright/test';
-for(const width of [390,1280])test(`home and builder work at ${width}`,async({page})=>{
+import {createDeck} from '../public/decks/store.js';
+import {playtestDeck} from '../public/practice-deck.js';
+
+async function signedIn(page, decks=[]){
+ const user={id:'test-user',username:'player',displayName:'Player',memberId:'player'};
+ const state={userId:user.id,version:1,data:{active:decks[0]?.id||null,decks}};
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+ await page.route('**/api/forum?view=alerts',route=>route.fulfill({json:{notifications:0,messages:0}}));
+ await page.route('**/api/decks',route=>{
+  if(route.request().method()==='POST'){
+   const body=route.request().postDataJSON();
+   expect(body).toMatchObject({userId:user.id,version:state.version});
+   state.data=body.data;
+   state.version++;
+  }
+  return route.fulfill({json:state});
+ });
+ return state;
+}
+
+for(const width of [390,1280])test(`home and builder work at ${width}`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});
+ const state=await signedIn(page);
+ const story={id:7,title:'Deck builder update',body:'Try the latest deck tools.',author:'Editor',created_at:'2026-12-01T00:00:00Z'};
+ await page.route('**/api/forum?view=news*',route=>route.fulfill({json:{articles:[story],page:1,hasMore:false}}));
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
  await page.goto('/');
- await expect(page.locator('h1')).toHaveText('News from the arena.');
- await page.locator('.read-more').first().click();
- await expect(page.locator('#deck-news-more')).toBeVisible();
- await page.locator('.read-more').first().click();
- await expect(page.locator('#deck-news-more')).toBeHidden();
+ await expect(page.locator('h1')).toHaveText('News');
+ await expect(page.locator('#latest-track a.latest-story h3')).toHaveText(story.title);
+ await page.getByRole('link',{name:'More News'}).click();
+ await expect(page.locator('.latest-archive-grid h3')).toHaveText(story.title);
+ await page.getByRole('link',{name:'Back to Latest News'}).click();
+ await expect(page.locator('.news-archive')).toBeHidden();
+ await expect(page.locator('#latest-track a.latest-story h3')).toBeVisible();
  if(width<760)await page.locator('#nav-toggle').click();
  await expect(page.locator('#site-navigation')).toBeVisible();
- await page.locator('#site-navigation').getByRole('link',{name:'Deck Builder',exact:true}).click();
+ await page.locator('#site-navigation').getByRole('link',{name:'Decks',exact:true}).click();
+ await expect(page.locator('#public-tab')).toHaveAttribute('aria-current','page');
+ await expect(page.locator('.pd-status')).toContainText('No public decks yet.');
+ await page.locator('#builder-tab').click();
+ await expect(page.locator('#builder-view')).toBeVisible();
+ if(width<800)await page.locator('#cards-tab').click();
  await expect(page.locator('#card-grid article').first()).toBeVisible();
  await page.locator('#query').fill('Orange Standing');
  await expect(page.locator('#card-grid article')).toHaveCount(1);
@@ -20,29 +51,72 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await page.locator('#deck-name').fill('Orange practice');
  await page.locator('#life-list').getByRole('button',{name:'Remove one Orange Standing Fist Punch',exact:true}).click();
  await expect(page.locator('#life-count')).toHaveText('1');
+ await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ expect(state.data.decks).toMatchObject([{name:'Orange practice',cards:[{id:'saiyan-001-orange-standing-fist-punch',qty:1}]}]);
  await page.reload();
- if(width<800)await page.locator('#deck-tab').click();
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice');
  await expect(page.locator('#life-count')).toHaveText('1');
- const download=page.waitForEvent('download');await page.locator('#export-deck').click();expect((await download).suggestedFilename()).toBe('Orange-practice.json');
+ await page.locator('#share-menu summary').click();
+ const download=page.waitForEvent('download');
+ await page.locator('#export-deck').click();
+ expect((await download).suggestedFilename()).toBe('Orange-practice.json');
+ const tools=page.locator('#tools-menu summary');
+ await tools.click();
  await page.locator('#duplicate-deck').click();
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice copy');
+ await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ expect(state.data.decks).toHaveLength(2);
+ await tools.click();
  await page.locator('#delete-deck').click();await page.locator('#cancel-delete').click();
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice copy');
+ await tools.click();
  await page.locator('#delete-deck').click();await page.locator('#confirm-delete').click();
+ await expect(page.locator('#deck-gallery')).toBeVisible();
+ await expect(page.locator('.deck-tile')).toHaveCount(1);
+ await expect.poll(()=>state.data.decks.map(d=>d.name)).toEqual(['Orange practice']);
+ await page.getByRole('link',{name:'Open Orange practice',exact:true}).click();
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
- await page.screenshot({path:`test-results/builder-${width}.png`,fullPage:true});
- await page.goto('/');await page.screenshot({path:`test-results/home-${width}.png`,fullPage:true});
+ await page.screenshot({path:testInfo.outputPath(`builder-${width}.png`),fullPage:true});
+ await page.goto('/');
+ await expect(page.locator('#latest-track a.latest-story h3')).toHaveText(story.title);
+ await page.screenshot({path:testInfo.outputPath(`home-${width}.png`),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
 test('legacy room invites still reach the table',async({page})=>{
  const id='a'.repeat(32);await page.goto('/#'+id);await expect(page).toHaveURL(new RegExp('/arena/#'+id));await expect(page.locator('#room-code')).toHaveValue(id);
 });
-test('saved builder deck reaches tabletop importer',async({page})=>{
- await page.goto('/decks/');
- await page.evaluate(async()=>{const {createDeck,STORAGE_KEY}=await import('/decks/store.js');const d=createDeck();d.name='Playable test';d.personalities=[1,2,3].map(level=>({id:'TEST-'+level,name:'Test '+level,pur:2}));d.personalities.push(null,null);d.cards=[{id:'test-card',name:'Test card',qty:50}];localStorage.setItem(STORAGE_KEY,JSON.stringify({active:d.id,decks:[d]}));});
+
+for(const source of ['account','browser'])test(`saved builder deck reaches tabletop importer from ${source}`,async({page})=>{
+ const deck={...createDeck(),...playtestDeck(),name:'Playable test'};
+ deck.personalities=deck.personalities.slice(0,3).concat(null,null);
+ if(source==='account')await signedIn(page,[deck]);
+ else{
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+  await page.route('**/api/decks',route=>route.fulfill({status:401,json:{}}));
+  await page.goto('/decks/?view=builder');
+  await page.evaluate(async deck=>{
+   const {STORAGE_KEY}=await import('/decks/store.js');
+   localStorage.setItem(STORAGE_KEY,JSON.stringify({active:deck.id,decks:[deck]}));
+  },deck);
+ }
  await page.goto('/arena/');
- // Exercise the saved-deck picker locally without creating a remote room.
- await page.evaluate(()=>document.getElementById('open-deck').click());await page.locator('#builder-saved-decks').selectOption({label:'Playable test'});const result=await page.evaluate(async()=>{const {parseDeck}=await import('/game.js');return parseDeck(JSON.parse(document.getElementById('deck-text').value));});expect(result.cards).toHaveLength(50);expect(result.personalities).toHaveLength(3);
+ // Go through the lobby's actual import dialog without creating a remote room.
+ const lobby=page.locator('#lobby-deck');
+ await expect(lobby.locator('option',{hasText:deck.name})).toHaveCount(1);
+ await lobby.selectOption('@import');
+ await expect(page.locator('#deck-dialog')).toBeVisible();
+ await page.locator('#builder-saved-decks').selectOption({label:deck.name});
+ const result=await page.locator('#deck-text').evaluate(async input=>{
+  const {parseDeck}=await import('/game.js');
+  return parseDeck(JSON.parse(input.value));
+ });
+ expect(result.cards).toHaveLength(50);
+ expect(result.personalities).toHaveLength(3);
+ await page.locator('#submit-deck').click();
+ await expect(page.locator('#deck-dialog')).toBeHidden();
+ await expect(lobby).toHaveValue('@imported');
+ await expect(lobby.locator('option:checked')).toHaveText(deck.name);
+ await expect(page.locator('#lobby-deck-status')).toBeEmpty();
 });

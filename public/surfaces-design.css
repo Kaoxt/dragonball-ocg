@@ -680,3 +680,29 @@ html[data-site-design=v2] :where(a,button,summary,[role=button]) {
   box-shadow: 0 2px 5px #0008, inset 0 1px 0 #ffffff29;
  }
 }
+
+/* A quick response removes the status before it paints. Never delay the content. */
+.page-loader:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-height: clamp(100px, 20vh, 180px);
+}
+.page-loader::before {
+  content: "";
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #ffffff40;
+  border-top-color: #ff4b64;
+  border-radius: 50%;
+  animation: loader-appear 120ms ease-out 220ms backwards, loader-spin 800ms linear 220ms infinite;
+}
+@keyframes loader-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes loader-spin { to { transform: rotate(1turn); } }
+/* A direct discussion already has its first post. Offer recovery only if
+   the full client takes a while to replace that preview. */
+[data-topic-intro] [data-topic-retry] { animation: show-topic-retry 0s 1.5s backwards; }
+@keyframes show-topic-retry { from { visibility: hidden; } to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) {
+  .page-loader::before { animation: loader-appear 0s 220ms backwards; }
+}

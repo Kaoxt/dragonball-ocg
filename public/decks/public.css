@@ -1,5 +1,5 @@
 /* Deck directory, share page and the opening post of a Decks discussion. */
-.deck-builder #deck-workspace:has(:is(#public-gallery,#shared-deck):not([hidden])) {max-width:1430px;padding:26px clamp(16px,5vw,76px) 42px}
+.deck-builder #deck-workspace:has(> :is(#deck-loading,#public-gallery,#shared-deck):not([hidden])) {max-width:1430px;padding:26px clamp(16px,5vw,76px) 42px}
 .pd-tools,.pd-total,.pd-pages,.pd-intro,.pd-mastery,.pd-comments,.pd-new {display:flex;align-items:center;gap:12px}
 .pd-tools {margin-bottom:22px}
 .deck-builder #deck-workspace .pd-tools :is(input,select) {margin:0;min-height:46px;border-radius:10px;font-size:15px;width:auto}
@@ -8,6 +8,14 @@
 body #deck-workspace a.pd-new {justify-content:center;padding:10px 20px;background:var(--action-red,#bd0e27);border-radius:30px;color:#fff;text-decoration:none;font-size:15px;font-weight:650;min-height:46px}
 .pd-new:hover {filter:brightness(1.12)}
 .pd-status:not(:empty) {padding:28px;background:var(--striped-panel)}
+/* Keep the current table in place while a different page or filter loads. */
+#public-gallery {position:relative}
+#public-gallery .page-loader:has(+ .pd-results:not(:empty)) {
+  position:absolute;inset-inline:0;z-index:1;pointer-events:none;
+}
+#public-gallery .page-loader:has(+ .pd-results:not(:empty))::before {
+  background:#191b1d;box-shadow:0 0 0 7px #191b1d;
+}
 .pd-pages {justify-content:center;margin-top:16px}
 .pd-surface {background:var(--striped-panel);border:1px solid #ffffff22}
 .pd-row {display:grid;grid-template-columns:35% 27% 7% 16% 15%;padding:9px 14px 9px 28px;position:relative;align-items:center;border-top:1px solid #ffffff26;color:#f7f8fb}
@@ -132,7 +140,7 @@ html body .pd-face img.pd-placeholder {display:block;width:74%;height:74%;margin
 @media(max-width:800px){
  .pd-detail .pd-export {gap:16px}
  html body .pd-export .pd-qr-actions a {font-size:14px;padding:9px 13px}
- .deck-builder #deck-workspace:has(:is(#public-gallery,#shared-deck):not([hidden])) {padding:16px 14px 24px}
+ .deck-builder #deck-workspace:has(> :is(#deck-loading,#public-gallery,#shared-deck):not([hidden])) {padding:16px 14px 24px}
  .deck-builder #deck-workspace .pd-tools :is(input,select),body #deck-workspace a.pd-new {min-height:40px;padding:8px 11px;font-size:13px}
  .deck-builder #deck-workspace .pd-tools select {padding-right:30px}
  .pd-row {--sz:68px;grid-template-columns:minmax(0,1fr) auto 90px;grid-template-rows:auto auto;gap:0 4px;min-height:104px;padding:7px 10px 7px 16px}

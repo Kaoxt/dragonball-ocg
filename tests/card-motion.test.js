@@ -138,7 +138,13 @@ test('all three enlarged viewers load the shared physical card and catalog-contr
     const html = readFileSync(new URL(`../public/${page}/index.html`, import.meta.url), 'utf8');
     assert.match(html, /href="\/card-surface\.css\?v=/);
     assert.match(html, /href="\/card-motion\.css\?v=/);
-    assert.match(html, /src="\/card-motion\.js\?v=/);
+    if (page === 'decks') {
+      const builder = readFileSync(new URL('../public/decks/decks.js', import.meta.url), 'utf8');
+      const preview = readFileSync(new URL('../public/decks/card-preview.js', import.meta.url), 'utf8');
+      assert.doesNotMatch(html, /src="\/card-motion\.js/);
+      assert.match(builder, /from '\.\/card-preview\.js\?v=/);
+      assert.match(preview, /from '\.\.\/card-motion\.js\?v=/);
+    } else assert.match(html, /src="\/card-motion\.js\?v=/);
     assert.match(html, new RegExp(`data-card-motion[^>]+><img id="${id}"`));
     assert.doesNotMatch(html, /src="\/foil-test\/foil\.js/);
   }

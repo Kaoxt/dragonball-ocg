@@ -31,14 +31,18 @@ export function showDirectory(params){
   const [search,style,format,sort]=root.querySelectorAll('input,select');
   for(const [key,label] of Object.entries(deckFormatLabels))format.add(new Option(label,key));
   const status=root.querySelector('.pd-status'),results=root.querySelector('.pd-results'),pages=root.querySelector('.pd-pages');
+  const loader=document.getElementById('deck-loading');
+  status.after(loader);
   search.value=params.get('q')||'';
   style.value=params.get('style')||'';
   const initialFormat=params.get('format');
   if(Object.hasOwn(deckFormatLabels,initialFormat))format.value=initialFormat;
   sort.value=params.get('sort')||'';
-  let generation=0,timer;
+  let timer,request;
   async function load(page=1){
-    const token=++generation;
+    request?.abort();
+    request=new AbortController();
+    const {signal}=request;
     const query=new URLSearchParams({view:'public'});
     if(search.value.trim())query.set('q',search.value.trim());
     if(style.value)query.set('style',style.value);
@@ -46,14 +50,17 @@ export function showDirectory(params){
     if(sort.value)query.set('sort',sort.value);
     if(page>1)query.set('page',page);
     history.replaceState(null,'','/decks/?'+query);
-    status.textContent='Loading public decks…';
-    pages.replaceChildren();
+    status.replaceChildren();
+    results.setAttribute('aria-busy','true');
+    loader.hidden=false;
+    pages.inert=true;
     try{
-      const response=await (window.DragonNetwork?.fetch||fetch)('/api/decks?list=1&'+query,{cache:'no-store'});
+      const response=await (window.DragonNetwork?.fetch||fetch)('/api/decks?list=1&'+query,{cache:'no-store',signal});
       const data=await response.json();
       if(!response.ok)throw Error(data.error||'Unable to load decks.');
-      if(token!==generation)return;
+      if(signal.aborted)return;
       results.replaceChildren();
+      pages.replaceChildren();
       status.textContent=data.decks.length?'':search.value||style.value||format.value?'No matching decks. Try a different search or filter.':'No public decks yet. Choose Public in the builder’s Share menu to list a deck.';
       if(data.decks.length){
         const table=element('div','pd-surface'),head=element('div','pd-row pd-head');
@@ -67,13 +74,20 @@ export function showDirectory(params){
         pages.append(button);
       }
     }catch{
-      if(token!==generation)return;
+      if(signal.aborted)return;
       results.replaceChildren();
+      pages.replaceChildren();
       status.textContent='Unable to load public decks. ';
       const retry=element('button','','Try again');retry.onclick=()=>load(page);status.append(retry);
+    }finally{
+      if(!signal.aborted){
+        loader.hidden=true;
+        results.removeAttribute('aria-busy');
+        pages.inert=false;
+      }
     }
   }
-  search.oninput=()=>{clearTimeout(timer);generation++;timer=setTimeout(()=>load(),220);};
+  search.oninput=()=>{clearTimeout(timer);request?.abort();pages.inert=true;timer=setTimeout(()=>load(),220);};
   sort.onchange=style.onchange=format.onchange=()=>{clearTimeout(timer);load();};
   load(Math.min(10000,Math.max(1,parseInt(params.get('page'),10)||1)));
 }

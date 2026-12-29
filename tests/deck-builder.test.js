@@ -22,7 +22,7 @@ import * as gallery from '../public/decks/gallery.js';
 import {deckFormatLabel} from '../public/decks/format.js';
 import {deckAvatars} from '../public/decks/avatars.js';
 
-const source=readFileSync(new URL('../public/decks/decks.js',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace("await initialize().catch(()=>showAccess('Unable to load your account decks. Please try again.'));",'await initialize();');
+const source=readFileSync(new URL('../public/decks/decks.js',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace('export async function initialize','async function initialize');
 const html=readFileSync(new URL('../public/decks/index.html',import.meta.url),'utf8');
 
 // Exercise the real builder event handlers with account data and a small DOM adapter.
@@ -54,11 +54,11 @@ async function builder(deck=store.createDeck()){
  const data={active:deck.id,decks:[deck]};
  const context=vm.createContext({...gatefolds,renderGatefoldDetail,renderPersonalityRules,...store,...backerOptions,...eligibility,...personalityIdentity,...gallery,deckFormatLabel,deckAvatars,portrait:avatar=>Object.assign(new Element('img'),{src:avatar.portrait}),catalog,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,gtBackers,document,navigator:{},history:{pushState(){}},
   window:{addEventListener(){},scrollTo(){}},localStorage:{getItem(){return null;}},
-  location:{pathname:'/decks/',search:''},URLSearchParams,structuredClone,
+  location:{pathname:'/decks/',search:'?view=builder'},URLSearchParams,structuredClone,
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
-  fetch:async()=>({ok:true,status:200,json:async()=>({userId:'test-user',version:1,data})}),
+  account:{userId:'test-user',version:1,data},
   setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),setupDeckImages(){}});
- await vm.runInContext(`(async()=>{${source}})()`,context);
+ await vm.runInContext(`(async()=>{${source} await initialize(account,()=>{});})()`,context);
  assert.equal(elements['deck-workspace'].hidden,false);
  const select=(id,value)=>{elements[id].value=value;elements[id].onchange();};
  const cards=()=>elements['card-grid'].children.map(article=>catalog.find(card=>card.id===article.children[3].children[1].dataset.id));

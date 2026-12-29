@@ -15,7 +15,8 @@ test('every card viewer loads the same silver surface and lighting code', () => 
     const html = read(page + '/index.html');
     assert.ok(html.includes('/card-surface.css?v=' + revision), page);
     const controller = page === 'foil-test' ? 'foil-test/foil.js' : 'card-motion.js';
-    assert.ok(html.includes('/' + controller + '?v=' + revision), page);
+    const viewer = page === 'decks' ? read('decks/card-preview.js') : html;
+    assert.ok(viewer.includes('/' + controller + '?v=' + revision), page);
     assert.ok(read(controller).includes('card-surface.js?v=' + revision), page);
   }
 });

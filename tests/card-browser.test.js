@@ -62,20 +62,21 @@ test('initial pageshow keeps the rendered grid and a cache restore resyncs the U
  assert.match(grid(b)[0].href,/^\/cards\/trunks-saga\//);
 });
 
-test('card and deck pages preload their entry but wait for the session before importing it',async()=>{
+test('card pages wait for the session before assigning artwork, except the lightweight deck router',async()=>{
  for(const [page,entry] of [['cards/index','/cards/cards.js'],['decks/index','/decks/entry.js'],['decks/shared','/decks/shared.js']]){
   const markup=readFileSync(new URL('../public/'+page+'.html',import.meta.url),'utf8');
   const scripts=[...markup.matchAll(/<script [^>]*src="([^"?]+)/g)].map(match=>match[1]);
   const nav=scripts.indexOf('/account/nav.js');
   assert.ok(nav>=0&&nav<scripts.indexOf('/account/card-page.js'),page);
   assert.ok(!scripts.includes(entry),page);
+  assert.equal(markup.includes(' data-router'),page==='decks/index',page);
   assert.ok(markup.includes('rel="modulepreload" data-card-page href="'+entry),page);
  }
  const loader=readFileSync(new URL('../public/account/card-page.js',import.meta.url),'utf8').replace('import(','load(');
  const {promise:ready,resolve}=Promise.withResolvers();
  const imports=[];
  const run=vm.runInNewContext('(async()=>{'+loader+'})()',{
-  document:{querySelector:()=>({href:'/cards/cards.js'})},
+  document:{querySelector:()=>({href:'/cards/cards.js',hasAttribute:()=>false})},
   window:{DragonSession:{ready}},load:url=>imports.push(url)
  });
  await new Promise(setImmediate);

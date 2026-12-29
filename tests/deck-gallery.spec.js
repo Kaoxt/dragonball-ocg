@@ -27,6 +27,115 @@ async function account(page,data=sample()){
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
  return state;
 }
+for(const width of [390,1440])test(`public decks reload at ${width}px independently of the account menu`,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ const data={decks:[{title:'Tournament deck',author:'Kai',share_id:'abc',created_at:'2026-12-28',card_count:50,comments:0}],page:1,hasMore:false};
+ const reads=[];
+ page.on('request',request=>reads.push(new URL(request.url()).pathname));
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:data}));
+ const deck=page.locator('.pd-open');
+ await page.goto('/decks/?view=public');
+ await expect(deck).toHaveText('Tournament deck');
+ const session=Promise.withResolvers(),directory=Promise.withResolvers();
+ await page.route('**/api/auth/session',async route=>{
+  await session.promise;
+  await route.fulfill({json:{user:null}});
+ });
+ await page.route('**/api/decks?list=1*',async route=>{
+  await directory.promise;
+  await route.fulfill({json:data});
+ });
+ try{
+  await page.reload({waitUntil:'domcontentloaded'});
+  const loader=page.getByRole('status',{name:'Loading decks'});
+  await expect(page.locator('.pd-results')).toHaveAttribute('aria-busy','true');
+  await expect(page.locator('#deck-access')).toBeHidden();
+  await expect(page.locator('body')).not.toContainText('Loading',{useInnerText:true});
+  await expect.poll(()=>loader.evaluate(el=>getComputedStyle(el,'::before').opacity)).toBe('1');
+  const heading=page.locator('.builder-heading');
+  const initial=await heading.boundingBox();
+  directory.resolve();
+  await expect(deck).toBeVisible();
+  await expect(heading).toBeVisible();
+  expect(await heading.boundingBox()).toEqual(initial);
+  await expect(loader).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(reads).not.toContain('/cards/catalog.js');
+  expect(reads.filter(path=>path==='/api/decks')).toHaveLength(2);
+ }finally{directory.resolve();session.resolve();}
+});
+
+test('deck filtering keeps the previous rows steady and recovers after a failed request',async({page})=>{
+ const response=Promise.withResolvers();
+ let state='ready';
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks?list=1*',async route=>{
+  if(state==='offline'){
+   await response.promise;
+   return route.fulfill({status:500,json:{error:'Unavailable'}});
+  }
+  return route.fulfill({json:{decks:[{title:'Current deck',author:'Kai',share_id:'id',card_count:50,comments:0}],page:1}});
+ });
+ await page.goto('/decks/');
+ const row=page.locator('.pd-open');
+ await expect(row).toBeVisible();
+ const before=await row.boundingBox();
+ state='offline';
+ await page.getByRole('combobox',{name:'Filter by style'}).selectOption('Blue');
+ await expect(page.locator('#deck-loading')).toBeVisible();
+ expect(await row.boundingBox()).toEqual(before);
+ response.resolve();
+ const retry=page.getByRole('button',{name:'Try again'});
+ await expect(retry).toBeVisible();
+ await expect(page.locator('#deck-loading')).toBeHidden();
+ state='ready';
+ await retry.click();
+ await expect(row).toBeVisible();
+ await expect(page.locator('.pd-results')).not.toHaveAttribute('aria-busy','true');
+});
+
+test('a signed-out builder opens login without fetching the card catalog',async({page})=>{
+ const modules=[];
+ page.on('request',request=>modules.push(new URL(request.url()).pathname));
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks',route=>route.fulfill({status:401,json:{}}));
+ await page.goto('/decks/?view=builder&new=1');
+ await expect(page.getByRole('heading',{name:'Log in to create decks'})).toBeVisible();
+ await expect(page.locator('#deck-access a').first()).toHaveAttribute('href',/next=%2Fdecks%2F%3Fview%3Dbuilder%26new%3D1/);
+ expect(modules).not.toContain('/cards/catalog.js');
+ expect(modules).not.toContain('/decks/decks.js');
+});
+
+test('a failed deck module offers a page reload instead of an endless spinner',async({page})=>{
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1}}));
+ await page.route('**/decks/directory.js*',route=>route.abort(),{times:1});
+ await page.goto('/decks/');
+ const retry=page.getByRole('button',{name:'Try again'});
+ await expect(retry).toBeVisible();
+ await expect(page.locator('.page-loader')).toHaveCount(0);
+ await retry.click();
+ await expect(page.locator('.pd-status')).toContainText('No public decks yet.');
+});
+
+test('logout while private decks are loading keeps the workspace closed',async({page})=>{
+ const response=Promise.withResolvers(),started=Promise.withResolvers();
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks',async route=>{
+  started.resolve();
+  await response.promise;
+  await route.fulfill({json:{userId:'member',version:1,data:sample()}}).catch(()=>{});
+ });
+ await page.goto('/decks/?view=library');
+ await started.promise;
+ await page.evaluate(()=>window.dispatchEvent(new Event('dragon:auth-signed-out')));
+ response.resolve();
+ await expect(page.locator('#deck-access')).toBeVisible();
+ await expect(page.locator('#deck-workspace')).toBeHidden();
+ await expect(page.locator('.deck-tile')).toHaveCount(0);
+});
+
 for(const signedIn of [false,true])test(`Decks opens the public directory first when signed ${signedIn?'in':'out'}`,async({page})=>{
  await page.setViewportSize({width:signedIn?1280:390,height:844});
  const user=signedIn?{id:'test-user',username:'reader'}:null;
@@ -363,11 +472,14 @@ test('deck layouts group copies by type and keep the Sensei Deck separate',async
 });
 
 test('account keeps card view and profile without loading a second deck library',async({page})=>{
- let requested=false;
+ let requested=false,notifications=0;
  const user={id:'member',displayName:'Reader',username:'reader',cardView:'v3'};
  await page.route('**/api/decks',route=>{requested=true;return route.abort();});
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
- await page.route('**/api/forum?*',route=>route.fulfill({json:{notifications:[]}}));
+ await page.route('**/api/forum?*',route=>{
+  if(new URL(route.request().url()).searchParams.get('view')==='notifications')notifications++;
+  return route.fulfill({json:{notifications:[]}});
+ });
  await page.goto('/account/');
  await expect(page.locator('#overview')).toBeVisible();
  const nav=page.getByRole('navigation',{name:'Account settings'});
@@ -395,6 +507,10 @@ test('account keeps card view and profile without loading a second deck library'
  await expect(page.locator('#community-profile')).toBeVisible();
  await expect(page.locator('#my-decks,#account-decks')).toHaveCount(0);
  expect(requested).toBe(false);
+ expect(notifications).toBe(0);
+ await nav.getByRole('link',{name:'Notifications'}).click();
+ await expect(page.locator('#account-notifications')).toContainText('No notifications yet.');
+ expect(notifications).toBe(1);
 });
 
 test('restored deck views retire old Score URLs without changing saved decks',async({page})=>{
@@ -615,6 +731,8 @@ test('shared list and gallery keep the same tiltable card viewer without navigat
  }
  // At full left tilt the top-right corner can extend over the close control.
  await page.setViewportSize({width:800,height:1147});
+ // Finish the resize reset before sending the next keyboard gesture.
+ await page.evaluate(()=>new Promise(requestAnimationFrame));
  const stage=viewer.locator('.card-motion-stage');
  for(let i=0;i<5;i++)await stage.press('ArrowLeft');
  await expect(viewer.locator('.card-object')).toHaveAttribute('style',/rotateY\(-30deg\)/);
@@ -628,6 +746,7 @@ test('shared list and gallery keep the same tiltable card viewer without navigat
   return top===button;
  })).toBe(true);
  await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>new Promise(requestAnimationFrame));
  await stage.press('ArrowRight');
  await expect(viewer.locator('.card-object')).toHaveAttribute('style',/rotateY/);
  await close.click();

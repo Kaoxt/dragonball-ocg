@@ -41,6 +41,8 @@
   }
   const root = document.getElementById('forum-content');
   const newsHome = newsPage && document.getElementById('news-home');
+  const placeholder = root.querySelector?.('[data-forum-loading]');
+  const intro = root.querySelector?.('[data-topic-intro]');
   function script(name) {
     if (name === 'format') return import(scriptURL(name)).then(format => { window.DragonForumFormat = format; });
     return new Promise((resolve, reject) => {
@@ -57,19 +59,20 @@
     const error = document.getElementById('forum-error');
     error.textContent = '';
     const homeFeed = newsHome && location.pathname === '/' && !location.hash;
-    if (!homeFeed && !root.querySelector?.('[data-topic-intro]')) {
+    if (!homeFeed && !intro) {
       root.setAttribute('aria-busy', 'true');
+      // Keep the original indicator through startup. Restore it on manual retry.
+      if (placeholder && !placeholder.isConnected) root.replaceChildren(placeholder);
       if (newsHome) {
         newsHome.hidden = true;
         let status = root.querySelector('.news-route-loading');
         if (!status) {
-          status = document.createElement('p');
+          status = document.createElement('div');
           status.className = 'news-route-loading';
-          status.setAttribute('role', 'status');
           root.append(status);
         }
-        status.textContent = 'Loading news…';
-      } else root.textContent = 'Loading…';
+        status.innerHTML = '<div class="page-loader" role="status" aria-label="Loading news"></div>';
+      }
     }
     try {
       if (root.dataset.news === 'true' && !document.documentElement.dataset.siteVariant) await import('/navigation-design.js?v=20261210-current-only');
@@ -84,7 +87,8 @@
         }
         if (files[next] === 'common' && !newsPage && !admin) {
           const {view, key:id, params} = window.DragonForum.readRoute(location);
-          if (view === 'topic') window.DragonForum.api({...Object.fromEntries(params), view, id}, undefined, {reuse:true}).catch(() => {});
+          if (!view) window.DragonForum.api({view:'categories'}, undefined, {reuse:true}).catch(() => {});
+          else if (view === 'topic') window.DragonForum.api({...Object.fromEntries(params), view, id}, undefined, {reuse:true}).catch(() => {});
         }
         next++;
       }
@@ -93,8 +97,9 @@
       error.textContent = failure.message;
       const retry = document.createElement('button');
       retry.type = 'button'; retry.textContent = 'Try again'; retry.onclick = start;
-      if (newsHome && !newsHome.hidden) newsHome.querySelector('.latest-track').replaceChildren(retry);
-      else if (newsHome) (root.querySelector('.news-route-loading') || root).append(retry);
+      if (intro) error.append(' ',retry);
+      else if (newsHome && !newsHome.hidden) newsHome.querySelector('.latest-track').replaceChildren(retry);
+      else if (newsHome) root.querySelector('.news-route-loading').replaceChildren(retry);
       else root.replaceChildren(retry);
     } finally { busy = false; }
   }

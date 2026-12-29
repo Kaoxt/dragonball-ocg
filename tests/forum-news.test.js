@@ -195,6 +195,11 @@ test('public article links have escaped, story-specific previews and usable firs
  assert.ok(html.includes('data-topic-intro'));assert.ok(html.includes('id="news-home" hidden'));
  assert.match(await (await page('/news/4')).text(),/property="og:image" content="[^"]*goku-raditz.webp/);
  assert.equal((await page('/forums/topic/42/')).headers.get('location'),'https://dragonballocg.com/forums/topic/42');
+ const topic=await (await page('/forums/topic/42?reply=10&comments=1')).text();
+ assert.match(topic,/<article data-topic-intro[\s\S]*?<h2 class="forum-topic-name">Release \$&amp; &lt;Preview&gt;<\/h2>/);
+ assert.ok(topic.includes('A <strong>new</strong> set &amp; more.'));
+ assert.ok(topic.includes('data-topic-retry href="/forums/#topic/42?reply=10&amp;comments=1"'));
+ assert.doesNotMatch(topic,/data-forum-loading|Loading (forums|discussion)…/);
  assert.equal(await (await page('/forums/topic/42','HEAD')).text(),'');
  assert.equal((await page('/news/42','POST')).status,405);
  const absent=await page('/news/99');assert.equal(absent.status,404);
