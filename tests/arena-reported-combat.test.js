@@ -8,6 +8,7 @@ import {finishFirstPlayer} from './arena-setup-fixture.js';
 
 const physical='saiyan-006-red-lunge-punch', block='frieza-p9-red-blocking-hand', energy='frieza-005-red-energy-disk';
 const sphere='trunks-084-trunks-energy-sphere', effect='androids-saga-previews-04-super-saiyan-effect';
+const threateningPosition='cell-saga-previews-06-cells-threatening-position';
 const assault='kid-buu-065-orange-vegeta-s-assault', drill='frieza-072-black-energy-stamina-drill';
 const doubleStrike='world-games-095-red-double-strike', confrontation='trunks-p02-confrontation';
 function card(id) {
@@ -51,6 +52,82 @@ function defend(g,id) {
 }
 const computer=(g,seat)=>computerActions(view(g,seat),seat);
 const offered=(g,seat,c,zone='hand')=>view(g,seat).players[seat].availableCards.includes(zone+':'+c.uid);
+
+test('Cell’s Threatening Position lowers only the opposing MP directly to Level 1 from either seat',()=>{
+  for (const owner of [0,1]) {
+    const other=1-owner,g=table(owner),p=g.players[owner],q=g.players[other];
+    const first=q.personalities[0],d=card(drill),ally=card('saiyan-170-raditz');
+    p.alignment='Villain';p.level=2;
+    Object.assign(q,{level:4,anger:3,power:12345});
+    q.zones.drills.push(d);
+    q.zones.allies.push(ally);
+    q.tablePowers={allyControl:{combat:g.combatId,uid:ally.uid}};
+    q.cardEffects={uses:{[first.uid]:{period:g.combatId,count:1}},modifiers:[]};
+    const event=play(g,threateningPosition);
+    assert.equal(q.level,1);
+    assert.equal(q.stages,5);
+    assert.equal(q.anger,3);
+    assert.equal(q.power,null);
+    assert.equal(q.tablePowers.allyControl,undefined);
+    assert.ok(offered(g,other,first,'mp'));
+    assert.equal(q.zones.discard.at(-1).uid,d.uid);
+    assert.deepEqual(g.lastTableEffect.counters,[{owner:other,counter:'level',before:4,after:1}]);
+    assert.equal(p.level,2);
+    assert.equal(p.zones.removed.at(-1).uid,event.uid);
+    assert.equal(g.pendingPower,undefined);
+    assert.equal(g.combatActor,other);
+  }
+});
+
+test('Cell’s Threatening Position leaves a Level 1 or Goku Sensei-protected MP unchanged',()=>{
+  for (const level of [1,3]) {
+    const g=table(),[p,q]=g.players,d=card(drill);
+    p.alignment='Villain';
+    q.level=level;
+    if(level>1)q.sensei=card('kid-buu-102-goku-sensei');
+    q.zones.drills.push(d);
+    const current=q.personalities[level-1];
+    q.cardEffects={uses:{[current.uid]:{period:g.combatId,count:1}},modifiers:[]};
+    const event=play(g,threateningPosition);
+    assert.equal(g.pendingPower,undefined);
+    assert.equal(p.zones.removed.at(-1).uid,event.uid);
+    assert.equal(q.level,level);
+    assert.equal(q.stages,8);
+    assert.equal(q.zones.drills[0].uid,d.uid);
+    assert.equal(q.cardEffects.uses[current.uid].count,1);
+    if(level>1)assert.ok(g.log.some(entry=>entry.text.includes('Goku Sensei')));
+  }
+});
+
+test('Cell’s Threatening Position requires a Villain and waits for Energy Sphere before changing levels',()=>{
+  for(const negate of [true,false]){
+    const g=table(),[p,q]=g.players,c=card(threateningPosition);
+    q.level=3;
+    q.zones.hand.push(card(sphere));
+    p.zones.hand.push(c);
+    assert.ok(!offered(g,0,c));
+    assert.throws(()=>act(g,0,{type:'play',uid:c.uid}),/Villains only/);
+    p.alignment='Villain';
+    act(g,0,{type:'play',uid:c.uid});
+    assert.equal(q.level,3);
+    assert.equal(g.pendingPower.seat,1);
+    answer(g,negate?'yes':'no');
+    assert.equal(q.level,negate?3:1);
+    assert.equal(p.zones[negate?'discard':'removed'].at(-1).uid,c.uid);
+    assert.equal(g.pendingPower,undefined);
+  }
+});
+
+test('Namek Dragon Ball 2 still lowers one level without refreshing a once-per-game power',()=>{
+  const g=table(),q=g.players[1],gohan=card('saiyan-165-gohan');
+  g.phase='Planning';
+  q.personalities[1]=gohan;
+  q.level=3;
+  q.cardEffects={uses:{[gohan.uid]:{period:0,count:1}},modifiers:[]};
+  play(g,'trunks-003-namek-dragon-ball-2');
+  assert.equal(q.level,2);
+  assert.equal(q.cardEffects.uses[gohan.uid].count,1);
+});
 
 test('Super Saiyan Effect blocks opposing physical attack cards in hand and repeat attacks for one Combat only',()=>{
   for (const owner of [0,1]) {

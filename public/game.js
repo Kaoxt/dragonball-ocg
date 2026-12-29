@@ -948,12 +948,12 @@ function applyAction(g, seat, a) {
       moveCard(player,{from:'combat',to:'discard',uid:next.uid},null,null,g);
   }
   continueTurn(g);
-  // Returning to a previously used personality level refreshes its defense.
+  // Returning to a level refreshes its MP power, except for once-per-game uses.
   for (const [i,player] of g.players.entries()) {
     if (previousLevels[i] === player.level) continue;
     const current = player.personalities[player.level-1];
     if(a.type==='counter'&&a.counter==='level')discardDrillsOnLevelChange(g,{owner:i,source:{...current,zone:'mp'}},i);
-    if (current && compileCard(current).defenseReduction) delete player.cardEffects?.uses?.[current.uid];
+    if (current && compileCard(current).limit!=='game') delete player.cardEffects?.uses?.[current.uid];
   }
   checkAttachments(g);
   if(g.status==='playing'){const empty=g.players.findIndex(player=>!player.zones.deck.length);if(empty>=0){g.status='finished';g.winner=1-empty;delete g.pendingAttack;delete g.pendingPower;g.powerQueue=[];log(g,g.players[1-empty].name+' wins by survival.');}}
