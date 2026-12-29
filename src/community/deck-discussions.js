@@ -2,6 +2,7 @@ import {catalog} from '../../public/cards/catalog.js';
 import {isPersonality} from '../../public/cards/card-types.js';
 import {deckSize} from '../../public/decks/store.js';
 import {deckFormatLabel} from '../../public/decks/format.js';
+import {deckFormatLabels} from '../../public/decks/format-labels.js';
 import {deckPalette} from '../../public/decks/avatars.js';
 import {portraitCharacter, portraitUrl, validPortraitId} from '../../public/arena-portraits.js';
 import {IssueError} from './issues.js';
@@ -102,28 +103,43 @@ const author="COALESCE(NULLIF(a.display_name,''),m.author)";
 const columns=`p.share_id,t.id AS topic_id,t.title,t.created_at,d.style,d.card_count,d.mastery,d.personality,
   ${author} AS author,(SELECT COUNT(*) FROM forum_replies r WHERE r.topic_id=t.id AND r.hidden=0) AS comments`;
 
-function describe({personality,mastery,...info},deck) {
+function describe({personality,mastery,...info},deck,format=deckFormatLabel(deck)) {
   const {personalities,tokui,avatarId}=deck;
   const card=byId.get(personalities[0]?.id ?? personalities[1]?.id ?? personality), character=portraitCharacter(card);
   const style=byId.get(mastery);
   const colors=deckPalette(tokui,character);
-  return {...info,format:deckFormatLabel(deck),portrait:portraitUrl(character,avatarId),hdPortrait:portraitUrl(character,avatarId,{hd:true}),character,colors,
+  return {...info,format,portrait:portraitUrl(character,avatarId),hdPortrait:portraitUrl(character,avatarId,{hd:true}),character,colors,
     mastery:style ? {name:style.name,set:style.set,style:style.style,type:style.type}:null};
 }
 
 export function directoryPage(db,params) {
   const term=(params.get('q')||'').trim().slice(0,100),style=params.get('style')||'';
+  const key=params.get('format');
+  const format=Object.hasOwn(deckFormatLabels,key)?deckFormatLabels[key]:'';
   const page=Math.max(1,Math.min(10000,parseInt(params.get('page'),10)||1));
   const order=params.get('sort')==='comments'?'comments DESC,t.id DESC':params.get('sort')==='name'?'t.title COLLATE NOCASE,t.id DESC':'t.id DESC';
   let from=directory;
   const args=[];
   if(style){from+=' AND d.style=?';args.push(style);}
   if(term){from+=` AND (instr(lower(t.title),lower(?)) OR instr(lower(${author}),lower(?)))`;args.push(term,term);}
-  const rows=db.prepare(`SELECT ${columns},p.data ${from} ORDER BY ${order} LIMIT ? OFFSET ?`)
-    .bind(...args,pageSize+1,(page-1)*pageSize).all().results;
-  // Derive the label on read so old posts and later edits need no migration.
-  const decks=rows.slice(0,pageSize).map(({data,...info})=>describe(info,JSON.parse(data)));
-  return {decks,page,hasMore:rows.length>pageSize};
+  let query=`SELECT ${columns},p.data ${from} ORDER BY ${order}`;
+  let skip=(page-1)*pageSize;
+  if(!format){
+    query+=' LIMIT ? OFFSET ?';
+    args.push(pageSize+1,skip);
+    skip=0;
+  }
+  // Formats are derived from the current card pool, including for old posts.
+  // Stream candidates in order and count only matches towards the page offset.
+  const decks=[];
+  for(const {data,...info} of db.prepare(query).bind(...args).iterate()){
+    const deck=JSON.parse(data),label=deckFormatLabel(deck);
+    if(format && label!==format)continue;
+    if(skip){skip--;continue;}
+    if(decks.length===pageSize)return {decks,page,hasMore:true};
+    decks.push(describe(info,deck,label));
+  }
+  return {decks,page,hasMore:false};
 }
 
 // Only a live, visible listing can populate an opening post. Send a bounded

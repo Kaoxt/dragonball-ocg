@@ -47,6 +47,40 @@ for(const signedIn of [false,true])test(`Decks opens the public directory first 
  await expect(page.locator('#deck-access')).toBeHidden();
  expect(privateLoads).toBe(0);
 });
+test('public deck format survives pagination and resets the page without clearing other filters',async({page})=>{
+ await page.setViewportSize({width:800,height:1000});
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ const row={share_id:'red',title:'Goku',author:'Player',style:'Red',created_at:'2026-12-24',comments:0,topic_id:1,card_count:50};
+ let query;
+ await page.route('**/api/decks?list=1*',route=>{
+  query=Object.fromEntries(new URL(route.request().url()).searchParams);
+  const format={z:'Focused Z',gt:'Focused GT'}[query.format]||'Expanded';
+  const decks=query.format==='expanded'?[]:[{...row,format}];
+  return route.fulfill({json:{decks,page:Number(query.page||1),hasMore:query.format==='z'&&!query.page}});
+ });
+ await page.goto('/decks/?view=public&q=Goku&style=Red&format=z&sort=name');
+ const filter=page.getByRole('combobox',{name:'Filter by format'});
+ const base={view:'public',q:'Goku',style:'Red',sort:'name'};
+ function checkQuery(extra){
+  expect(query).toEqual({list:'1',...base,...extra});
+  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({...base,...extra});
+ }
+ await expect(filter.locator('option:checked')).toHaveText('Focused Z');
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Previous',exact:true})).toBeVisible();
+ checkQuery({format:'z',page:'2'});
+ await filter.selectOption({label:'Focused GT'});
+ await expect(page.locator('.pd-row .pd-by')).toContainText('Focused GT');
+ checkQuery({format:'gt'});
+ await filter.selectOption({label:'Expanded'});
+ await expect(page.locator('.pd-status')).toContainText('No matching decks');
+ checkQuery({format:'expanded'});
+ await filter.selectOption({label:'All formats'});
+ await expect(page.locator('.pd-open')).toHaveText('Goku');
+ checkQuery({});
+ await page.goto('/decks/?view=public&format=expanded');
+ await expect(page.locator('.pd-status')).toContainText('No matching decks');
+});
 for(const width of [390,1280])test(`public directory only shows a QR code after opening a deck at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:844});
  const decks=sample().decks.slice(0,2).map(deck=>({...deck,visibility:'public'}));

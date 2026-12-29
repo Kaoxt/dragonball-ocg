@@ -4,6 +4,6 @@ const accountAction=params.get('deck')||params.get('new')==='1'||params.get('imp
 if(view==='library'||view==='builder'||(!view&&accountAction)){
   await import('./decks.js?v=20261228-formats');
 }else{
-  const {showDirectory}=await import('./directory.js?v=20261229-formats-directory');
+  const {showDirectory}=await import('./directory.js?v=20261229-format-filter');
   showDirectory(params);
 }

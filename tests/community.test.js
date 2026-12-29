@@ -12,7 +12,7 @@ import { database } from '../src/community/database.js';
 import { hash,previousLogin } from '../src/community/session.js';
 import { migrateKurtUsername, migrateKaoxtIdentity, grantKaoxtAdministrator, grantJarrettAdministrator } from '../src/community/account-migrations.js';
 import { recordTopicView } from '../src/community/topic-views.js';
-function storage(){const db=new DatabaseSync(':memory:');return {sql:{exec(query,...args){const p=db.prepare(query);let values;try{values=p.all(...args);}catch(e){throw e;}return {toArray:()=>values};}},transactionSync(fn){db.exec('SAVEPOINT tx');try{const r=fn();db.exec('RELEASE tx');return r;}catch(e){db.exec('ROLLBACK TO tx; RELEASE tx');throw e;}}};}
+function storage(){const db=new DatabaseSync(':memory:');return {sql:{exec(query,...args){const p=db.prepare(query);let values;try{values=p.all(...args);}catch(e){throw e;}return {toArray:()=>values,[Symbol.iterator]:()=>values.values()};}},transactionSync(fn){db.exec('SAVEPOINT tx');try{const r=fn();db.exec('RELEASE tx');return r;}catch(e){db.exec('ROLLBACK TO tx; RELEASE tx');throw e;}}};}
 async function fixture(){const env={DB:database(storage()),OWNER_SETUP_HASH:hash('test-owner-code')};authSchema(env.DB);await forumDb(env);const cookies={};return {env,cookies,async auth(who,action,data,origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/auth/'+action,{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':who,Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await authRequest(request,env);const cookie=r.headers.get('set-cookie');if(cookie)cookies[who]=cookie.split(';')[0];return {status:r.status,data:await r.json(),cookie};},async forum(who,data,params={},origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/forum?'+new URLSearchParams(params),{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await(data?onRequestPost:onRequestGet)({env,request});return {status:r.status,data:await r.json()};},async register(who){const r=await this.auth(who,'register',{username:who,password:'My private password 123!'});assert.equal(r.status,201,JSON.stringify(r));return r;}};}
 const topic={action:'topic',categoryId:1,title:'My first Dragon Ball deck',body:'What do you think of this deck?'};
 test('card finish belongs to the account, survives a new session, and rejects foreign writes', async () => {
@@ -1389,6 +1389,7 @@ test('public directory binds one discussion per owner, counts visible replies, a
  assert.equal(post.deck.share_id,a.shares.deck);
  assert.equal(post.deck.format,'Focused Z');
  assert.equal((await list('&q=alice'))[0].format,'Focused Z');
+ assert.deepEqual(await list('&q=alice&format=expanded'),[]);
  assert.equal(post.can_edit,false);
  assert.equal((await f.forum('alice',{action:'topicEdit',id,title:'Hijack post',body:'Changed body'})).status,403);
  assert.equal((await f.forum('bobby',{action:'reply',id,body:'How does it play?'})).status,201);
@@ -1403,6 +1404,8 @@ test('public directory binds one discussion per owner, counts visible replies, a
  assert.equal(rows[0].comments,1);
  assert.equal(rows[0].topic_id,id);
  assert.equal(rows[0].format,'Expanded');
+ assert.deepEqual(await list('&format=expanded&sort=comments'),[rows[0]]);
+ assert.deepEqual(await list('&format=z'),[rows[1]]);
  assert.equal(Object.hasOwn(rows[0],'data'),false);
  assert.equal((await topic()).data.topic.deck.format,'Expanded');
  const shared=(await call(null,'?share='+a.shares.deck)).deck;
@@ -1424,9 +1427,43 @@ test('public directory binds one discussion per owner, counts visible replies, a
  await save('alice',[{...deck,visibility:'private'}]);await save('alice',[deck]);
  assert.equal((await topic()).status,404);
  assert.deepEqual(await list('&q=Renamed'),[]);
+ assert.deepEqual(await list('&format=expanded'),[]);
  await save('bobby',[]);
  assert.equal((await f.forum(null,null,{view:'topic',id:b.topics.deck})).status,404);
  assert.deepEqual(await list(),[]);
+});
+
+test('public deck format counts only matches when paging older listings',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('alice');
+ const member=db.prepare('SELECT id,user_id FROM forum_members').first();
+ const z={id:'saiyan-158-goku'},gt={id:'baby-015-black-combat-defense'};
+ // Seed interleaved older listings without relying on the daily publishing limit.
+ for(let i=0;i<50;i++){
+  const id=String(i).padStart(2,'0');
+  const deck={personalities:[],cards:i%2?[gt]:[z],senseiDeck:[],format:'Expanded'};
+  const topic=db.prepare("INSERT INTO forum_topics(member_id,category_id,title,body,created_at,updated_at) VALUES(?,2,?,'','','')")
+   .bind(member.id,'Deck '+id).run().meta.last_row_id;
+  db.prepare('INSERT INTO public_decks(share_id,user_id,deck_id,data) VALUES(?,?,?,?)')
+   .bind(id,member.user_id,id,JSON.stringify(deck)).run();
+  db.prepare("INSERT INTO deck_discussions(user_id,deck_id,topic_id,listed,style) VALUES(?,?,?,1,'Red')")
+   .bind(member.user_id,id,topic).run();
+ }
+ const list=async query=>{
+  const response=await decksRequest(new Request('https://dragonball.test/api/decks?list=1&'+query),f.env);
+  assert.equal(response.status,200);
+  return response.json();
+ };
+ const query='format=gt&style=Red&q=alice&sort=name';
+ const first=await list(query),last=await list(query+'&page=2');
+ assert.equal(first.decks.length,24);
+ assert.equal(first.hasMore,true);
+ assert.equal(last.hasMore,false);
+ assert.deepEqual([...first.decks,...last.decks].map(d=>d.share_id),Array.from({length:25},(_,i)=>String(2*i+1).padStart(2,'0')));
+ assert.ok(first.decks.every(d=>d.format==='Focused GT'&&!Object.hasOwn(d,'data')));
+ assert.deepEqual((await list('format=expanded')).decks,[]);
+ assert.deepEqual((await list('format=gt&style=Blue')).decks,[]);
+ assert.deepEqual(await list('format=unknown'),await list(''));
 });
 
 test('deck portrait colors follow the declared Tokui-Waza independently of the Mastery',async()=>{
