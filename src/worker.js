@@ -1,5 +1,6 @@
 export { Community } from './community/worker.js';
 import { API_SECURITY_HEADERS } from './community/security.js';
+import { inviteCode, inviteLifetime } from './community/arena-lobby.js';
 import { DurableObject } from 'cloudflare:workers';
 import { newGame, addPlayer, act, view } from '../public/game.js';
 import {gtCompositeRequest} from './gt-composite.js';
@@ -11,6 +12,9 @@ const json = (data, status = 200, headers = {}) => Response.json(data, { status,
 const token = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
 const digest = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 function cookie(req) { return /(?:^|;\s*)score_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.get('Cookie') || '')?.[1]; }
+const invalidCode = () => json({error:'Enter exactly 6 letters or numbers.'},400);
+const missingCode = () => json({error:'This code is no longer available. Check with the host and try again.'},404);
+const invitesOffline = () => json({error:'Invite codes are temporarily unavailable. Please try again.'},503);
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -33,15 +37,19 @@ export default {
     if (u.pathname === '/admin/mail' || u.pathname === '/admin/mail/') return Response.redirect(u.origin + '/mail/', 302);
     if (u.pathname.startsWith('/api/admin/uploads') || u.pathname.startsWith('/api/files/')) return env.COMMUNITY.getByName('dragonball-community-v1').fetch(req);
     const arenaReport = u.pathname === '/api/arena-reports';
-    const communityRoute = arenaReport || u.pathname === '/api/admin/arena-reports' ||
+    const arenaLobby = u.pathname === '/api/arena-lobby';
+    const communityRoute = arenaLobby || arenaReport || u.pathname === '/api/admin/arena-reports' ||
       u.pathname === '/api/decks' || u.pathname === '/api/forum' || u.pathname.startsWith('/api/forum/images') || u.pathname.startsWith('/api/auth/') || u.pathname.startsWith('/api/avatars/');
     if (communityRoute) {
       if (!['GET','POST'].includes(req.method)) return json({error:'Method not allowed.'},405);
-      if (req.method === 'POST' && req.headers.get('Origin') !== u.origin) return json({error:'Same-origin requests only.'},403);
+      if ((req.method === 'POST' || (arenaLobby && req.headers.has('Origin'))) && req.headers.get('Origin') !== u.origin)
+        return json({error:'Same-origin requests only.'},403);
       const ip = req.headers.get('CF-Connecting-IP') || 'local';
       if (env.COMMUNITY_LIMITER && !(await env.COMMUNITY_LIMITER.limit({key:ip})).success) return json({error:'Too many requests. Please try again shortly.'},429,{'Retry-After':'60'});
       if (u.pathname.startsWith('/api/auth/') && req.method === 'POST' && env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({key:ip})).success) return json({error:'Too many requests. Please try again shortly.'},429,{'Retry-After':'60'});
       if (arenaReport && req.method === 'POST' && env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key:'arena-report:'+ip})).success) return json({error:'Too many reports. Try again in a minute.'},429,{'Retry-After':'60'});
+      if (arenaLobby && req.method === 'POST' && env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key:'arena-chat:'+ip})).success)
+        return json({error:'Too many messages. Try again in a minute.'},429,{'Retry-After':'60'});
       return env.COMMUNITY.getByName('dragonball-community-v1').fetch(req);
     }
     if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
@@ -65,9 +73,28 @@ export default {
       const id = token().slice(0, 32);
       return env.ROOMS.getByName(`score-${id}`).fetch(new Request(`${u.origin}/api/room/${id}/create`, req));
     }
-    const m = /^\/api\/room\/([a-f0-9]{32})\/(join|resume|socket)$/.exec(u.pathname);
+    if (u.pathname === '/api/rooms/join' && req.method === 'POST') {
+      const ip = req.headers.get('CF-Connecting-IP') || 'local';
+      if (env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key:'arena-code:'+ip})).success)
+        return json({error:'Too many code attempts. Try again in a minute.'},429,{'Retry-After':'60'});
+      const text = await req.text();
+      if (text.length > 2048) return json({error:'Request too large.'},413);
+      let code;
+      try { code = inviteCode(JSON.parse(text)?.code); } catch { return invalidCode(); }
+      if (!code) return invalidCode();
+      let id;
+      try { id = await env.COMMUNITY.getByName('dragonball-community-v1').resolveArenaInvite(code); }
+      catch { return invitesOffline(); }
+      if (!id) return missingCode();
+      // Preserve the POST body and send the browser through the room-scoped
+      // cookie path, so rejoining from the host's browser cannot take seat 2.
+      return new Response(null,{status:307,headers:{...API_SECURITY_HEADERS,'Cache-Control':'no-store',Location:u.origin+'/api/room/'+id+'/join'}});
+    }
+    const m = /^\/api\/room\/([a-f0-9]{32})\/(join|resume|socket|invite)$/.exec(u.pathname);
     if (m) {
       if (m[2] === 'join' && env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({ key: req.headers.get('CF-Connecting-IP') || 'local' })).success) return json({ error: 'Too many join requests.' }, 429);
+      if (m[2] === 'invite' && env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key:'arena-edit:'+(req.headers.get('CF-Connecting-IP') || 'local')})).success)
+        return json({error:'Too many code changes. Try again in a minute.'},429,{'Retry-After':'60'});
       return env.ROOMS.getByName(`score-${m[1]}`).fetch(req);
     }
     return json({ error: 'Not found.' }, 404);
@@ -80,6 +107,42 @@ export class GameRoom extends DurableObject {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
   async save() { await this.ctx.storage.put('game', this.game); await this.ctx.storage.setAlarm(Date.now() + 7 * 86400000); }
+  currentCode() {
+    const invite = this.game?.invite;
+    return invite && invite.expires > Date.now() ? invite.code : null;
+  }
+  snapshot(seat) {
+    const game = view(this.game, seat);
+    if (seat === 0 && game.status === 'waiting' && game.players.length === 1) game.inviteCode = this.currentCode();
+    return game;
+  }
+  async assignInvite(id, code = null) {
+    const expires = Date.now() + inviteLifetime;
+    const assigned = await this.arenaEnv.COMMUNITY.getByName('dragonball-community-v1').setArenaInvite(id,code);
+    if (assigned) this.game.invite = {id, code:assigned, expires};
+    return assigned;
+  }
+  async changeInvite(id, code) {
+    if (this.game.status !== 'waiting' || this.game.players.length !== 1 || this.changingInvite)
+      return json({error:'Codes can only be changed while waiting for an opponent.'},409);
+    this.changingInvite = this.assignInvite(id,code);
+    try {
+      const assigned = await this.changingInvite;
+      if (!assigned) return json({error:'That code is in use. Choose a different code.'},409);
+      await this.save();
+      this.broadcast();
+      return json({code:assigned});
+    } catch {
+      return invitesOffline();
+    } finally {
+      this.changingInvite = null;
+    }
+  }
+  async clearInvite(id) {
+    if (!id) return;
+    try { await this.arenaEnv.COMMUNITY.getByName('dragonball-community-v1').clearArenaInvite(id); }
+    catch { /* The room has already retired it. The directory also expires stale codes. */ }
+  }
   publicSeatAvailable(exclude) {
     const game = this.game;
     return !!game?.publicRoomId && game.status === 'waiting' && game.players.length === 1 && game.players[0].loaded &&
@@ -88,7 +151,9 @@ export class GameRoom extends DurableObject {
   async syncListing(exclude, id = this.game?.publicRoomId) {
     const game = this.game;
     if (!id) return;
-    const table = this.publicSeatAvailable(exclude) ? {host:game.players[0].name, format:game.format} : null;
+    const table = this.publicSeatAvailable(exclude) ? {
+      host:game.players[0].name, avatarUrl:game.players[0].avatarUrl, format:game.format
+    } : null;
     // Serialize across asynchronous RPCs so a delayed refresh can't restore a
     // table after the guest joined or the host left.
     this.listingUpdate = (this.listingUpdate || Promise.resolve()).then(() =>
@@ -104,11 +169,14 @@ export class GameRoom extends DurableObject {
       const seat = this.game?.players.findIndex(p => p.token === hash) ?? -1;
       if (seat < 0) return json({ error: 'Join this room first.' }, 401);
       if (req.method !== 'GET' || req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return json({ error: 'WebSocket required.' }, 426);
+      // Upgrade existing waiting rooms without changing the host's saved seat.
+      if (seat === 0 && this.game.status === 'waiting' && !this.currentCode() && this.game.players.length === 1)
+        await this.changeInvite(id,null);
       // One active connection per seat prevents duplicate commands across tabs.
       for (const ws of this.ctx.getWebSockets()) if (ws.deserializeAttachment()?.seat === seat) ws.close(4001, 'Opened in another tab');
       const [client, server] = Object.values(new WebSocketPair());
       this.ctx.acceptWebSocket(server); server.serializeAttachment({ seat, window: Date.now(), count: 0 });
-      server.send(JSON.stringify({ type: 'state', seat, game: view(this.game, seat) }));
+      server.send(JSON.stringify({ type: 'state', seat, game: this.snapshot(seat) }));
       if (seat === 0 && this.publicSeatAvailable()) await this.syncListing();
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -123,12 +191,18 @@ export class GameRoom extends DurableObject {
     try {
       const text = await req.text(); if (text.length > 2048) return json({ error: 'Request too large.' }, 413);
       const body = JSON.parse(text);
+      if (action === 'invite') {
+        if (!hash || this.game?.players[0]?.token !== hash) return json({error:'Only the host can change the invite code.'},403);
+        const code = inviteCode(body?.code);
+        return code ? this.changeInvite(id,code) : invalidCode();
+      }
       if (action === 'create') {
         if (this.game) return json({ error: 'Room exists.' }, 409);
         this.game = newGame(body.format ?? 'expanded');
         if (body.visibility === 'public') this.game.publicRoomId = id;
-      } else if (!this.game) return json({ error: 'Room not found or expired.' }, 404);
+      } else if (!this.game?.players.length) return json({ error: 'Room not found or expired.' }, 404);
       let seat = this.game.players.findIndex(p => p.token === hash);
+      let retired;
       if (seat < 0) {
         // Resolve profile identity from the authenticated site session, never from the join body.
         let user = null;
@@ -138,15 +212,27 @@ export class GameRoom extends DurableObject {
           user = (await profile.json()).user;
         }
         secret = token(); hash = await digest(secret);
+        if (action === 'create') {
+          try { await this.assignInvite(id); }
+          catch { return invitesOffline(); }
+        }
         // Recheck after the profile lookup. The host can disconnect or another
-        // guest can take the seat while that request is in flight.
+        // guest can take the seat or the host can replace the invite meanwhile.
+        if (this.changingInvite) return json({error:'The host is changing the invite code. Try again.'},409);
+        if (action === 'join' && Object.hasOwn(body,'code') &&
+          (!this.currentCode() || inviteCode(body.code) !== this.currentCode())) return missingCode();
         if (action === 'join' && this.game?.publicRoomId && !this.publicSeatAvailable())
           return json({error:'This public table is no longer available.'},409);
         seat = addPlayer(this.game, hash, user?.displayName || user?.username || body.name, user?.avatarUrl);
+        if (seat === 1) {
+          retired = this.game.invite?.id;
+          delete this.game.invite;
+        }
       }
       await this.save(); this.broadcast();
+      await this.clearInvite(retired);
       if (seat === 1 && this.game.publicRoomId) await this.syncListing();
-      return json({ id, seat, format:this.game.format }, 200, { 'Set-Cookie': `score_session=${secret}; Path=/api/room/${id}/; HttpOnly; SameSite=Strict; Max-Age=604800${secure}` });
+      return json({ id, seat, format:this.game.format, ...(seat === 0 && this.currentCode() ? {inviteCode:this.currentCode()} : {}) }, 200, { 'Set-Cookie': `score_session=${secret}; Path=/api/room/${id}/; HttpOnly; SameSite=Strict; Max-Age=604800${secure}` });
     } catch (e) { return json({ error: e.message || 'Unable to join.' }, 400); }
   }
   async webSocketMessage(ws, message) {
@@ -171,12 +257,25 @@ export class GameRoom extends DurableObject {
   }
   broadcast() {
     for (const ws of this.ctx.getWebSockets()) {
-      try { const seat = ws.deserializeAttachment().seat; ws.send(JSON.stringify({ type: 'state', seat, game: view(this.game, seat) })); } catch { /* closed connection */ }
+      try { const seat = ws.deserializeAttachment().seat; ws.send(JSON.stringify({ type: 'state', seat, game: this.snapshot(seat) })); } catch { /* closed connection */ }
     }
   }
   async webSocketClose(ws, code) {
     ws.close(code === 1005 || code === 1006 ? 1000 : code);
-    if (ws.deserializeAttachment()?.seat === 0 && this.game?.players.length === 1) await this.syncListing(ws);
+    if (ws.deserializeAttachment()?.seat === 0 && this.game?.players.length === 1) {
+      // Only an explicit Back to Lobby releases a waiting host's code.
+      // Refreshes, tab replacements and lost connections keep it reserved.
+      if (code === 4002) {
+        await this.changingInvite?.catch(() => {});
+        if (this.game?.invite) {
+          const id = this.game.invite.id;
+          delete this.game.invite;
+          await this.save();
+          await this.clearInvite(id);
+        }
+      }
+      await this.syncListing(ws);
+    }
   }
   async webSocketError(ws) {
     ws.close(1011, 'Connection error');
@@ -184,9 +283,11 @@ export class GameRoom extends DurableObject {
   }
   async alarm() {
     const id = this.game?.publicRoomId;
+    const inviteId = this.game?.invite?.id;
     for (const ws of this.ctx.getWebSockets()) ws.close(4000, 'Room expired');
     this.game = null;
     await this.ctx.storage.deleteAll();
+    await this.clearInvite(inviteId);
     await this.syncListing(null, id);
   }
 }

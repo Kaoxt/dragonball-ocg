@@ -10,7 +10,8 @@
  let identity='', authVersion=0, sessionKnown=false, away=false;
  let sessionPending=false, sessionQueued=false, alertsPending=false, alertsQueued=false;
  const cachePreview=value=>{try{if(value)sessionStorage.setItem(cacheKey,JSON.stringify(value));else sessionStorage.removeItem(cacheKey);}catch{}};
- const safeAvatar=value=>{if(/^\/api\/avatars\/[0-9a-f-]{36}$/.test(value||''))return value;try{const url=new URL(value);if(url.protocol==='https:')return url.href;}catch{}return '/assets/default-avatar-dragonball.webp?v=20261103-card-back';};
+ const defaultAvatar=name=>window.DragonDefaultAvatar?.(name)||document.documentElement.dataset.defaultAvatar||'/assets/default-avatar-dragonball.webp?v=20261103-card-back';
+ const safeAvatar=(value,name)=>{if(/^\/api\/avatars\/[0-9a-f-]{36}$/.test(value||''))return value;try{const url=new URL(value);if(url.protocol==='https:')return url.href;}catch{}return defaultAvatar(name);};
  // Share the first account check with card pages. A superseded request must
  // never unblock them with the previous account's artwork.
  let ready,profile=null;
@@ -46,7 +47,7 @@
   const cached=preview();
   if(typeof cached?.name!=='string'||!cached.name.trim())return '<a id="account-nav" class="account-nav-link" href="/account/">Log In</a>';
   const name=cached.name.slice(0,100);
-  return '<a class="account-loading-preview" href="/account/" aria-label="Checking account" aria-busy="true"><img src="'+esc(safeAvatar(cached?.avatar))+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span>'+esc(name)+'</span>'+chevron+'</a>';
+  return '<a class="account-loading-preview" href="/account/" aria-label="Checking account" aria-busy="true"><img src="'+esc(safeAvatar(cached?.avatar,cached?.avatarName||name))+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span>'+esc(name)+'</span>'+chevron+'</a>';
  }
  async function refreshSession(changed=false){
   const nav=document.getElementById('site-navigation');if(!nav){fallback();return;}if(sessionPending){if(changed)sessionQueued=true;return;}sessionPending=true;const version=authVersion;
@@ -62,17 +63,16 @@
    if(!user){showSignedOut(actions);return;}
    actions.classList.add('is-signed-in');
    const raw=user.username||user.displayName||'',name=raw.charAt(0).toUpperCase()+raw.slice(1);
-   cachePreview({name,avatar:safeAvatar(user.avatarUrl),cardView:user.cardView});
+   const avatarName=user.displayName||name;
+   const avatar=safeAvatar(user.avatarUrl,avatarName);
+   cachePreview({name,avatarName,avatar:avatar.startsWith('data:')?'':avatar,cardView:user.cardView});
    const key=JSON.stringify([user.id,user.username,user.displayName,user.avatarUrl,user.isAdmin]);
    if(identity!==key){
     identity=key;
-    let avatar='/assets/default-avatar-dragonball.webp?v=20261103-card-back';
-    if(/^\/api\/avatars\/[0-9a-f-]{36}$/.test(user.avatarUrl||''))avatar=user.avatarUrl;
-    else {try{const url=new URL(user.avatarUrl);if(url.protocol==='https:')avatar=url.href;}catch{}}
     actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><a class="account-menu-profile" href="/account/"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span>'+icon('m9 5 7 7-7 7')+'</a><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
     syncAccountMode();
     renderAlerts({});
-    actions.querySelectorAll('img').forEach(image=>{image.onerror=()=>{image.onerror=null;image.src='/assets/default-avatar-dragonball.webp?v=20261103-card-back';};});
+    actions.querySelectorAll('img').forEach(image=>{image.onerror=()=>{image.onerror=null;image.hidden=false;image.src=defaultAvatar(avatarName);};});
     document.getElementById('nav-logout').onclick=async e=>{
      const button=e.currentTarget;button.disabled=true;const error=document.getElementById('account-menu-error');
      try{const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Unable to log out. Please try again.');window.dispatchEvent(new Event('dragon:auth-signed-out'));}

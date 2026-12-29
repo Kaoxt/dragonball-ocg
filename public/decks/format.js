@@ -1,4 +1,5 @@
 import {formatError} from '../arena-formats.js?v=20261228-regional-deck';
+import {deckFormatLabels} from './format-labels.js';
 
 // Decks store card IDs, not a room's format. Prefer the narrowest matching
 // card pool. This describes the list, including drafts, without certifying it
@@ -8,7 +9,7 @@ export function deckFormatLabel(deck) {
     ...deck.cards, ...(deck.senseiDeck || [])].filter(Boolean);
   if (!cards.length) return '';
   const fits = format => cards.every(card => !formatError(card, format));
-  if (deck.advancement !== 'discard' && fits('z')) return 'Focused Z';
-  if (fits('gt')) return 'Focused GT';
-  return fits('expanded') ? 'Expanded' : '';
+  if (deck.advancement !== 'discard' && fits('z')) return deckFormatLabels.z;
+  if (fits('gt')) return deckFormatLabels.gt;
+  return fits('expanded') ? deckFormatLabels.expanded : '';
 }

@@ -13,38 +13,21 @@ import {deckFormatLabel} from './format.js';
 import {deckAvatars} from './avatars.js?v=20261228-avatars';
 import {portrait} from './presentation.js?v=20261228-avatars';
 import {parseDeck} from '../game.js?v=20261228-avatars';
-import {STORAGE_KEY, createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20261228-avatars';
+import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20261228-avatars';
 import {backerOptions, moveToBacker} from './backer-options.js';
 const catalogById = new Map(catalog.map(card => [card.id, card]));
 const $ = id => document.getElementById(id);
 const node = (tag, text, className) => { const el=document.createElement(tag); if(text!==undefined)el.textContent=text;if(className)el.className=className;return el; };
 const button = (text, label, action, className='') => {const b=node('button',text,className);b.type='button';b.setAttribute('aria-label',label);b.onclick=action;return b;};
 const normalize = s => String(s || '').toLowerCase().replace(/[’']/g,'');
-const gate=$('deck-access'),workspace=$('deck-workspace');
-function showAccess(message,login=false){
- workspace.hidden=true;workspace.inert=true;gate.hidden=false;
- gate.replaceChildren(node('h1',login?'Log in to create decks':'Deck builder'),node('p',message));
- if(login){
-  for(const [label,mode] of [['Log in','login'],['Create account','register']]){const link=node('a',label);link.href='/account/?mode='+mode+'&next='+encodeURIComponent(location.pathname+location.search);gate.append(link,node('span',' '));}
- }else gate.append(button('Try again','Reload deck builder',()=>location.reload()));
-}
-async function initialize(){
-let data, storageBroken=false, visible=48, previewCard, messageTimer, destinationType='';
-try { data=readDecks(); } catch {data={decks:[],active:null};storageBroken=true;}
-const browserData=structuredClone(data);
-let shares={},topics={};
-let syncUser=null,syncVersion=0,syncBusy=false,syncDirty=false,syncBlocked=false,syncTimer;
-function lockBuilder(){syncBlocked=true;syncDirty=false;clearTimeout(syncTimer);for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();showAccess('Log in or create an account to build and save your decks.',true);}
+const workspace=$('deck-workspace');
+export async function initialize(result,showLogin){
+const {data,userId:syncUser}=result;
+let shares=result.shares||{},topics=result.topics||{};
+let syncVersion=result.version,syncBusy=false,syncDirty=false,syncBlocked=false,syncTimer;
+let visible=48,previewCard,messageTimer,destinationType='',browserReady=false;
+function lockBuilder(){syncBlocked=true;syncDirty=false;clearTimeout(syncTimer);for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();showLogin();}
 window.addEventListener('dragon:auth-signed-out',lockBuilder);
-const response=await (window.DragonNetwork?.fetch || fetch)('/api/decks',{credentials:'same-origin',cache:'no-store'});
-if(response.status===401){
- lockBuilder();return;
-}
-if(syncBlocked)return;
-const result=await response.json();
-if(!response.ok)throw Error(result.error||'Unable to load account decks.');
-if(!result.userId)throw Error('Unable to verify your account.');
-shares=result.shares||{};topics=result.topics||{};syncUser=result.userId;syncVersion=result.version;data=result.data;storageBroken=false;
 for(const saved of data.decks){
  refreshPersonalityMetadata(saved);
  // Older single copies may omit qty. Normalize them before any +/- action.
@@ -120,6 +103,7 @@ function showView(view,updateURL=true){
  document.title=(view==='library'?'My Decks':deck.name||'Untitled deck')+' | Dragon Ball OCG';
  if(updateURL){const url=view==='library'?'/decks/?view=library':'/decks/?view=builder&deck='+encodeURIComponent(deck.id);history.pushState(null,'',url);window.scrollTo(0,0);}
  if(view==='library')library();
+ else if(!browserReady)browse();
 }
 function selectDeck(next){deck=next;renderDeck();renderCounts();}
 function openCover(){
@@ -243,6 +227,7 @@ function chooseDestination(destination, reveal=false){
  if(reveal){$('cards-tab').click();$('type').focus({preventScroll:true});$('browse-panel').scrollIntoView({block:'start'});}
 }
 function browse(){
+ browserReady=true;
  const q=normalize($('query').value.trim());
  const cards=catalog.filter(c=>normalize(`${c.name} ${c.number} ${c.rules||''}`).includes(q)&&['set','style','type'].every(k=>!$(k).value||$(k).value===c[k])).sort((a,b)=>a.name.localeCompare(b.name)||String(a.number).localeCompare(String(b.number),undefined,{numeric:true}));
  $('results').textContent=`${cards.length} card${cards.length===1?'':'s'}`;$('empty-results').hidden=cards.length>0;$('more-cards').hidden=cards.length<=visible;
@@ -468,16 +453,17 @@ for(const id of ['share-menu','tools-menu']){
 document.addEventListener('click',event=>{for(const id of ['share-menu','tools-menu'])if(!$(id).contains(event.target))$(id).open=false;});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const id of ['share-menu','tools-menu'])if($(id).open){$(id).open=false;$(id).querySelector('summary').focus();}});
 window.addEventListener('popstate',()=>{const params=new URLSearchParams(location.search),next=data.decks.find(d=>d.id===params.get('deck'));if(next)selectDeck(next);showView(params.get('view')==='builder'||next?'builder':'library',false);});
-window.addEventListener('storage',e=>{if(!syncUser&&e.key===STORAGE_KEY){storageBroken=true;$('save-status').textContent='Decks changed in another tab — reload before editing';message('Reload to use the latest saved decks.');}});
 const syncNote=document.querySelector('.storage-note');
 syncNote.textContent='Autosaved to your account across devices. Export a deck image to download a backup.';
-if(syncUser&&browserData.decks.some(d=>d.cards.length||d.personalities.some(Boolean)||d.mastery||d.sensei)){
+let browserData;
+try { browserData=readDecks(); } catch { /* Browser storage is optional for account decks. */ }
+if(browserData?.decks.some(d=>d.cards.length||d.personalities.some(Boolean)||d.mastery||d.sensei)){
  const importButton=button('Import browser decks','Import decks saved in this browser',()=>{try{for(const d of browserData.decks.filter(d=>!data.decks.some(x=>x.id===d.id)))assertDeckEligible(d);}catch(e){message(e.message);return;}let added=0;for(const d of browserData.decks){if(!data.decks.some(x=>x.id===d.id)){data.decks.push({...structuredClone(d),visibility:'private'});added++;}}if(added){deck=data.decks.at(-1);changed();library();}message(added?`Imported ${added} browser decks`:'These browser decks are already in your account.');});
  syncNote.after(importButton);
 }
 window.addEventListener('beforeunload',event=>{if(syncUser&&(syncDirty||syncBusy)){event.preventDefault();event.returnValue='';}});
-workspace.hidden=false;workspace.inert=false;gate.hidden=true;
-library();browse();renderDeck();
+workspace.hidden=false;workspace.inert=false;
+renderDeck();
 if(new URLSearchParams(location.search).get('new')==='1'){
  history.replaceState(null,'','/decks/?view=library');
  showView('library',false);
@@ -488,6 +474,7 @@ else showView(requestedDeck||new URLSearchParams(location.search).get('view')===
 
 const images=setupDeckImages({catalog,getDeck:()=>deck,onImport:imported=>{if(syncBlocked)throw Error('Account sync is paused. Export your changes and reload before importing.');if(data.decks.length>=100)throw Error('You have reached 100 decks. Remove a deck before importing another.');assertDeckEligible(imported);data.decks.push(imported);deck=imported;changed();library();showView('builder');$('deck-tab').click();message('Imported as a new private deck');}});
 
+$('deck-loading').hidden=true;
 const params=new URLSearchParams(location.search);
 if(params.get('view')==='library'&&params.get('copy')){
  const id=params.get('copy');
@@ -495,6 +482,3 @@ if(params.get('view')==='library'&&params.get('copy')){
  await images.previewSharedCopy(id);
 }
 }
-await initialize().catch(()=>showAccess('Unable to load your account decks. Please try again.'));
-
-

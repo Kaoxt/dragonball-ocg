@@ -298,7 +298,7 @@ function bindArchiveList(root, data, {rich,date,api,signal}) {
     more.disabled = true;
     more.hidden = !page;
     panel.setAttribute('aria-busy','true');
-    status.textContent = 'Loading stories…';
+    status.innerHTML = '<span class="page-loader" role="status" aria-label="Loading stories"></span>';
     try {
       // Reuse the homepage read when it already contains the whole archive.
       // For longer archives the server filters before applying the page limit.

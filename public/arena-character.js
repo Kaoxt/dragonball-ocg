@@ -1,5 +1,5 @@
 import {portraitCharacter, portraitUrl, portraitChoices} from './arena-portraits.js?v=20261228-avatars';
-import {DEFAULT_AVATAR} from './arena-identity.js';
+import {defaultAvatarFor} from './arena-identity.js?v=20261229-avatar-colors';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const powerIcon = '<svg class="power-icon" viewBox="0 0 32 36" aria-hidden="true"><path d="m3 13 10-7 1 5L27 1l-2 12 5-2-4 18-13 6L2 29Z" fill="#183543" stroke="#8ee8fa" stroke-width="1.5"/><path d="m7 16 7-5 1 5 9-8-2 13 4-2-3 8-10 5-7-5Z" fill="#60d9ee"/><path d="m16 15-6 9h5l-1 6 8-12h-6l3-6Z" fill="#e9fcff"/></svg>';
 // Choose the splash by character so titles and levels share the same color.
@@ -62,7 +62,7 @@ export function characterHTML(player, imageFor = card => card?.image, {powerLabe
  const form = player?.avatarId && portraitChoices(identity).find(choice => choice.id === player.avatarId);
  const name = card?.name || 'Main Personality';
  const label = [name, form && form.label !== name ? form.label : '', powerLabel == null ? '' : 'Power level ' + powerLabel].filter(Boolean).join(', ');
- return `<span class="character-avatar ${portrait ? 'character-cutout' : src ? 'character-card-crop' : 'character-fallback'}" ${attributes} role="img" aria-label="${esc(label)}"><span class="character-art"><img class="player-avatar" src="${esc(src || DEFAULT_AVATAR)}"${preview} alt="" referrerpolicy="no-referrer" draggable="false"></span>${readout}</span>`;
+ return `<span class="character-avatar ${portrait ? 'character-cutout' : src ? 'character-card-crop' : 'character-fallback'}" ${attributes} role="img" aria-label="${esc(label)}"><span class="character-art"><img class="player-avatar" data-avatar-name="${esc(player?.name)}" src="${esc(src || defaultAvatarFor(player?.name))}"${preview} alt="" referrerpolicy="no-referrer" draggable="false"></span>${readout}</span>`;
 }
 
 // Production disallows parsed inline style attributes. Apply the bounded
@@ -76,7 +76,7 @@ export function styleCharacterPortraits(root) {
     portrait.classList.remove('character-cutout','character-card-crop');
     portrait.classList.add('character-fallback');
     image.hidden = false;
-    image.src = DEFAULT_AVATAR;
+    image.src = defaultAvatarFor(image.dataset.avatarName);
    };
    image.onerror = image.dataset.thumbnail ? () => {
     image.onerror = useDefault;
