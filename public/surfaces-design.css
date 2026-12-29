@@ -664,7 +664,6 @@ html[data-site-design=v2] :where(a,button,summary,[role=button]) {
   .manual .card-type-tabs a[aria-selected=true],
   #card-detail .card-finish-switcher button[aria-pressed=true],
   #account-content .account-tabs button[aria-pressed=true],
-  #account-content .settings-nav a[aria-current=page],
   .arena-menu-tabs button[aria-pressed=true],
   .forum-admin-nav a[aria-current=page],
   #mail-folders button[aria-current=page]

@@ -26,6 +26,52 @@ for(const width of [390,1440])test(`only the current navigation link is underlin
   await expect.poll(underlines).toEqual(['Cards']);
 });
 
+for(const width of [360,1440])test(`Arena account menu opens Settings with underlined tabs at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  const user={id:'member',username:'reader',displayName:'Reader',memberId:'reader-profile',cardView:'v3'};
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum?view=alerts',route=>route.fulfill({json:{messages:2,notifications:1}}));
+  await page.route('**/api/forum?view=notifications',route=>route.fulfill({json:{notifications:[]}}));
+  await page.goto('/arena/');
+  await page.locator(width===360?'#nav-toggle':'summary#account-nav').click();
+  const profile=page.locator('.account-menu-profile');
+  await expect(profile).toBeVisible();
+  await expect(profile).toHaveText('Reader');
+  await expect(profile).not.toHaveAttribute('href');
+  await expect(profile.locator('a,svg')).toHaveCount(0);
+  const links=page.locator('#community-nav-alerts a');
+  await expect(links.nth(1)).toHaveAttribute('href','/forums/#messages');
+  await expect(links.nth(1).locator('.account-badge')).toHaveText('2');
+  const settings=links.first();
+  await expect(settings).toHaveAccessibleName('Settings');
+  await expect(settings.locator('svg')).toBeVisible();
+  await settings.click();
+  await expect(page).toHaveURL(/\/account\/(?:#overview)?$/);
+  const nav=page.getByRole('navigation',{name:'Account settings'});
+  await expect(nav.getByRole('link')).toHaveCount(5);
+  for(const [id,label] of [['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],['password','Password'],['notifications','Notifications']]){
+    if(id!=='overview')await nav.getByRole('link',{name:label,exact:true}).click();
+    const current=nav.locator('[aria-current=page]');
+    await expect(current).toHaveText(label);
+    await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
+    await expect(page.locator('#'+id)).toBeVisible();
+    expect(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.reload();
+  await expect(nav.locator('[aria-current=page]')).toHaveText('Notifications');
+  await expect(page.locator('#account-notifications')).toContainText('No notifications yet.');
+  const tabStyle=el=>({
+    width:el.offsetWidth,
+    sizes:Array.from(el.querySelectorAll('a'),link=>getComputedStyle(link).fontSize)
+  });
+  const settingsStyle=await nav.evaluate(tabStyle);
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{...user,isAdmin:true}}}));
+  await page.goto('/admin/');
+  const admin=page.getByRole('navigation',{name:'Admin tools'});
+  await expect(admin).toBeVisible();
+  expect(settingsStyle).toEqual(await admin.evaluate(tabStyle));
+});
+
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:440,height:858},{width:844,height:390},{width:1440,height:900}])
 test(`continuous mat, brush intro and external scouter at ${viewport.width}px`,async({page},testInfo)=>{
   await page.setViewportSize(viewport);
