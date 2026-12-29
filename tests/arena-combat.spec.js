@@ -1,21 +1,35 @@
 import {test, expect} from '@playwright/test';
 import {practiceDeck} from '../public/practice-deck.js';
 
-test('lobby chat shares member messages with guests before anyone creates a table', async ({page, browser, baseURL}) => {
-  test.setTimeout(90000);
+async function registerLobbyPlayer(page, baseURL) {
   test.skip(!['localhost','127.0.0.1'].includes(new URL(baseURL).hostname), 'Local accounts only');
-  const name = 'lobby_' + Date.now();
-  const registered = await page.request.post('/api/auth/register', {
+  const name = 'lobby_' + crypto.randomUUID().slice(0,8);
+  const response = await page.request.post('/api/auth/register', {
     headers:{Origin:new URL(baseURL).origin},
     data:{username:name,password:crypto.randomUUID()}
   });
-  expect(registered.status()).toBe(201);
+  expect(response.status()).toBe(201);
+  return name;
+}
+
+test('lobby chat shares member messages with guests before anyone creates a table', async ({page, browser, baseURL}) => {
+  test.setTimeout(90000);
+  const name = await registerLobbyPlayer(page,baseURL);
   const guest = await browser.newPage({baseURL,viewport:{width:360,height:780}});
   try {
     await Promise.all([page.goto('/arena/'),guest.goto('/arena/')]);
     await expect(guest.locator('#lobby-chat-login')).toBeVisible();
     await expect(guest.locator('#lobby-input')).toBeHidden();
     await expect(page.locator('#lobby-send')).toBeVisible();
+    // A quiet member is present without having to send a message first.
+    for (const client of [page,guest]) {
+      const toggle = client.locator('#lobby-members-toggle');
+      await expect(toggle).toHaveAttribute('aria-expanded','false');
+      await expect(client.locator('#lobby-members')).toBeHidden();
+      await toggle.click();
+      await expect(client.locator('#lobby-members').getByText(name,{exact:true})).toHaveCount(1,{timeout:20000});
+      await expect(client.locator('#lobby-guests')).toBeVisible({timeout:20000});
+    }
     const message = 'Anyone for <b>Expanded</b>? ' + name;
     await page.locator('#lobby-input').fill(message);
     await page.locator('#lobby-send').click();
@@ -29,6 +43,90 @@ test('lobby chat shares member messages with guests before anyone creates a tabl
     }
   } finally {
     await guest.close();
+  }
+});
+
+test('lobby chat syncs tags, edits, deletion and image attachments between members', async ({page,browser,baseURL}) => {
+  test.setTimeout(195000);
+  const sender = await registerLobbyPlayer(page,baseURL);
+  const recipient = await browser.newPage({baseURL,viewport:{width:390,height:844}});
+  try {
+    const name = await registerLobbyPlayer(recipient,baseURL);
+    await recipient.goto('/forums/');
+    await page.goto('/arena/');
+    await page.locator('#lobby-members-toggle').click();
+    await expect(page.locator('#lobby-members').getByText(name,{exact:true})).toBeVisible({timeout:20000});
+    const input = page.locator('#lobby-input');
+    const send = page.locator('#lobby-send');
+    const message = 'Ready for a game? @' + name;
+    await input.fill(message);
+    await page.locator('#lobby-mention-list [role=option]').filter({hasText:name}).click();
+    await send.click();
+    await expect(input).toHaveValue('');
+
+    const inbox = async () => (await recipient.request.get('/api/forum?view=notifications')).json();
+    const {notifications,unreadCount} = await inbox();
+    expect(unreadCount).toBe(1);
+    expect(notifications).toHaveLength(1);
+    const [notice] = notifications;
+    expect(notice).toMatchObject({reason:'mention',topicTitle:'Arena Lobby Chat',actor:{author:sender},url:expect.stringMatching(/^\/arena\/\?lobbyMessage=[1-9]\d*$/)});
+    await recipient.goto('/forums/#notifications');
+    const link = recipient.locator(`[data-notification="${notice.id}"]`);
+    await expect(link).toHaveText(sender + ' tagged you in Arena Lobby Chat');
+    await expect(link).toHaveAttribute('href',notice.url);
+    await link.click();
+    await expect(recipient.locator('#lobby-messages .message.lobby-target p')).toHaveText(message,{timeout:20000});
+    expect((await inbox()).unreadCount).toBe(0);
+
+    const row = client => client.locator('#lobby-messages .message').filter({hasText:'@' + name});
+    await expect(row(recipient).getByRole('button',{name:/^(Edit|Delete)$/})).toHaveCount(0);
+    await row(page).getByRole('button',{name:'Edit',exact:true}).click();
+    await expect(input).toHaveValue(message);
+    await expect(send).toHaveText('Save');
+    const updated = message + ' Let’s play Expanded.';
+    await input.fill(updated);
+    await send.click();
+    for (const client of [page,recipient]) {
+      await expect(row(client).locator('p')).toHaveText(updated,{timeout:20000});
+      await expect(row(client).locator('.lobby-mention')).toHaveText('@' + name);
+    }
+    expect(await inbox()).toMatchObject({unreadCount:0,notifications:[{id:notice.id}]});
+
+    page.once('dialog',dialog=>dialog.accept());
+    await row(page).getByRole('button',{name:'Delete',exact:true}).click();
+    for (const client of [page,recipient]) await expect(row(client)).toHaveCount(0,{timeout:20000});
+    expect(await inbox()).toMatchObject({unreadCount:0,notifications:[]});
+
+    await page.locator('#lobby-emoji').click();
+    const choice = page.locator('#lobby-emojis button').first();
+    const emoji = (await choice.innerText()).trim();
+    expect(emoji).toMatch(/\p{Extended_Pictographic}/u);
+    await choice.click();
+    await expect(input).toHaveValue(emoji);
+    const png = await page.evaluate(()=>{
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 48;
+      canvas.getContext('2d').fillRect(0,0,48,48);
+      return canvas.toDataURL().split(',')[1];
+    });
+    const attach = () => page.locator('#lobby-image-file').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+    const preview = page.locator('#lobby-image-preview img');
+    await attach();
+    await expect(preview).toBeVisible();
+    await page.locator('#lobby-image-remove').click();
+    await expect(preview).toBeHidden();
+    await attach();
+    await expect(preview).toBeVisible();
+    await send.click();
+    for (const client of [page,recipient]) {
+      const posted = client.locator('#lobby-messages .message').filter({hasText:sender});
+      await expect(posted.locator('p')).toHaveText(emoji,{timeout:20000});
+      const image = posted.locator('.lobby-attachment img');
+      await expect(image).toBeVisible();
+      await expect.poll(()=>image.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    }
+  } finally {
+    await recipient.close();
   }
 });
 

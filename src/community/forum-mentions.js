@@ -2,12 +2,37 @@ import { IssueError } from './issues.js';
 import { MENTION, escapedAt } from '../../public/forum/format.js';
 
 export const notificationSchema = [
-  `CREATE TABLE IF NOT EXISTS forum_notifications (id INTEGER PRIMARY KEY AUTOINCREMENT, recipient_id TEXT NOT NULL REFERENCES forum_members(id), actor_id TEXT NOT NULL REFERENCES forum_members(id), kind TEXT NOT NULL CHECK(kind IN ('topic','reply')), post_id INTEGER NOT NULL, topic_id INTEGER NOT NULL REFERENCES forum_topics(id), reply_id INTEGER REFERENCES forum_replies(id), created_at TEXT NOT NULL, read_at TEXT, active INTEGER NOT NULL DEFAULT 1, followed_category_id INTEGER REFERENCES forum_categories(id), reason TEXT, UNIQUE(recipient_id,kind,post_id))`,
+  `CREATE TABLE IF NOT EXISTS forum_notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, recipient_id TEXT NOT NULL REFERENCES forum_members(id),
+    actor_id TEXT NOT NULL REFERENCES forum_members(id), kind TEXT NOT NULL, post_id INTEGER NOT NULL,
+    topic_id INTEGER REFERENCES forum_topics(id), reply_id INTEGER REFERENCES forum_replies(id),
+    created_at TEXT NOT NULL, read_at TEXT, active INTEGER NOT NULL DEFAULT 1,
+    followed_category_id INTEGER REFERENCES forum_categories(id), reason TEXT,
+    CHECK((kind IN ('topic','reply') AND topic_id IS NOT NULL) OR
+      (kind='arena' AND topic_id IS NULL AND reply_id IS NULL AND followed_category_id IS NULL)),
+    UNIQUE(recipient_id,kind,post_id))`,
   'CREATE INDEX IF NOT EXISTS forum_notifications_inbox ON forum_notifications(recipient_id,active,id DESC)',
   'CREATE INDEX IF NOT EXISTS forum_notifications_unread ON forum_notifications(recipient_id,read_at,active)',
   'CREATE INDEX IF NOT EXISTS forum_notifications_topic ON forum_notifications(topic_id)',
   'CREATE INDEX IF NOT EXISTS forum_notifications_post ON forum_notifications(kind,post_id)',
 ];
+
+export async function migrateNotificationSources(db) {
+  const columns = (await db.prepare('PRAGMA table_info(forum_notifications)').all()).results;
+  if (!columns.some(column => column.name === 'topic_id' && column.notnull)) return;
+  // SQLite cannot relax the old topic requirement in place. Keep inbox IDs,
+  // including the high-water mark if the newest forum post was deleted.
+  const fields = 'id,recipient_id,actor_id,kind,post_id,topic_id,reply_id,created_at,read_at,active,followed_category_id,reason';
+  await db.batch([
+    db.prepare('ALTER TABLE forum_notifications RENAME TO forum_notifications_legacy'),
+    db.prepare(notificationSchema[0]),
+    db.prepare(`INSERT INTO forum_notifications(${fields}) SELECT ${fields} FROM forum_notifications_legacy`),
+    db.prepare(`UPDATE sqlite_sequence SET seq=MAX(seq,COALESCE((SELECT seq FROM sqlite_sequence
+      WHERE name='forum_notifications_legacy'),0)) WHERE name='forum_notifications'`),
+    db.prepare('DROP TABLE forum_notifications_legacy'),
+    ...notificationSchema.slice(1).map(sql => db.prepare(sql)),
+  ]);
+}
 
 // Preserve offsets into the original post so only resolved handles are rewritten.
 function scanPost(body, enforceLimit) {
@@ -110,10 +135,11 @@ export function syncMentionVisibility(db, kind, postId, recipients, quoted) {
 }
 
 const visibleJoins = `FROM forum_notifications n
-  JOIN forum_topics t ON t.id=n.topic_id AND t.hidden=0
+  LEFT JOIN forum_topics t ON t.id=n.topic_id AND t.hidden=0
   JOIN forum_members m ON m.id=n.actor_id AND m.banned=0
   LEFT JOIN forum_replies r ON n.kind='reply' AND r.id=n.reply_id AND r.topic_id=t.id`;
-const visibleWhere = `n.recipient_id=? AND n.active=1 AND ((n.kind='topic' AND n.post_id=t.id) OR (n.kind='reply' AND r.id=n.post_id AND r.hidden=0))`;
+const visibleWhere = `n.recipient_id=? AND n.active=1 AND (n.kind='arena'
+  OR (n.kind='topic' AND n.post_id=t.id) OR (n.kind='reply' AND r.id=n.post_id AND r.hidden=0))`;
 
 export async function unreadNotifications(db, member) {
   if (!member || member.banned) return 0;
@@ -123,7 +149,7 @@ export async function unreadNotifications(db, member) {
 export async function notifications(db, member, cursor) {
   const unreadCount = await unreadNotifications(db, member);
   if (!member || member.banned) return { notifications: [], unreadCount, hasMore: false, nextCursor: null };
-  const rows = (await db.prepare(`SELECT n.id,n.topic_id,n.reply_id,n.created_at,n.read_at,n.reason,t.title AS topic_title,c.name AS followed_forum,
+  const rows = (await db.prepare(`SELECT n.id,n.kind,n.post_id,n.topic_id,n.reply_id,n.created_at,n.read_at,n.reason,t.title AS topic_title,c.name AS followed_forum,
     m.id AS member_id,COALESCE(NULLIF(p.display_name,''),m.author) AS author,
     COALESCE(CASE WHEN a.url!='' THEN a.url WHEN a.id IS NOT NULL THEN '/api/avatars/'||a.id END,m.avatar_url) AS avatar_url,m.avatar_color
     ${visibleJoins} LEFT JOIN forum_categories c ON c.id=n.followed_category_id
@@ -132,7 +158,14 @@ export async function notifications(db, member, cursor) {
     .bind(member.id, ...(cursor ? [cursor] : [])).all()).results;
   const page = rows.slice(0, 20);
   return {
-    notifications: page.map(row => ({ id: row.id, reason: row.reason, actor: { member_id: row.member_id, author: row.author, avatar_url: row.avatar_url, avatar_color: row.avatar_color }, topicId: row.topic_id, replyId: row.reply_id, topicTitle: row.topic_title, followedForum: row.followed_forum, createdAt: row.created_at, readAt: row.read_at, url: `/forums/topic/${row.topic_id}${row.reply_id ? '?reply=' + row.reply_id : ''}` })),
+    notifications: page.map(row => ({
+      id: row.id, reason: row.reason,
+      actor: { member_id: row.member_id, author: row.author, avatar_url: row.avatar_url, avatar_color: row.avatar_color },
+      topicId: row.topic_id, replyId: row.reply_id, followedForum: row.followed_forum,
+      createdAt: row.created_at, readAt: row.read_at,
+      topicTitle: row.kind === 'arena' ? 'Arena Lobby Chat' : row.topic_title,
+      url: row.kind === 'arena' ? `/arena/?lobbyMessage=${row.post_id}` : `/forums/topic/${row.topic_id}${row.reply_id ? '?reply=' + row.reply_id : ''}`,
+    })),
     unreadCount, hasMore: rows.length > 20, nextCursor: rows.length > 20 ? page.at(-1).id : null,
   };
 }
@@ -140,12 +173,69 @@ export async function notifications(db, member, cursor) {
 
 // Resolve all handles in one lookup, using the same public name as the member
 // picker. A private login or an ambiguous display name must never select someone.
-async function resolveHandles(db, body, handles, ids) {
+function lookupHandles(db, handles) {
   const names = new Set(handles.map(tag => tag.handle.toLowerCase()));
-  const {results} = await db.prepare(`SELECT lower(COALESCE(NULLIF(p.display_name,''),m.author)) AS handle, MIN(m.id) AS id
+  return db.prepare(`SELECT lower(COALESCE(NULLIF(p.display_name,''),m.author)) AS handle, MIN(m.id) AS id
     FROM forum_members m LEFT JOIN account_preferences p ON p.user_id=m.user_id
     WHERE handle IN (SELECT value FROM json_each(?))
     GROUP BY handle HAVING COUNT(*)=1 AND MAX(m.banned)=0`).bind(JSON.stringify([...names])).all();
+}
+
+// Chat stays plain text. A picker selection may identify a name containing
+// spaces or punctuation. Mask it as one handle of the same UTF-16 length so
+// the forum scanner still handles boundaries, code, links and escapes.
+export function lobbyMentions(db, body, selected = []) {
+  if (!Array.isArray(selected) || selected.some(tag => !Number.isInteger(tag?.start)))
+    throw new IssueError('Invalid lobby mentions.');
+  const picks = new Map();
+  let masked = body;
+  if (selected.length) {
+    let previousEnd = 0;
+    for (const {start,end,memberId} of [...selected].sort((a,b) => a.start - b.start)) {
+      if (!Number.isInteger(end) || start < previousEnd ||
+          end > body.length || end <= start + 1 || end > start + 41 || body[start] !== '@' ||
+          typeof memberId !== 'string' || !memberId) throw new IssueError('Invalid lobby mention. Select the member again.');
+      picks.set(start, {start,end,memberId});
+      masked = masked.slice(0,start+1) + '_'.repeat(end-start-1) + masked.slice(end);
+      previousEnd = end;
+    }
+    const ids = [...new Set(selected.map(tag => tag.memberId))];
+    const {results} = db.prepare(`SELECT m.id,COALESCE(NULLIF(p.display_name,''),m.author) AS name
+      FROM forum_members m LEFT JOIN account_preferences p ON p.user_id=m.user_id
+      WHERE m.banned=0 AND m.id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).all();
+    const names = new Map(results.map(row => [row.id,row.name]));
+    for (const {start,end,memberId} of picks.values()) {
+      const name = names.get(memberId), label = body.slice(start+1,end);
+      if (name === label) continue;
+      // Editing a typed @PLAYER returns its resolved span as a selection.
+      // Keep the original spelling and the scanner's ASCII-only case rules.
+      if (name && /^[A-Za-z0-9_]+$/.test(name) && /^[A-Za-z0-9_]+$/.test(label) &&
+          name.toLowerCase() === label.toLowerCase()) continue;
+      throw new IssueError('A tagged member changed their name or is unavailable. Select the member again.');
+    }
+  }
+  const {handles} = scanPost(masked, false);
+  const typed = handles.filter(tag => !picks.has(tag.index));
+  if (handles.length - typed.length !== picks.size)
+    throw new IssueError('A tagged name must appear separately in the message.');
+  const members = new Map(typed.length ? lookupHandles(db,typed).results.map(row => [row.handle,row.id]) : []);
+  const mentions = [];
+  for (const {index,handle} of handles) {
+    const picked = picks.get(index);
+    if (picked) {
+      if (picked.end !== index+handle.length+1) throw new IssueError('Invalid lobby mention. Select the member again.');
+      mentions.push(picked);
+    } else {
+      const memberId = members.get(handle.toLowerCase());
+      if (memberId) mentions.push({start:index,end:index+handle.length+1,memberId});
+    }
+  }
+  if (new Set(mentions.map(tag => tag.memberId)).size > 10) throw new IssueError('Notify up to 10 members in one message.');
+  return mentions;
+}
+
+async function resolveHandles(db, body, handles, ids) {
+  const {results} = await lookupHandles(db, handles);
   const members = new Map(results.map(row => [row.handle,row.id]));
   let cursor = 0, expanded = '';
   for (const {index,handle} of handles) {

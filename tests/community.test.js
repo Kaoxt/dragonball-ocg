@@ -2,6 +2,7 @@ import { arenaReportsSchema, arenaReportsRequest } from '../src/community/arena-
 import {decksRequest} from '../src/community/decks-api.js';
 import { avatarRequest, AVATAR_LIMIT } from '../src/community/avatar-upload.js';
 import { forumImageRequest, FORUM_IMAGE_LIMIT } from '../src/community/forum-images.js';
+import { arenaChatSchema, arenaChatRequest } from '../src/community/arena-chat.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -919,6 +920,7 @@ test('Jarrett admin grant requires both identifiers and respects a subsequent de
 
 async function imageFixture() {
  const f=await fixture(),objects=new Map();
+ arenaChatSchema(f.env.DB);
  f.env.UPLOADS={async put(key,bytes){objects.set(key,Buffer.from(bytes));},async get(key){return objects.has(key)?{body:objects.get(key)}:null;}};
  const jpeg=Buffer.from([255,216,255,224,0,2,255,217]);
  f.upload=(who,bytes=jpeg,origin='https://dragonball.test',type='image/jpeg')=>forumImageRequest(new Request('https://dragonball.test/api/forum/images',{method:'POST',headers:{Origin:origin,Cookie:f.cookies[who]||'','Content-Type':type},body:bytes}),f.env);
@@ -956,6 +958,31 @@ test('image drafts are private and published images follow topic and reply visib
  assert.equal((await f.image(url)).status,404);
  f.env.DB.prepare('UPDATE forum_replies SET hidden=0 WHERE topic_id=?').bind(id).run();
  f.env.DB.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
+ assert.equal((await f.image(url)).status,404);
+});
+test('chat attachments are only public during the lifetime of a visible message',async()=>{
+ const f=await imageFixture();await f.register('alice');
+ const {url}=await (await f.upload('alice')).json();
+ const send=body=>arenaChatRequest(new Request('https://dragonball.test/api/arena-lobby',{
+  method:'POST',headers:{Cookie:f.cookies.alice,Origin:'https://dragonball.test','Content-Type':'application/json'},
+  body:JSON.stringify(body)
+ }),f.env,new Map());
+ assert.equal((await f.image(url)).status,404);
+ const posted=await send({text:'',imageUrl:url});
+ assert.equal(posted.status,200);
+ const {id}=(await posted.json()).messages[0];
+ assert.equal((await f.image(url)).status,200);
+ f.env.DB.prepare('UPDATE forum_members SET banned=1').run();
+ assert.equal((await f.image(url)).status,404);
+ f.env.DB.prepare('UPDATE forum_members SET banned=0').run();
+ assert.equal((await send({action:'edit',id,text:'No attachment',imageUrl:null})).status,200);
+ assert.equal((await f.image(url)).status,404);
+ assert.equal((await send({action:'edit',id,text:'New caption',imageUrl:url})).status,200);
+ assert.equal((await f.image(url)).status,200);
+ assert.equal((await send({action:'delete',id})).status,200);
+ assert.equal((await f.image(url)).status,404);
+ assert.equal((await send({text:'Another message',imageUrl:url})).status,200);
+ f.env.DB.prepare('UPDATE arena_chat SET created_at=0').run();
  assert.equal((await f.image(url)).status,404);
 });
 test('failed object storage writes remove image records and repeated uploads are rate limited',async()=>{

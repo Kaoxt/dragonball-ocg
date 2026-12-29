@@ -1,5 +1,6 @@
 import { forumHandle, ensureMember, mayPost, limitForumWrites, IssueError } from './forum.js';
 import { API_SECURITY_HEADERS } from './security.js';
+import { visibleChatImage } from './arena-chat.js';
 
 export const FORUM_IMAGE_LIMIT = 500 * 1024;
 const imagePath = /^\/api\/forum\/images\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/;
@@ -23,7 +24,7 @@ export function forumImageRequest(request, env) {
         const visible = await db.prepare(`SELECT 1 AS found FROM forum_topics WHERE hidden=0 AND instr(body,?)>0
           UNION ALL SELECT 1 FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id
           WHERE r.hidden=0 AND t.hidden=0 AND instr(r.body,?)>0 LIMIT 1`).bind(reference, reference).first();
-        if (!visible) throw new IssueError('Image not found.', 404);
+        if (!visible && !visibleChatImage(db,row.id)) throw new IssueError('Image not found.', 404);
       }
       const replacement = publishedReplacements.get(row.id);
       if (replacement && env.ASSETS) {

@@ -719,6 +719,93 @@ test('Expanded draw on a phone lets the player inspect and swap cards before dra
   expect(after.deck.map(c=>c.uid)).toEqual(deck.slice(3));
 });
 
+for (const width of [360,1280]) test(`Lobby Chat lists current viewers independently of messages at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:850});
+  const quiet={name:'<b>Quiet</b>',avatarUrl:'javascript:alert(1)'};
+  const data={
+    members:[quiet],guests:2,online:3,canPost:true,signedIn:true,
+    messages:[{id:1,at:Date.now(),name:'Former visitor',text:'Good game!'}]
+  };
+  await page.route('**/api/arena-lobby',route=>route.fulfill({json:data}));
+  await page.goto('/arena/');
+  const toggle=page.locator('#lobby-members-toggle'), list=page.locator('#lobby-members');
+  await expect(toggle).toHaveAccessibleName('3 online');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(list).toBeHidden();
+  await toggle.click();
+  await expect(list).toBeVisible();
+  await expect(list.locator('b')).toHaveText(quiet.name);
+  await expect(list.locator('img')).toHaveAttribute('src',await page.evaluate(name=>window.DragonDefaultAvatar(name),quiet.name));
+  await expect(list).not.toContainText('Former visitor');
+  await expect(list).toContainText('2 guests');
+  await page.locator('#lobby-input').fill('Keep my draft');
+  await toggle.press('Enter');
+  await expect(list).toBeHidden();
+  data.members=Array.from({length:20},(_,i)=>({name:'Member '+i,avatarUrl:''}));
+  data.guests=1;data.online=21;
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await expect(toggle).toHaveAccessibleName('21 online');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.click();
+  await expect(list.locator('b')).toHaveCount(20);
+  await expect(list).not.toContainText(quiet.name);
+  await expect(list).toContainText('1 guest');
+  expect(await list.evaluate(el=>el.scrollHeight>el.clientHeight && el.scrollWidth<=el.clientWidth)).toBe(true);
+  await expect(page.locator('#lobby-input')).toHaveValue('Keep my draft');
+  await expect(page.locator('#lobby-messages .message')).toHaveCount(1);
+  const messages=page.locator('#lobby-messages');
+  const height=await messages.evaluate(el=>el.clientHeight);
+  expect(height).toBeGreaterThan(100);
+  data.messages=Array.from({length:50},(_,i)=>({...data.messages[0],id:i+1}));
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await expect(messages.locator('.message')).toHaveCount(50);
+  expect(await messages.evaluate(el=>el.clientHeight)).toBe(height);
+  expect(await messages.evaluate(el=>el.scrollTop>0 && el.scrollHeight-el.clientHeight-el.scrollTop<2)).toBe(true);
+});
+
+test('Lobby Chat keeps a tagged draft through a canceled edit and ignores emails',async({page})=>{
+  await page.setViewportSize({width:360,height:780});
+  const memberId='7ac116a4-9351-432d-ae01-a7380c81cd74';
+  const data={
+    members:[{name:'Jamie Lee',memberId,avatarUrl:''}],guests:0,online:1,canPost:true,signedIn:true,
+    messages:[{id:1,at:Date.now(),name:'Me',text:'Earlier message',canEdit:true}]
+  };
+  const posts=[];
+  await page.route('**/api/arena-lobby',route=>{
+    if(route.request().method()==='POST')posts.push(route.request().postDataJSON());
+    return route.fulfill({json:data});
+  });
+  await page.route('**/api/forum?view=mentionMembers*',route=>route.fulfill({json:{
+    members:[{member_id:memberId,author:'Jamie Lee',avatar_url:''}]
+  }}));
+  await page.goto('/arena/?lobbyMessage=123');
+  await expect(page.locator('#lobby-chat-status')).toContainText('no longer');
+  await page.locator('#lobby-members-toggle').click();
+  const input=page.locator('#lobby-input');
+  await input.fill('Hello');
+  await page.getByRole('button',{name:'Tag Jamie Lee'}).click();
+  await expect(input).toHaveValue('Hello @Jamie Lee ');
+  await page.locator('.message-controls').getByText('Edit').click();
+  await expect(input).toHaveValue('Earlier message');
+  await page.locator('#lobby-cancel-edit').click();
+  await expect(input).toHaveValue('Hello @Jamie Lee ');
+  await input.press('Home');
+  await input.pressSequentially('Hi! ');
+  await page.locator('#lobby-send').click();
+  await expect(input).toHaveValue('');
+  expect(posts[0].mentions).toEqual([{memberId,start:10,end:20}]);
+  await input.fill('a@example.com');
+  await expect(page.locator('#lobby-mention-picker')).toBeHidden();
+  await input.fill('@Jam');
+  await expect(page.locator('#lobby-mention-list [role=option]')).toHaveCount(1);
+  await input.press('Enter');
+  await expect(input).toHaveValue('@Jamie Lee ');
+  await input.fill('@AnotherName ');
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+  expect(posts[1].mentions).toEqual([]);
+});
+
 for(const width of [360,1280])test(`public table list follows the host format and respects visibility at ${width}px`,async({page},info)=>{
   await page.setViewportSize({width,height:900});
   const id='1'.repeat(32), host='<i>Player</i>';
