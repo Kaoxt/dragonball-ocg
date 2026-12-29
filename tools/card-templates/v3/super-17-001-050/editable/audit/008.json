@@ -1,0 +1,119 @@
+{
+  "id": "super-17-008-black-friezas-destructo-disk",
+  "number": "8",
+  "svg_sha256": "d3b81e0e530732ccb9873230b7fd6a227543dbd29b5cbfe576a29a62ec17e501",
+  "art_sha256": "c9a95a18d428c8586872108cbf32bc466833e31290b674f2dfab75ceddd40ebe",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Energy attack costing 3 stages.",
+      "baseline": 1049.3,
+      "width": 849.4191555438593,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 10 life cards. Empower 3.",
+      "baseline": 1108.3,
+      "width": 606.914,
+      "icon_inline": false
+    },
+    {
+      "text": "HIT: Choose and discard one of your",
+      "baseline": 1167.3,
+      "width": 639.9399999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "opponent's Allies, Setups, or Drills in play.",
+      "baseline": 1226.3,
+      "width": 738.9200000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      340.475,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      395.071,
+      1015.0,
+      17.983,
+      34.3
+    ],
+    "new_visible_bounds": [
+      340.475,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "fe471d2c9bd4342d02ad6bdd6a3640851a3c4e15939f6d653ad1280e764596cf",
+      "sha256": "b7dbe1ea14895114b8e90862cd9fe98e4d9073d240adc4ec846cc6f06fd6af0a",
+      "bytes": 1487724,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "7570fadfc76fd9d185aef90d83471c9cbf8361f2aaa9a9a81ff0505769242a29",
+      "sha256": "9e19eef6fcc60fc0997e9f39a2d7a0f7d9659926b10c69da1079261d0bb05fd8",
+      "bytes": 5040034,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

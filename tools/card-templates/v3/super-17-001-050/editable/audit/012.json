@@ -1,0 +1,125 @@
+{
+  "id": "super-17-012-black-ki-surge",
+  "number": "12",
+  "svg_sha256": "e44e7d9bbfa290af505c7c1aacd0bd4ee966d5e6c8f88962fbedfb2cb2f91f66",
+  "art_sha256": "821b33178e031ecb976f2582417c6b54399fee314a5a590ed0c2e2719bc87ed3",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.88,
+  "rules": [
+    {
+      "text": "Endurance 2. Energy attack costing 5 stages.",
+      "baseline": 1049.3,
+      "width": 754.2586968785961,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 8 life cards. Empower 4. If you discarded or",
+      "baseline": 1108.3,
+      "width": 825.7048799999999,
+      "icon_inline": false
+    },
+    {
+      "text": "banished a card from your opponent's hand or Life Deck",
+      "baseline": 1167.3,
+      "width": 874.2579999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "earlier this turn, search your Life Deck for a card",
+      "baseline": 1226.3,
+      "width": 765.42312,
+      "icon_inline": false
+    },
+    {
+      "text": "with \u201cBlack Frieza's\u201d in its title. Put it in your hand.",
+      "baseline": 1285.3,
+      "width": 791.8125599999998,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      366.414,
+      1017.06,
+      35.5865,
+      30.184
+    ],
+    "capital_visible_bounds": [
+      414.458,
+      1017.06,
+      15.825,
+      30.184
+    ],
+    "new_visible_bounds": [
+      366.414,
+      1017.06,
+      35.5865,
+      30.184
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "8b993d33742ddae51be344383b1c08efb56f2224ba4c3b5404d54d9c912286c9",
+      "sha256": "2d67bb792e7131107698336db74f24e4b78ab453baec21812e25cdf01a389d49",
+      "bytes": 1544208,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "71d5293ca9cd92f0e5087e03fdf588a8b8dfa3ac15cf0dfbc859f3f6cde126ba",
+      "sha256": "c2a43f415ce246dcd2f6055c515884d8ca66c6bd32f750ec675a2e6ac6e06910",
+      "bytes": 5042776,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

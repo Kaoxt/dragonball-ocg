@@ -1,0 +1,113 @@
+{
+  "id": "super-17-075-goku-the-heroic-fighter",
+  "number": "75",
+  "svg_sha256": "102272da46245ebdbb711f7aa1b23055ecdc4cb7b954e4b5588cbaba945cdc91",
+  "art_sha256": "93f374010abccca7bc19acfe17b886f13fcbfd9879be76d0edc8607d41fb3e81",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "If the opposing MP is a Villain,",
+      "baseline": 1049.3,
+      "width": 591.80475,
+      "icon_inline": true
+    },
+    {
+      "text": "twice per Combat you may triple any",
+      "baseline": 1108.3,
+      "width": 649.8870000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "AT value on an attack you perform.",
+      "baseline": 1167.3,
+      "width": 624.5050000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "I",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      234.418,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      302.167,
+      1015.0,
+      6.909,
+      34.3
+    ],
+    "new_visible_bounds": [
+      234.418,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.003100000000131331,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "ef1d66f77ace5831780733adc3daf038023d661f8bd1ac40832132fafb811783",
+      "sha256": "b9971d8dbd47c566f512b50e296e1b0eb1cb2d77e764f800620799b0e555110f",
+      "bytes": 1605188,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "f80ac6d367c0cc6c595d21091eb4823df94d653ebae91923baa995221b5e391f",
+      "sha256": "65e349891cc77bd255ff9694d839f24fe7154225dd9e0a2eaddb7abbf2b48bf9",
+      "bytes": 5297024,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

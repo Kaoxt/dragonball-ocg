@@ -1,0 +1,79 @@
+{
+  "id": "super-17-093-saiyan-electric-aura-drill",
+  "number": "93",
+  "svg_sha256": "0d0d31f7166575d2aa163ab04a2a6a8661f6bc8565d36ad472d59af76a560ba8",
+  "art_sha256": "0715b978b16f54e58791bfe501e835288a5bc9be1464f399b6d4da551f7e7e34",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 2
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. When you Ascend, you may",
+      "baseline": 1049.3,
+      "width": 724.171,
+      "icon_inline": false
+    },
+    {
+      "text": "banish 4 fewer cards from your discard pile.",
+      "baseline": 1108.3,
+      "width": 789.047,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 6,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "0445369acdc30c8f4bb0283c9ff13a584ac2e587e742c4f9a76c2a5be56e53a3",
+      "sha256": "232370075f36686838c9d896d43c19b794e2868be397ac5473547878d26c344e",
+      "bytes": 1689826,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "597ee544e33e389b304ac65ee7b224962394183cb4502dc7a1b695968cdf2cfa",
+      "sha256": "93a2e7c6515ea9488a2109cc4ce7183622b3167d4a98c8e7e9a28b33fad6c901",
+      "bytes": 5539106,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

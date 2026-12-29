@@ -1,0 +1,158 @@
+{
+  "updated": "2026-10-09",
+  "total": 58,
+  "completed": [
+    {
+      "id": "saiyan-086-chi-chi",
+      "sha": "eebc07cd350e96065894ae42e2c339c0e30ce94a"
+    },
+    {
+      "id": "saiyan-082-tien",
+      "sha": "c9c2713816459d2d670ccfeb0b8827300fb8f2c7"
+    },
+    {
+      "id": "saiyan-083-tien",
+      "sha": "8c88a321589d90f52bd17f95c22671a60d2dba13"
+    },
+    {
+      "id": "saiyan-084-yamcha",
+      "sha": "462dbe414c3a82e9f2cd60121cf9d61416c10c1b"
+    },
+    {
+      "id": "saiyan-087-bulma",
+      "sha": "4bfc73953926c11af56a3fb28978064a6c15337a"
+    },
+    {
+      "id": "saiyan-085-yamcha",
+      "sha": "760f3a90d59d017fac3c8c4077ba988cd48fa776"
+    },
+    {
+      "id": "saiyan-0P1-goku-silver-variant",
+      "sha": "625b6a2aa48860cea48aeba4c08185b2a5ce0176"
+    },
+    {
+      "id": "saiyan-0P2-piccolo-silver-variant",
+      "sha": "f47508b1662e71bb5455a6739c981d7c4ac0f2f8"
+    },
+    {
+      "id": "saiyan-0P3-vegeta-silver-variant",
+      "sha": "2b905b6a1a441efc858a9126fb12f94f086fa77f"
+    },
+    {
+      "id": "saiyan-0P4-goku-error-dupe-error-variant",
+      "sha": "874bf7db16c8c4f64632018612ae4f3a00006d70"
+    },
+    {
+      "id": "saiyan-0P4-raditz-silver-variant",
+      "sha": "09eb38d29f5f23dd69bb5a3a414aa01ba5ed2296"
+    },
+    {
+      "id": "saiyan-0P5-gohan-silver-variant",
+      "sha": "c74da4b0cba59b1d47cd87f70585dbb6c0c717e9"
+    },
+    {
+      "id": "saiyan-0P6-krillin-silver-variant",
+      "sha": "3e08b3ed60c703efba8297798d1ee1391353b0ec"
+    },
+    {
+      "id": "saiyan-0P7-nappa-silver-variant",
+      "sha": "fc9ee432259dc818d71ab69404b24ba1ac1f8898"
+    },
+    {
+      "id": "saiyan-104-chiaotzu",
+      "sha": "abd17ee3eff3b794a4fd47a4e87153c484d0a6a8"
+    },
+    {
+      "id": "saiyan-105-chiaotzu",
+      "sha": "4846eeb3edd91baff426ae6f8b3619dc0fe0651c"
+    },
+    {
+      "id": "saiyan-106-yajirobe",
+      "sha": "53e7bb825525ff1afb1c7b8c7827e4e1fd6316b6"
+    },
+    {
+      "id": "saiyan-107-yajirobe",
+      "sha": "59abc5077e431e5b4fc98d3b46e7eb733771d1a1"
+    },
+    {
+      "id": "saiyan-158-goku",
+      "sha": "4a74e4c03889a76c89f5b9a04262759b8ff5b1c5"
+    },
+    {
+      "id": "saiyan-159-goku",
+      "sha": "6514bca95b58f9245a8d05e056994c13002c12bb"
+    },
+    {
+      "id": "saiyan-160-goku",
+      "sha": "f851cc2a9fb339ebabfb191ccbad1157bbbc877a"
+    },
+    {
+      "id": "saiyan-161-piccolo",
+      "sha": "60698b4c977716f18c774a20e06e3d71efa59e9f"
+    },
+    {
+      "id": "saiyan-162-piccolo",
+      "sha": "e506f18a348bb163c975af7f8f865294149dce95"
+    },
+    {
+      "id": "saiyan-163-piccolo",
+      "sha": "f3b7da3ea74e5d1bb94a813b0b4df8d35ccc389a"
+    },
+    {
+      "id": "saiyan-164-gohan",
+      "sha": "37a1c5566926c5d835c7e6702ddd0f590278d3fb"
+    },
+    {
+      "id": "saiyan-165-gohan",
+      "sha": "62a90166d22d15461dae94e1363d04f4362c22a7"
+    },
+    {
+      "id": "saiyan-166-gohan",
+      "sha": "c7c236cf6ce83c7e4898d00a4549f99c11f89fad"
+    },
+    {
+      "id": "saiyan-167-krillin",
+      "sha": "f9290228c844464ee09939b2ac7bae9f19ab93c7"
+    },
+    {
+      "id": "saiyan-168-krillin",
+      "sha": "06dc1b37cfe81e8b7eede8a27061f30630b57f05"
+    },
+    {
+      "id": "saiyan-170-raditz",
+      "sha": "74d68a9361721dd1b49d0506ad3d3879c93d55e6"
+    }
+  ],
+  "theme": "Blue heroes; deep red villains; connected silver trim; angled power boxes; compact PUR; smaller ability text.",
+  "validation": "All 58 ability texts compared with source. Card data preserved; zero formatted as 0.",
+  "pending": [
+    "saiyan-169-krillin",
+    "saiyan-171-raditz",
+    "saiyan-173-vegeta",
+    "saiyan-174-vegeta",
+    "saiyan-172-raditz",
+    "saiyan-175-vegeta",
+    "saiyan-177-nappa",
+    "saiyan-176-nappa",
+    "saiyan-178-nappa",
+    "saiyan-179-goku-lvl-1-ht",
+    "saiyan-180-piccolo-lvl-1-ht",
+    "saiyan-181-gohan-lvl-1-ht",
+    "saiyan-182-krillin-lvl-1-ht",
+    "saiyan-183-raditz-lvl-1-ht",
+    "saiyan-184-vegeta-lvl-1-ht",
+    "saiyan-185-nappa-lvl-1-ht",
+    "saiyan-243-saibaimen",
+    "saiyan-244-saibaimen",
+    "saiyan-P115-nappa-error-dupe-error-variant",
+    "saiyan-246-saibaimen",
+    "saiyan-245-saibaimen",
+    "saiyan-0P1-goku",
+    "saiyan-0P2-piccolo",
+    "saiyan-0P3-vegeta",
+    "saiyan-0P4-raditz",
+    "saiyan-0P5-gohan",
+    "saiyan-0P6-krillin",
+    "saiyan-0P7-nappa"
+  ]
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "path": "tests/card-freestyle-stroke-weight.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/card-freestyle-stroke-weight.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "450642c9d2cadb4da5933ee925c1ede515c71dc465693b182e1148068e708391",
+    "after_sha256": "12b6d2e341e6ab312af2ca5c46f6b00220fe8329490afcc2b2ee08191a451824"
+  },
+  {
+    "path": "tests/card-v3-cell-games-p5.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/card-v3-cell-games-p5.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "aa3edebf16a0e6aa9620831bde5bdc3529bb85ecea85aff26cd2854353ab10bd",
+    "after_sha256": "f88a79e2899b54bee5cf962f49f303074517fcea2332c4a09c25299289b38cc0"
+  },
+  {
+    "path": "tests/buu-open-portraits.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/buu-open-portraits.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "904cb66b0a008c23b71705b7d44e534c97257dc9bdd5292e262ef553c585e015",
+    "after_sha256": "17ea7c15ecab67da38462339c3a065dbe1544e979f04a3d4c093073a7910ff72"
+  },
+  {
+    "path": "tools/card-corrections/artwork-qc/verify.py",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tools/card-corrections/artwork-qc/verify.py",
+    "before_encoding": "raw",
+    "before_sha256": "e362b5df5632da0b3453a7ca04e811d1769a306e7acaf0a55681eb96b1107a46",
+    "after_sha256": "558cb471e6e8677500dde821da47baa497915d29fcbad5146ae72fd90174a2fc"
+  },
+  {
+    "path": "tests/card-score-unreleased-7-r02.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/card-score-unreleased-7-r02.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "d1c46d4b17998c07fe5745a1cb0f0e3183c3efbbb97ed49db52a53e440ce2e8b",
+    "after_sha256": "df28f338d8aff70ccf0e7ac3b97c8e8035fab231bde1a81ab81fde00eec18b64"
+  },
+  {
+    "path": "tests/card-physical-promos-05.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/card-physical-promos-05.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "a57308afc4d6646a523f158c743b79f19f8eaf485c8009478e17f5249b0d55de",
+    "after_sha256": "c5bd311242875850fe11744b4c6a6329c851cf57a31b1df870d00294a32db5e9"
+  },
+  {
+    "path": "tests/gt-hi-tech-artwork-61.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/gt-hi-tech-artwork-61.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "ef3f0a4d5527b199f53a874fcb4f9fb9c3752018f66cd2a93a555d0cd1c46b75",
+    "after_sha256": "977abd2795b3e865fe25d53773deca540e734fd84bd9c369f1ec9295fabd67b6"
+  },
+  {
+    "path": "tests/card-v3-cell-promos.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/card-v3-cell-promos.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "7ab2361273e45f295e698ff66fb8317e3000cc163eaaeb871c66fac45afb787d",
+    "after_sha256": "7f796082730b31dc1d45300077c3659b0b01ab0c90667acf9aa6c18adf0649a7"
+  },
+  {
+    "path": "tests/personality-gatefold-artwork.test.js",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tests/personality-gatefold-artwork.test.js",
+    "before_encoding": "raw",
+    "before_sha256": "8deb8f36c05301784a15f9508bcffeb57d1343a50ce91b978a9a0935464e8c70",
+    "after_sha256": "4351798f67723ca6539d74c6770160b42fbec6cdb9f15fd2ee4b91fca5d4bbb1"
+  },
+  {
+    "path": "tools/test_card_type_references.py",
+    "before_file": "tools/card-corrections/artwork-qc/readers/before/tools/test_card_type_references.py",
+    "before_encoding": "raw",
+    "before_sha256": "a0568fc6f6b2f9baa729dd53045b5f15953e2fef5f10a1ee9d612e3875206ef0",
+    "after_sha256": "99b2014bb1541fc2bfc498c4b698cc416103e12e5e8944fe6ae0f5f72c674755"
+  }
+]

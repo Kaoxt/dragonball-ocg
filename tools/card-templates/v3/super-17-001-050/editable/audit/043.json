@@ -1,0 +1,119 @@
+{
+  "id": "super-17-043-saiyan-brawn",
+  "number": "43",
+  "svg_sha256": "73303fb54f2879bea8ee7433d57dc563004eb4adf06d4c52b73b093c4d1ee729",
+  "art_sha256": "1448b5e3a9fe7817e4f17311f5e85312a24f164460c71bdef26269c37f4cb90d",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Physical attack.",
+      "baseline": 1049.3,
+      "width": 574.3331555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: AT +5 stages. HIT: If your MP is",
+      "baseline": 1108.3,
+      "width": 711.333,
+      "icon_inline": false
+    },
+    {
+      "text": "level 3 or higher, discard a number of Setups",
+      "baseline": 1167.3,
+      "width": 794.584,
+      "icon_inline": false
+    },
+    {
+      "text": "or Drills in play equal to the AT result.",
+      "baseline": 1226.3,
+      "width": 666.0080000000002,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "P",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      478.018,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      532.565,
+      1014.95,
+      19.698,
+      34.349
+    ],
+    "new_visible_bounds": [
+      478.018,
+      1014.97,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": -0.02549999999996544,
+    "center_error": -0.004500000000007276,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "0c68dbd2148a555bb19674612c60385511117bfa1082bb3e4e042410070a7552",
+      "sha256": "00b64c02d9cb391f14ceb48cb7e56ffb9f304d1c31a971b95bb448dc1f87ef5a",
+      "bytes": 1682990,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "f6722b3ddf06a92820e076ccb26903a098886148392032e53615835ea59a070b",
+      "sha256": "5a97736d0d28aebfdd90d5765f129747f0ac4a4eb5ddce4252155039a56f4196",
+      "bytes": 5446414,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

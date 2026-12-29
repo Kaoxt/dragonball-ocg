@@ -1,0 +1,125 @@
+{
+  "id": "super-17-057-android-18-the-wife",
+  "number": "57",
+  "svg_sha256": "98ea0539db323650d337d37379b7c664c7ed076d990995a706e34eeb44afd05c",
+  "art_sha256": "b6d083f6b940686efe547265a12f75d8490d4c4dc3e395d72c5a2bf5edf19bf5",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.88,
+  "rules": [
+    {
+      "text": "Energy attack costing 4 stages. DAMAGE: 8 life cards",
+      "baseline": 1049.3,
+      "width": 870.9458168785961,
+      "icon_inline": true
+    },
+    {
+      "text": "and 2 stages. For the rest of Combat, your",
+      "baseline": 1108.3,
+      "width": 655.89832,
+      "icon_inline": false
+    },
+    {
+      "text": "opponent cannot discard your Android 18 Named",
+      "baseline": 1167.3,
+      "width": 755.1605599999999,
+      "icon_inline": false
+    },
+    {
+      "text": "cards in play. If stopped, your next energy attack",
+      "baseline": 1226.3,
+      "width": 769.692,
+      "icon_inline": false
+    },
+    {
+      "text": "this Combat gains Remain 1 or Remain +1.",
+      "baseline": 1285.3,
+      "width": 641.6256,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      94.3936,
+      1017.06,
+      35.5865,
+      30.184
+    ],
+    "capital_visible_bounds": [
+      142.437,
+      1017.06,
+      15.825,
+      30.184
+    ],
+    "new_visible_bounds": [
+      94.3936,
+      1017.06,
+      35.5865,
+      30.184
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "cfbcd5fb0d7c7ed658d9dab641f38bb4603d46e8870985eb6d7fe0d9ebc5e8e9",
+      "sha256": "e156255dbbc2fcf913f7131272d4136f33c80bc6fbd96114725d0d22b0f1fa3e",
+      "bytes": 1657652,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "9aaba8ae7886799559d48d1ad846636e6abb128de10455bec971147e8ae093d1",
+      "sha256": "e4f6767b602bb159e71e76294580ba2d9a318b3fe4c5fb24030c9c3cba3a04c6",
+      "bytes": 5430314,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "id": "super-17-056-android-18-the-vengeful",
+  "number": "56",
+  "svg_sha256": "69f27f9e32bb09455dd23be11a3070340c169b629dd6340c4a0d774709298b44",
+  "art_sha256": "28c1d663ae60aef517719bef153b6e773ddcc493bf14277f7aac6cc13a5cf30e",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Your opponent cannot discard your Android",
+      "baseline": 1049.3,
+      "width": 837.8337499999999,
+      "icon_inline": true
+    },
+    {
+      "text": "18 Named cards in play. Attacks from your",
+      "baseline": 1108.3,
+      "width": 749.504,
+      "icon_inline": false
+    },
+    {
+      "text": "Android 18 Named cards deal +7 life cards.",
+      "baseline": 1167.3,
+      "width": 751.268,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "Y",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      111.514,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      178.284,
+      1015.0,
+      20.8642,
+      34.251
+    ],
+    "new_visible_bounds": [
+      111.514,
+      1022.48,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": -0.021399999999857755,
+    "center_error": 0.001399999999875945,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "dfc3a7cd165cc0ac47efc105a4e6b1d8c92676ae7e6330778ab6e9ac7c368c68",
+      "sha256": "73c8169083664c0a6a2a82f5ec227cbde27b1f5a3ba8b68c9cae9e17ad27c664",
+      "bytes": 1626622,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "31c8d16c157e0602d9a1a68caba17651affdb3a6c7c856ca7711a82ff8c5bc28",
+      "sha256": "1a2931bbd36ac87a45b05b23f4ef6be69f79477a12c0cef35f0c96c14249c0e2",
+      "bytes": 5384498,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "source_commit": "63fa30722e23cfae9ac45f2cd01be4de60fb0497",
+  "design": "Approved Chi-Chi angular numeral panel and narrower LEVEL tab; blue heroes and deep red villains",
+  "updated": [
+    {
+      "number": "82",
+      "name": "Tien",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-082-tien.webp",
+      "sha": "a4e1d5c0d9c3f10a13639fc1d29ead3fc3f963c3",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "83",
+      "name": "Tien",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-083-tien.webp",
+      "sha": "1bbd9f7ef31972f56ae69617e3080befa3950f3a",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "84",
+      "name": "Yamcha",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-084-yamcha.webp",
+      "sha": "a5e4fd42be13ce19a0eebfa90f51e5f6f634c838",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "85",
+      "name": "Yamcha",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-085-yamcha.webp",
+      "sha": "ab1993529d9d1b834e6f230dfc3a78a21bf73dd0",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "86",
+      "name": "Chi-Chi",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-086-chi-chi.webp",
+      "sha": "e173618596b1208d0e21057161ff4421690474bf",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "87",
+      "name": "Bulma",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-087-bulma.webp",
+      "sha": "5e1ec80026a4a0e5efe7ab7fb66bceb5cc55d53b",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "104",
+      "name": "Chiaotzu",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-104-chiaotzu.webp",
+      "sha": "28d43b55a948b67173c2e710ca1f18ad1b94a468",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "105",
+      "name": "Chiaotzu",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-105-chiaotzu.webp",
+      "sha": "3ce6d4fcbd9db98506d6685a0a583553493078cb",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "106",
+      "name": "Yajirobe",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-106-yajirobe.webp",
+      "sha": "74fe2985c97392c162c841bc1b06a1e8e17fab6c",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "107",
+      "name": "Yajirobe",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-107-yajirobe.webp",
+      "sha": "875e3eb0c25c94b6f2c95325749590d83cea6259",
+      "width": 1060,
+      "height": 1484,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "158",
+      "name": "Goku",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-158-goku.webp",
+      "sha": "ae10751cbf3fea749718c455d9f7c267b7a21075",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "159",
+      "name": "Goku",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-159-goku.webp",
+      "sha": "53f78549d87ba7eef1c787d62177df6087711b26",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "160",
+      "name": "Goku",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-160-goku.webp",
+      "sha": "a25df1b32cee32f6c902619181414ef94a729e2d",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "161",
+      "name": "Piccolo",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-161-piccolo.webp",
+      "sha": "234d53722fc91014224a7edd70ff8e0077ceb0d6",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "162",
+      "name": "Piccolo",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-162-piccolo.webp",
+      "sha": "0b40afcf8467b94084be5a303d28b89856e0b86e",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "163",
+      "name": "Piccolo",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-163-piccolo.webp",
+      "sha": "da867d357c9391f5efa6146576683ac22776affb",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "164",
+      "name": "Gohan",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-164-gohan.webp",
+      "sha": "b6bedb403d4f588a5908f834943b1a0db2a01002",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "165",
+      "name": "Gohan",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-165-gohan.webp",
+      "sha": "b952e70d322e6815f01b4a15900b36e9e8482eec",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "166",
+      "name": "Gohan",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-166-gohan.webp",
+      "sha": "1abb0f352db56c8b0ecf5f378b566b9731c39a17",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "167",
+      "name": "Krillin",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-167-krillin.webp",
+      "sha": "622c2edfb6f65eb968f3430f4af614ed9ef52d3a",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "168",
+      "name": "Krillin",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-168-krillin.webp",
+      "sha": "01baa13a223da88285aa0af1502f258858073f91",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "169",
+      "name": "Krillin",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-169-krillin.webp",
+      "sha": "d76d4607cb401033bbc0d2d6abd39675a2c1dc0e",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "170",
+      "name": "Raditz",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-170-raditz.webp",
+      "sha": "347f55bcf430f30af96e2344d26a116f9b3d7064",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 3176
+    },
+    {
+      "number": "171",
+      "name": "Raditz",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-171-raditz.webp",
+      "sha": "03591140e5048633255f5f1806c9b5e3f8302dad",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34981
+    },
+    {
+      "number": "172",
+      "name": "Raditz",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-172-raditz.webp",
+      "sha": "e4159db89063184c07e6427fb40f430869fc191c",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 35057
+    },
+    {
+      "number": "173",
+      "name": "Vegeta",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-173-vegeta.webp",
+      "sha": "ba76004b277c1b8c156e539c29367521f7fac56b",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 35317
+    },
+    {
+      "number": "174",
+      "name": "Vegeta",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-174-vegeta.webp",
+      "sha": "63bc4f50e5a0d42dad886d2c392e4d0b699d3896",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 35256
+    },
+    {
+      "number": "175",
+      "name": "Vegeta",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-175-vegeta.webp",
+      "sha": "26a611fcbcb99c364a908e29ca9634ed0b6293cb",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 36051
+    },
+    {
+      "number": "176",
+      "name": "Nappa",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-176-nappa.webp",
+      "sha": "c874179fdd601b2d0448c710d93a023c8b2f7cbf",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34929
+    },
+    {
+      "number": "177",
+      "name": "Nappa",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-177-nappa.webp",
+      "sha": "bc817252a4708538ff291bbd61e62f55e8e605bf",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34943
+    },
+    {
+      "number": "178",
+      "name": "Nappa",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-178-nappa.webp",
+      "sha": "748bdd08474e015394038f95feb9cb15fa874c4c",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 45174
+    },
+    {
+      "number": "179",
+      "name": "Goku",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-179-goku-lvl-1-ht.webp",
+      "sha": "1230ca935858c470aeb6042bd35dc99624087a7e",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "180",
+      "name": "Piccolo",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-180-piccolo-lvl-1-ht.webp",
+      "sha": "16f126586463ac44dc5876d34baff0f7855cb27c",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "181",
+      "name": "Gohan",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-181-gohan-lvl-1-ht.webp",
+      "sha": "e0be1bf885e618ff3e2d5b2b9d7613aa67652789",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "182",
+      "name": "Krillin",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-182-krillin-lvl-1-ht.webp",
+      "sha": "8902d47a1af14c1fb65e10f289f577151c245011",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "183",
+      "name": "Raditz",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-183-raditz-lvl-1-ht.webp",
+      "sha": "979f819687978463408ef8f163d5e13810d99af2",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34880
+    },
+    {
+      "number": "184",
+      "name": "Vegeta",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-184-vegeta-lvl-1-ht.webp",
+      "sha": "784e7be29eb3ca736ff23a6f1cc059b60894a516",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 35164
+    },
+    {
+      "number": "185",
+      "name": "Nappa",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-185-nappa-lvl-1-ht.webp",
+      "sha": "c5b05e9cc33e8997d496aebc4ad6a4164a0d263c",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 35029
+    },
+    {
+      "number": "243",
+      "name": "Saibaimen",
+      "level": 1,
+      "path": "public/assets/cards/saiyan-243-saibaimen.webp",
+      "sha": "6999d63ab02b4a9e348c84296df5b05e2a6b42e6",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34912
+    },
+    {
+      "number": "244",
+      "name": "Saibaimen",
+      "level": 2,
+      "path": "public/assets/cards/saiyan-244-saibaimen.webp",
+      "sha": "53f2bcaed8df6440608a6ecdc0b39dd43f78ea69",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34896
+    },
+    {
+      "number": "245",
+      "name": "Saibaimen",
+      "level": 3,
+      "path": "public/assets/cards/saiyan-245-saibaimen.webp",
+      "sha": "a09161ea254bc6502ddaf784aaae9da43737b383",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34963
+    },
+    {
+      "number": "246",
+      "name": "Saibaimen",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-246-saibaimen.webp",
+      "sha": "7a8cb68ff59ae5d7e9be208ee297217169e37549",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 34982
+    },
+    {
+      "number": "P1",
+      "name": "Goku",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P1-goku-silver-variant.webp",
+      "sha": "c303df9a44d5487b158f7173235f14ba32755e7a",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "P2",
+      "name": "Piccolo",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P2-piccolo-silver-variant.webp",
+      "sha": "c7aa5bc28f856a2d905d92ba96116d2d5423d228",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "P3",
+      "name": "Vegeta",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P3-vegeta-silver-variant.webp",
+      "sha": "44d5fe58b36fde06dc937e2c6db3a0a21b067769",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 33921
+    },
+    {
+      "number": "P4",
+      "name": "Raditz",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P4-raditz-silver-variant.webp",
+      "sha": "abe8ebdc610eecd3c17501c7fd8eed2d3885c860",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 8347
+    },
+    {
+      "number": "P5",
+      "name": "Gohan",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P5-gohan-silver-variant.webp",
+      "sha": "952858bdff27fb98d0238bbe07f2a36fdc62d48a",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "P6",
+      "name": "Krillin",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P6-krillin-silver-variant.webp",
+      "sha": "26690b0c9195590b472952542259f125220f5a09",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 0
+    },
+    {
+      "number": "P7",
+      "name": "Nappa",
+      "level": 4,
+      "path": "public/assets/cards/saiyan-0P7-nappa-silver-variant.webp",
+      "sha": "26fb5d0aca2160795f3ab9855dbd125209199be9",
+      "width": 1070,
+      "height": 1470,
+      "deep_red_accent_pixels": 273
+    }
+  ]
+}

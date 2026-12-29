@@ -1,0 +1,125 @@
+{
+  "id": "super-17-048-saiyan-leverage",
+  "number": "48",
+  "svg_sha256": "ce099dc31632e123894a5c49f39ff60367587a33e4b08b7f922e83cee0dbebe5",
+  "art_sha256": "3ad5b5c0fa4de94c8c31a8243d4437ce0eb5b2f870a7ac3d15c73cb71b6a68e6",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Starburst. Stops a",
+      "baseline": 1049.3,
+      "width": 605.3179473684211,
+      "icon_inline": true
+    },
+    {
+      "text": "physical attack. If you performed a successful",
+      "baseline": 1108.3,
+      "width": 826.7770000000002,
+      "icon_inline": false
+    },
+    {
+      "text": "Saiyan Heritage only attack during your",
+      "baseline": 1167.3,
+      "width": 702.415,
+      "icon_inline": false
+    },
+    {
+      "text": "previous Attack Phase, search your Life Deck",
+      "baseline": 1226.3,
+      "width": 807.6669999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "for Saiyan Gut Hammer and put it in your hand.",
+      "baseline": 1285.3,
+      "width": 826.826,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "S",
+    "capital_glyph_index": 21,
+    "previous_visible_bounds": [
+      651.005,
+      1015.0,
+      37.3689,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      701.696,
+      1014.61,
+      19.257,
+      35.084
+    ],
+    "new_visible_bounds": [
+      651.005,
+      1015.0,
+      37.3689,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.0019999999999527063,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "b2e49db05a2d01ce75ba0bcfad1fb66c19255f01f7007dd954e8a46ce0a75c4e",
+      "sha256": "81be2f629c442147eda673c4ffcdf20efddf018409d60a8f5c989e01ee172aba",
+      "bytes": 1616710,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "7225f6c54423b53ac3f931e180cfcba4b1a5fefb8ea6355e703868a2739f0821",
+      "sha256": "773e899f8829cabf538bc50229115954ad5cf5f88aaf1f65b96b988c8edc7b5d",
+      "bytes": 5273182,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "super-17-054-android-17-empowered",
+  "number": "54",
+  "svg_sha256": "998a5ed04077b6debc9c739fc4450ade70186c156b3f64f3dc68a8438e4d71d4",
+  "art_sha256": "d5b274a4881a3bde373362acc4b888bab10508a4c0e2417ce488bb1f4ca88cb9",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "When entering Combat, search your Life Deck",
+      "baseline": 1049.3,
+      "width": 876.20075,
+      "icon_inline": true
+    },
+    {
+      "text": "for an Android 17 Named card and put it in",
+      "baseline": 1108.3,
+      "width": 740.733,
+      "icon_inline": false
+    },
+    {
+      "text": "your hand. When you use another Android 17",
+      "baseline": 1167.3,
+      "width": 783.9019999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "Named card, shuffle an Android 17 Named card",
+      "baseline": 1226.3,
+      "width": 826.9240000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "from your discard pile into your Life Deck.",
+      "baseline": 1285.3,
+      "width": 746.9559999999999,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "W",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      91.8896,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      158.463,
+      1015.0,
+      31.7651,
+      34.3
+    ],
+    "new_visible_bounds": [
+      91.8896,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.003100000000131331,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "9401d6fe9a40a637ba215cd9eaee575ccefe553d4ff34ec2c7c00c53015f1ce7",
+      "sha256": "9aebbd0ddd0fd94497edce23dfe03d8b15b1e0509e4ebc779bd24bfb54b12e15",
+      "bytes": 1548122,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "021c8303b90bb6eba9adadef31f567851932f4f1118799cecdbf3464ae90b47d",
+      "sha256": "12e3aa9e7aca3d0df762daada3638317ee16e117dc3aa0b30299f62c79a5f07f",
+      "bytes": 5037988,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

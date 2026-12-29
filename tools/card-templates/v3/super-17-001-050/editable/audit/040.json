@@ -1,0 +1,85 @@
+{
+  "id": "super-17-040-red-remorse",
+  "number": "40",
+  "svg_sha256": "9ec36b839407589fd5b3683806236f6739c92b002f1b9d6715c392bddaf90e6d",
+  "art_sha256": "d477fc38e711886591f020419f6e527ace6f780a47a1ebdfa13b867ff379a828",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 0. POWER: For each Dragon",
+      "baseline": 1049.3,
+      "width": 679.9730000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "Ball you control, you may discard",
+      "baseline": 1108.3,
+      "width": 589.3230000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "an opposing Setup or Drill in play.",
+      "baseline": 1167.3,
+      "width": 591.7240000000002,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "30ad0274661f4ce84256bd3b0af5fda223bd99e49c943250bd9857ddf135e048",
+      "sha256": "ec59f971f7b5006b368a4cc44146243bfcffe2b22f97108f7f804dba61650a52",
+      "bytes": 1694460,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "45d82faaf80fd600ef47b62f2c8010e65236cf5f5b55e2fc215167ddb7a3f0c2",
+      "sha256": "8e12e2831f5e255fe5bb10ffdb36c8bceac1a99e4b517d542476c2cee7529de3",
+      "bytes": 5447524,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

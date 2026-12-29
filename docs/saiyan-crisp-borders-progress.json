@@ -1,0 +1,1657 @@
+{
+  "date": "2026-10-09",
+  "method": "Deterministic supersampled border paths; original artwork and text retained. Earth Dragon Balls use approved gold/green/red frame and exact star counts.",
+  "recoveredFrom": "Complete 266-card exports and builder recovered from prior working checkout 3e35607bcdd2.",
+  "cleaned": [
+    {
+      "id": "saiyan-001-orange-standing-fist-punch",
+      "number": "1",
+      "path": "public/assets/cards/saiyan-001-orange-standing-fist-punch.webp",
+      "sha": "b96415691006331b4d9a62a8eaec5fa0312d41e4"
+    },
+    {
+      "id": "saiyan-002-orange-one-knuckle-punch",
+      "number": "2",
+      "path": "public/assets/cards/saiyan-002-orange-one-knuckle-punch.webp",
+      "sha": "be535eca7b7cde5ec7dc1c7f8d955944f2413e61"
+    },
+    {
+      "id": "saiyan-003-orange-two-knuckle-punch",
+      "number": "3",
+      "path": "public/assets/cards/saiyan-003-orange-two-knuckle-punch.webp",
+      "sha": "3435e9e501017ac8145bbd69ae960b25fbb12545"
+    },
+    {
+      "id": "saiyan-004-orange-leg-sweep",
+      "number": "4",
+      "path": "public/assets/cards/saiyan-004-orange-leg-sweep.webp",
+      "sha": "3cd792e165e5cebcb033efad1d7937b2de69632b"
+    },
+    {
+      "id": "saiyan-005-orange-arm-bar",
+      "number": "5",
+      "path": "public/assets/cards/saiyan-005-orange-arm-bar.webp",
+      "sha": "5a82ec8e9b5d063949fd007ce1372226cf274e63"
+    },
+    {
+      "id": "saiyan-006-red-lunge-punch",
+      "number": "6",
+      "path": "public/assets/cards/saiyan-006-red-lunge-punch.webp",
+      "sha": "c9bd47aa7c8727641ca93598797241c20880a24f"
+    },
+    {
+      "id": "saiyan-007-red-reverse-punch",
+      "number": "7",
+      "path": "public/assets/cards/saiyan-007-red-reverse-punch.webp",
+      "sha": "48ba5e55c4a2e7fe278c72c46ed83d45f4c3473d"
+    },
+    {
+      "id": "saiyan-008-red-knife-hand",
+      "number": "8",
+      "path": "public/assets/cards/saiyan-008-red-knife-hand.webp",
+      "sha": "5ca1d2bc8307c4907d41d61fd262ddda6b1a8d6a"
+    },
+    {
+      "id": "saiyan-009-red-palm-heel-strike",
+      "number": "9",
+      "path": "public/assets/cards/saiyan-009-red-palm-heel-strike.webp",
+      "sha": "3e545b8aa03ec32d84b1554c4296ed6fc67a8ba2"
+    },
+    {
+      "id": "saiyan-010-red-elbow-strike",
+      "number": "10",
+      "path": "public/assets/cards/saiyan-010-red-elbow-strike.webp",
+      "sha": "3b433f203b8bed7f3fee953ca036790ef6d41086"
+    },
+    {
+      "id": "saiyan-011-blue-forward-foot-sweep",
+      "number": "11",
+      "path": "public/assets/cards/saiyan-011-blue-forward-foot-sweep.webp",
+      "sha": "2970af9c2047be668789c29fde46ec071dd2adbe"
+    },
+    {
+      "id": "saiyan-012-blue-hip-spring-throw",
+      "number": "12",
+      "path": "public/assets/cards/saiyan-012-blue-hip-spring-throw.webp",
+      "sha": "39f05c3f28e51a8b820bedf021d52b9bf50a077a"
+    },
+    {
+      "id": "saiyan-013-blue-round-throw",
+      "number": "13",
+      "path": "public/assets/cards/saiyan-013-blue-round-throw.webp",
+      "sha": "5942d02f06b0c1eb5296c999edcf56c868a20a68"
+    },
+    {
+      "id": "saiyan-014-blue-shoulder-wheel",
+      "number": "14",
+      "path": "public/assets/cards/saiyan-014-blue-shoulder-wheel.webp",
+      "sha": "d7b8aab089f90cf6dc7b9afc0cb0c0ab6cf614af"
+    },
+    {
+      "id": "saiyan-015-earth-dragon-ball-1",
+      "number": "15",
+      "path": "public/assets/cards/saiyan-015-earth-dragon-ball-1.webp",
+      "sha": "c6504af68c2c6447bf5291fa0f4b20842dc2229e"
+    },
+    {
+      "id": "saiyan-016-earth-dragon-ball-2",
+      "number": "16",
+      "path": "public/assets/cards/saiyan-016-earth-dragon-ball-2.webp",
+      "sha": "8ce2082bd4cce0386a0e872b6304b7527a1c8d89"
+    },
+    {
+      "id": "saiyan-017-hidden-power-level",
+      "number": "17",
+      "path": "public/assets/cards/saiyan-017-hidden-power-level.webp",
+      "sha": "151acb8f0733350145d109fd61423ec5e2040112"
+    },
+    {
+      "id": "saiyan-018-saiyan-arm-throw",
+      "number": "18",
+      "path": "public/assets/cards/saiyan-018-saiyan-arm-throw.webp",
+      "sha": "be4017221e1172343fefb3ea8971a4d3349448b6"
+    },
+    {
+      "id": "saiyan-019-saiyan-full-spin-kick",
+      "number": "19",
+      "path": "public/assets/cards/saiyan-019-saiyan-full-spin-kick.webp",
+      "sha": "5537447d5660936f189e79940487c613b81106a2"
+    },
+    {
+      "id": "saiyan-020-saiyan-pressure-punch",
+      "number": "20",
+      "path": "public/assets/cards/saiyan-020-saiyan-pressure-punch.webp",
+      "sha": "02928c7f293a64342390b159c64460c5029e5c56"
+    },
+    {
+      "id": "saiyan-021-saiyan-neck-hold",
+      "number": "21",
+      "path": "public/assets/cards/saiyan-021-saiyan-neck-hold.webp",
+      "sha": "4eccc0203f3f55fc75e270c755caa799cfa8c4fc"
+    },
+    {
+      "id": "saiyan-022-power-up",
+      "number": "22",
+      "path": "public/assets/cards/saiyan-022-power-up.webp",
+      "sha": "949c2c85f862416b1d103b37a50790793f4392bc"
+    },
+    {
+      "id": "saiyan-023-burning-rage",
+      "number": "23",
+      "path": "public/assets/cards/saiyan-023-burning-rage.webp",
+      "sha": "00448cf4caf0e0e140129c92d1c2b65f421e33a4"
+    },
+    {
+      "id": "saiyan-024-gokus-surprise-attack",
+      "number": "24",
+      "path": "public/assets/cards/saiyan-024-gokus-surprise-attack.webp",
+      "sha": "37b7c9d0bc258f3d410a643b38ed44a2eafe603c"
+    },
+    {
+      "id": "saiyan-025-gokus-physical-attack",
+      "number": "25",
+      "path": "public/assets/cards/saiyan-025-gokus-physical-attack.webp",
+      "sha": "d54cff12d70e8bfbce6deee1a0cf96a086138a23"
+    },
+    {
+      "id": "saiyan-026-gohans-physical-attack",
+      "number": "26",
+      "path": "public/assets/cards/saiyan-026-gohans-physical-attack.webp",
+      "sha": "64a8ae5bb231856084a240e43b414aa34ed3acb2"
+    },
+    {
+      "id": "saiyan-027-tiens-physical-attack",
+      "number": "27",
+      "path": "public/assets/cards/saiyan-027-tiens-physical-attack.webp",
+      "sha": "183b9fe38d0daf9e86fecc176e5176027ee73c5c"
+    },
+    {
+      "id": "saiyan-028-vegetas-physical-stance",
+      "number": "28",
+      "path": "public/assets/cards/saiyan-028-vegetas-physical-stance.webp",
+      "sha": "47e696fecffa47e3191b4ad0101e5073d1060d60"
+    },
+    {
+      "id": "saiyan-029-yajirobes-physical-attack",
+      "number": "29",
+      "path": "public/assets/cards/saiyan-029-yajirobes-physical-attack.webp",
+      "sha": "ffa961700e0219a40a2cc139ab5ebc1df870dc79"
+    },
+    {
+      "id": "saiyan-030-fall-7-times-get-up-8-times",
+      "number": "30",
+      "path": "public/assets/cards/saiyan-030-fall-7-times-get-up-8-times.webp",
+      "sha": "f16ee23322eeea8d371823505e219fcfe596686f"
+    },
+    {
+      "id": "saiyan-031-fortify-your-spirit",
+      "number": "31",
+      "path": "public/assets/cards/saiyan-031-fortify-your-spirit.webp",
+      "sha": "5c291a60099d067a82eea6ccce521dc486a51c6f"
+    },
+    {
+      "id": "saiyan-032-the-untroubled-mind-is-focused",
+      "number": "32",
+      "path": "public/assets/cards/saiyan-032-the-untroubled-mind-is-focused.webp",
+      "sha": "b904ff6911d5e8dd45e0fd992fda54d240360911"
+    },
+    {
+      "id": "saiyan-033-its-the-little-things-that-matter",
+      "number": "33",
+      "path": "public/assets/cards/saiyan-033-its-the-little-things-that-matter.webp",
+      "sha": "109eca8f30d03c00b060334dfc549f3d18eaa9d3"
+    },
+    {
+      "id": "saiyan-034-straining-off-balancing-move",
+      "number": "34",
+      "path": "public/assets/cards/saiyan-034-straining-off-balancing-move.webp",
+      "sha": "e5533c7f769494efcddead020f968bf31b316058"
+    },
+    {
+      "id": "saiyan-035-straining-penetrating-attack-move",
+      "number": "35",
+      "path": "public/assets/cards/saiyan-035-straining-penetrating-attack-move.webp",
+      "sha": "f5197ada132dfa870050f8bc3b6d68a119c1a65d"
+    },
+    {
+      "id": "saiyan-036-straining-fake-left-move",
+      "number": "36",
+      "path": "public/assets/cards/saiyan-036-straining-fake-left-move.webp",
+      "sha": "061fc0a56f6f58b9f904e6b8fbbbf6941967c7ee"
+    },
+    {
+      "id": "saiyan-037-straining-tripping-move",
+      "number": "37",
+      "path": "public/assets/cards/saiyan-037-straining-tripping-move.webp",
+      "sha": "ee705b721505002559eadd92cd5605a67c6ed2fa"
+    },
+    {
+      "id": "saiyan-038-straining-arm-drag-move",
+      "number": "38",
+      "path": "public/assets/cards/saiyan-038-straining-arm-drag-move.webp",
+      "sha": "784cd5e3a0c1e4f1d6367b7dcd5950c28ac1e357"
+    },
+    {
+      "id": "saiyan-039-straining-ankle-smash-move",
+      "number": "39",
+      "path": "public/assets/cards/saiyan-039-straining-ankle-smash-move.webp",
+      "sha": "bf4921dc3d5bbea30a1ef0688ff60029fdb7a547"
+    },
+    {
+      "id": "saiyan-040-straining-energy-defense-move",
+      "number": "40",
+      "path": "public/assets/cards/saiyan-040-straining-energy-defense-move.webp",
+      "sha": "50216b843cadc1ddf3dd1f9a23d0674912a027b4"
+    },
+    {
+      "id": "saiyan-041-straining-head-lock-move",
+      "number": "41",
+      "path": "public/assets/cards/saiyan-041-straining-head-lock-move.webp",
+      "sha": "6a86601e36476b2b8e76b29d377f5006e012d412"
+    },
+    {
+      "id": "saiyan-042-straining-rolling-escape-move",
+      "number": "42",
+      "path": "public/assets/cards/saiyan-042-straining-rolling-escape-move.webp",
+      "sha": "bbc2cfb017c927d70a9a98bf2ab026909b2075df"
+    },
+    {
+      "id": "saiyan-043-senzu-bean",
+      "number": "43",
+      "path": "public/assets/cards/saiyan-043-senzu-bean.webp",
+      "sha": "885d8a3b5ea6f5bf6b2a417e4435eec6531e9e55"
+    },
+    {
+      "id": "saiyan-044-goku-body-throw",
+      "number": "44",
+      "path": "public/assets/cards/saiyan-044-goku-body-throw.webp",
+      "sha": "886b682f332ad7a65b9cd19f4f50966ce0dc60e8"
+    },
+    {
+      "id": "saiyan-045-saiyan-city-destruction",
+      "number": "45",
+      "path": "public/assets/cards/saiyan-045-saiyan-city-destruction.webp",
+      "sha": "bcda46cbc825154da399666e5ff2764354c5559d"
+    },
+    {
+      "id": "saiyan-046-goku-anger-attack",
+      "number": "46",
+      "path": "public/assets/cards/saiyan-046-goku-anger-attack.webp",
+      "sha": "621be673dc2916d13d51ea97691768a8fb36fc29"
+    },
+    {
+      "id": "saiyan-047-raditz-total-defense",
+      "number": "47",
+      "path": "public/assets/cards/saiyan-047-raditz-total-defense.webp",
+      "sha": "3f8a01541eed3bd5b840e5603d5ea1bf83343eb2"
+    },
+    {
+      "id": "saiyan-048-gokus-touch",
+      "number": "48",
+      "path": "public/assets/cards/saiyan-048-gokus-touch.webp",
+      "sha": "0673e83f719cbeaa4281c270c1e527dd9ab0c881"
+    },
+    {
+      "id": "saiyan-049-orange-wrist-flex-takedown",
+      "number": "49",
+      "path": "public/assets/cards/saiyan-049-orange-wrist-flex-takedown.webp",
+      "sha": "26f71158946a82ea2e3d7fdccdd59dd25fb57efa"
+    },
+    {
+      "id": "saiyan-050-orange-shoulder-throw",
+      "number": "50",
+      "path": "public/assets/cards/saiyan-050-orange-shoulder-throw.webp",
+      "sha": "73ee8c3706f4a3b801018f130daad56ada1378f0"
+    },
+    {
+      "id": "saiyan-051-orange-hip-throw",
+      "number": "51",
+      "path": "public/assets/cards/saiyan-051-orange-hip-throw.webp",
+      "sha": "cdaded288fa3d98d634c739fe9a9d8295ca0b642"
+    },
+    {
+      "id": "saiyan-052-orange-neck-restraints",
+      "number": "52",
+      "path": "public/assets/cards/saiyan-052-orange-neck-restraints.webp",
+      "sha": "3c8ebacb3b540a66fb26780b78106b59fb3aa14d"
+    },
+    {
+      "id": "saiyan-053-orange-holding-after-takedown",
+      "number": "53",
+      "path": "public/assets/cards/saiyan-053-orange-holding-after-takedown.webp",
+      "sha": "ea089296dbed4413f67dd501400975445df8f893"
+    },
+    {
+      "id": "saiyan-054-red-knee-strike",
+      "number": "54",
+      "path": "public/assets/cards/saiyan-054-red-knee-strike.webp",
+      "sha": "08805c85213ce6c63e4167aec6cdb8985e959dcd"
+    },
+    {
+      "id": "saiyan-055-red-front-kick",
+      "number": "55",
+      "path": "public/assets/cards/saiyan-055-red-front-kick.webp",
+      "sha": "8d3c120a992fe34a3dc11549ff65c3937cc5e2c4"
+    },
+    {
+      "id": "saiyan-056-red-side-kick",
+      "number": "56",
+      "path": "public/assets/cards/saiyan-056-red-side-kick.webp",
+      "sha": "03ddc18799b6c8f0e30f32b6de55636278be1b9b"
+    },
+    {
+      "id": "saiyan-057-red-round-kick",
+      "number": "57",
+      "path": "public/assets/cards/saiyan-057-red-round-kick.webp",
+      "sha": "231d552f7bf3250a3c9186dacbde2a60e5e5d38f"
+    },
+    {
+      "id": "saiyan-058-red-back-kick",
+      "number": "58",
+      "path": "public/assets/cards/saiyan-058-red-back-kick.webp",
+      "sha": "3b1fdf63564a6b6f4878e9cd335edc9f47fc5c6f"
+    },
+    {
+      "id": "saiyan-059-blue-big-outside-drop",
+      "number": "59",
+      "path": "public/assets/cards/saiyan-059-blue-big-outside-drop.webp",
+      "sha": "009dfcf188273970daaba5ab43cec648126fc100"
+    },
+    {
+      "id": "saiyan-060-blue-one-arm-shoulder-throw",
+      "number": "60",
+      "path": "public/assets/cards/saiyan-060-blue-one-arm-shoulder-throw.webp",
+      "sha": "6a0e1277d911dc2fb531baa8978fe61224cc0143"
+    },
+    {
+      "id": "saiyan-061-blue-body-drop-throw",
+      "number": "61",
+      "path": "public/assets/cards/saiyan-061-blue-body-drop-throw.webp",
+      "sha": "d9816d042a5eff4d48222a1a36016f5b8ccbb131"
+    },
+    {
+      "id": "saiyan-062-blue-inner-leg-throw",
+      "number": "62",
+      "path": "public/assets/cards/saiyan-062-blue-inner-leg-throw.webp",
+      "sha": "208d8ed47c13922a95222614d5c60733419a8d61"
+    },
+    {
+      "id": "saiyan-063-blue-big-whirl-throw",
+      "number": "63",
+      "path": "public/assets/cards/saiyan-063-blue-big-whirl-throw.webp",
+      "sha": "ae956e38dbaf8909fdb9c6010197cf7635d54a41"
+    },
+    {
+      "id": "saiyan-064-blue-ground-holding",
+      "number": "64",
+      "path": "public/assets/cards/saiyan-064-blue-ground-holding.webp",
+      "sha": "89119f65e94239f70fcfa29e5dfefafcd04cffa6"
+    },
+    {
+      "id": "saiyan-065-black-fore-fist-punch",
+      "number": "65",
+      "path": "public/assets/cards/saiyan-065-black-fore-fist-punch.webp",
+      "sha": "c395eaf89f5d3fc4dda6917fedddea2b10e0d182"
+    },
+    {
+      "id": "saiyan-066-black-knife-hand-strike",
+      "number": "66",
+      "path": "public/assets/cards/saiyan-066-black-knife-hand-strike.webp",
+      "sha": "f430a0eddb3f49b28e8451f2173ccb1dfd6d0e75"
+    },
+    {
+      "id": "saiyan-067-black-elbow-strike",
+      "number": "67",
+      "path": "public/assets/cards/saiyan-067-black-elbow-strike.webp",
+      "sha": "9808b2a7bc15accf5bcdc6d1fca1e2172bb102d3"
+    },
+    {
+      "id": "saiyan-068-black-front-kick",
+      "number": "68",
+      "path": "public/assets/cards/saiyan-068-black-front-kick.webp",
+      "sha": "e42a477dbac487b808f7fc853bb88927015c4d46"
+    },
+    {
+      "id": "saiyan-069-black-side-kick",
+      "number": "69",
+      "path": "public/assets/cards/saiyan-069-black-side-kick.webp",
+      "sha": "dc44a3405a4c7ae36211228fd6867bc28eb2281c"
+    },
+    {
+      "id": "saiyan-070-black-turning-kick",
+      "number": "70",
+      "path": "public/assets/cards/saiyan-070-black-turning-kick.webp",
+      "sha": "7549d3905d516b1f5cdaf64474c79da9c01e6028"
+    },
+    {
+      "id": "saiyan-071-black-back-kick",
+      "number": "71",
+      "path": "public/assets/cards/saiyan-071-black-back-kick.webp",
+      "sha": "5244964e6e346fbbffed2c3e051c50f8066963a9"
+    },
+    {
+      "id": "saiyan-072-black-axe-heel-kick",
+      "number": "72",
+      "path": "public/assets/cards/saiyan-072-black-axe-heel-kick.webp",
+      "sha": "8fb7c4a4276f3897b3bac42ab1beb5c493c116ed"
+    },
+    {
+      "id": "saiyan-073-black-rear-spin-kick",
+      "number": "73",
+      "path": "public/assets/cards/saiyan-073-black-rear-spin-kick.webp",
+      "sha": "c4d3d9018e4062844bed5cbd7e27f2f3ca18a804"
+    },
+    {
+      "id": "saiyan-074-black-jump-turn-kick",
+      "number": "74",
+      "path": "public/assets/cards/saiyan-074-black-jump-turn-kick.webp",
+      "sha": "e0a487756b19a18c6003d1a375737dac3b272e4b"
+    },
+    {
+      "id": "saiyan-075-earth-dragon-ball-3",
+      "number": "75",
+      "path": "public/assets/cards/saiyan-075-earth-dragon-ball-3.webp",
+      "sha": "95644c78e0b08a1f0483a487d3c4d7f9fceec2cd"
+    },
+    {
+      "id": "saiyan-076-earth-dragon-ball-4",
+      "number": "76",
+      "path": "public/assets/cards/saiyan-076-earth-dragon-ball-4.webp",
+      "sha": "80beccc3f662a07b2c9d2eec5080cb13db5c494a"
+    },
+    {
+      "id": "saiyan-077-earth-dragon-ball-5",
+      "number": "77",
+      "path": "public/assets/cards/saiyan-077-earth-dragon-ball-5.webp",
+      "sha": "a7ab37e36a20159d0e8ef480cff0673bacedf061"
+    },
+    {
+      "id": "saiyan-078-roshis-training",
+      "number": "78",
+      "path": "public/assets/cards/saiyan-078-roshis-training.webp",
+      "sha": "46dda1e6b71ef892fd2c039e4ba6a18920ab7d02"
+    },
+    {
+      "id": "saiyan-079-king-kai-training",
+      "number": "79",
+      "path": "public/assets/cards/saiyan-079-king-kai-training.webp",
+      "sha": "a1f9fc220e2deed7cd81630d2db4eaf07bf18f63"
+    },
+    {
+      "id": "saiyan-080-saiyan-training",
+      "number": "80",
+      "path": "public/assets/cards/saiyan-080-saiyan-training.webp",
+      "sha": "426f97ae71c7372a40b159d8f8c670db210f0a4c"
+    },
+    {
+      "id": "saiyan-081-saiyan-armor",
+      "number": "81",
+      "path": "public/assets/cards/saiyan-081-saiyan-armor.webp",
+      "sha": "8b9b8a503513500054139cfc6f3f2bf8d0df3036"
+    },
+    {
+      "id": "saiyan-082-tien",
+      "number": "82",
+      "path": "public/assets/cards/saiyan-082-tien.webp",
+      "sha": "8607ea20baf6710ec3e71c017c66a7e7f22f83f7"
+    },
+    {
+      "id": "saiyan-083-tien",
+      "number": "83",
+      "path": "public/assets/cards/saiyan-083-tien.webp",
+      "sha": "3286eda01273f7e81c91d7e6aac8cbdf4635cdc9"
+    },
+    {
+      "id": "saiyan-084-yamcha",
+      "number": "84",
+      "path": "public/assets/cards/saiyan-084-yamcha.webp",
+      "sha": "052fed21f72b7337373c509879a45e97fb88f879"
+    },
+    {
+      "id": "saiyan-085-yamcha",
+      "number": "85",
+      "path": "public/assets/cards/saiyan-085-yamcha.webp",
+      "sha": "51ccd3977c8f4ff1951a9c0fe45be674d214eb36"
+    },
+    {
+      "id": "saiyan-086-chi-chi",
+      "number": "86",
+      "path": "public/assets/cards/saiyan-086-chi-chi.webp",
+      "sha": "205f5896ce196e515510b11bb612982369b003d1"
+    },
+    {
+      "id": "saiyan-087-bulma",
+      "number": "87",
+      "path": "public/assets/cards/saiyan-087-bulma.webp",
+      "sha": "e75dd1a9e1a531a50c004cfac479a17306931985"
+    },
+    {
+      "id": "saiyan-088-king-kai-uniform",
+      "number": "88",
+      "path": "public/assets/cards/saiyan-088-king-kai-uniform.webp",
+      "sha": "22be6b928669ecfbd9c3c6a650757226850a41a9"
+    },
+    {
+      "id": "saiyan-089-dream-chamber-training",
+      "number": "89",
+      "path": "public/assets/cards/saiyan-089-dream-chamber-training.webp",
+      "sha": "f0d76731e17d24dfd16d1e1b659602767d1351d3"
+    },
+    {
+      "id": "saiyan-090-mothers-touch",
+      "number": "90",
+      "path": "public/assets/cards/saiyan-090-mothers-touch.webp",
+      "sha": "68c451573c5311151d47045f7fbefcf945277963"
+    },
+    {
+      "id": "saiyan-091-saiyan-energy-throw",
+      "number": "91",
+      "path": "public/assets/cards/saiyan-091-saiyan-energy-throw.webp",
+      "sha": "e77b54744590ca61627566d310fc6db723027586"
+    },
+    {
+      "id": "saiyan-092-saiyan-energy-defense",
+      "number": "92",
+      "path": "public/assets/cards/saiyan-092-saiyan-energy-defense.webp",
+      "sha": "5be4427ad5ad161fa6a764b725c49f169850e9a8"
+    },
+    {
+      "id": "saiyan-093-saiyan-mental-energy-attack",
+      "number": "93",
+      "path": "public/assets/cards/saiyan-093-saiyan-mental-energy-attack.webp",
+      "sha": "8858469d70ab40ec7942ebfe131dfdfedc136608"
+    },
+    {
+      "id": "saiyan-094-saiyan-energy-blast",
+      "number": "94",
+      "path": "public/assets/cards/saiyan-094-saiyan-energy-blast.webp",
+      "sha": "d81f654e971b0580a0233d15b5ee467066ab25fa"
+    },
+    {
+      "id": "saiyan-095-saiyan-energy-aura",
+      "number": "95",
+      "path": "public/assets/cards/saiyan-095-saiyan-energy-aura.webp",
+      "sha": "8edee54af0d3e79e28bc21e6e245da1a3ddd9cb9"
+    },
+    {
+      "id": "saiyan-096-saiyan-sweeping-defense",
+      "number": "96",
+      "path": "public/assets/cards/saiyan-096-saiyan-sweeping-defense.webp",
+      "sha": "5082f9c19c94a36b6878629778ba8a14b42da5d5"
+    },
+    {
+      "id": "saiyan-097-power-up-more",
+      "number": "97",
+      "path": "public/assets/cards/saiyan-097-power-up-more.webp",
+      "sha": "7a6a43f567ae032d91d1473aa574f426d73d0aac"
+    },
+    {
+      "id": "saiyan-098-power-up-the-most",
+      "number": "98",
+      "path": "public/assets/cards/saiyan-098-power-up-the-most.webp",
+      "sha": "bedaedfe89f88d3580462dfeb158b706721e749a"
+    },
+    {
+      "id": "saiyan-099-blazing-anger",
+      "number": "99",
+      "path": "public/assets/cards/saiyan-099-blazing-anger.webp",
+      "sha": "3600feac141d4549615cd3d2437e0bab2d4348d8"
+    },
+    {
+      "id": "saiyan-100-vegetas-suprise-defense",
+      "number": "100",
+      "path": "public/assets/cards/saiyan-100-vegetas-suprise-defense.webp",
+      "sha": "8d652756b23d991699edff20c5dde2701bf1d1a0"
+    },
+    {
+      "id": "saiyan-101-goku-honor-duel",
+      "number": "101",
+      "path": "public/assets/cards/saiyan-101-goku-honor-duel.webp",
+      "sha": "bfe118c4d3742faa9d71bd2851df7d1eb6c04a36"
+    },
+    {
+      "id": "saiyan-102-raditz-honor-duel",
+      "number": "102",
+      "path": "public/assets/cards/saiyan-102-raditz-honor-duel.webp",
+      "sha": "84997636c0fbab92947e5fc5e2b5ae00f56455f3"
+    },
+    {
+      "id": "saiyan-103-piccolo-honor-duel",
+      "number": "103",
+      "path": "public/assets/cards/saiyan-103-piccolo-honor-duel.webp",
+      "sha": "62b5cb0b0fd326cdf539d3df2f106388054c3b6d"
+    },
+    {
+      "id": "saiyan-104-chiaotzu",
+      "number": "104",
+      "path": "public/assets/cards/saiyan-104-chiaotzu.webp",
+      "sha": "4dcbb90840630d297ee0f3dd5e0b8bb085cdb168"
+    },
+    {
+      "id": "saiyan-105-chiaotzu",
+      "number": "105",
+      "path": "public/assets/cards/saiyan-105-chiaotzu.webp",
+      "sha": "c6b0d2cd8f10b3d875255907e68582c8375438de"
+    },
+    {
+      "id": "saiyan-106-yajirobe",
+      "number": "106",
+      "path": "public/assets/cards/saiyan-106-yajirobe.webp",
+      "sha": "ad6199185dd0e1b2ab1b5d52a19e442298a3f73d"
+    },
+    {
+      "id": "saiyan-107-yajirobe",
+      "number": "107",
+      "path": "public/assets/cards/saiyan-107-yajirobe.webp",
+      "sha": "a9db1117676dfcd2d47d4dc7f399c22a605a00ab"
+    },
+    {
+      "id": "saiyan-108-gokus-energy-defense",
+      "number": "108",
+      "path": "public/assets/cards/saiyan-108-gokus-energy-defense.webp",
+      "sha": "5456cf859bcad5ac69dca5d3f8202139cd70e013"
+    },
+    {
+      "id": "saiyan-109-piccolos-energy-attack",
+      "number": "109",
+      "path": "public/assets/cards/saiyan-109-piccolos-energy-attack.webp",
+      "sha": "52742ca0021d8ae0c2f06dd1b13d3e04ea211dcf"
+    },
+    {
+      "id": "saiyan-110-piccolos-physical-defense",
+      "number": "110",
+      "path": "public/assets/cards/saiyan-110-piccolos-physical-defense.webp",
+      "sha": "6fb217f8986ffa80be4d5f46c4f9b62d9086d19b"
+    },
+    {
+      "id": "saiyan-111-gohans-energy-defense",
+      "number": "111",
+      "path": "public/assets/cards/saiyan-111-gohans-energy-defense.webp",
+      "sha": "0bb76866e25f077777a97a5c94c48c57eea2e208"
+    },
+    {
+      "id": "saiyan-112-krillins-physical-defense",
+      "number": "112",
+      "path": "public/assets/cards/saiyan-112-krillins-physical-defense.webp",
+      "sha": "8529d4f9319654e612d624127d2a56c4b4e0684d"
+    },
+    {
+      "id": "saiyan-113-krillins-energy-attack",
+      "number": "113",
+      "path": "public/assets/cards/saiyan-113-krillins-energy-attack.webp",
+      "sha": "1943a671b95332789c193d146a5188892926f5f7"
+    },
+    {
+      "id": "saiyan-114-tiens-energy-defense",
+      "number": "114",
+      "path": "public/assets/cards/saiyan-114-tiens-energy-defense.webp",
+      "sha": "f27d557ab23ae333e2e0371c189b9e9b249b2cd5"
+    },
+    {
+      "id": "saiyan-115-yamchas-energy-attack",
+      "number": "115",
+      "path": "public/assets/cards/saiyan-115-yamchas-energy-attack.webp",
+      "sha": "78d24e2bf65a65e70b67f5345e8c901efa3d5f5f"
+    },
+    {
+      "id": "saiyan-116-yamchas-physical-defense",
+      "number": "116",
+      "path": "public/assets/cards/saiyan-116-yamchas-physical-defense.webp",
+      "sha": "243d882a5300c52714202a99fa25bb33de1de3a7"
+    },
+    {
+      "id": "saiyan-117-raditz-energy-wall",
+      "number": "117",
+      "path": "public/assets/cards/saiyan-117-raditz-energy-wall.webp",
+      "sha": "a66c8bb88d272710aaa6d05bbdbaeb3ea57b32d2"
+    },
+    {
+      "id": "saiyan-118-raditz-physical-defense",
+      "number": "118",
+      "path": "public/assets/cards/saiyan-118-raditz-physical-defense.webp",
+      "sha": "e1c4d19c44e98bd5c98b283142a135613a159888"
+    },
+    {
+      "id": "saiyan-119-vegetas-energy-blast",
+      "number": "119",
+      "path": "public/assets/cards/saiyan-119-vegetas-energy-blast.webp",
+      "sha": "fd69b560c706bfb1354ef06ea2e1eed83cc97e58"
+    },
+    {
+      "id": "saiyan-120-nappas-energy-aura",
+      "number": "120",
+      "path": "public/assets/cards/saiyan-120-nappas-energy-aura.webp",
+      "sha": "6fa8695cc8f32852fbc2a4c5a5ce9e82e33f5aa3"
+    },
+    {
+      "id": "saiyan-121-nappas-physical-resistance",
+      "number": "121",
+      "path": "public/assets/cards/saiyan-121-nappas-physical-resistance.webp",
+      "sha": "267ef00a699d4e01c68a24b5a4d5503d68a82e4c"
+    },
+    {
+      "id": "saiyan-122-yajirobes-energy-attack",
+      "number": "122",
+      "path": "public/assets/cards/saiyan-122-yajirobes-energy-attack.webp",
+      "sha": "fab94dc0d9314c5018e603f51593643a43663c25"
+    },
+    {
+      "id": "saiyan-123-chiaotzus-energy-manipulation",
+      "number": "123",
+      "path": "public/assets/cards/saiyan-123-chiaotzus-energy-manipulation.webp",
+      "sha": "13528d511aea919f8548e059dbffa2023a1654a5"
+    },
+    {
+      "id": "saiyan-124-red-penetrating-defense-drill",
+      "number": "124",
+      "path": "public/assets/cards/saiyan-124-red-penetrating-defense-drill.webp",
+      "sha": "fa8be7e291544d2a0d3a9ac4968329588726d0cb"
+    },
+    {
+      "id": "saiyan-125-blue-off-balancing-opponent-drill",
+      "number": "125",
+      "path": "public/assets/cards/saiyan-125-blue-off-balancing-opponent-drill.webp",
+      "sha": "5b321e67baf342d0eef92b41cd6fc9b3552df067"
+    },
+    {
+      "id": "saiyan-126-orange-lifting-drill",
+      "number": "126",
+      "path": "public/assets/cards/saiyan-126-orange-lifting-drill.webp",
+      "sha": "f8569690b2f2db13e1330197404c278560f1131c"
+    },
+    {
+      "id": "saiyan-127-black-takedown-drill",
+      "number": "127",
+      "path": "public/assets/cards/saiyan-127-black-takedown-drill.webp",
+      "sha": "acf479c227bb34dc985122082468af3e985fa96f"
+    },
+    {
+      "id": "saiyan-128-red-knee-pick-drill",
+      "number": "128",
+      "path": "public/assets/cards/saiyan-128-red-knee-pick-drill.webp",
+      "sha": "5c219e73cb1103e487f1b2fb361afd1ac29f9b32"
+    },
+    {
+      "id": "saiyan-129-blue-deceiving-drill",
+      "number": "129",
+      "path": "public/assets/cards/saiyan-129-blue-deceiving-drill.webp",
+      "sha": "5076193d2ef122cc1ce1a6d7cb5c8532ebfd0952"
+    },
+    {
+      "id": "saiyan-130-orange-tripping-drill",
+      "number": "130",
+      "path": "public/assets/cards/saiyan-130-orange-tripping-drill.webp",
+      "sha": "f99941382f5abd864fc962eb32e85fb57807e867"
+    },
+    {
+      "id": "saiyan-131-black-bear-hug-drill",
+      "number": "131",
+      "path": "public/assets/cards/saiyan-131-black-bear-hug-drill.webp",
+      "sha": "39cc379d49ed71f8c2e549aa4e2fbc6ff7272a16"
+    },
+    {
+      "id": "saiyan-132-red-rolling-drill",
+      "number": "132",
+      "path": "public/assets/cards/saiyan-132-red-rolling-drill.webp",
+      "sha": "2950b4cd8edb38253dc23f5a4a06293d7f4fa648"
+    },
+    {
+      "id": "saiyan-133-blue-reversal-drill",
+      "number": "133",
+      "path": "public/assets/cards/saiyan-133-blue-reversal-drill.webp",
+      "sha": "81395b27214913cd3152aa43d4333bfc8d3f9942"
+    },
+    {
+      "id": "saiyan-134-orange-off-balancing-drill",
+      "number": "134",
+      "path": "public/assets/cards/saiyan-134-orange-off-balancing-drill.webp",
+      "sha": "e67579ec3d04c442d0be57e73900dca128666b2c"
+    },
+    {
+      "id": "saiyan-135-black-arm-bar-drill",
+      "number": "135",
+      "path": "public/assets/cards/saiyan-135-black-arm-bar-drill.webp",
+      "sha": "9681d064f601a67ed36730b303c56beaf4db1413"
+    },
+    {
+      "id": "saiyan-136-black-free-style-drill",
+      "number": "136",
+      "path": "public/assets/cards/saiyan-136-black-free-style-drill.webp",
+      "sha": "d405429498b3cbb43a058f52caeded8b7ef2492e"
+    },
+    {
+      "id": "saiyan-137-orange-spontaneous-drill",
+      "number": "137",
+      "path": "public/assets/cards/saiyan-137-orange-spontaneous-drill.webp",
+      "sha": "092a0109c4b406488c15cb3c46487d175a6f6e2c"
+    },
+    {
+      "id": "saiyan-138-blue-cradle-drill",
+      "number": "138",
+      "path": "public/assets/cards/saiyan-138-blue-cradle-drill.webp",
+      "sha": "78b9095a8b1582901906ca4daec311a70c1bfb84"
+    },
+    {
+      "id": "saiyan-139-red-wrist-control-drill",
+      "number": "139",
+      "path": "public/assets/cards/saiyan-139-red-wrist-control-drill.webp",
+      "sha": "1034253be3777cf8d89b5b978a934024af72e66a"
+    },
+    {
+      "id": "saiyan-140-red-reading-drill",
+      "number": "140",
+      "path": "public/assets/cards/saiyan-140-red-reading-drill.webp",
+      "sha": "be765e36caac2cff0e09abe71872dec71dae5efe"
+    },
+    {
+      "id": "saiyan-141-blue-enemies-drill",
+      "number": "141",
+      "path": "public/assets/cards/saiyan-141-blue-enemies-drill.webp",
+      "sha": "ec5b7d4d8722867a34ec4aadaaa9a2610ee6abb4"
+    },
+    {
+      "id": "saiyan-142-orange-energy-drill",
+      "number": "142",
+      "path": "public/assets/cards/saiyan-142-orange-energy-drill.webp",
+      "sha": "db7440c26e4f75fd271221168b1c86961d75dfc6"
+    },
+    {
+      "id": "saiyan-143-black-physical-drill",
+      "number": "143",
+      "path": "public/assets/cards/saiyan-143-black-physical-drill.webp",
+      "sha": "26a8c5f38b6aef405df05d6cbf5b1a8352b18b9a"
+    },
+    {
+      "id": "saiyan-144-red-coordination-drill",
+      "number": "144",
+      "path": "public/assets/cards/saiyan-144-red-coordination-drill.webp",
+      "sha": "b8a33e3a4412fdc30965240be7729859f071ccef"
+    },
+    {
+      "id": "saiyan-145-blue-breakfall-drill",
+      "number": "145",
+      "path": "public/assets/cards/saiyan-145-blue-breakfall-drill.webp",
+      "sha": "1eb4f11bb5bfe497b900497deae4d3970b9d0b4c"
+    },
+    {
+      "id": "saiyan-146-orange-body-shifting-drill",
+      "number": "146",
+      "path": "public/assets/cards/saiyan-146-orange-body-shifting-drill.webp",
+      "sha": "2cdf3007659ec10816a36188456e22915393a46c"
+    },
+    {
+      "id": "saiyan-147-black-striking-drill",
+      "number": "147",
+      "path": "public/assets/cards/saiyan-147-black-striking-drill.webp",
+      "sha": "d9aefa54399a304d815ff2ee09b7cf3509249e98"
+    },
+    {
+      "id": "saiyan-148-red-pressure-point-drill",
+      "number": "148",
+      "path": "public/assets/cards/saiyan-148-red-pressure-point-drill.webp",
+      "sha": "90ccad8ab46f7d20f2fe130229730b73b0b4717a"
+    },
+    {
+      "id": "saiyan-149-meditation-drill",
+      "number": "149",
+      "path": "public/assets/cards/saiyan-149-meditation-drill.webp",
+      "sha": "9879b1e149dd81bdc4aa58a4325b5eaef9fbffbe"
+    },
+    {
+      "id": "saiyan-150-blue-neck-restraint-drill",
+      "number": "150",
+      "path": "public/assets/cards/saiyan-150-blue-neck-restraint-drill.webp",
+      "sha": "d5498bfc7d2980ecd17300c45d1ad1ae939ff66b"
+    },
+    {
+      "id": "saiyan-151-orange-joint-restraint-drill",
+      "number": "151",
+      "path": "public/assets/cards/saiyan-151-orange-joint-restraint-drill.webp",
+      "sha": "c2063652cc0136268d8e248eb431d9298008be08"
+    },
+    {
+      "id": "saiyan-152-black-defender-drill",
+      "number": "152",
+      "path": "public/assets/cards/saiyan-152-black-defender-drill.webp",
+      "sha": "b58ebfe372d8bfe3868a0ab2c0023ee34ae5eb11"
+    },
+    {
+      "id": "saiyan-153-goku-energy-blast",
+      "number": "153",
+      "path": "public/assets/cards/saiyan-153-goku-energy-blast.webp",
+      "sha": "19b49ce9bf28ef4b684d37257cb45ed08323a890"
+    },
+    {
+      "id": "saiyan-154-piccolo-sidestep",
+      "number": "154",
+      "path": "public/assets/cards/saiyan-154-piccolo-sidestep.webp",
+      "sha": "581ced30378f55deedc50ba357dc793b77bb5887"
+    },
+    {
+      "id": "saiyan-155-piccolo-defense-drill",
+      "number": "155",
+      "path": "public/assets/cards/saiyan-155-piccolo-defense-drill.webp",
+      "sha": "73d2821b1466fd2e6e3dbe9acec63baa3cafa215"
+    },
+    {
+      "id": "saiyan-156-allys-sacrifice",
+      "number": "156",
+      "path": "public/assets/cards/saiyan-156-allys-sacrifice.webp",
+      "sha": "db52a7643aec5206a2a9465c96d6706094644ecc"
+    },
+    {
+      "id": "saiyan-157-eyes-of-the-dragon",
+      "number": "157",
+      "path": "public/assets/cards/saiyan-157-eyes-of-the-dragon.webp",
+      "sha": "d2486018e462cc8919bea1bfbe66b065d22e34b6"
+    },
+    {
+      "id": "saiyan-158-goku",
+      "number": "158",
+      "path": "public/assets/cards/saiyan-158-goku.webp",
+      "sha": "d56cb043f3daa5db490ce688dcd9f57634138749"
+    },
+    {
+      "id": "saiyan-159-goku",
+      "number": "159",
+      "path": "public/assets/cards/saiyan-159-goku.webp",
+      "sha": "5ff91d88ad115b4d13b4ef9fe28c16ca6ed95df4"
+    },
+    {
+      "id": "saiyan-160-goku",
+      "number": "160",
+      "path": "public/assets/cards/saiyan-160-goku.webp",
+      "sha": "bd5622e572c499fa4fe94ae1b2bd07db7100492f"
+    },
+    {
+      "id": "saiyan-161-piccolo",
+      "number": "161",
+      "path": "public/assets/cards/saiyan-161-piccolo.webp",
+      "sha": "e9304c9511a2eac4dd236874348a06faacb2c4b6"
+    },
+    {
+      "id": "saiyan-162-piccolo",
+      "number": "162",
+      "path": "public/assets/cards/saiyan-162-piccolo.webp",
+      "sha": "a9e914ebe68d645d7e35371ab06cd96d4f59754d"
+    },
+    {
+      "id": "saiyan-163-piccolo",
+      "number": "163",
+      "path": "public/assets/cards/saiyan-163-piccolo.webp",
+      "sha": "8360be3b9694c902a3d9616d8ebb99f2a1608877"
+    },
+    {
+      "id": "saiyan-164-gohan",
+      "number": "164",
+      "path": "public/assets/cards/saiyan-164-gohan.webp",
+      "sha": "04ba80526f69f480a9c6faf3f297e0d068d31241"
+    },
+    {
+      "id": "saiyan-165-gohan",
+      "number": "165",
+      "path": "public/assets/cards/saiyan-165-gohan.webp",
+      "sha": "18383818506a562f51bb468e387b66f044ecd224"
+    },
+    {
+      "id": "saiyan-166-gohan",
+      "number": "166",
+      "path": "public/assets/cards/saiyan-166-gohan.webp",
+      "sha": "0bcb474ca39126a3c6fc2e76743300704d3a318c"
+    },
+    {
+      "id": "saiyan-167-krillin",
+      "number": "167",
+      "path": "public/assets/cards/saiyan-167-krillin.webp",
+      "sha": "c74d3b362c31e216edc99b6bac154304dbf2315d"
+    },
+    {
+      "id": "saiyan-168-krillin",
+      "number": "168",
+      "path": "public/assets/cards/saiyan-168-krillin.webp",
+      "sha": "c62e64d75bb9f33899e364da4df664d81c3f263c"
+    },
+    {
+      "id": "saiyan-169-krillin",
+      "number": "169",
+      "path": "public/assets/cards/saiyan-169-krillin.webp",
+      "sha": "361e0e78aaf8e81d69fb6623f8e25fcce06403b0"
+    },
+    {
+      "id": "saiyan-170-raditz",
+      "number": "170",
+      "path": "public/assets/cards/saiyan-170-raditz.webp",
+      "sha": "e818ec665ed7b74f62b28003c5d1a1d4751c68d9"
+    },
+    {
+      "id": "saiyan-171-raditz",
+      "number": "171",
+      "path": "public/assets/cards/saiyan-171-raditz.webp",
+      "sha": "734e5b1cfbf1e30c84b641bc735f2f7d5e11642f"
+    },
+    {
+      "id": "saiyan-172-raditz",
+      "number": "172",
+      "path": "public/assets/cards/saiyan-172-raditz.webp",
+      "sha": "7a6630aa4e6902be3f77a1298dc7b2b10b046f92"
+    },
+    {
+      "id": "saiyan-173-vegeta",
+      "number": "173",
+      "path": "public/assets/cards/saiyan-173-vegeta.webp",
+      "sha": "57c0a93867568f0774029d820dd0db3180ff7811"
+    },
+    {
+      "id": "saiyan-174-vegeta",
+      "number": "174",
+      "path": "public/assets/cards/saiyan-174-vegeta.webp",
+      "sha": "5cb089bf37f0b0fc5d2ae3f470ec0a5bc54a5a5c"
+    },
+    {
+      "id": "saiyan-175-vegeta",
+      "number": "175",
+      "path": "public/assets/cards/saiyan-175-vegeta.webp",
+      "sha": "11015a9a691947d418dcdb206b0a2754457e8c81"
+    },
+    {
+      "id": "saiyan-176-nappa",
+      "number": "176",
+      "path": "public/assets/cards/saiyan-176-nappa.webp",
+      "sha": "5cb65028f9f0625be1fee9d26fcb7c1b684c58a0"
+    },
+    {
+      "id": "saiyan-177-nappa",
+      "number": "177",
+      "path": "public/assets/cards/saiyan-177-nappa.webp",
+      "sha": "f0d1d7a6c785d11ca56ff3a524c6cd6d8a73a776"
+    },
+    {
+      "id": "saiyan-178-nappa",
+      "number": "178",
+      "path": "public/assets/cards/saiyan-178-nappa.webp",
+      "sha": "f2fd3159fd9a3dc190e912e962b745d86c263f35"
+    },
+    {
+      "id": "saiyan-179-goku-lvl-1-ht",
+      "number": "179",
+      "path": "public/assets/cards/saiyan-179-goku-lvl-1-ht.webp",
+      "sha": "119d3c6f667ea9b56515929512aef880e418e824"
+    },
+    {
+      "id": "saiyan-180-piccolo-lvl-1-ht",
+      "number": "180",
+      "path": "public/assets/cards/saiyan-180-piccolo-lvl-1-ht.webp",
+      "sha": "3659517db73e9429cae8179a4a5409e00d596889"
+    },
+    {
+      "id": "saiyan-181-gohan-lvl-1-ht",
+      "number": "181",
+      "path": "public/assets/cards/saiyan-181-gohan-lvl-1-ht.webp",
+      "sha": "fff28dc7d82f0067d2bfee22b8f4c15891ada864"
+    },
+    {
+      "id": "saiyan-182-krillin-lvl-1-ht",
+      "number": "182",
+      "path": "public/assets/cards/saiyan-182-krillin-lvl-1-ht.webp",
+      "sha": "3f07fa8b394815f7465a660d1bb40c66c7f5238c"
+    },
+    {
+      "id": "saiyan-183-raditz-lvl-1-ht",
+      "number": "183",
+      "path": "public/assets/cards/saiyan-183-raditz-lvl-1-ht.webp",
+      "sha": "335ae41561349b1834936245af8c1973cbcd1abf"
+    },
+    {
+      "id": "saiyan-184-vegeta-lvl-1-ht",
+      "number": "184",
+      "path": "public/assets/cards/saiyan-184-vegeta-lvl-1-ht.webp",
+      "sha": "725e8b8176108a1bee227b67840ffba165579951"
+    },
+    {
+      "id": "saiyan-185-nappa-lvl-1-ht",
+      "number": "185",
+      "path": "public/assets/cards/saiyan-185-nappa-lvl-1-ht.webp",
+      "sha": "1dcf377c9d525e96040cc4526ba7df9380d471bf"
+    },
+    {
+      "id": "saiyan-186-earth-dragon-ball-6",
+      "number": "186",
+      "path": "public/assets/cards/saiyan-186-earth-dragon-ball-6.webp",
+      "sha": "711ff5550773f006fb5f0675f1a18aaeae9bee09"
+    },
+    {
+      "id": "saiyan-187-earth-dragon-ball-7",
+      "number": "187",
+      "path": "public/assets/cards/saiyan-187-earth-dragon-ball-7.webp",
+      "sha": "080efc6af4a2e762af375e2fa80c0839610ecc6c"
+    },
+    {
+      "id": "saiyan-188-earth-dragon-ball-capture",
+      "number": "188",
+      "path": "public/assets/cards/saiyan-188-earth-dragon-ball-capture.webp",
+      "sha": "f3dee4fb39152b7053d0d8a83c087206267a7a0f"
+    },
+    {
+      "id": "saiyan-189-earth-dragon-ball-combat",
+      "number": "189",
+      "path": "public/assets/cards/saiyan-189-earth-dragon-ball-combat.webp",
+      "sha": "5bde62ac6f16213251821e292f600057844cd0b5"
+    },
+    {
+      "id": "saiyan-190-enraged",
+      "number": "190",
+      "path": "public/assets/cards/saiyan-190-enraged.webp",
+      "sha": "b972dc4f6c3d46078053a3dbe01a1f45ddaaadf7"
+    },
+    {
+      "id": "saiyan-191-a-beginners-heart-is-dedicated",
+      "number": "191",
+      "path": "public/assets/cards/saiyan-191-a-beginners-heart-is-dedicated.webp",
+      "sha": "9d67b18777b5a75b8a9d495b48e07932c68d68d5"
+    },
+    {
+      "id": "saiyan-192-teaching-the-unteachable-forces-observation",
+      "number": "192",
+      "path": "public/assets/cards/saiyan-192-teaching-the-unteachable-forces-observation.webp",
+      "sha": "59d44223eecbe21af94405e87fa3ad7c3a8a619b"
+    },
+    {
+      "id": "saiyan-193-respect-the-spirit",
+      "number": "193",
+      "path": "public/assets/cards/saiyan-193-respect-the-spirit.webp",
+      "sha": "7a9793c763c4b5d6bad2b3062bb985b101fb5e5f"
+    },
+    {
+      "id": "saiyan-194-unselfish-behavior-is-best",
+      "number": "194",
+      "path": "public/assets/cards/saiyan-194-unselfish-behavior-is-best.webp",
+      "sha": "da01e780c5410a6c6b5e63ff009a6c12025dec7b"
+    },
+    {
+      "id": "saiyan-195-hero-advantage",
+      "number": "195",
+      "path": "public/assets/cards/saiyan-195-hero-advantage.webp",
+      "sha": "82c4918f6df147bc950b452a68a66cc5c44494f5"
+    },
+    {
+      "id": "saiyan-196-saiyan-honor-quest",
+      "number": "196",
+      "path": "public/assets/cards/saiyan-196-saiyan-honor-quest.webp",
+      "sha": "ba8c48607eefb2eba56158db7a77c48c332aae47"
+    },
+    {
+      "id": "saiyan-197-saiyan-battle-terms",
+      "number": "197",
+      "path": "public/assets/cards/saiyan-197-saiyan-battle-terms.webp",
+      "sha": "a0b02080d20673a21973bdf1c22852cf0c7bb94b"
+    },
+    {
+      "id": "saiyan-198-saiyan-appraisal-manuever",
+      "number": "198",
+      "path": "public/assets/cards/saiyan-198-saiyan-appraisal-manuever.webp",
+      "sha": "8e916b8821217e3cee11619e15a7a1aa3bf4e4d8"
+    },
+    {
+      "id": "saiyan-199-dream-fighting",
+      "number": "199",
+      "path": "public/assets/cards/saiyan-199-dream-fighting.webp",
+      "sha": "b93d2c4e800baccc975ba9eba216e439debe8d96"
+    },
+    {
+      "id": "saiyan-200-cutting-the-tail",
+      "number": "200",
+      "path": "public/assets/cards/saiyan-200-cutting-the-tail.webp",
+      "sha": "7acc34ee3b02dbc1ea8f8081b10142fe7238288c"
+    },
+    {
+      "id": "saiyan-201-the-tail-grows-back",
+      "number": "201",
+      "path": "public/assets/cards/saiyan-201-the-tail-grows-back.webp",
+      "sha": "cf70a08e1bb350b8d88b605971f57ce03b77be65"
+    },
+    {
+      "id": "saiyan-202-gokus-lucky-break",
+      "number": "202",
+      "path": "public/assets/cards/saiyan-202-gokus-lucky-break.webp",
+      "sha": "68df0d6b2ca25bb84f84554de5144f6f50c6acda"
+    },
+    {
+      "id": "saiyan-203-saiyan-truce-card",
+      "number": "203",
+      "path": "public/assets/cards/saiyan-203-saiyan-truce-card.webp",
+      "sha": "d6296a600c0e5ba4caae0a3b5e82922b48b8e822"
+    },
+    {
+      "id": "saiyan-204-battle-pausing",
+      "number": "204",
+      "path": "public/assets/cards/saiyan-204-battle-pausing.webp",
+      "sha": "dc9346966b50b349df5e678d70caef68efa5e953"
+    },
+    {
+      "id": "saiyan-205-grabbing-the-tail",
+      "number": "205",
+      "path": "public/assets/cards/saiyan-205-grabbing-the-tail.webp",
+      "sha": "b2fa9b8c0b34a6293aa8a30f7c7e924480463492"
+    },
+    {
+      "id": "saiyan-206-nappas-blinding-stare",
+      "number": "206",
+      "path": "public/assets/cards/saiyan-206-nappas-blinding-stare.webp",
+      "sha": "9af504a95859c089fdde5e630f12b94f82f2b636"
+    },
+    {
+      "id": "saiyan-207-power-gifting",
+      "number": "207",
+      "path": "public/assets/cards/saiyan-207-power-gifting.webp",
+      "sha": "b649bcafc072cc176549ee303be731145466320b"
+    },
+    {
+      "id": "saiyan-208-terrible-wounds",
+      "number": "208",
+      "path": "public/assets/cards/saiyan-208-terrible-wounds.webp",
+      "sha": "29e57bef7312e6e61b4a6b6114879027378d9818"
+    },
+    {
+      "id": "saiyan-209-broken-scouter",
+      "number": "209",
+      "path": "public/assets/cards/saiyan-209-broken-scouter.webp",
+      "sha": "7e8e219de09a20f4718199b5f7480d3cd774a61c"
+    },
+    {
+      "id": "saiyan-210-raditz-flying-kick",
+      "number": "210",
+      "path": "public/assets/cards/saiyan-210-raditz-flying-kick.webp",
+      "sha": "a3d737c5f2eef8294c8967c8fff9b74bdd021c98"
+    },
+    {
+      "id": "saiyan-211-tien-mind-reading-trick",
+      "number": "211",
+      "path": "public/assets/cards/saiyan-211-tien-mind-reading-trick.webp",
+      "sha": "c5c8998960bcdcefe11718d6f8ce8fb81db45f2e"
+    },
+    {
+      "id": "saiyan-212-piccolos-flight",
+      "number": "212",
+      "path": "public/assets/cards/saiyan-212-piccolos-flight.webp",
+      "sha": "302127bc4a204a5c4c58202e5b5da8534c6906b0"
+    },
+    {
+      "id": "saiyan-213-plant-two-saibaimen",
+      "number": "213",
+      "path": "public/assets/cards/saiyan-213-plant-two-saibaimen.webp",
+      "sha": "ba1b7f4eb08ffb3260414fd9678e5a42b7282fcc"
+    },
+    {
+      "id": "saiyan-214-gohans-father-save",
+      "number": "214",
+      "path": "public/assets/cards/saiyan-214-gohans-father-save.webp",
+      "sha": "7f89a8ecabe2613daa24d57e66b6cb0cbfbe4677"
+    },
+    {
+      "id": "saiyan-215-krillins-drill",
+      "number": "215",
+      "path": "public/assets/cards/saiyan-215-krillins-drill.webp",
+      "sha": "16d60052e5d8050715d14b3d0cac4558156a0249"
+    },
+    {
+      "id": "saiyan-216-krillins-energy-disk",
+      "number": "216",
+      "path": "public/assets/cards/saiyan-216-krillins-energy-disk.webp",
+      "sha": "8b25bb25cfa25dbb0e3f8bba1a63d26afb39f0cd"
+    },
+    {
+      "id": "saiyan-217-ribs-broken",
+      "number": "217",
+      "path": "public/assets/cards/saiyan-217-ribs-broken.webp",
+      "sha": "f8e9069bb821c26f38559322ee20cf29798ff67f"
+    },
+    {
+      "id": "saiyan-218-unexpected-allies",
+      "number": "218",
+      "path": "public/assets/cards/saiyan-218-unexpected-allies.webp",
+      "sha": "1323c11c3848997a45620ce9cdeecf66d972f322"
+    },
+    {
+      "id": "saiyan-219-raditz-energy-burst",
+      "number": "219",
+      "path": "public/assets/cards/saiyan-219-raditz-energy-burst.webp",
+      "sha": "1155ce97c758b56ef4d03c05424d2f9228767ad9"
+    },
+    {
+      "id": "saiyan-220-vegetas-stance",
+      "number": "220",
+      "path": "public/assets/cards/saiyan-220-vegetas-stance.webp",
+      "sha": "f3fb2449fec3fb0e2c9ed9e758730679701cb8e0"
+    },
+    {
+      "id": "saiyan-221-vegetas-quickness-drill",
+      "number": "221",
+      "path": "public/assets/cards/saiyan-221-vegetas-quickness-drill.webp",
+      "sha": "55c938092e017d358b36714b49c28debe9e41347"
+    },
+    {
+      "id": "saiyan-222-bulma-finds-a-dragon-ball",
+      "number": "222",
+      "path": "public/assets/cards/saiyan-222-bulma-finds-a-dragon-ball.webp",
+      "sha": "311fc8d8458ca3b8c0bfdc6476b6ddeca0890fe3"
+    },
+    {
+      "id": "saiyan-223-bulma-finds-a-drill",
+      "number": "223",
+      "path": "public/assets/cards/saiyan-223-bulma-finds-a-drill.webp",
+      "sha": "14c2492c187be3ff590b5b5cffd1fdbb0a20e7fe"
+    },
+    {
+      "id": "saiyan-224-baba-witch-viewing-drill",
+      "number": "224",
+      "path": "public/assets/cards/saiyan-224-baba-witch-viewing-drill.webp",
+      "sha": "9fa2233c1a2c0b239b524f6d0aeed0acf509e77c"
+    },
+    {
+      "id": "saiyan-225-babas-energy-blast",
+      "number": "225",
+      "path": "public/assets/cards/saiyan-225-babas-energy-blast.webp",
+      "sha": "cafe50112f969b720cef0fd2e6f950e5f4afedac"
+    },
+    {
+      "id": "saiyan-226-t-rex-defense",
+      "number": "226",
+      "path": "public/assets/cards/saiyan-226-t-rex-defense.webp",
+      "sha": "0ce72272c0900c9431225ee1005c714f64b6f644"
+    },
+    {
+      "id": "saiyan-227-t-rex-offense",
+      "number": "227",
+      "path": "public/assets/cards/saiyan-227-t-rex-offense.webp",
+      "sha": "d1c8aa64745b4c3f8bcc0ce486feaffd1807e3fc"
+    },
+    {
+      "id": "saiyan-228-vegetas-plans",
+      "number": "228",
+      "path": "public/assets/cards/saiyan-228-vegetas-plans.webp",
+      "sha": "e4c0bfae6e65268152dfe4ab863a430904748237"
+    },
+    {
+      "id": "saiyan-229-ally-wins",
+      "number": "229",
+      "path": "public/assets/cards/saiyan-229-ally-wins.webp",
+      "sha": "752210cec7f403aff9b1176f5f73df3cfd35b270"
+    },
+    {
+      "id": "saiyan-230-chiaotzus-drill",
+      "number": "230",
+      "path": "public/assets/cards/saiyan-230-chiaotzus-drill.webp",
+      "sha": "bab9f9d77efa74f7b66fd34c536e740bc3406982"
+    }
+  ],
+  "publishedCount": 266,
+  "publishedNumbers": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "62",
+    "63",
+    "64",
+    "65",
+    "66",
+    "67",
+    "68",
+    "69",
+    "70",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "80",
+    "81",
+    "82",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "90",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95",
+    "96",
+    "97",
+    "98",
+    "99",
+    "100",
+    "101",
+    "102",
+    "103",
+    "104",
+    "105",
+    "106",
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112",
+    "113",
+    "114",
+    "115",
+    "116",
+    "117",
+    "118",
+    "119",
+    "120",
+    "121",
+    "122",
+    "123",
+    "124",
+    "125",
+    "126",
+    "127",
+    "128",
+    "129",
+    "130",
+    "131",
+    "132",
+    "133",
+    "134",
+    "135",
+    "136",
+    "137",
+    "138",
+    "139",
+    "140",
+    "141",
+    "142",
+    "143",
+    "144",
+    "145",
+    "146",
+    "147",
+    "148",
+    "149",
+    "150",
+    "151",
+    "152",
+    "153",
+    "154",
+    "155",
+    "156",
+    "157",
+    "158",
+    "159",
+    "160",
+    "161",
+    "162",
+    "163",
+    "164",
+    "165",
+    "166",
+    "167",
+    "168",
+    "169",
+    "170",
+    "171",
+    "172",
+    "173",
+    "174",
+    "175",
+    "176",
+    "177",
+    "178",
+    "179",
+    "180",
+    "181",
+    "182",
+    "183",
+    "184",
+    "185",
+    "186",
+    "187",
+    "188",
+    "189",
+    "190",
+    "191",
+    "192",
+    "193",
+    "194",
+    "195",
+    "196",
+    "197",
+    "198",
+    "199",
+    "200",
+    "201",
+    "202",
+    "203",
+    "204",
+    "205",
+    "206",
+    "207",
+    "208",
+    "209",
+    "210",
+    "211",
+    "212",
+    "213",
+    "214",
+    "215",
+    "216",
+    "217",
+    "218",
+    "219",
+    "220",
+    "221",
+    "222",
+    "223",
+    "224",
+    "225",
+    "226",
+    "227",
+    "228",
+    "229",
+    "230",
+    "231",
+    "232",
+    "233",
+    "234",
+    "235",
+    "236",
+    "237",
+    "238",
+    "239",
+    "240",
+    "241",
+    "242",
+    "243",
+    "244",
+    "245",
+    "246",
+    "247",
+    "248",
+    "249",
+    "250",
+    "P1",
+    "P1",
+    "P2",
+    "P2",
+    "P3",
+    "P3",
+    "P4",
+    "P4",
+    "P4",
+    "P5",
+    "P5",
+    "P6",
+    "P6",
+    "P7",
+    "P7",
+    "P115"
+  ],
+  "next": "Complete set catalog: #1–250 and all 16 promo/print variants. Personality theme refresh in progress."
+}

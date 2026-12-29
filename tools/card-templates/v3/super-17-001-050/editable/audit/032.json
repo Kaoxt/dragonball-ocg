@@ -1,0 +1,79 @@
+{
+  "id": "super-17-032-orange-wish",
+  "number": "32",
+  "svg_sha256": "efd425dab895527d87c0f9449953e7c297a23877fac4d3f0025119882a706b14",
+  "art_sha256": "258d7948ca0d2ce1c5fdd04fa34a275b497471fe684b298fcbde961002ffb87e",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 2
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. POWER: Play a",
+      "baseline": 1049.3,
+      "width": 488.57900000000006,
+      "icon_inline": false
+    },
+    {
+      "text": "Drill from your discard pile.",
+      "baseline": 1108.3,
+      "width": 483.72800000000007,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "dfdb65befdc33c57a29c7467049da8b1252f64707a9b16e1858955df6b759dd1",
+      "sha256": "5e7d36af6b4a07ce8f68bdcd2b96f69b1adb7761bdb09588f1c8855958279242",
+      "bytes": 1604182,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "65939494f99f4dcaf242852b8a0d5c747fae3fefaac9889780d48277bd5258e5",
+      "sha256": "6d07c07a0e5328d4b13015484d411e95e006080203adc490aecce677d95b8431",
+      "bytes": 5337776,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7164,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28125,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

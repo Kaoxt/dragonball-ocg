@@ -1,0 +1,97 @@
+{
+  "id": "super-17-026-mass-travel",
+  "number": "26",
+  "svg_sha256": "dea024a04543a66d16b59e4f9ca78c86031e6ff9b5259777765cb5256d2528d6",
+  "art_sha256": "451ca024372723bed70c5533a42856808d766d106b69f974960aee31b0e1f6e8",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.88,
+  "rules": [
+    {
+      "text": "Endurance 2. POWER: Discard 2 cards from your hand.",
+      "baseline": 1049.3,
+      "width": 844.03088,
+      "icon_inline": false
+    },
+    {
+      "text": "For each Saiyan Heritage Ally you have in play that has",
+      "baseline": 1108.3,
+      "width": 854.6383999999998,
+      "icon_inline": false
+    },
+    {
+      "text": "not taken control of Combat this turn, you may search",
+      "baseline": 1167.3,
+      "width": 844.5052,
+      "icon_inline": false
+    },
+    {
+      "text": "your Life Deck for a level 1 Ally and play it. Your Saiyan",
+      "baseline": 1226.3,
+      "width": 852.13744,
+      "icon_inline": false
+    },
+    {
+      "text": "Heritage Allies cannot take control of Combat this turn.",
+      "baseline": 1285.3,
+      "width": 860.7614399999999,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "9630fb73a16442a762e4dabd856c1d216f082ffe091d6fb99b0334b71c43c4eb",
+      "sha256": "9371da68b6e160e176cdeb7501bab4cc88c429ce20d1fcd94d3cb2737b7eba08",
+      "bytes": 1852468,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "236d04ffa3f998fc5e77a60e02740d0a77f53cc37a99789073304bdab01b69c6",
+      "sha256": "bc768ef92388f87fcff0ae8ec22c7d4e43bc913fd424272a357fdd216fb15f79",
+      "bytes": 6197236,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

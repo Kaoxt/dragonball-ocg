@@ -1,0 +1,407 @@
+{
+  "base": "c65d5a357649691d48a0c38253c6137ddcc3e6ba",
+  "art_window": [
+    40,
+    166,
+    801,
+    759
+  ],
+  "updated": [
+    {
+      "number": "82",
+      "name": "Tien",
+      "path": "public/assets/cards/saiyan-082-tien.webp",
+      "sha": "8873a1841a14476dce8446171c99718f3f23ad50",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "83",
+      "name": "Tien",
+      "path": "public/assets/cards/saiyan-083-tien.webp",
+      "sha": "6c2b9242937b6caf5fc9682c1f9d9faf0f847536",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "84",
+      "name": "Yamcha",
+      "path": "public/assets/cards/saiyan-084-yamcha.webp",
+      "sha": "c294952b9356e89384e424883b2f89a2a966d1db",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "85",
+      "name": "Yamcha",
+      "path": "public/assets/cards/saiyan-085-yamcha.webp",
+      "sha": "a16b723bff7a99a257d8516961b8670bf111a006",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "86",
+      "name": "Chi-Chi",
+      "path": "public/assets/cards/saiyan-086-chi-chi.webp",
+      "sha": "28d5f1ca00e40fefab2f486b810e11ebcbad6779",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "87",
+      "name": "Bulma",
+      "path": "public/assets/cards/saiyan-087-bulma.webp",
+      "sha": "6041f4cd68d934555b39519cb45737fdde5827a6",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "104",
+      "name": "Chiaotzu",
+      "path": "public/assets/cards/saiyan-104-chiaotzu.webp",
+      "sha": "09d5255769e8a3b6e8bf77ebb313d483a0d10f0c",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "105",
+      "name": "Chiaotzu",
+      "path": "public/assets/cards/saiyan-105-chiaotzu.webp",
+      "sha": "79aca848bebd99c3837ec3aac9e3326ab7d289a6",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "106",
+      "name": "Yajirobe",
+      "path": "public/assets/cards/saiyan-106-yajirobe.webp",
+      "sha": "07446032f61c2bae997af69305091a8c5a88e04a",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "107",
+      "name": "Yajirobe",
+      "path": "public/assets/cards/saiyan-107-yajirobe.webp",
+      "sha": "fe9893d03fe484ee6361afc86a28b11dc9fcbdeb",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "158",
+      "name": "Goku",
+      "path": "public/assets/cards/saiyan-158-goku.webp",
+      "sha": "56ae679325d5b619feb1cd2c5e2be0c1b2ca31c9",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "159",
+      "name": "Goku",
+      "path": "public/assets/cards/saiyan-159-goku.webp",
+      "sha": "b8dff81ba66ed85741ea85e7570394203b3a4ea2",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "160",
+      "name": "Goku",
+      "path": "public/assets/cards/saiyan-160-goku.webp",
+      "sha": "b644f8cffb950a1100a42b462090370cc389db73",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "161",
+      "name": "Piccolo",
+      "path": "public/assets/cards/saiyan-161-piccolo.webp",
+      "sha": "6945ffcba8a5acf3ef577bf7509b0f90784979e7",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "162",
+      "name": "Piccolo",
+      "path": "public/assets/cards/saiyan-162-piccolo.webp",
+      "sha": "6177e529aa42437184d9fbf2814d7c2c8ab89de3",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "163",
+      "name": "Piccolo",
+      "path": "public/assets/cards/saiyan-163-piccolo.webp",
+      "sha": "8e16279f72c688566bc9c09e4cb92e3e9713a44b",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "164",
+      "name": "Gohan",
+      "path": "public/assets/cards/saiyan-164-gohan.webp",
+      "sha": "026585be0c8b21a7168cfff55845676be800547b",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "165",
+      "name": "Gohan",
+      "path": "public/assets/cards/saiyan-165-gohan.webp",
+      "sha": "525d418ccc5986893f7f0824c262de639a5efff2",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "166",
+      "name": "Gohan",
+      "path": "public/assets/cards/saiyan-166-gohan.webp",
+      "sha": "def7660736ad2c6803d6fdf7b403f4861d762f02",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "167",
+      "name": "Krillin",
+      "path": "public/assets/cards/saiyan-167-krillin.webp",
+      "sha": "da1df302e3bb370d692ffaa233c2cc5b2fce51f6",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "168",
+      "name": "Krillin",
+      "path": "public/assets/cards/saiyan-168-krillin.webp",
+      "sha": "33d50be827dc305347dd133f49f7b9c7c33928fd",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "169",
+      "name": "Krillin",
+      "path": "public/assets/cards/saiyan-169-krillin.webp",
+      "sha": "3f50e7efac6ef8acdd859f8e45fa35b53f9a0828",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "170",
+      "name": "Raditz",
+      "path": "public/assets/cards/saiyan-170-raditz.webp",
+      "sha": "cb95bc12060807953b7f6bb98dc0ec8e2d085ca5",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "171",
+      "name": "Raditz",
+      "path": "public/assets/cards/saiyan-171-raditz.webp",
+      "sha": "ca8286c02e92cd0f949d4b2a70bfc024143cd93b",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "172",
+      "name": "Raditz",
+      "path": "public/assets/cards/saiyan-172-raditz.webp",
+      "sha": "81a63738c08a241b44a0a00cf2ab5eb41626cff5",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "173",
+      "name": "Vegeta",
+      "path": "public/assets/cards/saiyan-173-vegeta.webp",
+      "sha": "baa296341bd26511f982e0ac725efbebd33649b6",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "174",
+      "name": "Vegeta",
+      "path": "public/assets/cards/saiyan-174-vegeta.webp",
+      "sha": "b419c68cb5c157b7be439232ba5740191c64e93c",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "175",
+      "name": "Vegeta",
+      "path": "public/assets/cards/saiyan-175-vegeta.webp",
+      "sha": "f2a0503cd979b4d169e5e3559f5e755cf42243d9",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "176",
+      "name": "Nappa",
+      "path": "public/assets/cards/saiyan-176-nappa.webp",
+      "sha": "d22e3c197380cca4617a183de96666b85c63099a",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "177",
+      "name": "Nappa",
+      "path": "public/assets/cards/saiyan-177-nappa.webp",
+      "sha": "dd6fd97a33150fae02ca2ba4025ee4546fd64f44",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "178",
+      "name": "Nappa",
+      "path": "public/assets/cards/saiyan-178-nappa.webp",
+      "sha": "d6842d3d7adb6f24b69b0d1458213a8ba59421a4",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "179",
+      "name": "Goku",
+      "path": "public/assets/cards/saiyan-179-goku-lvl-1-ht.webp",
+      "sha": "7b043039f5cc561d1371f660cc0bf9795e6857f6",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "180",
+      "name": "Piccolo",
+      "path": "public/assets/cards/saiyan-180-piccolo-lvl-1-ht.webp",
+      "sha": "675bcd0386f483d1e66e46fe6199e5234b008415",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "181",
+      "name": "Gohan",
+      "path": "public/assets/cards/saiyan-181-gohan-lvl-1-ht.webp",
+      "sha": "be615c61ad881dcc18d19732bb368698f6357706",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "182",
+      "name": "Krillin",
+      "path": "public/assets/cards/saiyan-182-krillin-lvl-1-ht.webp",
+      "sha": "fe4854bb29095d3dedf6d81bdaff9903fb9f80c0",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "183",
+      "name": "Raditz",
+      "path": "public/assets/cards/saiyan-183-raditz-lvl-1-ht.webp",
+      "sha": "8efe1eb583164d3b26851ebeb9b55b10e14a6b43",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "184",
+      "name": "Vegeta",
+      "path": "public/assets/cards/saiyan-184-vegeta-lvl-1-ht.webp",
+      "sha": "427c1246c492d06e197a82b427cb01acb2f23d12",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "185",
+      "name": "Nappa",
+      "path": "public/assets/cards/saiyan-185-nappa-lvl-1-ht.webp",
+      "sha": "234ce2eb5108f1710907f466f2129c75d2e57b8d",
+      "source_commit": "0c5ae087ceaabded76f282fc1b9f6beccf6309a4",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "243",
+      "name": "Saibaimen",
+      "path": "public/assets/cards/saiyan-243-saibaimen.webp",
+      "sha": "e0693cdcebbd17cd358fb6795c62b60bb612d76a",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "244",
+      "name": "Saibaimen",
+      "path": "public/assets/cards/saiyan-244-saibaimen.webp",
+      "sha": "83ec471915ad3456c68460f807fad5054fd0b1b7",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "245",
+      "name": "Saibaimen",
+      "path": "public/assets/cards/saiyan-245-saibaimen.webp",
+      "sha": "bbe6985bbbdb69c325182bb5eb8cc28c5e4c9e51",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "246",
+      "name": "Saibaimen",
+      "path": "public/assets/cards/saiyan-246-saibaimen.webp",
+      "sha": "cf780646d0fc637c1312b6960eae42868e7c58ed",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P1",
+      "name": "Goku",
+      "path": "public/assets/cards/saiyan-0P1-goku-silver-variant.webp",
+      "sha": "86696b4ff004d5948c2e7bbd414f081553ca0f3e",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P2",
+      "name": "Piccolo",
+      "path": "public/assets/cards/saiyan-0P2-piccolo-silver-variant.webp",
+      "sha": "ef9f67079fbe10bf6721d0f1367c9c703f09a680",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P3",
+      "name": "Vegeta",
+      "path": "public/assets/cards/saiyan-0P3-vegeta-silver-variant.webp",
+      "sha": "44ff31dc6dba67680bd491a3be39962c6895797d",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P4",
+      "name": "Raditz",
+      "path": "public/assets/cards/saiyan-0P4-raditz-silver-variant.webp",
+      "sha": "b5b6a5298a12680242e065b8701c315415939332",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P5",
+      "name": "Gohan",
+      "path": "public/assets/cards/saiyan-0P5-gohan-silver-variant.webp",
+      "sha": "4acaecedf8ffd2dbc3c4df428a59d118a300f343",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P6",
+      "name": "Krillin",
+      "path": "public/assets/cards/saiyan-0P6-krillin-silver-variant.webp",
+      "sha": "00ec63a9a2020cb617eb91483119122d7887ab23",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    },
+    {
+      "number": "P7",
+      "name": "Nappa",
+      "path": "public/assets/cards/saiyan-0P7-nappa-silver-variant.webp",
+      "sha": "532accbab7f8c18093262b4082fa3d827b441e7b",
+      "source_commit": "c5ccdf8fbb9a393ad5a58fb6930dca3f2022fcfe",
+      "protected_pixels_unchanged": true
+    }
+  ],
+  "total": 49,
+  "prepared_count": 49,
+  "publication_status": "Published with explicit user approval in batches of at most ten",
+  "published_count": 49
+}

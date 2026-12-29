@@ -1,0 +1,79 @@
+{
+  "id": "super-17-066-bulla-the-interested",
+  "number": "66",
+  "svg_sha256": "ac67a303b9d2dd0cf549b483b5e684c737b4b0fed95b047b863deca9537a3837",
+  "art_sha256": "1cb48aa53ed5bd128d205454149d059cef0c6c92b0acc9ba2c5ab2c0c59d451a",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 2
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "POWER: If you have Bulma and Vegeta in play,",
+      "baseline": 1049.3,
+      "width": 810.558,
+      "icon_inline": false
+    },
+    {
+      "text": "discard one of your opponent\u2019s Drills in play.",
+      "baseline": 1108.3,
+      "width": 788.459,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "f094f5609b3c0b951e7ec1c631e1079889371b81f434122e03aa6c2300ae297d",
+      "sha256": "1aa632114d3a8def70ba7a9957763e98b31c7bb4db9860cd0921de7cab61eb99",
+      "bytes": 1606118,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "405c2b81cb49960a0a3d30de29d8c9f53ac47f38ebe314037fc1e9733bef330e",
+      "sha256": "90ac23ed2bab9372fa16dcee76723bb0686f2bdc3e1cc523246038815f87d798",
+      "bytes": 5316520,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

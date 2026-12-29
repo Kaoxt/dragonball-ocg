@@ -1,0 +1,85 @@
+{
+  "id": "super-17-080-maron",
+  "number": "80",
+  "svg_sha256": "e6a608a3b24ff32d421701447971ce9dad81082307af9ed448c6f7f4019dfb1a",
+  "art_sha256": "c59578a7be6da27b0e2a84f83715463dfdf89eaa80a0ad7c6b72d4a33ffff363",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "POWER: If you have Android 18 or Krillin in play,",
+      "baseline": 1049.3,
+      "width": 834.519,
+      "icon_inline": false
+    },
+    {
+      "text": "you may search your Life Deck for an Android",
+      "baseline": 1108.3,
+      "width": 809.7739999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "18 or Krillin Named card and put it in your hand.",
+      "baseline": 1167.3,
+      "width": 838.733,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "9054cd6efbd4591bb6e2a890bdbf4610b2475392d7d1a80502817c250980fe3a",
+      "sha256": "c4b2ead56ba531cb459be10efef94dbae24327a7ac8681c6317b1e7782d5323f",
+      "bytes": 1721344,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "dd15f40cc538dceec708f3ce8a5d18f974cc2ba6560b1d4a13867ac9c98697da",
+      "sha256": "2ad0260e9d228edd0fbe68cd5e84b2567ccc410a26a6c61fd1ea96922a08059e",
+      "bytes": 5605768,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

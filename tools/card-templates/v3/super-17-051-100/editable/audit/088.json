@@ -1,0 +1,113 @@
+{
+  "id": "super-17-088-piccolo-earths-guardian",
+  "number": "88",
+  "svg_sha256": "551e811180b480763c268befd2d13981a68bac096012dafd8fab26a461e00956",
+  "art_sha256": "39576cb7e0b528bc19966235e72cb6b527c8bf771e47d5c033090ee1e7fc26c5",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Your opponent plays with their hand face up.",
+      "baseline": 1049.3,
+      "width": 860.86375,
+      "icon_inline": true
+    },
+    {
+      "text": "When they play or capture a Dragon Ball, you may",
+      "baseline": 1108.3,
+      "width": 879.893,
+      "icon_inline": false
+    },
+    {
+      "text": "use its power after their opportunity to use it.",
+      "baseline": 1167.3,
+      "width": 812.1750000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "Y",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      99.8521,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      166.622,
+      1015.0,
+      20.8642,
+      34.251
+    ],
+    "new_visible_bounds": [
+      99.8521,
+      1022.48,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": -0.021399999999857755,
+    "center_error": 0.001399999999875945,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "296d3dfba42e7a72a760f1c0581956e18e43b09c414526ae7d40c807a8342e72",
+      "sha256": "623734aaf6e4ae09a9bfcb84afeb558dc976e1a2761b2c0af3c4ef7092cf971c",
+      "bytes": 1592258,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "b829850b605db6ebce01d70fecd7cbf6d2623a8a07ab71e4af55f5d848a330b2",
+      "sha256": "40c415feb47f5bf48258623c268fe4421dc176718375f8cc70d8773955114f11",
+      "bytes": 5286860,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

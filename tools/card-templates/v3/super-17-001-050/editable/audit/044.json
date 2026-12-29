@@ -1,0 +1,125 @@
+{
+  "id": "super-17-044-saiyan-energy-palm",
+  "number": "44",
+  "svg_sha256": "b38c9934d868e3c1acccb5955ed5de1b580b545d5c4cc40a83e143fcfb4c9caf",
+  "art_sha256": "1b099da7e1000d163a3a8a6713b483e4e62372e3139e4840887792ca94733e4a",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.8,
+  "rules": [
+    {
+      "text": "Saiyan Heritage only. Endurance 1. Energy attack",
+      "baseline": 1049.3,
+      "width": 736.7281244350875,
+      "icon_inline": true
+    },
+    {
+      "text": "costing 5 stages. DAMAGE: 10 life cards. If your opponent",
+      "baseline": 1108.3,
+      "width": 803.6783999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "has not used a card in their Attack Phase this Combat or",
+      "baseline": 1167.3,
+      "width": 799.6800000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "your MP is level 3 or higher, search your Life Deck for a card",
+      "baseline": 1226.3,
+      "width": 854.5991999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "with \u201cSaiyan Vegeta's\u201d in its title and put it in your hand.",
+      "baseline": 1285.3,
+      "width": 799.5623999999998,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 30,
+    "previous_visible_bounds": [
+      657.188,
+      1018.43,
+      32.3513,
+      27.44
+    ],
+    "capital_visible_bounds": [
+      700.864,
+      1018.43,
+      14.3864,
+      27.44
+    ],
+    "new_visible_bounds": [
+      657.188,
+      1018.43,
+      32.3513,
+      27.44
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "f002d5cb7c88e1114e6eaffc03398d2c974960a147250b753f86ccb73ee82f2c",
+      "sha256": "e497dc39e84e2c1412152c41583296828ffe56f62cfe6655a4b88fca98a94042",
+      "bytes": 1560408,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "817940c13a41cbb441645c86d78b29764177be714a1477d65dee88f8b53ed4da",
+      "sha256": "30851acfce98f3696a8133e20a8771afb794dac0a482ac7f12aec6049863f085",
+      "bytes": 5165912,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

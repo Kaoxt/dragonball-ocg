@@ -1,0 +1,79 @@
+{
+  "id": "super-17-091-red-colossal-drill",
+  "number": "91",
+  "svg_sha256": "f128ae18025303789228481738afa45c9191579bafe0856c26016878c5a5bfa6",
+  "art_sha256": "53234f6114b21f43032fe63e6c2ca04cced6d8516be44bdabe03b3cc23a25aa7",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 2
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. Your Red Style",
+      "baseline": 1049.3,
+      "width": 498.1830000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "attacks deal +3 life cards.",
+      "baseline": 1108.3,
+      "width": 461.82500000000005,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "8ca94619328cfa242c44b8163e6b0edfc85b3553d86e683b89c335eaa04e337b",
+      "sha256": "99adbd6b5803419e0f75841484b3a324647c80ebf16ab856468c9f63ec75562a",
+      "bytes": 1629284,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "5acdafc6191811fd32e02922775ec80790423b33f1164282a276c8cc9a6d7243",
+      "sha256": "381ae2f7cf16827175c997270d77ab5af4efcbb3f3f8d9f98bbce1c57013d580",
+      "bytes": 5404092,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

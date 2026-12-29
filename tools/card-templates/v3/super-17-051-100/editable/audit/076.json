@@ -1,0 +1,91 @@
+{
+  "id": "super-17-076-traffic-jam",
+  "number": "76",
+  "svg_sha256": "ad606bc04998a3542a2be3e8f3f8530274a738bc25e4aaa46b78f3b4d387c590",
+  "art_sha256": "dff28289799e4b1da328dbe497c145e42ca05f013e8e250ac77c3f00750dd3d0",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 0. POWER: For the rest of the turn,",
+      "baseline": 1049.3,
+      "width": 804.0409999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "your opponent cannot redirect damage, play",
+      "baseline": 1108.3,
+      "width": 787.8709999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "Allies, have their Allies take control of Combat,",
+      "baseline": 1167.3,
+      "width": 830.648,
+      "icon_inline": false
+    },
+    {
+      "text": "or use their Allies\u2019 Powers or Constant Powers.",
+      "baseline": 1226.3,
+      "width": 830.354,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "efa87313ade9b5025ee352e7751f420456d2875067f34394cf19758956de7756",
+      "sha256": "757a0af353aee342c016c875d3bc575b06abb3d95630da8a2b7ab9309665e058",
+      "bytes": 1682674,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "1bbab3b6da03306656a390fef794150cda0d8fb42182e1b0461b7b728be49550",
+      "sha256": "d6d57253b84c7d03a190e46fcdec50001e3b9ffcf5cc66c982b9aee0f819bf2d",
+      "bytes": 5647586,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

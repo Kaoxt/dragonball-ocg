@@ -1,0 +1,97 @@
+{
+  "id": "super-17-077-gokus-realization",
+  "number": "77",
+  "svg_sha256": "adcaf98f37ea7dea3060a33c89fbdb9ee285a295fe5ffafc2ba42c37614452f2",
+  "art_sha256": "ef70ff59d3ded3840efee37e6ec87cff2a7d68a0ad9036d5beea897e61fe8cc6",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. POWER: When entering",
+      "baseline": 1049.3,
+      "width": 646.604,
+      "icon_inline": false
+    },
+    {
+      "text": "Combat as the Defender, you may draw",
+      "baseline": 1108.3,
+      "width": 695.2120000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "3 of the bottom 5 cards of your discard",
+      "baseline": 1167.3,
+      "width": 692.7130000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "pile instead of rearranging the top 6 cards",
+      "baseline": 1226.3,
+      "width": 749.6510000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "of your Life Deck and drawing 3 cards.",
+      "baseline": 1285.3,
+      "width": 683.207,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "6b3ef29061a9676482621015c14d840ddc1f7cfa8b3291a2ab9faeb008f67374",
+      "sha256": "32f5af9172efdc865ad085877c23ab7ce553a3971bc26462d7c826aef3cf9d64",
+      "bytes": 1424248,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "681d4e0bf05599907d74b32b69f976608e4dd1bc5ecf1943b133e22d0f5352ad",
+      "sha256": "85b758f5314df8dc8271e5642aecf2a3f8347ddd7e7a6ad437eb4f45351bddb4",
+      "bytes": 4765066,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

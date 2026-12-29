@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "id": "combat",
+      "name": "Combat",
+      "status": "approved",
+      "version": "1.2.0",
+      "path": "combat",
+      "approvedOn": "2026-10-17",
+      "manifest": "combat/artifact-template.json",
+      "sourceSkill": "artifact-template-dragon-ball-ocg-combat-production",
+      "sourceSkillCommit": "e8e31c3f3dcd30959410edb773acdb78a7dab0a1",
+      "referenceSha256": "6a6261841a09cf7a98720db4584835945d66fcd00b91ee95c927c3baa76e8019",
+      "reference": "assets/orange-black-textured-reference.png"
+    },
+    {
+      "id": "main-personalities",
+      "name": "Main Personalities",
+      "status": "pending",
+      "version": null,
+      "path": "main-personalities"
+    },
+    {
+      "id": "masteries",
+      "name": "Masteries",
+      "status": "pending",
+      "version": null,
+      "path": "masteries"
+    },
+    {
+      "id": "locations-battlegrounds",
+      "name": "Locations / Battlegrounds",
+      "status": "pending",
+      "version": null,
+      "path": "locations-battlegrounds"
+    },
+    {
+      "id": "sensei",
+      "name": "Sensei",
+      "status": "pending",
+      "version": null,
+      "path": "sensei"
+    },
+    {
+      "id": "dragon-balls",
+      "name": "Dragon Balls",
+      "status": "pending",
+      "version": null,
+      "path": "dragon-balls"
+    },
+    {
+      "id": "events",
+      "name": "Events",
+      "status": "pending",
+      "version": null,
+      "path": "events"
+    },
+    {
+      "id": "setups",
+      "name": "Setups",
+      "status": "pending",
+      "version": null,
+      "path": "setups"
+    },
+    {
+      "id": "drills",
+      "name": "Drills",
+      "status": "pending",
+      "version": null,
+      "path": "drills"
+    }
+  ]
+}

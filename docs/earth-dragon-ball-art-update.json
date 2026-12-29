@@ -1,0 +1,17 @@
+{
+  "cards": [
+    15,
+    16
+  ],
+  "design": "Classic 2D anime cel shading, bold ink outlines, orange Earth Dragon Balls with one and two RED stars respectively. Sandstone ledge, green hills, rocky pillars and blue sky. No CGI glow, fire, debris or orbit rings. Existing teal/black card frame and rules retained. Use this direction for future Earth Dragon Ball cards; supersedes glowing orb direction.",
+  "tool": "Built-in imagegen",
+  "dimensions": [
+    1070,
+    1470
+  ],
+  "encoding": "WebP quality95",
+  "blobs": {
+    "15": "c1539a0b7de689757cf67d6707ba12066f3a7580",
+    "16": "c1cde0b1e1cbaa01ac8cfd2c464cee971633b128"
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "number": 181,
+  "id": "world-games-181-kid-trunks",
+  "name": "Kid Trunks",
+  "family": "HERO PERSONALITY",
+  "native_source_path": "tools/card-templates/v3/world-games-151-200/world-games-181-kid-trunks.svg",
+  "native_source_sha256": "b971907317eab70eb8098768acbd7d8afcfe960b57729aeb5be43b146104bc6a",
+  "assets": [],
+  "artwork": {
+    "mode": "approved source-faithful Hi-Tech framing and painted eye background",
+    "source": "tools/card-corrections/v3-world-games-hi-tech-refined/package/artwork/world-games-181-kid-trunks-retained-source.png",
+    "source_sha256": "609c197230123a5a03e7319617052590367f4012de6eba18b1706d3d80f9265f",
+    "background_source": "tools/card-corrections/v3-world-games-hi-tech-refined/package/artwork/world-games-181-kid-trunks-eye-crop.png",
+    "background_sha256": "e1756c61cde553af221416cd7655bac831b1968291c47ff1a6f64cbb7fbaa4f1",
+    "foreground_placement": {
+      "scale": 0.6,
+      "x": 185,
+      "y": 65
+    },
+    "review": "Retained modern illustration fitted against the supplied original Score scan. Native layout, gameplay text and stage values preserved.",
+    "layout_note": "Reduced scale and fitted fists, sash and upper legs.",
+    "native_source_retained_exactly": true,
+    "native_render_pixel_match": true
+  },
+  "rules": [
+    {
+      "text": "Energy attack costing 2 stages.",
+      "baseline": 1049.3,
+      "width": 613.5381555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 7 life cards. Discard the top 2",
+      "baseline": 1108.3,
+      "width": 684.5300000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "cards of your Life Deck. HIT: Gain 2 stages.",
+      "baseline": 1167.3,
+      "width": 762.685,
+      "icon_inline": false
+    }
+  ],
+  "native_geometry": {
+    "native_outlined_text": true,
+    "bounds": {
+      "power-stage-value-0": [
+        890.027,
+        160.009,
+        140.973,
+        38.269
+      ],
+      "power-stage-value-1": [
+        891.497,
+        224.691,
+        139.503,
+        38.269
+      ],
+      "power-stage-value-2": [
+        892.477,
+        289.373,
+        138.523,
+        38.269
+      ],
+      "power-stage-value-3": [
+        892.379,
+        354.054,
+        138.621,
+        38.269
+      ],
+      "power-stage-value-4": [
+        893.408,
+        418.736,
+        137.592,
+        38.269
+      ],
+      "power-stage-value-5": [
+        892.036,
+        483.418,
+        138.964,
+        38.269
+      ],
+      "power-stage-value-6": [
+        893.947,
+        548.1,
+        137.053,
+        38.269
+      ],
+      "power-stage-value-7": [
+        889.978,
+        612.782,
+        141.022,
+        38.269
+      ],
+      "power-stage-value-8": [
+        897.965,
+        677.463,
+        133.035,
+        38.269
+      ],
+      "power-stage-value-9": [
+        890.076,
+        742.145,
+        140.924,
+        38.269
+      ],
+      "power-stage-value-10": [
+        1012.53,
+        806.827,
+        18.473,
+        31.164
+      ],
+      "card-title": [
+        373.261,
+        50.2213,
+        312.479,
+        57.5574
+      ],
+      "v3-level-number": [
+        76.863,
+        25.15,
+        52.274,
+        95.4
+      ],
+      "card-category": [
+        450.823,
+        891.391,
+        157.354,
+        34.2188
+      ],
+      "concept-pur-number": [
+        92.1918,
+        876.0,
+        35.6164,
+        65.0
+      ],
+      "footer-text-block": [
+        334.3,
+        1382.98,
+        390.4,
+        53.04
+      ],
+      "saga-emblem": [
+        165.321,
+        1378.35,
+        92.8585,
+        62.2932
+      ],
+      "footer-rarity": [
+        791.566,
+        1385.7,
+        47.6,
+        47.6
+      ],
+      "card-number": [
+        851.365,
+        1392.65,
+        51.569,
+        33.708
+      ],
+      "rules-line-1": [
+        278.11,
+        1013.53,
+        557.375,
+        45.913
+      ],
+      "power-icon": [
+        223.515,
+        1015.0,
+        40.4392,
+        34.3
+      ],
+      "rules-line-2": [
+        188.729,
+        1072.53,
+        681.541,
+        44.884
+      ],
+      "rules-line-3": [
+        149.701,
+        1131.53,
+        759.598,
+        45.913
+      ]
+    },
+    "icons": [
+      {
+        "icon": "power-icon",
+        "line": "rules-line-1",
+        "measured_symbol": "whole_icon",
+        "first_capital": "E",
+        "capital_glyph_index": 0,
+        "previous_visible_bounds": [
+          223.515,
+          1015.0,
+          40.4392,
+          34.3
+        ],
+        "capital_visible_bounds": [
+          278.11,
+          1015.0,
+          17.983,
+          34.3
+        ],
+        "new_visible_bounds": [
+          223.515,
+          1015.0,
+          40.4392,
+          34.3
+        ],
+        "vertical_shift": 0,
+        "center_error": 0.0,
+        "shape_size_and_horizontal_position_preserved": true,
+        "colon_and_text_unchanged": false
+      }
+    ]
+  },
+  "exports": [
+    {
+      "field": "image",
+      "path": "public/assets/cards/world-games-181-kid-trunks.webp",
+      "after_sha256": "a1a496fb408853b218ccdd31c27b8fd64b47361d9677da266f1b046a08c3fd69",
+      "size": [
+        1060,
+        1484
+      ],
+      "lossless_round_trip": true,
+      "render_mode": "downsample-lanczos"
+    },
+    {
+      "field": "downloadImage",
+      "path": "public/assets/cards/downloads/world-games-181-kid-trunks.webp",
+      "after_sha256": "56d98b8837626ed19a0ec0167ad33ff958104f5fbf7e2bc48f6bf55aa6956c31",
+      "size": [
+        2120,
+        2968
+      ],
+      "lossless_round_trip": true,
+      "render_mode": "native-size"
+    }
+  ],
+  "tokui_waza_backing": null,
+  "current_preview_revision": {
+    "retained_supplement_native_ui": true,
+    "footer_idempotent": true,
+    "hi_tech_framing": {
+      "protected_groups_unchanged": true,
+      "source_package": "World-Games-Hi-Tech-Refined-Cards.zip",
+      "date": "2026-11-14"
+    }
+  },
+  "power_icon": "attack",
+  "rarity_stars": 4,
+  "embedded_images": [
+    {
+      "id": "grunge-counter-texture",
+      "sha256": "f1e082fd2d5e46ab217bee4732f1a2f9c2b5c571453000db96a36e1fb0879245",
+      "bytes": 2199819
+    },
+    {
+      "id": "reference-painted-stage-asset",
+      "sha256": "2229bba0945e4e92dab0fef87d4930b80a324f0d90e74a8f80c177d82d23adb9",
+      "bytes": 1227451
+    },
+    {
+      "id": "retained-worn-paper-material",
+      "sha256": "d97f846b81db9edf6cb3b665f237d984ae36478f09bdf9ec0d0a23730b6c7ecb",
+      "bytes": 2701711
+    },
+    {
+      "id": "shared-charcoal-paint",
+      "sha256": "a2ee2eebc46e2e2016fd2f05e7187543bbd1c6687ee9814ddce92a378f6751b7",
+      "bytes": 98108
+    },
+    {
+      "id": "full-bleed-top-band",
+      "sha256": "609c197230123a5a03e7319617052590367f4012de6eba18b1706d3d80f9265f",
+      "bytes": 2193547
+    },
+    {
+      "id": "card-illustration",
+      "sha256": "609c197230123a5a03e7319617052590367f4012de6eba18b1706d3d80f9265f",
+      "bytes": 2193547
+    },
+    {
+      "id": "world-games-eye-crop-layer",
+      "sha256": "e1756c61cde553af221416cd7655bac831b1968291c47ff1a6f64cbb7fbaa4f1",
+      "bytes": 2640594
+    },
+    {
+      "id": "source-faithful-background-underlay",
+      "sha256": "e1756c61cde553af221416cd7655bac831b1968291c47ff1a6f64cbb7fbaa4f1",
+      "bytes": 2640594
+    },
+    {
+      "id": "source-faithful-background",
+      "sha256": "e1756c61cde553af221416cd7655bac831b1968291c47ff1a6f64cbb7fbaa4f1",
+      "bytes": 2640594
+    },
+    {
+      "id": "retained-character-artwork",
+      "sha256": "609c197230123a5a03e7319617052590367f4012de6eba18b1706d3d80f9265f",
+      "bytes": 2193547
+    },
+    {
+      "id": null,
+      "sha256": "d97f846b81db9edf6cb3b665f237d984ae36478f09bdf9ec0d0a23730b6c7ecb",
+      "bytes": 2701711
+    },
+    {
+      "id": null,
+      "sha256": "81f5e828b2cf5832ab1034204f711cd7b6de8bdfdcdbfef298f62b100876e8ac",
+      "bytes": 1733649
+    }
+  ]
+}

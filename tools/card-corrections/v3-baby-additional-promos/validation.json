@@ -1,0 +1,29 @@
+{
+  "losslessExports": 76,
+  "nativeSources": 22,
+  "compatiblePairs": 12,
+  "compositionsAtBothSizes": 24,
+  "protectedPixelChanges": 0,
+  "coreTests": {
+    "passed": 141,
+    "failed": 0
+  },
+  "releaseTests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "buildDryRun": "passed",
+  "fullNodeChecks": {
+    "passed": 725,
+    "failed": 0,
+    "run": 47686249235
+  },
+  "terminologyTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "reviewRetest": {
+    "passed": 28,
+    "failed": 0
+  }
+}

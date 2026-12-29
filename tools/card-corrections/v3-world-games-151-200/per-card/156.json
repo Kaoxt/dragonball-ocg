@@ -1,0 +1,236 @@
+{
+  "number": 156,
+  "id": "world-games-156-west-kai-sensei",
+  "name": "West Kai Sensei",
+  "family": "SENSEI",
+  "native_source_path": "tools/card-templates/v3/world-games-156-framing/world-games-156-west-kai-sensei.svg",
+  "native_source_sha256": "3f20be245825972593a4be5ffccd519cad0cec5081cf567c1d29c523efba3458",
+  "assets": [
+    {
+      "path": "tools/card-templates/v3/assets/a2ee2eebc46e2e2016fd2f05e7187543bbd1c6687ee9814ddce92a378f6751b7.png",
+      "sha256": "a2ee2eebc46e2e2016fd2f05e7187543bbd1c6687ee9814ddce92a378f6751b7"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/f1e082fd2d5e46ab217bee4732f1a2f9c2b5c571453000db96a36e1fb0879245.png",
+      "sha256": "f1e082fd2d5e46ab217bee4732f1a2f9c2b5c571453000db96a36e1fb0879245"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/d97f846b81db9edf6cb3b665f237d984ae36478f09bdf9ec0d0a23730b6c7ecb.png",
+      "sha256": "d97f846b81db9edf6cb3b665f237d984ae36478f09bdf9ec0d0a23730b6c7ecb"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/7bd0b9808c3c20fb8f1b9083d78ebd6f78a6b6a732179729be538988ec2bd099.png",
+      "sha256": "7bd0b9808c3c20fb8f1b9083d78ebd6f78a6b6a732179729be538988ec2bd099"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/af60d3e5ec68bc157de58210ab3e9d335b4fa1d66987feae7545df18c85d692e.png",
+      "sha256": "af60d3e5ec68bc157de58210ab3e9d335b4fa1d66987feae7545df18c85d692e"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/1093774cad85905ddc66a849c6306ceeee18c4454c3041a711b0e321d1b7fef8.png",
+      "sha256": "1093774cad85905ddc66a849c6306ceeee18c4454c3041a711b0e321d1b7fef8"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/1b8bcc8e5ef211ed21ec621879906035571013817f969d50a39b0d97355fd1ac.jpg",
+      "sha256": "1b8bcc8e5ef211ed21ec621879906035571013817f969d50a39b0d97355fd1ac"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/81f5e828b2cf5832ab1034204f711cd7b6de8bdfdcdbfef298f62b100876e8ac.png",
+      "sha256": "81f5e828b2cf5832ab1034204f711cd7b6de8bdfdcdbfef298f62b100876e8ac"
+    },
+    {
+      "path": "tools/card-templates/v3/assets/9bff1e6cf852f4cf27471778bbf42abadaa765363c07e696f6368f84bdae9ab7.png",
+      "sha256": "9bff1e6cf852f4cf27471778bbf42abadaa765363c07e696f6368f84bdae9ab7"
+    }
+  ],
+  "artwork": {
+    "mode": "new modern illustration from printed reference",
+    "source": "tools/card-corrections/v3-world-games-151-200/artwork/156.png",
+    "source_sha256": "af60d3e5ec68bc157de58210ab3e9d335b4fa1d66987feae7545df18c85d692e",
+    "additional_zoom": true,
+    "localized_correction": {
+      "kind": "horizontal-centering-with-left-edge-continuation",
+      "translation_x": 201,
+      "original_asset_unchanged": true,
+      "continuation_blend_ends_x": 225,
+      "continuation_source": "tools/card-templates/v3/assets/9bff1e6cf852f4cf27471778bbf42abadaa765363c07e696f6368f84bdae9ab7.png"
+    },
+    "native_placement": [
+      118.875,
+      17.00087374401386,
+      1325.0,
+      894.3315858453474
+    ],
+    "framing_revision": {
+      "date": "2026-12-04",
+      "transform": [
+        1.25,
+        0,
+        0,
+        1.25,
+        -132.375,
+        -160
+      ],
+      "source_assets_unchanged": true,
+      "review": "December 4 framing refinement: the retained centered portrait is enlarged uniformly 25% and lifted within the original oval. Both ears, face, smile, monocle and chain remain clear; the hat tip crops naturally beneath the title. The original illustration and existing left continuation are unchanged source assets. Native text, frame and game data remain unchanged."
+    }
+  },
+  "rules": [
+    {
+      "text": "POWER: Once per game during",
+      "width": 535.57,
+      "baseline": 1049.3,
+      "icon_inline": false
+    },
+    {
+      "text": "your Attacker Attacks phase,",
+      "width": 519.1060000000001,
+      "baseline": 1108.3,
+      "icon_inline": false
+    },
+    {
+      "text": "you may discard up to 2",
+      "width": 423.70300000000003,
+      "baseline": 1167.3,
+      "icon_inline": false
+    },
+    {
+      "text": "of your opponent's Drills in play.",
+      "width": 569.527,
+      "baseline": 1226.3,
+      "icon_inline": false
+    }
+  ],
+  "native_geometry": {
+    "native_outlined_text": true,
+    "bounds": {
+      "card-title": [
+        286.236,
+        50.2213,
+        486.527,
+        57.5574
+      ],
+      "card-category": [
+        329.076,
+        891.391,
+        211.17,
+        34.2188
+      ],
+      "footer-text-block": [
+        334.3,
+        1382.98,
+        390.4,
+        53.04
+      ],
+      "saga-emblem": [
+        165.321,
+        1378.35,
+        92.8585,
+        62.2932
+      ],
+      "footer-rarity": [
+        787.326,
+        1385.7,
+        47.6,
+        47.6
+      ],
+      "card-number": [
+        847.125,
+        1392.65,
+        60.049,
+        33.708
+      ],
+      "rules-line-1": [
+        75.107,
+        1013.53,
+        531.846,
+        45.913
+      ],
+      "rules-line-2": [
+        73.637,
+        1074.0,
+        516.829,
+        44.051
+      ],
+      "rules-line-3": [
+        73.637,
+        1131.53,
+        422.233,
+        45.521
+      ],
+      "rules-line-4": [
+        74.519,
+        1190.53,
+        566.44,
+        45.521
+      ]
+    },
+    "icons": []
+  },
+  "exports": [
+    {
+      "field": "image",
+      "path": "public/assets/cards/world-games-156-west-kai-sensei.webp",
+      "before_sha256": "49dd942e3cd6e7c9a4a0739d7122258b8a797b116e3aca04ca1657f478f80c66",
+      "after_sha256": "b5579b4d007a1fb50e79329b99b6342ae0a9e031e9569c945272b9738bdcc6fd",
+      "size": [
+        1060,
+        1484
+      ],
+      "lossless_round_trip": true,
+      "changed_pixels_outside_artwork": 0,
+      "changed_pixels": 680066,
+      "changed_pixel_bounds": [
+        0,
+        140,
+        1060,
+        860
+      ]
+    },
+    {
+      "field": "downloadImage",
+      "path": "public/assets/cards/downloads/world-games-156-west-kai-sensei.webp",
+      "before_sha256": "61923fa971c4e280c035d66c3771b893ecba77ee1fbc729ab2ecd3b4edd1dd9a",
+      "after_sha256": "39fedc26924c8d4288dd6a4817564fbe5ba5ce661fc2c43e3bda375109a8c869",
+      "size": [
+        2120,
+        2968
+      ],
+      "lossless_round_trip": true,
+      "changed_pixels_outside_artwork": 0,
+      "changed_pixels": 2708784,
+      "changed_pixel_bounds": [
+        0,
+        285,
+        2120,
+        1715
+      ]
+    }
+  ],
+  "tokui_waza_backing": null,
+  "current_preview_revision": {
+    "title_fit": {
+      "font_size": 86.0349127182045,
+      "nominal_font_size": 86.0349127182045,
+      "visible_width": 486.52743142144647,
+      "visible_height": 57.55735660847881,
+      "visible_center": [
+        529.5,
+        79.0
+      ],
+      "max_width": 760.0,
+      "scale_factor": 1.0
+    },
+    "middle_label": {
+      "approved_sensei_anchor": [
+        434.661310104786,
+        908.5
+      ]
+    },
+    "footer_idempotent": true,
+    "centering_validation": "tools/card-corrections/v3-world-games-156-centering-20261203/export-validation.json",
+    "framing_validation": "tools/card-corrections/v3-world-games-156-framing-20261204/export-validation.json"
+  },
+  "power_icon": null,
+  "rarity_stars": 5
+}

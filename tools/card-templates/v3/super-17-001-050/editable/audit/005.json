@@ -1,0 +1,91 @@
+{
+  "id": "super-17-005-black-command",
+  "number": "5",
+  "svg_sha256": "8d83ab1776caaab2150862505f6209210b0fc10efae31b5c1fe533b7bada43c5",
+  "art_sha256": "2461c37725d19d3fe4d7097fd87ccc4f2cb63ec69a39551bc7efac8b8b0ed3fb",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. POWER: Banish the bottom",
+      "baseline": 1049.3,
+      "width": 704.767,
+      "icon_inline": false
+    },
+    {
+      "text": "5 cards of your opponent's discard pile.",
+      "baseline": 1108.3,
+      "width": 701.6310000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "If you banished fewer than 5, banish the",
+      "baseline": 1167.3,
+      "width": 711.2349999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "difference from the bottom of their Life Deck.",
+      "baseline": 1226.3,
+      "width": 809.7740000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "26f10d992a968db678ec4e88b5ef16a54658d1fa4d706a331380f1b205d43b5e",
+      "sha256": "9303bf153b3e4951d8d2f0989ff7a31f90176d94f514054ecda3dd0d975454d9",
+      "bytes": 1562474,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "f425f0f7f807df766e7fb46259c8c8d6318fa1190fadb86892137df9c4455b74",
+      "sha256": "2f29c7b3dd3ac0ca619c9b295e9b2fb6276b7b2ab7b9c183710e45e738590301",
+      "bytes": 5273796,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "super-17-062-blue-android-18s-abuse",
+  "number": "62",
+  "svg_sha256": "2dec0d06cdecb42bf33ff68d4036c3be33bb1ae891a2e500e2e00629ce41bdf3",
+  "art_sha256": "c6baebd92560843b33799649e5bdbdf9847f4ab5e31737b5648597c4b0448c68",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 0. POWER: Search your",
+      "baseline": 1049.3,
+      "width": 603.582,
+      "icon_inline": false
+    },
+    {
+      "text": "Life Deck for 2 Starburst cards and put",
+      "baseline": 1108.3,
+      "width": 690.1650000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "them in your hand. Banish after use.",
+      "baseline": 1167.3,
+      "width": 642.537,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "c17717ab41b6ae9ccacf8d8d19c139f5db3a2750560d58700f23556496f754b2",
+      "sha256": "c6651a0c1c5cf0c672868be0615225f9ddb14ecfe67f51e24c8aac644c177c7a",
+      "bytes": 1841340,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "25575c39370e851cbc31b21b31d2e700028f42791e51ac432f5370c32be94a28",
+      "sha256": "cbe6ea78df8ed322656ae1b032d15e0bc3bf87bf9b522bab140b8e569974acf4",
+      "bytes": 6022264,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

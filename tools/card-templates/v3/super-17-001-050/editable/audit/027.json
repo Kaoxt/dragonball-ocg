@@ -1,0 +1,91 @@
+{
+  "id": "super-17-027-nightmares",
+  "number": "27",
+  "svg_sha256": "297a1cdfed78ea1981962c2c66b1141700264073578260b9fcc1141dc4ea2552",
+  "art_sha256": "6c47c3d0ecb708b94f8b489921bcb070738ed4c936a70982c45ab1622053045d",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 3. POWER: Attach to your opponent's",
+      "baseline": 1049.3,
+      "width": 846.573,
+      "icon_inline": false
+    },
+    {
+      "text": "MP. While attached, that MP cannot advance",
+      "baseline": 1108.3,
+      "width": 782.432,
+      "icon_inline": false
+    },
+    {
+      "text": "a level. Discard this card when your opponent",
+      "baseline": 1167.3,
+      "width": 810.9010000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "deals at least 3 life cards of damage.",
+      "baseline": 1226.3,
+      "width": 656.1100000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "cb6cd0173e19dbd9400c6748af15862285b682d8d88ace4cecb555aa78950dd9",
+      "sha256": "b425f7eac1338f6b4dc63a000379cf7dcfaf30515067e450bc45f36964693fdc",
+      "bytes": 1583916,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "7725f15e42e0e56f8cc734ed864ceff77bae9f43a28636f0e273bea6fbc31a94",
+      "sha256": "a128f58469dbb096ebd6407cfdba81bdf7eb2e70dd641922861810dcd875afc5",
+      "bytes": 5109460,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

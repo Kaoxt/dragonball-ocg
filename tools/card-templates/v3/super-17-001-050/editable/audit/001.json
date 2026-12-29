@@ -1,0 +1,125 @@
+{
+  "id": "super-17-001-android-17",
+  "number": "1",
+  "svg_sha256": "f09b759b099c3c51955206e4730a95540be6b0b66c9cad092c8b929e56faea4a",
+  "art_sha256": "1d90d05ecd5bef4091c8454d303983a1cb06ef43473fcc3ed680484a41e8e436",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.96,
+  "rules": [
+    {
+      "text": "Energy attack costing 3 stages.",
+      "baseline": 1049.3,
+      "width": 588.9025493221051,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 8 life cards. Your opponent cannot use",
+      "baseline": 1108.3,
+      "width": 815.8617600000001,
+      "icon_inline": false
+    },
+    {
+      "text": "Endurance on the first 2 life cards of damage from",
+      "baseline": 1167.3,
+      "width": 860.8319999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "this attack. For the rest of Combat, your attacks",
+      "baseline": 1226.3,
+      "width": 822.8236800000001,
+      "icon_inline": false
+    },
+    {
+      "text": "from Android 17 Named cards deal +2 life cards.",
+      "baseline": 1285.3,
+      "width": 812.3337599999998,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      235.801,
+      1015.69,
+      38.8216,
+      32.928
+    ],
+    "capital_visible_bounds": [
+      288.213,
+      1015.69,
+      17.2637,
+      32.928
+    ],
+    "new_visible_bounds": [
+      235.801,
+      1015.69,
+      38.8216,
+      32.928
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "2c3cb494146b02b86520228ef6a1ee60b27840cac4f2b4a4c9ea0edc3cda926e",
+      "sha256": "aeac9dc763e272703bdc52fd1285f784a89879161ff961d7a5cfbcc54e3beb93",
+      "bytes": 1453486,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "b371415f8c0d9261ecfcc48cbd107086974007388f0ff0f5e6624fae02a41283",
+      "sha256": "dd2c38284f5158fea5cd4735d2ca9717a491bfe3727f456f059ad15a29a378c8",
+      "bytes": 4763574,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

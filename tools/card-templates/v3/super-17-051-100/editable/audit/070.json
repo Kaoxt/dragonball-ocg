@@ -1,0 +1,119 @@
+{
+  "id": "super-17-070-chi-chi-the-defender",
+  "number": "70",
+  "svg_sha256": "00231a981f8d7d1f09df1b32c8f72f9202f8e75cb94ee58ed2a24838f41ac1d3",
+  "art_sha256": "b1d7ff9ab4881ac1d5479cbd5278db045daee0b35a8fb8751496e02415b2a5d0",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Chi-Chi may use this power without taking",
+      "baseline": 1049.3,
+      "width": 749.945,
+      "icon_inline": false
+    },
+    {
+      "text": "control of Combat. When entering",
+      "baseline": 1108.3,
+      "width": 664.3687500000001,
+      "icon_inline": true
+    },
+    {
+      "text": "Combat, if you have Gohan or Goten in play,",
+      "baseline": 1167.3,
+      "width": 767.781,
+      "icon_inline": false
+    },
+    {
+      "text": "draw the bottom card of your discard pile.",
+      "baseline": 1226.3,
+      "width": 748.377,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-2",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "W",
+    "capital_glyph_index": 16,
+    "previous_visible_bounds": [
+      538.4,
+      1081.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      604.973,
+      1074.0,
+      31.7651,
+      34.3
+    ],
+    "new_visible_bounds": [
+      538.4,
+      1081.5,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.003100000000131331,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "2c8ee921996c9f239f5e08d4bd25982a4a0bd4aca7da3bd9b64408ecc9e8dc38",
+      "sha256": "5479df5694f6692f5985291bb817c22072370b3bb95071f92c9989e9370e7406",
+      "bytes": 1680038,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "951b1bbe8ae6e29f37c54bdcc713497847c8b87dcf7184e84b6a8e238996b7aa",
+      "sha256": "36d9d890e7f45d9ea4c9315d6e0cec61edd7b28d2672f16b47beca5222989581",
+      "bytes": 5438342,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

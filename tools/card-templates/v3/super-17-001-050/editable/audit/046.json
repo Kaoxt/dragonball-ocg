@@ -1,0 +1,125 @@
+{
+  "id": "super-17-046-saiyan-finisher",
+  "number": "46",
+  "svg_sha256": "4b4f5553c86e1e77acd7272138f8310875cae96c1c5363a5904f21045d3f2a3d",
+  "art_sha256": "f820bf247748c5197bec6e0b55fac4b71a81af3cdf37a67a2365a1b0d59cec89",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. Physical attack.",
+      "baseline": 1049.3,
+      "width": 581.8791555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: AT +5 stages. Empower 3. If your",
+      "baseline": 1108.3,
+      "width": 747.4949999999998,
+      "icon_inline": false
+    },
+    {
+      "text": "opponent's MP is a Villain and your opponent",
+      "baseline": 1167.3,
+      "width": 788.165,
+      "icon_inline": false
+    },
+    {
+      "text": "has not used a card during an Attack Phase",
+      "baseline": 1226.3,
+      "width": 771.0150000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "this Combat, triple this attack's base damage.",
+      "baseline": 1285.3,
+      "width": 814.8210000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "P",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      481.791,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      536.338,
+      1014.95,
+      19.698,
+      34.349
+    ],
+    "new_visible_bounds": [
+      481.791,
+      1014.97,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": -0.02549999999996544,
+    "center_error": -0.004500000000007276,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "f3203573e63e18da2c9d28d2b6ccd89159b1aa4155125d198c35571d736fc55f",
+      "sha256": "0842aff81f2f5cd83e9a867489f392aa03e0cfef028bf72a4f4faab8ea6d047c",
+      "bytes": 1504520,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "ba9b58a9bee1b3b2f9583b440732392df86d3ba2e9e8b80607192171bf83388a",
+      "sha256": "d106a7a6f48ade511f67db17e08e959ca2158142a60f28d62aebdbac69fbb944",
+      "bytes": 4976004,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

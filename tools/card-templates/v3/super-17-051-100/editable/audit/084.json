@@ -1,0 +1,97 @@
+{
+  "id": "super-17-084-orange-proximity-drill",
+  "number": "84",
+  "svg_sha256": "bf710ec1429bf30451a11779eefe6691e59691994b7b012b28bbbdb1de1aa123",
+  "art_sha256": "084f124dc178efbcb8dfcb10ad190092abaced30dd40d6fcd3a8b6d6e41e5ef7",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. When your MP performs",
+      "baseline": 1049.3,
+      "width": 656.5020000000002,
+      "icon_inline": false
+    },
+    {
+      "text": "an energy attack, you may pay 6",
+      "baseline": 1108.3,
+      "width": 577.269,
+      "icon_inline": false
+    },
+    {
+      "text": "additional stages with that MP to make",
+      "baseline": 1167.3,
+      "width": 688.156,
+      "icon_inline": false
+    },
+    {
+      "text": "your opponent discard a card from their",
+      "baseline": 1226.3,
+      "width": 711.137,
+      "icon_inline": false
+    },
+    {
+      "text": "hand to defend against that attack.",
+      "baseline": 1285.3,
+      "width": 626.3180000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "1d8d60a3ed466782c657f77360f9bf54eeea02fe5edef47e54a7a0458781b8c6",
+      "sha256": "6f4a2335cb11f8d6900524e4cfee75f2f438c72bf915586c15041f2ef901a292",
+      "bytes": 1559280,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "f88c1d5d1ae911a3d7558fa730198159dcb0a1affd79266327869e59a58faf5d",
+      "sha256": "e2dd8873a1dbc09716ae0e1158deb8cdb09d92f49110049c2ac7bb4023aae591",
+      "bytes": 5144438,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7164,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28125,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

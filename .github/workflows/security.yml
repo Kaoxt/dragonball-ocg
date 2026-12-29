@@ -1,0 +1,249 @@
+name: Security checks
+
+on:
+  push:
+    branches: [main, 'security-*']
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      full_audit:
+        description: Run the complete artwork audit even when its inputs are unchanged
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  queue:
+    name: Identify verified artwork
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.audit-key.outputs.key }}
+      verified: ${{ steps.probe.outputs.cache-hit }}
+      superseded: ${{ steps.source.outputs.superseded }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: tools/deployment
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fingerprint artwork and audit inputs
+        id: audit-key
+        run: node tools/deployment/site-release.mjs key
+      - name: Look for an exact main-branch proof
+        id: probe
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/verified-card-audit
+          key: ${{ steps.audit-key.outputs.key }}
+          lookup-only: true
+      - name: Check whether the push still heads main
+        id: source
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        shell: bash
+        run: |
+          git ls-remote --exit-code origin refs/heads/main > "$RUNNER_TEMP/main-ref"
+          read -r head ref < "$RUNNER_TEMP/main-ref"
+          if [[ "$ref" == refs/heads/main && "$head" != "$GITHUB_SHA" ]]; then
+            echo 'superseded=true' >> "$GITHUB_OUTPUT"
+            echo 'Main has advanced. The current push will run the release checks.'
+          fi
+
+  checks:
+    name: Tests and dependency audit
+    needs: queue
+    if: needs.queue.outputs.superseded != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: read
+    # A cold main push shares a runner queue only with the same artwork inputs.
+    # Let its first audit finish and seed the proof. Warm pushes can start immediately.
+    concurrency:
+      group: security-checks-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (needs.queue.outputs.verified == 'true' && github.run_id || needs.queue.outputs.key) || 'checks' }}
+      cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+    env:
+      ARTWORK_PYTHON: /usr/bin/python3
+    steps:
+      - name: Check out the compact source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Enable the lossless card-image verifier
+        run: /usr/bin/python3 -I -c "from PIL import Image" || sudo apt-get install -y python3-pil
+      - name: Check release selection and packaging before downloading artwork
+        run: |
+          python3 tools/deployment/restore-archive.py --check-manifest
+          python3 tests/restore-archive.test.py
+          node --test tests/site-release.test.mjs
+      - name: Keep artwork outside Git and compare the published image registry
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          manifests = Path('tools/deployment')
+          files = json.loads((manifests / 'source-archive.json').read_bytes())['files']
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          for path in tracked:
+              if (path in files or path.startswith('public/assets/cards/') or
+                      (path.startswith(('tools/card-templates/', 'tools/card-corrections/')) and
+                       re.search(r'\.(webp|png|svg|gz|jpe?g|pdf|ttf|otf|raw|part\d+)$', path, re.I))):
+                  raise SystemExit(f'Use the private artwork archive for {path}')
+          expected = {
+              path[len('public'):]: {field: record[field] for field in ('sha256', 'size', 'key')}
+              for path, record in files.items()
+              if path.startswith('public/assets/cards/') and not path.startswith('public/assets/cards/restored/')
+          }
+          if not expected or json.loads((manifests / 'archived-cards.json').read_bytes())['assets'] != expected:
+              raise SystemExit('The published card registry differs from the archive')
+          print(f'Checked {len(files)} archived source paths and {len(expected)} regular and foil images.')
+          PY
+      - name: Restore the small verified artwork manifest
+        id: audit-cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/verified-card-audit
+          key: ${{ needs.queue.outputs.key }}
+      - name: Recover an evicted proof from verified production
+        id: production-audit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.audit-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 --filter=blob:none origin refs/heads/cloudflare-production
+          package=$(git rev-parse FETCH_HEAD)
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/commits/$package/statuses?per_page=100" --jq 'map(select(.context=="Verified on dragonballocg.com")) | first | .state=="success" and .creator.login=="github-actions[bot]"')
+          if [[ "$verified" == true ]]; then
+            node tools/deployment/site-release.mjs recover "$package" "$RUNNER_TEMP/verified-card-audit/audit.json"
+          fi
+      - name: Validate the artwork manifest and choose the checks
+        id: plan
+        env:
+          FULL_CARD_AUDIT: ${{ inputs.full_audit }}
+        run: node tools/deployment/site-release.mjs plan "$RUNNER_TEMP/verified-card-audit/audit.json"
+      - name: Check release mode
+        env:
+          CHECK_MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          case "$CHECK_MODE" in
+            site|full) ;;
+            *) echo "::error::Unrecognized release mode"; exit 1 ;;
+          esac
+      - name: Make space for the full artwork checkout
+        if: steps.plan.outputs.mode == 'full' && runner.environment == 'github-hosted' && runner.os == 'Linux'
+        shell: bash
+        run: |
+          # The full artwork is restored only in this ephemeral Linux job.
+          # CodeQL runs separately. No tooling from the removed SDKs runs here.
+          df -h "$GITHUB_WORKSPACE"
+          if (( $(df -B1 --output=avail "$GITHUB_WORKSPACE" | tail -1) < 112 * 1024**3 )); then
+            if [[ "${ANDROID_HOME:-}" == /usr/local/lib/android/sdk ]]; then
+              sudo rm -rf -- /usr/local/lib/android/sdk
+            fi
+            sudo rm -rf -- /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL
+          fi
+          df -h "$GITHUB_WORKSPACE"
+      - name: Restore and verify the pinned source from the public backup
+        if: steps.plan.outputs.mode == 'full'
+        run: python3 tools/deployment/restore-archive.py
+      - name: Verify the checked out source
+        shell: bash
+        run: |
+          git diff --exit-code HEAD
+          git count-objects -vH
+          df -h .
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - name: Run the full source and artwork tests
+        if: steps.plan.outputs.mode == 'full'
+        run: npm test
+      - name: Run all application tests
+        if: steps.plan.outputs.mode != 'full'
+        env:
+          AUDIT_PATH: ${{ steps.plan.outputs.audit_path }}
+          CHECK_MODE: ${{ steps.plan.outputs.mode }}
+        run: node tools/deployment/site-release.mjs test "$AUDIT_PATH" "$CHECK_MODE"
+      - name: Validate restored files after the full test run
+        if: steps.plan.outputs.mode == 'full'
+        run: |
+          python3 tools/deployment/restore-archive.py --verify-only
+          git diff --exit-code HEAD
+      - name: Check every card page and shared viewer after a full audit
+        if: steps.plan.outputs.mode == 'full'
+        run: node --test tests/site-pages.test.mjs
+      - run: npm run check
+      - name: Prepare the small production package
+        shell: bash
+        env:
+          CHECK_MODE: ${{ steps.plan.outputs.mode }}
+          AUDIT_PATH: ${{ steps.plan.outputs.audit_path }}
+        run: |
+          if [ "$CHECK_MODE" != full ]; then
+            node tools/deployment/package-release.mjs "$RUNNER_TEMP/cloudflare-production" "$GITHUB_SHA" "$AUDIT_PATH"
+          else
+            node tools/deployment/package-release.mjs "$RUNNER_TEMP/cloudflare-production" "$GITHUB_SHA"
+          fi
+      - name: Check the exact production package
+        run: |
+          cp -a "$RUNNER_TEMP/cloudflare-production" "$RUNNER_TEMP/test-production"
+          cd "$RUNNER_TEMP/test-production"
+          npm ci --ignore-scripts --include=dev
+          npm test
+          npm run check
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: cloudflare-production
+          path: ${{ runner.temp }}/cloudflare-production
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Record the verified artwork manifest
+        if: github.ref == 'refs/heads/main' && steps.plan.outputs.mode != 'site' && steps.audit-cache.outputs.cache-hit != 'true'
+        run: |
+          node tools/deployment/site-release.mjs record "$RUNNER_TEMP/cloudflare-production/deployment/card-assets.json" "$RUNNER_TEMP/verified-card-audit/audit.json"
+          rm -f "$RUNNER_TEMP/verified-card-audit/audit.json.candidate"
+      - name: Save the verified manifest for subsequent releases
+        if: github.ref == 'refs/heads/main' && steps.audit-cache.outputs.cache-hit != 'true' && (steps.plan.outputs.mode != 'site' || steps.production-audit.outputs.recovered == 'true')
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/verified-card-audit
+          key: ${{ needs.queue.outputs.key }}
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    # Scan incoming main commits immediately, including while a prior artwork audit is running.
+    concurrency:
+      group: security-codeql-${{ github.event_name }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+      cancel-in-progress: true
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4

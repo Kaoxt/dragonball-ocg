@@ -1,0 +1,91 @@
+{
+  "id": "super-17-050-saiyan-summoning",
+  "number": "50",
+  "svg_sha256": "82b5acb38991565e73fbb79f223b5acfa94b47a076649c340d71a8352ad1d5ba",
+  "art_sha256": "9e9078bc2647f6057a0b9bf5c55d583166cddeae0c089ca473bf4216f6821b9c",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. POWER: During one of your",
+      "baseline": 1049.3,
+      "width": 707.413,
+      "icon_inline": false
+    },
+    {
+      "text": "Attack Phases this Combat, you may",
+      "baseline": 1108.3,
+      "width": 647.29,
+      "icon_inline": false
+    },
+    {
+      "text": "Ascend as if it were your Power Up Step.",
+      "baseline": 1167.3,
+      "width": 717.115,
+      "icon_inline": false
+    },
+    {
+      "text": "When you do, capture a Dragon Ball.",
+      "baseline": 1226.3,
+      "width": 638.666,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "fa9bc11cc77af4bf40da53d3cda78e91b281a71cbba7bb9a0124875ad080ad47",
+      "sha256": "93c3ae23a5f661cbe51befee7e2592b68c3d211d0319d9db0fc71f55da492f68",
+      "bytes": 1654712,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "f5290c17aa369c73469dcbbd23c63efe71870a651c11b9b2c0f152326dd59a4e",
+      "sha256": "3464a954bf330073016273be8f0f702d44958b6922bfaf0d1a15dabac1fdbb4e",
+      "bytes": 5406578,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

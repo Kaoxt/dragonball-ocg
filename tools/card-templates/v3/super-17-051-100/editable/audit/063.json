@@ -1,0 +1,125 @@
+{
+  "id": "super-17-063-blue-android-18s-last-stand",
+  "number": "63",
+  "svg_sha256": "7a47e200f929830020736c54feff7bd5241248deaf8816dde6cd25fc6fc3cb6a",
+  "art_sha256": "da24f16a70d7075084aaeaa9640f0300cbd57cd58fa7e2e528b9c7cb9e943675",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.88,
+  "rules": [
+    {
+      "text": "Endurance 1. Energy attack costing 4 stages.",
+      "baseline": 1049.3,
+      "width": 749.5586168785962,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 10 life cards. Empower 4. Choose one.",
+      "baseline": 1108.3,
+      "width": 734.118,
+      "icon_inline": false
+    },
+    {
+      "text": "This attack deals +1 life card for each Blue Setup or Drill",
+      "baseline": 1167.3,
+      "width": 872.8350399999998,
+      "icon_inline": false
+    },
+    {
+      "text": "you have in play, or reveal the top card of your Life Deck",
+      "baseline": 1226.3,
+      "width": 883.3994399999999,
+      "icon_inline": false
+    },
+    {
+      "text": "and play it if it is a Setup. Return it to the top otherwise.",
+      "baseline": 1285.3,
+      "width": 872.05888,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      362.123,
+      1017.06,
+      35.5865,
+      30.184
+    ],
+    "capital_visible_bounds": [
+      410.167,
+      1017.06,
+      15.825,
+      30.184
+    ],
+    "new_visible_bounds": [
+      362.123,
+      1017.06,
+      35.5865,
+      30.184
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "d665c51354b739b13b4d9a24a8208f8047418fed636b0da7f50a3ed44f76bb49",
+      "sha256": "a61d275d2247c904d8e0b7c376301a122a2d9b85c0cc0ecb6978e596865d9ac2",
+      "bytes": 1706748,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "d1f386b423f95136cc6040b31b5e59300f1c3643d29abf04b0c3b4006d501b15",
+      "sha256": "3b3f67b327b2d73862bf8dbf31e401e1d63c4c22db7838e7a751be32500e9c64",
+      "bytes": 5642032,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

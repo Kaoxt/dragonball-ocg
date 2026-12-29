@@ -1,0 +1,300 @@
+{
+  "number": 197,
+  "id": "world-games-197-piccolo",
+  "name": "Piccolo",
+  "family": "HERO PERSONALITY",
+  "native_source_path": "tools/card-templates/v3/world-games-151-200/world-games-197-piccolo.svg",
+  "native_source_sha256": "bc9ab363c3d06660e444f642d19a5089ae338f62bab3615658e16cea5cafb46f",
+  "assets": [],
+  "artwork": {
+    "mode": "approved source-faithful Hi-Tech framing and painted eye background",
+    "source": "tools/card-corrections/v3-world-games-hi-tech-refined/package/artwork/world-games-197-piccolo-retained-source.png",
+    "source_sha256": "5f5c839574fd0f806c703f04af885e112b4fcc4fcda49967f63898327db9dcc7",
+    "background_source": "tools/card-corrections/v3-world-games-hi-tech-refined/package/artwork/world-games-197-piccolo-eye-crop.png",
+    "background_sha256": "6742374039dbe727b2a299f57e97432d1ba3083fc1f5d920083d3072fe5bc103",
+    "foreground_placement": {
+      "scale": 0.73,
+      "x": 130,
+      "y": 15
+    },
+    "review": "Retained modern illustration fitted against the supplied original Score scan. Native layout, gameplay text and stage values preserved.",
+    "layout_note": "Reduced scale to show the crossed arms and more of the torso and legs.",
+    "native_source_retained_exactly": true,
+    "native_render_pixel_match": true
+  },
+  "rules": [
+    {
+      "text": "Cards in your discard pile",
+      "baseline": 1049.3,
+      "width": 517.8637500000001,
+      "icon_inline": true
+    },
+    {
+      "text": "cannot be banished.",
+      "baseline": 1108.3,
+      "width": 358.092,
+      "icon_inline": false
+    }
+  ],
+  "native_geometry": {
+    "native_outlined_text": true,
+    "bounds": {
+      "power-stage-value-0": [
+        889.341,
+        160.009,
+        141.659,
+        38.269
+      ],
+      "power-stage-value-1": [
+        893.408,
+        224.691,
+        137.592,
+        38.269
+      ],
+      "power-stage-value-2": [
+        900.317,
+        289.373,
+        130.683,
+        38.269
+      ],
+      "power-stage-value-3": [
+        890.713,
+        354.054,
+        140.287,
+        38.269
+      ],
+      "power-stage-value-4": [
+        891.84,
+        418.736,
+        139.16,
+        38.269
+      ],
+      "power-stage-value-5": [
+        894.927,
+        483.418,
+        136.073,
+        38.269
+      ],
+      "power-stage-value-6": [
+        891.35,
+        548.1,
+        139.65,
+        38.269
+      ],
+      "power-stage-value-7": [
+        888.851,
+        612.782,
+        142.149,
+        38.269
+      ],
+      "power-stage-value-8": [
+        888.361,
+        677.463,
+        142.639,
+        38.269
+      ],
+      "power-stage-value-9": [
+        891.105,
+        742.145,
+        139.895,
+        38.269
+      ],
+      "power-stage-value-10": [
+        1012.53,
+        806.827,
+        18.473,
+        31.164
+      ],
+      "card-title": [
+        420.881,
+        50.2213,
+        217.238,
+        57.5574
+      ],
+      "v3-level-number": [
+        76.863,
+        25.15,
+        52.274,
+        95.4
+      ],
+      "card-category": [
+        450.823,
+        891.391,
+        157.354,
+        34.2188
+      ],
+      "concept-pur-number": [
+        92.1918,
+        876.0,
+        35.6164,
+        65.0
+      ],
+      "footer-text-block": [
+        334.3,
+        1382.98,
+        390.4,
+        53.04
+      ],
+      "saga-emblem": [
+        165.321,
+        1378.35,
+        92.8585,
+        62.2932
+      ],
+      "footer-rarity": [
+        788.518,
+        1385.7,
+        47.6,
+        47.6
+      ],
+      "card-number": [
+        848.318,
+        1392.65,
+        57.664,
+        33.708
+      ],
+      "rules-line-1": [
+        338.489,
+        1013.53,
+        449.281,
+        45.521
+      ],
+      "power-icon": [
+        271.23,
+        1020.36,
+        53.5938,
+        23.5813
+      ],
+      "rules-line-2": [
+        351.998,
+        1072.53,
+        355.005,
+        36.162
+      ]
+    },
+    "icons": [
+      {
+        "icon": "power-icon",
+        "line": "rules-line-1",
+        "measured_symbol": "infinity_without_colon",
+        "first_capital": "C",
+        "capital_glyph_index": 0,
+        "previous_visible_bounds": [
+          271.23,
+          1022.5,
+          41.8031,
+          19.2938
+        ],
+        "capital_visible_bounds": [
+          338.489,
+          1014.61,
+          19.551,
+          35.084
+        ],
+        "new_visible_bounds": [
+          271.23,
+          1022.5,
+          41.8031,
+          19.2938
+        ],
+        "vertical_shift": 0,
+        "center_error": -0.005100000000084037,
+        "shape_size_and_horizontal_position_preserved": true,
+        "colon_and_text_unchanged": true
+      }
+    ]
+  },
+  "exports": [
+    {
+      "field": "image",
+      "path": "public/assets/cards/world-games-197-piccolo.webp",
+      "after_sha256": "5b4962c1fa771ce60c0dbb030f1b1ab0847160103c657984141f5eec53b9ca1d",
+      "size": [
+        1060,
+        1484
+      ],
+      "lossless_round_trip": true,
+      "render_mode": "downsample-lanczos"
+    },
+    {
+      "field": "downloadImage",
+      "path": "public/assets/cards/downloads/world-games-197-piccolo.webp",
+      "after_sha256": "af59b03190d2eca1ea96074ba269ce67211c869518f28486d74467a18db7c281",
+      "size": [
+        2120,
+        2968
+      ],
+      "lossless_round_trip": true,
+      "render_mode": "native-size"
+    }
+  ],
+  "tokui_waza_backing": null,
+  "current_preview_revision": {
+    "retained_supplement_native_ui": true,
+    "footer_idempotent": true,
+    "hi_tech_framing": {
+      "protected_groups_unchanged": true,
+      "source_package": "World-Games-Hi-Tech-Refined-Cards.zip",
+      "date": "2026-11-14"
+    }
+  },
+  "power_icon": "constant",
+  "rarity_stars": 4,
+  "embedded_images": [
+    {
+      "id": "grunge-counter-texture",
+      "sha256": "f1e082fd2d5e46ab217bee4732f1a2f9c2b5c571453000db96a36e1fb0879245",
+      "bytes": 2199819
+    },
+    {
+      "id": "reference-painted-stage-asset",
+      "sha256": "2229bba0945e4e92dab0fef87d4930b80a324f0d90e74a8f80c177d82d23adb9",
+      "bytes": 1227451
+    },
+    {
+      "id": "retained-worn-paper-material",
+      "sha256": "d97f846b81db9edf6cb3b665f237d984ae36478f09bdf9ec0d0a23730b6c7ecb",
+      "bytes": 2701711
+    },
+    {
+      "id": "shared-charcoal-paint",
+      "sha256": "a2ee2eebc46e2e2016fd2f05e7187543bbd1c6687ee9814ddce92a378f6751b7",
+      "bytes": 98108
+    },
+    {
+      "id": "card-illustration",
+      "sha256": "5f5c839574fd0f806c703f04af885e112b4fcc4fcda49967f63898327db9dcc7",
+      "bytes": 2578738
+    },
+    {
+      "id": "world-games-eye-crop-layer",
+      "sha256": "6742374039dbe727b2a299f57e97432d1ba3083fc1f5d920083d3072fe5bc103",
+      "bytes": 2551066
+    },
+    {
+      "id": "source-faithful-background-underlay",
+      "sha256": "6742374039dbe727b2a299f57e97432d1ba3083fc1f5d920083d3072fe5bc103",
+      "bytes": 2551066
+    },
+    {
+      "id": "source-faithful-background",
+      "sha256": "6742374039dbe727b2a299f57e97432d1ba3083fc1f5d920083d3072fe5bc103",
+      "bytes": 2551066
+    },
+    {
+      "id": "retained-character-artwork",
+      "sha256": "5f5c839574fd0f806c703f04af885e112b4fcc4fcda49967f63898327db9dcc7",
+      "bytes": 2578738
+    },
+    {
+      "id": null,
+      "sha256": "d97f846b81db9edf6cb3b665f237d984ae36478f09bdf9ec0d0a23730b6c7ecb",
+      "bytes": 2701711
+    },
+    {
+      "id": null,
+      "sha256": "81f5e828b2cf5832ab1034204f711cd7b6de8bdfdcdbfef298f62b100876e8ac",
+      "bytes": 1733649
+    }
+  ]
+}

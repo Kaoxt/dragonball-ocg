@@ -1,0 +1,44 @@
+{
+  "nativeSources": 52,
+  "losslessExports": 104,
+  "compatiblePairs": 137,
+  "compositionsAtBothSizes": 274,
+  "protectedPixelChanges": 0,
+  "releaseAndHistoryAndPageTests": {
+    "passed": 61,
+    "failed": 0
+  },
+  "coreTests": {
+    "passed": 99,
+    "failed": 0
+  },
+  "browserAndBuilderTests": {
+    "passed": 32,
+    "failed": 0
+  },
+  "terminologyTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "buildDryRun": "passed",
+  "backer83PathShapeVerification": "164 vector paths preserved under translation; maximum coordinate rounding error 1.1368683772161603e-13",
+  "releaseRetest": {
+    "passed": 16,
+    "failed": 0
+  },
+  "personalityMetadataTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "firstProductionAudit": {
+    "passed": 755,
+    "failed": 1,
+    "run": 47699221017,
+    "failure": "Baby 151\u2013200 terminology test read the current audit rather than its release snapshot.",
+    "fix": "Read the existing beforeBaby201250File historical snapshot; all original assertions remain.",
+    "focusedRetest": {
+      "passed": 1,
+      "failed": 0
+    }
+  }
+}

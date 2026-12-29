@@ -1,0 +1,40 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+test-results/
+playwright-report/
+
+# Future Restored Score exports go directly to private R2.
+/public/assets/cards/restored/
+
+# Native card renderer caches
+__pycache__/
+*.pyc
+
+# Restore the archived artwork locally with tools/deployment/restore-archive.py.
+/.archive-tree-*/
+/.archive-pack-*/
+/public/assets/cards/
+/tools/card-templates/**/*.webp
+/tools/card-templates/**/*.png
+/tools/card-templates/**/*.svg
+/tools/card-templates/**/*.gz
+/tools/card-templates/**/*.jpg
+/tools/card-templates/**/*.jpeg
+/tools/card-templates/**/*.pdf
+/tools/card-templates/**/*.ttf
+/tools/card-templates/**/*.otf
+/tools/card-templates/**/*.raw
+/tools/card-templates/**/*.part[0-9]*
+/tools/card-corrections/**/*.webp
+/tools/card-corrections/**/*.png
+/tools/card-corrections/**/*.svg
+/tools/card-corrections/**/*.gz
+/tools/card-corrections/**/*.jpg
+/tools/card-corrections/**/*.jpeg
+/tools/card-corrections/**/*.pdf
+/tools/card-corrections/**/*.ttf
+/tools/card-corrections/**/*.otf
+/tools/card-corrections/**/*.raw
+/tools/card-corrections/**/*.part[0-9]*

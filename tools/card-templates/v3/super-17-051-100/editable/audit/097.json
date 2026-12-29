@@ -1,0 +1,119 @@
+{
+  "id": "super-17-097-super-android-17-the-wicked",
+  "number": "97",
+  "svg_sha256": "ae7791b7d61f155ba591f8e080a4f88fb3cbc45123f324ffef578ab3d126ef79",
+  "art_sha256": "137fe494e3f009e277e4c10c9ad5ee851fff603b5497972488101594311bedae",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Super Android 17 is a separate Personality",
+      "baseline": 1049.3,
+      "width": 745.9759999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "from Android 17. If this is your MP,",
+      "baseline": 1108.3,
+      "width": 667.7987499999999,
+      "icon_inline": true
+    },
+    {
+      "text": "you may use its level 1 Power or Constant",
+      "baseline": 1167.3,
+      "width": 733.481,
+      "icon_inline": false
+    },
+    {
+      "text": "Power. Your attacks deal +3 stages.",
+      "baseline": 1226.3,
+      "width": 638.4700000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-2",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "I",
+    "capital_glyph_index": 14,
+    "previous_visible_bounds": [
+      494.973,
+      1081.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      562.722,
+      1074.0,
+      6.909,
+      34.3
+    ],
+    "new_visible_bounds": [
+      494.973,
+      1081.5,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.003100000000131331,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "060e0460cd9c6e2e9dd60ea98eea542ce18cc771f7ea4de47db34cfcb553a25c",
+      "sha256": "4ead75f2ac8d1e3f7b4dbea494d0fcbd8b8b93ba7e7d1c89aac0dcaf7848c4d8",
+      "bytes": 1628750,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "c92b58c8c2c485035ab4f40500658e17d196530b75af471d27e0c85f4b07892f",
+      "sha256": "ee8d2817a7cc217f78c0f7d0d773e4cd2f4fe01c140ff60e0e68ddd7a69f9701",
+      "bytes": 5376534,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

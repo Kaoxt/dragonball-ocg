@@ -1,0 +1,103 @@
+name: Arena combat browser checks
+on:
+  push:
+    branches: [main, security-arena-auto-damage]
+    paths:
+      - 'public/**'
+      - '!public/index.html'
+      - '!public/home.css'
+      - '!public/forum/alternate-news.js'
+      - '!public/forum/boot.js'
+      - '!public/forum/forum.js'
+      - '!public/assets/news/alternate/goku-raditz.webp'
+      - '!public/assets/news/build-your-next-deck-v3.webp'
+      - 'tools/deployment/restore-archive.py'
+      - 'tools/deployment/*archive*.json'
+      - 'tests/arena-*'
+      - 'tests/piles.spec.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/arena-combat.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - '!public/index.html'
+      - '!public/home.css'
+      - '!public/forum/alternate-news.js'
+      - '!public/forum/boot.js'
+      - '!public/forum/forum.js'
+      - '!public/assets/news/alternate/goku-raditz.webp'
+      - '!public/assets/news/build-your-next-deck-v3.webp'
+      - 'tools/deployment/restore-archive.py'
+      - 'tools/deployment/*archive*.json'
+      - 'tests/arena-*'
+      - 'tests/piles.spec.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/arena-combat.yml'
+permissions:
+  contents: read
+concurrency:
+  group: arena-combat-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Restore and verify just the card fixtures used in browser tests
+        run: |
+          python3 tools/deployment/restore-archive.py \
+            --prefix public/assets/cards/saiyan-006-red-lunge-punch.webp \
+            --prefix public/assets/cards/saiyan-007-red-reverse-punch.webp \
+            --prefix public/assets/cards/saiyan-023-burning-rage.webp \
+            --prefix public/assets/cards/saiyan-0P5-gohan-silver-variant.webp \
+            --prefix public/assets/cards/saiyan-171-raditz.webp \
+            --prefix public/assets/cards/saiyan-182-krillin-lvl-1-ht-no-silhouette.webp \
+            --prefix public/assets/cards/saiyan-185-nappa-lvl-1-ht-no-silhouette.webp \
+            --prefix public/assets/cards/saiyan-221-vegetas-quickness-drill.webp \
+            --prefix public/assets/cards/frieza-004-red-energy-suspension.webp \
+            --prefix public/assets/cards/frieza-005-red-energy-disk.webp \
+            --prefix public/assets/cards/frieza-006-red-energy-disk-blasting.webp \
+            --prefix public/assets/cards/frieza-p9-red-blocking-hand.webp \
+            --prefix public/assets/cards/frieza-014-gokus-righteous-force.webp \
+            --prefix public/assets/cards/frieza-085-straining-outburst-move.webp \
+            --prefix public/assets/cards/frieza-013-empowerment.webp \
+            --prefix public/assets/cards/frieza-019-powerful-followers.webp \
+            --prefix public/assets/cards/frieza-065-red-energy-defense-drill.webp \
+            --prefix public/assets/cards/frieza-069-red-phasing-drill.webp \
+            --prefix public/assets/cards/frieza-073-red-implosion-drill.webp \
+            --prefix public/assets/cards/cell-091-tien-s-tri-beam.webp \
+            --prefix public/assets/cards/trunks-137-nail-combat-drill.webp \
+            --prefix public/assets/cards/trunks-025-namek-dragon-ball-1.webp \
+            --prefix public/assets/cards/android-008-gravity-chamber.webp \
+            --prefix public/assets/cards/android-007-blasted-land.webp \
+            --prefix public/assets/cards/trunks-154-krillin.webp \
+            --prefix public/assets/cards/frieza-030-time-is-a-warriors-tool.webp \
+            --prefix public/assets/cards/saiyan-158-goku.webp \
+            --prefix public/assets/cards/saiyan-159-goku.webp \
+            --prefix public/assets/cards/saiyan-160-goku.webp \
+            --prefix public/assets/cards/saiyan-0P1-goku-silver-variant.webp \
+            --prefix public/assets/cards/saiyan-173-vegeta.webp \
+            --prefix public/assets/cards/saiyan-174-vegeta.webp \
+            --prefix public/assets/cards/saiyan-175-vegeta.webp \
+            --prefix public/assets/cards/saiyan-0P3-vegeta-silver-variant.webp \
+            --prefix public/assets/cards/trunks-144-red-style-mastery.webp \
+            --prefix public/assets/cards/majin-buu-153-master-roshi-sensei.webp \
+            --prefix public/assets/cards/world-games-140-north-kai-sensei.webp
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npx playwright test --config tests/arena-damage.config.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arena-combat-browser-results
+          path: test-results
+          retention-days: 7

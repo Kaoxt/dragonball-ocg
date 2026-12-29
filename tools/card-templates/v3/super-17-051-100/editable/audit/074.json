@@ -1,0 +1,119 @@
+{
+  "id": "super-17-074-general-rilldo-the-assaulter",
+  "number": "74",
+  "svg_sha256": "a31218d4b67280ea028d3cce88f2576207676343a57bd6ef6021afa7b84abbad",
+  "art_sha256": "ce6479e0140bdf5e602cd0e878b947cec95fefbcffaf28859bcbdc70b19bda5b",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Once per Combat, when your energy attack",
+      "baseline": 1049.3,
+      "width": 830.7287500000001,
+      "icon_inline": true
+    },
+    {
+      "text": "deals at least 5 life cards of damage, you",
+      "baseline": 1108.3,
+      "width": 729.7570000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "may search your Life Deck for a Setup",
+      "baseline": 1167.3,
+      "width": 677.6210000000002,
+      "icon_inline": false
+    },
+    {
+      "text": "and play it when HIT effects resolve.",
+      "baseline": 1226.3,
+      "width": 647.6820000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "O",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      114.626,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      181.885,
+      1014.61,
+      19.845,
+      35.084
+    ],
+    "new_visible_bounds": [
+      114.626,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.005100000000084037,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "276e4d60e5d22e68f1e11d4e81e5bb3bcbdd12416249cec3a37bfbe989223f03",
+      "sha256": "f9040ec4dcd5d95bdaea317e129e6bee14df584c589a16eb0ffa95fe83414551",
+      "bytes": 1626978,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "3133408cf55d649ff9957c6de1f0a518118842619ebd808aae3eac77e9383b67",
+      "sha256": "fda27e33fac29800502cb4c8b149ecc15d92c915e9a620bd4c05b05cc1ace548",
+      "bytes": 5371080,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

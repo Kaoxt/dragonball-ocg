@@ -1,0 +1,125 @@
+{
+  "id": "super-17-038-red-holdup",
+  "number": "38",
+  "svg_sha256": "826ea1f581a13fdaca0a6408dbf4b74b10a031300a1275edb88ece565ca9532f",
+  "art_sha256": "269c21c4c97d04d394c7b9d7ff7a3e53b0ab180236ebb9bb82d9312b3f4b0bc0",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Physical attack.",
+      "baseline": 1049.3,
+      "width": 574.3331555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 9 stages. Empower 4. For the rest of",
+      "baseline": 1108.3,
+      "width": 809.0389999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "Combat, when you play or capture a Dragon Ball,",
+      "baseline": 1167.3,
+      "width": 858.186,
+      "icon_inline": false
+    },
+    {
+      "text": "you may use its power twice. You cannot draw",
+      "baseline": 1226.3,
+      "width": 825.65,
+      "icon_inline": false
+    },
+    {
+      "text": "cards from the second use. Banish after use.",
+      "baseline": 1285.3,
+      "width": 796.838,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "P",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      478.018,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      532.565,
+      1014.95,
+      19.698,
+      34.349
+    ],
+    "new_visible_bounds": [
+      478.018,
+      1014.97,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": -0.02549999999996544,
+    "center_error": -0.004500000000007276,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "1319a3594d95eee477495c1bc4d99774e451f994f564ff7bb55350b0c52b322f",
+      "sha256": "9c3efa4775a8d0a754f94fc5c782329da0f0b45f20c7c9a801904d9d9ef5aeb3",
+      "bytes": 1596666,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "8a61fd7b2f0a40205a5b4941194896df55b797ec8a2276234e1c1f79520221f7",
+      "sha256": "14565295e642ba583e31385c5f78402b002cc49944d8089e4adf1adf4be4030a",
+      "bytes": 4999444,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

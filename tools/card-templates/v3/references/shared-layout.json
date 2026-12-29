@@ -1,0 +1,132 @@
+{
+  "canvas": [
+    1060,
+    1484
+  ],
+  "title": {
+    "top": 12,
+    "height": 134,
+    "text_center": [
+      529.5,
+      79
+    ],
+    "font": "Teko SemiBold",
+    "size": 86.0349127182045
+  },
+  "category": {
+    "top": 852,
+    "height": 113,
+    "text_center": [
+      529.5,
+      908.5
+    ],
+    "font": "Michroma Regular",
+    "size": 38.4,
+    "stroke": 4.21875,
+    "hero_material": {
+      "gradient": "hero-reference-blue",
+      "stops": [
+        "#258bc9",
+        "#15639d"
+      ],
+      "coordinates": [
+        0,
+        0,
+        0,
+        100
+      ],
+      "preserve_grain_and_transparency": true
+    },
+    "combat_material": "shared-brushed-charcoal-panel (same definition as title and footer)",
+    "brush_ends": "True brush alpha reveals a single recovered full-card background image."
+  },
+  "footer": {
+    "top": 1353,
+    "height": 113,
+    "content_center_y": 1409.5,
+    "horizontal_mapping": [
+      [
+        0,
+        180,
+        0,
+        145
+      ],
+      [
+        180,
+        880,
+        145,
+        915
+      ],
+      [
+        880,
+        1060,
+        915,
+        1060
+      ]
+    ],
+    "saga_center": [
+      211.75,
+      1409.5
+    ],
+    "ball_number_gap": 12.2,
+    "four_star_layout": "Two offset rows per Goku #179 user reference; individual stars remain upright.",
+    "spacing_revision": "mirrored-side-group-centers-v1",
+    "right_group_center": [
+      847.25,
+      1409.5
+    ],
+    "right_group_members": [
+      "footer-rarity",
+      "card-number"
+    ],
+    "number_width": "Measure actual visible ink; center the complete right group for any digit count.",
+    "scope": "All V3 card families; preserve unfinished family-layout status."
+  },
+  "rules": {
+    "outer_path": "M45 965H1013L1034 986V1318L1013 1339H45L24 1318V986Z",
+    "body_font": "Barlow Condensed Bold",
+    "body_size": 49,
+    "line_pitch": 59
+  },
+  "background_source": {
+    "hero": "Original-Hero-Background.png (Dark navy diagonal scratch texture, recovered October 29 asset)",
+    "combat": "Original-Combat-Background.png (Deep crimson etched card background, recovered October 20 asset)",
+    "placement": "Single image at 0,0 with native 1060x1484 size; no tiling, mirroring, or cropped-card patches"
+  },
+  "tokui_waza": {
+    "fill": "#ef1626",
+    "outline": "#080b0d",
+    "shape_and_placement": "unchanged"
+  },
+  "brush_alpha": {
+    "revision": "native-contours-v1",
+    "shared_contour": "clean-native-brush-paint-contour",
+    "pur_contour": "clean-native-pur-paint-contour",
+    "uses": [
+      "title",
+      "category",
+      "footer",
+      "personality PUR brush"
+    ],
+    "background": "One continuous original image; no backing patches. Paint ends clipped to native contours with genuine transparent holes.",
+    "verification": "Brush-Transparency-Verification.json; compare fully clear middle-overlay pixels to original background at identical coordinates."
+  },
+  "fixed_text_components": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "manifest": "assets/text/categories/manifest.json",
+    "validation": "scripts/text_layout_v3.py",
+    "category_visible_center": [
+      529.5,
+      908.5
+    ],
+    "preserve_existing_text_during_localized_repairs": true
+  },
+  "villain_power_corners": {
+    "master": "masters/Personality-Villain-Master-V3.svg",
+    "helper": "scripts/personality_corners_v3.py",
+    "fill": "#8e1722",
+    "shadow_stroke": "#4c1119",
+    "corner_count": 4,
+    "hero_unchanged": true
+  }
+}

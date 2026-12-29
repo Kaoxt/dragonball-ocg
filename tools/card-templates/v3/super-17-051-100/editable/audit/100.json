@@ -1,0 +1,113 @@
+{
+  "id": "super-17-100-trunks-battle-worn",
+  "number": "100",
+  "svg_sha256": "c5affa061f3b8d4eab6ca5aa91928674f78584e5c19b2062a90fadaadba99058",
+  "art_sha256": "223f7435aa672ee77e5c8fc130a7a6c71d5f833e69704fa7f2c3d95e9b535f00",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Stops an energy attack.",
+      "baseline": 1049.3,
+      "width": 471.6019473684211,
+      "icon_inline": true
+    },
+    {
+      "text": "For the rest of Combat, your opponent\u2019s",
+      "baseline": 1108.3,
+      "width": 704.375,
+      "icon_inline": false
+    },
+    {
+      "text": "energy attacks cost +3 stages.",
+      "baseline": 1167.3,
+      "width": 548.3100000000002,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "S",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      294.483,
+      1015.0,
+      37.3689,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      345.175,
+      1014.61,
+      19.257,
+      35.084
+    ],
+    "new_visible_bounds": [
+      294.483,
+      1015.0,
+      37.3689,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.0019999999999527063,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "f086665ad486676deb85e55f3ed3fdb15f7874d6b0f456266da7d051dfccd313",
+      "sha256": "a5577b160595dba77b14727e46b41da01f3b23cd4755b7785efb0ca6f6e19b8b",
+      "bytes": 1621038,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "2472715ba34ba604555a6a33ac8c0262d948c6363ecef15e24eff7261c841329",
+      "sha256": "aad7938b4afa5403c5e99b944df0a531e4f9de43ddd26ad5d6c049fd86c7024a",
+      "bytes": 5345892,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

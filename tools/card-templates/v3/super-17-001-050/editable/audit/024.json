@@ -1,0 +1,119 @@
+{
+  "id": "super-17-024-frieza",
+  "number": "24",
+  "svg_sha256": "a01759923237cfc6206c9b4a7e990d5a474eb22bd0644b30ff71840379d6133b",
+  "art_sha256": "00e470dcd2ad69f4844aeb9eabfab09fa7b5637be3ae7004d239f1b78bdb2697",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Energy attack costing 4 stages.",
+      "baseline": 1049.3,
+      "width": 615.7921555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 10 life cards. For the rest of",
+      "baseline": 1108.3,
+      "width": 652.4350000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "Combat, your Frieza Named cards cost",
+      "baseline": 1167.3,
+      "width": 685.265,
+      "icon_inline": false
+    },
+    {
+      "text": "3 fewer stages, to a minimum of 0.",
+      "baseline": 1226.3,
+      "width": 614.656,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      222.388,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      276.983,
+      1015.0,
+      17.983,
+      34.3
+    ],
+    "new_visible_bounds": [
+      222.388,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "10529efecccdeeea36acf8228d4f1df5940b09f79b4fcb8b8becbd03fa08eae4",
+      "sha256": "40e9b9a760bb4359ee793997f5950f697407f685d8785966eac9cda19cd65222",
+      "bytes": 1381760,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "039216183c48a5ff4fd90f2141f027e9242cb7e139045a4386897ca8b1908be3",
+      "sha256": "4ae52a30231f86fca053de05c02ba03ae885679dba05efdfd51e747bfe463829",
+      "bytes": 4594064,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

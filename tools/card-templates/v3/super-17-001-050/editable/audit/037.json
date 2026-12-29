@@ -1,0 +1,125 @@
+{
+  "id": "super-17-037-red-face-snap",
+  "number": "37",
+  "svg_sha256": "3a07fb228c43a97dc19ba56482614e420947d6ffa309d594fe603f4f3e8af14c",
+  "art_sha256": "c34a0124c7d0b02d300197f8a2d1de4b1cc729efef1a1834f5a69451a1781453",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Physical attack.",
+      "baseline": 1049.3,
+      "width": 574.3331555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 12 stages. HIT: If the bottom 4",
+      "baseline": 1108.3,
+      "width": 694.6239999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "cards of your discard pile are Red Style,",
+      "baseline": 1167.3,
+      "width": 707.8540000000002,
+      "icon_inline": false
+    },
+    {
+      "text": "you may immediately play an Event",
+      "baseline": 1226.3,
+      "width": 627.053,
+      "icon_inline": false
+    },
+    {
+      "text": "without a Starburst from your discard pile.",
+      "baseline": 1285.3,
+      "width": 757.295,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "P",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      478.018,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      532.565,
+      1014.95,
+      19.698,
+      34.349
+    ],
+    "new_visible_bounds": [
+      478.018,
+      1014.97,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": -0.02549999999996544,
+    "center_error": -0.004500000000007276,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "da3237cc3e17fe8db19cf036db5b42727ec3a9d425d2ec09d521f302db915abb",
+      "sha256": "a6d43fb05bf5b4638d18503dd8d839ff3ccbe447f8c5c8fefd0d3457df5064be",
+      "bytes": 1612446,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "bb197fe4c6707218767272bcd92a0a6d297e1d6bca925411bf19020e2ec7e34c",
+      "sha256": "b38788896c0213923b98429f0dc2370a781b9bb906f052b7497a05de2ebd8497",
+      "bytes": 5149804,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

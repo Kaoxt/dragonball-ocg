@@ -1,0 +1,97 @@
+{
+  "id": "super-17-090-red-cells-evil-plans",
+  "number": "90",
+  "svg_sha256": "ffec426b7b8c69cc787d22a67ce4abf584e45032a2a1c04bcc1780b35a81f93d",
+  "art_sha256": "9cc2923d597256632b843f93b6ad98f9f2e9780a0e73ce8e6049eab8ad203f64",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.92,
+  "rules": [
+    {
+      "text": "Endurance 1. POWER: If you declared a Tokui-Waza,",
+      "baseline": 1049.3,
+      "width": 836.8651200000002,
+      "icon_inline": false
+    },
+    {
+      "text": "search your Life Deck for a Dragon Ball and play it.",
+      "baseline": 1108.3,
+      "width": 826.13608,
+      "icon_inline": false
+    },
+    {
+      "text": "For the rest of Combat, each opposing Personality",
+      "baseline": 1167.3,
+      "width": 816.5791200000001,
+      "icon_inline": false
+    },
+    {
+      "text": "has -1 PUR per Dragon Ball you control. Use Red",
+      "baseline": 1226.3,
+      "width": 768.8844799999999,
+      "icon_inline": false
+    },
+    {
+      "text": "Cell\u2019s Evil Plans only once per turn. Banish after use.",
+      "baseline": 1285.3,
+      "width": 855.30284,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "0ad6e352c6ad1a56d5f0a0b7b684e7f66801d93c293a4e26e28d8407d82ecec9",
+      "sha256": "f7ff177abbf1a7fe06f40e82a39ea4d60e76fddb604ba8a9b7d0fe22b82334db",
+      "bytes": 1727160,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "85a742b41e907e1a325c45c0d0231cfc8b0a097f1fb230681bd8d23f848c1082",
+      "sha256": "24fad97b489593eb8d2749562c0ff50332b20979c040bbfe97b7bd54c0998610",
+      "bytes": 5378952,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

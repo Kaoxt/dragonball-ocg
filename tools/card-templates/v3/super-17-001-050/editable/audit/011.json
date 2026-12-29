@@ -1,0 +1,125 @@
+{
+  "id": "super-17-011-black-guard",
+  "number": "11",
+  "svg_sha256": "1f9738b6d557b0f9f4d8aece8d3d1e65169a757cf5b6e7a82c6c42f3c5e2df5c",
+  "art_sha256": "2fdbb66c8f945e875155e1851607e92d1127cb6113825271f86fee1410f96b72",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 0. Starburst. Stops a",
+      "baseline": 1049.3,
+      "width": 613.5989473684211,
+      "icon_inline": true
+    },
+    {
+      "text": "physical attack. For the rest of Combat,",
+      "baseline": 1108.3,
+      "width": 703.4440000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "whenever you discard or banish cards from your",
+      "baseline": 1167.3,
+      "width": 863.87,
+      "icon_inline": false
+    },
+    {
+      "text": "opponent's Life Deck or hand, stop their next",
+      "baseline": 1226.3,
+      "width": 795.8580000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "physical attack this Combat. Banish after use.",
+      "baseline": 1285.3,
+      "width": 818.4960000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "S",
+    "capital_glyph_index": 21,
+    "previous_visible_bounds": [
+      655.145,
+      1015.0,
+      37.3689,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      705.837,
+      1014.61,
+      19.257,
+      35.084
+    ],
+    "new_visible_bounds": [
+      655.145,
+      1015.0,
+      37.3689,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.0019999999999527063,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "841adc789420bc8fbd8ae92885de7f2fa810ec0e600e08637384b06d88e2637a",
+      "sha256": "5ff1d64b29525857e6f576b7d99ce44fcf5fb83058c299c71e2781dc99e51342",
+      "bytes": 1456492,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "355c1d0eef01d8e6c0de907a444d92fa0c7415835763915b33a575de29ba0fe0",
+      "sha256": "d4b530d2af917c93a53423ebf7780d4197cdd1b8f84b28c7bb68e9ea87086be9",
+      "bytes": 4828016,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

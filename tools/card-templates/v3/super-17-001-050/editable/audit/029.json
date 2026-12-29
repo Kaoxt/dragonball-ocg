@@ -1,0 +1,119 @@
+{
+  "id": "super-17-029-orange-coalition",
+  "number": "29",
+  "svg_sha256": "4cbf44222538f3121812d47c440270fd1371336c443bcdeb2e672b79de7f84ed",
+  "art_sha256": "b755ef46386619de89878e156c31f47204c586111614fff6e0138013f4304881",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Energy attack costing 4 stages.",
+      "baseline": 1049.3,
+      "width": 851.7711555438593,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 11 life cards. You may pay 4",
+      "baseline": 1108.3,
+      "width": 651.21,
+      "icon_inline": false
+    },
+    {
+      "text": "additional stages to banish life cards",
+      "baseline": 1167.3,
+      "width": 657.531,
+      "icon_inline": false
+    },
+    {
+      "text": "dealt as damage by this attack.",
+      "baseline": 1226.3,
+      "width": 558.1590000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      339.299,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      393.895,
+      1015.0,
+      17.983,
+      34.3
+    ],
+    "new_visible_bounds": [
+      339.299,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "79855362a3455eaf395770f9b2e44a352ee0c1fa495e5ba656954fccc4617d4f",
+      "sha256": "76c0bb5ab7ced050114c2d86acab2c0be367f606a3c31b3432ecddf353660b27",
+      "bytes": 1614150,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "7e02549fb61c7399db277f727fe78443dc1c6a82b15a95a58f206dc4fbf88ab1",
+      "sha256": "8efae967cd12a80244a4f013607062c0f8ebbf86c4c55be4b7c3fb40bfbb7faf",
+      "bytes": 5228460,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7164,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28125,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

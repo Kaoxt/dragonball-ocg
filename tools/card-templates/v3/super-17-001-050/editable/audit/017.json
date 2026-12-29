@@ -1,0 +1,119 @@
+{
+  "id": "super-17-017-blue-charged-outburst",
+  "number": "17",
+  "svg_sha256": "eae2b209aeb2bd0b74402a09ed3eecafc672c14b4b2c3dae3fe20ea6fe907451",
+  "art_sha256": "64d98e6b0237aeb3d0d152eaf4ad974dc72a448044fde902e57eafbc91f715d7",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Energy attack costing 5 stages.",
+      "baseline": 1049.3,
+      "width": 849.5661555438593,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 9 life cards. Empower 5. For the",
+      "baseline": 1108.3,
+      "width": 727.5519999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "rest of Combat, your opponent's card effects",
+      "baseline": 1167.3,
+      "width": 796.2500000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "cannot discard or banish your Setups in play.",
+      "baseline": 1226.3,
+      "width": 800.807,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      340.402,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      394.997,
+      1015.0,
+      17.983,
+      34.3
+    ],
+    "new_visible_bounds": [
+      340.402,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 6,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "2fa572cdec84d76be536b243365cd4b097154afc2ff4efa3043b2459f0e961aa",
+      "sha256": "37f18e0e8c006d9f8284c4b5d53450b6bf4d657f291b14a276ab3966dd7cb05c",
+      "bytes": 1563760,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "19437329f7c418bb71b20734c60325f3a1ef8fcca3eb166a95bbf8dbbbf90563",
+      "sha256": "874052d9320d62697b621418498e6f1610b55fd7d92d890659548db72c82ef97",
+      "bytes": 5129272,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

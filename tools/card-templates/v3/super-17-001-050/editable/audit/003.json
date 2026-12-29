@@ -1,0 +1,113 @@
+{
+  "id": "super-17-003-android-20",
+  "number": "3",
+  "svg_sha256": "400f84f4b9b6030b838e7fb0e2c58662775d8f3b56c8ee1a9f795c63ecd10e1d",
+  "art_sha256": "3c84fda058a3d6a356206bc1c31543159977c2088c4886d5172dfafc00416509",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Once per Combat, if you use a",
+      "baseline": 1049.3,
+      "width": 591.9517500000002,
+      "icon_inline": true
+    },
+    {
+      "text": "Setup during your Attack Phase, your",
+      "baseline": 1108.3,
+      "width": 660.0790000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "opponent skips their next Attack Phase.",
+      "baseline": 1167.3,
+      "width": 710.1569999999999,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "O",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      234.284,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "capital_visible_bounds": [
+      301.543,
+      1014.61,
+      19.845,
+      35.084
+    ],
+    "new_visible_bounds": [
+      234.284,
+      1022.5,
+      41.8031,
+      19.2938
+    ],
+    "vertical_shift": 0,
+    "center_error": -0.005100000000084037,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "d0d3058246b94e84a2862130e96056f65e52b17d1bb6a37b8afd45a2b977cbb0",
+      "sha256": "9a227474762cb0cf131b4c112e7507852e349e51c9a72f6e9c423fa2b7f4d1ae",
+      "bytes": 1522368,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "e1dad8b3a47f1ff6706a8191ead29aae43057b8e589fc3029227277bc5a6d7a3",
+      "sha256": "ca3590b74aa850be02b3d5fc786cb3a66ff2d81ae7c2d9c2af5841a9fb3c4805",
+      "bytes": 5019970,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

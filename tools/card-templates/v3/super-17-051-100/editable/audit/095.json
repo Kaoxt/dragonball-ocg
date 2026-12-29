@@ -1,0 +1,125 @@
+{
+  "id": "super-17-095-super-android-17",
+  "number": "95",
+  "svg_sha256": "43c56e5707e606a07a7dec95b4e4e1dad0a1e0e636353cf060a2ea6623b8e7cf",
+  "art_sha256": "b8cefaed6ceac847948578451061c41521abbe38e036f54d53d7f7d638fe79d7",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.96,
+  "rules": [
+    {
+      "text": "Super Android 17 is a separate Personality from",
+      "baseline": 1049.3,
+      "width": 807.3475199999998,
+      "icon_inline": false
+    },
+    {
+      "text": "Android 17. Using Endurance against an",
+      "baseline": 1108.3,
+      "width": 731.8739999999998,
+      "icon_inline": true
+    },
+    {
+      "text": "energy attack does not banish the card. After you",
+      "baseline": 1167.3,
+      "width": 845.9673599999999,
+      "icon_inline": false
+    },
+    {
+      "text": "take damage from an energy attack, banish 7 cards",
+      "baseline": 1226.3,
+      "width": 879.7420799999999,
+      "icon_inline": false
+    },
+    {
+      "text": "from your discard pile to advance your MP 1 level.",
+      "baseline": 1285.3,
+      "width": 842.8156799999998,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-2",
+    "measured_symbol": "infinity_without_colon",
+    "first_capital": "U",
+    "capital_glyph_index": 10,
+    "previous_visible_bounds": [
+      359.869,
+      1081.89,
+      40.131,
+      18.522
+    ],
+    "capital_visible_bounds": [
+      424.768,
+      1074.69,
+      18.6749,
+      33.3043
+    ],
+    "new_visible_bounds": [
+      359.869,
+      1082.08,
+      40.131,
+      18.522
+    ],
+    "vertical_shift": 0.19114999999987958,
+    "center_error": -0.001150000000052387,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": true
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "78b74a249ca02945b3e492582a89102a54c8d5b705555fafb1e0e9a0ca339723",
+      "sha256": "45c03fd18ed47a986617a3bd3e6538ababd231d6cbdab4300c8ec5bc76411d04",
+      "bytes": 1494852,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "1e10de08625be1828a8cbb3036117b2eb0ccc956f39e12d2445323f8bdf290a7",
+      "sha256": "134fe81dba7f49437ebf85a9bedbea6a178e9326c5a17a8776ea368ae108263c",
+      "bytes": 4880276,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

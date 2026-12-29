@@ -1,0 +1,567 @@
+{
+  "release": "Super-17-Saga-051-100",
+  "unique_numbers": 50,
+  "illustrated_fronts": 52,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2107,
+      "sha256": "7648c10dd6f8150445d89a8312333bb726a2c507ae2badfbf15c887831324370"
+    },
+    {
+      "path": "audit/release.json",
+      "bytes": 14553,
+      "sha256": "1fec86c8994218bffc6cdc807b100a53217a6857832f8ca24ae1afd6836bec2b"
+    },
+    {
+      "path": "checklist.csv",
+      "bytes": 14578,
+      "sha256": "bf776812312054863339b7c358410b196fd4f28ae92a31e2bdb751a54bfb0a7f"
+    },
+    {
+      "path": "display/super-17-051-shocked.webp",
+      "bytes": 1631368,
+      "sha256": "c48d47bc65516460795a4a2fc19b0f7979583d8e8c1fb698ea3b25af89410038"
+    },
+    {
+      "path": "display/super-17-052-vegeta-the-saiyan.webp",
+      "bytes": 1568526,
+      "sha256": "0415a69b88f94e346d9045ef69670d341b43af9aa2f34d8f026dde5a9ebf9e6e"
+    },
+    {
+      "path": "display/super-17-053-aerial-elusion.webp",
+      "bytes": 1602522,
+      "sha256": "57c1d60a47f4cd1c97f7b226f9a04b57de1dbe2b75d05d260c6c39db44dfc976"
+    },
+    {
+      "path": "display/super-17-054-android-17-empowered-black-shirt.webp",
+      "bytes": 1686736,
+      "sha256": "fe7d511bf5d1e73037e3938482f6d9ee0b8e20c09cd01e40c56f6175b532767c"
+    },
+    {
+      "path": "display/super-17-054-android-17-empowered.webp",
+      "bytes": 1548122,
+      "sha256": "9aebbd0ddd0fd94497edce23dfe03d8b15b1e0509e4ebc779bd24bfb54b12e15"
+    },
+    {
+      "path": "display/super-17-055-android-17-the-redesigned-black-shirt.webp",
+      "bytes": 1589816,
+      "sha256": "37e8a382e64f1bfc4874f71531065bc778155f12321a66b6a9b1c5ae823f6d70"
+    },
+    {
+      "path": "display/super-17-055-android-17-the-redesigned.webp",
+      "bytes": 1610082,
+      "sha256": "7d167b4142999831f4bb370e5480a738035d4f44f0d3a1cc18fbf322ae0561d9"
+    },
+    {
+      "path": "display/super-17-056-android-18-the-vengeful.webp",
+      "bytes": 1626622,
+      "sha256": "73c8169083664c0a6a2a82f5ec227cbde27b1f5a3ba8b68c9cae9e17ad27c664"
+    },
+    {
+      "path": "display/super-17-057-android-18-the-wife.webp",
+      "bytes": 1657652,
+      "sha256": "e156255dbbc2fcf913f7131272d4136f33c80bc6fbd96114725d0d22b0f1fa3e"
+    },
+    {
+      "path": "display/super-17-058-android-20-android-leader.webp",
+      "bytes": 1570822,
+      "sha256": "965277ccd7a413ed8d332c0d5c6ebf707af8baf60f75f4ce10bce370d0742c36"
+    },
+    {
+      "path": "display/super-17-059-android-20-the-genius.webp",
+      "bytes": 1545684,
+      "sha256": "cd3bb541bcfc175f942b4cc614d09034988af20598de20fc46ae927f2538c032"
+    },
+    {
+      "path": "display/super-17-060-black-flinch.webp",
+      "bytes": 1492290,
+      "sha256": "5de53083a63e4cdcfe84d0202c5376a214c77e3afbf1e13b32c2a81f9bf27130"
+    },
+    {
+      "path": "display/super-17-061-blue-agile-evasion.webp",
+      "bytes": 1607880,
+      "sha256": "c31cdb21a254f4e0587409be3dad384dc895b5078452756ee5e88ed7be9a132e"
+    },
+    {
+      "path": "display/super-17-062-blue-android-18s-abuse.webp",
+      "bytes": 1841340,
+      "sha256": "c6651a0c1c5cf0c672868be0615225f9ddb14ecfe67f51e24c8aac644c177c7a"
+    },
+    {
+      "path": "display/super-17-063-blue-android-18s-last-stand.webp",
+      "bytes": 1706748,
+      "sha256": "a61d275d2247c904d8e0b7c376301a122a2d9b85c0cc0ecb6978e596865d9ac2"
+    },
+    {
+      "path": "display/super-17-064-blue-forearm-stoppage.webp",
+      "bytes": 1563384,
+      "sha256": "907bc367ad0aa8777933b655cc5ee92b629c0d827b204b777e941d995d5f5d53"
+    },
+    {
+      "path": "display/super-17-065-blue-imprisonment-drill.webp",
+      "bytes": 1678564,
+      "sha256": "8a057b1c1de12c899cb4b16f9b74db9933c3dc4e2bcd1f014a780f7d8d478c09"
+    },
+    {
+      "path": "display/super-17-066-bulla-the-interested.webp",
+      "bytes": 1606118,
+      "sha256": "1aa632114d3a8def70ba7a9957763e98b31c7bb4db9860cd0921de7cab61eb99"
+    },
+    {
+      "path": "display/super-17-067-bulma-the-scientist.webp",
+      "bytes": 1661456,
+      "sha256": "e1ec6e5473398285c0ba74947b859a6f3a4c4aaea4a3d537ed4b24aa30657cf2"
+    },
+    {
+      "path": "display/super-17-068-cell-overloaded.webp",
+      "bytes": 1631640,
+      "sha256": "7b8e2acba5e54240d69723ca6b5edf168010622120c88d15ac8fabec68d9996a"
+    },
+    {
+      "path": "display/super-17-069-cell-resident-of-hfil.webp",
+      "bytes": 1512474,
+      "sha256": "dbe90241f213fb74f11a323eb19b5b63c73b27d4dc76e61611c4fc9c4f16bf7c"
+    },
+    {
+      "path": "display/super-17-070-chi-chi-the-defender.webp",
+      "bytes": 1680038,
+      "sha256": "5479df5694f6692f5985291bb817c22072370b3bb95071f92c9989e9370e7406"
+    },
+    {
+      "path": "display/super-17-071-dende-guardian.webp",
+      "bytes": 1589310,
+      "sha256": "f870a41411597742e87497959f8c4ac8ae3ec99f4c4d24471106368e0e7f850b"
+    },
+    {
+      "path": "display/super-17-072-frieza-resurrected.webp",
+      "bytes": 1544206,
+      "sha256": "0f5a5c08cd9854e25a7147cb3292382c6f95f58be4d551965a25ed7a670c90c5"
+    },
+    {
+      "path": "display/super-17-073-frieza-the-maniacal.webp",
+      "bytes": 1563666,
+      "sha256": "a19cbbb7b6e12a05d2ec4273092385e800ac00fee08bd507198236e254cf9710"
+    },
+    {
+      "path": "display/super-17-074-general-rilldo-the-assaulter.webp",
+      "bytes": 1626978,
+      "sha256": "f9040ec4dcd5d95bdaea317e129e6bee14df584c589a16eb0ffa95fe83414551"
+    },
+    {
+      "path": "display/super-17-075-goku-the-heroic-fighter.webp",
+      "bytes": 1605188,
+      "sha256": "b9971d8dbd47c566f512b50e296e1b0eb1cb2d77e764f800620799b0e555110f"
+    },
+    {
+      "path": "display/super-17-076-traffic-jam.webp",
+      "bytes": 1682674,
+      "sha256": "757a0af353aee342c016c875d3bc575b06abb3d95630da8a2b7ab9309665e058"
+    },
+    {
+      "path": "display/super-17-077-gokus-realization.webp",
+      "bytes": 1424248,
+      "sha256": "32f5af9172efdc865ad085877c23ab7ce553a3971bc26462d7c826aef3cf9d64"
+    },
+    {
+      "path": "display/super-17-078-goten-super-saiyan.webp",
+      "bytes": 1650414,
+      "sha256": "0b4347c0716217b64db76585cb8d84af6f52ae48dab4c2c873ffe16db4747f21"
+    },
+    {
+      "path": "display/super-17-079-majuub-papayaman.webp",
+      "bytes": 1581780,
+      "sha256": "741c802b665c00cb5543786405fd73c5fe6a011a49758e3cd9ae5a69b195643e"
+    },
+    {
+      "path": "display/super-17-080-maron.webp",
+      "bytes": 1721344,
+      "sha256": "c4b2ead56ba531cb459be10efef94dbae24327a7ac8681c6317b1e7782d5323f"
+    },
+    {
+      "path": "display/super-17-081-orange-blinding-drill.webp",
+      "bytes": 1551922,
+      "sha256": "970da4d61b1f94f0018b159b4dcd9162b80ee28bae92ca2a0446675e5c3890f2"
+    },
+    {
+      "path": "display/super-17-082-orange-infernal-efflux.webp",
+      "bytes": 1704198,
+      "sha256": "cb3fb6fcb92e195d3c306d14d563fd0725d2985df75e84d1cda68cac5ef828ce"
+    },
+    {
+      "path": "display/super-17-083-orange-lifting-barrage.webp",
+      "bytes": 1588608,
+      "sha256": "65c98df00466db91480fd72bdce0cf7c505e5bb35605768bc5db76e0028ec108"
+    },
+    {
+      "path": "display/super-17-084-orange-proximity-drill.webp",
+      "bytes": 1559280,
+      "sha256": "6f4a2335cb11f8d6900524e4cfee75f2f438c72bf915586c15041f2ef901a292"
+    },
+    {
+      "path": "display/super-17-085-orange-risky-attack.webp",
+      "bytes": 1649044,
+      "sha256": "e8b5bfd749088541cf380eb79a947436d102bdbf58286f731e468861de7a2978"
+    },
+    {
+      "path": "display/super-17-086-outrage-drill.webp",
+      "bytes": 1504768,
+      "sha256": "8868ae5bb685a2dd3e050cda8a3f7b8da861dba63e55637c41e8c19b4e54c25e"
+    },
+    {
+      "path": "display/super-17-087-pan-juvenile-saiyan.webp",
+      "bytes": 1638986,
+      "sha256": "9baf0d2701e5a248e475f7b04b521f91262e0b39aa200494a9075faa8dec1980"
+    },
+    {
+      "path": "display/super-17-088-piccolo-earths-guardian.webp",
+      "bytes": 1592258,
+      "sha256": "623734aaf6e4ae09a9bfcb84afeb558dc976e1a2761b2c0af3c4ef7092cf971c"
+    },
+    {
+      "path": "display/super-17-089-piccolo-synced.webp",
+      "bytes": 1768414,
+      "sha256": "3c73c0d2a05fa827ccc806bab4bff8b4cfdd48f25ba81ec2195d366c9bb2e0f8"
+    },
+    {
+      "path": "display/super-17-090-red-cells-evil-plans.webp",
+      "bytes": 1727160,
+      "sha256": "f7ff177abbf1a7fe06f40e82a39ea4d60e76fddb604ba8a9b7d0fe22b82334db"
+    },
+    {
+      "path": "display/super-17-091-red-colossal-drill.webp",
+      "bytes": 1629284,
+      "sha256": "99adbd6b5803419e0f75841484b3a324647c80ebf16ab856468c9f63ec75562a"
+    },
+    {
+      "path": "display/super-17-092-red-essence-eruption-drill.webp",
+      "bytes": 1650982,
+      "sha256": "0e66012b98f2e190ba56ca05324a1ea9b428aeeab7491adecb3ba0c19ed655b1"
+    },
+    {
+      "path": "display/super-17-093-saiyan-electric-aura-drill.webp",
+      "bytes": 1689826,
+      "sha256": "232370075f36686838c9d896d43c19b794e2868be397ac5473547878d26c344e"
+    },
+    {
+      "path": "display/super-17-094-saiyan-gut-hammer.webp",
+      "bytes": 1666328,
+      "sha256": "c6de9f927bbe4ad2f0cf2b89a2f9eccdeeca24addb66caf210fe20902e656536"
+    },
+    {
+      "path": "display/super-17-095-super-android-17.webp",
+      "bytes": 1494852,
+      "sha256": "45c03fd18ed47a986617a3bd3e6538ababd231d6cbdab4300c8ec5bc76411d04"
+    },
+    {
+      "path": "display/super-17-096-super-android-17-the-mighty.webp",
+      "bytes": 1659202,
+      "sha256": "bfa6721512391fc408b05fd60c29795dc5f1c0dfd3ef60772cb6f410316e9fd7"
+    },
+    {
+      "path": "display/super-17-097-super-android-17-the-wicked.webp",
+      "bytes": 1628750,
+      "sha256": "4ead75f2ac8d1e3f7b4dbea494d0fcbd8b8b93ba7e7d1c89aac0dcaf7848c4d8"
+    },
+    {
+      "path": "display/super-17-098-super-android-17s-dark-ki.webp",
+      "bytes": 1507094,
+      "sha256": "4c9ab808c4fbc7e863dfa8f9a7b5158330f624a7cfabf8453b791bfaac3be2ee"
+    },
+    {
+      "path": "display/super-17-099-super-android-17s-overwhelming-assault.webp",
+      "bytes": 1688798,
+      "sha256": "02969df0ae0e4439dc494a1ff5cadd907013c04434ca32852ce615b3cd63373f"
+    },
+    {
+      "path": "display/super-17-100-trunks-battle-worn.webp",
+      "bytes": 1621038,
+      "sha256": "a5577b160595dba77b14727e46b41da01f3b23cd4755b7785efb0ca6f6e19b8b"
+    },
+    {
+      "path": "downloads/super-17-051-shocked.webp",
+      "bytes": 5330334,
+      "sha256": "ee3aa6989b6878c115056ec20002cd08c609f0d9354df1bd7ef9b72162ad2351"
+    },
+    {
+      "path": "downloads/super-17-052-vegeta-the-saiyan.webp",
+      "bytes": 5167634,
+      "sha256": "e2a504cfaf773b9e723a2e85240bf0205ec537bdd71170fd77c383650abe2b49"
+    },
+    {
+      "path": "downloads/super-17-053-aerial-elusion.webp",
+      "bytes": 5382734,
+      "sha256": "f250ed783528425a56a5a722280ed33417922b527b1673b5c86fddf64c6711c0"
+    },
+    {
+      "path": "downloads/super-17-054-android-17-empowered-black-shirt.webp",
+      "bytes": 5447714,
+      "sha256": "10ef083d18945e03907a75d2878b65258f34d6d0763091972a4f8eb7118ceb70"
+    },
+    {
+      "path": "downloads/super-17-054-android-17-empowered.webp",
+      "bytes": 5037988,
+      "sha256": "12e3aa9e7aca3d0df762daada3638317ee16e117dc3aa0b30299f62c79a5f07f"
+    },
+    {
+      "path": "downloads/super-17-055-android-17-the-redesigned-black-shirt.webp",
+      "bytes": 5144986,
+      "sha256": "e02c750f0133906adac2ecbfc917146fadb45ac7171037c26c5ce660929904f6"
+    },
+    {
+      "path": "downloads/super-17-055-android-17-the-redesigned.webp",
+      "bytes": 5266352,
+      "sha256": "6757bd58880c96dfa305826526df13347d8fb477afca675e540a701c8ed07954"
+    },
+    {
+      "path": "downloads/super-17-056-android-18-the-vengeful.webp",
+      "bytes": 5384498,
+      "sha256": "1a2931bbd36ac87a45b05b23f4ef6be69f79477a12c0cef35f0c96c14249c0e2"
+    },
+    {
+      "path": "downloads/super-17-057-android-18-the-wife.webp",
+      "bytes": 5430314,
+      "sha256": "e4f6767b602bb159e71e76294580ba2d9a318b3fe4c5fb24030c9c3cba3a04c6"
+    },
+    {
+      "path": "downloads/super-17-058-android-20-android-leader.webp",
+      "bytes": 5179006,
+      "sha256": "fdd6fc61ae391937cdc2a90f5cd33bf4a301ded962ea99b25b2177876ed5f4b6"
+    },
+    {
+      "path": "downloads/super-17-059-android-20-the-genius.webp",
+      "bytes": 5129832,
+      "sha256": "a62eb710515998521401c002850808e7170f18092ec0b939ea17b5a0f29e213a"
+    },
+    {
+      "path": "downloads/super-17-060-black-flinch.webp",
+      "bytes": 5022370,
+      "sha256": "97b3f3762e5c63918d1d2b9679ce145b9bc5b869ee6485af20ed434fc2632eb6"
+    },
+    {
+      "path": "downloads/super-17-061-blue-agile-evasion.webp",
+      "bytes": 5307028,
+      "sha256": "af1fd74cb86b668a3206d8eca776f5d2598872012aafa6b69cd5d2eb07f4464b"
+    },
+    {
+      "path": "downloads/super-17-062-blue-android-18s-abuse.webp",
+      "bytes": 6022264,
+      "sha256": "cbe6ea78df8ed322656ae1b032d15e0bc3bf87bf9b522bab140b8e569974acf4"
+    },
+    {
+      "path": "downloads/super-17-063-blue-android-18s-last-stand.webp",
+      "bytes": 5642032,
+      "sha256": "3b3f67b327b2d73862bf8dbf31e401e1d63c4c22db7838e7a751be32500e9c64"
+    },
+    {
+      "path": "downloads/super-17-064-blue-forearm-stoppage.webp",
+      "bytes": 5270004,
+      "sha256": "8645e33a19fb0346baa1ad14bc5e76230c7bbf92980e840fbb2af43ed2d7a5ac"
+    },
+    {
+      "path": "downloads/super-17-065-blue-imprisonment-drill.webp",
+      "bytes": 5559466,
+      "sha256": "4e032cf68a2548b2c8d045c5e078180bb3a7f02664a317c383bb67a5ba00ded8"
+    },
+    {
+      "path": "downloads/super-17-066-bulla-the-interested.webp",
+      "bytes": 5316520,
+      "sha256": "90ac23ed2bab9372fa16dcee76723bb0686f2bdc3e1cc523246038815f87d798"
+    },
+    {
+      "path": "downloads/super-17-067-bulma-the-scientist.webp",
+      "bytes": 5455440,
+      "sha256": "1ace9e417788d374c578ab33ac59828e44d3da70ebeb393e4d5552f9bbf009bd"
+    },
+    {
+      "path": "downloads/super-17-068-cell-overloaded.webp",
+      "bytes": 5307026,
+      "sha256": "212e9b25667c28435943e42d86e6c0bc0a918939515a7009b1353bb968545cad"
+    },
+    {
+      "path": "downloads/super-17-069-cell-resident-of-hfil.webp",
+      "bytes": 4890408,
+      "sha256": "2488cdf6d11553741f51da849f8bbd0bbf71be4fb0648db3cc798f455df679a1"
+    },
+    {
+      "path": "downloads/super-17-070-chi-chi-the-defender.webp",
+      "bytes": 5438342,
+      "sha256": "36d9d890e7f45d9ea4c9315d6e0cec61edd7b28d2672f16b47beca5222989581"
+    },
+    {
+      "path": "downloads/super-17-071-dende-guardian.webp",
+      "bytes": 5303462,
+      "sha256": "94e4ee7d049c2415ea2536bf9e06809bca651c5afc8773a4dd724900b5aa34b9"
+    },
+    {
+      "path": "downloads/super-17-072-frieza-resurrected.webp",
+      "bytes": 5134276,
+      "sha256": "509c2608e3df34c4c22b9b1c29b573387b2e1ebba0db66a79b99d2de2002a61b"
+    },
+    {
+      "path": "downloads/super-17-073-frieza-the-maniacal.webp",
+      "bytes": 5034034,
+      "sha256": "84c72b14162c10fcf3db584ddce073a9dd9170fad845def1c47491a6cd64f296"
+    },
+    {
+      "path": "downloads/super-17-074-general-rilldo-the-assaulter.webp",
+      "bytes": 5371080,
+      "sha256": "fda27e33fac29800502cb4c8b149ecc15d92c915e9a620bd4c05b05cc1ace548"
+    },
+    {
+      "path": "downloads/super-17-075-goku-the-heroic-fighter.webp",
+      "bytes": 5297024,
+      "sha256": "65e349891cc77bd255ff9694d839f24fe7154225dd9e0a2eaddb7abbf2b48bf9"
+    },
+    {
+      "path": "downloads/super-17-076-traffic-jam.webp",
+      "bytes": 5647586,
+      "sha256": "d6d57253b84c7d03a190e46fcdec50001e3b9ffcf5cc66c982b9aee0f819bf2d"
+    },
+    {
+      "path": "downloads/super-17-077-gokus-realization.webp",
+      "bytes": 4765066,
+      "sha256": "85b758f5314df8dc8271e5642aecf2a3f8347ddd7e7a6ad437eb4f45351bddb4"
+    },
+    {
+      "path": "downloads/super-17-078-goten-super-saiyan.webp",
+      "bytes": 5434924,
+      "sha256": "9be03fd2ea06907973bb1ae5300396c757b14e32badbbfb4c75dabb5f38bfeab"
+    },
+    {
+      "path": "downloads/super-17-079-majuub-papayaman.webp",
+      "bytes": 5191194,
+      "sha256": "fb758ccb166b1488f2be439fbc6a4208059ab3ab38378a05e317e2d4da317927"
+    },
+    {
+      "path": "downloads/super-17-080-maron.webp",
+      "bytes": 5605768,
+      "sha256": "2ad0260e9d228edd0fbe68cd5e84b2567ccc410a26a6c61fd1ea96922a08059e"
+    },
+    {
+      "path": "downloads/super-17-081-orange-blinding-drill.webp",
+      "bytes": 5127836,
+      "sha256": "4851dbbf18a0e2fb43f794017a42de1667fd7d622f657207047d01462ab5b738"
+    },
+    {
+      "path": "downloads/super-17-082-orange-infernal-efflux.webp",
+      "bytes": 5595052,
+      "sha256": "92483a29c4664f95e2d9aa12e90d4d7a07e1b472943e16456895a1e54408bcf9"
+    },
+    {
+      "path": "downloads/super-17-083-orange-lifting-barrage.webp",
+      "bytes": 5239084,
+      "sha256": "da803e786056eef5960432f07504292fa62afc7116adc6cd3c191736eff4daf5"
+    },
+    {
+      "path": "downloads/super-17-084-orange-proximity-drill.webp",
+      "bytes": 5144438,
+      "sha256": "e2dd8873a1dbc09716ae0e1158deb8cdb09d92f49110049c2ac7bb4023aae591"
+    },
+    {
+      "path": "downloads/super-17-085-orange-risky-attack.webp",
+      "bytes": 5537324,
+      "sha256": "7af3ce725b3828d3d247359099670d09a64b2fac47d5d4061f7c2f7a1bacbeec"
+    },
+    {
+      "path": "downloads/super-17-086-outrage-drill.webp",
+      "bytes": 5094344,
+      "sha256": "6b073de25ea5a55d7989395d4c77406c5edd9e1f18a5bb9770d7f7544eef0db5"
+    },
+    {
+      "path": "downloads/super-17-087-pan-juvenile-saiyan.webp",
+      "bytes": 5366296,
+      "sha256": "63b510f37a2402a2b41c3acfda15a0d1d226017846ce073f758382d048c3f760"
+    },
+    {
+      "path": "downloads/super-17-088-piccolo-earths-guardian.webp",
+      "bytes": 5286860,
+      "sha256": "40c415feb47f5bf48258623c268fe4421dc176718375f8cc70d8773955114f11"
+    },
+    {
+      "path": "downloads/super-17-089-piccolo-synced.webp",
+      "bytes": 5755250,
+      "sha256": "99853818f1512fe8273c50b4505f5e1df9b4b9433196d0a5436547db9e06542d"
+    },
+    {
+      "path": "downloads/super-17-090-red-cells-evil-plans.webp",
+      "bytes": 5378952,
+      "sha256": "24fad97b489593eb8d2749562c0ff50332b20979c040bbfe97b7bd54c0998610"
+    },
+    {
+      "path": "downloads/super-17-091-red-colossal-drill.webp",
+      "bytes": 5404092,
+      "sha256": "381ae2f7cf16827175c997270d77ab5af4efcbb3f3f8d9f98bbce1c57013d580"
+    },
+    {
+      "path": "downloads/super-17-092-red-essence-eruption-drill.webp",
+      "bytes": 5363706,
+      "sha256": "f496add7fce6f1baa450b9e2566b4ba31ec92319461f97dac3916cdbbc833265"
+    },
+    {
+      "path": "downloads/super-17-093-saiyan-electric-aura-drill.webp",
+      "bytes": 5539106,
+      "sha256": "93a2e7c6515ea9488a2109cc4ce7183622b3167d4a98c8e7e9a28b33fad6c901"
+    },
+    {
+      "path": "downloads/super-17-094-saiyan-gut-hammer.webp",
+      "bytes": 5487046,
+      "sha256": "d1bd13707154531a16b1659ae0e324ae9ea271513537ea49405978cf06d6056a"
+    },
+    {
+      "path": "downloads/super-17-095-super-android-17.webp",
+      "bytes": 4880276,
+      "sha256": "134fe81dba7f49437ebf85a9bedbea6a178e9326c5a17a8776ea368ae108263c"
+    },
+    {
+      "path": "downloads/super-17-096-super-android-17-the-mighty.webp",
+      "bytes": 5430634,
+      "sha256": "51fbabe3dd5774c4f7614809187553937c38e026f568754f0dfaa7768975fe42"
+    },
+    {
+      "path": "downloads/super-17-097-super-android-17-the-wicked.webp",
+      "bytes": 5376534,
+      "sha256": "ee8d2817a7cc217f78c0f7d0d773e4cd2f4fe01c140ff60e0e68ddd7a69f9701"
+    },
+    {
+      "path": "downloads/super-17-098-super-android-17s-dark-ki.webp",
+      "bytes": 5068430,
+      "sha256": "ea4789d2d307f0a9bd41860e53bd807ba34f5b0b965f8fa8d639f0b011e79617"
+    },
+    {
+      "path": "downloads/super-17-099-super-android-17s-overwhelming-assault.webp",
+      "bytes": 5610408,
+      "sha256": "b7d66455ecbb9daf7011b33a2536063f371ebe0b0b58f04321379cb6497f2c0c"
+    },
+    {
+      "path": "downloads/super-17-100-trunks-battle-worn.webp",
+      "bytes": 5345892,
+      "sha256": "aad7938b4afa5403c5e99b944df0a531e4f9de43ddd26ad5d6c049fd86c7024a"
+    },
+    {
+      "path": "rules-review.json",
+      "bytes": 1326,
+      "sha256": "80653189378b2f60b92bfe64ecd9b8152bd630d84611e11635fee05937610619"
+    },
+    {
+      "path": "site/artwork-variants.json",
+      "bytes": 2119,
+      "sha256": "a200f844b7baeade34c372384b363b94b545139af6b225052a4858ce5b3a5736"
+    },
+    {
+      "path": "site/asset-files.json",
+      "bytes": 24419,
+      "sha256": "c9b3c8c4671cd0e201e3f8b2b82d3348f76c4234a4caba23561aea1279832fcd"
+    },
+    {
+      "path": "site/catalog-additions.json",
+      "bytes": 1105243,
+      "sha256": "e3690621e4050295896fe2d6354a680749b066fd27f6d88b5eddbf799045944f"
+    },
+    {
+      "path": "site/stage_assets.py",
+      "bytes": 1294,
+      "sha256": "efdcfc18a70c428a24b03b11718030410993307d72af36c5e3ef231135977aa0"
+    }
+  ]
+}

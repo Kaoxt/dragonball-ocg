@@ -1,0 +1,125 @@
+{
+  "id": "super-17-041-red-special-beam-cannon",
+  "number": "41",
+  "svg_sha256": "f1daba54526012a92830969a5d122d9ed690304b0be0abfa4b174cf43e8660d6",
+  "art_sha256": "34e2858ace14108024031295eb8457949d95d42891548951b062cd17067e0fdc",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.96,
+  "rules": [
+    {
+      "text": "Endurance 1. Energy attack costing 5 stages.",
+      "baseline": 1049.3,
+      "width": 815.5835093221049,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 11 life cards. Empower 4. If you control",
+      "baseline": 1108.3,
+      "width": 813.5097599999999,
+      "icon_inline": false
+    },
+    {
+      "text": "at least 3 Dragon Balls or have 3 cards in hand,",
+      "baseline": 1167.3,
+      "width": 798.69216,
+      "icon_inline": false
+    },
+    {
+      "text": "search your Life Deck for a card with \u201cRed Cell's\u201d",
+      "baseline": 1226.3,
+      "width": 837.0297599999998,
+      "icon_inline": false
+    },
+    {
+      "text": "in its title and put it in your hand. Banish after use.",
+      "baseline": 1285.3,
+      "width": 862.33728,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      347.966,
+      1015.69,
+      38.8216,
+      32.928
+    ],
+    "capital_visible_bounds": [
+      400.377,
+      1015.69,
+      17.2637,
+      32.928
+    ],
+    "new_visible_bounds": [
+      347.966,
+      1015.69,
+      38.8216,
+      32.928
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "b33b114c79238dc0e6b3e9a754e07d54837cbb8eeadee023c6dc2406f0c13202",
+      "sha256": "7620eccf676b44f6d7afb7a33a329ee103f0195d6804439edc11e5a8abb4a268",
+      "bytes": 1670964,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "289601d7845b2e84efb552c9d06090289c358f38667af18f7a9e4f4b7d36b063",
+      "sha256": "1b9ca982911f58b02d1f15b474b71976d99a2aea5013293885b8419144a5d465",
+      "bytes": 5273530,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

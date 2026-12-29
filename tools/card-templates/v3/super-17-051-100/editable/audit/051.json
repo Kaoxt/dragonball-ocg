@@ -1,0 +1,97 @@
+{
+  "id": "super-17-051-shocked",
+  "number": "51",
+  "svg_sha256": "930a1dc9eeb72bc8522a8c207f005e03e7a803221ec2416b3142abe4cc5d5f12",
+  "art_sha256": "09acc52a27febc64e64ecc4d24005efa49f650eafeace9fdb4c631c394ce84ba",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. POWER: Banish any opposing",
+      "baseline": 1049.3,
+      "width": 754.2080000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "cards still in play because of Remain.",
+      "baseline": 1108.3,
+      "width": 661.7940000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "Your opponent cannot use Remain until",
+      "baseline": 1167.3,
+      "width": 695.6530000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "the end of their next turn. Their cards",
+      "baseline": 1226.3,
+      "width": 669.291,
+      "icon_inline": false
+    },
+    {
+      "text": "with Remain are still banished after use.",
+      "baseline": 1285.3,
+      "width": 716.3799999999999,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "f828f65c25e03b5ce8a1044cffe46db8c1122a3aaeef70d702a0c19254ed2b2a",
+      "sha256": "c48d47bc65516460795a4a2fc19b0f7979583d8e8c1fb698ea3b25af89410038",
+      "bytes": 1631368,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "598cd87b3d4120d2100e05beead5092ed0816031ed24de23b076571bd95a5530",
+      "sha256": "ee3aa6989b6878c115056ec20002cd08c609f0d9354df1bd7ef9b72162ad2351",
+      "bytes": 5330334,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "super-17-025-hercules-crescent-punch",
+  "number": "25",
+  "svg_sha256": "75ba1fe69787b1df2594d47f6d4f31db74a167b4a34ad542ada7728ad71ab2ae",
+  "art_sha256": "bf985df754743fce11d50a6bebaf6846387a59cd494691b273104317d921a15f",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.92,
+  "rules": [
+    {
+      "text": "Endurance 2. Physical attack. DAMAGE: 10 stages.",
+      "baseline": 1049.3,
+      "width": 858.3721031003505,
+      "icon_inline": true
+    },
+    {
+      "text": "If an opponent's card effect discards this from",
+      "baseline": 1108.3,
+      "width": 761.44628,
+      "icon_inline": false
+    },
+    {
+      "text": "your hand, draw 2 cards. Until your next turn,",
+      "baseline": 1167.3,
+      "width": 739.13168,
+      "icon_inline": false
+    },
+    {
+      "text": "non-damage card effects cannot discard or banish",
+      "baseline": 1226.3,
+      "width": 830.55392,
+      "icon_inline": false
+    },
+    {
+      "text": "cards from your hand, discard pile, or Life Deck.",
+      "baseline": 1285.3,
+      "width": 786.33044,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "P",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      324.086,
+      1016.37,
+      37.204,
+      31.556
+    ],
+    "capital_visible_bounds": [
+      374.269,
+      1016.33,
+      18.1222,
+      31.6011
+    ],
+    "new_visible_bounds": [
+      324.086,
+      1016.35,
+      37.204,
+      31.556
+    ],
+    "vertical_shift": -0.017449999999826105,
+    "center_error": -0.0025500000001557055,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "c0684c2c0940c307c22608901fa65729a6e98d6b3525d6051cc16925ef0c56cd",
+      "sha256": "14ad12cab80f7e225211d2e5080172e73a2d91d835b2422b168353dfe8f13ffa",
+      "bytes": 1432512,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "0fb2e53cb619012b056af0b9706525e7685c3491d191163a816b5d30370b0086",
+      "sha256": "f8d34f3a4f228b9496b07243dd4997346f47ee03a5176426be5c557ed5ac0511",
+      "bytes": 4713628,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

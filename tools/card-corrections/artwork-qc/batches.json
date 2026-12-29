@@ -1,0 +1,717 @@
+[
+  {
+    "batch": "A",
+    "sourceCommit": "3257f5adcd17e08727ad2d9e2f4b9de8d53cbd22",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "3946be823e094cebf318549aef815fce65bdf5b62e987994d55d0c554f1a5cfe",
+      "integration-files.json": "c72bc9eebb2b9fd9ab17267d172a6b9d09b871eaa326102f6a2fe8197d562967",
+      "repairs.json": "033a3d959ac3a42ea8d8f56ecc1368d68f3f500c9f9edebe81a9b2c6f76920a6",
+      "catalog-edits.json": "cfd492458dad7267c520b19123afb6754f668f0b6959775f0131835260de0c8f"
+    }
+  },
+  {
+    "batch": "B",
+    "sourceCommit": "4bfef8f3e5d1a5008386d1615cf12920049f6cae",
+    "cards": 25,
+    "repairs": 26,
+    "exports": 52,
+    "files": {
+      "verification.json": "6c1d3179ad56209fe07f7e2d8ceabe226eb313493728008be59f87c6a97f1d1d",
+      "integration-files.json": "cec79f56070f1fa9280598922e0619dc9d9067af9525b2232c60e18fe15c873b",
+      "repairs.json": "8159d4caa69b0a923a0b3353792a9d4f71641664d4175ed8a5452fa5f0a38207",
+      "catalog-edits.json": "d9b9e1f3c2b6f6b0d15970cc955d47d1b71d23f59270dda34ca1f8d532f28d9f"
+    }
+  },
+  {
+    "batch": "C",
+    "sourceCommit": "eefc54c61ac63841a0ead68c20025a8e08da0450",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "0c7b97879dc1da22c2653139c77ff6ab980081c09478fda46db064e304c26880",
+      "integration-files.json": "71ecbb41524db9879aa4c67abad199b29ae130df1c2752ba23d82f8cfd71b527",
+      "repairs.json": "217509a7696fdf5cd21240e16ae90e10ddedff8e55682feea965eb6bf81a403e",
+      "catalog-edits.json": "5dfdda4cf69f52001de9387854cb7c24e61035cb44de78a54ebd678e1957ff78"
+    }
+  },
+  {
+    "batch": "D",
+    "sourceCommit": "bd4f8ebda1457a4fbff97f8577511b4a04006e71",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "31ff13b0c815b0af5bf7460e576ae9c55e5716a72de9432fa4bf870cfb0f9500",
+      "integration-files.json": "8d712d71adca1ed6b401560fea59134c2adcbce72965e67fcd81500e2a10d271",
+      "repairs.json": "e7d2a5bebd405b09b521ab735620f50a403ac1ddef00d08b332a690c9b0f5c52",
+      "catalog-edits.json": "ca6979f089a58863a09b5f69e353af2cf1bff59f40ba609642fe9e06a2bee1bc"
+    }
+  },
+  {
+    "batch": "E",
+    "sourceCommit": "9eb6f4c6f22bcdda979a912c0a15b5f5b751d47f",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "bf01f8521810c41e83409028176af62f861e092328897f3464f61d052cc344ac",
+      "integration-files.json": "7549c137fdcf413ca275dadbdbd33ef1c8ea1e0c16e3114035476f4713ca94f3",
+      "repairs.json": "060c0613e20b9dc28ee1c68630a3046c7c1e5651b62323c8c0c72d4616230815",
+      "catalog-edits.json": "c74a2a2801d6f8d17c5f82b33c5c93d512d028605257fb3ec74cf41c39c0bc4e"
+    }
+  },
+  {
+    "batch": "F",
+    "sourceCommit": "db4d84d7914cc7a86cb3e50501aa9172df818c56",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "799bf21e879992cc5240d9b7f4d2deef8fec466b39cd48ebb25d0dbab8779aec",
+      "integration-files.json": "d954dc90cac95c1203eae9422041ff4a316dd23ff1496a4d740c3fc551381acb",
+      "repairs.json": "d43c2b918bda2bc75a584050f35ccec78a2d474c322e99c17f9a19ca14d864ba",
+      "catalog-edits.json": "66d64ea7da2b8db14a46a8e49474907d94fb09bf1ee6de02fc2262c75651b0dc"
+    }
+  },
+  {
+    "batch": "G",
+    "sourceCommit": "88578dbba0bc4b633d0b1da6a142d5ab4442e31e",
+    "cards": 25,
+    "repairs": 26,
+    "exports": 52,
+    "files": {
+      "verification.json": "7d6a7cb9531819554327d6fcfe46be7d481e85055a118e7ac023722998ad9bf0",
+      "integration-files.json": "430ac8c0bb5dcb2762e0ae058b3e8ebf037416595c96cef10b4fcd09662f5450",
+      "repairs.json": "694052c21e44c724b4f590bb4ea159e359dda04f90fdfe5d40dfec71d4360900",
+      "catalog-edits.json": "487e1f952eaeb85bb14f5a35b26c1de8c27a35f015af75e89778887a6ee1e7a8"
+    }
+  },
+  {
+    "batch": "H",
+    "sourceCommit": "b083e756c2c5606598ee37443a2ed81b195ad210",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "a7b2a95c0c308cb3f35a4b78bb09b302ae3292df51c23d6c09f1050f62939d19",
+      "integration-files.json": "5b6bf149c9d28461d830f9edc5c29a65c0498ae9280615feb560cd86af88e8fa",
+      "repairs.json": "b9b43ca13cf48c5dfac35e2d1d6ad269533224c7c84374764f1320b6c53c3f41",
+      "catalog-edits.json": "7aef815a1fa2b2f02a0908ecb20d5e32f32516b0b5c91c21fd0034be69530e7f"
+    }
+  },
+  {
+    "batch": "I",
+    "sourceCommit": "17dbee386c40adb460bbdba6c9c98d2bc0f24b83",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "c4cbac1bc8b3333916e907490fa1cbf952964691a7518a0d6bb598941af5a8cb",
+      "integration-files.json": "79b189cf67374ed5edefce3cd21996673448e07089026f03351235ffc5924b41",
+      "repairs.json": "286a26290865244a211e910950c53832eec454ddf2c0e04fe2cec0c2257bda40",
+      "catalog-edits.json": "bd1cd85832ae75992d7723a03fb6e2350aeab5a9019ad1431bb53d874b488d81"
+    }
+  },
+  {
+    "batch": "J",
+    "sourceCommit": "8b7730ed0d04ed23aabf6ff82ed4e3fda3290884",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "d6c56ff62a38a6e0765d5e90aae10795b2a37cbcb447f16e4f45db5d921e5857",
+      "integration-files.json": "df339ca4fea25d72026f9577d481eabcd13d8aa4c396a340aa6fe32ea8b0f734",
+      "repairs.json": "6e6e1c7f8548dac58b13652379436e734325d824a8de666b0d341bfe1adfc29d",
+      "catalog-edits.json": "add52a079abf1534d86c3db222bef5c7dde4de067800e36a1ab2f0682d346375"
+    }
+  },
+  {
+    "batch": "K",
+    "sourceCommit": "93f79dafa558e7d43acb2819d9ec45777601a2d1",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "c1df90ba3de3d2b83ce5c0cd63f5f628e58e172434cb97f8bac2c19288596937",
+      "integration-files.json": "8c4767cbfa222d6c95ca9302a20cda64bd1c56af09ebc187eb6d0192689e4c27",
+      "repairs.json": "443c08baddb478e58ceb4735f3b4ea6df5c36f087a9497d47da1b5f6da694b8d",
+      "catalog-edits.json": "79dfd7258d21a5f32600105d522055e3ea3e9cd4fbed9af36c502fea5e99c801"
+    }
+  },
+  {
+    "batch": "L",
+    "sourceCommit": "8be33f6230600d9da5db5dd4a9cddff743ed8b3c",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "a3534f6b64cf13e73e89174cfec3ce0a01d9ca8f2d97a7b077057558db7d5a07",
+      "integration-files.json": "f3601ff8399dd330aa87a51502ab65f7e2c96daf18038f616e025ba1e2b7a7a3",
+      "repairs.json": "8a99f048bb64040424ee069a9cbdbb24cd90b917d68bb919e9b0938391ddbfb9",
+      "catalog-edits.json": "01f5f5a8438421de927f934635c5b9bd5fed1318566688137322061f76ec9886"
+    }
+  },
+  {
+    "batch": "M",
+    "sourceCommit": "cbbe94c250f9217d40e87cee3fe4d0c3bb915af0",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "ce1bbf94db4378dd0b21dfbe454eceb57d4ab89f9c0cffde9616f21709b27457",
+      "integration-files.json": "7c9af358186bedbfbe0a7d353d4a75a77c8626c9b3ec6bf429d5324f27c7c4c2",
+      "repairs.json": "a36372baa8d0b7677c2c1933208ad3898c2e0c538621433cdab46012142a5fd8",
+      "catalog-edits.json": "a67a22defe870b388707123fae73e8af0560e314efb916727a2a8e41fc66f0b1"
+    }
+  },
+  {
+    "batch": "N",
+    "sourceCommit": "e32e7a89e9edde598688b85ab304ccb0b617bedc",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "f23139365f086d7f80465a0b59307d7e66e6ddba1bae5a255eb8e0fb88108cb9",
+      "integration-files.json": "6a7fef767cd89e71e0c42451858ee7ffe345f7875dc6ddaea07f49b45dc016fd",
+      "repairs.json": "947421c81cf34c2aeee364bad2d9751984f4750592a6b2870edbd8513979d340",
+      "catalog-edits.json": "589916e126c713dfc4837e3a808b1296515470ca4e7066c8625ecbb2f443c527"
+    }
+  },
+  {
+    "batch": "O",
+    "sourceCommit": "e7877698cd91fc07aaa5e2280d1a231c3d224194",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "4d5bf98686d0ec95fe3bf0a186280b1eaf6d4387e260fa09be1449aaae7eacc3",
+      "integration-files.json": "ee83918e63fc3fff06445cb8365721c2c02ce36b8da5623e89fdbea7c2db0ead",
+      "repairs.json": "70c3bab5eea51a853c6f409c7fdb1b9a17dad902278ca199185746ae3363c273",
+      "catalog-edits.json": "ab76046a7a4f7bc3bbedccc740d4a2f3773b047ceeb5ee9b32f503387926a3d6"
+    }
+  },
+  {
+    "batch": "P",
+    "sourceCommit": "0f5897611c4069138949ad394fd4ac8a44b36493",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "515276cf4bbb62cc5f6a1aa59ae3a41a008f9886ce866fa1b7e0dcd32d1290b5",
+      "integration-files.json": "fdce3930c5ec86a7e07efad2549e1a5ca136f1f9357789b3e7cb8a818f2b86db",
+      "repairs.json": "d734048c7516aa997f9d407f65cc032ac9e85f06c5766f55bfb08a0e133f866c",
+      "catalog-edits.json": "ae58bb6a9feaed57d640494f949308d9330a457874db153eb7a4c6ffb515ab8a"
+    }
+  },
+  {
+    "batch": "Q",
+    "sourceCommit": "379b6560705af60f2235701c466c3aa550b18ab0",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "38ace3e6af4b806f1a1ba044f046f09af5853043d7bd2a514e18b08e054a05cb",
+      "integration-files.json": "d587d6e61ad6bcb967d4e5768f4efb7e8182a21c6bd7f99990c65026d78ad315",
+      "repairs.json": "f24f7d3cc1952fea7d5cf72ac6437eba8da2977536c8f27337b22f913419605e",
+      "catalog-edits.json": "8670939c23e87dc239520424c377554ad0259182b698a64b1be705d28d4a543a"
+    }
+  },
+  {
+    "batch": "R",
+    "sourceCommit": "6292e22dd43fdf6dcf9bb374cec1338f96a57e59",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "064df39a1bda77514b41ff6c5803d21db1dd3d6a26968b26f69526e8d63816b2",
+      "integration-files.json": "b9740bd72c89937b7967f163309b2a5443bac2f8148aa264b22022f3fd350727",
+      "repairs.json": "2a24ba4509202650958229cc61e18f7a82b8d48e70319a0bb6211930cd2fadaa",
+      "catalog-edits.json": "a311a2793c49aba46d8295ee908a1ed81f313d315888961134754e518d94f416"
+    }
+  },
+  {
+    "batch": "S",
+    "sourceCommit": "1daeac403b6da4f20f77da65772c3c33447b0852",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "6ae56372a8d82655ed420f78bdecb9db7adde94308f5b4993fd6649429e92646",
+      "integration-files.json": "2209217bd727be2d53f0017a426a42f36c08730945660096c049be5e2a45c8b5",
+      "repairs.json": "6f32787d2fb17b2af7b1a0e94a7823c19bd86c598827f26b8640c646c23f4246",
+      "catalog-edits.json": "09a20105ef3dd73e301e683afab3b8a57dc98386d3f2cd6bc3a56dc2b8b60407"
+    }
+  },
+  {
+    "batch": "T",
+    "sourceCommit": "f1d4838ba7f589360867bc63f25dea7c638f721d",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "158ad40df2a858700f659f248e33eb8b1f3059f5837585c48e5a4b9e1f1e5350",
+      "integration-files.json": "71d1ba35193128b0cfdf05b08a45775dfb6705372d1bb32db9f6aa7655ce30b6",
+      "repairs.json": "03ebe605e814f911ead6e925e0d7a21a9813e4ec93de5238a2dc650852e69a57",
+      "catalog-edits.json": "9d5337548c03ccbf4031a742f3aa3f6261c916dd47f0d5040bd7afa9396acbef"
+    }
+  },
+  {
+    "batch": "U",
+    "sourceCommit": "1ceee698f7ddfb285bb3e81f90dbdcc106dcf842",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "9b1debf7e0915dc28e71d5c19dcf14e087b01023123654656141dc8b971153f0",
+      "integration-files.json": "338e62f0387d939030f5d8886773f4214ce9d458630b7419e8cd96f79f445d7e",
+      "repairs.json": "a94915719e92d82b9dde61a14623999fb6d3795086b3e5d8ef36b8ee656b66d3",
+      "catalog-edits.json": "02af0b56563c99dd0b12bb81658d310f208b5964a0a265d0e1b524eafac4a315"
+    }
+  },
+  {
+    "batch": "V",
+    "sourceCommit": "f9c3c3b7fdc46054560369a2e72c522adc9c3478",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "42a74bed008a3c58283d39c981befa4f23f577e2410075d8776b6522e35671bc",
+      "integration-files.json": "b407de5ed5091240a0633a686cb9f34f8e40c6f376fccb99099cabc5154a6f3e",
+      "repairs.json": "c80ac792f68a961b1d145dde5d55ea2259f9d3b966134c74a87e7871666497ee",
+      "catalog-edits.json": "9133ab65afccd572b5940da21155b8be69181356fc4881bdbfb1e29f037ce847"
+    }
+  },
+  {
+    "batch": "W",
+    "sourceCommit": "3648e25dfd56a267dd06072588621cec40eb7c4f",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "2299dff90e0815cf8e79cd7e4aea1d2f87dfdbeab53ee8c0b28903b725857ae1",
+      "integration-files.json": "8c4dedb7372ea997749d56251fa81b964bb870b350c77932ad5956ec0c88fc91",
+      "repairs.json": "ec3aa14fbd1cc91a426aa3f08bf4f366818fcbd45355218f9581c4c4a82e96f9",
+      "catalog-edits.json": "5c0db14b90ab02eade533ba8da173b8f1542d78f93ae2d4ee82799006151f567"
+    }
+  },
+  {
+    "batch": "X",
+    "sourceCommit": "8d1c8bcfc4d6aad085ef6e9d6c912759916dbd31",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "1b79b9f326c1e4feac188e2778b94a7c9874545dfbc113f5713c7a48b4fa4587",
+      "integration-files.json": "d67ee18b677db1897c084202c9b31c2a3920b161b1ee91b3cf9d56c86e04ed55",
+      "repairs.json": "fa130c5af57c03a6b057ba7f3f4eb57cac680e17f8298837327793e436a6c522",
+      "catalog-edits.json": "b48c41ca8db303998779300f38965cd44c385fcc27e7b1a299fd96066b04a588"
+    }
+  },
+  {
+    "batch": "Y",
+    "sourceCommit": "06929e81611d1d22db68f70f5bb50ddb57b61334",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "b72ca40aaf331b88cb4724d3372a4acca84768d290fd296dac97d63fada78559",
+      "integration-files.json": "e8c6b52907a8f756d91909d64a0378b9249ae56d234c53e1f977c4cc5e5c6d05",
+      "repairs.json": "08dbc62a111afef98dfbee627ac34fbd69b762afe7c3390eb1b6f2ff0d6d4ed3",
+      "catalog-edits.json": "276c8f102eb73ed2257419ac9606755a4a6b916c79ab1376b2144bd35e0c5fe5"
+    }
+  },
+  {
+    "batch": "Z",
+    "sourceCommit": "1ba7a3bdbb936e925dbabc78cf5079dce1cfa2f0",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "d885b0252f610c1ae182eb2e6b27f14667d64e79db308c9f89a308f0dbbddd5a",
+      "integration-files.json": "bacb08e51227784f9b025d2efcd5ce4c15f441a63a82f25b6ae4a23b96127bff",
+      "repairs.json": "abdad713c1dacb9a466924211f654bb34b1a9727306738ea049f6f52381b3deb",
+      "catalog-edits.json": "40cba3ec1602dd3f959d3644eea9f97d505f12af8a063717320290398b04877d"
+    }
+  },
+  {
+    "batch": "AA",
+    "sourceCommit": "49cdb1c6f33808e0e48c2672fa954ee0c770d043",
+    "cards": 25,
+    "repairs": 49,
+    "exports": 98,
+    "files": {
+      "verification.json": "30dfb1764e88c0044ce66113992227b6ae1b743b94e007f1238ea85d0b6eef0d",
+      "integration-files.json": "2bd97e594b40768a642fac384616addae2b33f6347ea594de79997100d6584f5",
+      "repairs.json": "c714509a67a125fe8fb15fcdcd790b8d495810f731928795af5424030dfbc204",
+      "catalog-edits.json": "225e6256c1ff51c86629990fed16f7b7ff86e38202dedca255617a2f2059503f"
+    }
+  },
+  {
+    "batch": "AD",
+    "sourceCommit": "5f50a8d116e054c40f7a6e71639d6fee0ee0a094",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "d66bbd81438750f4432cf2f6e9a17131cd183c5509994cd5b5f6c6eacb8ab800",
+      "integration-files.json": "25a7bdbf5d8751175418c5579727fedd8065da13b041bdf8f3d37c6034866733",
+      "repairs.json": "840bf0cd33f0aaedfc90db41b3e441444a9ddda0b725c17c3773c01543c7756c",
+      "catalog-edits.json": "09f5d613141e2dfff871780395b2fb8a338c46480ebdb02d2a85109dd5f5a333"
+    }
+  },
+  {
+    "batch": "AE",
+    "sourceCommit": "b81a677e503fb6c6cd9481e95a443d0cd0ac0aa8",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "6272ce93266a81d9422f4d5011b4c4691020f2af49765f009079fe852a039a67",
+      "integration-files.json": "368fd852d4ed7a92ffd025dedfeeb04e5d0751c2f4c2767e0ea2af508d3cb34f",
+      "repairs.json": "a91e5c240fa49e3e02413e4384724102819408dcc89d1b01211639092a7adeb2",
+      "catalog-edits.json": "3ccbde24fb78b2a681d202fc1a475a582700294636e4773337a0d58fb36ec827"
+    }
+  },
+  {
+    "batch": "AF",
+    "sourceCommit": "e5a2b0bca503716475f8900db9480dd51ee256ff",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "53344c1025f664d07d7c07c38387d36c4e42e283ef63246c8834062ab2268342",
+      "integration-files.json": "c5dfc282602a3e25488022b7d5d1daecfe806e816d65592b5bb2f76d40b52365",
+      "repairs.json": "e8bb9d3843057bb2a8ac333305b1012e28be1b0172412ce97260cd2922e2072e",
+      "catalog-edits.json": "ccfa7b9ec43a6e37baeea86b8b94b32d6606c4bde739440d6e787b9a4d23b998"
+    }
+  },
+  {
+    "batch": "AB",
+    "sourceCommit": "640719585bc3685dd1e0bb1722ea8c293e85b19a",
+    "cards": 10,
+    "repairs": 19,
+    "exports": 38,
+    "files": {
+      "verification.json": "3b39cd729c4b41164e74a3d9838594daf056613e06f0f2e87636f16a018fc5e5",
+      "integration-files.json": "6e4ca64f79d2a04da126c1569ef32308cb44839db4831ced9b71488682038f75",
+      "repairs.json": "cef9f8015a43435161d94e524dcdb9732db00a8fb83cddc91d5aac2132505287",
+      "catalog-edits.json": "0daa843a4ccf023bfb4609c2f719ea6ded817dca9a4ccf082c882e57fb4533a0"
+    }
+  },
+  {
+    "batch": "AG",
+    "sourceCommit": "e59ef2c82d0170ae5b5f0962d79573bc559ba7ee",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "4101afda1afbd11128dd1d8a51dce1fa0bcfa6af75c11ef6283ff48a7392e724",
+      "integration-files.json": "a514c499382bbe262895c43cbdcbfeb7f9a173e4a65df56f5eb8dfdc18d2559c",
+      "repairs.json": "8013df6eee4d6dda509afe2c4bbfd623c36701ce209c6b7934098d3991ca43aa",
+      "catalog-edits.json": "267775cd737781ed73e2d17f1754a08bee10c541b85e45e973a7838ae3dcfc43"
+    }
+  },
+  {
+    "batch": "AH",
+    "sourceCommit": "95e96e12676981f4202695222f3efcf58420019e",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "3fe57223b4a8b493e8cd507553964f8faeab7b2f6ca991a873b044eaa23c838e",
+      "integration-files.json": "4b0fb7251e3db1cd31aa1aa8a898f50fd6ec0b1c9fba690d2e4531030fbf368d",
+      "repairs.json": "f5d65001fd19c360bb338456937dc95d5a41fe11b5a36edee2941d0166513096",
+      "catalog-edits.json": "227bede45283988a66aaae4d0a63688da39439ccbe62c9ad22ce93929860dc46"
+    }
+  },
+  {
+    "batch": "AI",
+    "sourceCommit": "6a2642a9f05110d9e5935aaaa59d4b929f8f44a2",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "0381d1058360d25aafeba555f97cee7dc41710618e1b5c3199dcc82a48f74e2b",
+      "integration-files.json": "d66814c1b3d2c75a08868cbc057eaa4f64c77fba92029d17699e7ee475489fd7",
+      "repairs.json": "d932a6ca915ed189471a2241da968f00a811fe47445534d4745dbfee531d9fbb",
+      "catalog-edits.json": "dce2cf19cb54783d8b7ba67a0c8632bdb36991d5306c59fa99d2402e5111c144"
+    }
+  },
+  {
+    "batch": "AJ",
+    "sourceCommit": "97a1e79d837827d14d2d6a55c2a5e4ba3f4e890e",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "00be93464a2f682f751086decb4499d7d2bf7943ef4ac32fb37b8891c5a31fc4",
+      "integration-files.json": "c30357a5af99f8dd3b27acf266efe0fbf7117d897e3c6eb78b29917de2b7834f",
+      "repairs.json": "c802dee04f1c9d7ddd8877bf9473757301d453b6ea7f6f1bd612c8f0cba5983d",
+      "catalog-edits.json": "1e75f1911a0633cd40cce886bf7d33c38ddb5b512ee8bf4def1614e97f06e4ce"
+    }
+  },
+  {
+    "batch": "AK",
+    "sourceCommit": "b9cd9d90bb92da6864407a81fe39441c7870ccb2",
+    "cards": 10,
+    "repairs": 10,
+    "exports": 20,
+    "files": {
+      "verification.json": "e16a429510c7480cf3d72d97c6892777be8f0f332b12b7bd454a3a80cc07605e",
+      "integration-files.json": "3cadfba27f14115273cfb19582ec33a1e4322f3b4180e71d3fc483bd58a37b3f",
+      "repairs.json": "922af91c2bb9acd1908e0f9b2e500ccca52ad91a842de33d3d1c8f24cd34a523",
+      "catalog-edits.json": "4eb50925fafce4ead2d2f0a84ebc9568a81714aeb724399b72b153f1dc6d1c3c"
+    }
+  },
+  {
+    "batch": "AL",
+    "sourceCommit": "a135a85828451c18555457c5ea0e4c0b14623d8c",
+    "cards": 25,
+    "repairs": 27,
+    "exports": 54,
+    "files": {
+      "verification.json": "1e772c8569a5dcb14fa62fb8a4b5b359d2af3b00d3188f1ce9e1e6707470b2b1",
+      "integration-files.json": "213fa2b2ce350eb3d861326523dd057abfec6fc1c3ab5ce25e39ee6757af4eb4",
+      "repairs.json": "bd3166fcc0547e65efad8c98683d8ec7e6e534e0c5f1bb392ce9ea026cfe1786",
+      "catalog-edits.json": "74bc3a43658c2bdaedc570877fd9c9c7ef622e08ae2dc1094e2f50b62063d3a9"
+    }
+  },
+  {
+    "batch": "AM",
+    "sourceCommit": "35130bbaad2b59a7c605efe4d9eb4594bfa0bce0",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "909933ed45ae0995ef2120e472a09f85ca881ce68ff4f8f4b65d962a78f3d279",
+      "integration-files.json": "609e279c3bec6bc8d9b8b7977539b4ead859ebdc2c9631f2eac50a4b74b9b222",
+      "repairs.json": "6a8b0839a2750a0fc60a530d746309ead0682d23994b1fc6bccaf32a51e9ee42",
+      "catalog-edits.json": "832e9a67c3335ed6036fbe07851985548cf77ab4e77e32fce262380889ebff5f"
+    }
+  },
+  {
+    "batch": "AN",
+    "sourceCommit": "e91a3d01742876ded93922d2ae5f3d2689891326",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "26a74f41e73fc146e1a214cee3296e04122c477b67a7c9c1be7746f8a199b4d6",
+      "integration-files.json": "7cbdd4dd32f2dc7a4a32a3b39d01c6533b47e77908c158993e1a0bd5f3b08b5e",
+      "repairs.json": "763a6592ab49ea2d7aada0365b70aadbd2b51706dad3006c185f39703109c06a",
+      "catalog-edits.json": "bdd48e1353ff30533d73315dbc471512d2b66dc87b3ecb0b86e7827e46472250"
+    }
+  },
+  {
+    "batch": "AO",
+    "sourceCommit": "ea43192fc6a942a0ec28b84e3a65e1302508befd",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "5160bd0e4db1d16c7cdd7c9e7152a77b64aa66d0dcac5adc2eedfcf927b0a1dd",
+      "integration-files.json": "d7e0f39d71e6e73d8d2c986105331a96405563146405f9d0be34e896e0fc337e",
+      "repairs.json": "fe70b2d7ab668253ab85e11219a6c227e3451f6c7b94650bfebabc8221a2003a",
+      "catalog-edits.json": "27cdc7fa91da01bf54f5ea5ff7db9e12da61cfe1e43565ba3d958905bd58bd54"
+    }
+  },
+  {
+    "batch": "AP",
+    "sourceCommit": "b912f214960d6c8d644cb0515d6ac9c8ced31beb",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "66cb551fadeea616ba9de1eedb431ef2d3ba30292a60ae8987927946008eb964",
+      "integration-files.json": "6b3c184bd3c6c729674a70befedf49d30166c64928d92ff32931da5c8270da6b",
+      "repairs.json": "ed311a7ba9208333bbfe6c007071b02a31b1c916bebb8c43337b72972d966c64",
+      "catalog-edits.json": "eb5b81acf050b439788d1f372379917c9bafdf07d896239a134aa356cd054dc3"
+    }
+  },
+  {
+    "batch": "AQ",
+    "sourceCommit": "2c61b021c40270bfff77bac3d24ff18e376c55af",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "682a44b0080a415d3219381a5b318bf94ed0f4c1cb716efabb6e45a227783420",
+      "integration-files.json": "d481b28b67e665cf6561737b8d8f293a977951e5bccc06c6751263f5f1a91cf4",
+      "repairs.json": "3d5f0fbef4404bbf73a80568a3a532348123ea8ef6db50b0a525a7f2981f25a5",
+      "catalog-edits.json": "3d44453dbaa997c9d4afceed601370689d024f5e6862e3ee4275f5cd6dfa93b5"
+    }
+  },
+  {
+    "batch": "AR",
+    "sourceCommit": "fcfcc9d063f43178ada35e467597826e8e39d7cd",
+    "cards": 25,
+    "repairs": 32,
+    "exports": 64,
+    "files": {
+      "verification.json": "da30d88c11fbd009fdc550486e2b550e840305d026cc6187230b5d06ad89827c",
+      "integration-files.json": "fe9b8c8a93d3906f5e7945f0622f3184a8b0f9ab47c0480735fc46784ab30763",
+      "repairs.json": "dd0ee3f19145dc6c9b8c4a452bbc54401bbbd8716fab5955027b1cb504d18003",
+      "catalog-edits.json": "37f4e0e7e03959c62a1b8ed2c2da7fb96d340659187c0c89d5fd2f618638efdc"
+    }
+  },
+  {
+    "batch": "AS",
+    "sourceCommit": "1ccb3e36f97030fd63b5c6d8241e3db33258bf5c",
+    "cards": 25,
+    "repairs": 27,
+    "exports": 54,
+    "files": {
+      "verification.json": "0946437e36572a110eb65af50fdda9cc29fabbea77603fd043cd4f09a6eeaa13",
+      "integration-files.json": "e92c0d8459b7c9064e5812b3571926f1e3ab8da9eaa9349d52d73d657dc77fc2",
+      "repairs.json": "9399aefcaf0d80798eed9b8ee495f8c28491206a5e794faa2c61c5ccf54b9e43",
+      "catalog-edits.json": "d8749f7ef9e86f23da58531994a2128d60a01e837e5e358cbd806b2c83eb03d2"
+    }
+  },
+  {
+    "batch": "AT",
+    "sourceCommit": "3ee8600020ecc2b5aa792df75b9cb476c2d79e6f",
+    "cards": 25,
+    "repairs": 26,
+    "exports": 52,
+    "files": {
+      "verification.json": "aa2c531b3e56a7eb5ea2f45179d3e7beef89c83f1e1e0da5b77878ba3de9974b",
+      "integration-files.json": "caadede977d44fe2aa615007fbd48d31e70922c02484e0bdeb826c1e3c6057f4",
+      "repairs.json": "24b40829874a085d60b322851bbbcc21ebfa2f9505ee3fa1220e7732af0c5937",
+      "catalog-edits.json": "a0598b2291ba75670b446114ea7d75445dfacd9d96ec74a3eff9f9d3d7b336d2"
+    }
+  },
+  {
+    "batch": "AU",
+    "sourceCommit": "a38f902bcdc2425b8c5742606f6063836009be16",
+    "cards": 25,
+    "repairs": 25,
+    "exports": 50,
+    "files": {
+      "verification.json": "69a1448098928f6687fbb18867fdca53d199e902b56b85b381dbca9fa3e65ae1",
+      "integration-files.json": "4febbcd6d01cdf3aff316a39b9459de238a208229c35f12a221024f63b514ab8",
+      "repairs.json": "c51dd74b47394de267c1d712a9c6124d25b2d8f066c1b4bbcd951484e2dd58ba",
+      "catalog-edits.json": "0801865063879656e751be150b117765ffbf7ba2a28c9cbe3e7db40793ff0a19"
+    }
+  },
+  {
+    "batch": "AV",
+    "sourceCommit": "8f2d29c510496c0cc4fd1e17c59f16b822e60ba6",
+    "cards": 9,
+    "repairs": 9,
+    "exports": 18,
+    "files": {
+      "verification.json": "124544818916eae08c3e55aa529bc90476437d3c61f580d5140aa963d9191f5c",
+      "integration-files.json": "d7ea1839731c57d0e92d763c203a9eabf20ca97034caf0cea092f371c08750ff",
+      "repairs.json": "0a67c2e596e2f90e05310b89219e02c17a726fc3dea77c4ec8ae7b61205a85d4",
+      "catalog-edits.json": "acc794ddd5749f084601a1e87a0e59f0f00e1b2f6ef5ac75783992690d0940c1"
+    }
+  },
+  {
+    "batch": "AW",
+    "sourceCommit": "3fb57612c84863759f863a33328823f67295e56e",
+    "cards": 1,
+    "repairs": 2,
+    "exports": 4,
+    "files": {
+      "verification.json": "21d0792d09129238209e2ae4c297065dae989755e771fb876aa1bd95bc2797c0",
+      "integration-files.json": "500e5ce403b7c94d32ee832b78f56857c89a3aba972bae3529ec68c0ca94355d",
+      "repairs.json": "95e7ab45ba2c8f2070cc5dad09ca0a9783cb60748ed4e5b3a547be4d056712f6",
+      "catalog-edits.json": "499d577e8c52abc03c9fc0429f4c0162f382e66d6955bdd8ba566fd455d73e8d"
+    }
+  },
+  {
+    "batch": "IR15-KB-R03",
+    "sourceCommit": "c0fcd835bfca0f91ae1006fd21e893aa0b16ada0",
+    "cards": 1,
+    "repairs": 1,
+    "exports": 2,
+    "files": {
+      "verification.json": "106e22ca7e98fcc1f2ee167b1b2bce5fa143648bc6fc70dd9e9271549b20ec0a",
+      "integration-files.json": "bc333299ee486b09f497fcad0cbf213aed9021637a61f4dba14f74f3a953d06a",
+      "repairs.json": "2c618d192c0a1796e4da53f22657cf3bc60f717538eb0a7890c53e9eb719be2e",
+      "catalog-edits.json": "9d289e3ff000e0f7d53a2c3a7ffea41528f7aa166954c511d86621290a5f1839"
+    }
+  },
+  {
+    "batch": "CP9-CP15",
+    "sourceCommit": "1b898c68caf05c1d6cf03fdfbb2d84483d0e0eae",
+    "cards": 7,
+    "repairs": 7,
+    "exports": 14,
+    "files": {
+      "verification.json": "e2fe68d8e764bdaf8f55b16ea36b13add150eecfff59896eb68fee62bc6619a0",
+      "integration-files.json": "60dfc879bee3041775fd67a931151cb5889a1b07a97780bf0697bdfeaae85afe",
+      "repairs.json": "2445a039e822db94dfa1386f964e7482ea5ac0df1bb73311327e169cd4169ccf",
+      "catalog-edits.json": "f6e7adbdbb9de3f2d0c56a24cd84ba7972f08d0865d251516dc72178af14a36a"
+    }
+  },
+  {
+    "batch": "M9-03-ARM",
+    "sourceCommit": "4a1cf901e50e559f8b7a95e0ccf7e7201ac13cd5",
+    "cards": 1,
+    "repairs": 1,
+    "exports": 2,
+    "files": {
+      "verification.json": "b47888abfa0bcdf9372321a62d95232821352b7b70a88a30142a962cd12ccf14",
+      "integration-files.json": "b6122c0cf70ab0404c76e0759eb1e80de04edc3cfd2a1584e62544b145a031d0",
+      "repairs.json": "85ae091ec5b3bae09e695a9ae65eaf498f170396b0dec65b327eeb55ae7c2cd0",
+      "catalog-edits.json": "5686c28eb25f1921d4f0c73521b2f89f67cad4a68c7bef4c8d315ca5778e508a"
+    }
+  },
+  {
+    "batch": "AX",
+    "sourceCommit": "fa3665ab92e2e830c5a385bb724161f79e5a1c28",
+    "cards": 22,
+    "repairs": 22,
+    "exports": 44,
+    "files": {
+      "verification.json": "48e0101ab27252591cab7aee11e15ed69d46ba8d9dca60213a5596a3bf621010",
+      "integration-files.json": "122b2d41c3787da2c574b9f685ccaa668b28822b55f2259c0dd2d8d33aa4e897",
+      "repairs.json": "75f6fb637eeab4c20ce035e05b30f0bc705e46b69d5e83c8267c580df0732aad",
+      "catalog-edits.json": "9c6025da9ed113593ca4e454cd7469481e873c9731d7052d077c515083fb6fe4"
+    }
+  },
+  {
+    "batch": "AY",
+    "sourceCommit": "fa3665ab92e2e830c5a385bb724161f79e5a1c28",
+    "cards": 5,
+    "repairs": 5,
+    "exports": 10,
+    "files": {
+      "verification.json": "2339f881191ac45c70b91b37195f8d2731cb697c4a05634c5c2d7ae0e4cb20fd",
+      "integration-files.json": "d3f95078d06e99a45eb4a0fd04912936a9c34cabc8ec320ed518d1308f309086",
+      "repairs.json": "8773e1b2282c0ff41e40fff3fc0f436246c55842a5ca9009fcb42739ed2e1ca8",
+      "catalog-edits.json": "39dd9dce152e36c8b0db3f52579cb63701c1628c9f5fcd3e78ac14bb1609c8c4"
+    }
+  },
+  {
+    "batch": "WEST-KAI-GOKU",
+    "sourceCommit": "b0a5504cba36d7087ef4da965a73c755add15b40",
+    "cards": 4,
+    "repairs": 5,
+    "exports": 10,
+    "files": {
+      "catalog-edits.json": "cc5717b62693f7cb9ee4eb0d2b7223e13fe778244c8b365371ba2e674ccc47ec",
+      "integration-files.json": "ac1d87b603deafca81a09842b525e52c4233801da9ef0e79832fd229023fa2ed",
+      "verification.json": "bca0fb051e9094af758c5b19dfba99aad4c8439ca3124f3e6aa1498f8b851a87",
+      "repairs.json": "e0a78503214021898800527b88692b01d9a4ef4df77aa846c17176281d994b4e"
+    }
+  },
+  {
+    "batch": "SCENE-BACKGROUNDS-11-R04",
+    "sourceCommit": "28a0924a38a901c9a77c9b5dba4008703df49cdb",
+    "cards": 11,
+    "repairs": 11,
+    "exports": 22,
+    "files": {
+      "catalog-edits.json": "ecb83c3cc7594e6ee3367f56b6233bd1321329d93a571476fe748f2752600816",
+      "integration-files.json": "78bcc0dacda9b0464ce0637b58d9f7162d31f4bf04a125e8a496659c524232c4",
+      "verification.json": "9bfc0066e18169a465a1aaa3e724e2f0df46d45dc27d7f0f9fb76479b5195bca",
+      "repairs.json": "ff21ad59e858214eb76dc8a1b1e03daaeafaaf1d845f8cb0174c6bc49dbdf9a1"
+    }
+  }
+]

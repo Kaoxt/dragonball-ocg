@@ -1,0 +1,113 @@
+{
+  "id": "super-17-078-goten-super-saiyan",
+  "number": "78",
+  "svg_sha256": "21a8847cb6c144d0d1eb550f07f1b69c73966b9a118669c59e0c98b114aabf6c",
+  "art_sha256": "7d0122001419934ad96a76c7e6bb885951d30dbcd13f75ce43e83770d502cab0",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Energy attack costing 3 stages.",
+      "baseline": 1049.3,
+      "width": 613.4401555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 10 life cards. If you have Valese in",
+      "baseline": 1108.3,
+      "width": 766.801,
+      "icon_inline": false
+    },
+    {
+      "text": "play, you may banish a Setup or Drill in play.",
+      "baseline": 1167.3,
+      "width": 781.011,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      223.564,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      278.159,
+      1015.0,
+      17.983,
+      34.3
+    ],
+    "new_visible_bounds": [
+      223.564,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "5107be2bcff06e9cbb98ff43f55858fe6d7e948b2689131239c2fefc11f9f570",
+      "sha256": "0b4347c0716217b64db76585cb8d84af6f52ae48dab4c2c873ffe16db4747f21",
+      "bytes": 1650414,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "2c56bf4e548e143f861433c527b0dbbf22d38a7a46c690846b56247a70d548b1",
+      "sha256": "9be03fd2ea06907973bb1ae5300396c757b14e32badbbfb4c75dabb5f38bfeab",
+      "bytes": 5434924,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

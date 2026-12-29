@@ -1,0 +1,85 @@
+{
+  "id": "super-17-045-saiyan-energy-rush",
+  "number": "45",
+  "svg_sha256": "eacc8f71fac089bd81d1fbabbba093e8f194966099078fad21cfd932dbb4e887",
+  "art_sha256": "2555cd303164393f5bd6f42264d2e3875877c42446e6c207e08267379fd96c5c",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 3
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. POWER: Raise your",
+      "baseline": 1049.3,
+      "width": 576.0440000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "MP to their highest power stage.",
+      "baseline": 1108.3,
+      "width": 571.732,
+      "icon_inline": false
+    },
+    {
+      "text": "You may discard an opposing Ally in play.",
+      "baseline": 1167.3,
+      "width": 733.1379999999999,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "e3fbc6e5651a7bbfb15b4c7a9becf138c2538a6aa72863f8f67869ea4ea9fc8a",
+      "sha256": "aefe1ba33f33f328d04090e66f3cae473cbf86d6995b0bb92cc129c97a0ab562",
+      "bytes": 1710202,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "6375b27fae696b49f029e232bbbcc9ddbd0d11c1799cbec630d013ff536cda25",
+      "sha256": "50c1d469cecf3791a66c51d2eca10d16933c03cdf12f8a497d2bc16931d48ebc",
+      "bytes": 5560444,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

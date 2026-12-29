@@ -1,0 +1,118 @@
+name: Verify production URLs
+on:
+  # Workers Builds publishes an independent GitHub check on the package commit.
+  check_run:
+    types: [completed]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      package:
+        description: Exact commit on the compact production branch
+        required: true
+        type: string
+permissions:
+  contents: read
+  checks: read
+  statuses: write
+jobs:
+  verify:
+    name: Verify dragonballocg.com
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'check_run' ||
+        (vars.CLOUDFLARE_CONNECTED == '' &&
+         github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+         github.event.check_run.name == 'Workers Builds: dragonball' &&
+         github.event.check_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: source
+          filter: blob:none
+          sparse-checkout: tools/deployment
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: production
+          ref: ${{ inputs.package || 'cloudflare-production' }}
+          fetch-depth: 16
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: |
+            /public/release-version.json
+            /public/cards/
+            /src/card-pages.js
+            /deployment/card-assets.json
+            /package.json
+            /package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Pin the checked out production package
+        id: release
+        env:
+          CHECK_SHA: ${{ github.event.check_run.head_sha }}
+        run: |
+          package=$(git -C production rev-parse HEAD)
+          if [[ -n "$CHECK_SHA" && "$CHECK_SHA" != "$package" ]]; then
+            echo "The Worker check refers to a different production revision."
+            exit 1
+          fi
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+      - name: Wait for Cloudflare's build of this exact package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ steps.release.outputs.package }}
+        run: |
+          for attempt in {1..90}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$PACKAGE/check-runs" --jq '[.check_runs[] | select(.app.slug=="cloudflare-workers-and-pages" and .name=="Workers Builds: dragonball")] | max_by(.id).conclusion // empty')
+            if [[ "$result" == success ]]; then exit 0; fi
+            if [[ -n "$result" ]]; then echo "Cloudflare ended with $result"; exit 1; fi
+            sleep 10
+          done
+          echo 'Timed out waiting for the production Worker build.'
+          exit 1
+      - name: Check the release marker, changed files and public pages
+        id: checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIGRATION_BASE: ${{ vars.CLOUDFLARE_MIGRATION_BASE || 'd50fc75d80480e3ed1672afebb98c234b99ac475' }}
+        run: |
+          set -euo pipefail
+          verified() {
+            gh api "repos/$1/commits/$2/statuses?per_page=100" \
+              --jq 'map(select(.context=="Verified on dragonballocg.com")) | first | .state=="success" and .creator.login=="github-actions[bot]"' | grep -qx true
+          }
+          base=''
+          while read -r candidate; do
+            if verified "$GITHUB_REPOSITORY" "$candidate"; then
+              base="$candidate"
+              break
+            fi
+          done < <(git -C production rev-list --first-parent --skip=1 HEAD)
+          # A clean repository has no prior packages. Only accept a pinned,
+          # previously verified backup deployment. Otherwise check every URL.
+          if [[ -z "$base" && "$MIGRATION_BASE" =~ ^[0-9a-f]{40}$ ]] &&
+              verified Kaoxt/dragonball "$MIGRATION_BASE" &&
+              git -C production fetch --quiet --depth=1 --no-tags https://github.com/Kaoxt/dragonball.git "$MIGRATION_BASE"; then
+            base="$MIGRATION_BASE"
+          fi
+          node source/tools/deployment/verify-live.mjs production "$base"
+      - name: Exercise the live News carousel and archive
+        if: steps.checks.outputs.news == 'true'
+        working-directory: production
+        run: |
+          npm ci --ignore-scripts --include=dev
+          node ../source/tools/deployment/verify-live.mjs . --news-browser
+      - name: Record the live verification on the exact package
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ steps.release.outputs.package }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$PACKAGE" -f state=success \
+            -f context='Verified on dragonballocg.com' -f description='Public pages and release files verified' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

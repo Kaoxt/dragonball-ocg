@@ -1,0 +1,79 @@
+{
+  "id": "super-17-007-black-domination",
+  "number": "7",
+  "svg_sha256": "76228e259608b067892d4b77fc1b9e1437ecde5ae91a6e2a306a6b6aa52a2118",
+  "art_sha256": "ed498b1db097484a7686691cc214466e21f680582fb87382fcc8b9e0bd422403",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 2
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 2. POWER: Your opponent",
+      "baseline": 1049.3,
+      "width": 647.9760000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "discards a random card from their hand.",
+      "baseline": 1108.3,
+      "width": 719.075,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 6,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "30bdc4cd4f502098e491594ac2436d379f74c009fbc481c35f5ec15bc32ff1ee",
+      "sha256": "cc684f6916038be0ea5180efc04b8c3873404ca1b4eb6ff9fe6800f2443d5e46",
+      "bytes": 1464996,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "5cd413d4ab49e2eb2511622816a9bfc3e740d778132acdc83aa2b95aee6e99f9",
+      "sha256": "775d47f70fcbd551bbf0afed7cfc3001257eb15ab1adc109ea10ac3836ec0047",
+      "bytes": 5009914,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

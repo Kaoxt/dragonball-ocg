@@ -1,0 +1,125 @@
+{
+  "id": "super-17-069-cell-resident-of-hfil",
+  "number": "69",
+  "svg_sha256": "47d68e90fd9e730bb37159be5098a38f7bb15879fa40a4d741c29660f8c68d4b",
+  "art_sha256": "26fc83d1df1a7c2c48939f59e288a4d4a9e53a291bfddacb0ff549c7ec601dc3",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 0.96,
+  "rules": [
+    {
+      "text": "Energy attack costing 3 stages.",
+      "baseline": 1049.3,
+      "width": 588.9025493221051,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 10 life cards. For the rest of",
+      "baseline": 1108.3,
+      "width": 626.3376000000001,
+      "icon_inline": false
+    },
+    {
+      "text": "Combat, attacks from your Cell Named cards",
+      "baseline": 1167.3,
+      "width": 762.6595199999999,
+      "icon_inline": false
+    },
+    {
+      "text": "deal +4 life cards. Cards with Endurance in your",
+      "baseline": 1226.3,
+      "width": 815.25024,
+      "icon_inline": false
+    },
+    {
+      "text": "Life Deck gain +1 Endurance for the rest of Combat.",
+      "baseline": 1285.3,
+      "width": 872.1215999999998,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 0,
+    "previous_visible_bounds": [
+      235.801,
+      1015.69,
+      38.8216,
+      32.928
+    ],
+    "capital_visible_bounds": [
+      288.213,
+      1015.69,
+      17.2637,
+      32.928
+    ],
+    "new_visible_bounds": [
+      235.801,
+      1015.69,
+      38.8216,
+      32.928
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 17,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "97d03f091ac75b109243eb5eafb720a774d9355810ed4e3de6e5a8273ca67d14",
+      "sha256": "dbe90241f213fb74f11a323eb19b5b63c73b27d4dc76e61611c4fc9c4f16bf7c",
+      "bytes": 1512474,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "6b462792b1850d827e5cff27df6a40c93c4a9811810f27afddc7317bbb6dd99d",
+      "sha256": "2488cdf6d11553741f51da849f8bbd0bbf71be4fb0648db3cc798f455df679a1",
+      "bytes": 4890408,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

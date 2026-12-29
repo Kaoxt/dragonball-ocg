@@ -1,0 +1,97 @@
+{
+  "id": "super-17-004-badge-of-rescuers",
+  "number": "4",
+  "svg_sha256": "871e9979847cafe1e799ca945b3f3db3f84d659c8f1cb108ba50da515f0ceca8",
+  "art_sha256": "6d7d754f15e3e7c7920afdcca1ca9d24a6b9046be257235f04f1014d364e5975",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 3. POWER: Discard 2 of your Setups",
+      "baseline": 1049.3,
+      "width": 822.3179999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "or Drills in play. For each Ally you have in play,",
+      "baseline": 1108.3,
+      "width": 822.367,
+      "icon_inline": false
+    },
+    {
+      "text": "you may play 2 Allies from your discard pile.",
+      "baseline": 1167.3,
+      "width": 785.078,
+      "icon_inline": false
+    },
+    {
+      "text": "They may be higher level than your MP",
+      "baseline": 1226.3,
+      "width": 682.031,
+      "icon_inline": false
+    },
+    {
+      "text": "and may skip levels when overlaying.",
+      "baseline": 1285.3,
+      "width": 663.3130000000001,
+      "icon_inline": false
+    }
+  ],
+  "icon": null,
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "728a4c3f0b45602bfb0139e9a34fd4e880500b8195218de906a717f8aaddf64a",
+      "sha256": "d47dcbf1593303cc8c5f4c41ef69a1d635a8727409c821a0325379da4b0b8c34",
+      "bytes": 1628478,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "8aff91f85c87a562c577735dbb283d6479acc6ece48aae4f5e86d6f71a62c5b5",
+      "sha256": "7aef7aab0460b95f3ca6304fbfc4d20ae3ecc7f3837aaad499bce0fe0daca8b9",
+      "bytes": 5439078,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

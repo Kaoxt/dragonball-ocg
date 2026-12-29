@@ -1,0 +1,119 @@
+{
+  "id": "super-17-010-black-friezas-left-chop",
+  "number": "10",
+  "svg_sha256": "e40290374f178692cdbee00248424b94650166fc1d993db8c353a63145fd3422",
+  "art_sha256": "ca86855eb05223d1719316316f840e3516e3b63a806e33f52b6ad4d5eecdb379",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 4
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 1. Physical attack.",
+      "baseline": 1049.3,
+      "width": 574.3331555438594,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 6 stages. Empower 4. Your opponent",
+      "baseline": 1108.3,
+      "width": 815.36,
+      "icon_inline": false
+    },
+    {
+      "text": "reveals their hand and discards all Setups in it.",
+      "baseline": 1167.3,
+      "width": 833.833,
+      "icon_inline": false
+    },
+    {
+      "text": "Banish the bottom 3 cards of their discard pile.",
+      "baseline": 1226.3,
+      "width": 833.735,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "P",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      478.018,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      532.565,
+      1014.95,
+      19.698,
+      34.349
+    ],
+    "new_visible_bounds": [
+      478.018,
+      1014.97,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": -0.02549999999996544,
+    "center_error": -0.004500000000007276,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "93f4c41ed27a9187d14aff50d50f93ace694ce67246ecdcc64748d5a7815f53c",
+      "sha256": "b26adaf823ba2b3b9d1537b63a8d499bb9a989ad60ed452b61331b11c7f1ef20",
+      "bytes": 1498106,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "e90ba8073507de3cf6680c1080586e0c963b851b0ab3d7ea33adf05d893813f6",
+      "sha256": "ac9813dea1811c437ed2570a66c6d0e7ace14d22e1c35638a418bb80e66d5e17",
+      "bytes": 4960020,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "super-17-019-blue-steady-barrage",
+  "number": "19",
+  "svg_sha256": "40385a4f70ce7820867a1872bf920ade9fed2b5ed63e0d90801f9280ba4f7433",
+  "art_sha256": "7653c6c28838a4663a6aa091ff159840f08c0da63d8915b803cec44f46d3e1df",
+  "v3": {
+    "revision": "2026-11-01-fixed-native-text-components",
+    "native_outlined_text": true,
+    "fixed_category_svg_matches": true,
+    "visible_ink_anchors_verified": true,
+    "rules_rows": 5
+  },
+  "rule_scale": 1,
+  "rules": [
+    {
+      "text": "Endurance 0. Energy attack costing 4 stages.",
+      "baseline": 1049.3,
+      "width": 860.0521555438593,
+      "icon_inline": true
+    },
+    {
+      "text": "DAMAGE: 6 life cards. Remain 1. Shuffle an",
+      "baseline": 1108.3,
+      "width": 741.223,
+      "icon_inline": false
+    },
+    {
+      "text": "opposing Dragon Ball into its owner's Life Deck.",
+      "baseline": 1167.3,
+      "width": 841.3789999999999,
+      "icon_inline": false
+    },
+    {
+      "text": "If used by Majin Pui Pui, draw 2 cards and",
+      "baseline": 1226.3,
+      "width": 732.599,
+      "icon_inline": false
+    },
+    {
+      "text": "banish life cards dealt as damage by this attack.",
+      "baseline": 1285.3,
+      "width": 863.8699999999999,
+      "icon_inline": false
+    }
+  ],
+  "icon": {
+    "icon": "power-icon",
+    "line": "rules-line-1",
+    "measured_symbol": "whole_icon",
+    "first_capital": "E",
+    "capital_glyph_index": 11,
+    "previous_visible_bounds": [
+      343.44,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "capital_visible_bounds": [
+      398.035,
+      1015.0,
+      17.983,
+      34.3
+    ],
+    "new_visible_bounds": [
+      343.44,
+      1015.0,
+      40.4392,
+      34.3
+    ],
+    "vertical_shift": 0,
+    "center_error": 0.0,
+    "shape_size_and_horizontal_position_preserved": true,
+    "colon_and_text_unchanged": false
+  },
+  "stage_count": 0,
+  "exports": {
+    "image": {
+      "width": 1060,
+      "height": 1484,
+      "decoded_rgb_sha256": "caa804401a8fe3a872f841464fdfa13914e3d89f96ef14a2708ff625b5e014c1",
+      "sha256": "e5f00653b66f9a27e1cd19b42f8765501f627101d8133fa6b6649aa26e17da69",
+      "bytes": 1550520,
+      "native_png_pixel_match": true
+    },
+    "download": {
+      "width": 2120,
+      "height": 2968,
+      "decoded_rgb_sha256": "206b348988774137c7449d0c77982ab0fbfee9c245a2404dd976b5ca58c83e70",
+      "sha256": "d1fd49549407213dc7fc87d5bd5ba5d272b402b08cb39d177513e22703c9c8d7",
+      "bytes": 5075704,
+      "native_png_pixel_match": true
+    }
+  },
+  "footer_emblem": {
+    "width": 75.52,
+    "height": 72.96,
+    "center": [
+      211.75,
+      1409.5
+    ],
+    "scale_from_initial": 0.8,
+    "pixel_comparison": {
+      "image": {
+        "bounds": [
+          164,
+          1363,
+          259,
+          1456
+        ],
+        "changed_pixels": 7165,
+        "changed_pixels_outside_emblem": 0
+      },
+      "download": {
+        "bounds": [
+          329,
+          2727,
+          518,
+          2911
+        ],
+        "changed_pixels": 28128,
+        "changed_pixels_outside_emblem": 0
+      }
+    }
+  }
+}
