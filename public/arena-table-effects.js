@@ -1,9 +1,9 @@
+import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
-import { animateMasteryEffect, syncMasteryEffect, resetMasteryEffects } from './arena-mastery-effects.js?v=20261226-wide-cards';
+import { animateMasteryEffect, syncMasteryEffect, resetMasteryEffects } from './arena-mastery-effects.js?v=20261229-score-back';
 
 // Present only confirmed actions. A fresh connection or a practice seat change
 // starts at the current version and never replays a previous private draw.
-const back = '/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
 const byId = id => document.getElementById(id);
 const ownHandCard = (owner, uid) => document.querySelector(`#hand [data-card="${CSS.escape(owner + ':hand:' + uid)}"]`);
 const arrivalDuration = 255, flipDuration = 240, landingDuration = 280;
@@ -160,7 +160,7 @@ function flyCard(state, job) {
   const ghost = document.createElement('div'), turn = document.createElement('div');
   ghost.className = 'arena-draw-card'; turn.className = 'arena-draw-turn';
   const reverse = document.createElement('img');
-  reverse.className = 'arena-draw-back'; reverse.alt = ''; reverse.src = back;
+  reverse.className = 'arena-draw-back'; reverse.alt = ''; reverse.src = arenaCardBack();
   turn.append(reverse); ghost.append(turn);
   job.ghost = ghost;
   byId('arena-draw-layer').append(ghost);

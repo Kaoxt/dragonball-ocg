@@ -1,3 +1,7 @@
+import {assess, count, mp} from './arena-computer-plan.js?v=20261229-strategy';
+import {powerChoice} from './arena-computer-choices.js?v=20261229-strategy';
+import {defenseActions} from './arena-computer-defense.js?v=20261229-strategy';
+import {protectedDrills} from './table-powers.js?v=20261228-regional-deck';
 import {attackPower, cardPlayPlan, combatCardsIn, defensePower} from './card-play.js?v=20261228-regional-deck';
 import {decisionSeat} from './arena-turn-flow.js?v=20261228-regional-deck';
 import {compileCard, playerCondition, supportedCondition} from './card-rules.js?v=20261228-regional-deck';
@@ -23,41 +27,6 @@ function requiresManualEffect(game, seat, card, from, includeHit = false) {
   return program.immediate.some(manual) || includeHit && program.hit.some(manual);
 }
 
-function keepValue(card) {
-  if (!card) return 0;
-  if (cardPlayPlan(card)?.to === 'dragonballs') return 8;
-  if (isBlock(card)) return 6;
-  return attackPower(card, 'hand') ? 5 : 2;
-}
-
-function powerChoice(power, player, seat) {
-  if (power.manual || power.ruling) return [];
-  const discard = power.sourceName === 'Discard Step' || /discard .*from your hand|banish .*from your discard/i.test(power.prompt);
-  const score = option => {
-    if (option.needsRuling) return -1;
-    if (option.card) return (discard ? -1 : 1) * keepValue(option.card);
-    if (option.value === 'yes') return 3;
-    if (option.label === player.name && option.value === String(seat)) return 2;
-    return 0;
-  };
-  const eligible = power.options.filter(o => !o.disabled).sort((a, b) => score(b) - score(a));
-  const count = power.min || (discard ? 0 : Math.min(1, power.max));
-  const labels = new Set(), values = [];
-  for (const option of eligible) {
-    if (values.length === count) break;
-    if (power.distinctNames && labels.has(option.label)) continue;
-    labels.add(option.label);
-    values.push(option.value);
-  }
-  if (values.length !== count) return [];
-  const choices = [{type:'powerChoice', id:power.id, values}];
-  // If the initial choice fails the reducer's live cost check, an explicit
-  // decline remains legal. Never acknowledge a manual resolution or ruling.
-  if (count === 1 && values[0] === 'yes' && eligible.some(o => o.value === 'no'))
-    choices.push({type:'powerChoice', id:power.id, values:['no']});
-  return choices;
-}
-
 function tablePowers(player, timing) {
   const actions = [];
   for (const from of ['mastery', 'sensei']) {
@@ -70,13 +39,7 @@ function tablePowers(player, timing) {
   return actions;
 }
 
-function damageValue(text = '') {
-  const life = Number(text.match(/(\d+) life card/i)?.[1] || 0);
-  const stages = Number(text.match(/(\d+) stage/i)?.[1] || 0);
-  return life * 2 + stages;
-}
-
-function discardAttack(game, seat) {
+function discardAttack(game, seat, keepValue) {
   const option = game.handAttackOption;
   if (!option || !(option.stages > 0 || option.life > 0)) return;
   const hand = game.players[seat].zones.hand, opponent = game.players[1-seat];
@@ -92,12 +55,202 @@ function discardAttack(game, seat) {
     uid:cost.uid, expectedVersion:game.version}};
 }
 
+// Entering hands the other player up to three cards. Compare the actual hand,
+// available stages, entry powers and public board to the cost of that draw.
+function wantsCombat(game,seat,plan) {
+  if (game.forceDeclaration) return true;
+  if (game.combatSkipReason) return false;
+  const player = game.players[seat], other = game.players[1-seat];
+  const budget = game.phase==='Planning' ? plan.afterPowerUp : player.stages;
+  const attacks = [];
+  let pressure = 0, guards = 0;
+  const red = player.masteryPower;
+  if (red?.costUid && !player.masteryDisabled) pressure += plan.angerValue(red.gain);
+  for (const from of ['hand','mp','noncombat','drills']) {
+    for (const card of combatCardsIn(player,from)) {
+      if (card.faceDown) continue;
+      const program = compileCard(card);
+      if (from!=='hand') pressure += Math.max(0,plan.effectValue(program.entry.filter(op=>!op.entryRole ||
+        /attacker|active player/.test(op.entryRole))));
+      const attack = attackPower(card,from);
+      if (attack && !requiresManualEffect(game,seat,card,from,true)) {
+        const {damage,cost,life} = plan.attackInfo(card,from,attack);
+        if (cost>budget) continue;
+        const value = damage + plan.effectValue(program.immediate) + plan.effectValue(program.hit)*.5;
+        // The defender draws before attacks. Stage loss alone cannot end a game.
+        if (value>=90 || (life>0 && life>=other.zones.deck.count-3)) return true;
+        attacks.push({value,cost});
+      } else if (from==='hand' && isBlock(card)) guards++;
+      else if ((from!=='hand' || !permanentZones.has(cardPlayPlan(card)?.to)) &&
+          !program.planningOnly && !program.warnings.length)
+        pressure += Math.max(0,plan.effectValue(program.immediate));
+    }
+  }
+  let left = budget;
+  for (const attack of attacks.sort((a,b)=>b.value-a.value)) {
+    if (attack.cost>left) continue;
+    left -= attack.cost;
+    pressure += attack.value;
+  }
+  if (pressure>=90 || other.zones.deck.count<=3) return true;
+  if (!attacks.length && pressure<4) return false;
+  const risk = Math.min(3,count(other.zones.hand)) + (player.zones.deck.count<=6 ? 2 : 0);
+  return pressure + Math.min(guards,2)*1.6 >= 5 + risk;
+}
+
+function planning(game,seat,options,plan,step) {
+  const p=game.players[seat], q=game.players[1-seat];
+  const combat=wantsCombat(game,seat,plan);
+  const plays=[];
+  for (const {from,card} of options) {
+    const to=cardPlayPlan(card)?.to;
+    if (from==='hand' && permanentZones.has(to)) {
+      // A field ends our chance to enter combat. Empty the hand of other
+      // permanents before a Dragon Ball that draws up to a fixed hand size.
+      if (to==='location' && (combat || p.zones.location.length)) continue;
+      const score = to==='location' ? 1 : to==='dragonballs' ? 3 : 6;
+      plays.push({score,action:{type:'play',uid:card.uid}});
+    } else if (from==='noncombat' && !requiresManualEffect(game,seat,card,from)) {
+      const program=compileCard(card);
+      if (combat && program.immediate.some(op=>op.op==='skipNextCombat')) continue;
+      plays.push({score:4,action:{type:'usePower',from,uid:card.uid,key:'card',previousUse:card.lastPowerVersion||0}});
+    }
+  }
+  for (const action of [...tablePowers(p,'planning'),...tablePowers(p,'anyPlanning')]) {
+    // Reserve limited-use powers until their targets or resources matter.
+    if (action.key==='north-kai' && (!combat || !q.mastery || q.masteryDisabled)) continue;
+    if (action.key==='east-kai' && mp(p).maxStages-plan.afterPowerUp<3) continue;
+    if (action.key==='supreme-kai' && p.zones.discard.length<5 && p.zones.deck.count>6) continue;
+    if (action.key==='eternal-dragon' && !p.zones.discard.some(c=>cardPlayPlan(c)?.to==='allies')) continue;
+    plays.push({score:2,action});
+  }
+  return [...ranked(plays),step];
+}
+
+function ranked(plays) {
+  return plays.sort((a,b)=>b.score-a.score).map(p=>p.action);
+}
+
+function attackCandidate(game,seat,plan,card,from,attack) {
+  const other=game.players[1-seat], program=compileCard(card);
+  const info=plan.attackInfo(card,from,attack);
+  const performer=from==='allies' ? card : plan.actor;
+  const immediate=plan.effectValue(program.immediate,performer);
+  const hit=plan.effectValue(program.hit,performer);
+  // Visible blocks and reductions are threats, not certainties. Never infer
+  // a private card from a hand count or peek through an unrevealed hand.
+  const knownDefense = !other.finalPhysicalUsed && !attack.unstoppable &&
+    [defensePower(plan.defender,plan.defender===mp(other)?'mp':'allies',attack),
+      ...(Array.isArray(other.zones.hand) ? other.zones.hand.map(c=>defensePower(c,'hand',attack)) : [])];
+  const blocked = knownDefense && knownDefense.some(d=>d?.outcome==='blocked');
+  const reduced = knownDefense && knownDefense.some(d=>d?.outcome==='reduced');
+  const exposed = other.finalPhysicalUsed || count(other.zones.hand)===0;
+  const chance = blocked ? .24 : exposed || attack.unstoppable ? 1 : attack.focused ? .9 : .72;
+  const damage=info.damage*(reduced ? .7 : 1);
+  let score = 3 + immediate + chance*(damage+hit) - info.cost*.28;
+  if (info.lethal && !blocked) score += exposed || attack.unstoppable ? 55 : 24;
+  if (from==='mp') score += .6; // use renewable attacks before spending cards
+  if (from==='combat' || program.remain) score += 1;
+  return {...info, score, action:{type:'attack',from,uid:card.uid,previousUse:card.lastCombatUse||0}};
+}
+
+// Look one attack ahead. Price the best follow-up still affordable after this
+// attack, including physical stages which will overflow on the second hit.
+function sequence(attacks,plan,other) {
+  const stages=other.controlledAlly ? plan.defender.stages : other.stages;
+  for (const first of attacks) {
+    let best=0;
+    for (const next of attacks) {
+      if (next===first || next.cost+first.cost>plan.stages) continue;
+      const overflow=Math.max(0,next.stageDamage+first.stageDamage-stages);
+      best=Math.max(best,Math.min(12,next.score)+overflow*.55);
+    }
+    first.followUp=best*.45;
+  }
+  for (const attack of attacks) attack.score+=attack.followUp;
+}
+
+function combatActions(game,seat,options,plan) {
+  const p=game.players[seat], other=game.players[1-seat];
+  const attacks=[], plays=[];
+  const add=(score,action)=>{if (score>0) plays.push({score,action});};
+  for (const {from,card} of options) {
+    if (from==='mastery' || from==='sensei') continue;
+    const fields={from,uid:card.uid}, available=p.cardPowers[card.uid];
+    const attack=attackPower(card,from), program=compileCard(card);
+    // An Ally can be highlighted for control alone. Only switch to a stronger
+    // controller at the ordinary threshold, where control persists after use.
+    const control=available?.actions.find(a=>a.key==='control' && !a.reason);
+    if (control && p.stages<=1 && card.stages>plan.stages)
+      add(7+card.stages,{type:'usePower',...fields,key:'control',previousUse:control.previousUse});
+    if (attack) {
+      if (requiresManualEffect(game,seat,card,from,true)) continue;
+      const candidate=attackCandidate(game,seat,plan,card,from,attack);
+      if (from!=='allies' || (!available?.attackReason && candidate.cost<=card.stages))
+        attacks.push(candidate);
+      continue;
+    }
+    const benefit=plan.effectValue(program.immediate);
+    const ends=program.immediate.some(op=>op.op==='endCombat');
+    const score=ends ? 0 : 3+benefit;
+    if (from==='hand') {
+      if (permanentZones.has(cardPlayPlan(card)?.to)) add(6,{type:'play',...fields});
+      else if (!isBlock(card) && !requiresManualEffect(game,seat,card,from)) {
+        if (ends) plays.push({ends:true,score:0,action:{type:'play',...fields}});
+        else add(score,{type:'play',...fields});
+      }
+      continue;
+    }
+    for (const power of available?.actions || []) {
+      if (power.reason || power.key==='control') continue;
+      const action={type:'usePower',...fields,key:power.key,previousUse:power.previousUse};
+      if (power.key==='endBallCombat' ||
+          (!available.exceptions.length && !requiresManualEffect(game,seat,card,from))) {
+        if (power.key==='endBallCombat' || ends) plays.push({ends:true,score:0,action});
+        else add(score,action);
+      }
+    }
+  }
+  sequence(attacks,plan,other);
+  plays.push(...attacks.filter(a=>a.score>0));
+  for (const action of tablePowers(p,'attack')) {
+    let score=5;
+    if (action.key==='red-trunks') {
+      const gain=plan.angerValue(p.masteryPower.gain);
+      if (gain<=0) continue;
+      score=2+gain;
+    }
+    if (action.key==='west-kai' || action.key==='blue-destruction') {
+      const drills=other.zones.drills.filter(c=>!protectedDrills(game,1-seat,c));
+      if (!drills.length && (action.key==='west-kai' || !other.zones.noncombat.length)) continue;
+      score=7+drills.length;
+    }
+    if (action.key==='black-cell') {
+      if (!count(other.zones.hand)) continue;
+      score=8-Math.min(...p.zones.hand.map(plan.keepValue));
+    }
+    if (action.key==='black-buu') score=plan.angerValue(1)+Math.min(6,mp(p).maxStages-p.stages);
+    if (action.key==='black-smoke-dragon' && other.zones.discard.length<6) continue;
+    if (action.key==='giru-sensei') score=9;
+    add(score,action);
+  }
+  const discard=discardAttack(game,seat,plan.keepValue);
+  if (game.assaultAttackOption) add(6,{type:'assaultAttack',expectedVersion:game.version});
+  if (discard && (!attacks.length || !game.handAttackOption.final)) plays.push(discard);
+  const danger=!other.finalPhysicalUsed && (count(other.zones.hand)>0 || attackPower(plan.defender,'mp'));
+  if (danger && (!attacks.length || p.zones.deck.count<=4)) {
+    for (const play of plays) if (play.ends) play.score=p.zones.deck.count<=4 ? 14 : 4;
+  }
+  return [...ranked(plays.filter(p=>p.score>0)),{type:'passAttack'}];
+}
+
 // The strategy only receives the same seat-filtered view as a connected player.
 // Candidates are ordered by preference. Only a successful reducer action counts as a move.
 export function computerActions(game, seat) {
   if (decisionSeat(game) !== seat) return [];
   const player = game.players[seat], power = game.pendingPower, attack = game.pendingAttack;
-  if (power) return powerChoice(power, player, seat);
+  const plan = assess(game,seat);
+  if (power) return powerChoice(game,seat,plan);
   const options = player.availableCards.map(key => {
     const [from, uid] = key.split(':');
     const card = from === 'sensei' ? player.sensei : from === 'dragonballs'
@@ -105,66 +258,14 @@ export function computerActions(game, seat) {
     return {from, card};
   }).filter(option => option.card);
 
-  if (attack) {
-    const respond = (choice, extra) => ({type:'respond', attackVersion:attack.version, choice, ...extra});
-    if (attack.endurance) return [respond('endurance')];
-    if (player.finalPhysicalUsed || attack.passiveStop) return attack.damageEstimate?.reason ? [] : [respond('take')];
-    const defenses = [];
-    for (const {from, card} of options) {
-      const defense = defensePower(card, from, attack, {ignoreFocused:player.blackFocused && /^Black /.test(card.name) && from !== 'drills'});
-      if (!['blocked', 'reduced'].includes(defense?.outcome)) continue;
-      if (!attack.damageEstimate?.reason && requiresManualEffect(game,seat,card,from)) continue;
-      const damage = attack.damageEstimate;
-      if (defense.reduction?.mode === 'to' && damage && damage.stages + damage.life <= defense.reduction.value) continue;
-      defenses.push({score:(defense.outcome === 'blocked' ? 4 : 0) + (from === 'hand' ? 0 : 1),
-        action:respond('card', {from, uid:card.uid})});
-    }
-    return [...defenses.sort((a,b) => b.score-a.score).map(d => d.action), ...tablePowers(player,'defense'),
-      ...(attack.damageEstimate?.reason ? [] : [respond('take')])];
-  }
+  if (attack) return defenseActions(game,seat,options,{requiresManualEffect,tablePowers,
+    keepValue:plan.keepValue,angerValue:plan.angerValue,effectValue:plan.effectValue});
   if (game.turnResolving) return [];
   const step = {type:'turnAction', expectedVersion:game.version};
-  if (game.phase === 'Planning') {
-    const placements = options.filter(({from,card}) => from === 'hand' && permanentZones.has(cardPlayPlan(card)?.to));
-    const setups = options.filter(({from}) => from === 'noncombat');
-    return [...placements.map(({card}) => ({type:'play', uid:card.uid})),
-      ...setups.map(({card}) => ({type:'resolve',from:'noncombat',uid:card.uid})), ...tablePowers(player,'planning'), step];
-  }
-  if (game.phase === 'Declare') {
-    const mp = player.personalities[player.level - 1];
-    const offense = attackPower(mp,'mp') || player.zones.hand.some(c => attackPower(c,'hand')) ||
-      player.masteryPower?.costUid || player.zones.noncombat.length;
-    return [{...step, combat:!!game.forceDeclaration || !!offense && !game.combatSkipReason}];
-  }
-  if (game.phase === 'Power Up' && player.advancement === 'discard')
-    return [{type:'ascend'}, step];
+  if (game.phase === 'Planning') return planning(game,seat,options,plan,step);
+  if (game.phase === 'Declare') return [{...step,combat:wantsCombat(game,seat,plan)}];
+  if (game.phase === 'Power Up' && game.canAdvanceWithDiscard) return [{type:'ascend'},step];
   if (game.phase !== 'Combat') return [step];
   if (player.finalPhysicalUsed) return [{type:'passAttack'}];
-
-  const plays = [];
-  for (const {from, card} of options) {
-    if (from === 'mastery' || from === 'sensei') continue;
-    const fields = {from, uid:card.uid};
-    const attack = attackPower(card, from);
-    if (attack) {
-      if (requiresManualEffect(game,seat,card,from,true)) continue;
-      const damage = damageValue(game.attackPreviews[card.uid] || attack.damage);
-      plays.push({score:10 + damage, action:{type:'attack', ...fields, previousUse:card.lastCombatUse || 0}});
-    } else if (from === 'hand' && !isBlock(card) && !compileCard(card).warnings.length) {
-      plays.push({score:4, action:{type:'play', ...fields}});
-    } else {
-      for (const power of player.cardPowers[card.uid]?.actions || []) {
-        if (power.reason || power.key === 'control' || player.cardPowers[card.uid].exceptions.length) continue;
-        plays.push({score:5, action:{type:'usePower', ...fields, key:power.key, previousUse:power.previousUse}});
-      }
-    }
-  }
-  for (const action of tablePowers(player,'attack')) {
-    const advances = action.key === 'red-trunks' && player.anger + player.masteryPower.gain >= 5;
-    plays.push({score:advances ? 40 : 6, action});
-  }
-  const discard = discardAttack(game,seat);
-  if (game.assaultAttackOption) plays.push({score:6,action:{type:'assaultAttack',expectedVersion:game.version}});
-  if (discard) plays.push(discard);
-  return [...plays.sort((a,b) => b.score-a.score).map(p => p.action), {type:'passAttack'}];
+  return combatActions(game,seat,options,plan);
 }

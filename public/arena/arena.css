@@ -1,5 +1,7 @@
 /* Arena-only layout and colors. Shared site styles remain unchanged. */
+img[data-arena-back]:not([src]) {visibility: hidden}
 body.arena-table-page {
+  --arena-card-back: none;
   --bg: #0d0e10;
   --page-overlay: linear-gradient(110deg, #0d0e10f2, #121315e8 55%, #0d0e10f2);
   --muted: #b9b9c0;
@@ -195,7 +197,7 @@ body.arena-table-page .hand-panel {padding: 18px; border-radius: 14px}
 .arena-table-page .card.back[data-orientation="landscape"]::before {
   content: ""; position: absolute; left: 50%; top: 50%;
   width: calc(100% / 1.4); height: 140%;
-  background: url('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1') center / contain no-repeat;
+  background: var(--arena-card-back) center / contain no-repeat;
   transform: translate(-50%, -50%) rotate(90deg);
 }
 .arena-table-page .side-panel {padding: 18px; border-radius: 14px}
@@ -835,7 +837,7 @@ body.arena-table-page .shared-playmat .player-identity .hand-size{display:inline
     1.2px var(--deck-depth) 0 #1d1e22,
     1px calc(var(--deck-depth) + 4px) 9px #000a;
 }
-.arena-table-page .shared-playmat .arena-dock .life-deck-stack::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#10131c url('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1') center/100% 100% no-repeat}
+.arena-table-page .shared-playmat .arena-dock .life-deck-stack::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#10131c var(--arena-card-back) center/100% 100% no-repeat}
 .shared-playmat .opponent .arena-dock .life-deck-stack::before{transform:rotate(180deg)}
 .arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-0{--deck-depth:0px}
 .arena-table-page .shared-playmat .arena-dock .life-deck-stack.deck-depth-1{--deck-depth:1px}

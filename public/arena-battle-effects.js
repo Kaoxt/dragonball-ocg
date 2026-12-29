@@ -1,8 +1,8 @@
+import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
 import {damageLabel} from './attack-damage.js?v=20261228-regional-deck';
 
 const byId = id => document.getElementById(id);
-const back = '/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
 const names = {discard:'Discarded', removed:'Banished'};
 const pending = [];
 let current, viewer, lastVersion, timer, active;
@@ -82,10 +82,10 @@ function pileFlight(layer, move, card, imageFor, delay, count) {
   const front = document.createElement('img'), reverse = document.createElement('img'), label = document.createElement('span');
   node.className = 'arena-pile-flight'; node.dataset.to = move.to; node.style.width = width + 'px';
   front.alt = reverse.alt = ''; front.referrerPolicy = 'no-referrer';
-  front.onerror = () => { front.onerror = null; front.src = back; };
-  front.src = card.faceDown ? back : imageFor(card) || back;
+  front.onerror = () => { front.onerror = null; front.src = arenaCardBack(); };
+  front.src = card.faceDown ? arenaCardBack() : imageFor(card) || arenaCardBack();
   if (isLandscapeCard(front.src)) front.classList.add('arena-landscape-thumb');
-  reverse.src = back; reverse.className = 'pile-flight-back';
+  reverse.src = arenaCardBack(); reverse.className = 'pile-flight-back';
   const hiddenOrigin = ['deck','senseiDeck'].includes(move.from) || (move.from === 'hand' && (move.fromOwner ?? move.owner) !== viewer);
   turn.className = 'pile-flight-turn'; turn.append(front, reverse);
   label.textContent = names[move.to] + (count > 1 ? ' ×' + count : '');
