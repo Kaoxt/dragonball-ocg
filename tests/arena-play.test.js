@@ -295,6 +295,152 @@ function computerTable() {
   return game;
 }
 
+test('computer prioritizes a winning anger gain over a bigger attack in either seat',()=>{
+  for (const seat of [0,1]) {
+    const game=computerTable(), p=game.players[seat];
+    Object.assign(game,{phase:'Combat',turn:seat,combatActor:seat});
+    Object.assign(p,{level:3,anger:4,stages:6});
+    give(game,seat,'frieza-005-red-energy-disk');
+    const winning=give(game,seat,'saiyan-006-red-lunge-punch');
+    const [move]=computerActions(view(game,seat),seat);
+    assert.equal(move.uid,winning.uid);
+    act(game,seat,move);
+    assert.equal(game.winner,seat);
+  }
+});
+
+test('computer takes an immediate mastery win and keeps its hand intact',()=>{
+  const game=computerTable(), p=game.players[1];
+  Object.assign(game,{phase:'Combat',turn:1,combatActor:1});
+  Object.assign(p,{level:3,anger:3,stages:6});
+  give(game,1,'saiyan-006-red-lunge-punch','discard');
+  give(game,1,'frieza-005-red-energy-disk');
+  const [move]=computerActions(view(game,1),1);
+  assert.equal(move.key,'red-trunks');
+  act(game,1,move);
+  assert.equal(game.winner,1);
+  assert.equal(p.zones.hand.length,1);
+});
+
+test('computer budgets for two efficient attacks but prioritizes a finishing blow',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+  g.players[1].stages=4;
+  const expensive=give(g,1,'frieza-005-red-energy-disk');
+  const efficient=give(g,1,'frieza-004-red-energy-suspension');
+  give(g,1,'frieza-006-red-energy-disk-blasting');
+  const state=view(g,1), before=structuredClone(state);
+  const [move]=computerActions(state,1);
+  assert.equal(move.uid,efficient.uid);
+  assert.deepEqual(state,before);
+  const lethal=structuredClone(g);
+  lethal.players[0].zones.deck.length=5;
+  const [finisher]=computerActions(view(lethal,1),1);
+  assert.equal(finisher.uid,expensive.uid);
+  act(lethal,1,finisher);
+  act(lethal,0,reply(lethal,'take'));
+  assert.equal(lethal.winner,1);
+  act(g,1,move);
+  act(g,0,reply(g,'take'));
+  act(g,0,{type:'passAttack'});
+  const [next]=computerActions(view(g,1),1);
+  assert.equal(next.type,'attack');
+  assert.notEqual(next.uid,expensive.uid);
+  act(g,1,next);
+});
+
+test('computer passes with an unaffordable hand and saves a limited Sensei power for a real combat',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Planning',turn:1});
+  g.players[1].stages=0;
+  const choose=()=>computerActions(view(g,1),1)[0];
+  assert.equal(choose().type,'turnAction');
+  give(g,1,'frieza-005-red-energy-disk');
+  g.phase='Declare';
+  assert.equal(choose().combat,false);
+  g.phase='Planning';
+  g.players[1].stages=7;
+  give(g,1,'frieza-004-red-energy-suspension');
+  give(g,1,'android-008-gravity-chamber');
+  const action=choose();
+  assert.equal(action.key,'north-kai');
+  act(g,1,action);
+  assert.equal(choose().type,'turnAction');
+  act(g,1,choose());act(g,1,choose());
+  assert.equal(choose().combat,true);
+});
+
+test('computer checks for a legal opposing target before committing a Blue Setup',()=>{
+  const g=computerTable(), p=g.players[1];
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+  p.mastery={...lookup('baby-197-blue-destruction-mastery'),uid:crypto.randomUUID()};
+  give(g,1,'android-016-blue-idea','noncombat');
+  const choose=()=>computerActions(view(g,1),1);
+  assert.ok(!choose().some(a=>a.key==='blue-destruction'));
+  const drill=give(g,0,'frieza-065-red-energy-defense-drill','drills');
+  act(g,1,choose().find(a=>a.key==='blue-destruction'));
+  while (g.pendingPower) act(g,1,choose()[0]);
+  assert.equal(g.players[0].zones.discard.at(-1).uid,drill.uid);
+});
+
+test('computer drains a powered Personality instead of wasting the effect on an empty target',()=>{
+  for (const seat of [0,1]) {
+    const g=computerTable(), defender=g.players[1-seat];
+    Object.assign(g,{phase:'Combat',turn:seat,combatActor:seat});
+    const ally=give(g,1-seat,'trunks-154-krillin','allies');
+    ally.stages=seat===0 ? 4 : 0;
+    defender.stages=4-ally.stages;
+    const card=give(g,seat,'saiyan-205-grabbing-the-tail');
+    act(g,seat,{type:'play',uid:card.uid});
+    act(g,seat,computerActions(view(g,seat),seat)[0]);
+    assert.equal(ally.stages+defender.stages,0);
+  }
+});
+
+test('computer plays permanents before refilling its hand with a Dragon Ball',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Planning',turn:1});
+  const ball=give(g,1,'trunks-025-namek-dragon-ball-1');
+  const drill=give(g,1,'frieza-065-red-energy-defense-drill');
+  for (const card of [drill,ball]) {
+    const [action]=computerActions(view(g,1),1);
+    assert.equal(action.uid,card.uid);
+    act(g,1,action);
+  }
+  assert.equal(g.players[1].zones.hand.length,3);
+});
+
+test('computer avoids manual powers and control-only Ally actions that cannot attack or improve its position',()=>{
+  const g=computerTable(), p=g.players[1];
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+  const pass=()=>assert.deepEqual(computerActions(view(g,1),1),[{type:'passAttack'}]);
+  const ally=give(g,1,'trunks-154-krillin','allies');
+  p.stages=ally.stages=0;
+  pass();
+  p.stages=4;
+  give(g,1,'saiyan-086-chi-chi','allies').stages=6;
+  pass();
+  p.level=3;
+  p.personalities[2]={...lookup('saiyan-175-vegeta'),uid:crypto.randomUUID(),maxStages:10};
+  give(g,0,'frieza-004-red-energy-suspension');
+  pass();
+});
+
+test('computer decisions ignore changes to unrevealed hands and Life Deck order',()=>{
+  const game=computerTable();
+  Object.assign(game,{phase:'Combat',turn:1,combatActor:1});
+  game.players[1].stages=6;
+  give(game,1,'frieza-005-red-energy-disk');
+  give(game,1,'trunks-011-red-implosion-lunge');
+  give(game,0,'frieza-p9-red-blocking-hand');
+  const choose=()=>computerActions(view(game,1),1);
+  const actions=choose();
+  game.players[0].zones.hand=[];
+  give(game,0,'saiyan-056-red-side-kick');
+  for(const p of game.players)p.zones.deck.reverse();
+  assert.deepEqual(choose(),actions);
+});
+
 test('computer match draws for the defender once after entry choices, including across a save', () => {
   const game = computerTable();
   const turn = game.turn, defender = 1-turn, p = game.players[turn];
@@ -444,4 +590,106 @@ test('Playtest can finish Combat with two real Final Physical Attacks and no han
   act(game,1,attack);
   act(game,0,reply(game,'take'));
   assert.equal(game.phase,'Discard');
+});
+
+test('computer builds a playable Expanded defending hand and leaves Endurance on top',()=>{
+  for(const seat of [0,1]) {
+    const g=computerTable(), p=g.players[seat];
+    Object.assign(g,{format:'expanded',turn:1-seat,phase:'Declare'});
+    p.stages=0;
+    const top=['trunks-025-namek-dragon-ball-1','frieza-005-red-energy-disk','baby-009-orange-close-guard',
+      'baby-030-blue-double-barrel','frieza-p9-red-blocking-hand','saiyan-056-red-side-kick'];
+    p.zones.deck.unshift(...top.map(id=>({...lookup(id),uid:crypto.randomUUID()})));
+    act(g,1-seat,{type:'turnAction',expectedVersion:g.version,combat:true});
+    const perspective=view(g,seat);
+    assert.ok(perspective.pendingPower.drawOrder);
+    assert.equal(view(g,1-seat).pendingPower.options,undefined);
+    const original=structuredClone(perspective);
+    const [choice]=computerActions(perspective,seat);
+    assert.deepEqual(perspective,original);
+    act(g,seat,choice);
+    assert.deepEqual(p.zones.hand.map(c=>c.id).sort(),top.slice(3).sort());
+    assert.equal(p.zones.deck[0].id,top[2]);
+  }
+});
+
+test('computer uses the full West Kai recovery and never selects a rival’s hidden choices',()=>{
+  const g=computerTable(),p=g.players[1];
+  g.turn=0;
+  g.phase='Declare';
+  p.personalities[0]={...lookup('cosmic-anthology-ca1-supreme-west-kai'),uid:crypto.randomUUID()};
+  for(let n=0;n<7;n++)give(g,1,'saiyan-006-red-lunge-punch','discard');
+  act(g,0,{type:'turnAction',expectedVersion:g.version,combat:true});
+  assert.ok(view(g,1).pendingPower.shuffle);
+  assert.deepEqual(computerActions(view(g,0),0),[]);
+  const [move]=computerActions(view(g,1),1);
+  assert.equal(new Set(move.values).size,5);
+  act(g,1,move);
+  assert.equal(p.zones.discard.length,2);
+  assert.equal(p.zones.hand.length,3);
+});
+
+test('computer uses a mixed target choice against the opponent and pays only useful prevention costs',()=>{
+  for(const seat of [0,1]){
+    const board=view(computerTable(),seat);
+    const drill=lookup('frieza-065-red-energy-defense-drill');
+    const targets=[seat,1-seat].map(owner=>({value:owner+':drills:'+owner,label:drill.name,card:drill}));
+    const power={id:'test',chooser:seat,owner:seat,min:0,max:2,prompt:'Choose up to 2 Drills to discard.',options:targets};
+    const answer=patch=>computerActions({...board,pendingPower:{...power,...patch}},seat)[0].values;
+    assert.deepEqual(answer({}),[targets[1].value]);
+    assert.deepEqual(answer({options:targets.slice(0,1)}),[]);
+    board.pendingAttack={owner:1-seat,damageEstimate:{life:5,stages:0}};
+    const blue=lookup('cell-001-blue-sliding-dodge');
+    const costs=Array.from({length:6},(_,i)=>({value:'cost'+i,card:blue,label:blue.name}));
+    assert.equal(answer({min:1,max:6,options:costs,prompt:'Choose Blue discards to banish. Each prevents 2 life cards.'}).length,3);
+  }
+});
+
+test('computer avoids self-decking on optional draws and never raises the opposing anger by choice',()=>{
+  for(const seat of [0,1]) {
+    const board=view(computerTable(),seat);
+    const choose=(prompt,values)=>{
+      const options=values.map(value=>({value,label:value}));
+      const pendingPower={id:'test',owner:seat,chooser:seat,min:1,max:1,prompt,options};
+      return computerActions({...board,pendingPower},seat)[0].values;
+    };
+    assert.deepEqual(choose('Choose the effect.',['raise','lower']),['lower']);
+    assert.deepEqual(choose('How many stages?',['0','1','2','3']),['3']);
+    assert.deepEqual(choose('Draw 3 cards?',['yes','no']),['yes']);
+    board.players[seat].zones.deck.count=3;
+    assert.deepEqual(choose('Draw 3 cards?',['yes','no']),['no']);
+  }
+});
+
+test('computer keeps a valuable block at discard and takes it away with Confrontation',()=>{
+  const g=computerTable(), p=g.players[1];
+  g.turn=0;
+  g.phase='Combat';
+  g.combatActor=0;
+  const setup=give(g,1,'frieza-013-empowerment');
+  const block=give(g,1,'frieza-p9-red-blocking-hand');
+  const attack=give(g,0,'trunks-p02-confrontation');
+  const discardGame=structuredClone(g);
+  act(g,0,{type:'play',uid:attack.uid});
+  assert.deepEqual(view(g,0).players[1].zones.hand,{count:2});
+  act(g,0,computerActions(view(g,0),0)[0]);
+  assert.deepEqual(p.zones.hand.map(c=>c.uid),[setup.uid]);
+  discardGame.phase='Discard';
+  act(discardGame,0,{type:'turnAction',expectedVersion:discardGame.version});
+  act(discardGame,1,computerActions(view(discardGame,1),1)[0]);
+  assert.deepEqual(discardGame.players[1].zones.hand.map(c=>c.id),[block.id]);
+});
+
+test('computer trades the Blue Slam anger reduction for Empower only when the reduction is wasted',()=>{
+  for(const anger of [0,4]) {
+    const g=computerTable(), p=g.players[0];
+    g.phase='Combat';
+    g.turn=g.combatActor=1;
+    p.anger=anger;
+    const slam=give(g,1,'majin-buu-009-blue-slam');
+    act(g,1,{type:'play',uid:slam.uid});
+    act(g,1,computerActions(view(g,1),1)[0]);
+    assert.equal(g.pendingAttack.empower,anger ? undefined : 1);
+    assert.equal(p.anger,anger ? 2 : 0);
+  }
 });

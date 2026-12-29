@@ -933,3 +933,74 @@ test('Baby Vegeta limits Endurance to two uses only after paying the discard',()
   assert.ok(pay?uses===2:uses>2,'Endurance choices: '+uses);
  }
 });
+
+test('computer saves a flexible block for a bigger threat but protects a Dragon Ball against HIT',()=>{
+ for (const capture of [false,true]) {
+  const g=table(),[p,q]=g.players;
+  const block=copy(capture?'baby-009-orange-close-guard':'saiyan-100-vegetas-suprise-defense');
+  p.zones.hand=[copy(doubleBarrel)];
+  q.zones.hand=[block];
+  q.zones.dragonballs=[copy('saiyan-015-earth-dragon-ball-1')];
+  attack(g,capture?'cell-games-047-blue-pivot-kick':'saiyan-006-red-lunge-punch');
+  const v=view(g,1);
+  assert.equal(v.pendingAttack.damageEstimate.stages,1);
+  assert.equal(v.pendingAttack.damageEstimate.life,0);
+  assert.deepEqual(v.players[0].zones.hand,{count:1});
+  const [action]=computerActions(v,1);
+  assert.equal(action.choice,capture?'card':'take');
+  act(g,1,action);
+  assert.equal(g.lastDamage.blocked,capture);
+  assert.equal(q.zones.hand.length,capture?0:1);
+  assert.equal(q.zones.dragonballs.length,1);
+ }
+});
+
+test('computer chooses a typed block over a universal one, and a level-up over both',()=>{
+ for(const defender of [0,1]){
+  const g=table(),p=g.players[1-defender],q=g.players[defender];
+  g.turn=g.combatActor=1-defender;
+  const strike=copy('cell-054-saiyan-strike'), simple=copy('baby-009-orange-close-guard');
+  p.zones.hand=[strike,copy(doubleBarrel)];
+  q.zones.hand=[copy('saiyan-100-vegetas-suprise-defense'),simple];
+  act(g,1-defender,{type:'attack',from:'hand',uid:strike.uid});
+  const decide=()=>computerActions(view(g,defender),defender)[0];
+  assert.equal(decide().uid,simple.uid);
+  const angerBlock=copy('frieza-p9-red-blocking-hand');
+  q.zones.hand.push(angerBlock);
+  q.anger=3;
+  const response=decide();
+  assert.equal(response.uid,angerBlock.uid);
+  act(g,defender,response);
+  assert.equal(q.level,2);
+  assert.equal(g.lastDamage.blocked,true);
+ }
+});
+
+test('computer saves stage prevention for stage damage, including lethal overflow',()=>{
+ for(const stageAttack of [false,true]){
+  const g=table(),q=g.players[1];
+  q.sensei=copy('world-games-lv4-grand-kai-sensei');
+  q.stages=0;
+  q.zones.deck.length=5;
+  attack(g,stageAttack?'cell-054-saiyan-strike':'saiyan-115-yamchas-energy-attack');
+  const [move]=computerActions(view(g,1),1);
+  if(stageAttack)assert.equal(move.key,'grand-kai');
+  else assert.equal(move.choice,'take');
+  act(g,1,move);
+  assert.equal(g.status,'playing');
+  assert.equal(q.zones.deck.length,stageAttack?2:3);
+ }
+});
+
+test('computer avoids a futile mastery discard against an unstoppable attack',()=>{
+ const g=table(),q=g.players[1];
+ q.mastery=copy('cell-126-blue-style-mastery');q.tokui='Blue';
+ q.zones.hand=[copy('baby-030-blue-double-barrel')];
+ attack(g,'trunks-130-krillins-heat-seeking-blast');
+ const v=view(g,1);
+ assert.ok(v.players[1].masteryPower.actions.some(a=>a.when==='defense'&&!a.reason));
+ const [move]=computerActions(v,1);
+ assert.equal(move.choice,'take');
+ act(g,1,move);
+ assert.equal(q.zones.hand.length,1);
+});
