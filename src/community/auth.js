@@ -137,9 +137,16 @@ export async function authRequest(request,env){
   if(action==='profile'){
    const displayName=textField(body.displayName,'Display name',3,40),about=textField(body.about??'','About me',0,1000),avatar=textField(body.avatarUrl??'','Avatar URL',0,2048);
    if(avatar){let u;try{u=new URL(avatar);}catch{throw new IssueError('Enter an HTTPS image URL.');}if(u.protocol!=='https:'||u.username||u.password)throw new IssueError('Enter an HTTPS image URL.');}
-   const member=await ensureMember(db,user,env);if(member.banned&&user.role!=='admin')throw new IssueError('Profile changes are disabled for this account.',403);
+   const member=body.expectedMemberId===undefined?await ensureMember(db,user,env):await selfMember(db,user);
+   if(!member||(body.expectedMemberId!==undefined&&body.expectedMemberId!==member.id))throw new IssueError('Account changed. Reload your profile.',409);
+   if(member.banned&&user.role!=='admin')throw new IssueError('Profile changes are disabled for this account.',403);
    const now=new Date().toISOString();
-   db.batch([db.prepare('INSERT INTO account_preferences(user_id,display_name,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,updated_at=excluded.updated_at').bind(user.id,displayName,now),db.prepare("INSERT INTO account_avatars(user_id,url,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET url=excluded.url,updated_at=excluded.updated_at").bind(user.id,avatar,now),db.prepare('UPDATE forum_members SET about=?,author=? WHERE user_id=?').bind(about,displayName,user.id)]);
+   const writes=[
+    db.prepare('INSERT INTO account_preferences(user_id,display_name,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name,updated_at=excluded.updated_at').bind(user.id,displayName,now),
+    db.prepare('UPDATE forum_members SET about=?,author=? WHERE user_id=?').bind(about,displayName,user.id)
+   ];
+   if(body.avatarUrl!==undefined)writes.push(db.prepare('INSERT INTO account_avatars(user_id,url,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET url=excluded.url,updated_at=excluded.updated_at').bind(user.id,avatar,now));
+   db.batch(writes);
    return reply({ok:true});
   }
   if(action==='password'){

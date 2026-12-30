@@ -307,6 +307,24 @@ test('posting, replies, likes, follows, profile, mentions and notification owner
  const member=await f.forum(null,null,{view:'member',id:b.memberId});assert.equal(member.data.member.author,'Vegeta fan');assert.equal(member.data.member.reply_count,1);
  assert.equal((await f.auth('bob','profile',{displayName:'Bad avatar',avatarUrl:'javascript:alert(1)'})).status,400);
 });
+test('in-profile edits keep the existing avatar and reject changes after an account switch',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('alice');await f.register('bob');
+ const alice=(await f.auth('alice','session')).data.user;
+ const avatarUrl='https://example.com/portrait.webp';
+ const changes={expectedMemberId:alice.memberId,displayName:'Alice Plays',about:'I play Red.'};
+ assert.equal((await f.auth('alice','profile',changes)).status,200);
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM account_avatars').first('n'),0);
+ assert.equal((await f.auth('alice','profile',{displayName:'Alice',avatarUrl})).status,200);
+ assert.equal((await f.auth('alice','profile',changes)).status,200);
+ const profile=(await f.forum(null,null,{view:'member',id:alice.memberId,content:'recent'})).data.member;
+ assert.deepEqual([profile.author,profile.about,profile.avatar_url],[changes.displayName,changes.about,avatarUrl]);
+ assert.equal((await f.auth('bob','profile',{...changes,avatarUrl})).status,409);
+ const bob=(await f.auth('bob','session')).data.user;
+ assert.deepEqual([bob.displayName,bob.about,bob.avatarUrl],['bob','','']);
+ assert.equal((await f.auth('alice','profile',{displayName:'Alice',avatarUrl:''})).status,200);
+ assert.equal((await f.auth('alice','session')).data.user.avatarUrl,'');
+});
 test('profiles show only published forum activity, even to the author and administrators',async()=>{
  const f=await fixture(),db=f.env.DB;
  await f.register('alice');await f.register('bob');

@@ -223,13 +223,12 @@ body .account-page #card-view-help { font-size:14px; color:#bbc3cb; line-height:
 /* Only animate newly visible content. The navigation stays in place. */
 @media (prefers-reduced-motion:no-preference) {
  @keyframes community-panel-enter {
-  from {opacity:0;transform:translateY(8px)}
-  to {opacity:1;transform:translateY(0)}
+  from {opacity:0}
+  to {opacity:1}
  }
  #account-content .settings-content > .account-card:not([hidden]),
- #member-profile .profile-body,
- #profile-avatar-dialog[open] {
-  animation:community-panel-enter 230ms cubic-bezier(.2,.72,.28,1);
+ #member-profile .profile-body {
+  animation:community-panel-enter 360ms ease-in-out;
  }
  #account-content .settings-nav a {transition:color .18s ease,box-shadow .18s ease}
 }

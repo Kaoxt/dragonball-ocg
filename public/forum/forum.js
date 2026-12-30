@@ -814,6 +814,7 @@
   async function load(){
     document.getElementById('forum-search-dialog')?.close();
     document.getElementById('profile-avatar-dialog')?.close?.();
+    document.getElementById('profile-edit-dialog')?.close?.();
     if(pageActions)pageActions.textContent='';
     if($('post-news'))$('post-news').hidden=true;
     alternateView?.abort();

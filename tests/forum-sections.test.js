@@ -189,7 +189,10 @@ test('profile overview and filtered activity use public post links and owner-onl
  const other=await render('#member/me?content=replies',{...data,myMemberId:'other'});
  assert.equal(other.requests[0].content,'replies');
  assert.match(other.html,/Message member[\s\S]*View profile[\s\S]*Replies by Kai &lt;One&gt;/);
- assert.match(other.html,/value="replies" selected/);
+ assert.match(other.html,/aria-expanded="false" aria-controls="profile-filter-options"/);
+ assert.match(other.html,/href="#member\/me\?content=replies" aria-current="page"/);
+ assert.match(own.html,/id="profile-edit-toggle" aria-controls="profile-edit-options" aria-expanded="false"/);
+ assert.match(own.html,/data-editor="avatar"[\s\S]*data-editor="profile"[\s\S]*href="\/account\/">[\s\S]*Account settings/);
  assert.match(other.html,/#member\/me\?content=replies&amp;page=2/);
  assert.doesNotMatch(other.html,/Edit profile|Edit avatar/);
  const guest=await render('#member/me?page=2',{member,activity:[]});

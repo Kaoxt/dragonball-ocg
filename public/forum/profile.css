@@ -3,6 +3,7 @@ body.community-page:has(#member-profile) .forum-deck-promo,
 .forum-shell:has(#member-profile) .forum-page-heading {display:none}
 .forum-layout .forum-page:has(#member-profile) {max-width:1112px;padding-top:clamp(16px,2.5vw,28px)}
 #member-profile {
+  --cover:clamp(142px,19vw,210px);
   --edge:1px solid rgb(215 225 238 / 13%);
   --muted:#b5b9c2;
   --space:clamp(14px,2vw,22px);
@@ -27,10 +28,12 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & .profile-panel {background:#17191e;border:var(--edge);border-radius:9px;overflow:hidden}
   & .profile-cover {
     display:flex;justify-content:flex-end;align-items:flex-start;padding:14px;
-    height:clamp(142px,19vw,210px);
+    height:var(--cover);
     background:linear-gradient(180deg,#0002,transparent 40%,#06060985),
       url('/assets/news/alternate/forums-kaioken.webp') center 51% / cover no-repeat #61121b;
   }
+  &:not([data-content="recent"]) .profile-cover {height:calc(.84 * var(--cover))}
+  & button {font:inherit;margin:0;color:white;cursor:pointer;text-transform:none;letter-spacing:normal}
   & .profile-action {
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     min-height:38px;padding:9px 15px;border-radius:7px;line-height:1.25;
@@ -71,7 +74,10 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     padding:12px var(--space);min-height:54px;border-bottom:var(--edge);background:#1e2026;
   }
   & .profile-about p {color:#e3e5eb;padding:var(--space);white-space:pre-wrap;line-height:1.65}
-  & .profile-about p a {color:#ff859b}
+  & .profile-about button {
+    padding:0;min-height:0;border:0;color:#ff859b;background:transparent;font-weight:600;
+  }
+  & .profile-about button:hover {text-decoration:underline}
   & .profile-stats>* {
     display:flex;align-items:center;gap:12px;padding:14px var(--space);
     font-weight:600;font-size:14px;min-height:54px;
@@ -83,17 +89,34 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & .profile-stats>div :is(strong,svg),& .profile-likes svg {color:#ff607c}
   & .profile-feed-head>a {display:flex;gap:4px;align-items:center;font-size:12px;flex:none}
   & .profile-feed-head>a svg {width:14px;color:#ff607c}
-  & .profile-filter {
-    position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;
-    gap:9px;margin:0;padding:0;color:#e4e7eb;
+  & .profile-edit {position:relative;z-index:2}
+  & #profile-edit-options {
+    position:absolute;top:calc(100% + 6px);right:0;padding:5px;min-width:204px;
+    border:1px solid #40444f;border-radius:8px;box-shadow:0 10px 28px #0009;
+    background:#22252c;transform-origin:top right;
   }
-  & .profile-filter svg {pointer-events:none;width:16px;position:absolute;left:11px}
-  & .profile-filter svg:last-child {left:auto;right:10px}
-  & .profile-filter select {
-    color:white;appearance:none;background:#14161b;border:1px solid #484a54;
-    border-radius:6px;padding:8px 34px 8px 36px;min-height:38px;cursor:pointer;
-    font:600 13px/1.35 var(--font-ui);width:auto;margin:0;
+  & #profile-edit-options[inert] {opacity:0;visibility:hidden;transform:scale(.96)}
+  & #profile-edit-options>:is(button,a),& #profile-filter-options a,& #profile-filter {
+    display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
+    min-height:42px;border:0;border-radius:5px;background:none;text-align:left;
+    font:600 13px/1.4 var(--font-ui);box-shadow:none;
   }
+  & #profile-edit-options a {border-top:var(--edge);border-radius:0 0 5px 5px}
+  & #profile-edit-options>*:hover,& #profile-filter-options a:hover {background:#ffffff0e;color:white}
+  & #profile-edit-options svg,& #profile-filter-options svg {color:#c5c8d2;width:17px}
+  & [aria-expanded] svg:last-child {width:15px}
+  & [aria-expanded="true"] svg:last-child {transform:rotate(180deg)}
+  & .profile-filter {width:min(100%,360px);padding:8px}
+  & #profile-filter {background:#30343d;min-height:44px}
+  & #profile-filter:hover {background:#393d47}
+  & #profile-filter span {margin-left:auto;font-weight:500;color:#e1e2e8;font-size:12px}
+  & #profile-filter-options {display:grid;grid-template-rows:1fr}
+  & #profile-filter-options>div {overflow:hidden}
+  & #profile-filter-options[inert] {grid-template-rows:0fr;opacity:0;visibility:hidden}
+  & #profile-filter-options a:first-child {margin-top:7px}
+  & #profile-filter-options a[aria-current] {background:var(--red)}
+  & #profile-filter-options a[aria-current] svg {color:white}
+  & #profile-filter-options a:focus-visible {outline-offset:-2px}
   & .profile-feed ul {list-style:none}
   & .profile-entry {display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:var(--space)}
   & .profile-entry+.profile-entry,& .forum-pagination {border-top:var(--edge)}
@@ -120,7 +143,8 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   }
   @media(max-width:600px) {
     & h2 {font-size:16px}
-    & .profile-cover {height:clamp(108px,32vw,160px);padding:9px}
+    --cover:clamp(108px,32vw,160px);
+    & .profile-cover {padding:9px}
     & .profile-identity {gap:10px;padding:12px}
     & .profile-portrait {margin-top:-30px}
     & .profile-portrait .issue-avatar {width:74px;height:74px;border-width:4px}
@@ -128,7 +152,9 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     & #profile-camera svg {width:16px}
     & #profile-name {font-size:18px}
     & .profile-name>span {font-size:12px;margin-top:2px}
-    & .profile-action {padding:8px 10px;gap:6px;font-size:12px;min-height:36px}
+    &:not([data-content="recent"]) .profile-cover {height:calc(.84 * var(--cover))}
+  & button {font:inherit;margin:0;color:white;cursor:pointer;text-transform:none;letter-spacing:normal}
+  & .profile-action {padding:8px 10px;gap:6px;font-size:12px;min-height:36px}
     & .profile-action svg {height:16px;width:16px}
     & .profile-facts>div {padding:10px 3px}
     & .profile-facts dd {font-size:12px}
@@ -151,5 +177,21 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   @media(max-width:410px) {
     & .profile-identity {display:grid;grid-template-columns:auto minmax(0,1fr)}
     & .profile-switch {grid-column:1/-1}
+  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  #member-profile .profile-cover {transition:height 240ms ease-in-out}
+  #member-profile [aria-expanded] svg:last-child {transition:transform 200ms ease}
+  #profile-edit-options {transition:opacity 150ms ease,visibility 150ms,transform 150ms ease}
+  #profile-filter-options {transition:grid-template-rows 240ms ease-in-out,opacity 220ms ease,visibility 240ms}
+  @keyframes profile-dialog-close {to {opacity:0}}
+  :is(#profile-avatar-dialog,#profile-edit-dialog)[open],
+  :is(#profile-avatar-dialog,#profile-edit-dialog)[open]::backdrop {
+    animation:community-panel-enter 190ms ease-out;
+  }
+  :is(#profile-avatar-dialog,#profile-edit-dialog)[data-closing],
+  :is(#profile-avatar-dialog,#profile-edit-dialog)[data-closing]::backdrop {
+    animation:profile-dialog-close 180ms ease-in forwards;
   }
 }
