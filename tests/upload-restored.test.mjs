@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { registerRestored } from '../tools/deployment/upload-restored.mjs';
+import { transferTemplates } from '../tools/deployment/upload-original-template.mjs';
 
 // Solid white lossless WebPs, available in the sparse checkout before npm ci.
 const display = Buffer.from('UklGRmgAAABXRUJQVlA4TFwAAAAvI8RyAQfQ//73v/8BA2nbzL/97U9E/zP85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn/9VAQ==', 'base64');
@@ -166,4 +167,54 @@ test('the pinned Saiyan restorations cannot be replaced through the registry', a
     assert.deepEqual(JSON.parse(await f.read()), replaceFrom);
   }
   assert.deepEqual(f.writes, []);
+});
+
+async function templateFixture(t) {
+  const { registry: path, storage, objects, writes } = await fixture(t);
+  const directory = join(path, '..');
+  const card = { id };
+  const manifest = { repository: 'Kaoxt/dragonball-ocg', bucket: 'dragonball-card-assets', items: [] };
+  for (const [field, bytes, folder, base] of [['display', display, 'display', ''], ['download', download, 'hd', 'downloads/']]) {
+    const source = folder + '/' + id + '.webp';
+    await mkdir(join(directory, folder));
+    await writeFile(join(directory, source), bytes);
+    const sha256 = checksum(bytes);
+    card[field] = { sha256, size: bytes.length };
+    const url = '/assets/cards/restored/' + base + 'original-template-' + id + '.webp';
+    manifest.items.push({ id, source, url, key: 'sha256/' + sha256 + '.webp', ...card[field] });
+  }
+  const registry = { schema: 1, cards: [card] };
+  const score = { schema: 1, cards: [{ ...card, display: { ...card.display, sha256: 'a'.repeat(64) } }] };
+  const run = (mode, options) => transferTemplates({ directory, manifest, registry, score, storage, mode, ...options });
+  return { directory, run, manifest, objects, writes };
+}
+
+test('Original Template upload validates both exports and refuses redirected storage or missing fallbacks', async t => {
+  const { directory, run, manifest, writes } = await templateFixture(t);
+  assert.equal((await run()).remoteVerified, 0);
+  await assert.rejects(run('--upload', { score: {schema: 1, cards: []} }), /fallback/);
+  for (const change of [
+    { bucket: 'other' }, { repository: 'other' }, { items: manifest.items.slice(1) },
+    { items: [...manifest.items, manifest.items[0]] },
+    ...[{ key: 'unexpected' }, { source: '../other.webp' }, { url: '/other' }].map(obj =>
+      ({ items: [manifest.items[0], { ...manifest.items[1], ...obj }] })),
+  ]) await assert.rejects(run('--upload', { manifest: { ...manifest, ...change } }), /registry|manifest|pair/);
+  await writeFile(join(directory, manifest.items[1].source), display);
+  await assert.rejects(run('--upload'), /checksum/);
+  assert.deepEqual(writes, []);
+});
+
+test('Original Template uploads only absent objects and refuses corrupt R2 readbacks without overwriting', async t => {
+  const { run, objects, writes, manifest } = await templateFixture(t);
+  await assert.rejects(run('--verify'), /Missing R2/);
+  assert.equal(writes.length, 0);
+  assert.equal((await run('--upload')).uploaded, 2);
+  assert.equal((await run('--upload')).uploaded, 0);
+  assert.equal((await run('--verify')).remoteVerified, 2);
+  objects.set(manifest.items[0].key, Buffer.from('damaged'));
+  await assert.rejects(run('--upload'), /checksum/);
+  const storage = { get: async key => objects.get(key) || null, put: async key => objects.set(key, display) };
+  objects.clear();
+  await assert.rejects(run('--upload', { storage }), /checksum/);
+  assert.equal(writes.length, 2);
 });

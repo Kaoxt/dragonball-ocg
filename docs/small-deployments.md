@@ -32,9 +32,22 @@ npm run check
 - `tools/deployment/source-archive.json` links each removed source path to the pinned backup commit, Git blob ID, SHA-256, size and object key. Some paths reuse an identical file still in this repository. Other paths reuse verified public image objects or private sources under `source-archive/sha256/`.
 - `tools/deployment/archived-cards.json` holds regular and foil image references. The workflow checks these against the corresponding archive records. Source updates must have a matching verified recovery path in the archive.
 - `tools/deployment/restored-score.json` records the approved display and download pairs. Use the existing approved proof and `upload-restored.mjs` process to verify both images before updating the registry. Preserve the original Saiyan audit pairs. Keep the masters and approval records for newer Restored Score artwork in their separate private archive.
-- `tools/deployment/card-replacements.json` lists approved corrections to existing regular, foil and legacy classic pairs. The original archive remains the recovery source. The package applies each correction at the same two paths and updates the catalog's URL versions for regular and foil images. The Score Original Cards preference uses the separate Restored Score registry.
+- `tools/deployment/card-replacements.json` lists approved corrections to existing regular, foil and legacy classic pairs. The original archive remains the recovery source. The package applies each correction at the same two paths and updates the catalog's URL versions for regular and foil images. The Original Template preference keeps the existing `classic` value. It uses the converted pair first, then the restored Score pair, then V3 if neither exists.
 
 Avoid committing large binaries. The ignore rules and Security checks guard both the public card directory and the native artwork folders. Never commit secrets or signed URLs.
+
+## Original Template batches
+
+Keep the reviewed kit outside Git. Check the kit checksums and the conversion pairs in `tools/deployment/original-template.json` against its `site/r2-manifest.json`. Keep the original entries in `restored-score.json`. Review the supplied preflight before running it. From the production checkout, use a trusted session with the restricted R2 edit token supplied securely as `CLOUDFLARE_API_TOKEN` for upload and remote verification.
+
+```sh
+node /private/kit/site/preflight.mjs "$PWD"
+node tools/deployment/upload-original-template.mjs --dry-run /private/kit
+node tools/deployment/upload-original-template.mjs --upload /private/kit
+node tools/deployment/upload-original-template.mjs --verify /private/kit
+```
+
+The uploader checks both files before writing, leaves existing objects untouched and verifies R2 readbacks. After verification, publish through the normal workflow. Check both sizes and the V3 switch on the live site, including an unconverted card. To revert a conversion, remove the affected conversion registry entry and release again. Preserve both sets of assets.
 
 ## Routine site changes
 
