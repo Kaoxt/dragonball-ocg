@@ -502,7 +502,7 @@ test('account keeps card view and profile without loading a second deck library'
  await expect(inactive).toHaveCSS('box-shadow','none');
  await expect(selected).not.toHaveCSS('box-shadow','none');
  const classic=view.getByRole('radio',{name:'Original Template',exact:true});
- const v3=view.getByRole('radio',{name:'V3',exact:true});
+ const v3=view.getByRole('radio',{name:'Dragon Ball OCG Template',exact:true});
  await expect(view.getByRole('radio')).toHaveCount(2);
  await expect(view.locator('img').first()).toHaveAttribute('src','/assets/cards/restored/saiyan-002-orange-one-knuckle-punch.webp?view=classic');
  await expect(view.locator('img').last()).toHaveAttribute('src','/assets/cards/saiyan-002-orange-one-knuckle-punch.webp');
