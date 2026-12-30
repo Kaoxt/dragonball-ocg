@@ -72,10 +72,16 @@
   };
   const statIcon=kind=>`<svg class="forum-stat-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[kind]}</svg>`;
   const stat=(kind,value,label)=>`<span class="forum-icon-stat" title="${esc(label)}" aria-label="${Number(value)||0} ${esc(label)}">${statIcon(kind)}<span>${Number(value)||0}</span></span>`;
+  function listTitle({title,deck_format}) {
+    if(!deck_format)return title;
+    // Some earlier decks already include a hand-written format suffix.
+    const base=title.replace(/\s+[-–—·]\s*(?:expanded|focused (?:z|gt)|(?:z|gt|score) focused)\s*$/i,'');
+    return base+' - '+deck_format;
+  }
   const rows=(topics,{search=false}={})=>topics.length?topics.map(t=>{
     const reply=search?t.matched_reply_id:t.first_unread;
     const forum=search?`<span>·</span><a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a>${reply?'<span class="search-reply">Matching reply</span>':''}`:'';
-    return `<article class="issue-row forum-topic-row"><a class="forum-topic-avatar" href="/forums/#member/${encodeURIComponent(t.member_id)}" aria-label="${esc(t.author)}">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}</a><div class="issue-row-main"><h3>${flags(t)}<a href="/forums/topic/${t.id}${reply?'?reply='+reply:''}">${t.unread?'<span class="forum-unread" role="img" aria-label="Unread" title="Unread"></span>':''}${esc(t.title)}</a>${issueBadge(t.issue_status)}${t.unread_count?`<span class="issue-badge">${t.unread_count} new</span>`:''}</h3><div class="issue-meta forum-topic-started"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a><span>·</span><time datetime="${esc(t.created_at)}">${date(t.created_at)}</time>${forum}</div></div><div class="forum-topic-counts">${stat('views',t.view_count,'views')}${stat('posts',t.reply_count,'replies')}</div></article>`;
+    return `<article class="issue-row forum-topic-row"><a class="forum-topic-avatar" href="/forums/#member/${encodeURIComponent(t.member_id)}" aria-label="${esc(t.author)}">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}</a><div class="issue-row-main"><h3>${flags(t)}<a href="/forums/topic/${t.id}${reply?'?reply='+reply:''}">${t.unread?'<span class="forum-unread" role="img" aria-label="Unread" title="Unread"></span>':''}${esc(listTitle(t))}</a>${issueBadge(t.issue_status)}${t.unread_count?`<span class="issue-badge">${t.unread_count} new</span>`:''}</h3><div class="issue-meta forum-topic-started"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a><span>·</span><time datetime="${esc(t.created_at)}">${date(t.created_at)}</time>${forum}</div></div><div class="forum-topic-counts">${stat('views',t.view_count,'views')}${stat('posts',t.reply_count,'replies')}</div></article>`;
   }).join(''):'<div class="issue-empty">No discussions yet.</div>';
   async function submit(form,fn){
     if(form.dataset.busy)return;form.dataset.busy='1';const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);

@@ -252,3 +252,22 @@ test('Message List renders escaped previews and keeps folder, search and filters
    {folder:'new',...options},{folder:'new',page:'3',...options}]);
  assert.match(renderList([]),/No matching conversations.*#messages\?folder=new">Clear filters/);
 });
+
+test('forum deck rows display one correct format without relabeling regular discussions',async()=>{
+ const topic={category_id:2,member_id:'alice',author:'Alice',created_at:'2026-12-21'};
+ const topics=[
+  {...topic,id:31,title:'Bojack Black - Score Focused',deck_format:'Focused Z'},
+  {...topic,id:32,title:'Uub & friends',deck_format:'Focused GT'},
+  {...topic,id:33,title:'Deck ideas - Expanded',deck_format:'Expanded'},
+  {...topic,id:34,title:'Game tips'},
+  {...topic,id:35,title:'Buu Regeneration',deck_format:'Expanded',unread:1}
+ ];
+ const {html}=await render('#list?category=2',{topics,total:5,page:1,totalPages:1});
+ assert.match(html,/Bojack Black - Focused Z<\/a>/);
+ assert.doesNotMatch(html,/Score Focused|Expanded - Expanded/);
+ assert.match(html,/Uub &amp; friends - Focused GT<\/a>/);
+ assert.match(html,/Deck ideas - Expanded<\/a>/);
+ assert.match(html,/Game tips<\/a>/);
+ assert.match(html,/forum-unread[^>]*><\/span>Buu Regeneration - Expanded<\/a>/);
+ assert.equal(topics[4].title,'Buu Regeneration');
+});

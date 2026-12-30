@@ -213,17 +213,28 @@
     const kind=button.dataset.edit,post=kind==='topic'?d.topic:d.replies.find(r=>String(r.id)===button.dataset.id);
     if(!post)return;
     const panel=button.closest('article').querySelector('.forum-post-main,.news-comment-body');if(panel.querySelector('.forum-edit-form'))return;
+    const management=panel.querySelector('#topic-management');
+    if(management&&!management.hidden){
+      management.hidden=true;
+      $('manage-topic-toggle').setAttribute('aria-expanded','false');
+    }
+    panel.querySelector('[data-edit-saved]')?.remove();
     const body=panel.querySelector('.forum-rich');body.hidden=true;button.hidden=true;
     const form=document.createElement('form');form.className='issue-form forum-edit-form';
-    form.innerHTML=`${kind==='topic'?`<label class="forum-title-field">Title<input name="title" minlength="5" maxlength="160" required value="${esc(post.title)}"></label>`:''}<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="8" required>${esc(post.body)}</textarea></label>${kind==='topic'&&d.isAdmin&&post.category_id===4?newsField(post.news_category ?? 'site-updates')+releaseField(post.github_release_url):''}${d.isStaff&&!(kind==='topic'&&post.category_id===4)?'<label class="forum-hide-edit"><input type="checkbox" name="hideEdit">Hide the “Edited” note for this change</label>':''}${status}<div class="issue-form-actions"><button type="button" data-cancel-edit>Cancel</button><button class="issue-primary">Save changes</button></div>`;
-    body.after(form);openEditor(form);form.querySelector('[name=body]').focus();
+    form.innerHTML=`${kind==='topic'?`<label class="forum-title-field">Title<input name="title" minlength="${post.deck?1:5}" maxlength="160" required value="${esc(post.title)}"></label>`:''}<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="8" required>${esc(post.body)}</textarea></label>${post.deck?'<p class="issue-note">This edits the forum post only. The linked deck and its cards will stay unchanged.</p>':''}${kind==='topic'&&d.isAdmin&&post.category_id===4?newsField(post.news_category ?? 'site-updates')+releaseField(post.github_release_url):''}${d.isStaff&&!(kind==='topic'&&post.category_id===4)?'<label class="forum-hide-edit"><input type="checkbox" name="hideEdit">Hide the “Edited” note for this change</label>':''}${status}<div class="issue-form-actions"><button type="button" data-cancel-edit>Cancel</button><button class="issue-primary">Save changes</button></div>`;
+    body.after(form);openEditor(form);form.querySelector(kind==='topic'?'[name=title]':'[name=body]').focus();
     form.querySelector('[data-cancel-edit]').onclick=()=>{form.remove();body.hidden=false;button.hidden=false;focusPostActions(button);};
     bindPost(form,f=>({...f,hideEdit:f.hideEdit==='on',action:kind+'Edit',id:post.id}),async result=>{
       Object.assign(post,Object.fromEntries(new FormData(form)),{edited_at:result.edited_at,edit_hidden:result.edit_hidden});
       if(result.body!==undefined)post.body=result.body;
+      if(result.title!==undefined)post.title=result.title;
+      if(post.deck)post.deck_body_override=result.deck_body_override;
       panel.querySelector('[data-edited-note]').innerHTML=editedNote(post,kind);
       if(kind==='topic'&&d.isAdmin&&post.category_id===4){post.news_category=post.newsCategory;post.github_release_url=post.releaseUrl;panel.querySelector('[data-release-link]').innerHTML=releaseLink(post);}
-      body.innerHTML=rich(post.body);body.hidden=false;form.remove();button.hidden=false;
+      const message=body.querySelector('[data-deck-message]')||body;
+      message.innerHTML=rich(post.body);
+      if(post.deck)message.hidden=!post.deck_body_override;
+      body.hidden=false;form.remove();button.hidden=false;
       if(kind==='topic'){updatePreview(post);root.querySelector('.forum-topic-name').textContent=post.title;if(!newsPage)root.querySelector('.forum-breadcrumbs [aria-current=page]').textContent=post.title;document.title=post.title+(newsPage?' | News':' | Forums')+' | Dragon Ball OCG';}
       const saved=document.createElement('p');saved.className='issue-note';saved.setAttribute('role','status');saved.textContent='Changes saved.';panel.querySelector('[data-edit-saved]')?.remove();saved.dataset.editSaved='1';body.after(saved);focusPostActions(button);
     });
@@ -588,16 +599,22 @@
       </div></div>
       ${postHtml(t,d,'topic')}${discussionHtml(d,params)}`;
     if(t.deck&&!newsPage){
+      // The formatted message and live deck have separate containers. An edit
+      // must preserve the card list even if its module is still loading.
       const body=$('topic-'+t.id).querySelector('.forum-rich');
+      const message=document.createElement('div'),attachment=document.createElement('div');
+      message.dataset.deckMessage='';
+      message.append(...body.childNodes);
+      message.hidden=!t.deck_body_override;
       const view=document.createElement('a');
       view.href='/decks/shared.html?id='+encodeURIComponent(t.deck.share_id);
       view.textContent='View deck';
       view.className='deck-text-link';
-      if(t.deck.format)body.append(' · '+t.deck.format);
-      body.append(' · ',view);
+      attachment.append([t.deck.title,t.deck.format].filter(Boolean).join(' · '),' · ',view);
+      body.append(message,attachment);
       import('/decks/presentation.js?v=20261228-formats').then(async({forumDeck})=>{
         await window.DragonSession?.ready;
-        if(body.isConnected)body.replaceChildren(forumDeck(t.deck));
+        if(attachment.isConnected)attachment.replaceChildren(forumDeck(t.deck));
       }).catch(()=>{}); // The plain link still works if the enhanced list cannot load.
     }
     if(d.isAdmin&&$('issue-status'))bindIssueStatus(t);

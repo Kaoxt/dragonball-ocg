@@ -144,3 +144,65 @@ test('mobile forum avatars show centered initials, with uploaded photos taking p
   },url);
   expect(fallback).toBe(url);
 });
+
+for(const [width,admin] of [[390,false],[1280,true]])test('staff can edit a linked deck topic and keep the live card list at '+width+'px',async({page},testInfo)=>{
+  await page.setViewportSize({width,height:900});
+  const deck={title:'Buu',share_id:'owner-deck',style:'Black',format:'Focused Z',card_count:2,
+    cards:[{qty:2,name:'Black Combat Defense',type:'Combat'}],personalities:[],senseiDeck:[]};
+  const post={...topic,title:deck.title,body:'Public deck · 2 cards',deck,deck_body_override:0,can_edit:true};
+  const user={id:'staff',username:'staff',displayName:'Staff',memberId:'staff-profile',isAdmin:admin};
+  const calls=[];
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum**',route=>{
+    if(route.request().method()==='POST'){
+      const data=route.request().postDataJSON();
+      calls.push(data);
+      Object.assign(post,{title:data.title.trim(),body:data.body.trim(),deck_body_override:1,edited_at:'2026-12-31T00:00:00Z',edit_hidden:false});
+      return route.fulfill({json:{title:post.title,body:post.body,deck_body_override:1,edited_at:post.edited_at,edit_hidden:false}});
+    }
+    if(new URL(route.request().url()).searchParams.get('view')==='alerts')return route.fulfill({json:{}});
+    return route.fulfill({json:{categories:[category],topic:post,replies:[],isAdmin:admin,isStaff:true,authenticated:true,canPost:true,postingOpen:true,replyAuthor:topic}});
+  });
+  await page.goto('/forums/#topic/15');
+  const article=page.locator('#topic-15');
+  const open=async()=>{
+    await article.locator('.forum-post-actions summary').click();
+    await article.getByRole('button',{name:'Edit post'}).click();
+  };
+  await expect(article.locator('.pd-list')).toContainText('Black Combat Defense');
+  await expect(article.locator('[data-deck-message]')).toBeHidden();
+  if(admin){
+    await article.locator('.forum-post-actions summary').click();
+    await page.locator('#manage-topic-toggle').click();
+    await expect(page.locator('#topic-management')).toBeVisible();
+  }else await expect(page.locator('#manage-topic-toggle')).toHaveCount(0);
+  await open();
+  await expect(page.locator('#topic-management')).toBeHidden();
+  const editor=article.locator('.forum-edit-form');
+  await expect(editor.locator('[name=title]')).toHaveValue('Buu');
+  await expect(editor.locator('textarea[name=body]')).toHaveValue('Public deck · 2 cards');
+  await editor.locator('[name=title]').fill('Buu Regeneration');
+  await editor.locator('textarea[name=body]').fill('Check the **updated** card count.');
+  await expect(editor.getByRole('button',{name:'Bold'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('staff-edit.png')});
+  await editor.getByRole('button',{name:'Save changes'}).click();
+  await expect(article.locator('[data-edit-saved]')).toHaveText('Changes saved.');
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toMatchObject({action:'topicEdit',title:'Buu Regeneration',body:'Check the **updated** card count.'});
+  for(const reload of [false,true]){
+    if(reload)await page.goto('/forums/#topic/15');
+    await expect(page.locator('.forum-topic-name')).toHaveText('Buu Regeneration');
+    await expect(page.locator('.forum-breadcrumbs [aria-current]')).toHaveText('Buu Regeneration');
+    await expect(article.locator('[data-deck-message] strong')).toHaveText('updated');
+    await expect(article.locator('.pd-list')).toContainText('Black Combat Defense');
+    await expect(article.getByRole('link',{name:'View deck'})).toHaveAttribute('href','/decks/shared.html?id=owner-deck');
+    await expect(article.locator('.pd-title strong')).toHaveText('Buu');
+  }
+  await open();
+  await editor.locator('[name=title]').fill('Abandoned change');
+  await editor.getByRole('button',{name:'Cancel'}).click();
+  await expect(article.locator('.pd-list')).toBeVisible();
+  await expect(page.locator('.forum-topic-name')).toHaveText('Buu Regeneration');
+  expect(calls).toHaveLength(1);
+});

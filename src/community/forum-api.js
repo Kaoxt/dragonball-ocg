@@ -1,6 +1,6 @@
 import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
 import {issueCategoryFlag, issueStatus, setIssueStatus, validIssueStatus} from './arena-issues.js';
-import { discussion } from './deck-discussions.js';
+import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
 import { isForumStaff, reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
@@ -12,7 +12,14 @@ import { markForumRead, markTopicRead, topicUnreadSql } from './forum-reads.js';
 import { advancedSearch } from './forum-search.js';
 import { previousLogin } from './session.js';
 import { memberOnline } from './arena-chat.js';
-const canEdit=(post,member,admin)=>admin||!!member&&!member.banned&&!post.hidden&&member.id===post.member_id&&Date.now()-Date.parse(post.created_at)<86400000;
+const deckLink=(db,topicId)=>db.prepare('SELECT listed,body_override FROM deck_discussions WHERE topic_id=?').bind(topicId).first();
+function canEdit(post,member,admin,staff,deck,parent=null) {
+  if(member?.banned || (deck && !deck.listed))return false;
+  if(admin)return true;
+  if(!member || post.hidden || parent?.hidden || (!parent && post.category_id===ANNOUNCEMENTS_ID))return false;
+  if(staff)return true;
+  return (!deck || !!parent) && member.id===post.member_id && Date.now()-Date.parse(post.created_at)<86400000;
+}
 function newsCategory(value) {
   if (typeof value !== 'string' || !Object.hasOwn(NEWS_CATEGORIES,value)) throw new IssueError('Choose a valid news category.');
   return value;
@@ -259,8 +266,9 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   if(view==='topic'||view==='newsTopic'||view==='newsLegacy'){
     const topic=await db.prepare(`SELECT ${memberGroup},${topicFieldsFrom} WHERE t.id=? ${admin?'':'AND t.hidden=0'} ${isNews?'AND t.category_id='+ANNOUNCEMENTS_ID:''}`).bind(view==='newsLegacy'?legacyId:id(q.get('id'))).first();
     if(!topic)throw new IssueError('Discussion not found.',404);
-    const generated=!!db.prepare('SELECT 1 FROM deck_discussions WHERE topic_id=?').bind(topic.id).first();
-    if(generated&&!q.has('after'))topic.deck=discussion(db,{topic:topic.id});
+    const linked=deckLink(db,topic.id);
+    if(linked)topic.deck_body_override=linked.body_override;
+    if(linked&&!q.has('after'))topic.deck=discussion(db,{topic:topic.id});
     if(!topic.hidden&&!q.has('after'))topic.view_count=recordTopicView(db,context.request,session,topic.id);
     const after=q.get('reply')?id(q.get('reply'))-1:Math.max(0,Number(q.get('after'))||0);
     const rows=(await db.prepare(`SELECT t.id,t.body,t.created_at,t.edited_at,t.edit_hidden,t.hidden,${memberSelect},${memberGroup},${memberLikes},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count FROM forum_replies t ${memberJoin} WHERE t.topic_id=? AND t.id>? ${admin?'':'AND t.hidden=0'} ORDER BY t.id LIMIT 21`).bind(topic.id,after).all()).results;
@@ -277,7 +285,9 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
       author:session.display_name||me?.author||session.username,
       avatar_url:session.avatar_url||me?.avatar_url||''
     } : null;
-    return reply({...common,isStaff:staff,replyAuthor,topic:{...reaction(topic,'topic'),...follow,can_edit:!generated&&canEdit(topic,me,admin)},replies:visible.map(r=>({...reaction(r,'reply'),can_edit:!topic.hidden&&canEdit(r,me,admin)||admin})),hasMore:rows.length>20,categories:await categories(db)});
+    return reply({...common,isStaff:staff,replyAuthor,topic:{...reaction(topic,'topic'),...follow,can_edit:canEdit(topic,me,admin,staff,linked)},
+      replies:visible.map(r=>({...reaction(r,'reply'),can_edit:canEdit(r,me,admin,staff,linked,topic)})),
+      hasMore:rows.length>20,categories:await categories(db)});
   }
   if(view==='admin'){
     requireAdmin(admin);
@@ -293,6 +303,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     const pagination=await topicPages(db,`FROM forum_topics t ${joins} ${where}`,values,current);
     const rows=(await db.prepare(`${topicSelect} ${joins} ${where} ORDER BY t.updated_at DESC,t.id DESC LIMIT 25 OFFSET ?`).bind(...values,(pagination.page-1)*25).all()).results;
     const unread=rows.length?(await db.prepare(`SELECT t.id,${unreadSql} AS unread_count,(SELECT MIN(ur.id) FROM forum_replies ur WHERE ur.topic_id=t.id AND ur.hidden=0 AND ur.id>f.last_read_reply AND ur.member_id!=f.member_id) AS first_unread FROM forum_follows f JOIN forum_topics t ON t.id=f.topic_id WHERE f.member_id=? AND t.id IN (${rows.map(()=>'?').join(',')})`).bind(me?.id||'',...rows.map(t=>t.id)).all()).results:[];
+    addDeckFormats(db,rows);
     return reply({...common,followingView:true,categories:await categories(db),topics:rows.map(({body,...t})=>({...t,...unread.find(r=>r.id===t.id)})),...pagination});
   }
   if(view!=='list')throw new IssueError('Not found.',404);
@@ -314,6 +325,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   const forums=categoryId?await categoryOverview(db,session,me,categoryId):await categories(db);
   // Bodies are not needed on list pages.
   const topics=rows.map(({body,...t})=>advanced?{...t,updated_at:t.latest_posted_at}:t);
+  addDeckFormats(db,topics);
   return reply({...common,categoryFollow,lastLogin,categories:forums,topics,...pagination});
 });
 export const onRequestPost = context => forumHandle(context,true,async({db,session,admin,reply})=>{
@@ -397,19 +409,28 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     if(!target)throw new IssueError(isTopic?'Discussion not found.':'Reply not found.',404);
     const member=await selfMember(db,session);
     if(data.hideEdit!==undefined&&typeof data.hideEdit!=='boolean')throw new IssueError('Invalid edit note setting.');
-    if(data.hideEdit&&!isForumStaff(session,member))throw new IssueError('Staff access required.',403);
-    if(isTopic&&db.prepare('SELECT 1 FROM deck_discussions WHERE topic_id=?').bind(targetId).first())throw new IssueError('Edit this deck in the deck builder.',403);
-    if(!canEdit(target,member,admin))throw new IssueError('You can edit your own visible posts within 24 hours.',403);
-    if(!isTopic&&!admin){const parent=await db.prepare('SELECT hidden FROM forum_topics WHERE id=?').bind(target.topic_id).first();if(!parent||parent.hidden)throw new IssueError('Discussion not found.',404);}
+    const staff=isForumStaff(session,member);
+    if(data.hideEdit&&!staff)throw new IssueError('Staff access required.',403);
+    const parent=isTopic?null:db.prepare('SELECT hidden FROM forum_topics WHERE id=?').bind(target.topic_id).first();
+    if(!isTopic&&(!parent||(!admin&&parent.hidden)))throw new IssueError('Discussion not found.',404);
+    const linked=deckLink(db,isTopic?targetId:target.topic_id);
+    if(!canEdit(target,member,admin,staff,linked,parent))
+      throw new IssueError(isTopic&&linked?'Edit this deck in the deck builder.':'You do not have permission to edit this post.',403);
     const {body,recipients,quoted}=await preparePost(db,textField(data.body,'Message',2,10000));
     const previous=new Set((await preparePost(db,target.body,false)).recipients);
     const added=recipients.filter(recipient=>!previous.has(recipient));
     const editedAt=new Date().toISOString();
     const editHidden=data.hideEdit===true||(isTopic&&target.category_id===ANNOUNCEMENTS_ID);
-    const statements=[];
+    const statements=[],result={ok:true,body,edited_at:editedAt,edit_hidden:+editHidden};
     // Keep the original publication/activity dates: edits never reorder News.
     if(isTopic){
-      const title=textField(data.title,'Title',5,160);
+      const title=textField(data.title,'Title',linked?1:5,160);
+      if(linked){
+        const {update,bodyOverride}=discussionEdits(db,targetId,title,body);
+        statements.push(update);
+        result.title=title;
+        result.deck_body_override=bodyOverride;
+      }
       const url=data.releaseUrl===undefined?target.github_release_url:releaseUrl(data.releaseUrl);
       if(data.releaseUrl!==undefined&&!admin)requireAdmin(admin);
       if(url&&target.category_id!==ANNOUNCEMENTS_ID)throw new IssueError('GitHub release links are only available for Announcements.');
@@ -424,7 +445,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       statements.push(mentionInsert(db,{kind,postId:targetId,actorId:actor.id,recipients:added,quoted,createdAt:new Date().toISOString()}));
     }
     await db.batch(statements);
-    return reply({ok:true,body,edited_at:editedAt,edit_hidden:+editHidden});
+    return reply(result);
   }
   if(action==='topicDelete'||action==='replyDelete'){
     requireAdmin(admin);

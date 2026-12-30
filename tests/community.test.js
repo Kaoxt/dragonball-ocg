@@ -427,7 +427,7 @@ test('only authorized staff edits can hide the note and the next normal edit res
  const edit={action:'topicEdit',id,title:'Title correction',body:'Corrected text',hideEdit:true};
  const replyEdit={action:'replyEdit',id:replyId,body:'A corrected reply',hideEdit:true};
  assert.equal((await f.forum('author',edit)).status,403);
- assert.equal((await f.forum('helper',edit)).status,403);
+ assert.equal((await f.forum('helper',edit)).status,200);
  assert.equal((await f.forum('owner',edit)).status,200);
  assert.equal((await f.forum('helper',replyEdit)).status,200);
  const detail=async who=>(await f.forum(who,null,{view:'topic',id})).data;
@@ -444,6 +444,49 @@ test('only authorized staff edits can hide the note and the next normal edit res
  assert.equal((await detail('helper')).isStaff,false);
  assert.equal((await f.forum('helper',replyEdit)).status,403);
 });
+
+test('moderators can edit visible discussions and replies beyond the author window, with news and hidden posts protected',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ for(const who of ['owner','helper','author'])await f.register(who);
+ await f.auth('owner','claim-owner',{code:'test-owner-code'});
+ db.prepare("UPDATE auth_accounts SET role='moderator' WHERE username='helper'").run();
+ const id=(await f.forum('author',topic)).data.id;
+ const replyId=(await f.forum('author',{action:'reply',id,body:'Additional information'})).data.id;
+ db.prepare("UPDATE forum_topics SET created_at='2020-01-01T00:00:00.000Z' WHERE id=?").bind(id).run();
+ db.prepare("UPDATE forum_replies SET created_at='2020-01-01T00:00:00.000Z' WHERE id=?").bind(replyId).run();
+ const view=async(who,key=id)=>(await f.forum(who,null,{view:'topic',id:key})).data;
+ const edit={action:'topicEdit',id,title:'Staff update',body:'Updated text'};
+ const fix={action:'replyEdit',id:replyId,body:'Updated reply'};
+ for(const [who,allowed] of [['author',false],['helper',true],['owner',true]]){
+  const {topic:post,replies}=await view(who);
+  assert.equal(post.can_edit,allowed);
+  assert.equal(replies[0].can_edit,allowed);
+  for(const data of [edit,fix])assert.equal((await f.forum(who,data)).status,allowed?200:403);
+ }
+ const updated=await view(null);
+ assert.equal(updated.topic.title,edit.title);
+ assert.equal(updated.topic.body,edit.body);
+ assert.equal(updated.replies[0].body,fix.body);
+ assert.equal(updated.replies[0].author,'author');
+ assert.equal((await f.forum('helper',{action:'topicDelete',id})).status,403);
+ assert.equal((await f.forum('helper',{...edit,releaseUrl:''})).status,403);
+ const news=(await f.forum('owner',{...topic,categoryId:4})).data.id;
+ assert.equal((await view('helper',news)).topic.can_edit,false);
+ assert.equal((await f.forum('helper',{...edit,id:news})).status,403);
+ assert.equal((await f.forum('owner',{...edit,id:news})).status,200);
+ db.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(replyId).run();
+ assert.equal((await f.forum('helper',fix)).status,403);
+ assert.equal((await f.forum('owner',fix)).status,200);
+ db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
+ assert.equal((await f.forum('helper',edit)).status,403);
+ assert.equal((await f.forum('helper',fix)).status,404);
+ assert.equal((await f.forum('owner',edit)).status,200);
+ db.prepare('UPDATE forum_topics SET hidden=0 WHERE id=?').bind(id).run();
+ db.prepare("UPDATE forum_members SET banned=1 WHERE author='helper'").run();
+ assert.equal((await view('helper')).topic.can_edit,false);
+ assert.equal((await f.forum('helper',edit)).status,403);
+});
+
 test('member ownership, 24-hour editing, admin-only delete, moderation and locked replies',async()=>{
  const f=await fixture();await f.register('alice');await f.register('bob');await f.register('owner');await f.auth('owner','claim-owner',{code:'test-owner-code'});
  assert.equal((await f.forum('alice',{...topic,categoryId:4})).status,403);
@@ -1729,11 +1772,13 @@ test('public directory binds one discussion per owner, counts visible replies, a
  assert.equal((await list('&q=alice'))[0].portrait,'/arena/portraits/goku.webp');
  assert.equal((await list('&style=Blue')).length,0);
  const topic=async()=>f.forum(null,null,{view:'topic',id});
+ const forumListing=async()=>(await f.forum(null,null,{view:'list',category:2})).data.topics.find(row=>row.id===id);
  const post=(await topic()).data.topic;
  assert.equal(post.category_id,2);
  assert.equal(post.deck.personalities[0].name,'Goku');
  assert.equal(post.deck.share_id,a.shares.deck);
  assert.equal(post.deck.format,'Focused Z');
+ assert.equal((await forumListing()).deck_format,'Focused Z');
  assert.equal((await list('&q=alice'))[0].format,'Focused Z');
  assert.deepEqual(await list('&q=alice&format=expanded'),[]);
  assert.equal(post.can_edit,false);
@@ -1754,6 +1799,9 @@ test('public directory binds one discussion per owner, counts visible replies, a
  assert.deepEqual(await list('&format=z'),[rows[1]]);
  assert.equal(Object.hasOwn(rows[0],'data'),false);
  assert.equal((await topic()).data.topic.deck.format,'Expanded');
+ const forumEntry=await forumListing();
+ assert.equal(forumEntry.deck_format,'Expanded');
+ assert.equal(forumEntry.title,deck.name);
  const shared=(await call(null,'?share='+a.shares.deck)).deck;
  assert.equal(shared.discussion.comments,1);
  assert.equal(shared.discussion.format,'Expanded');
@@ -2570,6 +2618,89 @@ async function deckFolderFixture(){
    cards:[],senseiDeck:[],visibility:'private'};
  return {...f,save,call,deck};
 }
+
+test('staff deck discussion edits survive autosaves separately from the deck name, cards, and privacy',async()=>{
+ const f=await deckFolderFixture(),db=f.env.DB;
+ for(const who of ['owner','helper'])await f.register(who);
+ await f.auth('owner','claim-owner',{code:'test-owner-code'});
+ db.prepare("UPDATE auth_accounts SET role='moderator' WHERE username='helper'").run();
+ const deck={...f.deck,visibility:'public',name:'GT',format:'gt'};
+ const another={...f.deck,visibility:'public',id:'two',name:'Mighty'};
+ const save=async()=>f.save([deck,another],[]);
+ const first=await save(),id=first.topics.one;
+ // Start from an actual listed discussion without either override column.
+ db.prepare('ALTER TABLE deck_discussions DROP COLUMN body_override').run();
+ db.prepare('ALTER TABLE deck_discussions DROP COLUMN title_override').run();
+ for(let i=0;i<2;i++)await forumDb({DB:{...db}});
+ const detail=async who=>(await f.forum(who,null,{view:'topic',id})).data;
+ const edit=(who,title,body)=>f.forum(who,{action:'topicEdit',id,title,body});
+ const initial=(await detail(null)).topic;
+ assert.equal(initial.deck_body_override,0);
+ assert.equal((await detail('alice')).topic.can_edit,false);
+ assert.equal((await edit('alice','Other',initial.body)).status,403);
+ for(const staff of ['owner','helper'])assert.equal((await detail(staff)).topic.can_edit,true);
+ const renamed=await edit('helper','  ZZ  ','  '+initial.body+'  ');
+ assert.equal(renamed.status,200);
+ assert.equal(renamed.data.title,'ZZ');
+ assert.equal(renamed.data.body,initial.body);
+ assert.equal(renamed.data.deck_body_override,0);
+ deck.name='Alpha';
+ deck.cards=[{id:'baby-015-black-combat-defense',name:'Black Combat Defense',qty:2}];
+ assert.equal((await save()).status,200);
+ const renamedPost=(await detail(null)).topic;
+ assert.equal(renamedPost.title,'ZZ');
+ assert.equal(renamedPost.body,'Public deck · 2 cards');
+ assert.equal(renamedPost.deck.title,deck.name);
+ assert.equal(renamedPost.deck.format,'Focused GT');
+ assert.deepEqual((await f.call('?list=1&sort=name')).decks.map(d=>d.title),['Alpha','Mighty']);
+ assert.equal((await f.call('?list=1&q=zz')).decks.length,0);
+ assert.equal((await f.call('?list=1&q=alpha')).decks[0].topic_id,id);
+ const edited=await edit('owner','Staff title','  Staff introduction  ');
+ assert.equal(edited.status,200);
+ assert.equal(edited.data.deck_body_override,1);
+ assert.equal(edited.data.body,'Staff introduction');
+ deck.name='Beta';
+ deck.cards[0].qty=3;
+ assert.equal((await save()).status,200);
+ const post=(await detail(null)).topic;
+ assert.equal(post.title,'Staff title');
+ assert.equal(post.body,'Staff introduction');
+ assert.equal(post.deck_body_override,1);
+ assert.equal(post.deck.title,deck.name);
+ assert.equal(post.deck.cards[0].qty,3);
+ assert.equal(post.author,'alice');
+ const shared=(await f.call('?share='+first.shares.one)).deck;
+ assert.equal(shared.name,deck.name);
+ assert.equal(shared.discussion.title,deck.name);
+ assert.doesNotMatch(JSON.stringify((await f.call()).data),/Staff|override/);
+ const replyId=(await f.forum('alice',{action:'reply',id,body:'A note'})).data.id;
+ const correction={action:'replyEdit',id:replyId,body:'Corrected note'};
+ assert.equal((await f.forum('helper',correction)).status,200);
+ for(const visibility of ['unlisted','private']){
+  deck.visibility=visibility;
+  assert.equal((await save()).status,200);
+  assert.equal((await f.forum('helper',null,{view:'topic',id})).status,404);
+  const hidden=await detail('owner');
+  assert.equal(hidden.topic.can_edit,false);
+  assert.equal(hidden.topic.deck,null);
+  assert.equal(hidden.replies[0].can_edit,false);
+  assert.equal((await edit('owner','Blocked','Hidden change')).status,403);
+  assert.equal((await f.forum('owner',correction)).status,403);
+ }
+ deck.visibility='public';
+ assert.equal((await save()).topics.one,id);
+ assert.equal((await detail(null)).topic.body,'Staff introduction');
+ // A staff member may restore either field to the current automatic value.
+ assert.equal((await edit('helper',deck.name,'Staff introduction')).status,200);
+ deck.name='Updated in builder';
+ assert.equal((await save()).status,200);
+ assert.equal((await detail(null)).topic.title,deck.name);
+ assert.equal((await detail(null)).topic.body,'Staff introduction');
+ assert.equal((await edit('helper',deck.name,'Public deck · 3 cards')).data.deck_body_override,0);
+ deck.cards=[];
+ assert.equal((await save()).status,200);
+ assert.equal((await detail(null)).topic.body,initial.body);
+});
 
 test('Decks forum followers see only new member discussions, never seeds, private saves or edits',async()=>{
  const f=await deckFolderFixture();

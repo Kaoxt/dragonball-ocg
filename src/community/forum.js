@@ -82,6 +82,7 @@ export async function forumDb(env) {
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
     await migrateSubforums(db);
     await addColumns(db,'forum_messages',{subject:"TEXT NOT NULL DEFAULT ''"});
+    await addColumns(db,'deck_discussions',{title_override:'INTEGER NOT NULL DEFAULT 0',body_override:'INTEGER NOT NULL DEFAULT 0'});
     await addColumns(db,'forum_settings',{issue_category_id:'INTEGER REFERENCES forum_categories(id) ON DELETE SET NULL'});
     await db.prepare(`UPDATE forum_settings SET issue_category_id=(SELECT id FROM forum_categories
       WHERE name='Game Bugs and Issues' AND parent_id IS NOT NULL AND id!=4) WHERE id=1 AND issue_category_id IS NULL`).run();

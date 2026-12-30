@@ -42,6 +42,7 @@ export const deckSchema = [
     user_id TEXT NOT NULL, deck_id TEXT NOT NULL,
     topic_id INTEGER UNIQUE REFERENCES forum_topics(id) ON DELETE SET NULL,
     listed INTEGER NOT NULL, restore_visible INTEGER NOT NULL DEFAULT 0,
+    title_override INTEGER NOT NULL DEFAULT 0, body_override INTEGER NOT NULL DEFAULT 0,
     style TEXT, card_count INTEGER, personality TEXT, mastery TEXT,
     PRIMARY KEY(user_id,deck_id))`
 ];
@@ -50,6 +51,23 @@ function summary(deck) {
   const mastery=byId.get(deck.mastery?.id);
   const mp=deck.personalities.find(Boolean);
   return [mastery?.style || deck.tokui || 'Non-Tokui-Waza',deckSize(deck),mp?.id || null,mastery?.id || null];
+}
+
+const deckName = name => name.trim() || 'Untitled deck';
+const deckIntro = count => 'Public deck · ' + count + ' cards';
+
+// The forum owns staff edits. Track each field separately so that correcting
+// just the title still lets the deck builder update the automatic card count.
+export function discussionEdits(db,topicId,title,body) {
+  const row=db.prepare(`SELECT d.card_count,json_extract(p.data,'$.name') AS name
+    FROM deck_discussions d JOIN public_decks p ON p.user_id=d.user_id AND p.deck_id=d.deck_id
+    WHERE d.topic_id=? AND d.listed=1`).bind(topicId).first();
+  if(!row)throw new IssueError('Discussion not available.',404);
+  const bodyOverride=Number(body!==deckIntro(row.card_count));
+  const titleOverride=Number(title!==deckName(row.name||''));
+  const update=db.prepare('UPDATE deck_discussions SET title_override=?,body_override=? WHERE topic_id=?')
+    .bind(titleOverride,bodyOverride,topicId);
+  return {update,bodyOverride};
 }
 
 export function ownerTopics(db, userId) {
@@ -85,8 +103,8 @@ export function syncDiscussions(db,user,decks,previous) {
     if(!member || !category || category.archived || (!isAdminUser(user) && (member.banned || category.read_only || !open)))
       throw new IssueError('Posting in the Decks forum is unavailable. Choose Private or Unlisted to save without publishing.',403);
     const metadata=summary(deck);
-    const title=deck.name.trim() || 'Untitled deck';
-    const body=`Public deck · ${metadata[1]} cards`;
+    const title=deckName(deck.name);
+    const body=deckIntro(metadata[1]);
     if(!row){
       const result=db.prepare(`INSERT INTO forum_topics(member_id,category_id,title,body,created_at,updated_at)
         SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM forum_topics WHERE member_id=? AND created_at>?)<10`)
@@ -98,8 +116,9 @@ export function syncDiscussions(db,user,decks,previous) {
       if(member.is_account)recordFollows(db,'topic',result.meta.last_row_id,member.id,result.meta.last_row_id,now);
     }else{
       // Preserve replies, moderation and activity order as the builder autosaves.
-      db.prepare(`UPDATE forum_topics SET title=?,body=?,hidden=CASE WHEN ? THEN 0 ELSE hidden END
-        WHERE id=? AND member_id=?`).bind(title,body,row.restore_visible,row.topic_id,member.id).run();
+      db.prepare(`UPDATE forum_topics SET title=CASE WHEN ? THEN title ELSE ? END,
+        body=CASE WHEN ? THEN body ELSE ? END,hidden=CASE WHEN ? THEN 0 ELSE hidden END
+        WHERE id=? AND member_id=?`).bind(row.title_override,title,row.body_override,body,row.restore_visible,row.topic_id,member.id).run();
       db.prepare(`UPDATE deck_discussions SET listed=1,restore_visible=0,style=?,card_count=?,personality=?,mastery=?
         WHERE user_id=? AND deck_id=?`).bind(...metadata,user.id,deck.id).run();
     }
@@ -113,10 +132,13 @@ const directory=` FROM deck_discussions d
   JOIN forum_members m ON m.id=t.member_id AND m.user_id=d.user_id
   LEFT JOIN account_preferences a ON a.user_id=m.user_id WHERE d.listed=1`;
 const author="COALESCE(NULLIF(a.display_name,''),m.author)";
+// Search, sort and display the owner's name for the deck, even if staff
+// have separately renamed its forum discussion.
+const directoryTitle=`CASE WHEN d.title_override THEN COALESCE(NULLIF(trim(json_extract(p.data,'$.name')),''),'Untitled deck') ELSE t.title END`;
 // Earlier listings preferred level 3, which can disagree with the first MP
 // for mixed Kid Trunks stacks. Respect those earlier slots without a resave.
 // The saved Tokui-Waza may also differ from the Mastery used for filtering.
-const columns=`p.share_id,t.id AS topic_id,t.title,t.created_at,d.style,d.card_count,d.mastery,d.personality,
+const columns=`p.share_id,t.id AS topic_id,${directoryTitle} AS title,t.created_at,d.style,d.card_count,d.mastery,d.personality,
   ${author} AS author,(SELECT COUNT(*) FROM forum_replies r WHERE r.topic_id=t.id AND r.hidden=0) AS comments`;
 
 function describe({personality,mastery,...info},deck,format=deckFormatLabel(deck)) {
@@ -133,11 +155,11 @@ export function directoryPage(db,params) {
   const key=params.get('format');
   const format=Object.hasOwn(deckFormatLabels,key)?deckFormatLabels[key]:'';
   const page=Math.max(1,Math.min(10000,parseInt(params.get('page'),10)||1));
-  const order=params.get('sort')==='comments'?'comments DESC,t.id DESC':params.get('sort')==='name'?'t.title COLLATE NOCASE,t.id DESC':'t.id DESC';
+  const order=params.get('sort')==='comments'?'comments DESC,t.id DESC':params.get('sort')==='name'?directoryTitle+' COLLATE NOCASE,t.id DESC':'t.id DESC';
   let from=directory;
   const args=[];
   if(style){from+=' AND d.style=?';args.push(style);}
-  if(term){from+=` AND (instr(lower(t.title),lower(?)) OR instr(lower(${author}),lower(?)))`;args.push(term,term);}
+  if(term){from+=` AND (instr(lower(${directoryTitle}),lower(?)) OR instr(lower(${author}),lower(?)))`;args.push(term,term);}
   let query=`SELECT ${columns},p.data ${from} ORDER BY ${order}`;
   let skip=(page-1)*pageSize;
   if(!format){
@@ -156,6 +178,19 @@ export function directoryPage(db,params) {
     decks.push(describe(info,deck,label));
   }
   return {decks,page,hasMore:false};
+}
+
+// Resolve one page of forum results in a single query using the same visibility
+// rules and format labels as Public Decks. Never send saved deck data in a list.
+export function addDeckFormats(db, topics) {
+  if(!topics.length)return;
+  const byTopic=new Map(topics.map(t=>[t.id,t]));
+  const slots=Array.from(byTopic,()=>'?').join(',');
+  const query=db.prepare(`SELECT d.topic_id,p.data ${directory} AND d.topic_id IN (${slots})`);
+  for(const {topic_id,data} of query.bind(...byTopic.keys()).iterate()){
+    const format=deckFormatLabel(JSON.parse(data));
+    if(format)byTopic.get(topic_id).deck_format=format;
+  }
 }
 
 // Only a live, visible listing can populate an opening post. Send a bounded
