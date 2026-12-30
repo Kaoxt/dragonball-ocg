@@ -1203,6 +1203,44 @@ test('Caught Off Guard Drill can be named from the search input after a search p
   expect(board.lastTriggers.notices[0].detail).toContain('Orange Stare Down');
 });
 
+for(const width of [360,1366])test(`Caught Off Guard Drill offers itself first and confirms the exact name at ${width}px`,async({page})=>{
+  const {newGame,addPlayer,act}=await import('../public/game.js');
+  const {practiceDeck}=await import('../public/practice-deck.js');
+  const {printing}=await import('./arena-regional-fixture.js');
+  const game=newGame('expanded');
+  for (const i of [0,1]) {
+    addPlayer(game,'a'+i,'Player '+i);
+    act(game,i,{type:'load',deck:practiceDeck(!!i)});
+  }
+  act(game,0,{type:'start'});
+  for (const i of [0,1])act(game,i,{type:'ready'});
+  Object.assign(game,{phase:'Planning',turn:0});
+  const drill=printing(33),zones=game.players[0].zones;
+  zones.hand=[drill,printing(33)];
+  act(game,0,{type:'play',uid:drill.uid});
+  await page.setViewportSize({width,height:780});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(game=>sessionStorage.setItem('score-arena-session-v1',JSON.stringify({kind:'practice',version:1,seat:0,game})),game);
+  await page.goto('/arena/');
+  const panel=page.locator('#power-response');
+  const name='Caught Off Guard Drill';
+  await expect(panel.locator('h3')).toHaveText(name);
+  await expect(panel.getByRole('radio').first()).toHaveAccessibleName(name);
+  const self=panel.getByRole('radio',{name,exact:true});
+  await expect(self).toHaveCount(1);
+  if(width>400){
+    await panel.getByRole('searchbox').fill('orange stare down');
+    await expect(self).toHaveCount(0);
+    await panel.getByRole('searchbox').fill('caught off guard');
+    await expect(self).toHaveCount(1);
+  }
+  await self.check();
+  await panel.getByRole('button',{name:'Confirm Choice'}).click();
+  await expect(panel).toBeHidden();
+  const board=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game);
+  expect(board.players[0].zones.drills[0].namedCard).toBe(name);
+});
+
 test('Drills match the dock size and stay close to both players’ Mastery and Sensei after resizing',async({page},testInfo)=>{
   test.setTimeout(60000);
   const {newGame,addPlayer,act}=await import('../public/game.js');

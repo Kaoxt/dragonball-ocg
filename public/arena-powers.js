@@ -215,8 +215,15 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
       const limit = power.min === power.max ? power.max : power.min + '–' + power.max;
       status.textContent = selected.size + ' selected · Choose ' + limit;
     };
+    // The picker only renders the first 100 matches. Keep the legal
+    // self-name in reach without changing the server's choices or order.
+    const selfName = power.sourceName === 'Caught Off Guard Drill' &&
+      options.find(o => o.value === power.sourceName && !o.disabled);
+    if (selfName) description.textContent = 'Name a card to prevent both players from playing or using it. Naming this Drill suspends other copies until this one leaves play.';
     const paint = () => {
-      const filtered = options.filter(o => o.label.toLocaleLowerCase().includes(query));
+      const filtered = options.filter(o => o.label.toLocaleLowerCase().includes(query.trim()));
+      const index = selfName ? filtered.indexOf(selfName) : -1;
+      if (index > 0) filtered.unshift(...filtered.splice(index, 1));
       list.replaceChildren();
       for (const o of filtered.slice(0, 100)) {
         const label = document.createElement('label'),

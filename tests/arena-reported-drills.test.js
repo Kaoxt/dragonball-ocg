@@ -74,6 +74,36 @@ test('Caught Off Guard Drill names once on placement and stops both seats playin
   assert.ok(!isNamedByGuard(g,named));
 });
 
+test('Naming Caught Off Guard Drill suspends the opposing restriction and prevents both seats from playing more copies',()=>{
+  for(const seat of [0,1]){
+    const g=game('expanded'),other=1-seat;
+    const first=card(guard),self=card(guard),target=card(champion);
+    g.players[other].zones.hand=[first,card(guard)];
+    g.players[seat].zones.hand=[self,card(guard),target];
+    for(const player of g.players)player.alignment='Hero';
+    g.turn=other;play(g,first,other);choose(g,target.name,other);
+    assert.ok(isNamedByGuard(g,target));
+    g.turn=seat;play(g,self,seat);
+    const options=view(g,seat).pendingPower.options;
+    assert.equal(options.filter(o=>o.value===self.name).length,1);
+    choose(g,self.name,seat);
+    assert.equal(first.namedCard,target.name);
+    assert.ok(!isNamedByGuard(g,target));
+    assert.ok(availableCards(g,seat).includes('hand:'+target.uid));
+    for(const i of [0,1]){
+      g.turn=i;
+      const copy=g.players[i].zones.hand.find(c=>c.id===guard);
+      assert.ok(!availableCards(g,i).includes('hand:'+copy.uid));
+      assert.throws(()=>play(g,copy,i),/Caught Off Guard Drill/);
+    }
+    g.turn=seat;
+    act(g,seat,{type:'move',from:'drills',to:'discard',uid:self.uid});
+    assert.ok(isNamedByGuard(g,target));
+    assert.ok(!isNamedByGuard(g,card(guard)));
+    assert.ok(!availableCards(g,seat).includes('hand:'+target.uid));
+  }
+});
+
 test('Caught Off Guard Drill blocks named attacks and defense cards, including submitted actions',()=>{
   const g=game(),[p,q]=g.players;
   const attack=card(punch),defense=card('frieza-030-time-is-a-warriors-tool');
