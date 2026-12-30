@@ -24,6 +24,7 @@ function icon(key,css='') {
   return svg;
 }
 
+const loadPoster = () => import('./deck-poster.js?v=20261231-preview');
 const tools={stats:'Statistics',poster:'Deck Image',printer:'Proxy Printer'};
 export function setupDeckTools(menu,getDeck,getAuthor,share) {
   const summary=element('summary'),list=element('div','action-popover');
@@ -54,6 +55,8 @@ export function setupDeckTools(menu,getDeck,getAuthor,share) {
     }
   }
   menu.replaceChildren(summary,list);
+  // Warm the small renderer when Tools opens, without requesting any cards.
+  menu.addEventListener('toggle',()=>{if(menu.open)void loadPoster().catch(()=>{});});
   const menus=[menu,share].filter(Boolean);
   for (const current of menus) {
     current.ontoggle=()=>{if(current.open)for(const other of menus)if(other!==current)other.open=false;};
@@ -91,7 +94,7 @@ async function openTool(key,deck,author) {
     const model=toolModel(deck,author);
     if (key==='stats') return statistics(body,model);
     body.append(element('p','','Loading '+tools[key]+'…'));
-    const module=await (key==='poster' ? import('./deck-poster.js') : import('./proxy-printer.js'));
+    const module=await (key==='poster' ? loadPoster() : import('./proxy-printer.js'));
     if (!dialog.open) return;
     body.replaceChildren();
     await module.mount(body,model,controller.signal);
