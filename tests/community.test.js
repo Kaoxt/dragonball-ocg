@@ -1650,6 +1650,36 @@ test('forum sorting and filtering apply to the entire category before paging in 
  assert.deepEqual((await list(2)).topics.map(row=>row.id),ids.slice(25));
 });
 
+test('Game Bugs and Issues shows 25 visible topics per page after status filtering for guests and members',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('reader');
+ const author=(await f.auth('reader','session')).data.user.memberId;
+ const category=db.prepare('SELECT issue_category_id AS id FROM forum_settings').first().id;
+ const add=db.prepare(`INSERT INTO forum_topics(member_id,category_id,title,body,created_at,updated_at,hidden)
+   VALUES(?,?,?,'Report','2026-12-30','2026-12-30',?)`);
+ const ids=[];
+ for(let n=1;n<=51;n++){
+   const id=add.bind(author,category,'Bug '+String(n).padStart(2,'0'),0).run().meta.last_row_id;
+   ids.push(id);
+   if(n>26)db.prepare("INSERT INTO forum_issue_status(topic_id,status) VALUES(?,'fixed')").bind(id).run();
+ }
+ add.bind(author,category,'Bug 00',1).run();
+ for(const viewer of [null,'reader']){
+   const list=async(page,issue)=>(await f.forum(viewer,null,{view:'list',category,sort:'title',page,...(issue?{issue}:{})})).data;
+   const all=[];
+   for(const page of [1,2,3]){
+     const data=await list(page);
+     assert.deepEqual([data.pageSize,data.total,data.totalPages,data.topics.length],[25,51,3,page===3?1:25]);
+     all.push(...data.topics.map(t=>t.id));
+   }
+   assert.deepEqual(all,ids);
+   const open=await list(2,'open'),fixed=await list(2,'fixed');
+   assert.deepEqual([open.page,open.totalPages,open.total,open.topics[0].id],[2,2,26,ids[25]]);
+   assert.deepEqual([fixed.page,fixed.totalPages,fixed.topics.length],[1,1,25]);
+   assert.deepEqual(fixed.topics.map(t=>t.id),ids.slice(26));
+ }
+});
+
 test('forum list rejects invalid sort parameters and requires a session for private filters',async()=>{
  const f=await fixture();
  const status=async params=>(await f.forum(null,null,{view:'list',category:1,...params})).status;

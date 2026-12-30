@@ -306,11 +306,17 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </a>`).join('')}</nav>`;
   }
+  function issueCount({total,page,pageSize,totalPages}){
+    if(!Number.isInteger(total)||!pageSize)return '';
+    const first=(page-1)*pageSize+1,last=Math.min(page*pageSize,total);
+    const range=totalPages>1?(first===last?first:first+'–'+last)+' of ':'';
+    return `<span class="forum-issue-count" role="status"><strong>${range}${total} ${total===1?'issue':'issues'}</strong> <span>${pageSize} per page</span></span>`;
+  }
   function forumHeader(d,category,title,description){
     const statusFilter=category?.is_issue_forum
       ? '<select id="issue-filter" aria-label="Filter by issue status"><option value="">All statuses</option>'+
         Object.entries(issueStatuses).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')+'</select>' : '';
-    const newTopic=statusFilter+newTopicButton(d,category);
+    const newTopic=statusFilter+(statusFilter?issueCount(d):'')+newTopicButton(d,category);
     const followCategory=category?followButton('category',d,d.categoryFollow||{}):'';
     return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row"><h2>${esc(title)}</h2>${category?followCategory:newTopic}</div>${description?`<p>${esc(description)}</p>`:''}${category?`${subforums(d.categories,category.id)}<div class="forum-category-follow-row">${newTopic}</div>`:''}</header>`;
   }
@@ -423,6 +429,7 @@
     return `<div class="forum-topic-toolbar">
       ${pages}
       <div class="forum-topic-tools">
+        ${category?.is_issue_forum&&d.totalPages===1?'<span class="forum-one-page">Page 1 of 1</span>':''}
         ${category?mark:''}
         <details class="forum-sort"><summary>Sort By</summary>
           <div class="forum-sort-options" role="group" aria-label="Sort topics">${choices}</div>

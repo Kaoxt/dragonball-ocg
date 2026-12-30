@@ -4,7 +4,7 @@ const general = {id:1, section_id:1, name:'Feedback and Suggestions'};
 const bugs = {id:13, section_id:1, parent_id:1, name:'Game Bugs and Issues', is_issue_forum:1};
 
 async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false, comments,
-  body='The game paused.',canEdit=admin}={}) {
+  body='The game paused.',canEdit=admin,issueCount=0}={}) {
   const author = {author:'Player', member_id:'player', created_at:'2026-12-30T12:00:00Z'};
   const topic = {...author, id:32, title:'Combat paused unexpectedly', body,
     category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:canEdit,
@@ -43,12 +43,79 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
     const normal=query.get('category')===String(general.id);
     const common={categories:[general,bugs],sections:[{id:1,name:'Community'}],
       isAdmin:admin,authenticated:signedIn,postingOpen:true,canPost:signedIn,replyAuthor:author};
+    if(issueCount&&query.get('view')==='list'&&query.get('category')===String(bugs.id)){
+      const matches=Array.from({length:issueCount},(_,index)=>({...topic,id:index+1,
+        title:'Issue '+String(index+1).padStart(2,'0'),issue_status:index%2?'fixed':'open'}))
+        .filter(t=>!query.get('issue')||query.get('issue')===t.issue_status);
+      if(query.get('sort')!=='title')matches.reverse();
+      const totalPages=Math.ceil(matches.length/25);
+      const current=Math.min(Number(query.get('page'))||1,totalPages);
+      return route.fulfill({json:{...common,total:matches.length,totalPages,page:current,pageSize:25,
+        hasMore:current<totalPages,topics:matches.slice((current-1)*25,current*25)}});
+    }
     const topics=normal?[{...topic,title:'A regular topic',issue_status:null}]:
       [topic].filter(t=>!query.get('issue')||query.get('issue')===t.issue_status);
     return route.fulfill({json:query.get('view')==='topic'?{...common,topic,replies:[]}:{...common,topics}});
   });
   return actions;
 }
+
+for(const width of [320,1280])test('issue lists page by 25 and preserve filters and sorting at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await forum(page,{issueCount:51}); // 26 open, 25 fixed
+  await page.goto('/forums/#list?category=13');
+  const rows=page.locator('.forum-topic-row');
+  const pagers=page.getByRole('navigation',{name:'Topic pages'});
+  const top=pagers.first(),bottom=pagers.last();
+  const filter=page.getByLabel('Filter by issue status');
+  async function checkPage(current,total,first,step=-1){
+    const offset=(current-1)*25,end=Math.min(offset+25,total);
+    const titles=Array.from({length:end-offset},(_,i)=>'Issue '+String(first+i*step).padStart(2,'0'));
+    await expect(rows.locator('h3 a')).toHaveText(titles);
+    const span=offset+1===end?end:(offset+1)+'–'+end;
+    const range=total>25?span+' of ':'';
+    const count=page.locator('.forum-issue-count');
+    await expect(count).toHaveText(range+total+' issues 25 per page');
+    await expect(count).toBeVisible();
+    const single=page.locator('.forum-one-page');
+    if(total>25){
+      const label='Page '+current+' of '+Math.ceil(total/25);
+      await expect(single).toHaveCount(0);
+      await expect(pagers.locator('.forum-page-select span')).toHaveText([label,label]);
+      await expect(top).toBeVisible();
+      await expect(bottom).toBeVisible();
+    }else{
+      await expect(pagers).toHaveCount(0);
+      await expect(single).toHaveText('Page 1 of 1');
+      await expect(single).toBeVisible();
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await checkPage(1,51,51);
+  expect((await top.boundingBox()).y).toBeLessThan((await rows.first().boundingBox()).y);
+  expect((await bottom.boundingBox()).y).toBeGreaterThan((await rows.last().boundingBox()).y);
+  await bottom.getByRole('link',{name:'Next page'}).click();
+  await checkPage(2,51,26);
+  await expect(rows.first()).toBeInViewport();
+  await top.getByLabel('Go to topic page').selectOption({label:'Page 3 of 3'});
+  await checkPage(3,51,1);
+  await expect(pagers.getByRole('link',{name:'Next page'})).toHaveCount(0);
+
+  await filter.selectOption('open');
+  await checkPage(1,26,51,-2);
+  await top.getByRole('link',{name:'Next page'}).click();
+  await checkPage(2,26,1);
+  await page.locator('.forum-sort summary').click();
+  await page.getByRole('button',{name:'Title',exact:true}).click();
+  await checkPage(1,26,1,2);
+  await bottom.getByRole('link',{name:'Next page'}).click();
+  await checkPage(2,26,51);
+  await expect(filter).toHaveValue('open');
+  await expect(page.locator('[data-sort="title"]')).toHaveAttribute('aria-pressed','true');
+  await filter.selectOption('fixed');
+  await checkPage(1,25,2,2);
+  await expect(rows.locator('[data-issue-status="fixed"]')).toHaveCount(25);
+});
 
 test('Arena comments stay private when an admin edits, shares or quotes the public issue',async({page})=>{
   const comment='PrivateDetail <img src="x"> & **literal**\nhttps://example.org/'+'a'.repeat(100);
