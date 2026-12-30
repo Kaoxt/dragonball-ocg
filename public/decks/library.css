@@ -1,0 +1,68 @@
+/* Keep the library actions and the deck tools on the same menu surface. */
+body.deck-builder #deck-workspace #new-menu summary {
+  background:var(--news-red);border-color:transparent;color:white;cursor:pointer;padding:10px 15px;
+}
+body.deck-builder #deck-workspace #new-menu summary:hover {background:#df1237}
+body.deck-builder #deck-workspace #new-menu[open] summary svg {color:white}
+#deck-workspace #new-menu .action-popover {left:0;right:auto;width:min(214px,85vw);z-index:55}
+#new-menu[open] summary svg:last-child {transform:rotate(180deg)}
+#deck-workspace .gallery-heading {flex-wrap:wrap;gap:8px 12px}
+#deck-workspace .gallery-heading h2 {overflow-wrap:anywhere;outline:none}
+#deck-workspace #all-decks {color:#d0d5dc;text-decoration:none;font-size:15px;line-height:2}
+#deck-workspace #all-decks::after {content:'›';margin-left:12px;color:#ff4b64}
+#deck-workspace #all-decks:hover {color:white;text-decoration:underline}
+#library-folders h3 {font:650 16px/1.4 var(--font-ui);margin:0 0 12px}
+#deck-folders {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(238px,100%),1fr));gap:12px;margin-bottom:24px}
+.library-folder {display:flex;align-items:stretch;border-radius:8px;border:1px solid #41464d;background:#1b2025;min-width:0}
+.library-folder:focus-within,.library-folder:hover {border-color:#696f78;background:#252a30}
+.library-folder a {
+  flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;
+  padding:13px 4px 13px 16px;font-size:15px;color:white;text-decoration:none;line-height:1.35;overflow-wrap:anywhere;
+}
+.library-folder a svg {grid-row:span 2;color:#ed3756}
+.library-folder small {font-size:12px;color:#b8c0c6}
+body.deck-builder #deck-workspace .library-folder button {
+  width:44px;flex:none;align-self:center;background:transparent;padding:0;border:0;
+  border-radius:6px;color:white;box-shadow:none;font-size:24px;
+}
+body.deck-builder #deck-workspace .library-folder button:hover {background:#ffffff12}
+#builder-format:not(:empty) {color:white;font:650 12px/1.5 var(--font-ui)}
+#builder-format:not(:empty)::after {content:' · ';color:#c0c5cc}
+#builder-format:not(:empty) + #save-status {display:inline}
+body.deck-builder #library-dialog {
+  box-sizing:border-box;position:fixed;width:min(440px,calc(100vw - 28px));height:fit-content;
+  max-height:90dvh;overflow-y:auto;margin:auto;inset:0;padding:22px;background:#191d21;
+  border:1px solid #454c55;border-radius:12px;color:#fff;box-shadow:0 20px 60px #0009;
+}
+#library-dialog::backdrop {background:#030406c9}
+#library-dialog h2 {margin:0 34px 18px 0;font:700 22px/1.35 var(--font-ui);overflow-wrap:anywhere}
+#library-dialog #library-close {position:absolute;right:8px;top:10px}
+#library-fields > label,#library-fields legend {font:600 15px/1.5 var(--font-ui);padding:0;color:white}
+#library-fields > label {display:grid;gap:8px}
+#library-fields p {font-size:14px;line-height:1.55;margin:0 0 16px;color:#d0d5dc;overflow-wrap:anywhere}
+#library-fields :is(input[type=text],input:not([type]),select) {width:100%;margin:0;padding:10px 14px;min-height:46px;font:500 16px/1.3 var(--font-ui);background-color:#12161b;border:1px solid #474e59;border-radius:7px;color:white}
+#library-fields select {padding-right:38px}
+#library-dialog .new-deck-formats {display:grid;padding:0;gap:9px;border:0;margin:0;min-width:0}
+#library-dialog legend {margin-bottom:10px}
+#library-dialog .new-deck-formats label {
+  display:flex;align-items:center;gap:12px;background:#101419;border:1px solid #404851;color:#c6cbd2;
+  margin:0;padding:14px;border-radius:8px;font:500 13px/1.5 var(--font-ui);cursor:pointer;
+}
+#library-dialog .new-deck-formats label:hover {background:#21272e}
+#library-dialog .new-deck-formats label:has(:checked) {background:#341721;border-color:#e62b4c}
+#library-dialog .new-deck-formats strong {display:block;font-size:16px;color:white}
+#library-dialog .new-deck-formats input {appearance:auto;flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--news-red);cursor:pointer}
+#library-dialog .library-buttons {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px;border-top:1px solid #ffffff20;padding-top:18px;margin-top:20px}
+body.deck-builder #library-dialog .library-buttons button,body.deck-builder #library-dialog [data-rename] {
+  min-height:44px;padding:10px 18px;border-radius:24px;font:650 14px/1.3 var(--font-ui);
+}
+body.deck-builder #library-dialog #library-submit {background:var(--news-red);border:1px solid transparent;color:white}
+body.deck-builder #library-dialog #library-submit:hover {background:#e4143a}
+#library-error:not(:empty) {font-size:14px;color:#ff8797}
+#library-error:empty {display:none}
+@media(max-width:600px) {
+  .deck-builder .gallery-actions #new-menu {flex:1}
+  .deck-builder .gallery-actions #new-menu summary {width:100%}
+  body.deck-builder #deck-workspace #gallery-import {flex:1.5;font-size:13px;white-space:nowrap;padding-inline:9px}
+  body.deck-builder #deck-workspace #new-menu summary {gap:5px;padding-inline:10px}
+}

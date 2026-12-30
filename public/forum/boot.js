@@ -3,12 +3,14 @@
   const earlyNews = document.currentScript?.hasAttribute('data-news-entry');
   const newsPage = earlyNews || document.getElementById('forum-content')?.dataset.news === 'true';
   const admin = location.pathname.startsWith('/forums/admin');
-  const files = admin ? ['media', 'common', 'admin'] : ['common', 'media', 'format', 'forum'];
+  const files = admin ? ['media', 'common', 'admin'] : ['common', 'media', 'format', ...(newsPage ? [] : ['topic-actions']), 'forum'];
   // Each page versions the topic renderer through its boot script URL.
   const bootURL = document.currentScript?.src;
   const pageKey = bootURL && new URL(bootURL).searchParams.get('v');
   const forumKey = encodeURIComponent(pageKey || '20261211-forum-action-row');
-  const scriptURL = name => name === 'format' ? '/forum/format.js' : '/forum/' + name + '.js?v=' + forumKey;
+  // News shares alternate-news.js's static format import. Forums version
+  // the renderer with the rest of the topic scripts.
+  const scriptURL = name => newsPage && name === 'format' ? '/forum/format.js' : '/forum/' + name + '.js?v=' + forumKey;
   // Fetch in parallel, but execute only once each preceding dependency is ready.
   for (const name of files) {
     const preload = document.createElement('link');

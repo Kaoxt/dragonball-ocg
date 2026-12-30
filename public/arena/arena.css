@@ -693,20 +693,43 @@ body.arena-table-page #defense-picker {width: min(500px, 94vw); max-height: 84dv
 
 /* Shared Mastery / Sensei choices. Hidden cards are only supplied to their chooser. */
 .arena-power-response{margin:12px 0;padding:16px;border:1px solid #88404a;border-radius:12px;background:#201c20;color:#f5f6fa;box-shadow:0 8px 30px #0003}
-.arena-power-response[hidden]{display:none}.arena-power-response h3{margin:0 0 8px}.arena-power-response p{margin:8px 0}.arena-power-response form{display:grid;gap:10px}.arena-power-response input[type=search]{width:100%}
-/* Reserve room for the prompt and confirmation. Only the list should shrink on short screens. */
+.arena-power-response[hidden]{display:none}.arena-power-response h3{margin:0 0 8px}.arena-power-response p{margin:8px 0}
+/* A play animation may scroll the mat while a deck choice is open. Keep
+   the picker in the visible viewport and its actions outside the scroll area. */
 .arena-power-response:has(.arena-power-options){
-  display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:auto;
-  max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));
-  scroll-margin-block:12px calc(12px + env(safe-area-inset-bottom,0px))
+  --gutter-x:max(8px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --gutter-y:max(6px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
+  position:fixed;z-index:50;left:var(--picker-x,50%);top:var(--picker-y,50%);translate:-50% -50%;
+  margin:0;padding:0;width:min(820px,calc(var(--picker-width,100vw) - 2 * var(--gutter-x)));
+  background:var(--panel-stripes,none) #141518;border:1px solid #5c5c63;border-top:4px solid var(--news-red,#ca1033);
+  border-radius:6px;box-shadow:0 10px 36px #000b;container-type:inline-size
 }
-.arena-power-response:has(.arena-power-options) h3{margin-bottom:0}
-.arena-power-options:not(:empty){min-height:44px}
-.arena-power-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));grid-auto-rows:max-content;gap:8px;max-height:min(46dvh,390px);overflow:auto;overscroll-behavior:contain}
-@media(max-height:460px){
-  .arena-power-response:has(.arena-power-options){padding:8px 12px}
-  .arena-power-response form{gap:6px}
-  .arena-power-response form .fine{margin:0}
+.arena-power-response form{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  max-height:min(670px,calc(var(--picker-height,100dvh) - 2 * var(--gutter-y) - 5px));
+  box-sizing:border-box;padding:clamp(6px,calc(var(--picker-height,100dvh) * .025),16px);gap:8px
+}
+.arena-choice-content{position:relative;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.arena-choice-content h3{margin:0;font-size:18px;line-height:1.2}
+.arena-choice-content p{margin:5px 0 10px;line-height:1.35;font-size:14px}
+.arena-power-response:not([data-short-picker]) .arena-choice-content:has(input[type=search]){scroll-padding-top:58px}
+#power-response .arena-choice-content input[type=search]{
+  position:sticky;z-index:1;top:0;width:100%;min-width:0;font-size:16px;min-height:42px;margin:0 0 8px;background:#1c2026
+}
+/* At keyboard height even a sticky search field can obscure the final card. */
+#power-response[data-short-picker] .arena-choice-content input[type=search]{position:static;height:42px;padding-block:6px;margin-bottom:4px}
+#power-response[data-short-picker] .arena-choice-content h3{font-size:15px}
+#power-response[data-short-picker] .arena-choice-content p{margin:3px 0 6px;font-size:12px}
+#power-response[data-short-picker] .arena-power-options label{padding-block:4px}
+#power-response[data-short-picker] .arena-power-options img{width:30px;height:42px}
+.arena-choice-actions{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px solid #ffffff26;padding-top:6px}
+.arena-choice-actions .fine{margin:0;font-size:12px;line-height:1.3}
+#power-response .arena-choice-actions button{margin:0 0 0 auto;min-width:0;max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.arena-power-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+@container (max-width:290px){
+  .arena-choice-actions{display:grid;gap:3px;text-align:center}
+  #power-response .arena-choice-actions button{width:100%}
+  .arena-choice-content .arena-power-options label{gap:5px;padding:5px;font-size:12px}
 }
 .arena-power-options label{display:flex;gap:10px;align-items:center;min-width:0;min-height:44px;margin:0;padding:9px;border:1px solid #ffffff24;border-radius:8px;cursor:pointer}
 .arena-power-options label:has(input:checked){border-color:#dc4758;background:#66233355}

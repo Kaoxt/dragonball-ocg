@@ -1,0 +1,140 @@
+#deck-tool-dialog .proxy-printer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: 24px;
+  max-width: 930px;
+  margin: auto;
+}
+#deck-tool-dialog .proxy-options {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 6px 0;
+}
+#deck-tool-dialog .proxy-title {
+  font-weight: 700;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+#deck-tool-dialog .proxy-count { margin-top: -10px; color: var(--tool-muted); }
+#deck-tool-dialog .proxy-printer label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: inherit;
+  cursor: pointer;
+}
+#deck-tool-dialog .proxy-printer :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background-color: #101217;
+  border: var(--tool-border);
+  border-radius: 6px;
+}
+#deck-tool-dialog .proxy-printer input[type=checkbox] {
+  appearance: auto;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  padding: 0;
+  accent-color: var(--tool-red);
+  cursor: pointer;
+}
+#deck-tool-dialog .proxy-printer .proxy-paper { flex-direction: column; align-items: stretch; font-weight: 600; }
+#deck-tool-dialog .proxy-paper select { padding-right: 34px; font-weight: 400; }
+#deck-tool-dialog .proxy-printer p {
+  margin: 0;
+  color: var(--tool-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+#deck-tool-dialog .proxy-printer strong { color: #fff; }
+#deck-tool-dialog .proxy-editor { border-block: var(--tool-border); }
+#deck-tool-dialog .proxy-editor summary { padding: 12px 0; font-weight: 650; cursor: pointer; }
+#deck-tool-dialog .proxy-editor :is(p, textarea) { margin-bottom: 10px; }
+#deck-tool-dialog .proxy-list,
+#deck-tool-dialog .proxy-results {
+  max-height: 210px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#deck-tool-dialog .proxy-editor :is(.proxy-error, .proxy-results):not(:empty) { margin: 10px 0; }
+#deck-tool-dialog .proxy-error { color: #ff859c; overflow-wrap: anywhere; }
+#deck-tool-dialog #proxy-status:empty { display: none; }
+#deck-tool-dialog .proxy-list label,
+#deck-tool-dialog .proxy-results button.tool-button {
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 13px;
+  padding: 7px 3px;
+  white-space: normal;
+  border-radius: 0;
+  border: 0;
+  border-bottom: var(--tool-border);
+}
+#deck-tool-dialog .proxy-results button.tool-button { padding: 7px 10px; }
+#deck-tool-dialog .proxy-editor span { overflow-wrap: anywhere; }
+#deck-tool-dialog .proxy-editor small { display: block; color: var(--tool-muted); font-weight: 400; }
+#deck-tool-dialog .proxy-list input { flex: 0 0 68px; padding: 8px; }
+#deck-tool-dialog .proxy-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+#deck-tool-dialog .proxy-view {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  border: var(--tool-border);
+  border-radius: 10px;
+  background: #0e1014;
+  padding: 18px;
+}
+#deck-tool-dialog .proxy-preview {
+  position: relative;
+  width: min(100%, 44vh, 370px);
+  background: white;
+  color: #141519;
+  font-size: 11px;
+}
+#deck-tool-dialog .proxy-preview span { position: absolute; overflow: hidden; }
+#deck-tool-dialog .proxy-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+#deck-tool-dialog .proxy-preview img.proxy-wide {
+  width: 140%;
+  height: 71.42857%;
+  transform-origin: top left;
+  transform: rotate(90deg) translateY(-100%);
+}
+#deck-tool-dialog .proxy-ink img { filter: grayscale(1) contrast(1.25) brightness(1.12); }
+#deck-tool-dialog .proxy-nav { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+#deck-tool-dialog .proxy-nav button.tool-button { min-width: 38px; padding: 0; font-size: 20px; }
+#deck-tool-dialog .proxy-printer button:disabled { opacity: .5; cursor: default; }
+
+@media (max-width: 740px) {
+  #deck-tool-dialog .proxy-printer { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #deck-tool-dialog .proxy-options { gap: 12px; }
+  #deck-tool-dialog .proxy-view { padding: 12px; }
+  #deck-tool-dialog .proxy-printer :is(input, select, textarea) { font-size: 16px; }
+}

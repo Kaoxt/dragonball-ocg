@@ -78,14 +78,17 @@
    document.getElementById(link.hash.slice(1)).hidden=!active;
   }
   // Only fetch the inbox when the user opens it, including direct links.
-  if(section==='notifications' && document.getElementById('account-notifications').hasAttribute('data-unloaded'))notifications();
+  if(section==='notifications' && document.getElementById('account-notifications').hasAttribute('data-unloaded')){
+   notifications();
+   followPreferences();
+  }
   const reports=document.getElementById('my-reports');
   reports.replaceChildren();
   if(report){
    // A new mount for each URL keeps late responses out of other conversations.
    const mount=document.createElement('div');
    reports.append(mount);
-   import('/arena-report-thread.js?v=20261229-report-replies')
+   import('/arena-report-thread.js?v=20261231-issues')
     .then(({showMyReports})=>mount.isConnected && showMyReports(mount,Number(report[1])))
     .catch(error=>{mount.textContent=error.message;});
   }
@@ -122,7 +125,20 @@
      <input type="checkbox" role="switch" id="restored-artwork" aria-describedby="card-view-help"></label>
     <p id="card-view-help">Use original Score designs where available. Turn off to use V3 artwork for all cards.</p>${status}
    </section>
-   <section class="account-card" id="community-profile" hidden><h2>Your profile</h2>${memberUrl?`<a class="settings-cover" href="${memberUrl}?edit=cover">Change profile cover</a>`:''}<form id="avatar-form" class="account-avatar-form"><img class="account-avatar-preview" src="${esc(user.avatarUrl||defaultAvatar())}" alt="Your avatar" width="72" height="72"><div class="account-avatar-fields"><label>Avatar image<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required aria-describedby="avatar-help"></label><small id="avatar-help">PNG, JPG, or WebP up to 20 MB. Choose your crop before uploading. GIF up to 500 KB.</small><div class="avatar-crop-editor" hidden><p id="avatar-crop-help">Drag the image in any direction. Zoom out or choose Fit whole image to keep more inside the circle. You can also focus the preview and use the arrow keys.</p><div class="avatar-crop-frame"><canvas width="640" height="640" tabindex="0" role="img" aria-label="Avatar crop preview" aria-describedby="avatar-crop-help"></canvas></div><label class="avatar-crop-zoom">Zoom <output for="avatar-crop-zoom">100%</output><input id="avatar-crop-zoom" data-crop-zoom type="range" min="0.25" max="3" step="any" value="1"></label><small data-crop-quality></small><div class="account-form-actions"><button data-crop-fit type="button">Fit whole image</button><button data-crop-reset type="button">Center image</button><button data-crop-cancel type="button">Cancel</button></div></div>${status}<div class="account-form-actions"><button type="submit">Upload avatar</button>${user.avatarUrl?'<button id="remove-avatar" type="button">Remove avatar</button>':''}</div></div></form><hr><form id="profile-form"><label>Display name<input name="displayName" value="${esc(user.displayName)}" minlength="3" maxlength="40" required></label><label>Avatar image URL (optional)<input name="avatarUrl" type="url" placeholder="https://…" value="${esc(user.avatarUrl?.startsWith('/api/avatars/')?'':user.avatarUrl)}" maxlength="2048"></label><label>About me<textarea name="about" rows="3" maxlength="1000">${esc(user.about)}</textarea></label>${status}<button type="submit" class="primary">Save profile</button></form></section><section class="account-card" id="password" hidden><h2>Change password</h2><form id="password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><small>This signs out your other sessions and gives you a new recovery code.</small>${status}<button type="submit">Change password</button></form></section><section class="account-card" id="notifications" hidden><h2>Notifications</h2><div id="account-notifications" data-unloaded><div class="page-loader" role="status" aria-label="Loading notifications"></div></div></section>
+   <section class="account-card" id="community-profile" hidden><h2>Your profile</h2>${memberUrl?`<a class="settings-cover" href="${memberUrl}?edit=cover">Change profile cover</a>`:''}<form id="avatar-form" class="account-avatar-form"><img class="account-avatar-preview" src="${esc(user.avatarUrl||defaultAvatar())}" alt="Your avatar" width="72" height="72"><div class="account-avatar-fields"><label>Avatar image<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required aria-describedby="avatar-help"></label><small id="avatar-help">PNG, JPG, or WebP up to 20 MB. Choose your crop before uploading. GIF up to 500 KB.</small><div class="avatar-crop-editor" hidden><p id="avatar-crop-help">Drag the image in any direction. Zoom out or choose Fit whole image to keep more inside the circle. You can also focus the preview and use the arrow keys.</p><div class="avatar-crop-frame"><canvas width="640" height="640" tabindex="0" role="img" aria-label="Avatar crop preview" aria-describedby="avatar-crop-help"></canvas></div><label class="avatar-crop-zoom">Zoom <output for="avatar-crop-zoom">100%</output><input id="avatar-crop-zoom" data-crop-zoom type="range" min="0.25" max="3" step="any" value="1"></label><small data-crop-quality></small><div class="account-form-actions"><button data-crop-fit type="button">Fit whole image</button><button data-crop-reset type="button">Center image</button><button data-crop-cancel type="button">Cancel</button></div></div>${status}<div class="account-form-actions"><button type="submit">Upload avatar</button>${user.avatarUrl?'<button id="remove-avatar" type="button">Remove avatar</button>':''}</div></div></form><hr><form id="profile-form"><label>Display name<input name="displayName" value="${esc(user.displayName)}" minlength="3" maxlength="40" required></label><label>Avatar image URL (optional)<input name="avatarUrl" type="url" placeholder="https://…" value="${esc(user.avatarUrl?.startsWith('/api/avatars/')?'':user.avatarUrl)}" maxlength="2048"></label><label>About me<textarea name="about" rows="3" maxlength="1000">${esc(user.about)}</textarea></label>${status}<button type="submit" class="primary">Save profile</button></form></section><section class="account-card" id="password" hidden><h2>Change password</h2><form id="password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><small>This signs out your other sessions and gives you a new recovery code.</small>${status}<button type="submit">Change password</button></form></section><section class="account-card" id="notifications" hidden><h2>Notifications</h2>
+    <form id="follow-preferences">
+     <h3>Forum notification settings</h3>
+     <p>These defaults apply to new follows. You can change them for individual forums and topics.</p>
+     <label>Send me<select name="frequency" disabled>
+      <option value="immediate">A notification for each new post</option>
+      <option value="daily">One notification per day</option>
+      <option value="weekly">One notification per week</option>
+      <option value="none">No notifications</option>
+     </select></label>
+     <label class="follow-default-visibility"><input type="checkbox" name="publicly" disabled>Show my name in public follower lists</label>
+     <div><button type="submit" disabled>Save settings</button>${status}</div>
+    </form>
+    <h3>Recent notifications</h3><div id="account-notifications" data-unloaded><div class="page-loader" role="status" aria-label="Loading notifications"></div></div></section>
    <section class="account-card" id="arena-reports" hidden><h2>Arena reports</h2><div id="my-reports"></div></section>
    </div></div>`;
   document.title='Settings | Dragon Ball OCG';
@@ -157,6 +173,37 @@
   });
   bind('password-form','password',r=>recovery(r.recoveryCode,load));
  }
+ function followPreferences(){
+  const form=document.getElementById('follow-preferences');
+  if(form.dataset.ready)return;
+  form.dataset.ready='true';
+  const request=window.DragonNetwork?.fetch || fetch;
+  const {frequency,publicly}=form.elements,button=form.querySelector('button'),message=form.querySelector('[role=status]');
+  let loaded=false;
+  async function update(){
+   button.disabled=frequency.disabled=publicly.disabled=true;
+   message.textContent=loaded?'Saving…':'Loading settings…';
+   try{
+    const response=await request(loaded?'/api/forum':'/api/forum?view=followPreferences',loaded?
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      action:'followPreferences',frequency:frequency.value,publicly:publicly.checked
+     })}:{cache:'no-store'});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.frequency)throw Error(result.error||'Could not load notification settings.');
+    frequency.value=result.frequency;
+    publicly.checked=result.publicly;
+    message.textContent=loaded?'Settings saved.':'';
+    loaded=true;
+   }catch(error){message.textContent=error.message;}
+   finally{
+    button.disabled=false;
+    button.textContent=loaded?'Save settings':'Try again';
+    frequency.disabled=publicly.disabled=!loaded;
+   }
+  }
+  form.onsubmit=event=>{event.preventDefault();if(!button.disabled)update();};
+  update();
+ }
  async function notifications(){
   const box=document.getElementById('account-notifications');
   box.removeAttribute('data-unloaded');
@@ -169,8 +216,8 @@
   try{
    const r=await request('/api/forum?view=notifications',{cache:'no-store'});
    const d=await r.json();if(!r.ok)throw Error(d.error);
-   if(!d.notifications.length){box.innerHTML='<p>No notifications yet. Mentions, quotes and new topics in forums you follow will appear here.</p>';return;}
-   const {notificationLink,bindNotificationLinks}=await import('/forum/notification-links.js?v=20261229-report-replies');
+   if(!d.notifications.length){box.innerHTML='<p>No notifications yet. Mentions, quotes and updates from your follows will appear here.</p>';return;}
+   const {notificationLink,bindNotificationLinks}=await import('/forum/notification-links.js?v=20261231-follow');
    box.innerHTML=`<ul class="account-notification-list">${d.notifications.map(n=>`<li>${notificationLink(n,esc)}${n.readAt?'':'<span class="account-badge">New</span>'}</li>`).join('')}</ul><button id="mark-notifications" type="button">Mark all as read</button>`;
    bindNotificationLinks(box,id=>markRead({ids:[id]}),showError);
    box.querySelector('#mark-notifications').onclick=async()=>{

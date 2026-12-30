@@ -9,6 +9,20 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
   panel.setAttribute('aria-live', 'polite');
   const mat = document.querySelector('.shared-playmat');
   mat.before(panel);
+  // The visual viewport can pan or shrink independently of the playmat and
+  // 100dvh during pinch zoom, fullscreen changes and on-screen keyboard use.
+  const viewport = window.visualViewport;
+  function fitPicker() {
+    if (!viewport || !panel.querySelector('.arena-power-options')) return;
+    const zoom = panel.currentCSSZoom || 1;
+    panel.toggleAttribute('data-short-picker', viewport.height / zoom < 280);
+    panel.style.setProperty('--picker-width', viewport.width / zoom + 'px');
+    panel.style.setProperty('--picker-height', viewport.height / zoom + 'px');
+    panel.style.setProperty('--picker-x', (viewport.offsetLeft + viewport.width / 2) / zoom + 'px');
+    panel.style.setProperty('--picker-y', (viewport.offsetTop + viewport.height / 2) / zoom + 'px');
+  }
+  viewport?.addEventListener('resize', fitPicker);
+  viewport?.addEventListener('scroll', fitPicker);
   let discard = null;
   function markHand() {
     for (const card of document.querySelectorAll('#hand [data-card]')) {
@@ -149,14 +163,10 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
       markHand();
       return;
     }
-    // A search or a change in screen orientation can push the submit button out of view.
-    function revealPanel() {
+    if (options.length <= 3 && options.every(o => !o.card) && power.min === 1 && power.max === 1) {
       requestAnimationFrame(() => {
         if (id === currentId && key === lastView) panel.scrollIntoView({block:'nearest'});
       });
-    }
-    revealPanel();
-    if (options.length <= 3 && options.every(o => !o.card) && power.min === 1 && power.max === 1) {
       const row = document.createElement('div');
       row.className = 'toolbar';
       for (const o of options) {
@@ -170,9 +180,14 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
       return;
     }
     const form = document.createElement('form'),
+      content = document.createElement('div'),
+      actions = document.createElement('div'),
       list = document.createElement('div'),
       status = document.createElement('p'),
       button = document.createElement('button');
+    content.className = 'arena-choice-content';
+    actions.className = 'arena-choice-actions';
+    content.append(title, description);
     list.className = 'arena-power-options';
     status.className = 'fine';
     button.type = 'submit';
@@ -216,7 +231,6 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
           if (input.checked) selected.add(o.value);
           else selected.delete(o.value);
           update();
-          if (!button.disabled) revealPanel();
         };
         text.textContent = o.label;
         if(power.ordered){
@@ -252,18 +266,21 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
         query = search.value.toLocaleLowerCase();
         paint();
         update();
-        revealPanel();
+        content.scrollTop = panel.hasAttribute('data-short-picker') ? search.offsetTop : 0;
       };
-      form.append(search);
+      content.append(search);
     }
     form.onsubmit = e => {
       e.preventDefault();
       if (!button.disabled) answer([...selected]);
     };
-    form.append(list, status, button);
+    content.append(list);
+    actions.append(status, button);
+    form.append(content, actions);
     panel.append(form);
     paint();
     update();
+    fitPicker();
   }
   return {render, markHand, selectDiscard, discardId: () => discard?.id};
 }

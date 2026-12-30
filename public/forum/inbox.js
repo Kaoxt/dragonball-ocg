@@ -1,5 +1,5 @@
-import { renderMessenger } from './messenger.js?v=20261224-message-list';
-import { notificationLink, bindNotificationLinks } from './notification-links.js?v=20261229-report-replies';
+import { renderMessenger } from './messenger.js?v=20261231-compose';
+import { notificationLink, bindNotificationLinks } from './notification-links.js?v=20261231-follow';
 
 (() => {
  const {api,esc,date}=window.DragonForum;

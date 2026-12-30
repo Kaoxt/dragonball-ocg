@@ -3,6 +3,12 @@ export const messageSchema = [
  `CREATE TABLE IF NOT EXISTS forum_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id TEXT NOT NULL REFERENCES forum_members(id), recipient_id TEXT NOT NULL REFERENCES forum_members(id), body TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT)`,
  'CREATE INDEX IF NOT EXISTS forum_messages_recipient ON forum_messages(recipient_id,read_at,id)',
  'CREATE INDEX IF NOT EXISTS forum_messages_pair ON forum_messages(sender_id,recipient_id,id)',
+ `CREATE TABLE IF NOT EXISTS forum_message_images (
+   id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES forum_members(id),
+   message_id INTEGER REFERENCES forum_messages(id) ON DELETE CASCADE,
+   size INTEGER NOT NULL,created_at TEXT NOT NULL,ready INTEGER NOT NULL DEFAULT 0)`,
+ 'CREATE INDEX IF NOT EXISTS forum_message_images_owner ON forum_message_images(owner_id,created_at)',
+ 'CREATE INDEX IF NOT EXISTS forum_message_images_message ON forum_message_images(message_id,created_at)',
  `CREATE TABLE IF NOT EXISTS forum_message_options (
    member_id TEXT NOT NULL REFERENCES forum_members(id), peer_id TEXT NOT NULL REFERENCES forum_members(id),
    folder TEXT NOT NULL DEFAULT 'inbox' CHECK(folder IN ('inbox','new','drafts')),
@@ -24,6 +30,23 @@ const cutoff='COALESCE((SELECT deleted_through FROM forum_message_options WHERE 
 const visiblePair=`((sender_id=? AND recipient_id=?) OR (recipient_id=? AND sender_id=?)) AND id>${cutoff}`;
 const pairParams=(owner,peer)=>[owner,peer,owner,peer,owner,peer];
 
+export function messageMembers(db,me,query) {
+ if(!me || me.banned)throw new IssueError('Messaging is disabled for this account.',403);
+ const term=(query||'').trim().slice(0,80);
+ if(!term)return {members:[]};
+ // A registration creates a forum member before their first post. Restrict
+ // results to actual accounts, and search only their current public names.
+ const members=db.prepare(`SELECT * FROM (
+   SELECT ${profileFields},CASE account.role WHEN 'admin' THEN 'Administrator'
+     WHEN 'moderator' THEN 'Moderator' ELSE 'Member' END AS member_group
+   FROM forum_members m JOIN auth_accounts account ON account.id=m.user_id ${profileJoins}
+   WHERE m.banned=0 AND m.id!=?
+ ) WHERE instr(lower(author),lower(?))>0
+ ORDER BY author=? COLLATE NOCASE DESC,instr(lower(author),lower(?))=1 DESC,author COLLATE NOCASE,member_id LIMIT 10`)
+   .bind(me.id,term,term,term).all().results;
+ return {members};
+}
+
 export async function unreadMessages(db, me) {
  if(!me || me.banned)return 0;
  return (await db.prepare(`SELECT COUNT(*) AS n FROM forum_messages x
@@ -41,15 +64,20 @@ export async function messageView(db, me, q) {
   const [self,conversation,history]=await db.batch([
    db.prepare(`SELECT ${profileFields} FROM forum_members m ${profileJoins} WHERE m.id=?`).bind(me.id),
    db.prepare(`SELECT ${profileFields},m.banned,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
-     (SELECT MAX(id) FROM forum_messages WHERE ${visiblePair}) AS latestId
+     (SELECT MAX(id) FROM forum_messages WHERE ${visiblePair}) AS latestId,
+     (SELECT subject FROM forum_messages WHERE ${visiblePair} AND subject!='' ORDER BY id DESC LIMIT 1) AS subject
      FROM forum_members m ${profileJoins}
-     LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=m.id WHERE m.id=?`).bind(...pair,me.id,peer),
-   db.prepare(`SELECT id,sender_id,body,created_at,read_at FROM forum_messages
+     LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=m.id WHERE m.id=?`).bind(...pair,...pair,me.id,peer),
+   db.prepare(`SELECT id,sender_id,subject,body,created_at,read_at,
+     (SELECT json_group_array(id) FROM forum_message_images
+       WHERE message_id=forum_messages.id AND ready=1 AND owner_id=forum_messages.sender_id) AS attachments
+     FROM forum_messages
      WHERE ${visiblePair} AND id<? ORDER BY id DESC LIMIT 51`).bind(...pair,before)
   ]);
   if(!conversation.results.length)throw new IssueError('Member not found.',404);
-  const {folder,muted,latestId,...member}=conversation.results[0],rows=history.results;
-  return {member,me:self.results[0],folder,muted:!!muted,latestId,messages:rows.slice(0,50).reverse(),hasMore:rows.length>50,myMemberId:me.id};
+  const {folder,muted,latestId,subject,...member}=conversation.results[0],rows=history.results;
+  const messages=rows.slice(0,50).reverse().map(row=>({...row,attachments:JSON.parse(row.attachments)}));
+  return {member,me:self.results[0],folder,muted:!!muted,latestId,subject:subject||'',messages,hasMore:rows.length>50,myMemberId:me.id};
  }
  const folder=q.get('folder')??'inbox';
  if(folder!=='all'&&!folders.includes(folder))throw new IssueError('Invalid message folder.');
@@ -66,25 +94,28 @@ export async function messageView(db, me, q) {
  // Search within visible history without shrinking reply or unread counts.
  // A matching older message changes the preview, never the latest ID used for actions.
  const rows=(await db.prepare(`WITH mine AS (
-   SELECT recipient_id AS peer_id,id,0 AS unread FROM forum_messages WHERE sender_id=?
-   UNION ALL SELECT sender_id,id,read_at IS NULL FROM forum_messages WHERE recipient_id=?
+   SELECT recipient_id AS peer_id,id,subject,0 AS unread FROM forum_messages WHERE sender_id=?
+   UNION ALL SELECT sender_id,id,subject,read_at IS NULL FROM forum_messages WHERE recipient_id=?
  ), latest AS (
    SELECT x.peer_id,MIN(x.id) AS first_id,MAX(x.id) AS id,COUNT(*)-1 AS reply_count,
+     MAX(CASE WHEN x.subject!='' THEN x.id END) AS subject_id,
      SUM(x.unread) AS unread,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
-     ${inBodies?'MAX(CASE WHEN instr(lower(msg.body),lower(?))>0 THEN x.id END)':'NULL'} AS match_id
+     ${inBodies?'MAX(CASE WHEN instr(lower(msg.body),lower(?))>0 OR instr(lower(x.subject),lower(?))>0 THEN x.id END)':'NULL'} AS match_id
    FROM mine x LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=x.peer_id
    ${inBodies?'JOIN forum_messages msg ON msg.id=x.id':''}
    WHERE x.id>COALESCE(o.deleted_through,0) AND (?='all' OR COALESCE(o.folder,'inbox')=?)
    GROUP BY x.peer_id
  )
  SELECT ${profileFields},l.folder,l.muted,l.unread,l.reply_count,substr(first.body,1,160) AS first_body,
+   COALESCE(NULLIF(hit.subject,''),heading.subject,'') AS subject,
    COALESCE(hit.body,x.body) AS body,x.created_at,x.id FROM latest l
  JOIN forum_messages x ON x.id=l.id JOIN forum_messages first ON first.id=l.first_id
+ LEFT JOIN forum_messages heading ON heading.id=l.subject_id
  LEFT JOIN forum_messages hit ON hit.id=l.match_id
  JOIN forum_members m ON m.id=l.peer_id ${profileJoins}
  WHERE ${filters[filter]}${matches.length?' AND ('+matches.join(' OR ')+')':''}
  ORDER BY ${sorts[sort]} LIMIT 51 OFFSET ?`)
-   .bind(me.id,me.id,...(inBodies?[query]:[]),me.id,folder,folder,...(inNames?[query]:[]),offset).all()).results;
+   .bind(me.id,me.id,...(inBodies?[query,query]:[]),me.id,folder,folder,...(inNames?[query]:[]),offset).all()).results;
  return {myMemberId:me.id,conversations:rows.slice(0,50).map(row=>({...row,muted:!!row.muted})),hasMore:rows.length>50};
 }
 
@@ -154,11 +185,32 @@ export async function messageOptions(db,me,data) {
 }
 export async function sendMessage(db, me, data) {
  if(me.banned)throw new IssueError('Messaging is disabled for this account.',403);
- const peer=String(data.member||''),body=textField(data.body,'Message',1,5000);
+ const peer=textField(data.member,'Member',1,128),body=textField(data.body,'Message',1,5000);
  if(peer===me.id)throw new IssueError('Choose another member.');
- const recipient=await db.prepare('SELECT id FROM forum_members WHERE id=? AND banned=0').bind(peer).first();
- if(!recipient)throw new IssueError('This member cannot receive messages.',404);
- const result=await db.prepare(`INSERT INTO forum_messages(sender_id,recipient_id,body,created_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM forum_messages WHERE sender_id=? AND created_at>?)<100`).bind(me.id,peer,body,new Date().toISOString(),me.id,new Date(Date.now()-86400000).toISOString()).run();
- if(!result.meta.changes)throw new IssueError('You can send up to 100 messages per day.',429);
- return {id:result.meta.last_row_id};
+ // Existing reply forms omit subject. Explicit compose requests must provide
+ // a nonempty, single-line subject, even when this pair already has a history.
+ const subject=data.subject===undefined?'':textField(data.subject,'Subject',1,160);
+ if(/[\x00-\x1f\x7f]/.test(subject))throw new IssueError('Use one line for the subject.');
+ const images=data.attachments===undefined?[]:data.attachments;
+ if(!Array.isArray(images)||images.length>4||new Set(images).size!==images.length||
+    images.some(id=>typeof id!=='string'||!id||id.length>128))
+   throw new IssueError('Choose up to four distinct images.');
+ return db.transaction(()=>{
+   const recipient=db.prepare(`SELECT m.id FROM forum_members m JOIN auth_accounts a ON a.id=m.user_id
+     WHERE m.id=? AND m.banned=0`).bind(peer).first();
+   if(!recipient)throw new IssueError('This member cannot receive messages.',404);
+   const time=Date.now(),created=new Date(time).toISOString(),since=new Date(time-86400000).toISOString();
+   const result=db.prepare(`INSERT INTO forum_messages(sender_id,recipient_id,subject,body,created_at)
+     SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM forum_messages WHERE sender_id=? AND created_at>?)<100`)
+     .bind(me.id,peer,subject,body,created,me.id,since).run();
+   if(!result.meta.changes)throw new IssueError('You can send up to 100 messages per day.',429);
+   const id=result.meta.last_row_id;
+   for(const image of images){
+     const attached=db.prepare(`UPDATE forum_message_images SET message_id=?
+       WHERE id=? AND owner_id=? AND ready=1 AND message_id IS NULL AND created_at>? AND created_at<=?`)
+       .bind(id,image,me.id,since,created).run();
+     if(!attached.meta.changes)throw new IssueError('An image is unavailable. Upload it again before sending.');
+   }
+   return {id};
+ });
 }

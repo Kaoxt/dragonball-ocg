@@ -6,6 +6,10 @@ function node(tag, text) {
   if (text !== undefined) element.textContent = text;
   return element;
 }
+function issueLabel(report) {
+  const label={open:'Open',in_progress:'In progress',fixed:'Fixed',closed:'Closed'}[report.issueStatus];
+  return report.topicId && label ? ' · '+label : '';
+}
 function timestamp(ms) {
   const time = node('time', date.format(ms));
   time.dateTime = new Date(ms).toISOString();
@@ -134,7 +138,12 @@ export async function showMyReports(host, id) {
     comment.dir = 'auto';
     comment.className = 'report-original';
     const conversation = node('div');
-    status.replaceWith(node('h3','Report #' + report.id), timestamp(report.createdAt), comment, conversation);
+    status.replaceWith(node('h3','Report #' + report.id + issueLabel(report)), timestamp(report.createdAt), comment, conversation);
+    if (report.topicId) {
+      const link=node('a','View public issue in Game Bugs and Issues');
+      link.href='/forums/topic/'+report.topicId;
+      conversation.before(link);
+    }
     showThread(conversation, id, thread, myReports);
     return;
   }
@@ -152,7 +161,7 @@ export async function showMyReports(host, id) {
       for (const report of reports) {
         const row = node('li'), link = node('a');
         link.href = '#arena-reports/' + report.id;
-        link.append(node('b', 'Report #' + report.id), timestamp(report.createdAt),
+        link.append(node('b', 'Report #' + report.id + issueLabel(report)), timestamp(report.createdAt),
           node('strong', report.comment || 'No comment provided'));
         row.append(link);
         list.append(row);

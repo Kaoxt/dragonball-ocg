@@ -102,3 +102,23 @@
   #report-dialog .report-tools button {font-size:13px;padding-inline:6px}
   .report-byline time {width:100%}
 }
+
+#report-issue:not([hidden]) {
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0;
+  background:var(--surface-inset);border:1px solid var(--surface-border);
+  border-radius:8px;padding:14px;font-size:14px;
+}
+#report-issue a {color:#ff94a4;margin-right:auto;text-underline-offset:3px}
+#report-issue :is(label,select,button) {margin:0;font-size:14px}
+#report-issue select {width:auto;padding:8px 28px 8px 10px;min-height:42px}
+#report-issue-notice {flex-basis:100%;font-size:13px}
+#report-issue-notice:empty {display:none}
+.report-byline .report-issue-label {color:#a6cdfb;font-size:13px}
+.report-byline .report-issue-label[data-status=in_progress] {color:#ffd08a}
+.report-byline .report-issue-label[data-status=fixed] {color:#77e2a9}
+.report-byline .report-issue-label[data-status=closed] {color:#bdc1cc}
+@media (max-width:650px) {
+  #report-issue a,#report-issue label {flex-basis:100%}
+  #report-issue select {font-size:16px}
+  #report-issue :is(select,button) {flex-grow:1}
+}

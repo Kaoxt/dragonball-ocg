@@ -513,11 +513,19 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
  #arena-report-form p,#arena-report-form small,#arena-report-form ol {font:400 14px/1.5 var(--font-ui,sans-serif);color:#d2d5db;margin:0}
  #arena-report-form #arena-report-context {color:#ffbc65;margin-bottom:14px;font-weight:700}
  #arena-report-form label {display:block;color:white;font-size:15px;font-weight:700}
- #arena-report-form textarea {
+ #arena-report-form :is(textarea, input[type=text]) {
    display:block;box-sizing:border-box;resize:vertical;width:100%;margin:6px 0 12px;
    padding:10px;background:#15181d;border:1px solid #696e77;border-radius:6px;
    color:white;font:400 16px/1.4 var(--font-ui,sans-serif)
  }
+ #arena-report-form #arena-report-share label[for=arena-report-public] {
+   display:flex;align-items:flex-start;gap:9px;padding:6px 0 12px;font-size:14px;line-height:1.4;cursor:pointer
+ }
+ #arena-report-form #arena-report-public {
+   flex:none;appearance:auto;width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:#ca1033
+ }
+ #arena-report-form #arena-report-audience {margin-bottom:7px}
+ #arena-report-status a {display:block;color:white;margin:10px 0;text-decoration:underline;text-underline-offset:3px}
  #arena-report-form summary {cursor:pointer;font-weight:700;font-size:14px;padding:10px 0}
  #arena-report-form ol {list-style:none;max-height:25dvh;overflow:auto;overflow-wrap:anywhere;padding:0 8px;background:#111318}
  #arena-report-form li {border-bottom:1px solid #373a41;padding:6px 0}

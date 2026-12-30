@@ -264,3 +264,17 @@ body .account-page #card-view-help { font-size:14px; color:#bbc3cb; line-height:
  }
  #account-content .settings-nav a {transition:color .18s ease,box-shadow .18s ease}
 }
+
+#follow-preferences {padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #383e45}
+#notifications h3 {font:700 16px/1.3 var(--font-ui);margin:0 0 8px}
+#follow-preferences > p {margin:0 0 4px;color:#bdc4ce;font-size:14px}
+#follow-preferences select {
+ display:block;width:min(100%,400px);min-height:44px;margin-top:6px;
+ padding:9px 12px;background:#15191e;color:white;border-radius:7px;
+ border:1px solid #424b53;font:500 15px var(--font-ui);appearance:auto;
+}
+body .account-page #follow-preferences .follow-default-visibility {display:flex;align-items:center;gap:10px;min-height:36px}
+#follow-preferences input[type=checkbox] {width:18px;height:18px;flex:none;accent-color:#ca1033}
+#follow-preferences > div {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#follow-preferences .account-status {margin:0;min-height:auto}
+#follow-preferences .account-status:empty {display:none}

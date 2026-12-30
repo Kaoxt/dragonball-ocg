@@ -1,3 +1,4 @@
+import {arenaIssueSchema, visibleIssueForum, issueStatus, publishArenaIssue} from './arena-issues.js';
 import { readSession, assertSameOrigin, isAdminUser } from './session.js';
 import { API_SECURITY_HEADERS } from './security.js';
 import { IssueError, textField } from './issues.js';
@@ -8,7 +9,10 @@ const reply = (data, status=200) => Response.json(data, {
 });
 const pageSize = 20;
 const commentPageSize = 30;
-const summary = 'id, created_at AS createdAt, reporter, comment, mode, format, turn_number AS turnNumber, phase';
+const summary = `r.id,r.created_at AS createdAt,reporter,comment,mode,format,turn_number AS turnNumber,phase,
+  t.id AS topicId,${issueStatus} AS issueStatus`;
+const reportTables = `arena_reports r LEFT JOIN arena_report_topics link ON link.report_id=r.id
+  LEFT JOIN forum_topics t ON t.id=link.topic_id AND t.hidden=0 AND t.category_id=${visibleIssueForum}`;
 
 export function arenaReportsSchema(db) {
   db.prepare(`CREATE TABLE IF NOT EXISTS arena_reports (
@@ -28,6 +32,7 @@ export function arenaReportsSchema(db) {
     body TEXT NOT NULL, created_at INTEGER NOT NULL
   )`).run();
   db.prepare('CREATE INDEX IF NOT EXISTS arena_report_thread ON arena_report_comments(report_id,id)').run();
+  arenaIssueSchema(db);
 }
 
 async function readSubmission(request) {
@@ -80,12 +85,25 @@ function saveReport(db, user, member, data) {
     matchId:field(data.matchId || '',64), version:count(data.version), status:data.status,
     seat:data.seat, players, log, lastError:field(data.lastError ?? '',500)
   };
+  const consent = !!member && !member.banned && data.publicReport === true;
+  const title = consent ? field(data.issueTitle ?? '',100).replace(/[\x00-\x1f\x7f]+/g,' ').trim() : '';
+  const createdAt = Date.now(), comment = field(data.comment ?? '',2000), phase = field(data.phase,64,1);
   const reporter = user?.display_name || user?.username || 'Guest';
   const result = db.prepare(`INSERT INTO arena_reports
     (created_at,reporter,reporter_id,comment,mode,format,turn_number,phase,details) VALUES(?,?,?,?,?,?,?,?,?)`)
-    .bind(Date.now(), reporter, member?.id ?? null, field(data.comment ?? '',2000), data.mode, data.format,
-      count(data.turnNumber), field(data.phase,64,1), JSON.stringify(details)).run();
-  return reply({id:result.meta.last_row_id, linked:!!member && !member.banned},201);
+    .bind(createdAt, reporter, member?.id ?? null, comment, data.mode, data.format,
+      count(data.turnNumber), phase, JSON.stringify(details)).run();
+  const id = result.meta.last_row_id;
+  // Keep the private report even if publishing fails. A later startup can
+  // safely retry with an anonymous summary, never the original message.
+  let issue = {topicId:null, publicReport:false};
+  try {
+    issue = publishArenaIssue(db, {id,created_at:createdAt,mode:data.mode,format:data.format,
+      turn_number:data.turnNumber,phase,comment}, member, consent, title);
+  } catch {
+    console.error('Arena issue publication rolled back.');
+  }
+  return reply({id, linked:!!member && !member.banned, ...issue},201);
 }
 
 function parameter(params, key) {
@@ -96,8 +114,8 @@ function parameter(params, key) {
 }
 
 function readReports(db, viewer, before) {
-  const rows = db.prepare(`SELECT ${summary} FROM arena_reports
-    WHERE ${viewer.admin ? '' : 'reporter_id=? AND '}id < ? ORDER BY id DESC LIMIT ?`)
+  const rows = db.prepare(`SELECT ${summary} FROM ${reportTables}
+    WHERE ${viewer.admin ? '' : 'reporter_id=? AND '}r.id < ? ORDER BY r.id DESC LIMIT ?`)
     .bind(...(viewer.admin ? [] : [viewer.member.id]), before, pageSize + 1).all().results;
   const reports = rows.slice(0,pageSize);
   return reply({reports, nextBefore:rows.length > pageSize ? reports.at(-1).id : null});
@@ -106,7 +124,7 @@ function readReports(db, viewer, before) {
 // Never load the attached battle log or other players' details for a member.
 function findReport(db, viewer, id) {
   const row = db.prepare(`SELECT ${summary}, reporter_id ${viewer.admin ? ', details' : ''}
-    FROM arena_reports WHERE id=? ${viewer.admin ? '' : 'AND reporter_id=?'}`)
+    FROM ${reportTables} WHERE r.id=? ${viewer.admin ? '' : 'AND reporter_id=?'}`)
     .bind(id, ...(viewer.admin ? [] : [viewer.member.id])).first();
   if (!row) throw new IssueError('Report not found.',404);
   return row;

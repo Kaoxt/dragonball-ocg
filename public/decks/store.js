@@ -4,10 +4,12 @@ import {isPersonality} from '../cards/card-types.js';
 import {personalityMetadata, currentPersonalityStack, samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 import {deckAdditionError, startsInSenseiDeck} from './eligibility.js';
 import {validPortraitId} from '../arena-portraits.js?v=20261228-avatars';
+import {builderFormatError, isDeckFormat} from './format.js?v=20261231-folders';
 
 export const STORAGE_KEY = 'score-builder-v1';
-export function createDeck() {
-  return {id: crypto.randomUUID(), name: 'Untitled deck', visibility: 'private', advancement: 'anger', tokui: '', personalities: [null,null,null,null,null], mastery: null, sensei: null, backer: null, cards: [], senseiDeck: []};
+export function createDeck(format) {
+  if (format !== undefined && !isDeckFormat(format)) throw new Error('Choose Expanded, Focused Z or Focused GT.');
+  return {id: crypto.randomUUID(), name: 'Untitled deck', visibility: 'private', ...(format ? {format} : {}), advancement: 'anger', tokui: '', personalities: [null,null,null,null,null], mastery: null, sensei: null, backer: null, cards: [], senseiDeck: []};
 }
 export function readDecks() {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -30,7 +32,7 @@ export function exportDeck(deck) {
   const clean = c => {const current = {...c, ...personalityMetadata(c)};return {id:c.id, name:c.name, image:c.image, ...(current.pur !== undefined ? {pur:current.pur} : {}), ...(c.qty ? {qty:c.qty} : {})};};
   const personalities = currentPersonalityStack(deck.personalities).filter(Boolean);
   const avatarId = validPortraitId(personalities[0], deck.avatarId);
-  return {name:deck.name, tokui:deck.tokui, advancement:deck.advancement ?? 'anger', ...(avatarId ? {avatarId} : {}), ...(deck.backer ? {backer:clean(deck.backer)} : {}), personalities:personalities.map(clean), mastery:deck.mastery ? clean(deck.mastery) : null, sensei:deck.sensei ? clean(deck.sensei) : null, cards:deck.cards.map(clean), senseiDeck:deck.senseiDeck.map(clean)};
+  return {name:deck.name, ...(isDeckFormat(deck.format) ? {format:deck.format} : {}), tokui:deck.tokui, advancement:deck.advancement ?? 'anger', ...(avatarId ? {avatarId} : {}), ...(deck.backer ? {backer:clean(deck.backer)} : {}), personalities:personalities.map(clean), mastery:deck.mastery ? clean(deck.mastery) : null, sensei:deck.sensei ? clean(deck.sensei) : null, cards:deck.cards.map(clean), senseiDeck:deck.senseiDeck.map(clean)};
 }
 export const deckLimit = deck => deck.tokui.toLowerCase() === 'namekian' ? 90 : 85;
 export const deckSize = deck => count(deck.cards) + deck.personalities.filter(Boolean).length + Number(!!deck.mastery) + Number(!!deck.sensei);
@@ -46,6 +48,8 @@ export function removalTarget(deck,card,destination='auto'){
 export function selectBacker(deck, card, backers = gtBackers) {
   const canonical = card ? backers.current(card) : null;
   if (card && !canonical) throw new Error('Choose a Backer from the current collection.');
+  const error = canonical && builderFormatError(canonical, deck);
+  if (error) throw new Error(error);
   const next = {...deck,backer:canonical};
   backers.validateDeck(next);
   deck.backer = canonical ? snapshot(canonical) : null;
@@ -59,7 +63,7 @@ export function removePersonality(deck, index) {
 export function addCard(deck, card, destination = 'auto') {
   if (destination === 'auto' && startsInSenseiDeck(card)) destination = 'senseiDeck';
   if (destination === 'auto') destination = isPersonality(card) ? 'personalities' : card.type === 'Mastery' ? 'mastery' : card.type === 'Sensei' ? 'sensei' : 'cards';
-  const error = deckAdditionError(card, destination, deck.tokui, deck);
+  const error = builderFormatError(card, deck) || deckAdditionError(card, destination, deck.tokui, deck);
   if (error) throw new Error(error);
   const c = snapshot(card);
   const pair = destination === 'personalities' && gatefoldPair(c);
@@ -75,6 +79,8 @@ export function addCard(deck, card, destination = 'auto') {
     const missing = pair.filter(face => deck.personalities[face.level - 1]?.id !== face.id);
     if (!missing.length) throw new Error(gatefoldLabel(pair) + ' is already in your starting stack.');
     for (const face of missing) {
+      const reason = builderFormatError(face, deck);
+      if (reason) throw new Error(reason);
       if (deck.personalities[face.level - 1] || deck.personalities.some(p => p?.id === face.id)) {
         throw new Error(gatefoldLabel(pair) + ' needs levels 1 and 2 together. Remove the conflicting level first.');
       }
