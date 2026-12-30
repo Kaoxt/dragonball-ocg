@@ -2,7 +2,8 @@ import {catalog} from '../cards/catalog.js';
 import {cardTypeLabel} from '../cards/card-types.js';
 import {cardViewImage,isLandscapeCard} from '../cards/card-view.js';
 import {gtBackers} from '../cards/gt-backers.js';
-import {deckFormatLabel} from './format.js?v=20261231-folders';
+import {deckFormatLabel,isDeckFormat} from './format.js?v=20261231-folders';
+import {deckFormatLabels} from './format-labels.js';
 
 // Shared decks and old saves may only contain IDs. Resolve artwork from the
 // catalog, including the viewer’s edition and the selected GT Backer.
@@ -32,9 +33,13 @@ export function toolModel(deck,author='') {
   add(deck.backer,'starting','Backer');
   for (const card of deck.cards) add(card,'life','Life Deck');
   for (const card of deck.senseiDeck || []) add(card,'sensei','Sensei Deck');
+  // Shared legacy lists can carry only a discussion label. An explicit
+  // builder format takes precedence even when the same cards fit other pools.
+  const format=isDeckFormat(deck.format) ? deckFormatLabels[deck.format] : deck.discussion?.format || deckFormatLabel(deck);
   return {
     deck,rows,name:deck.name || 'Untitled deck',author,
-    style:deck.tokui || deck.discussion?.style || '',format:deck.discussion?.format || deckFormatLabel(deck),
+    style:deck.tokui || deck.discussion?.style || '',format,
+    drawSizes:format===deckFormatLabels.z || format==='Z Focused' ? [3] : [3,6],
     catalog:()=>catalog.map(card=>row(card,'life','Life Deck'))
   };
 }

@@ -1,4 +1,4 @@
-import {setupDeckTools} from './deck-tools.js?v=20261231-folders';
+import {setupDeckTools} from './deck-tools.js?v=20270101-draw';
 import {fetchSharedDeck,qrPanel} from './public-qr.js?v=20261231-folders';
 import {gallery} from './card-gallery.js';
 import {gtBackers} from '../cards/gt-backers.js';

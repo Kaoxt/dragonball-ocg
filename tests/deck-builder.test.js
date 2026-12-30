@@ -263,6 +263,7 @@ test('each selected format limits search, filter options and advancement using A
   assert.equal(deckFormatLabel(deck),label);
   assert.equal(b.elements['builder-format'].textContent,label);
   assert.equal(toolModel(deck).format,label);
+  assert.deepEqual(toolModel(deck).drawSizes,format==='z'?[3]:[3,6]);
   const expected=catalog.filter(card=>!formatError(card,format));
   assert.equal(b.elements.results.textContent,expected.length+' cards');
   for(const key of ['set','style','type']){
@@ -476,6 +477,20 @@ test('every catalog personality and selectable form has a transparent thumbnail 
     assert.equal(bytes.readUIntLE(27, 3)+1, size, path);
    }
   }
+ }
+});
+
+test('first draw odds use the saved format, shared label or inferred card pool in that order',()=>{
+ const deck=store.createDeck();
+ deck.cards=[{id:'saiyan-006-red-lunge-punch',qty:3}];
+ assert.deepEqual(toolModel(deck).drawSizes,[3]);
+ deck.discussion={format:'Expanded'};
+ assert.deepEqual(toolModel(deck).drawSizes,[3,6]);
+ assert.deepEqual(toolModel({...deck,format:'z'}).drawSizes,[3]);
+ for(const format of ['Focused Z','Z Focused']){
+  deck.discussion={format};
+  assert.deepEqual(toolModel(deck).drawSizes,[3]);
+  assert.deepEqual(toolModel({...deck,format:'expanded'}).drawSizes,[3,6]);
  }
 });
 

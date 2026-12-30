@@ -961,6 +961,8 @@ test(`shared and builder thumbnails preserve portrait slots and previews stay re
 for(const width of [360,1280])test('deck tools show quantities, odds and independent print copies at '+width,async({page})=>{
  await page.setViewportSize({width,height:820});
  const deck=sample().decks[0];
+ const focusedZ=width===360;
+ deck.format=focusedZ?'z':'expanded';
  const punch=snapshot(byId.get('saiyan-006-red-lunge-punch'));
  deck.cards=[{...punch,qty:3},{...snapshot(byId.get('saiyan-007-red-reverse-punch')),qty:3},snapshot(byId.get('frieza-004-red-energy-suspension'))];
  deck.senseiDeck=[punch];
@@ -975,7 +977,15 @@ for(const width of [360,1280])test('deck tools show quantities, odds and indepen
  await tools.getByText('Statistics').click();
  await expect(dialog.locator('.deck-stat-group h4 strong')).toHaveText(['2','7','1']);
  await expect(dialog.locator('.deck-stat-title')).toContainText('9 cards');
- await expect(dialog.locator('.deck-odds tbody tr').filter({hasText:'Red Energy Suspension'}).locator('td')).toHaveText(['1','42.86%','85.71%']);
+ async function checkOdds(){
+  await expect(dialog.locator('.deck-odds thead th')).toHaveText(focusedZ?['Life Deck','Qty','Draw 3']:['Life Deck','Qty','Draw 3','Top 6']);
+  await expect(dialog.locator('.deck-odds tbody tr').filter({hasText:'Red Energy Suspension'}).locator('td')).toHaveText(focusedZ?['1','42.86%']:['1','42.86%','85.71%']);
+  if(focusedZ){
+   await expect(dialog).toContainText('Focused Z draws the top three');
+   await expect(dialog).not.toContainText(/Expanded|top six|reorder/i);
+  }
+ }
+ await checkOdds();
  expect(await dialog.locator('.deck-tool-body').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await page.keyboard.press('Escape');
  await expect(trigger).toBeFocused();
@@ -1008,6 +1018,7 @@ for(const width of [360,1280])test('deck tools show quantities, odds and indepen
  await expect(tools.locator('button')).toHaveText(['Statistics','Deck Image','Proxy Printer']);
  await tools.getByText('Statistics').click();
  await expect(dialog.locator('.deck-stat-title')).toContainText('9 cards');
+ await checkOdds();
 });
 
 test('My Decks folders keep decks and their format when moved, renamed and removed',async({page},testInfo)=>{
