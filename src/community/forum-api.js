@@ -1,5 +1,5 @@
 import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
-import {canReopenIssue, issueCategoryFlag, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
+import {adminReportComments, canReopenIssue, issueCategoryFlag, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
 import { isForumStaff, reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk } from './forum-messages.js';
@@ -270,6 +270,10 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     if(topic.issue_status){
       topic.can_reply=common.canPost&&!topic.hidden&&(admin||(common.postingOpen&&!topic.locked));
       topic.can_reopen=topic.can_reply&&!admin&&canReopenIssue(db,topic,me?.id||'');
+      if(admin&&view==='topic'&&!q.has('after')){
+        const comments=adminReportComments(db,topic);
+        if(comments.length)topic.admin_report_comments=comments;
+      }
     }
     const linked=deckLink(db,topic.id);
     if(linked)topic.deck_body_override=linked.body_override;
