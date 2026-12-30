@@ -135,12 +135,14 @@ test('forum staff logos use the same title-case lettering, outline and shadow at
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:880});
     const [admin,mod]=await badges.evaluateAll(nodes=>nodes.map(node=>{
-      const {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder}=getComputedStyle(node);
-      return {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder};
+      const {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning}=getComputedStyle(node);
+      return {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning};
     }));
     expect(admin).toEqual(mod);
     expect(admin.fontFamily).toMatch(/Teko/);
     expect(admin.fontWeight).toBe('600');
+    expect(admin.textRendering.toLowerCase()).toBe('geometricprecision');
+    expect(admin.fontKerning).toBe('normal');
     expect(admin.textShadow).not.toBe('none');
     expect(admin.webkitTextStroke).toContain('1px');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
