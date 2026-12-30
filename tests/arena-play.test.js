@@ -370,6 +370,87 @@ test('computer passes with an unaffordable hand and saves a limited Sensei power
   assert.equal(choose().combat,true);
 });
 
+test('computer declines Combat when its only attacks are barred by a Drill or a Personality requirement',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Declare',turn:1,turnNumber:2});
+  g.players[1].stages=8;
+  give(g,1,'android-026-namekian-wrist-grab'); // Piccolo or Nail only
+  const attack=give(g,1,'frieza-005-red-energy-disk');
+  const drill=give(g,0,'cell-games-111-caught-off-guard-drill','drills');
+  drill.namedCard=attack.name;
+  const choose=()=>computerActions(view(g,1),1)[0];
+  assert.equal(choose().combat,false);
+  g.forcedDeclarationTurn=g.turnNumber;
+  assert.equal(choose().combat,true);
+  delete g.forcedDeclarationTurn;
+  drill.faceDown=true;
+  assert.equal(choose().combat,true);
+  act(g,1,choose());
+  assert.equal(choose().uid,attack.uid);
+  act(g,1,choose());
+  assert.equal(g.pendingAttack.uid,attack.uid);
+});
+
+function bojackCombat(seat) {
+  const g=newGame('z');
+  for(const i of [0,1]) {
+    addPlayer(g,String(i),'Player '+i);
+    const deck=playtestDeck(i===seat);
+    if(i===seat) {
+      deck.personalities=['movie-9-bojack-unbound-008-bojack','movie-9-bojack-unbound-009-bojack-the-villainous',
+        'movie-9-bojack-unbound-010-bojack-the-notorious'].map(lookup);
+      deck.sensei=lookup('world-games-149-south-kai-sensei');
+    }
+    act(g,i,{type:'load',deck});
+  }
+  act(g,0,{type:'start'});
+  for(const i of [0,1])act(g,i,{type:'ready'});
+  Object.assign(g,{phase:'Combat',turn:seat,turnNumber:4,combatActor:seat,combatId:2,combatSequence:0});
+  g.players[seat].stages=8;
+  return g;
+}
+
+test('computer uses Bojack Unbound Allies at high MP stages and pays from the attacking Ally',()=>{
+  for(const seat of [0,1])for(const id of ['movie-9-bojack-unbound-006-bujin','movie-9-bojack-unbound-005-zangya']){
+    const g=bojackCombat(seat), p=g.players[seat];
+    const ally=give(g,seat,id,'allies');
+    ally.stages=4;
+    const choose=()=>computerActions(view(g,seat),seat)[0];
+    const move=choose();
+    assert.equal(move.type,'attack');
+    assert.equal(move.from,'allies');
+    assert.equal(move.uid,ally.uid);
+    act(g,seat,move);
+    assert.equal(g.pendingAttack.performerUid,ally.uid);
+    assert.equal(view(g,seat).players[seat].controlledAlly,ally.uid);
+    assert.equal(p.stages,8);
+    assert.equal(ally.stages,2);
+    act(g,1-seat,reply(g,'take'));
+    act(g,1-seat,{type:'passAttack'});
+    assert.equal(choose().type,'passAttack'); // no second use this Combat
+    const punch=give(g,seat,'trunks-011-red-implosion-lunge');
+    assert.equal(choose().uid,punch.uid);
+    act(g,seat,choose());
+    assert.equal(g.pendingAttack.type,'physical');
+  }
+});
+
+test('Bojack control at high stages requires an active Bojack MP and the Ally’s emblem',()=>{
+  const g=bojackCombat(1), p=g.players[1];
+  const ally=give(g,1,'movie-9-bojack-unbound-004-kogu','allies');
+  const other=give(g,1,'saiyan-171-raditz','allies');
+  const canControl=c=>!view(g,1).players[1].cardPowers[c.uid].actions.find(a=>a.key==='control').reason;
+  assert.equal(canControl(ally),true);
+  assert.equal(canControl(other),false);
+  p.personalities[0].blankTurn=g.turnNumber;
+  assert.equal(canControl(ally),false);
+  delete p.personalities[0].blankTurn;
+  p.cardEffects={personalityDisabled:g.combatId};
+  assert.equal(canControl(ally),false);
+  p.stages=1;
+  assert.equal(canControl(other),true);
+});
+
 test('computer checks for a legal opposing target before committing a Blue Setup',()=>{
   const g=computerTable(), p=g.players[1];
   Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
@@ -692,4 +773,17 @@ test('computer trades the Blue Slam anger reduction for Empower only when the re
     assert.equal(g.pendingAttack.empower,anger ? undefined : 1);
     assert.equal(p.anger,anger ? 2 : 0);
   }
+});
+
+test('computer counts the Ally payment for Team Work Kamehameha independently of MP stages',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Declare',turn:1,turnNumber:4});
+  g.players[0].zones.deck.length=10;
+  g.players[1].stages=0;
+  give(g,1,'league-l3-team-work-kamehameha');
+  const choose=()=>computerActions(view(g,1),1)[0];
+  assert.equal(choose().combat,false);
+  const ally=give(g,1,'saiyan-086-chi-chi','allies');
+  ally.stages=4;
+  assert.equal(choose().combat,true);
 });

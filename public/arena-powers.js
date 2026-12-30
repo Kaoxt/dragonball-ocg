@@ -149,7 +149,7 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
       markHand();
       return;
     }
-    // Clearing a search can push the submit button back below a phone's viewport.
+    // A search or a change in screen orientation can push the submit button out of view.
     function revealPanel() {
       requestAnimationFrame(() => {
         if (id === currentId && key === lastView) panel.scrollIntoView({block:'nearest'});
@@ -216,6 +216,7 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
           if (input.checked) selected.add(o.value);
           else selected.delete(o.value);
           update();
+          if (!button.disabled) revealPanel();
         };
         text.textContent = o.label;
         if(power.ordered){

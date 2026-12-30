@@ -1,5 +1,5 @@
 import {arenaCardBack} from './arena-card-back.js';
-import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261229-avatar-colors';
+import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261230-arena-reports';
 import {setupLobbyChat} from './arena-lobby-chat.js?v=20261230-post-actions';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
@@ -8,19 +8,19 @@ import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
-import {setupTablePowerChoices} from './arena-powers.js?v=20261228-regional-deck';
+import {setupTablePowerChoices} from './arena-powers.js?v=20261230-power-choice';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20261228-avatars';
-import {formats, gtRules, validateFormat} from './arena-formats.js?v=20261228-regional-deck';
+import {formats, gtRules, validateFormat} from './arena-formats.js?v=20261230-arena-reports';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
-import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20261228-regional-deck';
-import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261228-regional-deck';
+import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20261230-arena-reports';
+import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261230-arena-reports';
 import { catalog } from './cards/catalog.js';
-import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261229-score-back';
+import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261230-arena-reports';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261226-power-reveal';
-import { newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261229-match-chat';
-import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261229-match-chat';
+import { newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261230-arena-reports';
+import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
@@ -206,7 +206,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20261229-strategy').catch(() => null);
+  const ready = import('./arena-computer.js?v=20261230-arena-reports').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -912,7 +912,8 @@ function renderInspector() {
     !attackPower(c,zone) && ['combat','removed','discard'].includes(plan?.to);
   const quick = legalPlay && !repeat && !handRestriction && !game.pendingAttack && plan && (zone === 'hand' || plan.resolve && ['noncombat','combat'].includes(zone));
   const target = zone === 'hand' ? plan?.to : plan?.afterUse;
-  const mastery = mine && !locked && isCurrent && !combat && !repeat ? game.players[owner].cardPowers?.[c.uid] : null;
+  const powers = mine && !locked && isCurrent && !repeat ? game.players[owner].cardPowers?.[c.uid] : null;
+  const mastery = !combat || (!responding && powers?.actions.some(power=>power.insteadOfAttack)) ? powers : null;
   if (level) dialog.ariaLabel = c.name + ', Level ' + level + ' of ' + stack.length;
   const showDetails = !source || (zone !== 'mp' && zone !== 'allies');
   const details = showDetails ? `<span class="eyebrow">${esc(labels[zone])}${level ? ` · Level ${level}` : ''}</span><h2 id="inspect-name">${esc(hidden ? 'Face-down card' : c.name)}</h2><p class="inspect-meta">${esc(hidden ? 'Hidden card' : c.id)}${c.rested && !hidden ? ' · Used' : ''}${mine && c.faceDown ? ' · Face down' : ''}</p>` : '';

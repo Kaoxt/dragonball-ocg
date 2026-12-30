@@ -1,8 +1,8 @@
 import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=20261228-regional-deck';
-import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard} from './card-rules.js?v=20261228-regional-deck';
+import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard} from './card-rules.js?v=20261230-arena-reports';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, queueCardEffects} from './card-effects.js?v=20261228-regional-deck';
+import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects} from './card-effects.js?v=20261230-arena-reports';
 import {
   personalityCharacter,
   personalityMetadata,
@@ -1145,8 +1145,10 @@ function runPower(g, job) {
 export function controlledPersonality(g, seat) {
   const p = g.players[seat],
     control = readState(p).allyControl;
-  return control && control.combat === (g.combatId ?? g.turnNumber) && (control.forced || p.stages<=1 || has(g,seat,'baby-220-orange-aura-mastery') || ballEffect(g,seat,'ally4') && p.stages<=4) ? p.zones.allies.find(c => c.uid ===
-    control.uid) || mp(p) : mp(p);
+  if (!control || control.combat !== (g.combatId ?? g.turnNumber)) return mp(p);
+  const ally = p.zones.allies.find(c => c.uid === control.uid);
+  return ally && (control.forced || p.stages<=1 || has(g,seat,'baby-220-orange-aura-mastery') ||
+    ballEffect(g,seat,'ally4') && p.stages<=4 || bojackAllyControl(g,seat,ally)) ? ally : mp(p);
 }
 // Current PUR includes permanent Mastery changes; printed PUR X copies the opposing printed rating.
 export function personalityPur(g,seat,c=controlledPersonality(g,seat)) {
@@ -1255,6 +1257,14 @@ export function attackStageCost(g, seat, c, actor, energy, orangeDiscount = fals
   if (energy && p.zones.drills.some(c => !c.faceDown && c.id === 'frieza-072-black-energy-stamina-drill' && !isNamedByGuard(g,c))) cost = 1;
   return cost;
 }
+// Changing the payer does not change who performs the attack or controls Combat.
+// One Ally must be able to cover the entire cost after discounts.
+export function attackStagePayers(player, card, actor, cost, surcharge = 0) {
+  if (compileCard(card).allyPaysAttack)
+    return player.zones.allies.filter(ally => !ally.faceDown && ally.stages >= cost);
+  const available = actor === mp(player) ? player.stages : actor?.stages || 0;
+  return available >= cost + surcharge ? [actor] : [];
+}
 export function prepareAttackPowers(g, seat, attack, c) {
   g.combatStarted = true;
   g.combatPasses = 0;
@@ -1291,40 +1301,44 @@ function setupAttack(g, job) {
     s = c.style,
     energy = attack.type === 'energy',
     actor = attack.from === 'allies' ? p.zones.allies.find(c => c.uid === attack.uid) : controlledPersonality(
-      g, seat),
-    base = printedCost(job.source);
-  let cost = base;
-  if (id === 'trunks-146-orange-style-mastery' && energy) {
-    if (s === 'Orange') cost = Math.max(Math.min(base, 1), base - 1);
-    else if (actor === mp(p)) {
+      g, seat);
+  if (!job.done.cost) {
+    const costFor = discount => attackStageCost(g, seat, job.source, actor, energy, discount);
+    const payers = cost => attackStagePayers(p, job.source, actor, cost);
+    if (id === 'trunks-146-orange-style-mastery' && energy && s !== 'Orange' && actor === mp(p)) {
       const options = [{
           value: 'damage',
           label: '+1 life card of damage'
         }, {
           value: 'cost',
           label: 'Cost 1 less stage (minimum 1)'
-        }].filter(o => p.stages >= (o.value === 'cost' ? Math.max(Math.min(base, 1), base - 1) : base)),
+        }].filter(o => payers(costFor(o.value === 'cost')).length),
         selected = choose(g, job, 'orange', 'Choose Orange Style Mastery’s benefit for this energy attack.',
           options);
       if (selected === null) return false;
       require(selected.length, 'Not enough power stages to pay this attack’s cost.');
       attack.orangeChoice = selected[0];
-      if (attack.orangeChoice === 'cost') cost = Math.max(Math.min(base, 1), base - 1);
     }
-  }
-  cost = attackStageCost(g, seat, job.source, actor, energy, attack.orangeChoice === 'cost');
-  once(job, 'cost', () => {
-    const available = actor === mp(p) ? p.stages : actor.stages;
-    require(available >= cost, 'Not enough power stages to pay this attack’s cost.');
+    const cost = costFor(attack.orangeChoice === 'cost');
+    const eligible = payers(cost);
+    require(eligible.length, compileCard(job.source).allyPaysAttack ?
+      'Choose an Ally with enough stages to pay for this attack.' : 'Not enough power stages to pay this attack’s cost.');
+    const selected = eligible.length === 1 ? eligible :
+      pick(g, job, 'allyPayer', 'Choose an Ally to pay ' + cost + ' stages for this attack.', eligible);
+    if (selected === null) return false;
+    const [payer] = selected;
+    require(payer, 'Choose an eligible Ally.');
     if (cost) {
-      if (actor === mp(p)) {
+      if (payer === mp(p)) {
         p.stages -= cost;
         p.power = null;
-      } else actor.stages -= cost;
+      } else payer.stages -= cost;
       attack.paidStages = cost;
-      note(g, job, 'Paid ' + cost + ' power stage' + (cost === 1 ? '' : 's') + '.');
+      const paid = payer === mp(p) ? 'Paid ' : name(payer) + ' paid ';
+      note(g, job, paid + cost + ' power stage' + (cost === 1 ? '' : 's') + '.');
     }
-  });
+    job.done.cost = true;
+  }
   if (p.mastery) job.source = source(g, seat);
   once(job, 'initial', () => {
     if (id === 'world-games-147-red-style-mastery' && energy) changeAnger(g, job, other, -1);

@@ -111,3 +111,37 @@ test('North Kai announces the Sensei and marks only the opposing Mastery until n
   expect(run.errors).toEqual([]);
  }finally{await run.close();}
 });
+
+test('Majin Buu level 5 shows both powers and lets the player choose ten discards on mobile',async({browser,baseURL})=>{
+ const run=await clients(browser,baseURL,g=>{
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1,combatId:1,combatSequence:0});
+  const p=g.players[1];
+  p.mastery=p.sensei=null;
+  p.personalities=['194-majin-buu','195-majin-buu-the-rotund','196-majin-buu-pink-people-eater','114-majin-buu','151-majin-buu'].map(id=>card('majin-buu-'+id));
+  p.level=5;
+  p.zones.discard=Array.from({length:11},()=>card('saiyan-006-red-lunge-punch'));
+ });
+ const [other,page]=run.pages;
+ try{
+  const before=run.game.players[1].zones.deck.length;
+  await page.locator('.player-field:not(.opponent) [data-zone=mp] .card').click();
+  const dialog=page.locator('#card-zoom');
+  await expect(dialog.getByRole('button',{name:'Use focused physical attack'})).toBeEnabled();
+  const shuffle=dialog.getByRole('button',{name:/Shuffle 10 discarded cards/});
+  await expect(shuffle).toBeInViewport({ratio:0.99});
+  await shuffle.click();
+  const panel=page.locator('#power-response'), choices=panel.getByRole('checkbox');
+  await expect(choices).toHaveCount(11);
+  await expect(other.locator('#power-response input')).toHaveCount(0);
+  const confirm=panel.getByRole('button',{name:'Shuffle',exact:true});
+  for(let i=0;i<10;i++)await choices.nth(i).check();
+  await expect(confirm).toBeInViewport({ratio:0.99});
+  await confirm.click();
+  await expect(panel).toBeHidden();
+  expect(run.game.players[1].zones.deck).toHaveLength(before+10);
+  expect(run.game.players[1].zones.discard).toHaveLength(1);
+  expect(run.game.combatActor).toBe(0);
+  expect(run.game.pendingAttack).toBeFalsy();
+  expect(run.errors).toEqual([]);
+ }finally{await run.close();}
+});

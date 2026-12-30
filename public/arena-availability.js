@@ -1,9 +1,9 @@
 import {catalog} from './cards/catalog.js';
-import {cardPlayPlan, attackPower, defensePower, combatZones, combatCardsIn} from './card-play.js?v=20261228-regional-deck';
-import {compileCard} from './card-rules.js?v=20261228-regional-deck';
-import {nextBlockAttack, attackPhasePlacement, canPlaceInAttackPhase, validateCardUse, validateCardPlacement, setupUseCost, cardPowerPlan, allyControlPlan} from './card-effects.js?v=20261228-regional-deck';
-import {powerPlan, validateTablePlay, tableAttackRestrictions, controlledPersonality, attackStageCost, blackFocusedDefense} from './table-powers.js?v=20261228-regional-deck';
-import {damageTraits, sameDragonBall} from './attack-damage.js?v=20261228-regional-deck';
+import {cardPlayPlan, attackPower, defensePower, combatZones, combatCardsIn} from './card-play.js?v=20261230-arena-reports';
+import {compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {nextBlockAttack, attackPhasePlacement, canPlaceInAttackPhase, validateCardUse, validateCardPlacement, setupUseCost, cardPowerPlan, allyControlPlan} from './card-effects.js?v=20261230-arena-reports';
+import {powerPlan, validateTablePlay, tableAttackRestrictions, controlledPersonality, attackStageCost, attackStagePayers, blackFocusedDefense} from './table-powers.js?v=20261230-arena-reports';
+import {damageTraits, sameDragonBall} from './attack-damage.js?v=20261230-arena-reports';
 const byId = new Map(catalog.map(c => [c.id,c]));
 const attempt = check => { try { return check() !== false; } catch { return false; } };
 
@@ -25,7 +25,10 @@ export function cardCostReason(game,seat,card,zone,attack) {
   const stages = (isMP ? player.stages : controller?.stages || 0) - surcharge;
   if (stages < 0) return stagesNeeded;
   const mpStages = isMP ? stages : player.stages;
-  if (attack && stages < attackStageCost(game,seat,card,controller,attack.type === 'energy',true)) return stagesNeeded;
+  if (attack) {
+    const cost = attackStageCost(game,seat,card,controller,attack.type === 'energy',true);
+    if (!attackStagePayers(player,card,controller,cost,surcharge).length) return stagesNeeded;
+  }
   for (const op of compileCard(card).immediate) {
     if (op.optional) continue;
     if (op.op === 'stages' && op.cost && op.target === 'mp' && mpStages < -op.amount) return stagesNeeded;
@@ -77,7 +80,7 @@ export function availableCards(game, seat) {
   for (const zone of [...combatZones,'dragonballs']) for (const card of zone === 'dragonballs' ? player.zones.dragonballs : combatCardsIn(player,zone)) {
     if (card.faceDown) continue;
     const attack = attackPower(card,zone), plan = cardPowerPlan(game,seat,card,zone);
-    if (plan?.actions.some(a => !a.reason && a.key === 'control')) add(zone,card);
+    if (plan?.actions.some(a => !a.reason && (a.key === 'control' || a.insteadOfAttack))) add(zone,card);
     const action = !!attack || plan?.actions.some(a => !a.reason && a.key !== 'control') ||
       zone === 'hand' && ['Physical Combat','Energy Combat','Event','Combat'].includes(byId.get(card.id)?.type) &&
       compileCard(card).immediate.some(op => !['require','stop','prevent'].includes(op.op));

@@ -1,7 +1,7 @@
-import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20261228-regional-deck';
-import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20261228-regional-deck';
+import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20261230-arena-reports';
+import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20261230-arena-reports';
 import {dragonBallKey} from './dragon-ball-effects.js';
-import {isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20261228-regional-deck';
+import {isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20261230-arena-reports';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { personalityPower, powerChart } from './personality-power.js';
 import { personalityCharacter } from './cards/personality-identity.js';
@@ -121,6 +121,7 @@ function countFor(g, attack, subject) {
     'Vegeta Named card in your discard pile':ownDiscard.filter(c=>/Vegeta/.test(name(c))&&!isPersonality(c)).length,
     "card in your discard pile with 'Tien' in its title":ownDiscard.filter(c=>/Tien/.test(name(c))).length,
     'card in your discard pile with "Heroic" in the title':ownDiscard.filter(c=>/Heroic/.test(name(c))).length,
+    'card in your discard pile with "Kamehameha" in the title':ownDiscard.filter(c=>/Kamehameha/i.test(name(c))).length,
     '"Villains only" card in your discard pile':ownDiscard.filter(c=>/Villains only/i.test(printedRules(c))).length,
     'card with "Flight" in its title in your discard pile':ownDiscard.filter(c=>/Flight/.test(name(c))).length,
     'Ally in play with the Bojack Unbound emblem':all.filter(c=>isPersonality(c)&&/Bojack Unbound/.test(current(c)?.set)).length

@@ -21,6 +21,40 @@ async function clients(browser,baseURL,configure){
  }
  return {game,pages,errors,broadcast,close:()=>Promise.all(pages.map(p=>p.close()))};
 }
+test('Bookworm keeps Confirm Choice reachable for a five-card search and the following banishment',async({browser,baseURL})=>{
+ const run=await clients(browser,baseURL,g=>{
+  g.phase='Declare';g.turn=1;
+  const p=g.players[1];
+  p.personalities[0]=card('kid-buu-101-gohan-the-bookworm');
+  p.zones.deck.splice(0,5,...['saiyan-026-gohans-physical-attack','saiyan-111-gohans-energy-defense',
+   'frieza-015-gohans-temper','frieza-056-gohans-anger-blast','frieza-114-gohan-s-stomp'].map(card));
+  g.players[0].zones.discard=Array.from({length:5},()=>card('saiyan-006-red-lunge-punch'));
+ });
+ const [other,page]=run.pages;
+ const panel=page.locator('#power-response'),choices=panel.getByRole('radio');
+ const confirm=panel.getByRole('button',{name:'Confirm Choice',exact:true});
+ try{
+  await page.setViewportSize({width:660,height:320});
+  await page.getByRole('button',{name:'Enter Combat',exact:true}).click();
+  await expect(choices).toHaveCount(5);
+  await expect(other.locator('#power-response input')).toHaveCount(0);
+  await panel.getByRole('radio',{name:/Gohan.s Physical Attack/}).check();
+  // Check placement before Playwright has a chance to scroll the button into view.
+  await expect(confirm).toBeInViewport({ratio:0.99});
+  await confirm.click();
+  const discard=panel.getByRole('checkbox');
+  await expect(discard).toHaveCount(5);
+  expect(run.game.players[1].zones.hand[0].id).toBe('saiyan-026-gohans-physical-attack');
+  await page.setViewportSize({width:390,height:690});
+  for(const i of [0,1,4])await discard.nth(i).check();
+  await expect(confirm).toBeInViewport({ratio:0.99});
+  await confirm.click();
+  await expect(panel).toBeHidden();
+  expect(run.game.players[0].zones.removed).toHaveLength(3);
+  expect(run.errors).toEqual([]);
+ }finally{await run.close();}
+});
+
 test('Supreme West Kai caps her shuffle at five across searches, then finishes the level 3 effect',async({browser,baseURL})=>{
  const disk=card('frieza-005-red-energy-disk');
  const run=await clients(browser,baseURL,g=>{

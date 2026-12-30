@@ -1,10 +1,11 @@
-import {assess, count, mp} from './arena-computer-plan.js?v=20261229-strategy';
-import {powerChoice} from './arena-computer-choices.js?v=20261229-strategy';
-import {defenseActions} from './arena-computer-defense.js?v=20261229-strategy';
-import {protectedDrills} from './table-powers.js?v=20261228-regional-deck';
-import {attackPower, cardPlayPlan, combatCardsIn, defensePower} from './card-play.js?v=20261228-regional-deck';
+import {assess, count, mp} from './arena-computer-plan.js?v=20261230-arena-reports';
+import {powerChoice} from './arena-computer-choices.js?v=20261230-arena-reports';
+import {defenseActions} from './arena-computer-defense.js?v=20261230-arena-reports';
+import {protectedDrills} from './table-powers.js?v=20261230-arena-reports';
+import {attackPower, cardPlayPlan, combatCardsIn, defensePower} from './card-play.js?v=20261230-arena-reports';
+import {availableCards} from './arena-availability.js?v=20261230-arena-reports';
 import {decisionSeat} from './arena-turn-flow.js?v=20261228-regional-deck';
-import {compileCard, playerCondition, supportedCondition} from './card-rules.js?v=20261228-regional-deck';
+import {compileCard, playerCondition, supportedCondition} from './card-rules.js?v=20261230-arena-reports';
 
 const permanentZones = new Set(['allies', 'noncombat', 'drills', 'dragonballs', 'location']);
 
@@ -62,6 +63,12 @@ function wantsCombat(game,seat,plan) {
   if (game.combatSkipReason) return false;
   const player = game.players[seat], other = game.players[1-seat];
   const budget = game.phase==='Planning' ? plan.afterPowerUp : player.stages;
+  // Preview the opening Attack Phase with the same legality checks as the
+  // table. Hidden piles supply only their lengths for cost and condition checks.
+  const players = game.players.map((p,i)=>({...p, stages:i===seat ? budget : p.stages,
+    zones:{...p.zones, deck:{length:count(p.zones.deck)},
+      hand:i===seat ? p.zones.hand : {length:count(p.zones.hand)}}}));
+  const legal = new Set(availableCards({...game,players,phase:'Combat',combatActor:seat},seat));
   const attacks = [];
   let pressure = 0, guards = 0;
   const red = player.masteryPower;
@@ -73,7 +80,9 @@ function wantsCombat(game,seat,plan) {
       if (from!=='hand') pressure += Math.max(0,plan.effectValue(program.entry.filter(op=>!op.entryRole ||
         /attacker|active player/.test(op.entryRole))));
       const attack = attackPower(card,from);
+      const usable = legal.has(from+':'+card.uid);
       if (attack && !requiresManualEffect(game,seat,card,from,true)) {
+        if (!usable) continue;
         const {damage,cost,life} = plan.attackInfo(card,from,attack);
         if (cost>budget) continue;
         const value = damage + plan.effectValue(program.immediate) + plan.effectValue(program.hit)*.5;
@@ -81,7 +90,7 @@ function wantsCombat(game,seat,plan) {
         if (value>=90 || (life>0 && life>=other.zones.deck.count-3)) return true;
         attacks.push({value,cost});
       } else if (from==='hand' && isBlock(card)) guards++;
-      else if ((from!=='hand' || !permanentZones.has(cardPlayPlan(card)?.to)) &&
+      else if (usable && (from!=='hand' || !permanentZones.has(cardPlayPlan(card)?.to)) &&
           !program.planningOnly && !program.warnings.length)
         pressure += Math.max(0,plan.effectValue(program.immediate));
     }
@@ -184,6 +193,13 @@ function combatActions(game,seat,options,plan) {
     if (control && p.stages<=1 && card.stages>plan.stages)
       add(7+card.stages,{type:'usePower',...fields,key:'control',previousUse:control.previousUse});
     if (attack) {
+      const alternative=available?.actions.find(a=>a.insteadOfAttack && !a.reason);
+      if (alternative) {
+        const value=plan.effectValue(program.insteadOfAttack);
+        add(2+value*(p.zones.deck.count<=6 ? 4 : 1),
+          {type:'usePower',...fields,key:alternative.key,previousUse:alternative.previousUse});
+        if (available.attackReason) continue;
+      }
       if (requiresManualEffect(game,seat,card,from,true)) continue;
       const candidate=attackCandidate(game,seat,plan,card,from,attack);
       if (from!=='allies' || (!available?.attackReason && candidate.cost<=card.stages))

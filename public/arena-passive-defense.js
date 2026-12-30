@@ -1,7 +1,7 @@
-import {cardName, cardRules, defenseShieldRule} from './card-rules.js?v=20261228-regional-deck';
+import {cardName, cardRules, defenseShieldRule} from './card-rules.js?v=20261230-arena-reports';
 import {personalityCharacter} from './cards/personality-identity.js';
-import {isNamedByGuard,setupUseCost,personalityPowersDisabled} from './card-effects.js?v=20261228-regional-deck';
-import {controlledPersonality, gainStages, moveForPower} from './table-powers.js?v=20261228-regional-deck';
+import {isNamedByGuard,setupUseCost,personalityPowersDisabled} from './card-effects.js?v=20261230-arena-reports';
+import {controlledPersonality, gainStages, moveForPower} from './table-powers.js?v=20261230-arena-reports';
 
 // Called after the defender's response and its secondary effects, before damage.
 export function passiveDefense(g, attack, traits) {
@@ -10,6 +10,7 @@ export function passiveDefense(g, attack, traits) {
   const bypass = attack.unstoppable || attack.cardId === 'fusion-050-devious-moves';
   const floating = !bypass && effects?.floatingStops?.find(stop =>
     stop.combat === combat && (!stop.attackType || stop.attackType === attack.type) &&
+    (stop.afterAttack == null || stop.afterAttack !== (attack.effectId || attack.version)) &&
     (!attack.focused || (stop.attackType && !stop.nonFocused && !attack.orangePinpoint)));
   if (floating) return {stops:true, options:[{uid:floating.uid, name:floating.name, zone:'floating'}]};
   if (effects?.shieldsDisabled === combat) return null;

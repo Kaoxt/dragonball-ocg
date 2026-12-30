@@ -366,3 +366,159 @@ test('A negated Event defense still permits manual damage resolution without a s
   assert.equal(g.pendingAttack,undefined);
   assert.equal(g.combatActor,1);
 });
+
+const teamWork='league-l3-team-work-kamehameha';
+const blackBody='infogrames-game-boy-gb6-black-body-destruction';
+const ally=(stages,id='saiyan-158-goku')=>({...card(id),stages});
+test('Team Work Kamehameha cannot charge the MP or pool stages across Allies',()=>{
+  for(const seat of [0,1]){
+    const g=table(seat),p=g.players[seat],attack=card(teamWork);
+    p.zones.hand.push(attack);
+    for(const allies of [[],[ally(2),ally(3)],[{...ally(7),faceDown:true}]]){
+      p.zones.allies=allies;
+      assert.equal(offered(g,seat,attack),false);
+      const before=structuredClone(g);
+      assert.throws(()=>act(g,seat,{type:'play',uid:attack.uid}),/Ally/);
+      assert.deepEqual(g,before);
+      assert.throws(()=>act(g,seat,{type:'attack',from:'hand',uid:attack.uid}),/Ally/);
+      assert.deepEqual(g,before);
+    }
+  }
+});
+
+test('Team Work Kamehameha charges only the selected eligible Ally before the opponent responds',()=>{
+  const g=table(),p=g.players[0],a=ally(4),b=ally(6,'saiyan-164-gohan'),low=ally(3,'saiyan-082-tien');
+  p.stages=0;
+  p.zones.allies=[a,low,b];
+  const attack=card(teamWork);
+  p.zones.hand.push(attack);
+  assert.equal(offered(g,0,attack),true);
+  act(g,0,{type:'play',uid:attack.uid});
+  assert.equal(g.pendingPower.key,'allyPayer');
+  assert.deepEqual(g.pendingPower.options.map(o=>o.value),[a.uid,b.uid]);
+  assert.equal(view(g,1).pendingPower.options,undefined);
+  assert.throws(()=>answer(g,low.uid),/eligible/);
+  assert.throws(()=>answer(g,a.uid,b.uid),/required number/);
+  answer(g,b.uid);
+  assert.ok(!g.pendingPower);
+  assert.equal(g.pendingAttack.paidStages,4);
+  assert.equal(g.pendingAttack.performerUid,p.personalities[0].uid);
+  assert.deepEqual(p.zones.allies.map(c=>c.stages),[4,3,2]);
+  assert.equal(p.stages,0);
+  defend(g);
+  assert.equal(g.lastDamage.life,10);
+  assert.ok(p.zones.discard.includes(attack));
+});
+
+test('Orange Mastery offers only affordable Team Work choices and still charges an Ally',()=>{
+  const g=table(1),p=g.players[1];
+  p.mastery=card('trunks-146-orange-style-mastery');
+  p.zones.allies=[ally(3)];
+  const attack=card(teamWork);
+  p.zones.hand.push(attack);
+  assert.ok(offered(g,1,attack));
+  act(g,1,{type:'play',uid:attack.uid});
+  assert.deepEqual(g.pendingPower.options.map(o=>o.value),['cost']);
+  answer(g,'cost');
+  assert.equal(p.stages,8);
+  assert.equal(p.zones.allies[0].stages,0);
+  assert.equal(g.pendingAttack.paidStages,3);
+  defend(g);
+  assert.equal(g.lastDamage.life,10);
+});
+
+function levelFive(g,seat){
+  const p=g.players[seat];
+  p.personalities=['194-majin-buu','195-majin-buu-the-rotund','196-majin-buu-pink-people-eater','114-majin-buu','151-majin-buu'].map(id=>card('majin-buu-'+id));
+  p.level=5;
+  p.zones.discard=Array.from({length:12},()=>card(physical));
+  return p.personalities[4];
+}
+test('Majin Buu level 5 may shuffle ten chosen discards instead of attacking, once per Combat',()=>{
+  for(const seat of [0,1]){
+    const g=table(seat),buu=levelFive(g,seat),p=g.players[seat];
+    const ability=()=>view(g,seat).players[seat].cardPowers[buu.uid].actions.find(a=>a.insteadOfAttack);
+    assert.equal(ability().reason,'');
+    const before=p.zones.deck.length;
+    act(g,seat,{type:'usePower',from:'mp',uid:buu.uid,key:'card',previousUse:0});
+    assert.ok(!g.pendingAttack);
+    assert.equal(g.pendingPower.min,10);
+    assert.equal(g.pendingPower.max,10);
+    const choices=g.pendingPower.options.map(o=>o.value);
+    assert.throws(()=>answer(g,...choices.slice(1)),/required number/);
+    answer(g,...choices.slice(2));
+    assert.equal(p.zones.deck.length,before+10);
+    assert.equal(p.zones.discard.length,2);
+    assert.equal(g.combatActor,1-seat);
+    assert.ok(!g.pendingAttack && !g.pendingPower);
+    act(g,1-seat,{type:'passAttack'});
+    assert.match(ability().reason,/Already used/);
+    assert.throws(()=>act(g,seat,{type:'attack',uid:buu.uid,from:'mp'}),/already been used/);
+  }
+});
+test('Majin Buu level 5 can still use the focused attack without also shuffling',()=>{
+  const g=table(),buu=levelFive(g,0),p=g.players[0];
+  act(g,0,{type:'attack',from:'mp',uid:buu.uid});
+  assert.equal(g.pendingAttack.focused,true);
+  assert.ok(!g.pendingPower);
+  defend(g);
+  assert.equal(g.lastDamage.stages,8);
+  assert.equal(g.lastDamage.life,2);
+  assert.equal(p.zones.discard.length,12);
+  act(g,1,{type:'passAttack'});
+  assert.throws(()=>act(g,0,{type:'usePower',from:'mp',uid:buu.uid,key:'card',previousUse:buu.lastPowerVersion}),/Already used/);
+});
+
+test('Black Body Destruction discards one opposing card with a declared Tokui-Waza on attack or physical block, then is banished',()=>{
+  for(const asBlock of [false,true])for(const tokui of ['Black','Orange','']){
+    const seat=asBlock?1:0,g=table(),p=g.players[seat],other=g.players[1-seat];
+    p.tokui=tokui;
+    other.zones.hand=[card(energy),card(physical)];
+    const before=new Set(other.zones.hand.map(c=>c.uid));
+    if(asBlock){
+      play(g,physical);
+      defend(g,blackBody);
+      assert.equal(g.lastDamage.blocked,true);
+    }else{
+      play(g,blackBody);
+      assert.ok(!g.pendingPower);
+      assert.equal(other.zones.hand.length,tokui?1:2);
+      defend(g,block);
+    }
+    assert.ok(!g.pendingPower && !g.pendingAttack);
+    assert.equal(other.zones.hand.length,tokui?1:2);
+    assert.equal(other.zones.discard.filter(c=>before.has(c.uid)).length,tokui?1:0);
+    assert.equal(p.zones.removed.filter(c=>c.id===blackBody).length,1);
+  }
+});
+test('Black Body Destruction handles an empty opposing hand without a prompt and cannot block energy',()=>{
+  const g=table();
+  g.players[0].tokui='Black';
+  play(g,blackBody);
+  defend(g);
+  assert.equal(g.players[0].zones.removed[0].id,blackBody);
+  const other=card(blackBody);
+  g.players[0].zones.hand=[other];
+  play(g,energy);
+  assert.equal(offered(g,0,other),false);
+});
+
+test('the computer considers Buu’s recovery at low life and when it cannot perform a physical attack',()=>{
+  for(const restricted of [false,true]){
+    const g=table(1),buu=levelFive(g,1),p=g.players[1];
+    if(restricted){
+      p.cardEffects={uses:{},modifiers:[],forbiddenAttack:'physical',forbiddenSequence:g.combatSequence};
+      assert.match(view(g,1).players[1].cardPowers[buu.uid].attackReason,/prevents physical/);
+      assert.ok(!computer(g,1).some(move=>move.type==='attack' && move.uid===buu.uid));
+    }else p.zones.deck.length=1;
+    const before=p.zones.deck.length;
+    const [move]=computer(g,1);
+    assert.equal(move.type,'usePower');
+    act(g,1,move);
+    const [choice]=computer(g,1);
+    assert.equal(choice.values.length,10);
+    act(g,1,choice);
+    assert.equal(p.zones.deck.length,before+10);
+    assert.ok(!g.pendingAttack && !g.pendingPower);
+  }
+});

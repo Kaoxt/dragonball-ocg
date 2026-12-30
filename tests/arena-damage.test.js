@@ -33,6 +33,51 @@ test('Score AT uses rating bands, equal ratings, the I/A cap and Z special ratin
  assert.equal(attackTable(6000000,7300000),0);assert.equal(attackTable('Z',0),2);
  assert.equal(attackTable(null,1000),null);
 });
+const gohanKamehameha = 'kraft-k1-gohan-s-kamehameha';
+test('Gohan’s Kamehameha counts only matching titles in its owner’s discard and resolves for the computer',()=>{
+ for(const seat of [0,1])for(const copies of [0,2]){
+  const g=table(),p=g.players[seat],q=g.players[1-seat],c=copy(gohanKamehameha);
+  g.turn=g.combatActor=seat;
+  p.mastery=q.mastery=null;
+  p.zones.hand=[c];q.zones.hand=[];
+  p.zones.discard=[copy('frieza-005-red-energy-disk'),...Array.from({length:copies},()=>copy(gohanKamehameha))];
+  p.zones.removed=[copy(gohanKamehameha)];
+  q.zones.discard=[copy(gohanKamehameha)];
+  const expected=4+copies;
+  assert.equal(view(g,seat).attackPreviews[c.uid],'If unblocked · '+expected+' life cards');
+  act(g,seat,{type:'attack',from:'hand',uid:c.uid});
+  assert.equal(p.stages,3);
+  assert.equal(p.anger,1);
+  assert.equal(g.pendingAttack.focused,true);
+  const defender=view(g,1-seat);
+  assert.equal(defender.pendingAttack.damageEstimate.life,expected);
+  const response=computerActions(defender,1-seat)[0];
+  assert.deepEqual(response,reply(g,'take'));
+  act(g,1-seat,response);
+  assert.equal(q.zones.deck.length,30-expected);
+  assert.equal(g.lastDamage.life,expected);
+  assert.equal(g.pendingAttack,undefined);
+ }
+});
+test('Gohan’s Kamehameha stacks with Orange Style Mastery and still allows typed blocks',()=>{
+ for(const block of [false,true]){
+  const g=table(),[p,q]=g.players;
+  p.mastery=copy('trunks-146-orange-style-mastery');p.tokui='Orange';q.mastery=null;
+  p.personalities[0]=copy('kid-buu-101-gohan-the-bookworm');
+  q.personalities[0]=copy('movie-9-bojack-unbound-008-bojack');
+  p.zones.discard=[copy('league-l3-team-work-kamehameha'),copy('frieza-002-orange-kamehameha-attack')];
+  q.zones.hand=block?[copy('saiyan-120-nappas-energy-aura')]:[];
+  attack(g,gohanKamehameha);
+  act(g,0,{type:'powerChoice',id:g.pendingPower.id,values:['damage']});
+  const defender=view(g,1);
+  assert.equal(defender.pendingAttack.damageEstimate.life,7);
+  const response=computerActions(defender,1)[0];
+  assert.equal(response.choice,block?'card':'take');
+  act(g,1,response);
+  assert.equal(g.lastDamage.life,block?0:7);
+  assert.equal(q.zones.deck.length,block?30:23);
+ }
+});
 const doubleBarrel = 'baby-030-blue-double-barrel';
 test('Blue Double Barrel previews and deals 10 life cards for either seat, even against Vegeta',()=>{
  for(const seat of [0,1]) {
@@ -684,6 +729,82 @@ test('focused and unpreventable attacks spend all matching shields and still dea
     play(g, 0, {type:'attack'}, punch);
     take(g, 1);
     assert.equal(g.lastDamage.blocked, false, 'the Drill was spent too');
+  }
+});
+
+const gokusFlight='kid-buu-saga-previews-01-gokus-flight';
+const majinBuu='majin-buu-194-majin-buu';
+test('Majin Buu discards Goku’s Flight after one block, and old spent copies cannot defend again',()=>{
+  const g=combatTable(),p=g.players[1],c=copy(gokusFlight);
+  p.personalities[0]=copy(majinBuu);
+  p.tokui='Black';
+  p.zones.hand=[c];
+  g.players[0].zones.hand=[];
+  attack(g,'frieza-005-red-energy-disk');
+  const computer=()=>computerActions(view(g,1),1)[0];
+  assert.deepEqual(computer(),reply(g,'card',{from:'hand',uid:c.uid}));
+  act(g,1,computer());
+  act(g,1,computer());
+  assert.equal(g.lastDamage.blocked,true);
+  assert.equal(p.anger,1);
+  assert.ok(p.zones.discard.includes(c));
+  assert.ok(!p.zones.combat.includes(c));
+  act(g,1,{type:'passAttack'});
+  const spent=copy(gokusFlight);
+  p.zones.combat.push(spent);
+  attack(g,punch);
+  assert.ok(!view(g,1).players[1].availableCards.includes('combat:'+spent.uid));
+  assert.throws(()=>act(g,1,reply(g,'card',{from:'combat',uid:spent.uid})),/cannot respond/);
+  assert.deepEqual(computer(),reply(g,'take'));
+  act(g,1,computer());
+  assert.equal(g.lastDamage.blocked,false);
+});
+test('Goku’s Flight goes to the bottom when Goku performs it, even when leveling ends Ally control',()=>{
+  const g=combatTable(),p=g.players[1],ally=copy('saiyan-158-goku');
+  p.personalities[0]=copy(majinBuu);
+  p.tokui='';p.stages=1;p.anger=4;
+  p.zones.allies=[ally];
+  p.tablePowers={allyControl:{uid:ally.uid,combat:g.combatId}};
+  const deck=p.zones.deck.map(c=>c.uid);
+  attack(g,punch);
+  defend(g,gokusFlight);
+  act(g,1,{type:'powerChoice',id:g.pendingPower.id,values:['1']});
+  assert.equal(p.level,2);
+  assert.equal(p.tablePowers.allyControl,undefined);
+  assert.equal(p.zones.deck.at(-1).id,gokusFlight);
+  assert.deepEqual(p.zones.deck.slice(0,-1).map(c=>c.uid),deck);
+  assert.equal(g.pendingPower,undefined);
+});
+test('Freestyle Goku’s Flight applies to the next incoming attack only, including after a reload',()=>{
+  for(const next of [punch,'frieza-005-red-energy-disk',focused,'manual','end']){
+    let g=combatTable();
+    g.players[1].tokui='Freestyle';
+    g.players[1].personalities[0]=copy(majinBuu);
+    attack(g,focused);
+    const before=g.players[0].anger;
+    defend(g,gokusFlight);
+    act(g,1,{type:'powerChoice',id:g.pendingPower.id,values:['0']});
+    assert.equal(g.lastDamage.blocked,false,'a general block cannot stop a Focused attack');
+    assert.equal(g.players[0].anger,before+1);
+    g=JSON.parse(JSON.stringify(g));
+    act(g,1,{type:'passAttack'});
+    if(next==='end'){
+      act(g,0,{type:'passAttack'});
+      assert.equal(g.players[1].cardEffects.floatingStops,undefined);
+      continue;
+    }
+    attack(g,next==='manual'?punch:next);
+    assert.equal(view(g,1).pendingAttack.passiveStop,next!==focused);
+    if(next==='manual')act(g,1,reply(g,'manual'));
+    else {
+      take(g,1);
+      assert.equal(g.lastDamage.blocked,next!==focused);
+      act(g,1,{type:'passAttack'});
+    }
+    attack(g,punch);
+    assert.equal(view(g,1).pendingAttack.passiveStop,false);
+    take(g,1);
+    assert.equal(g.lastDamage.blocked,false);
   }
 });
 
