@@ -1111,3 +1111,62 @@ test('format chooser filters searches on direct creation and cancels without add
   await expect.poll(()=>state.data.decks.at(-1)?.format).toBe(format);
  }
 });
+
+test('Deck Image previews before downloads finish and only reuses complete, unchanged exports', async({page})=>{
+ const deck=sample().decks[0];
+ const punch=snapshot(byId.get('saiyan-006-red-lunge-punch'));
+ deck.cards=[{...punch,qty:3}];
+ deck.senseiDeck=[punch];
+ await account(page,{active:deck.id,decks:[deck]});
+ await page.route('**/api/decks?share=example',route=>route.fulfill({json:{deck}}));
+ const gate=Promise.withResolvers();
+ const requests=[];
+ await page.route('**/assets/cards/**',async route=>{
+  const path=new URL(route.request().url()).pathname;
+  requests.push(path);
+  if(path.includes('red-lunge-punch'))await gate.promise;
+  await route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="50" height="70"><rect width="50" height="70" fill="#ca1033"/></svg>'});
+ });
+ await page.goto('/decks/shared.html?id=example',{waitUntil:'domcontentloaded'});
+ const dialog=page.locator('#deck-tool-dialog'),preview=dialog.locator('.deck-poster-preview');
+ const link=dialog.locator('.deck-poster-download');
+ const open=async()=>{
+  await page.locator('#tools-menu summary').click();
+  await page.locator('button[data-tool=poster]').click();
+ };
+ const close=async()=>{
+  await dialog.locator('.site-close').click();
+  await expect(dialog).toHaveCount(0);
+ };
+ try{
+  await open();
+  await expect(preview.locator('canvas')).toBeVisible();
+  await expect(preview.locator('canvas')).toHaveAccessibleName(/3 × Red Lunge Punch.*1 × Red Lunge Punch/);
+  await expect.poll(()=>dialog.locator('progress').evaluate(el=>el.value)).toBe(2);
+  await expect(link).toBeHidden();
+  await dialog.getByText('Zoom in').click();
+  await expect(preview).toHaveClass(/zoomed/);
+ }finally{gate.resolve();}
+ await expect(link).toBeVisible();
+ await expect(preview.locator('img')).toBeVisible();
+ await expect(preview).toHaveClass(/zoomed/);
+ expect(requests.filter(p=>p.includes('red-lunge-punch'))).toHaveLength(1);
+ const firstRequests=requests.length;
+ await close();
+ // A second open must be independent of the network and the PNG encoder.
+ await page.evaluate(()=>{
+  const original=HTMLCanvasElement.prototype.toBlob;
+  window.encodes=0;
+  HTMLCanvasElement.prototype.toBlob=function(...args){window.encodes++;return original.apply(this,args);};
+ });
+ await open();
+ await expect(link).toBeVisible();
+ expect(await page.evaluate(()=>window.encodes)).toBe(0);
+ expect(requests).toHaveLength(firstRequests);
+ await close();
+ await page.evaluate(()=>{document.documentElement.dataset.cardView='classic';});
+ await open();
+ await expect(link).toBeVisible();
+ expect(await page.evaluate(()=>window.encodes)).toBe(1);
+ expect(requests.some(p=>p.includes('/restored/')&&p.includes('red-lunge-punch'))).toBe(true);
+});

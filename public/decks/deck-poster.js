@@ -191,46 +191,89 @@ async function image(src, signal) {
   });
 }
 
-async function render(model, progress, signal) {
+// Keep the initial label inside the final face so loading never changes
+// the edges or quantity badges in the exported PNG.
+function placeholder(ctx, {row,x,y}) {
+  ctx.beginPath();
+  ctx.roundRect(x+3,y+3,94,134,6);
+  ctx.fillStyle = '#24272d';
+  ctx.fill();
+  const words = row.name.split(/\s+/);
+  const middle = Math.ceil(words.length / 2);
+  text(ctx,words.slice(0,middle).join(' '),x+50,y+54,'700 12px '+ui,84);
+  text(ctx,words.slice(middle).join(' '),x+50,y+70,'700 12px '+ui,84);
+  text(ctx,'× '+row.qty,x+50,y+107,'700 18px '+ui,84,'#ffb7c5');
+}
+
+async function render(model, progress, signal, canvas, showPreview) {
   const plan = layout(model.rows);
-  const [logo] = await Promise.all([
-    image('/assets/news/navigation-logo-456.webp', signal),
-    document.fonts.load(heading).catch(() => {}),
-    document.fonts.load('700 15px ' + ui).catch(() => {})
-  ]);
-  if (signal.aborted) return;
-  const canvas = document.createElement('canvas');
   const scale = Math.min(5, 3200 / plan.width, 3200 / plan.height);
   canvas.width = Math.ceil(plan.width * scale);
   canvas.height = Math.ceil(plan.height * scale);
-  try {
-    const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
-    ctx.imageSmoothingQuality = 'high';
-    const cells = frame(ctx, model, logo, plan);
-    let missing = 0;
-    // Consume images in a small pool so mobile browsers don't need to
-    // decode and retain a whole deck of high-resolution art concurrently.
-    async function worker() {
-      while (!signal.aborted && cells.length) {
-        const cell = cells.shift();
-        const art = await image(cell.row.image, signal);
-        if (signal.aborted) return;
-        if (!art) missing++;
-        paintCard(ctx, cell, art);
-        art?.removeAttribute('src');
-        progress.value++;
-      }
-    }
-    await Promise.all(Array.from({length:4}, worker));
-    if (signal.aborted) return;
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw Error('Image export failed');
-    return {blob, width:canvas.width, height:canvas.height, missing};
-  } finally {
-    canvas.width = canvas.height = 0;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  ctx.imageSmoothingQuality = 'high';
+
+  // One draw source per edition/Backer URL, even across multiple zones.
+  const groups = new Map(model.rows.map(row => [row.image, []]));
+  const loaded = new Map();
+  for (const img of document.images) {
+    if (img.complete && img.naturalWidth) loaded.set(img.currentSrc, img);
   }
+  const existing = src => src ? loaded.get(new URL(src, location.href).href) : undefined;
+  const queue = [...groups.keys()].map(src => ({src, img:existing(src)}));
+  const logoPath = '/assets/news/navigation-logo-456.webp';
+
+  // Start fetching the first cards while the logo and typefaces load.
+  const ready = Promise.all([
+    existing(logoPath) || image(logoPath, signal),
+    document.fonts.load(heading).catch(() => {}),
+    document.fonts.load('600 14px ' + ui).catch(() => {}),
+    document.fonts.load('700 15px ' + ui).catch(() => {})
+  ]).then(([logo]) => {
+    if (signal.aborted) return;
+    for (const cell of frame(ctx, model, logo, plan)) {
+      placeholder(ctx, cell);
+      groups.get(cell.row.image).push(cell);
+    }
+    showPreview();
+  });
+  // Start transfers before painting already-visible gallery cards. Keep
+  // decoding bounded on phones and never detach the gallery's own images.
+  let missing = 0;
+  async function paint({src,img}) {
+    const art = img || await image(src, signal);
+    // Let the browser decode off the main thread before drawing. Some
+    // browsers reject decode() for a loaded SVG, which can still be drawn.
+    await Promise.all([ready, art?.decode().catch(() => {})]);
+    if (signal.aborted) return;
+    for (const cell of groups.get(src)) {
+      if (!art) missing++;
+      paintCard(ctx, cell, art);
+      progress.value++;
+    }
+    if (!img) art?.removeAttribute('src');
+  }
+  function workers(items, limit) {
+    return Array.from({length:Math.min(limit, items.length)}, async () => {
+      while (!signal.aborted && items.length) await paint(items.shift());
+    });
+  }
+  await Promise.all([
+    ready,
+    ...workers(queue.filter(item => !item.img), 8),
+    ...workers(queue.filter(item => item.img), 2)
+  ]);
+  if (signal.aborted) return;
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw Error('Image export failed');
+  return {blob, width:canvas.width, height:canvas.height, missing};
 }
+
+// One successful export per tab. Never persist private decks, cache failed
+// art, or reuse a poster after an edit, a card-view switch or a sign-out.
+let lastPoster;
+window.addEventListener('dragon:auth-signed-out', () => { lastPoster = null; });
 
 export function mount(root, model, signal) {
   if (!model.rows.length) {
@@ -245,19 +288,29 @@ export function mount(root, model, signal) {
       <a class="tool-button primary deck-poster-download" hidden>Download PNG</a>
     </div>
     <progress aria-label="Preparing deck image"></progress>
-    <div class="deck-poster-preview" hidden><img alt=""></div>
+    <div class="deck-poster-preview" hidden><canvas role="img"></canvas><img hidden alt=""></div>
   </section>`;
   const status = root.querySelector('.deck-poster-status');
   const progress = root.querySelector('progress');
   const preview = root.querySelector('.deck-poster-preview');
+  const canvas = preview.querySelector('canvas');
   const img = preview.querySelector('img');
   const download = root.querySelector('.deck-poster-download');
   const zoom = root.querySelector('.deck-poster-zoom');
   const retry = root.querySelector('.deck-poster-retry');
   img.alt = model.name + ' — ' + model.rows.map(row => row.qty + ' × ' + row.name).join(', ');
+  canvas.setAttribute('aria-label', img.alt);
+  const key = JSON.stringify([model.name, model.author, model.style, model.format, model.rows]);
   download.download = (model.name.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'deck') + '.png';
   let url;
+  function releaseCanvas() {
+    canvas.hidden = true;
+    canvas.width = canvas.height = 0;
+  }
   function clear() {
+    releaseCanvas();
+    img.hidden = true;
+    img.onload = null;
     img.removeAttribute('src');
     download.removeAttribute('href');
     if (url) URL.revokeObjectURL(url);
@@ -281,10 +334,24 @@ export function mount(root, model, signal) {
     progress.value = 0;
     status.textContent = 'Preparing deck image…';
     try {
-      const result = await render(model, progress, signal);
+      const cached = lastPoster?.key === key && performance.now() < lastPoster.expires;
+      canvas.hidden = cached;
+      if (!cached) lastPoster = null;
+      const result = cached ? lastPoster.result : await render(model, progress, signal, canvas, () => {
+        preview.hidden = zoom.hidden = false;
+        status.textContent = 'Loading card artwork…';
+      });
       if (signal.aborted) return;
       const {blob, width, height, missing} = result;
+      if (!missing && !cached) lastPoster = {key, result, expires:performance.now() + 300000};
+      progress.value = progress.max;
       url = URL.createObjectURL(blob);
+      // Keep the progressively painted canvas visible until the long-press
+      // and download image has loaded. Only one full-size surface stays open.
+      img.onload = () => {
+        img.hidden = false;
+        releaseCanvas();
+      };
       img.src = download.href = url;
       preview.hidden = zoom.hidden = download.hidden = false;
       retry.hidden = !missing;
@@ -293,6 +360,8 @@ export function mount(root, model, signal) {
         : `${width} × ${height} px`;
     } catch {
       if (signal.aborted) return;
+      clear();
+      preview.hidden = zoom.hidden = true;
       status.textContent = 'Could not create the deck image. Please try again.';
       retry.hidden = false;
     } finally {
