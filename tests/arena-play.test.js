@@ -34,6 +34,35 @@ test('automatic Draw uses the authoritative step once, resumes partial draws, an
  assert.equal(g.players[owner].zones.deck.length,0);
  assert.equal(g.status,'finished');assert.equal(g.winner,1-owner);
 });
+test('Z Focused draws the next three in order for either player and the defender without reordering',()=>{
+ const ids=cards=>cards.map(card=>card.uid);
+ for(const first of [0,1]){
+  const g=newGame('z');
+  g.computerSeat=1;
+  for (const seat of [0,1]) {
+   addPlayer(g,String(seat),seat?'Computer':'Player');
+   act(g,seat,{type:'load',deck:playtestDeck(seat!==first)});
+  }
+  act(g,0,{type:'start'});
+  for(const seat of [0,1])act(g,seat,{type:'ready'});
+  assert.equal(g.turn,first);
+  const before=g.players.map(p=>ids(p.zones.deck));
+  const state=view(g,first);
+  act(g,first,first ? computerActions(state,first)[0] : automaticDrawAction(state,first).action);
+  assert.equal(g.phase,'Planning');
+  assert.equal(g.pendingPower,undefined);
+  assert.deepEqual(ids(g.players[first].zones.hand),before[first].slice(0,3));
+  assert.deepEqual(ids(g.players[1-first].zones.deck),before[1-first]);
+  for(const combat of [undefined,undefined,true])act(g,first,{type:'turnAction',expectedVersion:g.version,combat});
+  assert.equal(g.phase,'Combat');
+  assert.equal(g.pendingPower,undefined);
+  for(const seat of [0,1]){
+   assert.deepEqual(ids(g.players[seat].zones.hand),before[seat].slice(0,3));
+   assert.deepEqual(ids(g.players[seat].zones.deck),before[seat].slice(3));
+   assert.deepEqual(view(g,1-seat).players[seat].zones.hand,{count:3});
+  }
+ }
+});
 test('Battle Log labels distinguish public damage, defense, draw and chat',()=>{
  for(const [message,kind] of [
   ['used Red Energy Disk for an energy attack. Bob may respond.','attack'],

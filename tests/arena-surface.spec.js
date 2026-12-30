@@ -606,6 +606,83 @@ test('Sensei setup offers an explicit swap or skip and preserves Piccolo choices
   expect(chosen.zones.senseiDeck.some(c=>c.uid===uid)).toBe(true);
 });
 
+async function openFocusedPlaytest(page) {
+  test.setTimeout(60000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const {playtestDeck,gtPracticeDeck}=await import('../public/practice-deck.js');
+  const mine={...playtestDeck(),id:'mine',name:'Goku',format:'z',senseiDeck:[],updatedAt:'2026-04-21'};
+  const other={...gtPracticeDeck(),id:'other',name:'Trunks',format:'gt',senseiDeck:[],updatedAt:'2026-01-01'};
+  await page.route('**/api/decks',r=>r.fulfill({json:{data:{active:'mine',decks:[other,mine]}}}));
+  await page.goto('/arena/');
+  const deck=page.getByRole('combobox',{name:'Your deck',exact:true});
+  await expect(deck).toHaveValue('mine');
+  await page.locator('#open-practice').click();
+  const format=page.getByRole('combobox',{name:'Rules format',exact:true});
+  await expect(format).toHaveValue('z');
+  await expect(format).toHaveAccessibleDescription(/Z cards only\. Draw 3 and keep 1/);
+  return {deck,format};
+}
+
+test('Z Focused Playtest draws the top three directly for player and defender',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const {deck,format}=await openFocusedPlaytest(page);
+  await deck.selectOption('other');
+  await expect(format).toHaveValue('gt');
+  await expect(page.locator('#computer-deck option:checked')).toHaveText('Baby · GT Practice Deck');
+  await deck.selectOption('@practice');
+  await expect(format).toHaveValue('expanded');
+  await deck.selectOption('mine');
+  await expect(format).toHaveValue('z');
+  await expect(page.locator('#computer-deck option:checked')).toHaveText('Vegeta · Practice Deck');
+  await page.getByRole('button',{name:'Start Playtest',exact:true}).click();
+  const game=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game);
+  const ids=cards=>cards.map(card=>card.uid);
+  await expect(page.locator('#setup-bar .setup-format')).toHaveText('Z Focused');
+  await expect(page.locator('#advancement-choice')).toHaveCount(0);
+  const before=(await game()).players.map(p=>ids(p.zones.deck));
+  await page.locator('#start-practice-match').click();
+  await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning',{timeout:12000});
+  await expect(page.locator('#hand .card')).toHaveCount(3);
+  await expect(page.locator('.draw-order')).toHaveCount(0);
+  await page.locator('#turn-bar').getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.locator('#turn-bar .phase-name')).toHaveText('Declare');
+  await page.locator('#turn-bar').getByRole('button',{name:'Enter Combat',exact:true}).click();
+  await expect(page.locator('.opponent .hand-size')).toHaveText('3');
+  const combat=await game();
+  expect(combat.format).toBe('z');
+  expect(combat.pendingPower).toBeUndefined();
+  for(const seat of [0,1]) {
+    expect(ids(combat.players[seat].zones.hand)).toEqual(before[seat].slice(0,3));
+    expect(ids(combat.players[seat].zones.deck)).toEqual(before[seat].slice(3));
+  }
+});
+
+test('Z Focused deck respects an explicit Expanded override until leaving the match',async({page})=>{
+  const {deck,format}=await openFocusedPlaytest(page);
+  await format.selectOption('expanded');
+  await deck.selectOption('@practice');
+  await deck.selectOption('mine');
+  const refreshed=page.waitForResponse('**/api/decks');
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await refreshed;
+  await page.locator('#close-lobby-options').click();
+  await page.locator('#open-practice').click();
+  await expect(format).toHaveValue('expanded');
+  await page.getByRole('button',{name:'Start Playtest',exact:true}).click();
+  await page.locator('#start-practice-match').click();
+  await expect(page.locator('.draw-order button')).toHaveCount(6,{timeout:12000});
+  await page.getByRole('button',{name:'Draw 3',exact:true}).click();
+  await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
+  await page.locator('#concede').click();
+  await page.locator('#confirm-concede').click();
+  await page.locator('.results-proceed').click();
+  await page.locator('[data-results=close]').click();
+  await page.locator('[data-return-lobby]').click();
+  await page.locator('#open-practice').click();
+  await expect(deck).toHaveValue('mine');
+  await expect(format).toHaveValue('z');
+});
+
 test('Playtest loads two independent My Decks and keeps the computer deck through refresh',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
