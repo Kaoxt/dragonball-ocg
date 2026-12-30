@@ -80,6 +80,7 @@ test('lobby chat syncs tags, edits, deletion and image attachments between membe
 
     const row = client => client.locator('#lobby-messages .message').filter({hasText:'@' + name});
     await expect(row(recipient).getByRole('button',{name:/^(Edit|Delete)$/})).toHaveCount(0);
+    await row(page).hover();
     await row(page).getByRole('button',{name:'Edit',exact:true}).click();
     await expect(input).toHaveValue(message);
     await expect(send).toHaveText('Save');
@@ -93,6 +94,7 @@ test('lobby chat syncs tags, edits, deletion and image attachments between membe
     expect(await inbox()).toMatchObject({unreadCount:0,notifications:[{id:notice.id}]});
 
     page.once('dialog',dialog=>dialog.accept());
+    await row(page).hover();
     await row(page).getByRole('button',{name:'Delete',exact:true}).click();
     for (const client of [page,recipient]) await expect(row(client)).toHaveCount(0,{timeout:20000});
     expect(await inbox()).toMatchObject({unreadCount:0,notifications:[]});

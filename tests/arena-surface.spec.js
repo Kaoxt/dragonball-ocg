@@ -883,6 +883,81 @@ for (const width of [360,1280]) test(`Lobby Chat lists current viewers independe
   expect(await messages.evaluate(el=>el.scrollTop>0 && el.scrollHeight-el.clientHeight-el.scrollTop<2)).toBe(true);
 });
 
+test.describe('Lobby Chat message actions',()=>{
+  test.beforeEach(async({page})=>{
+    await page.route('**/api/arena-lobby',route=>route.fulfill({json:{
+      members:[],guests:0,online:2,canPost:true,signedIn:true,
+      messages:[
+        {id:1,at:123,name:'Me',text:'Anyone playing?',canEdit:true},
+        {id:2,at:456,name:'Pat',text:'Ready!',canEdit:false}
+      ]
+    }}));
+    await page.goto('/arena/');
+    await expect(page.locator('#lobby-messages .message')).toHaveCount(2);
+  });
+
+  test('hover and keyboard focus reveal only the owner’s actions',async({page})=>{
+    const log=page.locator('#lobby-messages'), rows=log.locator('.message');
+    const controls=rows.first().locator('.message-controls');
+    await expect(controls).toHaveCSS('opacity','0');
+    await expect(controls).toHaveCSS('pointer-events','none');
+    const nextTop=await rows.last().evaluate(el=>el.offsetTop);
+    await rows.first().hover();
+    await expect(controls).toHaveCSS('opacity','1');
+    expect(await rows.last().evaluate(el=>el.offsetTop)).toBe(nextTop);
+    await rows.last().hover();
+    await expect(rows.last().locator('.message-controls')).toHaveCount(0);
+    await expect(controls).toHaveCSS('opacity','0');
+    await log.focus();
+    for(const name of ['Edit','Delete']){
+      await page.keyboard.press('Tab');
+      await expect(controls.getByRole('button',{name,exact:true})).toBeFocused();
+      await expect(controls).toHaveCSS('opacity','1');
+    }
+    await page.keyboard.press('Tab');
+    await expect(controls).toHaveCSS('opacity','0');
+  });
+
+  test.describe('touch',()=>{
+    test.use({hasTouch:true,viewport:{width:390,height:844}});
+    test('hold reveals actions until a tap outside, quick taps and swipes do not',async({page,browserName})=>{
+      const log=page.locator('#lobby-messages'), row=log.locator('.message').first();
+      const body=row.locator('p'), controls=row.locator('.message-controls');
+      // Leave the text in view with the top of the post scrolled out of the log.
+      await log.evaluate(el=>{ el.style.maxHeight='94px'; el.scrollTop=39; });
+      await page.clock.install();
+      await body.tap();
+      await page.clock.fastForward(700);
+      await expect(controls).toHaveCSS('opacity','0');
+      const box=await body.boundingBox();
+      const point={x:box.x+8,y:box.y+8};
+      const touch={pointerType:'touch',pointerId:7,isPrimary:true,button:0,buttons:1,clientX:point.x,clientY:point.y};
+      await body.dispatchEvent('pointerdown',touch);
+      await body.dispatchEvent('pointermove',{...touch,clientY:point.y-35});
+      await page.clock.fastForward(700);
+      await expect(controls).toHaveCSS('opacity','0');
+      await body.dispatchEvent('pointerup',{...touch,buttons:0});
+
+      const cdp=browserName==='chromium'?await page.context().newCDPSession(page):null;
+      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+      else await body.dispatchEvent('pointerdown',touch);
+      await page.clock.fastForward(700);
+      await expect(controls).toHaveCSS('opacity','1');
+      if(cdp){
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await cdp.detach();
+      }else await body.dispatchEvent('pointerup',{...touch,buttons:0});
+      await expect(controls).toHaveCSS('opacity','1');
+      const bar=await controls.boundingBox();
+      expect(bar.y).toBeGreaterThanOrEqual((await log.boundingBox()).y);
+      expect(bar.y+bar.height).toBeLessThanOrEqual((await body.boundingBox()).y+1);
+      await expect(page.locator('#lobby-editing')).toBeHidden();
+      await page.locator('#lobby-messages .message').last().tap();
+      await expect(controls).toHaveCSS('opacity','0');
+    });
+  });
+});
+
 test('Lobby Chat clears drafts and image previews when another tab changes accounts',async({page})=>{
   let username='first';
   const imageUrl='/api/forum/images/7ac116a4-9351-432d-ae01-a7380c81cd74';
@@ -903,7 +978,8 @@ test('Lobby Chat clears drafts and image previews when another tab changes accou
   await input.fill('Private draft');
   await refocus();
   await expect(input).toHaveValue('Private draft');
-  await page.locator('.message-controls').getByText('Edit').click();
+  await page.locator('#lobby-messages .message').hover();
+  await page.locator('.message-controls').getByRole('button',{name:'Edit',exact:true}).click();
   await expect(page.locator('#lobby-image-preview')).toBeVisible();
   await input.fill('Unsent edit');
   username='second';
@@ -937,7 +1013,8 @@ test('Lobby Chat keeps a tagged draft through a canceled edit and ignores emails
   await input.fill('Hello');
   await page.getByRole('button',{name:'Tag Jamie Lee'}).click();
   await expect(input).toHaveValue('Hello @Jamie Lee ');
-  await page.locator('.message-controls').getByText('Edit').click();
+  await page.locator('#lobby-messages .message').hover();
+  await page.locator('.message-controls').getByRole('button',{name:'Edit',exact:true}).click();
   await expect(input).toHaveValue('Earlier message');
   await page.locator('#lobby-cancel-edit').click();
   await expect(input).toHaveValue('Hello @Jamie Lee ');

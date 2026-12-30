@@ -14,6 +14,76 @@ function profileImage(name, avatarUrl) {
   return avatar;
 }
 
+function messageAction(label,path,action) {
+  const button = element('button');
+  button.type = 'button';
+  button.title = label;
+  button.setAttribute('aria-label',label);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const icon = document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  icon.setAttribute('d',path);
+  svg.append(icon);
+  button.append(svg);
+  button.onclick = action;
+  return button;
+}
+
+// Touch browsers can leave :hover active after a tap. Track real mouse
+// hover separately and keep a held post open after the finger lifts.
+function setupMessageActions(messages) {
+  let press, opened;
+  function cancelPress() {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press = null;
+  }
+  function close() {
+    cancelPress();
+    opened?.classList.remove('actions-held');
+    opened = null;
+  }
+  document.addEventListener('pointerdown',event => {
+    if (opened?.contains(event.target) && event.target.closest('.message-controls')) return;
+    close();
+    if (!messages.contains(event.target) || event.pointerType === 'mouse' || !event.isPrimary || event.button !== 0) return;
+    const row = event.target.closest('.message.editable');
+    if (!row || event.target.closest('button')) return;
+    const {pointerId,clientX,clientY} = event;
+    press = {pointerId,clientX,clientY,timer:setTimeout(() => {
+      if (!row.isConnected) return;
+      opened = row;
+      row.classList.add('actions-held');
+      // Leave room above a partially visible post without scrolling the page.
+      const offset = row.getBoundingClientRect().top - messages.getBoundingClientRect().top;
+      if (offset < 24 && row.offsetHeight + 24 <= messages.clientHeight) messages.scrollTop += Math.floor(offset - 24);
+    },475)};
+  },true);
+  messages.addEventListener('pointermove',event => {
+    if (press && press.pointerId === event.pointerId && Math.hypot(event.clientX-press.clientX,event.clientY-press.clientY) > 10) cancelPress();
+  });
+  for (const type of ['pointerup','pointercancel']) messages.addEventListener(type,cancelPress);
+  messages.addEventListener('contextmenu',event => {
+    if ((press || opened) && event.target.closest('.message.editable')) event.preventDefault();
+  });
+  messages.addEventListener('click',event => {
+    // A hold on an attachment should not also follow the image link.
+    if (event.detail && opened?.contains(event.target) && event.target.closest('a')) event.preventDefault();
+    if (event.target.closest('button')) close();
+  },true);
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape') {
+      close();
+      if (messages.querySelector('.message-controls :focus')) messages.focus({preventScroll:true});
+    }
+  });
+  messages.addEventListener('scroll',cancelPress);
+  messages.addEventListener('wheel',close,{passive:true});
+  window.addEventListener('blur',close);
+  return close;
+}
+
 function messageRow(message, editMessage, deleteMessage) {
   const {name,avatarUrl,at,text,mentions = [],editedAt,canEdit,imageUrl} = message;
   const row = element('li','message');
@@ -42,16 +112,20 @@ function messageRow(message, editMessage, deleteMessage) {
     link.append(image);
     detail.append(link);
   }
-  if (canEdit) {
-    const controls = element('div','message-controls');
-    const edit = element('button','','Edit'), remove = element('button','','Delete');
-    edit.type = remove.type = 'button';
-    edit.onclick = () => editMessage(message);
-    remove.onclick = () => deleteMessage(message);
-    controls.append(edit,remove);
-    detail.append(controls);
-  }
   row.append(profileImage(name,avatarUrl),detail);
+  if (canEdit) {
+    row.classList.add('editable');
+    row.onpointerenter = event => row.classList.toggle('actions-hover',event.pointerType === 'mouse');
+    row.onpointerleave = () => row.classList.remove('actions-hover');
+    const controls = element('div','message-controls');
+    controls.setAttribute('role','group');
+    controls.setAttribute('aria-label','Message actions');
+    controls.append(
+      messageAction('Edit','M14 5l5 5M4 15 16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1Z',() => editMessage(message)),
+      messageAction('Delete','M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7',() => deleteMessage(message))
+    );
+    row.append(controls);
+  }
   return row;
 }
 
@@ -62,6 +136,7 @@ export function setupLobbyChat(targetId) {
   const members = $('lobby-members'), toggle = $('lobby-members-toggle'), guests = $('lobby-guests');
   const tags = setupLobbyMentions(input,profileImage);
   const media = setupLobbyMedia(input);
+  const closeActions = setupMessageActions(messages);
   const editing = $('lobby-editing'), cancel = $('lobby-cancel-edit');
   const visible = () => !lobby.hidden && !document.hidden;
   const following = () => messages.scrollHeight - messages.scrollTop - messages.clientHeight < 24;
@@ -246,7 +321,7 @@ export function setupLobbyChat(targetId) {
   };
   function refresh() {
     clearTimeout(timer);
-    if (!visible()) { tags.close(); media.close(); disconnected(); }
+    if (!visible()) { closeActions(); tags.close(); media.close(); disconnected(); }
     if (!visible() && !sending) {
       active?.abort();
       active = null;
@@ -254,6 +329,7 @@ export function setupLobbyChat(targetId) {
     if (visible()) update();
   }
   function accountChanged() {
+    closeActions();
     active?.abort();
     active = null;
     busy(false);
