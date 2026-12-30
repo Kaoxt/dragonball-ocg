@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="171" height="60" viewBox="0 0 171 60" role="img" aria-label="Admin">
+  <!-- M PLUS 1 Black, native advances, with the section heading's 18-degree shear. -->
+  <defs><g id="type">
+    <path d="M0.223 0 8.593 -27.156H18.637L27.007 0H18.823L13.652 -20.832H13.578L8.407 0ZM6.361 -5.022V-11.16H20.869V-5.022Z"/>
+    <path d="M29.462 0V-27.156H38.762Q45.979 -27.156 49.253 -23.938Q52.526 -20.72 52.526 -13.578Q52.526 -6.436 49.253 -3.218Q45.979 0 38.762 0ZM39.246 -5.952Q41.441 -5.952 42.668 -6.622Q43.896 -7.291 44.398 -8.965Q44.9 -10.639 44.9 -13.615Q44.9 -16.554 44.398 -18.209Q43.896 -19.865 42.668 -20.534Q41.441 -21.204 39.246 -21.204H36.902V-5.952Z"/>
+    <path d="M55.874 0V-27.156H65.1L69.973 -12.648H70.048L74.921 -27.156H84.146V0H76.706V-15.624H76.632L73.358 -5.766H66.662L63.389 -15.624H63.314V0Z"/>
+    <path d="M88.834 0V-27.156H96.646V0Z"/>
+    <path d="M101.333 0V-27.156H108.773L116.882 -12.648H116.957V-27.156H124.397V0H116.957L108.847 -14.508H108.773V0Z"/>
+  </g></defs>
+  <g transform="translate(19.5) skewX(-18)">
+    <path fill="#ca1033" d="M0 0h10v60H0z"/>
+    <g transform="translate(28.6 46.2)">
+      <use href="#type" transform="translate(5 5)" fill="#000" stroke="#000" stroke-width="1"/>
+      <use href="#type" stroke="#000" stroke-width="5.58" stroke-linejoin="round" fill="#fff" paint-order="stroke fill"/>
+    </g>
+  </g>
+</svg>

@@ -815,6 +815,7 @@
     document.getElementById('forum-search-dialog')?.close();
     document.getElementById('profile-avatar-dialog')?.close?.();
     document.getElementById('profile-edit-dialog')?.close?.();
+    document.getElementById('profile-cover-dialog')?.close?.();
     if(pageActions)pageActions.textContent='';
     if($('post-news'))$('post-news').hidden=true;
     alternateView?.abort();
@@ -853,6 +854,8 @@
       }
       const requestParams=Object.fromEntries(params);
       if(!newsPage && view==='member'){
+        delete requestParams.preview;
+        delete requestParams.edit;
         // Old paged profile links pointed to the member's topics.
         if(!['all','topics','replies'].includes(requestParams.content))requestParams.content=params.has('page')?'topics':'recent';
       }
@@ -890,7 +893,7 @@
         else newsView(data);
       }
       else if(view==='topic')topicView(data,params);
-      else if(view==='member')window.DragonMemberProfile.render(root,data,requestParams.content,pager);
+      else if(view==='member')window.DragonMemberProfile.render(root,data,requestParams.content,pager,params);
       else if(!view||view==='section')categoriesView(data);
       else listView(data,params);
     }catch(e){

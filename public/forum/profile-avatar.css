@@ -1,5 +1,5 @@
-/* Both profile dialogs share the same header, fields and action row. */
-#profile-edit-dialog,#profile-avatar-dialog {
+/* Profile editors share the same header, fields and action row. */
+#profile-edit-dialog,#profile-avatar-dialog,#profile-cover-dialog {
   --rule:#343840;
   --pad:clamp(14px,4vw,22px);
   --inset:clamp(12px,3dvh,36px);
@@ -44,7 +44,7 @@
   }
 }
 /* Reuse the Settings crop editor. */
-#profile-avatar-dialog {
+#profile-avatar-dialog,#profile-cover-dialog {
   & fieldset {padding:0 0 14px;margin:0 0 16px;border:0;border-bottom:1px solid var(--rule)}
   & legend {font-weight:700;padding:0;margin-bottom:5px}
   & fieldset label {display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
@@ -72,4 +72,23 @@
     & fieldset label {display:inline-flex}
     & fieldset label+label {margin-left:20px}
   }
+}
+
+#profile-cover-dialog {
+  width:min(760px,calc(100% - 24px));
+  & .profile-fields {display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+  & .cover-preview {
+    position:relative;aspect-ratio:10/3;border-radius:7px;
+    background:#48484a url('/assets/news/alternate/profile-slate.svg') center / cover;
+  }
+  & .cover-preview :is(img,canvas) {display:block;width:100%;height:100%;border-radius:inherit}
+  & canvas {touch-action:none;cursor:grab;outline-offset:3px}
+  & canvas:active {cursor:grabbing}
+  & .cover-controls {display:grid;gap:10px}
+  & .cover-zoom {display:flex;align-items:center;gap:12px}
+  & input[type=range] {flex:1;min-width:0;width:100%;height:32px}
+  & input[type=file] {box-sizing:border-box;font-size:14px}
+  & .cover-zoom output {font-size:13px;min-width:43px;text-align:right}
+  & [data-restore] {justify-self:start}
+  & .account-status {margin:0}
 }

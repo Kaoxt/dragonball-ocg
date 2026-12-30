@@ -67,10 +67,11 @@
    const avatarName=user.displayName||name;
    const avatar=safeAvatar(user.avatarUrl,avatarName);
    cachePreview({name,avatarName,avatar:avatar.startsWith('data:')?'':avatar,cardView:user.cardView});
-   const key=JSON.stringify([user.id,user.username,user.displayName,user.avatarUrl,user.isAdmin]);
+   const key=JSON.stringify([user.id,user.memberId,user.username,user.displayName,user.avatarUrl,user.isAdmin]);
    if(identity!==key){
     identity=key;
-    actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><div class="account-menu-profile"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span></div><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
+    const publicProfile=user.memberId?'/forums/#member/'+encodeURIComponent(user.memberId)+'?preview=1':'/account/#community-profile';
+    actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><a class="account-menu-profile" href="'+esc(publicProfile)+'"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span></a><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
     syncAccountMode();
     renderAlerts({});
     actions.querySelectorAll('img').forEach(image=>{image.onerror=()=>{image.onerror=null;image.hidden=false;image.src=defaultAvatar(avatarName);};});
@@ -132,7 +133,7 @@
  }
  document.addEventListener('click',e=>{
   // Forum inbox links can change only the hash, leaving the open menu over the inbox.
-  const alert=e.target.closest('#community-nav-alerts a');
+  const alert=e.target.closest('#community-nav-alerts a, .account-menu-profile');
   if(isMobileMenu()){
    if(alert)document.querySelector('#nav-toggle[aria-expanded="true"]')?.click();
   }else if(alert||!e.target.closest('.account-dropdown')){

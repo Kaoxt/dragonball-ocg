@@ -1,5 +1,6 @@
 import { arenaReportsSchema, arenaReportsRequest } from '../src/community/arena-reports.js';
 import {decksRequest} from '../src/community/decks-api.js';
+import { coverRequest, COVER_LIMIT } from '../src/community/profile-cover.js';
 import { avatarRequest, AVATAR_LIMIT } from '../src/community/avatar-upload.js';
 import { forumImageRequest, FORUM_IMAGE_LIMIT } from '../src/community/forum-images.js';
 import { arenaChatSchema, arenaChatRequest } from '../src/community/arena-chat.js';
@@ -490,6 +491,61 @@ test('Turnstile registration: config privacy, fail-closed verification, hostname
  assert.equal((await f.auth('valid','login',{username:'protected',password:registration.password})).status,400);
 });
 
+test('profile covers are owner-only writes, publicly readable and replaced atomically',async()=>{
+ const f=await fixture(),db=f.env.DB,origin='https://dragonball.test';
+ await f.register('alice');await f.register('bob');
+ const alice=(await f.auth('alice','session')).data.user.memberId;
+ const bob=(await f.auth('bob','session')).data.user.memberId;
+ // A JPEG frame header and scan for testing the bounds of the crop.
+ const jpeg=Buffer.from('ffd8ffe000040001ffc0001108021c070803012200021101031101ffda000c03010002110311003f00aaffd9','hex');
+ const call=(who,id,body=jpeg,headers={})=>{
+   const remove=body===null;
+   const path=remove?'/api/auth/cover-remove':'/api/auth/cover';
+   return coverRequest(new Request(origin+path+(id?'?member='+id:''),{method:'POST',
+     headers:{Cookie:f.cookies[who]||'',Origin:origin,'Content-Type':remove?'application/json':'image/jpeg',...headers},
+     body:remove?'{}':body}),f.env);
+ };
+ const profile=async id=>(await f.forum(null,null,{view:'member',id})).data.member;
+ const read=(url,method='GET')=>coverRequest(new Request(origin+url,{method}),f.env);
+ assert.equal((await profile(alice)).cover_url,'');
+ assert.equal((await call(null,alice)).status,401);
+ assert.equal((await call('alice',alice,jpeg,{Origin:'https://evil.test'})).status,403);
+ assert.equal((await call('alice',null)).status,409);
+ assert.equal((await call('bob',alice)).status,409);
+ assert.equal((await call('alice',alice,jpeg,{'Content-Type':'image/svg+xml'})).status,415);
+ const {coverUrl}=await (await call('alice',alice)).json();
+ assert.match(coverUrl,/^\/api\/covers\/[a-f0-9-]{36}$/);
+ const image=await read(coverUrl);
+ assert.equal(image.headers.get('Content-Type'),'image/jpeg');
+ assert.equal(image.headers.get('X-Content-Type-Options'),'nosniff');
+ assert.match(image.headers.get('Content-Security-Policy'),/sandbox/);
+ assert.deepEqual(Buffer.from(await image.arrayBuffer()),jpeg);
+ const head=await read(coverUrl,'HEAD');
+ assert.equal(head.body,null);assert.equal(head.headers.get('Content-Length'),String(jpeg.length));
+ assert.equal((await read(coverUrl+'/other')).status,404);
+ assert.equal((await call('bob',alice,null)).status,409);
+ assert.equal((await call('bob',bob,null)).status,200);
+ assert.equal((await profile(bob)).cover_url,'');
+ assert.equal((await call('alice',alice,jpeg,{'Content-Length':String(COVER_LIMIT+1)})).status,413);
+ assert.equal((await call('alice',alice,Buffer.alloc(COVER_LIMIT+1))).status,413);
+ const wrongSize=Buffer.from(jpeg);wrongSize[16]--;
+ for(const bad of [wrongSize,jpeg.subarray(0,-2),Buffer.from('<svg/>'),Buffer.from('ffd8ffe0ffffffd9','hex')])
+   assert.equal((await call('alice',alice,bad)).status,400);
+ assert.equal((await profile(alice)).cover_url,coverUrl);
+ const replacement=(await (await call('alice',alice)).json()).coverUrl;
+ assert.notEqual(replacement,coverUrl);
+ assert.equal((await read(coverUrl)).status,404);
+ assert.equal((await profile(alice)).cover_url,replacement);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM forum_covers').first('n'),1);
+ db.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(alice).run();
+ assert.equal((await call('alice',alice)).status,403);
+ assert.equal((await call('alice',alice,null)).status,403);
+ db.prepare('UPDATE forum_members SET banned=0 WHERE id=?').bind(alice).run();
+ assert.equal((await (await call('alice',alice,null)).json()).coverUrl,'');
+ assert.equal((await profile(alice)).cover_url,'');
+ assert.equal((await read(replacement)).status,404);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM forum_covers').first('n'),0);
+});
 test('avatar uploads enforce size, ownership and origin and appear in profiles',async()=>{
  const f=await fixture();await f.register('alice');await f.register('bob');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aP1sAAAAASUVORK5CYII=','base64');

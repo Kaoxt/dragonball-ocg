@@ -9,8 +9,6 @@
   margin-bottom:clamp(20px,3vw,30px);
 }
 .admin-main h1,.admin-main h2,.admin-main h3 {font-family:var(--font-ui);letter-spacing:-.025em;text-transform:none;text-shadow:none;margin:0}
-.admin-main h1 {display:flex;align-items:center;gap:.36em;font-size:clamp(30px,5.2vw,48px);line-height:1.24}
-.admin-main h1::before {content:"";width:.22em;height:1.1em;background:var(--news-red)}
 .admin-main h2 {font-size:clamp(20px,3vw,26px);line-height:1.25}
 .admin-main h3 {font-size:15px;overflow-wrap:anywhere}
 .admin-main p {color:#bfc4cc;line-height:1.5}

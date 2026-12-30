@@ -5,6 +5,7 @@ import { arenaChatSchema, arenaChatRequest, presenceWindow } from './arena-chat.
 import { arenaLobbySchema, setArenaTable, listArenaTables, setArenaInvite, resolveArenaInvite, clearArenaInvite } from './arena-lobby.js';
 import { decksRequest } from './decks-api.js';
 import { publishOfficialDecks } from './official-decks.js';
+import { coverRequest } from './profile-cover.js';
 import { avatarRequest } from './avatar-upload.js';
 import { DurableObject } from 'cloudflare:workers';
 import { database } from './database.js';
@@ -45,6 +46,7 @@ export class Community extends DurableObject{
   }
   if(u.pathname==='/api/mail'||u.pathname.startsWith('/api/mail/')||u.pathname==='/api/admin/mailboxes')return mailRequest(request,this.communityEnv);
   if(u.pathname.startsWith('/api/admin/uploads')||u.pathname.startsWith('/api/files/'))return uploadRequest(request,this.communityEnv);
+  if(u.pathname.startsWith('/api/covers/')||['/api/auth/cover','/api/auth/cover-remove'].includes(u.pathname))return coverRequest(request,this.communityEnv);
   if(u.pathname.startsWith('/api/avatars/')||['/api/auth/avatar','/api/auth/avatar-remove'].includes(u.pathname))return avatarRequest(request,this.communityEnv);
   if(u.pathname.startsWith('/api/auth/'))return authRequest(request,this.communityEnv);
   if(u.pathname==='/api/arena-reports'||u.pathname==='/api/admin/arena-reports')return arenaReportsRequest(request,this.communityEnv);

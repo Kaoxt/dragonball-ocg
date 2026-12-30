@@ -40,6 +40,7 @@ export async function forumDb(env) {
   const db = await avatarDb(env);
   if (!schemas.has(db)) schemas.set(db, Promise.resolve(db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_members (id TEXT PRIMARY KEY, user_id TEXT UNIQUE NOT NULL, author TEXT NOT NULL, avatar_url TEXT NOT NULL DEFAULT '', avatar_color TEXT NOT NULL DEFAULT '#6568e8', about TEXT NOT NULL DEFAULT '', banned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS forum_covers (member_id TEXT PRIMARY KEY REFERENCES forum_members(id) ON DELETE CASCADE, id TEXT NOT NULL UNIQUE, image BLOB NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, description TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0, read_only INTEGER NOT NULL DEFAULT 0)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_sections (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, description TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0)`),
     db.prepare("INSERT OR IGNORE INTO forum_sections(id,name,position) VALUES(1,'Dragon Ball OCG',0)"),

@@ -38,7 +38,7 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   const profile=page.locator('.account-menu-profile');
   await expect(profile).toBeVisible();
   await expect(profile).toHaveText('Reader');
-  await expect(profile).not.toHaveAttribute('href');
+  await expect(profile).toHaveAttribute('href','/forums/#member/reader-profile?preview=1');
   await expect(profile.locator('a,svg')).toHaveCount(0);
   const links=page.locator('#community-nav-alerts a');
   await expect(links.nth(1)).toHaveAttribute('href','/forums/#messages');
@@ -1453,6 +1453,15 @@ test('lobby match chat and private deck image follow the player through reconnec
   expect(errors).toEqual([]);
 });
 
+async function waitForProfileFilter(page) {
+  // Complete the cover resize and accordion transition before targeting a moving link.
+  const settle=el=>Promise.all(el.getAnimations().map(animation=>animation.finished));
+  await page.locator('.profile-cover').evaluate(settle);
+  await page.locator('#profile-filter').click();
+  await expect(page.locator('#profile-filter')).toHaveAttribute('aria-expanded','true');
+  await page.locator('#profile-filter-options').evaluate(settle);
+}
+
 test('member activity keeps its header, and profile controls respect motion and keyboard preferences',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -1484,7 +1493,7 @@ test('member activity keeps its header, and profile controls respect motion and 
   await expect.poll(()=>cover.evaluate(el=>el.offsetHeight)).toBeLessThan(before);
   expect(await header.evaluate(el=>el.isConnected)).toBe(true);
   await expect(page.locator('.profile-full')).toHaveCSS('animation-name','community-panel-enter');
-  await filter.click();
+  await waitForProfileFilter(page);
   await page.locator('#profile-filter-options').getByRole('link',{name:'Replies'}).click();
   await expect(page.locator('#profile-feed-title')).toHaveText('Replies by Reader');
   await expect(filter).toHaveAttribute('aria-expanded','false');
@@ -1497,4 +1506,41 @@ test('member activity keeps its header, and profile controls respect motion and 
   await expect(page.locator('#profile-avatar-dialog')).toHaveCSS('animation-name','none');
   await page.keyboard.press('Escape');
   await expect(page.locator('#profile-avatar-dialog')).toHaveCount(0);
+});
+
+for(const width of [390,1440])test(`account menu username opens a public preview at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  const user={id:'owner',username:'player',displayName:'Player',memberId:'member-id',isAdmin:true};
+  const member={member_id:user.memberId,author:user.displayName,created_at:'2026-12-20',topic_count:1};
+  await page.route('**/api/auth/session',r=>r.fulfill({json:{user}}));
+  await page.route('**/api/forum?**',r=>r.fulfill({json:{authenticated:true,myMemberId:user.memberId,member,activity:[]}}));
+  await page.goto('/account/');
+  await expect(page.locator('#overview .settings-public')).toHaveAttribute('href','/forums/#member/member-id?preview=1');
+  await expect(page.locator('#overview .settings-shortcuts a')).toHaveCount(4);
+  await page.locator(width===390?'#nav-toggle':'summary#account-nav').click();
+  await page.locator('.account-menu-profile').click();
+  await expect(page.locator('.profile-name h1')).toHaveText('Player');
+  await expect(page.locator('#profile-edit-toggle, #profile-camera, [data-editor]')).toHaveCount(0);
+  await expect(page.locator('.profile-cover')).toHaveCSS('background-image',/profile-slate\.svg/);
+  await page.locator('.profile-switch').click();
+  await waitForProfileFilter(page);
+  await page.locator('#profile-filter-options').getByText('Replies').click();
+  await expect(page.locator('#profile-feed-title')).toHaveText('Replies by Player');
+  await expect(page.locator('#profile-edit-toggle, #profile-camera')).toHaveCount(0);
+  await page.getByText('Exit preview').click();
+  await page.locator('#profile-edit-toggle').click();
+  await page.getByRole('button',{name:'Change cover'}).click();
+  await expect(page.locator('#profile-cover-dialog')).toBeVisible();
+  await expect(page.locator('#profile-cover-dialog [type=submit]')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#profile-cover-dialog')).toHaveCount(0);
+  await expect(page.locator('#profile-edit-toggle')).toBeFocused();
+  await page.locator(width===390?'#nav-toggle':'summary#account-nav').click();
+  await page.locator('.account-menu-profile').click();
+  await expect(page.locator('#profile-feed-title')).toHaveText('Recent activity');
+  await expect(page.locator('.account-menu-profile')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.goto('/account/#community-profile');
+  await page.locator('.settings-cover').click();
+  await expect(page.locator('#profile-cover-dialog')).toBeVisible();
 });

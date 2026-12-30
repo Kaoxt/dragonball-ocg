@@ -3,6 +3,7 @@
   const icons = {
     arrow:'M9 6l6 6-6 6', down:'M6 9l6 6 6-6',
     edit:'M13 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7M16 4l4 4M9 12l9-10 4 4-10 9-4 1Z',
+    cover:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
     camera:'M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
     mail:'M3 5h18v14H3zM3 6l9 7 9-7',
     member:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 6 0 0 1 16 0',
@@ -54,19 +55,20 @@
     </li>`;
   }
 
-  async function edit(button,member,avatar=false) {
+  async function edit(button,member,kind) {
     if (button.hasAttribute('aria-busy')) return;
     button.setAttribute('aria-busy','true');
     try {
-      const editor = import('/forum/profile-avatar.js?v=20261230-profile-motion');
-      if (avatar) await Promise.all([
-        editor, import('/account/avatar-image.js?v=20261105-free-position'),
-        import('/account/avatar-crop.js?v=20261105-free-position')
-      ]);
-      else await editor;
+      const editor = import('/forum/profile-avatar.js?v=20261230-covers');
+      const files = [editor];
+      if (kind !== 'profile') files.push(import('/account/avatar-image.js?v=20261105-free-position'));
+      if (kind === 'avatar') files.push(import('/account/avatar-crop.js?v=20261105-free-position'));
+      const cover = kind==='cover' && import('/forum/profile-cover.js?v=20261230-covers');
+      await Promise.all([...files,cover]);
       if (!button.isConnected || button.closest('#forum-content[aria-busy="true"]')) return;
       const props = {name:member.author,memberId:member.member_id};
-      if (avatar) window.DragonProfileAvatar.open({...props,avatarUrl:member.avatar_url});
+      if (kind === 'cover') window.DragonProfileAvatar.editCover({...props,coverUrl:member.cover_url},(await cover).coverEditor);
+      else if (kind === 'avatar') window.DragonProfileAvatar.open({...props,avatarUrl:member.avatar_url});
       else window.DragonProfileAvatar.editProfile({...props,about:member.about || ''});
     } catch {
       if (button.isConnected) document.getElementById('forum-error').textContent='The editor couldn’t load. Please try again.';
@@ -93,10 +95,19 @@
   document.addEventListener('focusin',dismiss);
   document.addEventListener('keydown',dismiss,true);
 
-  function render(root,data,content,pager) {
+  function render(root,data,content,pager,params) {
     const {member:m,activity=[]} = data, {esc} = window.DragonForum;
-    const owner = !!data.authenticated && data.myMemberId === m.member_id;
+    const mine = !!data.authenticated && data.myMemberId === m.member_id;
+    const preview = mine && params.get('preview') === '1';
+    const owner = mine && !preview;
     const name = esc(m.author), id = encodeURIComponent(m.member_id), url = '#member/'+id;
+    const viewUrl = (filter='recent',asGuest=preview) => {
+      const args = new URLSearchParams();
+      if (filter !== 'recent') args.set('content',filter);
+      if (asGuest) args.set('preview','1');
+      return url+(args.toString()?'?'+args:'');
+    };
+    const cover = /^\/api\/covers\/[0-9a-f-]{36}$/.test(m.cover_url || '') ? m.cover_url : '';
     const full = content !== 'recent';
     const topics = Number(m.topic_count)||0, replies = Number(m.reply_count)||0;
     const filters = {all:'All content',topics:'Topics',replies:'Replies'};
@@ -106,15 +117,15 @@
       ['replies','Replies',replies,'replies'],['likes','Likes received',Number(m.likes_received)||0]
     ].map(([key,label,count,filter])=>{
       const row = `${icon(key)}<span>${label}</span><strong>${count.toLocaleString()}</strong>`;
-      return filter ? `<a href="${url}?content=${filter}">${row}</a>` : `<div>${row}</div>`;
+      return filter ? `<a href="${esc(viewUrl(filter))}">${row}</a>` : `<div>${row}</div>`;
     }).join('');
     const previous = root.querySelector('#member-profile');
     const same = previous?.dataset.member === id && previous.dataset.viewer === (data.myMemberId || '');
-    const identity = JSON.stringify([!!data.authenticated,m.author,m.member_group,m.avatar_url]);
+    const identity = JSON.stringify([!!data.authenticated,preview,m.author,m.member_group,m.avatar_url,cover]);
     const filterFocused = same && previous.querySelector('.profile-filter')?.contains(document.activeElement);
     const paging = same && previous.querySelector('.forum-pagination') && full && previous.dataset.content === content;
     const switchLabel = icon(full?'member':'posts')+(full?'View profile':owner?'See my activity':'See activity');
-    const switchUrl = full?url:url+'?content=all';
+    const switchUrl = viewUrl(full?'recent':'all');
     const facts = `
           <div><dt>Joined</dt><dd>${timestamp(m.created_at,true)}</dd></div>
           <div><dt>Last post</dt><dd>${timestamp(m.last_post_at)}</dd></div>
@@ -126,7 +137,7 @@
             ${icon('filter')}Content type<span>${filters[content]}</span>${icon('down')}
           </button>
           <div id="profile-filter-options" inert><div>
-            ${Object.entries(filters).map(([key,label])=>`<a href="${url}?content=${key}"${key===content?' aria-current="page"':''}>${icon(key==='all'?'posts':key)}${label}</a>`).join('')}
+            ${Object.entries(filters).map(([key,label])=>`<a href="${esc(viewUrl(key))}"${key===content?' aria-current="page"':''}>${icon(key==='all'?'posts':key)}${label}</a>`).join('')}
           </div></div>
         </div>`:''}
         ${full?'':`<aside>
@@ -137,11 +148,11 @@
         </aside>`}
         <section class="profile-panel profile-feed" aria-labelledby="profile-feed-title">
           <div class="profile-feed-head"><h2 id="profile-feed-title" tabindex="-1">${heading}</h2>
-            ${!full && data.hasMore?`<a href="${url}?content=all">View all ${icon('arrow')}</a>`:''}
+            ${!full && data.hasMore?`<a href="${esc(viewUrl('all'))}">View all ${icon('arrow')}</a>`:''}
           </div>
           ${activity.length?`<ul>${activity.map(post=>entry(post,m,full)).join('')}</ul>`:
             `<p class="profile-empty">${content==='topics'?'No topics yet.':content==='replies'?'No replies yet.':'No public posts yet.'}</p>`}
-          ${full && data.totalPages>1?pager(data,p=>url+'?content='+content+'&page='+p):''}
+          ${full && data.totalPages>1?pager(data,p=>viewUrl(content)+'&page='+p):''}
         </section>
       </div>`;
     // Keep the cover, avatar and focused switch in place when only the view changes.
@@ -154,18 +165,21 @@
       previous.querySelector('.profile-body').outerHTML = body;
     } else {
       root.innerHTML = `<div id="member-profile" data-member="${id}" data-viewer="${esc(data.myMemberId || '')}" data-content="${content}">
-      <nav class="profile-crumbs" aria-label="Forum breadcrumb"><a href="/forums/">Forums</a>${icon('arrow')}<span aria-current="page">${name}</span></nav>
+      <nav class="profile-crumbs" aria-label="Forum breadcrumb"><a href="/forums/">Forums</a>${icon('arrow')}<span aria-current="page">${name}</span>
+        ${mine?`<a class="profile-preview" href="${esc(viewUrl(content,!preview))}">${preview?'Exit preview':'Public view'}</a>`:''}</nav>
       <section class="profile-panel profile-header" aria-labelledby="profile-name">
         <div class="profile-cover">
+          ${cover?`<img class="profile-cover-image" alt="" src="${esc(cover)}">`:''}
           ${owner?`<div class="profile-edit">
             <button type="button" class="profile-action" id="profile-edit-toggle" aria-controls="profile-edit-options" aria-expanded="false">${icon('edit')}Edit profile${icon('down')}</button>
             <div id="profile-edit-options" inert>
               <button type="button" data-editor="avatar" aria-haspopup="dialog">${icon('camera')}Edit avatar</button>
+              <button type="button" data-editor="cover" aria-haspopup="dialog">${icon('cover')}Change cover</button>
               <button type="button" data-editor="profile" aria-haspopup="dialog">${icon('edit')}Edit profile</button>
               <a href="/account/">${icon('settings')}Account settings</a>
             </div>
           </div>`:
-            data.authenticated?`<a class="profile-action" href="#messages?member=${id}">${icon('mail')}Message member</a>`:''}
+            data.authenticated && !mine?`<a class="profile-action" href="#messages?member=${id}">${icon('mail')}Message member</a>`:''}
         </div>
         <div class="profile-identity">
           <div class="profile-portrait">
@@ -173,7 +187,7 @@
             ${owner?`<button type="button" id="profile-camera" aria-label="Edit avatar" title="Edit avatar" aria-haspopup="dialog">${icon('camera')}</button>`:''}
           </div>
           <div class="profile-name"><h1 id="profile-name" class="page-wordmark">${name}</h1><span>${esc(m.member_group||'Member')}</span></div>
-          <a class="profile-action profile-switch" href="${switchUrl}">${switchLabel}</a>
+          <a class="profile-action profile-switch" href="${esc(switchUrl)}">${switchLabel}</a>
         </div>
         <dl class="profile-facts">${facts}</dl>
       </section>
@@ -184,7 +198,13 @@
     }
     const camera = root.querySelector('#profile-camera');
     const toggle = root.querySelector('#profile-edit-toggle');
-    if (camera) camera.onclick = () => edit(camera,m,true);
+    if (camera) camera.onclick = () => edit(camera,m,'avatar');
+    if (toggle && params.get('edit')==='cover') {
+      // Consume the Settings shortcut so saving or reloading won't reopen the dialog.
+      history.replaceState(history.state,'',viewUrl(content));
+      toggle.focus({preventScroll:true});
+      edit(toggle,m,'cover');
+    }
     for (const button of root.querySelectorAll('button[data-editor]')) {
       button.onclick = () => {
         const trigger = button.closest('#profile-edit-options') ? toggle : button;
@@ -192,7 +212,7 @@
           expand(toggle,false);
           toggle.focus({preventScroll:true});
         }
-        edit(trigger,m,button.dataset.editor==='avatar');
+        edit(trigger,m,button.dataset.editor);
       };
     }
     for (const button of root.querySelectorAll('button[aria-controls^="profile-"]')) {

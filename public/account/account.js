@@ -53,6 +53,15 @@
    }finally{toggle.disabled=false;}
   };
  }
+ const paths={
+  view:'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  forum:'M4 4h12v10H8l-5 4V5zm6 14h6l5 3V9h-1',
+  messages:'M3 5h18v14H3zM3 6l9 7 9-7',
+  followed:'M6 3h12v18l-6-4-6 4z',
+  manage:'M12 2 3 6v5c0 5 5 9 9 11 4-2 9-6 9-11V6ZM8 12l3 3 5-6',
+  next:'m9 6 6 6-6 6'
+ };
+ const icon=key=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
  const settingsSections=[
   ['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],
   ['password','Password'],['notifications','Notifications'],['arena-reports','Arena reports']
@@ -88,21 +97,32 @@
  async function account(){
   clearAvatarEditor();
   if(ownerCode){try{await claimOwner();user=(await api('session')).user;}catch(e){root.innerHTML=`<section class="account-card"><h1>Owner setup</h1><p role="alert">${esc(e.message)}</p><a href="/account/">Continue to account</a></section>`;return;}}
+  const memberUrl=user.memberId?'/forums/#member/'+encodeURIComponent(user.memberId):'';
+  const shortcuts=[
+   ['/forums/','forum','Forums'],['/forums/#messages','messages','Messages'],
+   ['/forums/#followed','followed','Followed topics'],
+   ...(user.isAdmin?[['/forums/admin/','manage','Manage forums']]:[])
+  ];
   const navigation=settingsSections.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('');
   root.innerHTML=`<div class="account-heading settings-heading"><h1 class="page-wordmark"><img src="/assets/news/alternate/headings/settings.svg" alt="Settings" width="237" height="60"></h1><button id="logout" type="button">Log out</button></div>
    <div class="settings-layout"><nav class="settings-nav" aria-label="Account settings">${navigation}</nav>
    <div class="settings-content">
-   <section class="account-card" id="overview"><h2>Overview</h2>
-    <div class="settings-identity"><img src="${esc(user.avatarUrl||defaultAvatar())}" alt="" width="48" height="48">
-    <div><strong>${esc(user.displayName)}</strong><p>@${esc(user.username)}${user.isAdmin?' · Administrator':''}</p></div></div>
-    <div class="account-links"><a href="/forums/">Forums</a><a href="/forums/#messages">Messages</a><a href="/forums/#followed">Followed topics</a><a href="/forums/#member/${encodeURIComponent(user.memberId)}">Public profile</a>${user.isAdmin?'<a href="/forums/admin/">Manage forums</a>':''}</div>
+   <section class="account-card" id="overview" aria-label="Overview">
+    <div class="settings-identity">
+     <img src="${esc(user.avatarUrl||defaultAvatar())}" alt="" width="62" height="62" referrerpolicy="no-referrer">
+     <div><strong>${esc(user.displayName)}</strong><p>@${esc(user.username)}${user.isAdmin?' · Administrator':''}</p></div>
+     ${user.memberId?`<a class="settings-public" href="${memberUrl}?preview=1">${icon('view')}Public profile</a>`:'<a class="settings-public" href="#community-profile">Set up profile</a>'}
+    </div>
+    <div class="settings-shortcuts">
+     ${shortcuts.map(([href,key,label])=>`<a href="${href}">${icon(key)}${label}${icon('next')}</a>`).join('')}
+    </div>
    </section>
    <section class="account-card" id="card-view" hidden><h2>Card view</h2>
     <label class="settings-toggle"><span>Score Original Cards</span>
      <input type="checkbox" role="switch" id="restored-artwork" aria-describedby="card-view-help"></label>
     <p id="card-view-help">Use original Score designs where available. Turn off to use V3 artwork for all cards.</p>${status}
    </section>
-   <section class="account-card" id="community-profile" hidden><h2>Your profile</h2><form id="avatar-form" class="account-avatar-form"><img class="account-avatar-preview" src="${esc(user.avatarUrl||defaultAvatar())}" alt="Your avatar" width="72" height="72"><div class="account-avatar-fields"><label>Avatar image<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required aria-describedby="avatar-help"></label><small id="avatar-help">PNG, JPG, or WebP up to 20 MB. Choose your crop before uploading. GIF up to 500 KB.</small><div class="avatar-crop-editor" hidden><p id="avatar-crop-help">Drag the image in any direction. Zoom out or choose Fit whole image to keep more inside the circle. You can also focus the preview and use the arrow keys.</p><div class="avatar-crop-frame"><canvas width="640" height="640" tabindex="0" role="img" aria-label="Avatar crop preview" aria-describedby="avatar-crop-help"></canvas></div><label class="avatar-crop-zoom">Zoom <output for="avatar-crop-zoom">100%</output><input id="avatar-crop-zoom" data-crop-zoom type="range" min="0.25" max="3" step="any" value="1"></label><small data-crop-quality></small><div class="account-form-actions"><button data-crop-fit type="button">Fit whole image</button><button data-crop-reset type="button">Center image</button><button data-crop-cancel type="button">Cancel</button></div></div>${status}<div class="account-form-actions"><button type="submit">Upload avatar</button>${user.avatarUrl?'<button id="remove-avatar" type="button">Remove avatar</button>':''}</div></div></form><hr><form id="profile-form"><label>Display name<input name="displayName" value="${esc(user.displayName)}" minlength="3" maxlength="40" required></label><label>Avatar image URL (optional)<input name="avatarUrl" type="url" placeholder="https://…" value="${esc(user.avatarUrl?.startsWith('/api/avatars/')?'':user.avatarUrl)}" maxlength="2048"></label><label>About me<textarea name="about" rows="3" maxlength="1000">${esc(user.about)}</textarea></label>${status}<button type="submit" class="primary">Save profile</button></form></section><section class="account-card" id="password" hidden><h2>Change password</h2><form id="password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><small>This signs out your other sessions and gives you a new recovery code.</small>${status}<button type="submit">Change password</button></form></section><section class="account-card" id="notifications" hidden><h2>Notifications</h2><div id="account-notifications" data-unloaded><div class="page-loader" role="status" aria-label="Loading notifications"></div></div></section>
+   <section class="account-card" id="community-profile" hidden><h2>Your profile</h2>${memberUrl?`<a class="settings-cover" href="${memberUrl}?edit=cover">Change profile cover</a>`:''}<form id="avatar-form" class="account-avatar-form"><img class="account-avatar-preview" src="${esc(user.avatarUrl||defaultAvatar())}" alt="Your avatar" width="72" height="72"><div class="account-avatar-fields"><label>Avatar image<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required aria-describedby="avatar-help"></label><small id="avatar-help">PNG, JPG, or WebP up to 20 MB. Choose your crop before uploading. GIF up to 500 KB.</small><div class="avatar-crop-editor" hidden><p id="avatar-crop-help">Drag the image in any direction. Zoom out or choose Fit whole image to keep more inside the circle. You can also focus the preview and use the arrow keys.</p><div class="avatar-crop-frame"><canvas width="640" height="640" tabindex="0" role="img" aria-label="Avatar crop preview" aria-describedby="avatar-crop-help"></canvas></div><label class="avatar-crop-zoom">Zoom <output for="avatar-crop-zoom">100%</output><input id="avatar-crop-zoom" data-crop-zoom type="range" min="0.25" max="3" step="any" value="1"></label><small data-crop-quality></small><div class="account-form-actions"><button data-crop-fit type="button">Fit whole image</button><button data-crop-reset type="button">Center image</button><button data-crop-cancel type="button">Cancel</button></div></div>${status}<div class="account-form-actions"><button type="submit">Upload avatar</button>${user.avatarUrl?'<button id="remove-avatar" type="button">Remove avatar</button>':''}</div></div></form><hr><form id="profile-form"><label>Display name<input name="displayName" value="${esc(user.displayName)}" minlength="3" maxlength="40" required></label><label>Avatar image URL (optional)<input name="avatarUrl" type="url" placeholder="https://…" value="${esc(user.avatarUrl?.startsWith('/api/avatars/')?'':user.avatarUrl)}" maxlength="2048"></label><label>About me<textarea name="about" rows="3" maxlength="1000">${esc(user.about)}</textarea></label>${status}<button type="submit" class="primary">Save profile</button></form></section><section class="account-card" id="password" hidden><h2>Change password</h2><form id="password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><small>This signs out your other sessions and gives you a new recovery code.</small>${status}<button type="submit">Change password</button></form></section><section class="account-card" id="notifications" hidden><h2>Notifications</h2><div id="account-notifications" data-unloaded><div class="page-loader" role="status" aria-label="Loading notifications"></div></div></section>
    <section class="account-card" id="arena-reports" hidden><h2>Arena reports</h2><div id="my-reports"></div></section>
    </div></div>`;
   document.title='Settings | Dragon Ball OCG';

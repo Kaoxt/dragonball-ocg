@@ -124,6 +124,23 @@ test('admin exposes section creation, section editing, and forum assignment with
  assert.match(forumsPage.html,/<option value="2" selected>TCG &amp; Games/);assert.match(forumsPage.html,/>Save forum<\/button>/);
 });
 
+test('forum management keeps one active tab and preserves moderation filters and controls',async()=>{
+ const overview=await render('#overview',{postingOpen:true},true);
+ assert.match(overview.html,/class="admin-tabs" aria-label="Forum administration"/);
+ assert.match(overview.html,/href="#overview" aria-current="page"/);
+ assert.match(overview.html,/name="postingOpen"[^>]+checked/);
+ const topics=await render('#topics?q=New+%26+more',{page:1,hasMore:true},true);
+ assert.equal(topics.requests[0].view,'list');
+ assert.equal(topics.requests[0].moderation,1);
+ assert.match(topics.html,/href="#topics\?q=New\+%26\+more&amp;page=2"/);
+ const member={author:'Tester',member_id:'one',topic_count:0,reply_count:0,about:'<b>Bio</b>',banned:1};
+ const members=await render('#members',{members:[member],page:1},true);
+ assert.equal((members.html.match(/aria-current="page"/g)||[]).length,1);
+ assert.match(members.html,/href="#members" aria-current="page"/);
+ assert.match(members.html,/&lt;b&gt;Bio&lt;\/b&gt;/);
+ assert.match(members.html,/data-member="one"[\s\S]+name="banned" checked[\s\S]+name="clearAbout"/);
+});
+
 test('the Edited note only appears on posts with a visible edit',async()=>{
  const post={id:1,title:'An edited topic',category_id:1,body:'Read this',created_at:'2026-12-21',edited_at:'2026-12-22'};
  const detail=async edit_hidden=>(await render('#topic/1',{topic:{...post,edit_hidden},replies:[{...post,edit_hidden}]})).html;
