@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateManifest } from './sync-card-assets.mjs';
 import { addRestored, gitManifest, readArchived, readRestored, registryPath } from './restored-score.mjs';
+import { addReplacements, readReplacements, replacementPath } from './card-replacements.mjs';
 
 const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -15,23 +16,48 @@ const sha = value => /^[a-f0-9]{40}$/.test(value || '');
 // These UI suites execute on every site release. Keep the exact filenames here:
 // artwork tests, fixtures, helpers and changes to the test command stay protected.
 const siteRegressionTests = new Set([
+  'tests/arena-chat.test.js', 'tests/arena-invites.test.js', 'tests/arena-lobby.test.js',
+  'tests/arena-damage.test.js', 'tests/arena-play.test.js', 'tests/arena-resume.test.js',
+  'tests/arena-session.test.js', 'tests/arena-reported-combat.test.js', 'tests/arena-reported-drills.test.js',
   'tests/arena-card-view.test.js', 'tests/arena-play-motion.test.js',
   'tests/arena-shuffle-motion.test.js', 'tests/avatar-image.test.js',
+  'tests/card-motion.test.js', 'tests/community.test.js', 'tests/deck-builder.test.js',
+  'tests/deck-code.test.js', 'tests/mail.test.js', 'tests/uploads.test.js',
   'tests/card-browser.test.js', 'tests/forum-editor.test.js',
   'tests/forum-news.test.js', 'tests/forum-sections.test.js', 'tests/load-recovery.test.js',
 ]);
 
 // The Arena browser workflow also runs on changes to each of these specs.
 const arenaPresentationSpecs = new Set([
+  'tests/arena-card-effects.spec.js', 'tests/arena-damage.spec.js', 'tests/arena-matchup.spec.js', 'tests/arena-refresh.spec.js',
   'tests/arena-experience.spec.js', 'tests/arena-hand.spec.js', 'tests/arena-mastery.spec.js',
   'tests/arena-powers.spec.js', 'tests/arena-surface.spec.js', 'tests/piles.spec.js',
 ]);
 
+// Standalone browser scenarios aren't part of the Node or Arena CI suite.
+// They don't consume archive snapshots or define which checks run in CI.
+const standaloneSpecs = new Set([
+  'tests/arena-combat.spec.js', 'tests/builder-home.spec.js', 'tests/deck-gallery.spec.js',
+  'tests/forum-actions.spec.js', 'tests/forum-issues.spec.js', 'tests/forum-search.spec.js',
+  'tests/messenger.spec.js', 'tests/news-comments.spec.js', 'tests/rulebook.spec.js',
+]);
+
+// Keep the deck store, codec, format rules, eligibility and permanent IDs
+// protected. They're inputs to historical or card integration tests.
+const deckUI = new Set([
+  'avatars', 'backer-options', 'card-gallery', 'card-preview', 'deck-image', 'deck-poster',
+  'deck-tools', 'decks', 'directory', 'entry', 'gallery', 'library', 'presentation',
+  'proxy-pdf', 'proxy-printer', 'public-qr', 'shared', 'tool-model',
+].map(name => 'public/decks/' + name + '.js'));
+
 export function isSiteFile(path) {
-  if (path === registryPath) return true;
+  if (path === registryPath || path === replacementPath) return true;
   if (siteRegressionTests.has(path) || arenaPresentationSpecs.has(path)) return true;
   if (path === 'public/arena/battle-numerals.ttf' || /^public\/arena\/portrait-(?:dots|paint)\.svg$/.test(path)) return true;
   if (/^public\/arena\/portraits\/[a-z0-9-]+\.webp$/.test(path)) return true;
+  if (/^public\/assets\/icons\/(?:default-avatar|chevron-down)\.svg$/.test(path)) return true;
+  if (/^public\/assets\/(?:arena-banner|arena-gohan-cell|deck-banner|gameplay-banner|nav|navigation|default-avatar)-[a-z0-9-]+\.(?:webp|svg)$/.test(path)) return true;
+  if (path === 'public/assets/score-dbz-shenron-r01.webp') return true;
   if (/^public\/assets\/news\/(?:[a-z0-9][a-z0-9-]*\/)*[a-z0-9][a-z0-9-]*\.(?:webp|svg)$/.test(path)) return true;
   if (path.startsWith('public/assets/')) return false;
   // These six files only reproduce the News illustrations from finished card exports.
@@ -39,16 +65,17 @@ export function isSiteFile(path) {
   if (path.startsWith('public/') && /\.(?:html|css)$/.test(path)) return true;
   if (/^public\/(?:account|admin|forum|forums|mail)\/.*\.js$/.test(path)) return true;
   if (/^public\/(?:app|home|navigation(?:-design)?|load-recovery|arena-[a-z-]+)\.js$/.test(path)) return true;
-  if (/^public\/decks\/(?:decks|gallery|deck-image)\.js$/.test(path)) return true;
+  if (deckUI.has(path) || path === 'public/rulebook/rulebook.js' || path === 'src/worker.js') return true;
   if (/^public\/cards\/(?:cards|finish-preference)\.js$/.test(path)) return true;
   if (/^src\/community\/.*\.js$/.test(path) || path === 'src/mail-receiver.js') return true;
   return path === 'README.md' || path.startsWith('docs/') && /\.md$/.test(path);
 }
 
-const isSiteRecord = record => record.type === 'blob' && record.mode === '100644' && isSiteFile(record.path);
+const isSiteRecord = record => record.type === 'blob' && record.mode === '100644' &&
+  (isSiteFile(record.path) || standaloneSpecs.has(record.path));
 
 export function sourceRecords(root, source = 'HEAD') {
-  const commit = git(root, ['rev-parse', `${source}^{commit}`]).trim();
+  const commit = git(root, ['rev-parse', '--verify', '--end-of-options', `${source}^{commit}`]).trim();
   if (!sha(commit)) throw new Error('Invalid source commit');
   const records = git(root, ['ls-tree', '-r', '-z', commit]).split('\0').filter(Boolean).map(line => {
     const tab = line.indexOf('\t');
@@ -58,19 +85,26 @@ export function sourceRecords(root, source = 'HEAD') {
   return { commit, records };
 }
 
+function auditInput(record) {
+  if (!isSiteRecord(record)) return `${record.mode} ${record.type} ${record.oid}\t${record.path}\0`;
+  // Test content runs afresh. Adding or losing a CI suite still changes the proof.
+  if (standaloneSpecs.has(record.path)) return;
+  if (record.path.startsWith('tests/')) return `ui-test\t${record.path}\0`;
+  // These registries are independently checked against Git, the catalog and R2.
+  if (record.path === registryPath || record.path === replacementPath) return `registry\t${record.path}\0`;
+}
+
 export function auditFingerprint(records) {
-  const inputs = [];
-  for (const record of records) {
-    if (isSiteRecord(record)) {
-      // Test content runs afresh. Adding or losing a suite still changes the proof.
-      if (record.path.startsWith('tests/')) inputs.push(`ui-test\t${record.path}\0`);
-      // The registry is independently checked against Git, the catalog and R2.
-      if (record.path === registryPath) inputs.push(`registry\t${record.path}\0`);
-    } else {
-      inputs.push(`${record.mode} ${record.type} ${record.oid}\t${record.path}\0`);
-    }
-  }
+  const inputs = records.map(auditInput).filter(Boolean);
   return digest('site-audit-v1\0' + inputs.sort().join(''));
+}
+
+// Report eligibility only. The release still needs a matching verified proof.
+export function compareInputs(before, after) {
+  const byPath = records => new Map(records.map(record => [record.path, auditInput(record)]));
+  const old = byPath(before), current = byPath(after);
+  const paths = [...new Set([...old.keys(), ...current.keys()])];
+  return paths.filter(path => old.get(path) !== current.get(path)).sort();
 }
 
 export function validateAudit(audit, records, root = process.cwd()) {
@@ -78,7 +112,9 @@ export function validateAudit(audit, records, root = process.cwd()) {
       audit.inputHash !== auditFingerprint(records) || !audit.cardBlobs ||
       audit.manifest?.sourceCommit !== audit.sourceCommit) throw new Error('Artwork audit does not match the current inputs');
   validateManifest(audit.manifest);
-  if (audit.manifest.restored) throw new Error('Reusable artwork audits must exclude restored images');
+  if (audit.manifest.restored || audit.manifest.replacements || audit.manifest.replacementLandscape) {
+    throw new Error('Reusable artwork audits must exclude restored images and replacements');
+  }
   const archived = readArchived(root, records);
   if (archived) {
     if (!isDeepStrictEqual(audit.cardBlobs, {}) || !isDeepStrictEqual(audit.manifest.assets, archived)) {
@@ -242,8 +278,9 @@ export function siteTests(script, artworkTests, mode = 'batch') {
 export async function withVerifiedImages(root, audit, run) {
   if (!audit) return run();
   const { records } = sourceRecords(root);
-  validateAudit(audit, records, root);
-  const manifest = validateManifest(addRestored(audit.manifest, readRestored(root, records)));
+  const archived = validateAudit(audit, records, root);
+  const current = addReplacements(audit.manifest, readReplacements(root, records, archived));
+  const manifest = validateManifest(addRestored(current, readRestored(root, records)));
   // Existing game tests already verify images through this production manifest.
   // Expose the verified list temporarily without changing tracked source files.
   const directory = resolve(root, 'deployment');
@@ -260,7 +297,13 @@ export async function withVerifiedImages(root, audit, run) {
 async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   const [command, path, output] = process.argv.slice(2);
-  if (command === 'site-paths') {
+  if (command === 'compare') {
+    const base = sourceRecords(root, path || 'HEAD^');
+    const current = sourceRecords(root);
+    const protectedPaths = compareInputs(base.records, current.records);
+    console.log(JSON.stringify({ base: base.commit, source: current.commit,
+      canReuseMatchingProof: !protectedPaths.length, protectedPaths }, null, 2));
+  } else if (command === 'site-paths') {
     if (!sha(path)) throw new Error('Expected a pinned source commit');
     const { records } = sourceRecords(process.cwd(), path);
     console.log(JSON.stringify(records.filter(isSiteRecord).map(record => record.path)));
@@ -293,7 +336,7 @@ async function main() {
     console.log(`Running ${tests.length} test files with the verified artwork manifest.`);
     const audit = path ? JSON.parse(await readFile(path, 'utf8')) : undefined;
     await withVerifiedImages(root, audit, () => execFileSync(process.execPath, ['--test', ...tests], { cwd: root, stdio: 'inherit' }));
-  } else throw new Error('Use key, plan <audit>, record <manifest> <audit>, recover <package> <audit>, batch-sources, or test <audit> <mode>');
+  } else throw new Error('Use compare [base], key, plan <audit>, record <manifest> <audit>, recover <package> <audit>, batch-sources, or test <audit> <mode>');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

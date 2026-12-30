@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
+import { addReplacements, readReplacements } from './card-replacements.mjs';
 
 export const registryPath = 'tools/deployment/restored-score.json';
 export const archivePath = 'tools/deployment/archived-cards.json';
@@ -74,19 +75,21 @@ export function readArchived(root, records) {
   return value.assets;
 }
 
-// Cache only the non-restored inventory. Rebuild the complete release from
-// pinned references to check that every restored path came from its registry.
+// Cache the original archive. Both independent overlays must exactly match
+// their committed registries when reconstructing the production inventory.
 export function gitManifest(root, records, manifest) {
   const registry = readRestored(root, records);
   const archived = readArchived(root, records);
   if (archived) {
-    const { restored, ...base } = manifest;
+    const { restored, replacements, replacementLandscape, ...base } = manifest;
     base.assets = archived;
-    if (!registry || !isDeepStrictEqual(manifest, addRestored(base, registry))) {
+    const overlay = readReplacements(root, records, archived);
+    if (!registry || !isDeepStrictEqual(manifest, addRestored(addReplacements(base,overlay), registry))) {
       throw new Error('Release differs from the committed card registries');
     }
     return base;
   }
+  if (manifest.replacements || manifest.replacementLandscape) throw new Error('Replacement images need the card archive');
   if (!registry && !manifest.restored) return manifest;
   const paths = new Set(records.filter(r => r.path.startsWith('public/assets/cards/')).map(r => r.path.slice(6)));
   const { restored, ...base } = manifest;

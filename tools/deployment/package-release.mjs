@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateManifest } from './sync-card-assets.mjs';
 import { validateAudit } from './site-release.mjs';
 import { addRestored, readArchived, readRestored } from './restored-score.mjs';
+import { addReplacements, applyReplacements, readReplacements } from './card-replacements.mjs';
 import { checkPackageSize } from './package-size.mjs';
 
 const releaseTests = ['tests/card-assets.test.js', 'tests/deployment-assets.test.mjs',
@@ -17,12 +18,13 @@ const blobHash = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).up
 
 // The audited source stays readable. In the deployed module, repeated SVG
 // outlines can share a string literal without changing any card or image.
-function compactCatalog(bytes, registry, extras) {
+function compactCatalog(bytes, registry, extras, replacements) {
   const prefix = 'export const catalog = ';
   const source = bytes.toString('utf8').trimEnd();
   if (!source.startsWith(prefix) || !source.endsWith(';')) throw new Error('Unexpected catalog module format');
   const cards = JSON.parse(source.slice(prefix.length, -1));
   if (!Array.isArray(cards)) throw new Error('Expected a catalog array');
+  applyReplacements(cards, replacements);
   if (registry) {
     const byId = new Map(cards.map(card => [card.id, card]));
     for (const { id } of registry.cards) {
@@ -63,6 +65,7 @@ export async function packageRelease(root, output, sourceCommit, { audit, requir
   const extras = [];
   const verifiedCards = audit ? validateAudit(audit, records, root) : null;
   const archived = readArchived(root, records);
+  const replacements = readReplacements(root, records, archived);
   if (requireArchive && !archived) throw new Error('Missing committed card archive registry');
   if (archived && !registry) throw new Error('Missing Restored Score registry');
   if (archived) manifest.assets = archived;
@@ -87,9 +90,9 @@ export async function packageRelease(root, output, sourceCommit, { audit, requir
     if (card) {
       const digest = sha256(bytes);
       manifest.assets[path.slice('public'.length)] = { sha256: digest, key: `sha256/${digest}.webp`, size: bytes.length };
-    } else included.set(path, path === 'public/cards/catalog.js' ? compactCatalog(bytes, registry, extras) : bytes);
+    } else included.set(path, path === 'public/cards/catalog.js' ? compactCatalog(bytes, registry, extras, replacements) : bytes);
   }
-  manifest = addRestored(manifest, registry);
+  manifest = addRestored(addReplacements(manifest, replacements), registry);
   if (registry && !included.has('public/cards/catalog.js')) throw new Error('Missing Restored Score catalog');
   if (extras.length) {
     const path = 'public/cards/card-view.js';

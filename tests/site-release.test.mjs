@@ -4,12 +4,24 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { packageRelease } from '../tools/deployment/package-release.mjs';
 import './upload-restored.test.mjs';
+import './card-replacements.test.mjs';
+import { replacementPath, replacementAssets } from '../tools/deployment/card-replacements.mjs';
+import { beforeArtworkQC } from './helpers/pre-artwork-qc.js';
+import avatarRevisions from './helpers/deck-avatar-revisions.json' with {type: 'json'};
 import { registryPath, restoredAssets } from '../tools/deployment/restored-score.mjs';
 import { checkPackageSize } from '../tools/deployment/package-size.mjs';
-import { auditFingerprint, isSiteFile, nodeTests, readArtworkTests, recoverProductionAudit, releasePlan, saveAudit, siteTests, sourceRecords, validateAudit, withVerifiedImages } from '../tools/deployment/site-release.mjs';
+import { auditFingerprint, compareInputs, isSiteFile, nodeTests, readArtworkTests, recoverProductionAudit, releasePlan, saveAudit, siteTests, sourceRecords, validateAudit, withVerifiedImages } from '../tools/deployment/site-release.mjs';
+
+test('the compact source can reproduce historical deck and avatar inputs before downloading artwork', () => {
+  for (const row of avatarRevisions) {
+    const bytes = beforeArtworkQC(new URL('../' + row.path, import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), row.before_sha256, row.path);
+  }
+});
 
 test('production packages up to and including 400 MiB are allowed', () => {
   const limit = 400 * 1024 * 1024;
@@ -43,6 +55,10 @@ async function fixture(t) {
     'tests/card-browser.test.js': '// card browser tests',
     'tests/arena-card-view.test.js': '// Arena display tests',
     'tests/arena-experience.spec.js': '// Arena browser tests',
+    'tests/arena-chat.test.js': '// chat tests',
+    'tests/community.test.js': '// community tests',
+    'tests/deck-builder.test.js': '// deck tests',
+    'tests/arena-damage.test.js': '// damage tests',
     'package.json': JSON.stringify({ name: 'fixture', scripts: {} }),
     'package-lock.json': '{}',
     'wrangler.jsonc': JSON.stringify({ assets: { run_worker_first: [] }, r2_buckets: [] }),
@@ -132,9 +148,32 @@ test('a site update packages exact verified image hashes without reading image o
   await assert.rejects(readFile(join(output, 'public/assets/cards/a.webp')), { code: 'ENOENT' });
 });
 
+test('community, deck and Arena presentation releases retain the artwork proof and expose any protected changes', async t => {
+  const f = await fixture(t);
+  const initial = sourceRecords(f.root).records;
+  for (const path of [
+    'src/worker.js', 'src/community/forums.js', 'public/decks/entry.js', 'public/decks/library.js',
+    'public/decks/proxy-printer.js', 'public/decks/deck-tools.js', 'public/decks/deck-poster.js',
+    'public/assets/arena-banner-960.webp', 'public/assets/icons/default-avatar.svg',
+    'tests/community.test.js', 'tests/deck-builder.test.js', 'tests/arena-chat.test.js',
+    'tests/arena-damage.test.js', 'tests/arena-experience.spec.js', 'tests/arena-combat.spec.js',
+    'tests/builder-home.spec.js', 'tests/forum-actions.spec.js', 'tests/forum-search.spec.js',
+  ]) await f.write(path, 'updated feature or regression test');
+  f.commit();
+  assert.deepEqual(compareInputs(initial, sourceRecords(f.root).records), []);
+  assert.equal((await releasePlan(f.root, f.auditPath)).mode, 'site');
+  f.git('rm', '--quiet', 'tests/community.test.js');
+  await f.write('public/cards/catalog.js', 'changed data');
+  f.commit();
+  assert.deepEqual(compareInputs(initial, sourceRecords(f.root).records), ['public/cards/catalog.js','tests/community.test.js']);
+  assert.equal((await releasePlan(f.root, f.auditPath)).mode, 'full');
+});
+
 test('artwork, card data, core rules, audit tooling, tests and unknown changes require a full audit', async t => {
   for (const path of ['public/assets/cards/a.webp', 'public/assets/cards/new.webp', 'public/cards/catalog.js',
     'public/cards/card-links.js', 'public/game.js', 'public/decks/store.js', 'public/decks/code-card-ids.js',
+    'public/decks/deck-code.js', 'public/decks/eligibility.js', 'public/decks/format.js', 'public/cards/card-view.js',
+    'tests/artwork.spec.js', 'tests/new.spec.js', 'tools/deployment/card-replacements.mjs',
     'src/card-pages.js', 'tools/card-templates/card.svg', 'tools/card-corrections/evidence.json',
     '.github/workflows/security.yml', 'tools/deployment/site-release.mjs', 'package.json', 'package-lock.json',
     'public/assets/news/instructions.js', 'public/assets/newsletter/art.webp',
@@ -522,6 +561,77 @@ test('historical checks share the same immutable read within one lookup and rere
   assert.equal(read('/card').toString(),'2');
   assert.throws(()=>withRevisionSnapshot(()=>{read('/card');throw Error('invalid historical bytes');}),/invalid historical bytes/);
   assert.equal(read('/card').toString(),'4');
+});
+
+test('the checked-in replacement registry is present and matches the baseline before the restore step', async () => {
+  const read = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url)));
+  const {catalog} = await import('../public/cards/catalog.js');
+  const {assets} = await read('tools/deployment/archived-cards.json');
+  replacementAssets(await read(replacementPath), catalog, assets);
+});
+
+test('a single corrected pair reuses the archive proof and cannot contaminate the next release or rollback', async t => {
+  const f = await fixture(t);
+  const path = 'deployment/card-assets.json';
+  const original = f.audit.manifest.assets;
+  const display = '/assets/cards/a.webp', download = '/assets/cards/downloads/a.webp';
+  const id = 'saiyan-001-fixture';
+  const versioned = url => url + '?v=' + original[url].sha256.slice(0,12);
+  const catalog = [{ id, set:'Saiyan Saga', number:'001', image:versioned(display), downloadImage:versioned(download) }];
+  const writeCards = cards => f.write(replacementPath, JSON.stringify({schema:1, cards}));
+  const correction = {id, variant:'regular', approved:true,
+    display:{base:original[display].sha256, sha256:'1'.repeat(64), size:12},
+    download:{base:original[download].sha256, sha256:'2'.repeat(64), size:22}};
+  const restored = {id, display:{sha256:'3'.repeat(64), size:50}, download:{sha256:'4'.repeat(64), size:100}};
+  await f.write('public/cards/catalog.js', 'export const catalog = ' + JSON.stringify(catalog) + ';');
+  await f.write('tools/deployment/archived-cards.json', JSON.stringify({schema:1, assets:original}));
+  await f.write(registryPath, JSON.stringify({schema:1, cards:[restored]}));
+  f.git('rm', '-r', '--quiet', 'public/assets/cards');
+  await writeCards([]);
+  const base = join(f.directory, 'base');
+  await packageRelease(f.root, base, f.commit());
+  const audit = await saveAudit(f.root, join(base,path), f.auditPath);
+  await writeCards([correction]);
+  const source = f.commit();
+  assert.equal((await releasePlan(f.root, f.auditPath)).mode, 'site');
+  await writeCards([]); // packaging reads the Git revision, never uncommitted overrides
+  const output = join(f.directory, 'corrected');
+  await packageRelease(f.root, output, source, {audit});
+  const changed = JSON.parse(await readFile(join(output,path)));
+  assert.deepEqual(changed.replacements, [display,download]);
+  assert.equal(changed.assets[display].sha256, correction.display.sha256);
+  assert.equal(changed.assets[download].sha256, correction.download.sha256);
+  assert.equal(changed.assets[changed.restored[0]].sha256, restored.display.sha256);
+  const packed = await readFile(join(output,'public/cards/catalog.js'), 'utf8');
+  assert.ok(packed.includes(display + '?v=111111111111') && packed.includes(download + '?v=222222222222'));
+  await withVerifiedImages(f.root, audit, async () => {
+    const manifest = JSON.parse(await readFile(join(f.root,path)));
+    assert.deepEqual(manifest, {...changed,sourceCommit:audit.sourceCommit});
+  });
+  const next = await saveAudit(f.root, join(output,path), f.auditPath);
+  assert.deepEqual(next.manifest.assets, original);
+  assert.equal(next.manifest.replacements, undefined);
+  const branch = f.git('branch','--show-current');
+  f.git('switch','-c','live');
+  await f.write(path, JSON.stringify(changed));
+  await f.write('public/release-version.json', await readFile(join(output,'public/release-version.json')));
+  const production = f.commit();
+  changed.assets[display].size++;
+  await f.write(path, JSON.stringify(changed));
+  const tampered = f.commit();
+  f.git('switch',branch);
+  await writeCards([]);
+  const rollback = f.commit();
+  assert.equal(await recoverProductionAudit(f.root, production, f.auditPath), true);
+  assert.deepEqual(JSON.parse(await readFile(f.auditPath)), next);
+  await assert.rejects(recoverProductionAudit(f.root, tampered, f.auditPath), /differs/);
+  assert.equal((await releasePlan(f.root, f.auditPath)).mode, 'site');
+  const output2 = join(f.directory, 'rollback');
+  await packageRelease(f.root, output2, rollback, {audit:next});
+  assert.deepEqual(JSON.parse(await readFile(join(output2,path))).assets, JSON.parse(await readFile(join(base,path))).assets);
+  await writeCards([{...correction, approved:false}]);
+  const invalid = f.commit();
+  await assert.rejects(packageRelease(f.root, join(f.directory,'invalid'), invalid, {audit:next}), /approved/);
 });
 
 test('a compact checkout uses only pinned registries, protects its audit and excludes local exports', async t => {

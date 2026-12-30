@@ -50,7 +50,7 @@ export async function plan(root, previous) {
   for (const card of catalog) {
     if (changed.has('/assets/cards/restored/' + card.id + '.webp') ||
         changed.has('/assets/cards/restored/downloads/' + card.id + '.webp')) routes.add(cardPath(card));
-    for (const address of [card.image, card.downloadImage].filter(Boolean)) {
+    for (const address of [card.image, card.downloadImage, card.foilImage, card.foilDownloadImage].filter(Boolean)) {
       const url = new URL(address, origin);
       if (url.origin !== origin || !changed.has(url.pathname)) continue;
       routes.add(cardPath(card));
