@@ -188,7 +188,7 @@
   .forum-topic-page #forum-content .forum-post-author>.forum-author {grid-area:avatar}
   .forum-topic-page #forum-content .forum-post-author .issue-avatar {width:34px;height:34px;flex-basis:34px}
   .forum-topic-page #forum-content .forum-post-author .forum-role-badge {
-    grid-area:badge;justify-self:start;font-size:clamp(15px,4.7vw,18px);line-height:14px;
+    grid-area:badge;justify-self:start;font-size:clamp(13.5px,4.23vw,16.2px);line-height:14px;
   }
   .forum-topic-page #forum-content .forum-post-main {
     grid-area:body;padding:14px 2px 4px;min-height:0;

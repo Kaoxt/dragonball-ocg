@@ -4,25 +4,25 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {DEFAULT_AVATAR,arenaAvatar} from '../public/arena-identity.js';
 
-test('default profiles show a single uppercase initial in a consistent color across pages',()=>{
+test('default profiles share the white silhouette and retain each player’s color across pages',()=>{
  const read=path=>readFileSync(new URL('../public/'+path,import.meta.url),'utf8');
  const window={};
  vm.runInNewContext(read('account/avatar-colors.js'),{window});
  const icon=window.DragonDefaultAvatar;
  assert.equal(icon('  Player One '),icon('player one'));
  assert.equal(icon('ＧＡＭＥ'),icon('game'));
- const letter=name=>decodeURIComponent(icon(name)).match(/<text [^>]+>(.*?)<\/text>/u)?.[1];
- assert.equal(letter('   marklcfc'),'M');
- assert.equal(letter('Dreadknux'),'D');
- assert.equal(letter('_écho'),'É');
- assert.equal(letter('ß'),'S');
- assert.equal(letter('9lives'),'9');
- assert.equal(letter('   '),'?');
- assert.equal(letter('<script>'),'S');
- assert.equal(letter('漢字'),'漢');
- assert.match(decodeURIComponent(icon('Como')),/text-anchor="middle" fill="white"/);
+ const svg=name=>decodeURIComponent(icon(name));
+ assert.match(svg('Player One'),/fill="#977331"/);
+ assert.match(svg('_écho'),/fill="#ba5742"/);
+ assert.match(svg('   '),/fill="#ca1033"/);
+ const silhouette=read('assets/icons/default-avatar.svg').match(/<circle cx="20" cy="13.5" [^>]+\/>|<path [^>]+\/>/g).join('');
  const icons=new Set(Array.from({length:120},(_,i)=>icon('Player '+i)));
- assert.ok(icons.size>=8);
+ assert.equal(icons.size,12);
+ for(const src of icons){
+  const markup=decodeURIComponent(src);
+  assert.ok(markup.includes('<g fill="white">'+silhouette+'</g>'));
+  assert.doesNotMatch(markup,/<text/);
+ }
  assert.ok([...icons].some(url=>decodeURIComponent(url).includes('#ca1033')));
  assert.ok(!decodeURIComponent(icon('<script>')).includes('script'));
  for(const page of ['forums/index.html','forums/admin/index.html','arena/index.html','account/index.html','index.html','cards/index.html','decks/index.html','decks/shared.html','circuit/index.html','rulebook/index.html','mail/index.html','admin/index.html']){

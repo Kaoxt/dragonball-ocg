@@ -131,8 +131,8 @@ test('forum staff logos use the same title-case lettering, outline and shadow at
   await page.goto('/forums/#topic/15');
   const badges=page.locator('.forum-post-author .forum-role-badge');
   await expect(badges).toHaveText(['Administrator','Moderator'],{useInnerText:true});
-  expect(await page.evaluate(async()=>(await document.fonts.load('600 22px Teko')).length)).toBeGreaterThan(0);
-  for(const width of [320,390,1280]){
+  expect(await page.evaluate(async()=>(await document.fonts.load('600 19.8px Teko')).length)).toBeGreaterThan(0);
+  for(const [width,size] of [[320,13.536],[390,16.2],[1280,19.8]]){
     await page.setViewportSize({width,height:880});
     const [admin,mod]=await badges.evaluateAll(nodes=>nodes.map(node=>{
       const {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning}=getComputedStyle(node);
@@ -141,6 +141,8 @@ test('forum staff logos use the same title-case lettering, outline and shadow at
     expect(admin).toEqual(mod);
     expect(admin.fontFamily).toMatch(/Teko/);
     expect(admin.fontWeight).toBe('600');
+    expect(parseFloat(admin.fontSize)).toBeCloseTo(size,1);
+    expect(parseFloat(admin.letterSpacing)).toBeCloseTo(size*.01,2);
     expect(admin.textRendering.toLowerCase()).toBe('geometricprecision');
     expect(admin.fontKerning).toBe('normal');
     expect(admin.textShadow).not.toBe('none');
@@ -149,19 +151,20 @@ test('forum staff logos use the same title-case lettering, outline and shadow at
   }
 });
 
-test('mobile forum avatars show centered initials, with uploaded photos taking precedence',async({page},testInfo)=>{
+test('mobile forum avatars show a white profile icon, with uploaded photos taking precedence',async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:844});
   await forums(page);
   const listImage=page.locator('.forum-topic-avatar img').first();
   await expect(listImage).toBeVisible();
   const source=await listImage.getAttribute('src');
-  expect(decodeURIComponent(source)).toContain('>P</text>');
+  expect(decodeURIComponent(source)).toContain('<g fill="white"><circle');
+  expect(decodeURIComponent(source)).not.toContain('<text');
   await listImage.evaluate(img=>img.decode());
   await page.getByRole('link',{name:topic.title}).click();
   const profile=page.locator('.forum-post-author .issue-avatar img').first();
   await expect(profile).toHaveAttribute('src',source);
   await profile.evaluate(img=>img.decode());
-  await page.screenshot({path:testInfo.outputPath('initial.png')});
+  await page.screenshot({path:testInfo.outputPath('profile-icon.png')});
   const url='/assets/news/navigation-logo-456.webp';
   const fallback=await page.evaluate(url=>{
     const group=document.createElement('div');
