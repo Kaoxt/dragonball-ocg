@@ -265,6 +265,9 @@ html[data-theme=light] .forum-action-menu{color:#20212b}
 .forum-role-badge {
   display: block;
   font: 600 22px/18px 'Teko', sans-serif;
+  /* Avoid integer advance rounding opening a gap between d and m. */
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
   letter-spacing: .01em;
   white-space: nowrap;
   text-transform: none;
