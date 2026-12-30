@@ -41,6 +41,21 @@ async function forums(page){
   return actions;
 }
 
+for(const width of [390,1280])test(`new topic title uses the site red focus ring at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await forums(page);
+  await page.getByRole('button',{name:'Start New Topic'}).click();
+  const title=page.getByRole('textbox',{name:'Title',exact:true});
+  await expect(title).toBeFocused();
+  await title.press('Tab');
+  await expect(title).not.toBeFocused();
+  await title.click();
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS('outline-color','rgb(202, 16, 51)');
+  await expect(title).toHaveCSS('outline-style','solid');
+  await expect(title).toHaveCSS('outline-width','2px');
+});
+
 test('Share opens beside the desktop shortcut with a copyable URL and social links',async({page})=>{
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'share',{value:undefined});

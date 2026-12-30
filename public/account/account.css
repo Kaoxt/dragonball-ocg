@@ -242,9 +242,9 @@ body .account-page .settings-identity p {margin:4px 0 0;color:#bcc4ca;font-size:
  display:flex;flex-direction:column;gap:10px;margin:0;padding:clamp(6px,1vw,12px);cursor:pointer;
  border:1px solid #454851;border-radius:10px;background:#17191d;color:#f4f4f6;
 }
-#card-view .card-designs label:hover {background:#21242a}
+#card-view .card-designs label:hover {background:#21242a;border-color:var(--news-red,#ca1033)}
 #card-view .card-designs label:has(:checked) {
- border-color:#ec1845;box-shadow:inset 0 0 0 1px #ec1845;background:#29161d;
+ border-color:var(--news-red,#ca1033);background:var(--news-red,#ca1033);color:#fff;
 }
 #card-view .card-designs label:has(:focus-visible) {outline:2px solid #fff;outline-offset:3px}
 #card-view .card-designs label:has(:disabled) {cursor:wait}
@@ -253,7 +253,7 @@ body .account-page .settings-identity p {margin:4px 0 0;color:#bcc4ca;font-size:
  display:flex;align-items:center;gap:7px;min-height:32px;font:650 clamp(12px,2.8vw,15px)/1.25 var(--font-ui);
 }
 #card-view .card-designs input[type=radio] {
- appearance:auto;cursor:inherit;flex:none;width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:#d4143f;
+ appearance:auto;cursor:inherit;flex:none;width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--news-red,#ca1033);
 }
 body .account-page #card-view-help {font-size:14px;color:#bbc3cb;line-height:1.5;margin:4px 0 0;max-width:58ch}
 #card-view .account-status:empty { display:none; }

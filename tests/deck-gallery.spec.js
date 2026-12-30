@@ -504,6 +504,13 @@ test('account keeps card view and profile without loading a second deck library'
  const classic=view.getByRole('radio',{name:'Original Template',exact:true});
  const v3=view.getByRole('radio',{name:'Dragon Ball OCG Template',exact:true});
  await expect(view.getByRole('radio')).toHaveCount(2);
+ const activeDesign=view.locator('label:has(input:checked)');
+ const assertDesignColor=async()=>{
+  await expect(activeDesign).toHaveCSS('background-color','rgb(202, 16, 51)');
+  await expect(activeDesign).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(view.locator('label:has(input:not(:checked))')).not.toHaveCSS('background-color','rgb(202, 16, 51)');
+ };
+ await assertDesignColor();
  await expect(view.locator('img').first()).toHaveAttribute('src','/assets/cards/restored/saiyan-002-orange-one-knuckle-punch.webp?view=classic');
  await expect(view.locator('img').last()).toHaveAttribute('src','/assets/cards/saiyan-002-orange-one-knuckle-punch.webp');
  await expect(view).toHaveAccessibleDescription(/Cards awaiting conversion keep their restored image/);
@@ -517,6 +524,7 @@ test('account keeps card view and profile without loading a second deck library'
  await classic.check();
  await expect(page.locator('#card-view [role=status]')).toHaveText('Card view saved.');
  await expect(classic).toBeChecked();
+ await assertDesignColor();
  await page.reload();
  await nav.getByRole('link',{name:'Card view'}).click();
  await expect(classic).toBeChecked();
