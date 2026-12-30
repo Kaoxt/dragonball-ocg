@@ -12,7 +12,7 @@ import './card-replacements.test.mjs';
 import { replacementPath, replacementAssets } from '../tools/deployment/card-replacements.mjs';
 import { beforeArtworkQC } from './helpers/pre-artwork-qc.js';
 import avatarRevisions from './helpers/deck-avatar-revisions.json' with {type: 'json'};
-import { registryPath, restoredAssets } from '../tools/deployment/restored-score.mjs';
+import { registryPath, templatePath, restoredAssets } from '../tools/deployment/restored-score.mjs';
 import { checkPackageSize } from '../tools/deployment/package-size.mjs';
 import { auditFingerprint, compareInputs, isSiteFile, nodeTests, readArtworkTests, recoverProductionAudit, releasePlan, saveAudit, siteTests, sourceRecords, validateAudit, withVerifiedImages } from '../tools/deployment/site-release.mjs';
 
@@ -676,4 +676,45 @@ test('a compact checkout uses only pinned registries, protects its audit and exc
   await assert.rejects(packageRelease(f.root, join(f.directory, 'changed'), next, {audit}), /audit does not match/);
   await f.write(path, JSON.stringify({schema:1, assets:manifest.assets}));
   await assert.rejects(packageRelease(f.root, join(f.directory, 'shadow'), f.commit()), /Invalid archived/);
+});
+
+test('Original Template requires a verified pair and its Score fallback and keeps both out of cached V3 proofs', async t => {
+  const f = await fixture(t);
+  const id = 'saiyan-002-orange-one-knuckle-punch';
+  const catalog = [{ id, set:'Saiyan Saga', number:'2', image:'/assets/cards/a.webp', downloadImage:'/assets/cards/downloads/a.webp' }];
+  const print = {id, display:{sha256:'1'.repeat(64),size:31},download:{sha256:'2'.repeat(64),size:32}};
+  const next = {id, display:{sha256:'3'.repeat(64),size:33},download:{sha256:'4'.repeat(64),size:34}};
+  const set = async cards => f.write(templatePath, JSON.stringify({schema:1, cards}));
+  await f.write('public/cards/catalog.js', 'export const catalog = '+JSON.stringify(catalog)+';');
+  await f.write('public/cards/card-view.js', await readFile(new URL('../public/cards/card-view.js',import.meta.url)));
+  await f.write('package.json',JSON.stringify({name:'fixture',type:'module',scripts:{}}));
+  await set([next]);
+  await assert.rejects(packageRelease(f.root,join(f.directory,'missing'),f.commit()),/Missing Score fallback/);
+  await f.write(registryPath,JSON.stringify({schema:1,cards:[print]}));
+  await set([{...next,id:'missing'}]);
+  await assert.rejects(packageRelease(f.root,join(f.directory,'unknown'),f.commit()),/Invalid Original Template/);
+  await set([{...next,download:{}}]);
+  await assert.rejects(packageRelease(f.root,join(f.directory,'incomplete'),f.commit()),/Invalid Restored Score/);
+  await set([next]);
+  const out=join(f.directory,'converted');
+  await packageRelease(f.root,out,f.commit());
+  const view=await import(pathToFileURL(join(out,'public/cards/card-view.js')));
+  const inventory=join(out,'deployment/card-assets.json');
+  const manifest=JSON.parse(await readFile(inventory,'utf8'));
+  for(const [folder,side,source] of [['','display',catalog[0].image],['downloads/','download',catalog[0].downloadImage]]){
+    const origin='https://dragonballocg.com';
+    const old='/assets/cards/restored/'+folder+id+'.webp';
+    const path='/assets/cards/restored/'+folder+'original-template-'+id+'.webp';
+    assert.equal(manifest.assets[old].sha256,print[side].sha256);
+    assert.equal(manifest.assets[path].sha256,next[side].sha256);
+    assert.equal(view.cardViewImage(old,'classic',origin),path);
+    assert.equal(view.cardViewImage(path,'v3',origin),source);
+    assert.equal(view.cardViewImage(source,'classic',origin),path);
+    assert.equal(view.cardViewImage(source,'v3',origin),source);
+  }
+  const audit=await saveAudit(f.root,inventory,f.auditPath);
+  assert.deepEqual(audit.manifest.assets,f.audit.manifest.assets);
+  await set([]);
+  f.commit();
+  assert.equal((await releasePlan(f.root,f.auditPath)).mode,'site');
 });

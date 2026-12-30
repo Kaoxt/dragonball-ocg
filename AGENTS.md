@@ -20,6 +20,14 @@ Apply these defaults to Dragon Ball OCG website, Arena, cards, banners and portr
 - Review each new or corrected card for (1) original artwork fidelity, (2) clean anatomy/linework and correct color, (3) framing/background and set emblem, (4) native typography and accurate gameplay data, (5) lossless exports and protected pixels. Record unresolved discrepancies; do not publish unverified cards.
 - Package editable sources, final images, changed-card manifest and verification evidence together where practical. Use the established Drive-to-Codex release process; audit changed cards and affected shared dependencies rather than rerunning the entire catalog for routine additions. Run broader checks for shared template, schema or engine changes. Verify actual deployment before claiming it is live.
 
+## Original Template and shared V3 reviews
+
+- Use Kaoxt/dragonball-ocg for all development and publishing. Card images live in private Cloudflare R2. The earlier repository is historical only.
+- Use the approved non-foil SVG frames, rounded black border, outlined print lettering, original footer treatment and modern character portraits for Original Template. Keep V3 available and retain the restored Score fallback until each conversion is verified.
+- Compare each illustration with the original print at matched width. Check faces, anatomy, pose, clothing, objects, background and line quality. When glare or foil obscures details, look for a clean source frame, using Google Lens on the public source illustration if available. Verify the scene against the print before changing it. Flag uncertainty instead of guessing.
+- Fix confirmed shared artwork errors in both Original Template and V3. Respect the two crops and protect unrelated pixels in each edition and resolution. Preserve the existing approved artwork when no correction is established.
+- Check the latest supplied Expanded CRD for set, number, name, general rules and card-specific errata before release. Preserve the original print wording where it still applies. Apply verified errata and check both editions for the same gameplay meaning, including timing and conditions. Record the source, decision, masks and final display and download checks.
+
 ## Website and Arena development
 
 - Keep the established GitHub/Cloudflare deployment workflow and current approved site theme. Make narrowly scoped changes; preserve unrelated features and avoid restoring rejected design revisions.

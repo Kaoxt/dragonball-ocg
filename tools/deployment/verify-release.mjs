@@ -23,7 +23,15 @@ for (const card of catalog) {
   }
   for (const [url, folder] of [[card.image, ''], [card.downloadImage, 'downloads/']]) {
     const path = '/assets/cards/restored/' + folder + card.id + '.webp';
-    const expected = restored.delete(path) ? path : url;
+    const hasScore = restored.delete(path);
+    const template = '/assets/cards/restored/' + folder + 'original-template-' + card.id + '.webp';
+    const converted = restored.delete(template);
+    if (converted && !hasScore) throw new Error('Missing Score fallback for ' + card.id);
+    const expected = converted ? template : hasScore ? path : url;
+    if (converted && (cardViewImage(path, 'classic', 'https://dragonballocg.com') !== template ||
+        cardViewImage(template, 'v3', 'https://dragonballocg.com') !== url)) {
+      throw new Error('Original Template edition switching failed for ' + card.id);
+    }
     if (cardViewImage(url, 'classic', 'https://dragonballocg.com') !== expected) {
       throw new Error('Restored Score viewer and release disagree: ' + path);
     }

@@ -101,6 +101,13 @@ export async function packageRelease(root, output, sourceCommit, { audit, requir
     if (!viewer?.includes(target)) throw new Error('Missing Restored Score viewer configuration');
     included.set(path, Buffer.from(viewer.replace(target, 'const extraRestorations=new Set(' + JSON.stringify(extras) + ');')));
   }
+  if (registry?.templateIds?.length) {
+    const path = 'public/cards/card-view.js';
+    const viewer = included.get(path)?.toString();
+    const target = 'const originalTemplates=new Set([]);';
+    if (!viewer?.includes(target)) throw new Error('Missing Original Template viewer configuration');
+    included.set(path, Buffer.from(viewer.replace(target, 'const originalTemplates=new Set(' + JSON.stringify(registry.templateIds) + ');')));
+  }
   validateManifest(manifest);
   for (const path of [...releaseTests, ...releaseTools, 'src/card-assets.js']) {
     if (!included.has(path)) throw new Error(`Missing deployment source: ${path}`);

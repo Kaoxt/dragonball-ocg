@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateManifest } from './sync-card-assets.mjs';
-import { addRestored, gitManifest, readArchived, readRestored, registryPath } from './restored-score.mjs';
+import { addRestored, gitManifest, readArchived, readRestored, registryPath, templatePath } from './restored-score.mjs';
 import { addReplacements, readReplacements, replacementPath } from './card-replacements.mjs';
 
 const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -51,7 +51,7 @@ const deckUI = new Set([
 ].map(name => 'public/decks/' + name + '.js'));
 
 export function isSiteFile(path) {
-  if (path === registryPath || path === replacementPath) return true;
+  if (path === registryPath || path === templatePath || path === replacementPath) return true;
   if (siteRegressionTests.has(path) || arenaPresentationSpecs.has(path)) return true;
   if (path === 'public/arena/battle-numerals.ttf' || /^public\/arena\/portrait-(?:dots|paint)\.svg$/.test(path)) return true;
   if (/^public\/arena\/portraits\/[a-z0-9-]+\.webp$/.test(path)) return true;
@@ -91,7 +91,7 @@ function auditInput(record) {
   if (standaloneSpecs.has(record.path)) return;
   if (record.path.startsWith('tests/')) return `ui-test\t${record.path}\0`;
   // These registries are independently checked against Git, the catalog and R2.
-  if (record.path === registryPath || record.path === replacementPath) return `registry\t${record.path}\0`;
+  if (record.path === registryPath || record.path === templatePath || record.path === replacementPath) return `registry\t${record.path}\0`;
 }
 
 export function auditFingerprint(records) {

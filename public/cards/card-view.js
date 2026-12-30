@@ -3,6 +3,8 @@ import {catalog} from './catalog.js';
 const prefix='/assets/cards/';
 // Packaging fills this set with verified R2 additions beyond the original 200.
 const extraRestorations=new Set([]);
+// Verified Original Template pairs. Unconverted cards retain the normal fallback.
+const originalTemplates=new Set([]);
 const images=new Map();
 const landscapeIds=new Set(),landscapeSources=new Set();
 const sidewaysThumbnails=new Set();
@@ -52,6 +54,11 @@ for(const card of catalog){
    images.set(path,pair);
    images.set(prefix+'classic/'+suffix,pair);
    images.set(pair.restored,pair);
+   if(originalTemplates.has(card.id)){
+    pair.template=prefix+'restored/'+folder+'original-template-'+card.id+'.webp';
+    images.set(pair.template,pair);
+    if(landscapeIds.has(card.id)||restoredOnlyWide.has(card.id))landscapeSources.add(pair.template);
+   }
    // Movie 8 and 9 personalities saved before the V3 art review used the bare ID.
    if(/^movie-[89]-/.test(card.id)&&path===prefix+folder+card.id+'-art-review.webp'){
     images.set(prefix+suffix,pair);
@@ -102,7 +109,7 @@ export function cardViewImage(source,view=globalThis.document?.documentElement?.
  const pair=images.get(canonicalPath);
  if(!pair)return source;
  // Retain the stored account preference while replacing the artwork it selects.
- if(view==='classic'&&pair.restored)return pair.restored;
+ if(view==='classic'&&pair.restored)return pair.template||pair.restored;
  return url.pathname===pair.path?source:pair.original;
 }
 
