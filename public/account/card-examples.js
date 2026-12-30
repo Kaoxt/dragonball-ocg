@@ -3,7 +3,7 @@
 function showExamples(){
  const classic=document.documentElement.dataset.cardView==='classic';
  for(const image of document.querySelectorAll('img[data-score][data-v3]')){
-  const src=classic?image.dataset.score:image.dataset.v3;
+  const src=classic?image.dataset.score+'?view=classic':image.dataset.v3;
   if(image.getAttribute('src')!==src)image.src=src;
  }
 }

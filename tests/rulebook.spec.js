@@ -1,4 +1,15 @@
 import {test,expect} from '@playwright/test';
+test('Rulebook examples follow Original Template conversions and switch back to V3',async({page})=>{
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'reader',username:'reader',cardView:'classic'}}}));
+ await page.goto('/rulebook/');
+ const card=page.locator('img[data-score*="saiyan-001-"]');
+ await expect(card).toHaveAttribute('src','/assets/cards/restored/saiyan-001-orange-standing-fist-punch.webp?view=classic');
+ await page.evaluate(()=>{
+  document.documentElement.dataset.cardView='v3';
+  window.dispatchEvent(new Event('dragon:card-view-change'));
+ });
+ await expect(card).toHaveAttribute('src',await card.getAttribute('data-v3'));
+});
 test('digital rulebook stays local, searches expanded rules and works on mobile',async({page})=>{
   await page.goto('/rulebook/');
   await expect(page.getByRole('heading',{level:1,name:'Rules',exact:true})).toBeVisible();
