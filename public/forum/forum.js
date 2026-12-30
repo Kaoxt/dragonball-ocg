@@ -530,7 +530,7 @@
     </article>`;
   }
   function bindModeration(){root.querySelectorAll('[data-reply]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api({},{action:'replyModerate',id:b.dataset.reply,hidden:b.dataset.hidden==='1'});await load();}catch(e){$('forum-error').textContent=e.message;b.disabled=false;}});}
-  const canReply=d=>canWrite(d)&&(!d.topic.locked||d.isAdmin)&&!d.topic.hidden;
+  const canReply=d=>canWrite(d)&&d.topic.can_reply!==false&&(!d.topic.locked||d.isAdmin)&&!d.topic.hidden;
   function discussionHtml(d,params){
     const t=d.topic;
     const heading=newsPage?`<h2 id="discussion-heading">Comments <span class="issue-badge">${t.reply_count}</span></h2>`:'';
@@ -586,13 +586,25 @@
       year:posted.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
     return `<time datetime="${esc(value)}" title="${full}"><span class="topic-full-date">${prefix}${full}</span><span class="mobile-topic-only">${short}</span></time>`;
   }
+  function issueControls(d){
+    const t=d.topic;
+    const badge=issueBadge(t.issue_status,d.isAdmin);
+    if(!badge)return '';
+    const reopen=!d.isAdmin&&d.authenticated&&canReply(d)&&t.can_reopen&&['fixed','closed'].includes(t.issue_status);
+    return `<div class="forum-issue-controls">
+      <span class="forum-issue-caption">Status</span>${badge}
+      ${reopen?`<button type="button" id="issue-reopen">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reopen issue</button>`:''}
+      <span id="issue-status-feedback" role="status" class="forum-sr-only"></span>
+    </div>`;
+  }
   function topicView(d,params){
     const t=d.topic;document.title=t.title+(newsPage?' | News':' | Forums')+' | Dragon Ball OCG';
     const replyLabel=newsPage?'Reply':'Reply to this topic';
     const signIn='/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash);
     const guestReply=!newsPage&&!d.authenticated&&!t.hidden&&!t.locked&&d.postingOpen;
     const share=newsPage?'':`<button type="button" class="forum-share-control" aria-expanded="false" data-share="topic" data-id="${t.id}" aria-haspopup="dialog">${shareIcon}Share</button>`;
-    root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}<div class="topic-header-wrap"><header class="forum-topic-heading"><div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}${issueBadge(t.issue_status,d.isAdmin)}</div></div><div class="forum-topic-details"><div class="forum-topic-byline">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}<div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div></div></div></header>
+    root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}<div class="topic-header-wrap"><header class="forum-topic-heading"><div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}</div></div><div class="forum-topic-details"><div class="forum-topic-byline">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}<div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div></div>${issueControls(d)}</div></header>
       <div class="forum-topic-reply-row">
         <div class="forum-topic-shortcuts">${share}${followButton('topic',d,t)}</div>
         ${canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`:guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">Sign in to reply</a>`:''}
@@ -617,31 +629,44 @@
         if(attachment.isConnected)attachment.replaceChildren(forumDeck(t.deck));
       }).catch(()=>{}); // The plain link still works if the enhanced list cannot load.
     }
-    if(d.isAdmin&&$('issue-status'))bindIssueStatus(t);
+    if($('issue-status')||$('issue-reopen'))bindIssueStatus(t);
     if($('manage-topic-toggle'))$('manage-topic-toggle').onclick=()=>{const panel=$('topic-management');panel.hidden=!panel.hidden;$('manage-topic-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
     if($('jump-to-reply'))$('jump-to-reply').onclick=e=>{e.preventDefault();$('reply-form').scrollIntoView({block:'center',behavior:'smooth'});$('reply-form').querySelector('textarea').focus();};
     bindPost($('moderate-topic'),f=>({action:'topicModerate',id:t.id,categoryId:f.categoryId,pinned:f.pinned==='on',locked:f.locked==='on',hidden:f.hidden==='on'}),load);
     bindDiscussion(d,params);
   }
   function bindIssueStatus(topic){
-    const select=$('issue-status'),feedback=$('issue-status-feedback');
-    select.onchange=async()=>{
-      const status=select.value;
-      select.disabled=true;
+    const select=$('issue-status'),reopen=$('issue-reopen'),feedback=$('issue-status-feedback');
+    const control=select||reopen;
+    const badge=control.closest('.forum-issue-controls').querySelector('[data-issue-status]');
+    async function update(){
+      if(control.disabled)return;
+      const status=select?select.value:'open';
+      control.disabled=true;
       feedback.className='forum-sr-only';
       feedback.textContent='Saving status…';
       try{
-        const result=await api({},{action:'issueStatus',topicId:topic.id,status});
+        const data=select?{action:'issueStatus',topicId:topic.id,status}:{action:'issueReopen',topicId:topic.id};
+        const result=await api({},data);
         if(result.issueStatus!==status)throw Error('Could not update the issue status.');
-        topic.issue_status=result.issueStatus;
-        select.closest('[data-issue-status]').dataset.issueStatus=topic.issue_status;
-        feedback.textContent='Issue status updated.';
+        topic.issue_status=status;
+        badge.dataset.issueStatus=status;
+        badge.querySelector('[data-issue-label]').textContent=issueStatuses[status];
+        feedback.textContent=reopen?'Issue reopened.':'Issue status updated.';
+        // Update just the status. Reloading the discussion would discard a draft reply.
+        if(reopen){
+          topic.can_reopen=false;
+          reopen.remove();
+          badge.tabIndex=-1;
+          badge.focus({preventScroll:true});
+        }
       }catch(error){
-        select.value=topic.issue_status;
+        if(select)select.value=topic.issue_status;
         feedback.className='issue-error';
         feedback.textContent=error.message;
-      }finally{select.disabled=false;}
-    };
+      }finally{control.disabled=false;}
+    }
+    control.addEventListener(select?'change':'click',update);
   }
   function bindTopicFollow(topic,authenticated){
     const top=$('follow-topic'),toggle=$('reply-follow');

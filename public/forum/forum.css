@@ -630,36 +630,61 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
 .community-page #forum-content :is(.forum-post-bar-author,.forum-author,.forum-topic-author-info a,.forum-profile-head h2) {color:#fff}
 
 /* The status belongs to the report and is independent of thread locks. */
-.forum-shell .forum-issue-status {
-  --issue-color:#c4ccd5;--issue-fill:#282d35;
+#forum-content .forum-issue-status {
+  --issue-color:#ccd2da;--issue-fill:#282d35;
   display:inline-flex;position:relative;flex:none;align-items:center;gap:6px;
-  border:1px solid color-mix(in srgb,var(--issue-color) 36%,transparent);
-  border-radius:999px;background:var(--issue-fill);color:var(--issue-color);
-  padding:4px 10px;font:650 12px/1.3 var(--font-ui);white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--issue-color) 30%,transparent);
+  border-radius:6px;background:var(--issue-fill);color:var(--issue-color);
+  padding:4px 8px;font:650 12px/1.3 var(--font-ui);white-space:nowrap;
 }
-.forum-shell [data-issue-status=open] {--issue-color:#ffbf71;--issue-fill:#352719}
-.forum-shell [data-issue-status=in_progress] {--issue-color:#8ac7ff;--issue-fill:#192c40}
-.forum-shell [data-issue-status=fixed] {--issue-color:#75dfb1;--issue-fill:#15342c}
-.forum-issue-status::before {
-  content:"";height:7px;width:7px;border-radius:50%;background:currentColor;
+#forum-content [data-issue-status=open] {--issue-color:#ffc57c;--issue-fill:#332619}
+#forum-content [data-issue-status=in_progress] {--issue-color:#93ccff;--issue-fill:#192c40}
+#forum-content [data-issue-status=fixed] {--issue-color:#75dfb1;--issue-fill:#14342b}
+.forum-issue-mark {width:1.18em;height:1.18em;flex:none}
+.forum-issue-mark :is(path,.issue-open) {display:none}
+[data-issue-status=open] .issue-open,[data-issue-status=in_progress] .issue-progress,
+[data-issue-status=fixed] .issue-fixed,[data-issue-status=closed] .issue-closed {display:inline}
+.forum-issue-controls {
+  display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;max-width:100%;
+  margin-inline-start:auto;font:600 13px/1.3 var(--font-ui);
 }
-.forum-shell label.forum-issue-status {padding:0}
-.forum-shell label.forum-issue-status::before {position:absolute;left:12px;pointer-events:none}
-.forum-shell label.forum-issue-status::after {
-  content:"";position:absolute;right:14px;top:calc(50% - 5px);
-  width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
-  transform:rotate(45deg);pointer-events:none;
+.forum-issue-caption {color:var(--issue-muted)}
+#forum-content .forum-issue-controls .forum-issue-status {padding:7px 11px;font-size:13px}
+#forum-content .forum-issue-controls label.forum-issue-status {
+  min-height:38px;margin:0;gap:8px;cursor:pointer;transition:border-color .15s,background .15s;
 }
-.forum-shell label.forum-issue-status:focus-within {outline:2px solid white;outline-offset:3px}
-.forum-shell #issue-status {
-  box-sizing:border-box;appearance:none;cursor:pointer;font:600 14px/1.2 var(--font-ui);
-  padding:8px 32px 8px 26px;min-height:40px;
-  background:transparent;color:inherit;border:0;border-radius:inherit;
+#forum-content label.forum-issue-status:hover {border-color:currentColor}
+#forum-content label.forum-issue-status:focus-within,#forum-content .forum-issue-status:focus-visible {
+  outline:2px solid white;outline-offset:3px
 }
-.forum-shell #issue-status option {background:#15181c;color:white}
-.forum-shell #issue-status:disabled {cursor:wait}
-.forum-shell #issue-status-feedback.issue-error {flex-basis:100%;margin:0}
-.forum-shell .forum-topic-title:has(.forum-issue-status) {flex-wrap:wrap}
+/* Keep the system picker and keyboard behavior. Only the selected label sets its width. */
+#forum-content .forum-issue-controls #issue-status {
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;min-width:0;
+  margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;
+}
+#forum-content #issue-status option {background:#15181c;color:white}
+#forum-content #issue-status:disabled {cursor:wait}
+#forum-content .forum-issue-controls:has(:disabled) .forum-issue-status {opacity:.7}
+#forum-content #issue-reopen {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;
+  background:#2a3036;border:1px solid #444c54;border-radius:7px;padding:7px 12px;
+  color:#fff;font:650 13px/1.3 var(--font-ui);white-space:nowrap;
+}
+#forum-content #issue-reopen:not(:disabled):hover {background:#394049;border-color:#707a85}
+#forum-content #issue-status-feedback.issue-error {flex-basis:100%;margin:0}
+@media (max-width:700px),(pointer:coarse) {
+  #forum-content :is(#issue-reopen,.forum-issue-controls label.forum-issue-status) {min-height:44px}
+}
+@media (max-width:600px) {
+  #forum-content .forum-issue-controls {
+    flex:1 0 100%;margin:0;border-top:1px solid var(--issue-line);padding-top:10px;
+  }
+  #forum-content #issue-reopen {margin-inline-start:auto}
+  #forum-content .forum-issue-controls:not(:has(#issue-reopen)) .forum-issue-caption {margin-inline-end:auto}
+}
+@media (max-width:420px) {
+  #forum-content .forum-issue-controls:has(#issue-reopen) .forum-issue-caption {display:none}
+}
 .forum-shell a.forum-start-topic {display:inline-flex;align-items:center;text-decoration:none}
 .forum-shell .forum-bug-form {grid-template-columns:minmax(0,1fr)}
 .forum-shell .forum-bug-form .forum-title-field {max-width:none}

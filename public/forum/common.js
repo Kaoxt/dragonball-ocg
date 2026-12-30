@@ -56,13 +56,18 @@
   const issueStatuses={open:'Open',in_progress:'In progress',fixed:'Fixed',closed:'Closed'};
   function issueBadge(value,editable=false){
     if(!Object.hasOwn(issueStatuses,value))return '';
-    const status=issueStatuses[value];
+    const status=`<svg class="forum-issue-mark" aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="10" r="8"/><circle class="issue-open" cx="10" cy="10" r="2" fill="currentColor"/>
+      <path class="issue-progress" d="M10 5.5V10l3 2"/><path class="issue-fixed" d="m6 10 2.5 2.5L14 7"/>
+      <path class="issue-closed" d="M6.5 10h7"/>
+    </svg><span data-issue-label>${issueStatuses[value]}</span>`;
     if(!editable)return `<span class="forum-issue-status" data-issue-status="${value}">${status}</span>`;
     const options=Object.entries(issueStatuses).map(([key,label])=>
       `<option value="${key}"${value===key?' selected':''}>${label}</option>`).join('');
     return `<label class="forum-issue-status" data-issue-status="${value}">
+      ${status}<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
       <select id="issue-status" aria-label="Issue status">${options}</select>
-    </label><span id="issue-status-feedback" role="status" class="forum-sr-only"></span>`;
+    </label>`;
   }
   const flags=t=>`${t.pinned?flagIcon('Pinned','<path d="M9 3h6l-1 6 4 4v2H6v-2l4-4-1-6ZM12 15v6"/>'):''}${t.locked?flagIcon('Locked','<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'):''}${t.hidden?'<span class="issue-badge">Hidden</span>':''}`;
   const icons={

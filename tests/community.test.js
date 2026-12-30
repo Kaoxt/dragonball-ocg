@@ -2293,6 +2293,100 @@ test('Arena reports publish only the consented issue and link forum status to pr
   assert.equal((await list()).topics.find(t=>t.id===regular).issue_status,null);
 });
 
+test('members can reply independently and reopen a fixed or closed issue without gaining report access',async()=>{
+  const {db,forum,request,payload,reports,admin}=await reportFixture();
+  arenaReportsSchema(db);
+  const {topicId,id:reportId}=await request('player',reports,{...payload,comment:'Private details of the freeze'});
+  const read=async user=>(await forum(user,null,{view:'topic',id:topicId})).data.topic;
+  const matching=async issue=>(await forum(null,null,{view:'list',issue})).data.topics.map(t=>t.id);
+  const change=status=>forum('staff',{action:'issueStatus',topicId,status});
+  const reopen={action:'issueReopen',topicId};
+  const reply={action:'reply',id:topicId,body:'I can reproduce this on a different device.'};
+  assert.equal((await read('other')).can_reopen,false);
+  assert.equal((await forum('other',reopen)).status,409);
+  assert.equal((await change('in_progress')).status,200);
+  assert.equal((await forum('other',reopen)).status,409);
+  assert.equal((await read('player')).issue_status,'in_progress');
+  for(const status of ['fixed','closed']) {
+    assert.equal((await change(status)).status,200);
+    const issue=await read('other');
+    assert.equal(issue.can_reply,true);
+    assert.equal(issue.can_reopen,true);
+    assert.equal((await read('guest')).can_reopen,false);
+    assert.equal((await read('guest')).can_reply,false);
+    assert.equal((await forum('other',reply)).status,201);
+    assert.equal((await read('player')).issue_status,status);
+    assert.deepEqual(await matching(status),[topicId]);
+    assert.equal((await forum('other',{action:'issueStatus',topicId,status:'open'})).status,403);
+    assert.equal((await forum('guest',reopen)).status,401);
+    assert.equal((await forum('other',reopen,{},'https://other.test')).status,403);
+    // Two open tabs may submit at the same time. Only one changes the status.
+    const results=await Promise.all(['other','player'].map(who=>forum(who,reopen)));
+    assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+    assert.deepEqual(results.find(r=>r.status===200).data,{ok:true,topicId,issueStatus:'open'});
+    assert.deepEqual(await matching(status),[]);
+    assert.deepEqual(await matching('open'),[topicId]);
+    assert.equal((await read('other')).can_reopen,false);
+    assert.equal((await request('staff',admin+'?id='+reportId)).report.issueStatus,'open');
+    assert.equal((await request('other',reports+'?id='+reportId)).status,404);
+    assert.doesNotMatch(JSON.stringify(await read('other')),/Private|reporter_id|report_id|Private log/);
+  }
+  assert.equal((await read('other')).reply_count,2);
+});
+
+test('reopening honors explicit locks, visibility, forum settings, account restrictions and reply limits',async()=>{
+  const {db,forum}=await reportFixture();
+  const board=db.prepare('SELECT id,parent_id FROM forum_categories WHERE id=(SELECT issue_category_id FROM forum_settings)').first();
+  const topicId=(await forum('player',{...topic,categoryId:board.id})).data.id;
+  const read=async user=>(await forum(user,null,{view:'topic',id:topicId})).data.topic;
+  const change=status=>forum('staff',{action:'issueStatus',topicId,status});
+  const reopen={action:'issueReopen',topicId};
+  const reply={action:'reply',id:topicId,body:'An update on this issue.'};
+  const moderate=changes=>forum('staff',{action:'topicModerate',id:topicId,categoryId:board.id,
+    locked:false,hidden:false,pinned:false,...changes});
+  assert.equal((await change('closed')).status,200);
+  const checkDenied=async status=>{
+    const issue=await read('other');
+    assert.equal(issue.can_reply,false);
+    assert.equal(issue.can_reopen,false);
+    assert.equal((await forum('other',reopen)).status,status);
+    assert.equal((await forum('other',reply)).status,status);
+    assert.equal((await read('staff')).issue_status,'closed');
+  };
+  assert.equal((await moderate({locked:true})).status,200);
+  await checkDenied(409);
+  assert.equal((await change('fixed')).status,200);
+  assert.equal((await read('other')).locked,1);
+  assert.equal((await forum('staff',reply)).status,201);
+  assert.equal((await moderate({hidden:true})).status,200);
+  assert.equal((await forum('other',reopen)).status,404);
+  assert.equal((await moderate({categoryId:1})).status,200);
+  assert.equal((await read('other')).can_reopen,undefined);
+  assert.equal((await forum('other',reopen)).status,404);
+  assert.equal((await moderate({})).status,200);
+  for(const id of [board.id,board.parent_id]) {
+    db.prepare('UPDATE forum_categories SET archived=1 WHERE id=?').bind(id).run();
+    assert.equal((await read('other')).can_reopen,false);
+    assert.equal((await forum('other',reopen)).status,404);
+    db.prepare('UPDATE forum_categories SET archived=0 WHERE id=?').bind(id).run();
+  }
+  assert.equal((await read('other')).issue_status,'fixed');
+  assert.equal((await change('closed')).status,200);
+  db.prepare('UPDATE forum_settings SET posting_open=0').run();
+  await checkDenied(409);
+  db.prepare('UPDATE forum_settings SET posting_open=1').run();
+  db.prepare("UPDATE forum_members SET banned=1 WHERE author='other'").run();
+  await checkDenied(403);
+  db.prepare("UPDATE forum_members SET banned=0 WHERE author='other'").run();
+  const insert=db.prepare(`INSERT INTO forum_replies(topic_id,member_id,body,created_at)
+    SELECT ?,id,'Earlier reply',? FROM forum_members WHERE author='other'`);
+  for(let n=0;n<50;n++)insert.bind(topicId,new Date().toISOString()).run();
+  assert.equal((await read('other')).can_reopen,false);
+  assert.equal((await forum('other',reopen)).status,429);
+  assert.equal((await forum('other',reply)).status,429);
+  assert.equal((await forum('player',reopen)).status,200);
+});
+
 test('Historical Arena issues are anonymized, transactionally imported once and respect moderation',async()=>{
   const {db,request,payload,reports,forum}=await reportFixture();
   const board=db.prepare("SELECT id FROM forum_categories WHERE name='Game Bugs and Issues'").first().id;
