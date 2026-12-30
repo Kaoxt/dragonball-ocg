@@ -32,8 +32,37 @@ npm run check
 - `tools/deployment/source-archive.json` links each removed source path to the pinned backup commit, Git blob ID, SHA-256, size and object key. Some paths reuse an identical file still in this repository. Other paths reuse verified public image objects or private sources under `source-archive/sha256/`.
 - `tools/deployment/archived-cards.json` holds regular and foil image references. The workflow checks these against the corresponding archive records. Source updates must have a matching verified recovery path in the archive.
 - `tools/deployment/restored-score.json` records the approved display and download pairs. Use the existing approved proof and `upload-restored.mjs` process to verify both images before updating the registry. Preserve the original Saiyan audit pairs. Keep the masters and approval records for newer Restored Score artwork in their separate private archive.
+- `tools/deployment/card-replacements.json` lists approved corrections to existing regular, foil and legacy classic pairs. The original archive remains the recovery source. The package applies each correction at the same two paths and updates the catalog's URL versions for regular and foil images. The Score Original Cards preference uses the separate Restored Score registry.
 
 Avoid committing large binaries. The ignore rules and Security checks guard both the public card directory and the native artwork folders. Never commit secrets or signed URLs.
+
+## Routine site changes
+
+Push to main as usual. To check a local commit before pushing, compare it with a previous source revision.
+
+```sh
+node tools/deployment/site-release.mjs compare origin/main
+```
+
+The command compares committed Git trees only and defaults to the parent of HEAD. An empty `protectedPaths` list means the two revisions can share a verified artwork audit. CI checks for a matching proof in the main branch cache, then tries the exact card source of the verified production package if the cache was evicted. Missing or invalid evidence requires a full run.
+
+Common changes to forums, accounts, mail, deck presentation, Arena screens, site banners, and their reviewed regression tests reuse the proof. Application tests, card page checks, dependency audit, CodeQL, packaging and production checks still run. The publisher sends changed files and verifies changed URLs. A change to a protected file in the same commit still requires new evidence. Examples include the source catalog, shared viewer, card rules, deck store and codec, native templates, history, dependency files, verification tools and unclassified paths. Use `compare` to see which inputs changed. Preserve all dependent files in the same release.
+
+## Correct an existing archived card
+
+Start with the current approved display and download files. Save the before and after WebPs in separate `before/` and `after/` folders in the private export directory. Preserve each path relative to `/assets/cards/`. Put a binary grayscale PNG of the same dimensions in `masks/` at the corresponding path. White pixels allow changes. For example, the download of a foil named `example.webp` uses `before/downloads/foil/example.webp`, `after/downloads/foil/example.webp` and `masks/downloads/foil/example.png`.
+
+The private proof JSON has `schema` 1 and a `cards` array. Each reviewed entry contains `id`, `variant` (`regular`, `foil` or `classic`), `approved` set to true, and separate `display` and `download` records. Each record needs the current file's SHA-256 in `previous`, the new `sha256`, `bytes`, `width`, `height`, `lossless` set to true, the PNG's `maskSha256`, the exact `changedPixels` count, and `changedOutsideMask` set to zero. Retain the approved proof, masks, before and after files and editable masters together in the private archive.
+
+Use a trusted machine with Python 3 and Pillow. A dry run works offline. For upload, supply the existing restricted R2 token through `CLOUDFLARE_API_TOKEN`.
+
+```sh
+node tools/deployment/upload-replacements.mjs --dry-run /private/proof.json /private/exports
+node tools/deployment/upload-replacements.mjs --upload /private/proof.json /private/exports
+git diff -- tools/deployment/card-replacements.json
+```
+
+The uploader verifies both sizes and decoded pixels before writing. It only uploads missing content and checks each object by reading it back. Review and commit the registry change. Keep the original archive records and source catalog intact. Deployment checks new objects against the committed pair, reuses prior checks for unchanged files and verifies the changed live URLs. To undo a correction, restore the previous entry or remove that pair to return to its original archived version. Keep prior objects in R2 for rollback.
 
 ## Build and publish
 
