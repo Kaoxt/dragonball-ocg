@@ -524,7 +524,11 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
  #arena-report-form #arena-report-public {
    flex:none;appearance:auto;width:18px;height:18px;min-height:0;margin:1px 0 0;padding:0;accent-color:#ca1033
  }
- #arena-report-form #arena-report-audience {margin-bottom:7px}
+ #arena-report-form #arena-report-audience {
+   margin-bottom:14px;padding:9px 12px;line-height:1.4;color:#f2f4f6;
+   background:#21242a;border-left:3px solid #8e96a3
+ }
+ #arena-report-form #arena-report-audience.public {color:#ffdaa2;background:#30231b;border-color:#f46928}
  #arena-report-status a {display:block;color:white;margin:10px 0;text-decoration:underline;text-underline-offset:3px}
  #arena-report-form summary {cursor:pointer;font-weight:700;font-size:14px;padding:10px 0}
  #arena-report-form ol {list-style:none;max-height:25dvh;overflow:auto;overflow-wrap:anywhere;padding:0 8px;background:#111318}

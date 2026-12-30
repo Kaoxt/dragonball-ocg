@@ -27,6 +27,18 @@ export default {
         env.CARD_ASSETS ? cardAsset(assetRequest,env.CARD_ASSETS,cardAssets,ctx,globalThis.caches?.default) : env.ASSETS.fetch(assetRequest)});
     }
     if (u.pathname.startsWith('/assets/cards/') && env.CARD_ASSETS) {
+      // Small static examples can follow the same conversions as the catalogue
+      // without loading it. Keep unqualified archive URLs byte-for-byte stable.
+      if (u.searchParams.get('view') === 'classic' && ['GET','HEAD'].includes(req.method)) {
+        const match = /^(\/assets\/cards\/restored\/(?:downloads\/)?)([a-zA-Z0-9_-]+\.webp)$/.exec(u.pathname);
+        if (match) {
+          const path = match[1] + 'original-template-' + match[2];
+          if (Object.hasOwn(cardAssets, path)) {
+            u.pathname = path;
+            req = new Request(u.href, req);
+          }
+        }
+      }
       return cardAsset(req, env.CARD_ASSETS, cardAssets, ctx, globalThis.caches?.default);
     }
     if (u.pathname.startsWith('/cards/')) {

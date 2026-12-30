@@ -356,7 +356,8 @@ body.deck-builder #cover-dialog #cover-options .cover-choice[aria-pressed=true] 
     min-height: 56px; padding: 0; position: relative; background: transparent;
     border: 0; border-radius: 0; color: #fff; font-size: 16px; font-weight: 750; box-shadow: none;
   }
-  .deck-builder #deck-workspace .mobile-tabs :is(#cards-tab,#deck-tab)[aria-pressed=true] { background: transparent; color: #ff4b64; box-shadow: inset 0 -4px var(--news-red,#ca1033); }
+  .deck-builder #deck-workspace .mobile-tabs :is(#cards-tab,#deck-tab):is(:hover,[aria-pressed=true]) { background:transparent; color:var(--tab-active-text,#ff4b64); }
+  .deck-builder #deck-workspace .mobile-tabs :is(#cards-tab,#deck-tab)[aria-pressed=true] { box-shadow:inset 0 -4px var(--news-red,#ca1033); }
   body.deck-builder:has(#deck-workspace:not([hidden]) #builder-view:not([hidden])) > .site-footer { display: none; }
   .deck-builder #deck-workspace .mobile-tabs button:focus-visible { outline-offset: -3px; }
   .deck-builder #builder-message { bottom: calc(76px + env(safe-area-inset-bottom)); }

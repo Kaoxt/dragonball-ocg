@@ -33,24 +33,31 @@
   const b=document.getElementById('continue-account');document.getElementById('saved-recovery').onchange=e=>b.disabled=!e.target.checked;b.onclick=done;
  }
  function bindCardView(){
-  const toggle=document.getElementById('restored-artwork');
+  const choices=document.querySelectorAll('#card-view input[name=card-design]');
   const out=document.querySelector('#card-view [role=status]');
   const owner=user.id;
-  toggle.checked=user.cardView==='classic';
-  toggle.onchange=async()=>{
-   toggle.disabled=true;
+  function select(view){
+   for(const choice of choices)choice.checked=choice.value===(view==='classic'?'classic':'v3');
+  }
+  select(user.cardView);
+  for(const choice of choices)choice.onchange=async()=>{
+   if(!choice.checked||choice.disabled)return;
+   for(const input of choices)input.disabled=true;
    out.textContent='Saving…';
    try{
-    const saved=await api('card-view',{userId:owner,cardView:toggle.checked?'classic':'v3'});
-    if(user?.id!==saved.userId||!toggle.isConnected)return;
+    const saved=await api('card-view',{userId:owner,cardView:choice.value});
+    if(user?.id!==saved.userId||!choice.isConnected)return;
     user.cardView=saved.cardView;
-    toggle.checked=saved.cardView==='classic';
+    select(saved.cardView);
     out.textContent='Card view saved.';
     window.dispatchEvent(new CustomEvent('dragon:card-view-saved',{detail:saved.cardView}));
    }catch(error){
-    toggle.checked=user?.cardView==='classic';
+    select(user?.cardView);
     out.textContent=error.message;
-   }finally{toggle.disabled=false;}
+   }finally{
+    for(const input of choices)input.disabled=false;
+    if(document.activeElement===document.body&&choice.isConnected)choice.focus({preventScroll:true});
+   }
   };
  }
  const paths={
@@ -120,10 +127,14 @@
      ${shortcuts.map(([href,key,label])=>`<a href="${href}">${icon(key)}${label}${icon('next')}</a>`).join('')}
     </div>
    </section>
-   <section class="account-card" id="card-view" hidden><h2>Card view</h2>
-    <label class="settings-toggle"><span>Original Template</span>
-     <input type="checkbox" role="switch" id="restored-artwork" aria-describedby="card-view-help"></label>
-    <p id="card-view-help">Use updated artwork in the original Score layout. Cards awaiting updates keep their restored image where available. Turn off to use V3.</p>${status}
+   <section class="account-card" id="card-view" hidden><h2 id="card-view-title">Card view</h2>
+    <div class="card-designs" role="radiogroup" aria-labelledby="card-view-title" aria-describedby="card-view-help">
+     <label><img data-fixed-card-view loading="lazy" width="1060" height="1484" alt="" src="/assets/cards/restored/saiyan-002-orange-one-knuckle-punch.webp?view=classic">
+      <span><input type="radio" name="card-design" value="classic">Original Template</span></label>
+     <label><img data-fixed-card-view loading="lazy" width="1060" height="1484" alt="" src="/assets/cards/saiyan-002-orange-one-knuckle-punch.webp">
+      <span><input type="radio" name="card-design" value="v3">V3</span></label>
+    </div>
+    <p id="card-view-help">Original Template uses updated artwork in the original Score layout. Cards awaiting conversion keep their restored image where available.</p>${status}
    </section>
    <section class="account-card" id="community-profile" hidden><h2>Your profile</h2>${memberUrl?`<a class="settings-cover" href="${memberUrl}?edit=cover">Change profile cover</a>`:''}<form id="avatar-form" class="account-avatar-form"><img class="account-avatar-preview" src="${esc(user.avatarUrl||defaultAvatar())}" alt="Your avatar" width="72" height="72"><div class="account-avatar-fields"><label>Avatar image<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required aria-describedby="avatar-help"></label><small id="avatar-help">PNG, JPG, or WebP up to 20 MB. Choose your crop before uploading. GIF up to 500 KB.</small><div class="avatar-crop-editor" hidden><p id="avatar-crop-help">Drag the image in any direction. Zoom out or choose Fit whole image to keep more inside the circle. You can also focus the preview and use the arrow keys.</p><div class="avatar-crop-frame"><canvas width="640" height="640" tabindex="0" role="img" aria-label="Avatar crop preview" aria-describedby="avatar-crop-help"></canvas></div><label class="avatar-crop-zoom">Zoom <output for="avatar-crop-zoom">100%</output><input id="avatar-crop-zoom" data-crop-zoom type="range" min="0.25" max="3" step="any" value="1"></label><small data-crop-quality></small><div class="account-form-actions"><button data-crop-fit type="button">Fit whole image</button><button data-crop-reset type="button">Center image</button><button data-crop-cancel type="button">Cancel</button></div></div>${status}<div class="account-form-actions"><button type="submit">Upload avatar</button>${user.avatarUrl?'<button id="remove-avatar" type="button">Remove avatar</button>':''}</div></div></form><hr><form id="profile-form"><label>Display name<input name="displayName" value="${esc(user.displayName)}" minlength="3" maxlength="40" required></label><label>Avatar image URL (optional)<input name="avatarUrl" type="url" placeholder="https://…" value="${esc(user.avatarUrl?.startsWith('/api/avatars/')?'':user.avatarUrl)}" maxlength="2048"></label><label>About me<textarea name="about" rows="3" maxlength="1000">${esc(user.about)}</textarea></label>${status}<button type="submit" class="primary">Save profile</button></form></section><section class="account-card" id="password" hidden><h2>Change password</h2><form id="password-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><small>This signs out your other sessions and gives you a new recovery code.</small>${status}<button type="submit">Change password</button></form></section><section class="account-card" id="notifications" hidden><h2>Notifications</h2>
     <form id="follow-preferences">
