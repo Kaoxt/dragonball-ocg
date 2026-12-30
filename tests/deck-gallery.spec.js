@@ -492,9 +492,9 @@ test('account keeps card view and profile without loading a second deck library'
  await expect(page.locator('#overview')).toBeVisible();
  const nav=page.getByRole('navigation',{name:'Account settings'});
  await nav.getByRole('link',{name:'Card view'}).click();
- const toggle=page.getByRole('switch',{name:'Score Original Cards', exact:true});
+ const toggle=page.getByRole('switch',{name:'Original Template', exact:true});
  await expect(page.getByRole('switch',{name:'Classic Score artwork'})).toHaveCount(0);
- await expect(toggle).toHaveAccessibleDescription('Use original Score designs where available. Turn off to use V3 artwork for all cards.');
+ await expect(toggle).toHaveAccessibleDescription('Use updated artwork in the original Score layout. Cards awaiting updates keep their restored image where available. Turn off to use V3.');
  await expect(toggle).not.toBeChecked();
  await page.route('**/api/auth/card-view',route=>{
   const expected=user.cardView==='classic'?'v3':'classic';
