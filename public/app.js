@@ -11,7 +11,7 @@ import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
 import {setupTablePowerChoices} from './arena-powers.js?v=20261230-visible-picker';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
-import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20261228-avatars';
+import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20261231-folders';
 import {formats, gtRules, validateFormat} from './arena-formats.js?v=20261230-arena-reports';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20261230-arena-reports';
@@ -119,6 +119,8 @@ function returnToLobby() {
   history.replaceState(null, '', location.pathname + location.search);
   $('arena-resume').hidden = $('table').hidden = true; $('lobby').hidden = false;
   showLobbyOptions(null);
+  chosenFormat = '';
+  syncDeckFormat();
   $('search-panel').hidden = true;
   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
   document.body.classList.remove('at-table'); status('Online card game');
@@ -1253,7 +1255,7 @@ $('leave-match').onclick = () => {
 };
 let availableBuilderDecks=[];
 let lobbyDecks = [], lobbyDeckRequest = 0;
-let chosenDeckId = '';
+let chosenDeckId = '', chosenFormat = '';
 function newestFirst(decks) {
   const stamp = deck => Date.parse(deck.updatedAt || deck.createdAt || '') || 0;
   return [...decks].sort((a,b)=>stamp(b)-stamp(a));
@@ -1331,9 +1333,24 @@ function refreshFormat() {
   const sample=$('lobby-deck').querySelector('option[value="@practice"]');
   if(sample)sample.textContent=format==='gt'?'Trunks · GT Practice Deck':'Practice Deck';
   refreshComputerDecks($('computer-deck').value);
-  if ($('lobby-deck').value!=='@practice') validateLobbySelection();
+  validateLobbySelection();
 }
-$('arena-format').onchange=refreshFormat;
+// A deck's selected rules are a default for a new table only. An explicit
+// lobby choice wins until the player leaves that match. Joined rooms and
+// saved games already have authoritative rules.
+function formatForDeck(deck) {
+  return chosenFormat || (typeof deck?.format==='string' && Object.hasOwn(formats,deck.format) ? deck.format : 'expanded');
+}
+function syncDeckFormat() {
+  if (game || room) return;
+  const selected=chosenDeckId==='@imported' ? lobbyDeck : lobbyDecks.find(d=>d.id===chosenDeckId);
+  $('arena-format').value=formatForDeck(selected);
+  refreshFormat();
+}
+$('arena-format').onchange=()=>{
+  chosenFormat=lobbyFormat();
+  refreshFormat();
+};
 refreshFormat();
 $('computer-deck').onchange=selectedComputerDeck;
 function renderLobbyDecks() {
@@ -1344,15 +1361,15 @@ function renderLobbyDecks() {
   select.add(new Option('Import Deck…','@import'));
   // Never replace an explicit choice when focus returns from another tab.
   if(!chosenDeckId && lobbyDecks.length) {
-    const latest=lobbyDecks[0].id;
+    const latest=lobbyDecks[0];
     try {
-      validateFormat(parseDeck(savedLobbyDeck(latest)),lobbyFormat());
-      chosenDeckId=latest;
+      validateFormat(parseDeck(savedLobbyDeck(latest.id)),formatForDeck(latest));
+      chosenDeckId=latest.id;
     } catch { /* Leave unfinished or incompatible decks available for manual selection. */ }
   }
   select.value=chosenDeckId || '@practice';
   if(!select.value)select.value=chosenDeckId='@practice';
-  validateLobbySelection();
+  syncDeckFormat();
 }
 async function refreshLobbyDecks() {
   const request=++lobbyDeckRequest;
@@ -1360,7 +1377,6 @@ async function refreshLobbyDecks() {
     const decks=await savedArenaDecks();
     if(request!==lobbyDeckRequest)return;
     lobbyDecks=decks;
-    refreshComputerDecks($('computer-deck').value);
     renderLobbyDecks();
   } catch {
     if(request===lobbyDeckRequest)$('lobby-deck-status').textContent='Saved decks could not be read. You can still import a deck or practice.';
@@ -1381,7 +1397,7 @@ $('lobby-deck').onchange=()=>{
     return openDeckEditor(true);
   }
   chosenDeckId=select.value;
-  validateLobbySelection();
+  syncDeckFormat();
 };
 async function openDeckEditor(forLobby=false) {
   editingLobbyDeck=forLobby;
@@ -1475,6 +1491,6 @@ window.addEventListener('dragon:session-member',syncArenaProfile);
 refreshLobbyDecks();
 window.addEventListener('dragon:auth-signed-in',refreshLobbyDecks);
 window.addEventListener('dragon:auth-signed-out',()=>{
-  arenaProfile=null;lobbyDecks=[];lobbyDeck=null;chosenDeckId='';
-  refreshComputerDecks('@practice');renderLobbyDecks();refreshLobbyDecks();
+  arenaProfile=null;lobbyDecks=[];lobbyDeck=null;chosenDeckId='';chosenFormat='';
+  renderLobbyDecks();refreshLobbyDecks();
 });

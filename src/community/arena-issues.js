@@ -22,6 +22,38 @@ export function setIssueStatus(db, topicId, status) {
   return {ok:true, topicId, issueStatus:status};
 }
 
+function reopenAccess(db, topicId, memberId) {
+  return db.prepare(`SELECT t.locked, s.posting_open,
+      (SELECT COUNT(*) FROM forum_replies WHERE member_id=? AND created_at>?)>=50 AS at_limit
+    FROM forum_topics t JOIN forum_settings s ON s.id=1
+    WHERE t.id=? AND t.hidden=0 AND t.category_id=${visibleIssueForum}`)
+    .bind(memberId,new Date(Date.now()-86400000).toISOString(),topicId).first();
+}
+
+export function canReopenIssue(db, topic, memberId) {
+  if (!['fixed','closed'].includes(topic.issue_status)) return false;
+  const access = reopenAccess(db,topic.id,memberId);
+  return !!access && !access.locked && !!access.posting_open && !access.at_limit;
+}
+
+// Recheck permission and transition status together. Reopening never changes
+// a moderator's topic lock or grants access to a linked private report.
+export function reopenIssue(db, topicId, memberId) {
+  return db.transaction(() => {
+    const access = reopenAccess(db,topicId,memberId);
+    if (!access) throw new IssueError('Issue not found.',404);
+    if (access.locked) throw new IssueError('This discussion is locked.',409);
+    if (!access.posting_open) throw new IssueError('The forum is temporarily read-only.',409);
+    if (access.at_limit) throw new IssueError('You reached the limit of 50 replies per day.',429);
+    if (!db.prepare('SELECT 1 FROM forum_members WHERE id=? AND banned=0').bind(memberId).first())
+      throw new IssueError('Posting is disabled for this account.',403);
+    const result = db.prepare(`UPDATE forum_issue_status SET status='open'
+      WHERE topic_id=? AND status IN ('fixed','closed')`).bind(topicId).run();
+    if (!result.meta.changes) throw new IssueError('Only fixed or closed issues can be reopened.',409);
+    return {ok:true, topicId, issueStatus:'open'};
+  });
+}
+
 const formats = new Map([['expanded','Expanded'],['z','Z Focused'],['gt','GT Focused'],['legacy','Legacy']]);
 const phases = new Set(['Draw','Planning','Power Up','Declare','Combat','Attack','Defense','Discard','Rejuvenation']);
 const normalize = text => ' ' + text.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim() + ' ';

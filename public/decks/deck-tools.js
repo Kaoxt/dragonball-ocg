@@ -1,5 +1,5 @@
 import {element} from './presentation.js?v=20261228-formats';
-import {toolModel,drawProbability} from './tool-model.js?v=20261231-folders';
+import {toolModel,drawProbability} from './tool-model.js?v=20270101-draw';
 
 const icons={
   tools:'M21 6.5a6 6 0 0 1-7.7 7.8l-6.6 6.6a2.6 2.6 0 0 1-3.6-3.6l6.6-6.6A6 6 0 0 1 17.5 3l-4.1 4.1 3.5 3.5L21 6.5Z',
@@ -130,23 +130,26 @@ function statistics(root,model) {
     const backer=model.deck.backer ? ' · Backer — '+model.rows.find(row=>row.role==='Backer').name : '';
     root.append(element('p','','Only starting cards and the Life Deck count toward the deck total.'+backer));
   }
-  root.append(element('h3','','Opening Hand Probabilities'));
+  root.append(element('h3','','First Draw Probabilities'));
   if (!total) {
     root.append(element('p','','Add cards to the Life Deck to see draw probabilities.'));
     return;
   }
-  root.append(element('p','','Chance of seeing at least one copy in a shuffled Life Deck. Z draws three cards. Expanded and GT let you reorder the top six before drawing three.'));
+  const {drawSizes}=model;
+  root.append(element('p','',drawSizes.includes(6)
+    ? 'Chance of seeing at least one copy in the first three or six cards of a shuffled Life Deck. Expanded and Focused GT let you reorder the top six before drawing three.'
+    : 'Focused Z draws the top three cards of the Life Deck. Each percentage shows the chance of drawing at least one copy.'));
   const table=element('table','deck-odds');
-  table.setAttribute('aria-label','Opening hand probabilities');
+  table.setAttribute('aria-label','First draw probabilities');
   const head=table.createTHead().insertRow();
-  for (const label of ['Life Deck','Qty','Draw 3','Top 6']) head.append(element('th','',label));
+  for (const label of ['Life Deck','Qty',...drawSizes.map(n=>n===3?'Draw 3':'Top 6')]) head.append(element('th','',label));
   const body=table.createTBody();
   for (const card of life.sort((a,b)=>b.qty-a.qty || a.name.localeCompare(b.name))) {
     const tr=body.insertRow(),name=element('th','',card.name);
     name.scope='row';
     name.append(element('small','',[card.set,card.number!=null && '#'+card.number].filter(Boolean).join(' ')));
     tr.append(name,element('td','',card.qty));
-    for (const draws of [3,6]) {
+    for (const draws of drawSizes) {
       const probability=drawProbability(total,card.qty,draws);
       tr.append(element('td','',(probability*100).toFixed(2)+'%'));
     }

@@ -1,5 +1,5 @@
 import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
-import {issueCategoryFlag, issueStatus, setIssueStatus, validIssueStatus} from './arena-issues.js';
+import {canReopenIssue, issueCategoryFlag, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
 import { isForumStaff, reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk } from './forum-messages.js';
@@ -266,6 +266,11 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   if(view==='topic'||view==='newsTopic'||view==='newsLegacy'){
     const topic=await db.prepare(`SELECT ${memberGroup},${topicFieldsFrom} WHERE t.id=? ${admin?'':'AND t.hidden=0'} ${isNews?'AND t.category_id='+ANNOUNCEMENTS_ID:''}`).bind(view==='newsLegacy'?legacyId:id(q.get('id'))).first();
     if(!topic)throw new IssueError('Discussion not found.',404);
+    // Issue status tracks resolution, independently of discussion permissions.
+    if(topic.issue_status){
+      topic.can_reply=common.canPost&&!topic.hidden&&(admin||(common.postingOpen&&!topic.locked));
+      topic.can_reopen=topic.can_reply&&!admin&&canReopenIssue(db,topic,me?.id||'');
+    }
     const linked=deckLink(db,topic.id);
     if(linked)topic.deck_body_override=linked.body_override;
     if(linked&&!q.has('after'))topic.deck=discussion(db,{topic:topic.id});
@@ -339,6 +344,12 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   if(action==='issueStatus'){
     requireAdmin(admin);
     return reply(setIssueStatus(db,id(data.topicId),data.status));
+  }
+  if(action==='issueReopen'){
+    const topicId=id(data.topicId);
+    const member=await ensureMember(db,session,context.env);
+    await mayPost(db,member,false);
+    return reply(reopenIssue(db,topicId,member.id));
   }
   if(action==='report'){
     const member=await ensureMember(db,session,context.env);
