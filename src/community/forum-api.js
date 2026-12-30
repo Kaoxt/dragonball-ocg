@@ -97,6 +97,7 @@ async function memberPage(db,visitors,q,current){
   const content=q.get('content');
   if(content!==null&&!['recent','all','topics','replies'].includes(content))throw new IssueError('Invalid activity filter.');
   const member=await db.prepare(`SELECT ${memberSelect},m.about,m.created_at,${counts},${memberGroup},
+    COALESCE((SELECT '/api/covers/'||id FROM forum_covers WHERE member_id=m.id),'') AS cover_url,
     (SELECT MAX(posted) FROM (
       SELECT MAX(ft.created_at) AS posted FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0
       UNION ALL SELECT MAX(fr.created_at) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 540" width="1800" height="540" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x1="0" y1="1" x2=".92" y2=".1">
+      <stop stop-color="#28282a"/><stop offset=".57" stop-color="#67676a"/><stop offset="1" stop-color="#363638"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#eee" stop-opacity=".17"/><stop offset="1" stop-color="#111" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="3" cy="3" r="2.2" fill="#111" opacity=".36"/>
+    </pattern>
+    <mask id="edges">
+      <path fill="url(#fade)" d="M0 0H595V540H0z"/>
+      <path fill="url(#fade)" d="M0 0H670V540H0z" transform="translate(1800 540) rotate(180)"/>
+    </mask>
+  </defs>
+  <path fill="url(#base)" d="M0 0H1800V540H0z"/>
+  <path fill="#151515" opacity=".37" d="M0 0H420L0 422zM1800 28v512h-612z"/>
+  <path fill="url(#fold)" d="M32 540 532 0h278L329 540zM675 540l599-540h343L971 540z"/>
+  <path fill="#141414" opacity=".14" d="M0 517 687 0h103L245 540H0zM724 540l615-540H998z"/>
+  <path fill="url(#fold)" d="m232 540 357-365L1171 0 531 540zM1343 540l457-435v171z"/>
+  <path fill="#fff" opacity=".075" d="M0 455 401 72 224 259zM1190 0 482 540h25zM1414 0l-410 371 217-175zM1800 147l-476 393h58z"/>
+  <path fill="url(#dots)" mask="url(#edges)" d="M0 0h625L0 493zM1800 29v511h-690z"/>
+</svg>

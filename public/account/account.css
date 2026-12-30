@@ -188,14 +188,46 @@ body .account-page #logout { flex:none;width:auto;min-height:40px;margin:0;paddi
  margin:0 0 var(--settings-gap);padding-bottom:var(--settings-gap);
  font-size:clamp(20px,3vw,26px);line-height:1.25;border-bottom:1px solid var(--surface-border,#393e44);
 }
-.settings-identity { display:flex;align-items:center;gap:14px;overflow-wrap:anywhere; }
-.settings-identity img { flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover; }
-body .account-page .settings-identity p { margin:2px 0 0;color:#bcc4ca;font-size:14px; }
-body .account-page .settings-content .account-links { margin:var(--settings-gap) 0 0;gap:10px 22px; }
-body .account-page .settings-content .account-links a {
- color:#f4f4f6;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;
+#account-content #overview {
+ --line:1px solid rgb(206 216 229 / 16%);
+ --inset:clamp(16px,3vw,30px);
+ padding:0;
 }
-body .account-page .settings-content a:hover { color:#ff8798; }
+.settings-identity {
+ display:flex;align-items:center;gap:16px;padding:var(--inset);overflow-wrap:anywhere;
+ border-bottom:var(--line);
+}
+.settings-identity img {flex:none;width:62px;height:62px;border-radius:50%;object-fit:cover}
+.settings-identity>div {flex:1;min-width:0}
+.settings-identity strong {display:block;font-size:clamp(19px,2.3vw,23px);line-height:1.3}
+body .account-page .settings-identity p {margin:4px 0 0;color:#bcc4ca;font-size:14px;line-height:1.5}
+#account-content .settings-public,#account-content .settings-shortcuts a {
+ display:flex;align-items:center;gap:10px;color:white;font:600 14px/1.4 var(--font-ui);text-decoration:none;
+}
+#account-content .settings-public {
+ justify-content:center;min-height:42px;border-radius:24px;padding:8px 18px;background:var(--news-red,#ca1033);
+}
+#account-content .settings-public:hover {background:#e1173f}
+.settings-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings-shortcuts:has(a:last-child:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+#account-content .settings-shortcuts a {padding:18px var(--inset);min-height:64px}
+#account-content .settings-shortcuts a:hover {background:#ffffff0b}
+.settings-shortcuts a:nth-child(even), .settings-shortcuts a:last-child:nth-child(3) {border-left:var(--line)}
+.settings-shortcuts:has(a:nth-child(4)) a:nth-child(n+3) {border-top:var(--line)}
+.settings-shortcuts svg {flex:none;color:#d5d8e0}
+.settings-shortcuts svg:last-child {margin-left:auto;width:16px;color:#ff5573}
+#account-content .settings-cover {display:inline-block;margin-bottom:18px;color:white;font-size:14px;text-underline-offset:4px}
+#account-content .settings-cover:hover {color:#ff8198}
+@media (max-width:720px) {
+ #account-content .settings-shortcuts {grid-template-columns:1fr}
+ #account-content .settings-shortcuts a {padding-block:14px;min-height:54px;border-left:0}
+ .settings-shortcuts a+a {border-top:var(--line)}
+}
+@media (max-width:540px) {
+ .settings-identity {display:grid;grid-template-columns:auto 1fr;gap:14px}
+ .settings-identity img {width:50px;height:50px}
+ .settings-public {grid-column:1/-1}
+}
 .settings-content :is(form,label,.account-notification-list a) { min-width:0;overflow-wrap:anywhere; }
 .settings-content form { grid-template-columns:minmax(0,1fr); }
 .settings-content .account-notification-list { margin-top:0; }

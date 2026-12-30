@@ -86,7 +86,28 @@
   html[data-site-variant=v3] body.rulebook-page .manual .attack-reference .pat-table tr:nth-child(n) td:not(.selected-damage) {
     background:transparent;
   }
-  html[data-site-variant=v3] .circuit-page main {max-width:1100px;min-height:55vh;margin:36px auto;padding:clamp(18px,4vw,52px)}
+  /* Match Cards' main padding + intro padding + title margin. Forums
+     keeps its banner above the title. The playmat uses its own layout. */
+  html[data-site-variant=v3] body :is(
+    .forum-page-heading, #deck-workspace, .circuit-page main, main.mail-main, #manual-top,
+    main.admin-main, .admin-page main.forum-page,
+    #account-content:has(>.settings-heading), main:has(>#lobby:not([hidden]))
+  ) {
+    --section-top:66px;
+    box-sizing:border-box;width:100%;max-width:1440px;
+    margin-inline:auto;padding-inline:5%;
+    @media (max-width:650px) {--section-top:43px;padding-inline:4%}
+    &:not(.forum-page-heading) {margin-top:0;padding-top:var(--section-top)}
+  }
+  html[data-site-variant=v3] .circuit-page main {min-height:55vh;margin-bottom:36px;padding-bottom:clamp(18px,4vw,52px)}
+  html[data-site-variant=v3] body #manual-top .manual-hero {padding-top:0}
+  html[data-site-variant=v3] body #account-content .settings-heading h1 {--heading-art-height:inherit}
+  html[data-site-variant=v3] body :is(.admin-heading.section-heading,.admin-intro,.settings-heading,.mail-heading,.manual-hero,.builder-heading) h1.page-wordmark {
+    align-self:flex-start;margin-top:0;
+  }
+  html[data-site-variant=v3] body .admin-heading.section-heading {margin-top:0;padding-top:0}
+  html[data-site-variant=v3] body .admin-heading.section-heading h1.page-wordmark {margin:0}
+
   html[data-site-variant=v3] .circuit-page h1 {margin:0 0 22px;padding-bottom:12px;border-bottom:2px solid var(--news-red);line-height:1}
   html[data-site-variant=v3] body :is(main,#manual-top) h1.page-wordmark img {
     display:block;width:auto;max-width:100%;height:var(--heading-art-height);max-height:none;object-fit:contain;filter:none;

@@ -38,10 +38,11 @@ export default {
     if (u.pathname.startsWith('/api/admin/uploads') || u.pathname.startsWith('/api/files/')) return env.COMMUNITY.getByName('dragonball-community-v1').fetch(req);
     const arenaReport = u.pathname === '/api/arena-reports';
     const arenaLobby = u.pathname === '/api/arena-lobby';
-    const communityRoute = arenaLobby || arenaReport || u.pathname === '/api/admin/arena-reports' ||
+    const profileCover = u.pathname.startsWith('/api/covers/');
+    const communityRoute = profileCover || arenaLobby || arenaReport || u.pathname === '/api/admin/arena-reports' ||
       u.pathname === '/api/decks' || u.pathname === '/api/forum' || u.pathname.startsWith('/api/forum/images') || u.pathname.startsWith('/api/auth/') || u.pathname.startsWith('/api/avatars/');
     if (communityRoute) {
-      if (!['GET','POST'].includes(req.method)) return json({error:'Method not allowed.'},405);
+      if (profileCover ? !['GET','HEAD'].includes(req.method) : !['GET','POST'].includes(req.method)) return json({error:'Method not allowed.'},405);
       if ((req.method === 'POST' || (arenaLobby && req.headers.has('Origin'))) && req.headers.get('Origin') !== u.origin)
         return json({error:'Same-origin requests only.'},403);
       const ip = req.headers.get('CF-Connecting-IP') || 'local';

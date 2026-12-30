@@ -15,7 +15,7 @@
   }
 
   function showEditor({id,title,avatar = '',fields,saveLabel,memberId,configure,onSaved}) {
-    if (document.querySelector('#profile-avatar-dialog,#profile-edit-dialog')) return;
+    if (document.querySelector('#profile-avatar-dialog,#profile-edit-dialog,#profile-cover-dialog')) return;
     const dialog = document.createElement('dialog');
     dialog.id = id;
     dialog.setAttribute('aria-labelledby',id+'-title');
@@ -197,5 +197,8 @@
     });
   }
 
-  window.DragonProfileAvatar = {open,editProfile};
+  function editCover(props,coverEditor) {
+    showEditor(coverEditor(props,post));
+  }
+  window.DragonProfileAvatar = {open,editProfile,editCover};
 })();

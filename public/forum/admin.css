@@ -1,0 +1,128 @@
+/* Forum administration shares the Admin tab bar and the site's striped panels. */
+#admin-tools {
+  --admin-gap:clamp(14px,2vw,20px);
+  --admin-pad:clamp(16px,3vw,28px);
+  --admin-edge:1px solid var(--surface-border);
+  --admin-muted:#c1c6cf;
+  font:400 14px/1.5 var(--font-ui);
+  color:#f5f6fa;
+  overflow-wrap:anywhere;
+  & * {box-sizing:border-box;min-width:0}
+  & .admin-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  & .admin-utilities {display:flex;align-items:center;gap:clamp(14px,2.5vw,28px);max-width:100%}
+  & .admin-utilities a {display:flex;align-items:center;gap:5px;min-height:40px;font-size:13px}
+  & .admin-utilities svg {color:#ff5370}
+  & .admin-tabs {display:flex;margin-bottom:var(--admin-gap)}
+  & .admin-tabs a {display:grid;place-items:center;flex:1 1 auto;text-align:center;text-decoration:none}
+  & .admin-tab-content {display:grid;gap:var(--admin-gap)}
+  & .admin-panel {margin:0;padding:var(--admin-pad)}
+  & h2 {margin:0;font:700 clamp(19px,2.6vw,24px)/1.3 var(--font-ui);letter-spacing:-.02em}
+  & p {margin:0;color:var(--admin-muted)}
+  & p.issue-note {font-size:13px;line-height:1.6}
+  & a:not(.admin-tabs a):hover {color:#ff8798}
+  & #admin-feedback:not(:empty),& #forum-error:not(:empty) {
+    margin:0 0 var(--admin-gap);padding:12px 14px;background:#17191e;
+    border:var(--admin-edge);border-left:3px solid var(--news-red);color:#fff;scroll-margin-top:110px;
+  }
+  & #admin-feedback:focus {outline:none}
+  & :is(a,button,summary,input,select):focus-visible {outline:2px solid #ff91a4;outline-offset:2px}
+
+  & .admin-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--admin-gap) 0}
+  & .admin-counts div {display:flex;flex-direction:column-reverse;text-align:center;gap:3px}
+  & .admin-counts div+div {border-left:var(--admin-edge)}
+  & dt {font-size:13px;color:var(--admin-muted);font-weight:600}
+  & dd {margin:0;font:750 clamp(22px,3.8vw,32px)/1.2 var(--font-ui);font-variant-numeric:tabular-nums}
+  & .admin-actions {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--admin-gap) calc(-1 * var(--admin-pad)) calc(-1 * var(--admin-pad));
+  }
+  & .admin-actions a {
+    display:grid;grid-template-columns:auto 1fr auto;gap:15px;align-items:center;
+    padding:var(--admin-gap) var(--admin-pad);border-top:var(--admin-edge);text-decoration:none;
+    background:rgb(12 14 18/.46);
+  }
+  & .admin-actions a:nth-child(even) {border-left:var(--admin-edge)}
+  & .admin-actions a:hover {background:var(--forum-row-gloss) #101115}
+  & .admin-actions a:focus-visible,& summary:focus-visible {outline-offset:-3px}
+  & .admin-actions span {font:400 13px/1.5 var(--font-ui);color:var(--admin-muted)}
+  & .admin-actions strong {display:block;color:white;font-weight:700;font-size:16px;margin-bottom:3px}
+  & .admin-actions svg {color:#d7dce3}
+  & .admin-actions a::after,& summary::after {
+    content:"";width:8px;height:8px;display:block;flex:none;transform:rotate(45deg);
+    border:solid #ff4b64;border-width:2px 2px 0 0;
+  }
+  & .issue-form {gap:var(--admin-gap);margin:0}
+  & :is(.issue-form,.admin-search) label {display:flex;flex-direction:column;gap:8px;margin:0;color:#f4f4f6;font-weight:600;font-size:14px}
+  & .issue-form label:has([type=checkbox]) {flex-direction:row;align-items:center;gap:10px;cursor:pointer}
+  & .issue-form input[type=checkbox] {width:19px;height:19px;flex:none;margin:0;padding:0;accent-color:var(--news-red)}
+  & :is(.issue-form,.admin-search) :is(input:not([type=checkbox]),select) {
+    width:100%;max-width:100%;min-height:44px;margin:0;font-size:16px!important;font-weight:400;
+  }
+  & #forum-content button[type=submit] {
+    background:var(--news-red);color:#fff;min-height:44px;padding:10px 20px;border-radius:var(--action-radius);
+    border:0;font:700 14px/1.35 var(--font-ui);
+  }
+  & #forum-content button[type=submit]:hover:not(:disabled) {background:#df123e}
+  & .admin-settings .issue-form {grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  & .admin-settings .issue-form,& .admin-member .issue-form {
+    padding-top:var(--admin-gap);margin-top:var(--admin-gap);border-top:var(--admin-edge);
+  }
+  & .issue-form [data-status] {grid-column:1/-1;flex-basis:100%}
+  & #posting-help {padding-left:29px;margin-top:4px}
+  & .admin-editors {display:grid;grid-template-columns:1.2fr 1fr;gap:var(--admin-gap);align-items:start}
+  & .admin-editors h2+.issue-note {margin:8px 0 var(--admin-gap)}
+  & .admin-editors .issue-note a {text-decoration:underline}
+  & .admin-editors details {margin:0 calc(-1 * var(--admin-pad));border-top:var(--admin-edge)}
+  & .admin-editors details:last-child {margin-bottom:calc(-1 * var(--admin-pad))}
+  & .admin-editors details:first-child {margin-top:calc(-1 * var(--admin-pad));border:0}
+  & .admin-editors summary {
+    list-style:none;display:flex;gap:10px;align-items:center;padding:17px var(--admin-pad);
+    cursor:pointer;font:650 15px/1.4 var(--font-ui);
+  }
+  & .admin-editors summary:hover {background:var(--forum-row-gloss)}
+  & .admin-editors summary::-webkit-details-marker {display:none}
+  & .issue-badge {flex:none}
+  & .admin-editors summary::after {position:static;margin-left:auto;transform:rotate(135deg);margin-right:3px}
+  & .admin-editors details[open]>summary::after {transform:rotate(-45deg)}
+  & .admin-editors summary small {display:block;font:400 13px/1.5 var(--font-ui);color:var(--admin-muted);margin-top:4px}
+  & .admin-editors .issue-form {grid-template-columns:minmax(0,1fr) 88px;gap:14px;padding:0 var(--admin-pad) var(--admin-pad)}
+  & .admin-editors .issue-form>:nth-child(n+3) {grid-column:1/-1}
+  & #admin-search {display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px}
+  & #admin-search input {height:44px}
+  & #admin-search p {grid-column:1/-1}
+  & .admin-member .issue-meta {font-size:13px;gap:10px 16px}
+  & .admin-member .forum-author {font-size:16px}
+  & .admin-member .issue-body {font-size:14px;margin-top:12px}
+  & .admin-member .issue-form {display:flex;align-items:center;flex-wrap:wrap}
+  & .admin-member .issue-form button {margin-left:auto}
+  & .issue-pagination {margin:0}
+  & .issue-pagination a {padding:12px;font-weight:650}
+
+  @media(max-width:780px) {
+    & .admin-editors {grid-template-columns:minmax(0,1fr)}
+    & .admin-actions a {padding:16px;gap:11px}
+    & .admin-member .issue-form {display:grid;justify-items:start}
+    & .admin-member .issue-form button {margin:0}
+  }
+  @media(max-width:700px) {
+    & .admin-utilities {width:100%;justify-content:space-between;gap:6px}
+    & .admin-utilities a {font-size:clamp(11px,3.45vw,14px)}
+    & .admin-settings .issue-form {grid-template-columns:minmax(0,1fr);gap:14px}
+    & .admin-settings .issue-form button {justify-self:end}
+    & .admin-actions {grid-template-columns:minmax(0,1fr)}
+    & .admin-actions a:nth-child(even) {border-left:none}
+    & .admin-actions strong {font-size:15px}
+    & .admin-counts dt {font-size:12px}
+  }
+  @media(max-width:420px) {
+    & .admin-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+    & .admin-tabs a {grid-column:span 2}
+    & .admin-tabs a:nth-child(n+4) {grid-column:span 3}
+    & #admin-search {gap:8px}
+    & #forum-content #admin-search button {padding-inline:13px}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    & .admin-tabs a {transition:color .18s,box-shadow .18s}
+    & .admin-tab-content {animation:community-panel-enter .3s ease-in-out}
+    & summary::after {transition:transform .18s}
+  }
+}

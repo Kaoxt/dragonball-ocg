@@ -1,8 +1,4 @@
 /* Only the Arena lobby. Leave navigation, Match Chat and the playmat alone. */
-body.arena-table-page main:has(> #lobby:not([hidden])) {
-  box-sizing:border-box; width:100%; max-width:1336px; margin:0 auto;
-  padding:0 clamp(12px,3.25vw,52px) 36px;
-}
 html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   --line:rgb(212 222 235 / 15%);
   --edge:#ffffff26;
@@ -49,9 +45,17 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & p {margin:0;text-align:left;line-height:1.45}
   & p:empty {display:none}
   & h2 {font:var(--arena-section-title);letter-spacing:0;color:white;margin:0;white-space:nowrap}
-  & .lobby-banner {position:relative;isolation:isolate;grid-area:hero;display:flex;align-items:center;justify-content:space-between;height:clamp(144px,13.2vw,190px)}
+  /* Center the card fan around the title and online count. The wordmark
+     itself begins exactly at the shared page inset. */
+  --hero:clamp(144px,13.2vw,190px);
+  --online-height:27px;
+  --hero-inset:calc((var(--hero) - var(--heading-art-height) - var(--online-height)) / 2);
+  & .lobby-banner {
+    position:relative;isolation:isolate;grid-area:hero;display:flex;align-items:center;justify-content:space-between;
+    height:var(--hero);margin-top:calc(-1 * var(--hero-inset));
+  }
+  & .lobby-title {align-self:start;padding-top:var(--hero-inset)}
   & .lobby-title h1 {margin:0;padding:0;line-height:1}
-  & .lobby-title img {display:block;width:clamp(142px,13.05vw,178px);height:auto}
   & .lobby-online {margin:8px 0 0 6px;display:flex;align-items:center;gap:9px;font-size:13px;color:#f0f1f5}
   & .lobby-online::before, & #lobby-members-toggle::before {
     content:"";display:block;width:8px;height:8px;border-radius:50%;
@@ -224,8 +228,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   @media(min-width:751px) and (max-width:960px){
     --in:14px;column-gap:12px;--row:56px;--bottom:70px;--bar:58px;--columns:1.4fr 1fr .76fr 58px;
     grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);
-    & .lobby-banner {height:15.8vw}
-    & .lobby-title img {width:126px}
+    --hero:15.8vw;
     & .lobby-online {font-size:12px;margin-left:3px}
     & #open-create {height:38px;font-size:14px}
     & #open-join,& #open-practice {padding:5px 8px;gap:5px;font-size:12px}
@@ -247,11 +250,10 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   @media(max-width:750px){
     grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"hero" "deck" "settings" "tables" "chat";
     --in:14px;--row:48px;--bottom:66px;--bar:53px;--columns:1.4fr 1.03fr .83fr 56px;
-    --hero:clamp(60px,16.5vw,118px);
+    --hero:clamp(60px,16.5vw,118px);--online-height:19px;
     & .lobby-banner {height:auto;display:grid;grid-template-rows:var(--hero) auto;grid-template-columns:1fr;gap:10px;margin-bottom:11px}
     & .lobby-card-fan {inset:0 0 auto 50%;height:var(--hero)}
     & .lobby-card-fan img {box-shadow:0 2px 6px #0009}
-    & .lobby-title img {width:clamp(112px,27vw,150px)}
     & .lobby-online {font-size:11px;margin:3px 0 0 4px;gap:6px}
     & .lobby-actions {display:flex;align-items:center;justify-content:space-between}
     & #open-create {width:38%;height:40px;font-size:13px;padding:0;gap:5px}
@@ -314,7 +316,6 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     & .lobby-bar {gap:6px}
     & #tables-filter {width:110px}
     & .avatar {width:22px;height:22px}
-    & .lobby-title img {width:103px}
     & .lobby-online {font-size:10px}
     & #lobby-deck {font-size:12px}
   }
