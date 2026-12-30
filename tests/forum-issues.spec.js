@@ -60,6 +60,7 @@ test('Arena comments stay private when an admin edits, shares or quotes the publ
   await expect(post.locator('#forum-player-comments + .forum-rich')).toHaveText('The game paused.');
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content','The game paused.');
   await page.setViewportSize({width:320,height:700});
+  expect((await panel.locator('p').first().boundingBox()).width).toBeGreaterThan(200);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
   await post.locator('.forum-post-actions summary').click();
