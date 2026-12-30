@@ -1,0 +1,9 @@
+[
+  {
+    "path": "public/decks/store.js",
+    "before_file": "tools/site-revisions/deck-formats-20261230/before/public/decks/store.js",
+    "before_encoding": "raw",
+    "before_sha256": "45409c1ccc9c043786b267b8d148b4f8e0b407b355ab92a046b6cc99b257e7ad",
+    "after_sha256": "a0e761299b6a2092a911a8184a4c12d30a16dd5857de96b75ce2bcd3d5df5290"
+  }
+]
