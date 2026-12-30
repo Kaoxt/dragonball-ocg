@@ -141,11 +141,11 @@ export function storyImageSource(id, upload, fallback = false) {
     (fallback ? '/assets/dragon-ball-online-card-back.webp' : null);
 }
 
-function summary(html) {
+export function summary(html, limit=180) {
   const entities = {'&amp;':'&','&quot;':'"','&#39;':"'",'&lt;':'<','&gt;':'>'};
   const text = html.replace(/<[^>]+>/g, ' ').replace(/&(?:amp|quot|#39|lt|gt);/g, s=>entities[s])
     .replace(/\s+/g, ' ').trim();
-  return text.length > 180 ? text.slice(0,177).replace(/\s+\S*$/, '')+'…' : text;
+  return text.length > limit ? text.slice(0,limit-3).replace(/\s+\S*$/, '')+'…' : text;
 }
 
 export function topicPreview(topic, origin, path) {

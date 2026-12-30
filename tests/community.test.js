@@ -307,6 +307,96 @@ test('posting, replies, likes, follows, profile, mentions and notification owner
  const member=await f.forum(null,null,{view:'member',id:b.memberId});assert.equal(member.data.member.author,'Vegeta fan');assert.equal(member.data.member.reply_count,1);
  assert.equal((await f.auth('bob','profile',{displayName:'Bad avatar',avatarUrl:'javascript:alert(1)'})).status,400);
 });
+test('profiles show only published forum activity, even to the author and administrators',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('alice');await f.register('bob');
+ await f.auth('bob','claim-owner',{code:'test-owner-code'});
+ await f.auth('bob','profile',{displayName:'Dragon fan'});
+ const {memberId}= (await f.auth('alice','session')).data.user;
+ const mine=(await f.forum('alice',topic)).data.id;
+ const other=(await f.forum('bob',{...topic,title:'Another deck',categoryId:2})).data.id;
+ const hidden=(await f.forum('alice',{...topic,title:'Private topic'})).data.id;
+ const sent=(await f.forum('alice',{action:'reply',id:other,body:'Great deck!'})).data.id;
+ const removed=(await f.forum('alice',{action:'reply',id:other,body:'Private reply'})).data.id;
+ await f.forum('alice',{action:'reply',id:hidden,body:'Private parent'});
+ await f.forum('bob',{action:'reply',id:other,body:'Another reply'});
+ await f.forum('bob',{action:'messageSend',member:memberId,body:'Private message'});
+ for(const id of [sent,removed])await f.forum('bob',{action:'like',kind:'reply',id,liked:true});
+ db.prepare("UPDATE forum_topics SET hidden=1 WHERE id=?").bind(hidden).run();
+ db.prepare("UPDATE forum_replies SET hidden=1 WHERE id=?").bind(removed).run();
+ db.prepare("UPDATE forum_topics SET created_at='2026-01-01',updated_at='2026-12-31' WHERE id=?").bind(mine).run();
+ db.prepare("UPDATE forum_replies SET created_at='2026-02-01' WHERE id=?").bind(sent).run();
+ const params={view:'member',id:memberId};
+ for(const viewer of [null,'alice','bob']){
+   const {status,data}=await f.forum(viewer,null,{...params,content:'all'});
+   assert.equal(status,200);
+   const {member,activity,total}=data;
+   assert.deepEqual([member.topic_count,member.reply_count,member.likes_received,total],[1,1,1,2]);
+   assert.equal(member.last_post_at,'2026-02-01');
+   assert.deepEqual(activity.map(p=>[p.kind,p.id,p.topic_id,p.like_count]),[['reply',sent,other,1],['topic',mine,mine,0]]);
+   assert.deepEqual(activity[0],{kind:'reply',id:sent,topic_id:other,title:'Another deck',category_id:2,category_name:'Decks & Strategies',
+     topic_author:'Dragon fan',created_at:'2026-02-01',body:'Great deck!',reply_count:2,like_count:1});
+   assert.doesNotMatch(JSON.stringify(data),/Private|password|token_hash|user_id|banned|edited_at/);
+ }
+ const topics=(await f.forum(null,null,{...params,content:'topics'})).data;
+ assert.equal(topics.total,1);
+ assert.equal(topics.member.last_post_at,'2026-02-01');
+ assert.equal(topics.activity[0].body,topic.body);
+ const legacy=(await f.forum(null,null,params)).data;
+ assert.deepEqual(legacy.topics.map(t=>t.id),[mine]);
+ assert.equal(legacy.activity.length,2);
+ assert.equal((await f.forum(null,null,{...params,content:'private'})).status,400);
+ assert.equal((await f.forum(null,null,{...params,id:'unknown'})).status,404);
+});
+
+test('member activity previews five results and pages tied times without duplicates or missing posts',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('alice');
+ const id=(await f.auth('alice','session')).data.user.memberId;
+ const profile=async(content,page=1)=>(await f.forum(null,null,{view:'member',id,content,page})).data;
+ const empty=await profile('all');
+ assert.equal(empty.member.last_post_at,null);
+ assert.deepEqual(empty.activity,[]);
+ assert.deepEqual([empty.total,empty.totalPages,empty.page,empty.hasMore],[0,1,1,false]);
+ const thread=(await f.forum('alice',topic)).data.id;
+ for(let i=1;i<=21;i++)db.prepare(`INSERT INTO forum_replies(topic_id,member_id,body,created_at)
+   SELECT id,member_id,?,created_at FROM forum_topics WHERE id=?`).bind('Reply '+i,thread).run();
+ const overview=await profile('recent');
+ assert.equal(overview.topics,undefined);
+ assert.equal(overview.total,22);
+ assert.deepEqual(overview.activity.map(p=>p.body),['Reply 21','Reply 20','Reply 19','Reply 18','Reply 17']);
+ const first=await profile('replies'),last=await profile('replies',999);
+ assert.deepEqual([first.total,first.page,first.totalPages,first.pageSize,first.hasMore],[21,1,2,20,true]);
+ assert.deepEqual([last.page,last.hasMore],[2,false]);
+ assert.deepEqual([...first.activity,...last.activity].map(p=>p.body),Array.from({length:21},(_,i)=>'Reply '+(21-i)));
+ assert.deepEqual((await profile('all',2)).activity.map(p=>p.body),['Reply 1',topic.body]);
+});
+
+test('forum profiles read current online state without exposing or recording site visit history',async()=>{
+ const f=await fixture(),visitors=new Map();
+ await f.register('alice');
+ const id=(await f.auth('alice','session')).data.user.memberId;
+ const profile=async()=>{
+   const request=new Request('https://dragonball.test/api/forum?view=member&content=recent&id='+id);
+   const data=await (await onRequestGet({env:f.env,visitors,request})).json();
+   assert.doesNotMatch(JSON.stringify(data),/token_hash|session|last_visit|last_seen|password|user_id/);
+   return data.member.online;
+ };
+ const visit=async()=>arenaChatRequest(new Request('https://dragonball.test/api/arena-lobby?presence=1',{headers:{Cookie:f.cookies.alice}}),f.env,visitors);
+ assert.equal(await profile(),false);
+ assert.equal((await visit()).status,204);
+ assert.equal(await profile(),true);
+ for(const key of visitors.keys())visitors.set(key,0);
+ assert.equal(await profile(),false);
+ await visit();
+ f.env.DB.prepare('UPDATE forum_members SET banned=1').run();
+ assert.equal(await profile(),false);
+ f.env.DB.prepare('UPDATE forum_members SET banned=0').run();
+ assert.equal(await profile(),true);
+ await f.auth('alice','logout',{});
+ assert.equal(await profile(),false);
+});
+
 test('only authorized staff edits can hide the note and the next normal edit restores it',async()=>{
  const f=await fixture();
  for(const who of ['owner','helper','author'])await f.register(who);
@@ -403,10 +493,20 @@ test('avatar uploads enforce size, ownership and origin and appear in profiles',
  assert.deepEqual((await f.forum('bob',null,{view:'topic',id})).data.replyAuthor,{author:bob.displayName,avatar_url:bob.avatarUrl});
  await f.auth('alice','profile',{displayName:'Alice',about:'Hello',avatarUrl:''});
  assert.equal((await f.auth('alice','session')).data.user.avatarUrl,avatarUrl);
- const remove=who=>avatarRequest(new Request('https://dragonball.test/api/auth/avatar-remove',{method:'POST',headers:{Origin:'https://dragonball.test',Cookie:f.cookies[who]}}),f.env);
+ const member=(await f.auth('alice','session')).data.user.memberId;
+ f.env.DB.prepare("UPDATE forum_members SET avatar_url='https://example.com/old.png' WHERE id=?").bind(member).run();
+ const remove=(who,query='')=>avatarRequest(new Request('https://dragonball.test/api/auth/avatar-remove'+query,{method:'POST',headers:{Origin:'https://dragonball.test',Cookie:f.cookies[who]}}),f.env);
  await remove('bob');assert.equal((await f.auth('alice','session')).data.user.avatarUrl,avatarUrl);
- await remove('alice');assert.equal((await f.auth('alice','session')).data.user.avatarUrl,'');
+ const headers={Origin:'https://dragonball.test',Cookie:f.cookies.alice};
+ const save=id=>avatarRequest(new Request('https://dragonball.test/api/auth/avatar?member='+id,{method:'POST',headers,body:png}),f.env);
+ assert.equal((await save(bob.memberId)).status,409);
+ assert.equal((await remove('alice','?member='+bob.memberId)).status,409);
+ assert.equal((await f.auth('alice','session')).data.user.avatarUrl,avatarUrl);
+ assert.equal((await remove('alice','?member='+member)).status,200);
+ assert.equal((await f.auth('alice','session')).data.user.avatarUrl,'');
+ assert.equal((await f.forum(null,null,{view:'member',id:member})).data.member.avatar_url,'');
  assert.equal((await avatarRequest(new Request('https://dragonball.test'+avatarUrl),f.env)).status,404);
+ assert.equal((await save(member)).status,200);
 });
 
 test('account decks are private, persistent, origin-checked and versioned',async()=>{

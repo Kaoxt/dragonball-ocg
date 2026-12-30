@@ -70,6 +70,17 @@ function roster(db, visitors, now, canPost) {
   return {members, guests, online:members.length + guests};
 }
 
+// Check only this member's valid sessions against the same transient site
+// heartbeats as the lobby. Neither the session keys nor visit times are public.
+export function memberOnline(db, visitors, memberId, now = Date.now()) {
+  if (!visitors?.size) return false;
+  return db.prepare(`SELECT s.token_hash FROM forum_members m
+    JOIN auth_accounts u ON u.id=m.user_id
+    JOIN auth_sessions s ON s.user_id=u.id AND s.password_version=u.password_version
+    WHERE m.id=? AND m.banned=0 AND s.expires_at>?`).bind(memberId,now).all().results
+    .some(row => visitors.get(row.token_hash) > now - presenceWindow);
+}
+
 function recentMessages(db, now, editorId) {
   // Resolve current public profile fields and moderation at read time. Never
   // return account IDs, cookies, table credentials or private match messages.

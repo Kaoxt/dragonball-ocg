@@ -25,6 +25,7 @@ async function render(hash,data={},admin=false){
  const move=(_state,_unused,url)=>{location.href=url.href;};
  const context=vm.createContext({history:{pushState:move,replaceState:move},window:{DragonForumFormat,addEventListener(){},DragonIssueMedia:{avatar:()=>''}},document,location,URL,URLSearchParams});
  vm.runInContext(fs.readFileSync(new URL('../public/forum/common.js',import.meta.url),'utf8'),context);
+ vm.runInContext(fs.readFileSync(new URL('../public/forum/profile.js',import.meta.url),'utf8'),context);
  context.window.DragonForum.api=async q=>{requests.push(q);return {sections,categories,topics:[],stats:{members:0,topics:0,replies:0,posts:0},members:[],...data};};
  vm.runInContext(fs.readFileSync(new URL(`../public/forum/${admin?'admin':'forum'}.js`,import.meta.url),'utf8'),context);
  await new Promise(resolve=>setImmediate(resolve));
@@ -142,7 +143,7 @@ test('mobile post dates omit only the current year and preserve full timestamps'
    assert.match(postDate,/class="topic-full-date">Posted /);
  }
 });
-test('posts show staff badges only while profiles show every member group', async () => {
+test('posts retain staff badges while profiles show the member group in plain text', async () => {
  const topic={id:5,member_id:'one',author:'One',member_group:'Administrator',title:'Roles',category_id:1,created_at:'2026-11-02',body:'Topic'};
  const reply={id:7,member_id:'two',author:'Two',member_group:'Member',created_at:'2026-11-03',body:'Reply'};
  const moderator={...reply,id:8,member_id:'three',author:'Three',member_group:'Moderator'};
@@ -157,15 +158,44 @@ test('posts show staff badges only while profiles show every member group', asyn
    const height=1+((image.readUInt32LE(21)>>>14)&0x3fff);
    assert.equal(height,138);
    const profile=await render('#member/'+member.member_id,{member,isAdmin:true});
-   const badge=profile.html.match(/<img class="forum-role-badge"[^>]+>/)[0];
-   assert.ok(badge.includes('/assets/news/forum-badges/'+asset));
-   assert.ok(badge.includes(`alt="${member.member_group}" width="${width}" height="${height}"`));
+   assert.ok(profile.html.includes(`<span>${member.member_group}</span>`));
+   assert.doesNotMatch(profile.html,/forum-role-badge/);
    const sidebar=badges[index][1];
    assert.match(sidebar,/forum-author-stats/);
    if(member.member_group==='Member')assert.doesNotMatch(sidebar,/forum-role-badge/);
-   else assert.ok(sidebar.indexOf(badge)>sidebar.indexOf('forum-author-stats'));
+   else {
+     const badge=sidebar.match(/<img class="forum-role-badge"[^>]+>/)[0];
+     assert.ok(badge.includes('/assets/news/forum-badges/'+asset));
+     assert.ok(badge.includes(`alt="${member.member_group}" width="${width}" height="${height}"`));
+     assert.ok(sidebar.indexOf(badge)>sidebar.indexOf('forum-author-stats'));
+   }
    assert.doesNotMatch(profile.html,/<dt>Member group<\/dt>/);
  }
+});
+
+test('profile overview and filtered activity use public post links and owner-only editing',async()=>{
+ const member={member_id:'me',author:'Kai <One>',about:'<b>Bio</b>',online:true,member_group:'Member',
+   topic_count:11,reply_count:15,likes_received:5,created_at:'2026-01-03',last_post_at:'2026-12-23'};
+ const activity=[{kind:'reply',id:45,topic_id:2,title:'Decks & tips',body:'> Old post\n\n**Great** <script>!',
+   category_id:1,category_name:'Gameplay',topic_author:'Bo & Co',created_at:'2026-12-23',like_count:1,reply_count:8}];
+ const data={member,activity,authenticated:true,myMemberId:'me',totalPages:2,page:1,hasMore:true};
+ const own=await render('#member/me',data);
+ assert.equal(own.requests[0].content,'recent');
+ assert.match(own.html,/Edit profile[\s\S]*Edit avatar[\s\S]*See my activity/);
+ assert.match(own.html,/Online[\s\S]*&lt;b&gt;Bio&lt;\/b&gt;[\s\S]*Recent activity/);
+ assert.match(own.html,/href="\/forums\/topic\/2\?reply=45">Decks &amp; tips/);
+ assert.match(own.html,/Great &lt;script&gt;!/);
+ assert.doesNotMatch(own.html,/Old post|<script>|Message member|forum-pagination/);
+ const other=await render('#member/me?content=replies',{...data,myMemberId:'other'});
+ assert.equal(other.requests[0].content,'replies');
+ assert.match(other.html,/Message member[\s\S]*View profile[\s\S]*Replies by Kai &lt;One&gt;/);
+ assert.match(other.html,/value="replies" selected/);
+ assert.match(other.html,/#member\/me\?content=replies&amp;page=2/);
+ assert.doesNotMatch(other.html,/Edit profile|Edit avatar/);
+ const guest=await render('#member/me?page=2',{member,activity:[]});
+ assert.equal(guest.requests[0].content,'topics');
+ assert.match(guest.html,/No topics yet/);
+ assert.doesNotMatch(guest.html,/Edit profile|Edit avatar|Message member/);
 });
 
 test('Message List renders escaped previews and keeps folder, search and filters on links',async()=>{

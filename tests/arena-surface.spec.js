@@ -28,6 +28,7 @@ for(const width of [390,1440])test(`only the current navigation link is underlin
 
 for(const width of [360,1440])test(`Arena account menu opens Settings with underlined tabs at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const user={id:'member',username:'reader',displayName:'Reader',memberId:'reader-profile',cardView:'v3'};
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
   await page.route('**/api/forum?view=alerts',route=>route.fulfill({json:{messages:2,notifications:1}}));
@@ -56,10 +57,13 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
     await expect(current).toHaveText(label);
     await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
     await expect(page.locator('#'+id)).toBeVisible();
+    await expect(page.locator('#'+id)).toHaveCSS('animation-name','community-panel-enter');
     expect(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.reload();
   await expect(nav.locator('[aria-current=page]')).toHaveText('Notifications');
+  await expect(page.locator('#notifications')).toHaveCSS('animation-name','none');
   await expect(page.locator('#account-notifications')).toContainText('No notifications yet.');
   const tabStyle=el=>({
     width:el.offsetWidth,

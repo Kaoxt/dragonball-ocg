@@ -763,8 +763,6 @@
       heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
     }
   }
-  function memberView(d,params){const m=d.member;document.title=m.author+' | Dragon Ball OCG';root.innerHTML=`<div class="forum-toolbar">${back()}${d.authenticated&&d.myMemberId!==m.member_id?`<a href="#messages?member=${encodeURIComponent(m.member_id)}">Message member</a>`:''}${d.myMemberId===m.member_id?'<a href="/account/#community-profile">Edit profile</a>':''}</div><article class="issue-card"><div class="forum-profile-head">${window.DragonIssueMedia.avatar(m.author,m.avatar_url,m.avatar_color)}<div><h2>${esc(m.author)}</h2><p class="issue-note">Joined ${date(m.created_at)}</p>${roleBadge(m)}</div></div><dl class="forum-stats"><div><dt>Posts</dt><dd>${m.topic_count+m.reply_count}</dd></div><div><dt>Topics</dt><dd>${m.topic_count}</dd></div><div><dt>Replies</dt><dd>${m.reply_count}</dd></div><div><dt>Likes received</dt><dd>${m.likes_received||0}</dd></div></dl><h2>About me</h2><p class="issue-body">${esc(m.about||'Nothing shared yet.')}</p></article><h2>Topics started</h2><div class="issue-results">${rows(d.topics)}</div>${pager(d,p=>'#member/'+m.member_id+'?page='+p)}`;}
-
   const newsArticle=t=>{
       const fullBody=rich(t.body);
       // Use only an image already accepted and escaped by the shared renderer.
@@ -815,6 +813,7 @@
   }
   async function load(){
     document.getElementById('forum-search-dialog')?.close();
+    document.getElementById('profile-avatar-dialog')?.close?.();
     if(pageActions)pageActions.textContent='';
     if($('post-news'))$('post-news').hidden=true;
     alternateView?.abort();
@@ -852,12 +851,16 @@
         }
       }
       const requestParams=Object.fromEntries(params);
+      if(!newsPage && view==='member'){
+        // Old paged profile links pointed to the member's topics.
+        if(!['all','topics','replies'].includes(requestParams.content))requestParams.content=params.has('page')?'topics':'recent';
+      }
       if(view==='list'&&params.get('lastReply')==='today'){
         const midnight=new Date();
         midnight.setHours(0,0,0,0);
         requestParams.offset=midnight.getTimezoneOffset();
       }
-      const data=await api({...requestParams,view:newsPage?(view==='topic'?'newsTopic':view==='archive'?'newsLegacy':'news'):(view==='topic'||view==='member'||view==='followed'||view==='section'?view:!view?'categories':'list'),...(key?{id:key}:{})},undefined,{reuse:current===1||view!=='topic'&&view!=='archive'});
+      const data=await api({...requestParams,view:newsPage?(view==='topic'?'newsTopic':view==='archive'?'newsLegacy':'news'):(view==='topic'||view==='member'||view==='followed'||view==='section'?view:!view?'categories':'list'),...(key?{id:key}:{})},undefined,{reuse:view!=='member'&&(current===1||view!=='topic'&&view!=='archive')});
       if(current!==version)return;
       if (data.topic) updatePreview(data.topic);
       // Keep the old layout stable until the new route is ready to paint.
@@ -886,7 +889,7 @@
         else newsView(data);
       }
       else if(view==='topic')topicView(data,params);
-      else if(view==='member')memberView(data,params);
+      else if(view==='member')window.DragonMemberProfile.render(root,data,requestParams.content,pager);
       else if(!view||view==='section')categoriesView(data);
       else listView(data,params);
     }catch(e){
@@ -918,7 +921,8 @@
   }
   window.addEventListener('dragon:session-member',event=>{
     const messenger=$('messenger');
-    if(messenger&&messenger.dataset.owner!==event.detail)accountChanged();
+    const profile=$('member-profile');
+    if((messenger&&messenger.dataset.owner!==event.detail)||(profile&&profile.dataset.viewer!==(event.detail||'')))accountChanged();
   });
   window.addEventListener('dragon:auth-signed-out',accountChanged);window.addEventListener('dragon:auth-signed-in',accountChanged);locationChanged();
 })();

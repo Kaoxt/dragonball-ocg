@@ -14,7 +14,7 @@ export async function avatarRequest(request,env){
  const db=env.DB;
  const reply=(data,status=200)=>Response.json(data,{status,headers:{...API_SECURITY_HEADERS,'Cache-Control':'no-store'}});
  try{
-  const path=new URL(request.url).pathname;
+  const {pathname:path,searchParams}=new URL(request.url);
   if(path.startsWith('/api/avatars/')){
    if(request.method!=='GET'&&request.method!=='HEAD')throw new IssueError('Method not allowed.',405);
    const id=path.slice('/api/avatars/'.length);
@@ -28,10 +28,16 @@ export async function avatarRequest(request,env){
   if(!assertSameOrigin(request))throw new IssueError('Invalid request origin.',403);
   const user=await readSession(request,env);
   if(!user)throw new IssueError('Sign in to continue.',401);
-  const member=db.prepare('SELECT banned FROM forum_members WHERE user_id=?').bind(user.id).first();
+  const member=db.prepare('SELECT id,banned FROM forum_members WHERE user_id=?').bind(user.id).first();
+  if(searchParams.has('member')&&searchParams.get('member')!==member?.id)
+    throw new IssueError('Account changed. Reload your profile.',409);
   if(member?.banned&&user.role!=='admin')throw new IssueError('Profile changes are disabled for this account.',403);
   if(path==='/api/auth/avatar-remove'){
-   db.prepare('DELETE FROM account_avatars WHERE user_id=?').bind(user.id).run();
+   // Also clear the legacy forum fallback so removal restores the default.
+   db.batch([
+    db.prepare('DELETE FROM account_avatars WHERE user_id=?').bind(user.id),
+    db.prepare("UPDATE forum_members SET avatar_url='' WHERE user_id=?").bind(user.id)
+   ]);
    return reply({ok:true,avatarUrl:''});
   }
   const now=Date.now(),key='avatar:'+user.id,window=Math.floor(now/600000)*600;
