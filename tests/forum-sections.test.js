@@ -172,7 +172,7 @@ test('mobile post dates omit only the current year and preserve full timestamps'
    assert.match(postDate,/class="topic-full-date">Posted /);
  }
 });
-test('posts retain staff badges while profiles show the member group in plain text', async () => {
+test('posts use title-case lettering for staff badges only and profiles keep plain member groups', async () => {
  const topic={id:5,member_id:'one',author:'One',member_group:'Administrator',title:'Roles',category_id:1,created_at:'2026-11-02',body:'Topic'};
  const reply={id:7,member_id:'two',author:'Two',member_group:'Member',created_at:'2026-11-03',body:'Reply'};
  const moderator={...reply,id:8,member_id:'three',author:'Three',member_group:'Moderator'};
@@ -180,12 +180,6 @@ test('posts retain staff badges while profiles show the member group in plain te
  const badges=[...detail.html.matchAll(/<aside class="forum-post-author">([\s\S]*?)<\/aside>/g)];
  assert.equal(badges.length,3);
  for (const [index,member] of [topic,reply,moderator].entries()) {
-   const asset=member.member_group.toLowerCase()+'.webp';
-   const image=fs.readFileSync(new URL('../public/assets/news/forum-badges/'+asset,import.meta.url));
-   assert.equal(image.toString('ascii',12,16),'VP8L');
-   const width=1+(image.readUInt16LE(21)&0x3fff);
-   const height=1+((image.readUInt32LE(21)>>>14)&0x3fff);
-   assert.equal(height,138);
    const profile=await render('#member/'+member.member_id,{member,isAdmin:true});
    assert.ok(profile.html.includes(`<span>${member.member_group}</span>`));
    assert.doesNotMatch(profile.html,/forum-role-badge/);
@@ -193,9 +187,7 @@ test('posts retain staff badges while profiles show the member group in plain te
    assert.match(sidebar,/forum-author-stats/);
    if(member.member_group==='Member')assert.doesNotMatch(sidebar,/forum-role-badge/);
    else {
-     const badge=sidebar.match(/<img class="forum-role-badge"[^>]+>/)[0];
-     assert.ok(badge.includes('/assets/news/forum-badges/'+asset));
-     assert.ok(badge.includes(`alt="${member.member_group}" width="${width}" height="${height}"`));
+     const badge=`<span class="forum-role-badge">${member.member_group}</span>`;
      assert.ok(sidebar.indexOf(badge)>sidebar.indexOf('forum-author-stats'));
    }
    assert.doesNotMatch(profile.html,/<dt>Member group<\/dt>/);

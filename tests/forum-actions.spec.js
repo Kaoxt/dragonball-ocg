@@ -123,6 +123,30 @@ test('mobile forum follow and global notification settings stay distinct',async(
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('forum staff logos use the same title-case lettering, outline and shadow at every size',async({page})=>{
+  const post={...topic,member_group:'Administrator'};
+  const moderator={...topic,id:16,member_id:'staff',author:'Moderator name',member_group:'Moderator'};
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+  await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator]}}));
+  await page.goto('/forums/#topic/15');
+  const badges=page.locator('.forum-post-author .forum-role-badge');
+  await expect(badges).toHaveText(['Administrator','Moderator'],{useInnerText:true});
+  expect(await page.evaluate(async()=>(await document.fonts.load('600 22px Teko')).length)).toBeGreaterThan(0);
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:880});
+    const [admin,mod]=await badges.evaluateAll(nodes=>nodes.map(node=>{
+      const {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder}=getComputedStyle(node);
+      return {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder};
+    }));
+    expect(admin).toEqual(mod);
+    expect(admin.fontFamily).toMatch(/Teko/);
+    expect(admin.fontWeight).toBe('600');
+    expect(admin.textShadow).not.toBe('none');
+    expect(admin.webkitTextStroke).toContain('1px');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
+
 test('mobile forum avatars show centered initials, with uploaded photos taking precedence',async({page},testInfo)=>{
   await page.setViewportSize({width:390,height:844});
   await forums(page);

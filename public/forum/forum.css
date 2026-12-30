@@ -252,19 +252,26 @@ html[data-theme=light] .forum-action-menu{color:#20212b}
 .forum-shell .forum-management-save:hover:not(:disabled){background:#e2e3e7}
 @media(max-width:700px){.forum-post-author{border-bottom-left-radius:0}.forum-post-main{border-bottom-left-radius:var(--forum-post-inner-radius)}.forum-post-bar .forum-post-meta{flex-wrap:nowrap}.forum-shell .forum-management-save{min-height:44px}}
 
+/* Use the original Administrator lettering with real lowercase glyphs. */
+@font-face {
+  font-family: 'Teko';
+  src: url('/arena/teko-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  ascent-override: 82%;
+  descent-override: 18%;
+  line-gap-override: 0%;
+}
 .forum-role-badge {
   display: block;
-  width: auto;
-  height: 18px;
-  max-width: 100%;
-  object-fit: contain;
-}
-.forum-profile-head .forum-role-badge {
-  height: 21px;
-  margin-top: 4px;
-  /* Align the visible lettering past the transparent edge of the badge. */
-  margin-inline-start: -4.5px;
-  object-position: left center;
+  font: 600 22px/18px 'Teko', sans-serif;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  text-transform: none;
+  color: #fff;
+  -webkit-text-stroke: 1px #000;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 1px #000;
 }
 @media (max-width: 700px) {
   .forum-post-author {
@@ -273,7 +280,7 @@ html[data-theme=light] .forum-action-menu{color:#20212b}
     grid-template-areas: "avatar badge stats";
   }
   .forum-post-author > .forum-author { grid-area: avatar; }
-  .forum-post-author > .forum-role-badge { grid-area: badge; justify-self: start; object-position: left center; }
+  .forum-post-author > .forum-role-badge { grid-area: badge; justify-self: start; }
   .forum-post-author > .forum-author-stats { grid-area: stats; margin-top: 0; }
 }
 
