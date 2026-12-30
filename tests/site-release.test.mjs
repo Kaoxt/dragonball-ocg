@@ -11,13 +11,14 @@ import './upload-restored.test.mjs';
 import './card-replacements.test.mjs';
 import { replacementPath, replacementAssets } from '../tools/deployment/card-replacements.mjs';
 import { beforeArtworkQC } from './helpers/pre-artwork-qc.js';
+import originalTemplateRevisions from './helpers/original-template-revisions.json' with {type:'json'};
 import avatarRevisions from './helpers/deck-avatar-revisions.json' with {type: 'json'};
 import { registryPath, templatePath, restoredAssets } from '../tools/deployment/restored-score.mjs';
 import { checkPackageSize } from '../tools/deployment/package-size.mjs';
 import { auditFingerprint, compareInputs, isSiteFile, nodeTests, readArtworkTests, recoverProductionAudit, releasePlan, saveAudit, siteTests, sourceRecords, validateAudit, withVerifiedImages } from '../tools/deployment/site-release.mjs';
 
-test('the compact source can reproduce historical deck and avatar inputs before downloading artwork', () => {
-  for (const row of avatarRevisions) {
+test('the compact source can reproduce historical production guidelines, deck and avatar inputs before downloading artwork', () => {
+  for (const row of [...originalTemplateRevisions, ...avatarRevisions]) {
     const bytes = beforeArtworkQC(new URL('../' + row.path, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), row.before_sha256, row.path);
   }

@@ -1,0 +1,9 @@
+[
+  {
+    "path": "AGENTS.md",
+    "before_file": "tools/site-revisions/original-template-20261230/before/AGENTS.md.gz",
+    "before_encoding": "gzip",
+    "before_sha256": "659bad88c891608b4071fc9d072bd6a5449ece6431c98f04443681f874822b0f",
+    "after_sha256": "35d3c16b1f307242946d8dee325fc049ee05295c5c4b67ee922ebd1584008d1b"
+  }
+]
