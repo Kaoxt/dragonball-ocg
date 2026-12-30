@@ -480,6 +480,7 @@ test('deck layouts group copies by type and keep the Sensei Deck separate',async
 });
 
 test('account keeps card view and profile without loading a second deck library',async({page})=>{
+ await page.route('**/assets/cards/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
  let requested=false,notifications=0;
  const user={id:'member',displayName:'Reader',username:'reader',cardView:'v3'};
  await page.route('**/api/decks',route=>{requested=true;return route.abort();});
@@ -493,6 +494,13 @@ test('account keeps card view and profile without loading a second deck library'
  const nav=page.getByRole('navigation',{name:'Account settings'});
  await nav.getByRole('link',{name:'Card view'}).click();
  const view=page.getByRole('radiogroup',{name:'Card view'});
+ const inactive=nav.getByRole('link',{name:'Overview',exact:true});
+ const selected=nav.getByRole('link',{name:'Card view',exact:true});
+ await expect(selected).toHaveCSS('color','rgb(255, 75, 100)');
+ await inactive.hover();
+ await expect(inactive).toHaveCSS('color',await selected.evaluate(el=>getComputedStyle(el).color));
+ await expect(inactive).toHaveCSS('box-shadow','none');
+ await expect(selected).not.toHaveCSS('box-shadow','none');
  const classic=view.getByRole('radio',{name:'Original Template',exact:true});
  const v3=view.getByRole('radio',{name:'V3',exact:true});
  await expect(view.getByRole('radio')).toHaveCount(2);

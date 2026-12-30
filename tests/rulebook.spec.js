@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test';
 test('Rulebook examples follow Original Template conversions and switch back to V3',async({page})=>{
+ // Static test servers have no R2. Prevent the network recovery script from
+ // rewriting a missing image URL while we check the selected edition.
+ await page.route('**/assets/cards/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'reader',username:'reader',cardView:'classic'}}}));
  await page.goto('/rulebook/');
  const card=page.locator('img[data-score*="saiyan-001-"]');
