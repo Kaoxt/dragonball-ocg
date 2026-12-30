@@ -677,7 +677,7 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
   border:1px solid #51323d;border-left:3px solid #cf123a;border-radius:8px;
   -webkit-user-select:none;user-select:none;
 }
-.forum-player-heading,.forum-player-comment {
+.forum-player-heading,.forum-player-comment,.forum-comment-publish {
   display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;
 }
 .forum-player-heading {justify-content:space-between;margin-bottom:6px}
@@ -686,7 +686,7 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
   display:inline-flex;align-items:center;gap:5px;font:600 12px/1.4 var(--font-ui);
 }
 .forum-player-heading span {color:#ff9caf}
-.forum-player-comment+.forum-player-comment {
+.forum-player-comment+.forum-player-comment,.forum-comment-publish {
   margin-top:10px;padding-top:10px;border-top:1px solid #51323d;
 }
 #forum-player-comments p {
@@ -698,7 +698,18 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
   border:1px solid #66515a;border-radius:6px;background:#352a31;color:#fff;
 }
 #forum-player-comments a:hover {background:#483942;border-color:#ff9caf}
-@media (pointer:coarse) {#forum-player-comments a {min-height:44px}}
+#forum-public-help {flex:1 1 18rem;color:#d7cbd1;font:400 13px/1.5 var(--font-ui)}
+#forum-player-comments button:not([hidden]) {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;
+  padding:7px 14px;margin-left:auto;background:#c81035;border:1px solid #e42c51;
+  border-radius:999px;color:white;font:650 13px/1.35 var(--font-ui);
+}
+#forum-player-comments button:hover {background:#d81942}
+@media (max-width:600px) {
+  .forum-comment-publish {gap:10px}
+  #forum-player-comments button:not([hidden]) {width:100%}
+}
+@media (pointer:coarse) {#forum-player-comments :is(a,button:not([hidden])) {min-height:44px}}
 @media print {#forum-player-comments {display:none}}
 @media (max-width:700px),(pointer:coarse) {
   #forum-content :is(#issue-reopen,.forum-issue-controls label.forum-issue-status) {min-height:44px}

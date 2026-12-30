@@ -3,10 +3,11 @@ import {test, expect} from '@playwright/test';
 const general = {id:1, section_id:1, name:'Feedback and Suggestions'};
 const bugs = {id:13, section_id:1, parent_id:1, name:'Game Bugs and Issues', is_issue_forum:1};
 
-async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false, comments}={}) {
+async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false, comments,
+  body='The game paused.',canEdit=admin}={}) {
   const author = {author:'Player', member_id:'player', created_at:'2026-12-30T12:00:00Z'};
-  const topic = {...author, id:32, title:'Combat paused unexpectedly', body:'The game paused.',
-    category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:admin,
+  const topic = {...author, id:32, title:'Combat paused unexpectedly', body,
+    category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:canEdit,
     admin_report_comments:comments,
     can_reply:signedIn&&!locked,can_reopen:signedIn&&!locked&&['closed','fixed'].includes(status)};
   const actions=[];
@@ -17,6 +18,10 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
       const data=req.postDataJSON();
       actions.push(data);
       if(data.action==='reply')return route.fulfill({status:201,json:{id:37}});
+      if(data.action==='topicEdit'&&canEdit){
+        Object.assign(topic,{title:data.title,body:data.body});
+        return route.fulfill({json:{ok:true,body:topic.body,edited_at:'2026-12-31T11:00:00Z'}});
+      }
       if(data.action==='issueReopen'){
         if(reject)return route.fulfill({status:409,json:{error:'The issue is already in progress.'}});
         topic.issue_status='open';
@@ -84,11 +89,51 @@ test('Arena comments stay private when an admin edits, shares or quotes the publ
   expect(JSON.stringify(actions)).not.toContain('PrivateDetail');
 });
 
+test('admins can edit the public description without publishing the private comments',async({page})=>{
+  await page.setViewportSize({width:320,height:740});
+  const comments=[{id:42,comment:'PrivateDetail'}];
+  const actions=await forum(page,{admin:true,comments});
+  await page.goto('/forums/#topic/32');
+  const post=page.locator('#topic-32');
+  const edit=post.getByRole('button',{name:'Edit public description'});
+  await expect(edit).toHaveAccessibleDescription(/Leave out names and private details/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await edit.click();
+  const editor=post.locator('.forum-edit-form');
+  const body=editor.locator('[name=body]');
+  await expect(body).toBeFocused();
+  await expect(body).toHaveValue('The game paused.');
+  await expect(editor.locator('[name=title]')).toHaveValue('Combat paused unexpectedly');
+  await expect(editor).not.toContainText('PrivateDetail');
+  await editor.getByRole('button',{name:'Cancel'}).click();
+  await expect(edit).toBeFocused();
+  await edit.click();
+  const description='Combat pauses after selecting a card from the Life Deck.';
+  await body.fill(description);
+  await editor.getByRole('button',{name:'Save changes'}).click();
+  await expect(post.locator('[data-edit-saved]')).toHaveText('Changes saved.');
+  await expect(post.locator('.forum-rich')).toHaveText(description);
+  await expect(post.locator('#forum-player-comments')).toContainText('PrivateDetail');
+  await expect(edit).toBeFocused();
+  expect(actions).toHaveLength(1);
+  expect(actions[0]).toMatchObject({action:'topicEdit',id:32,title:'Combat paused unexpectedly',body:description});
+  expect(JSON.stringify(actions)).not.toContain('PrivateDetail');
+  for(const signedIn of [false,true]){
+    await forum(page,{signedIn,body:actions[0].body});
+    await page.reload();
+    await expect(post.locator('.forum-rich')).toHaveText(description);
+    await expect(post.getByText(description,{exact:true})).toHaveCount(1);
+    await expect(post).not.toContainText('PrivateDetail');
+    await expect(edit).toHaveCount(0);
+  }
+});
+
 test('only admins viewing a linked issue see player comments',async({page})=>{
   const comments=[{id:3,comment:'PrivateDetail'}];
-  await forum(page,{admin:true,comments});
+  await forum(page,{admin:true,comments,canEdit:false});
   await page.goto('/forums/#topic/32');
   await expect(page.locator('#forum-player-comments strong')).toHaveText('Player comment');
+  await expect(page.getByRole('button',{name:'Edit public description'})).toHaveCount(0);
   for(const settings of [{comments},{admin:true,comments,status:null},{admin:true,comments:[]},{admin:true}]){
     await forum(page,settings);
     await page.reload();

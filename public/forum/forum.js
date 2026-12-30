@@ -140,7 +140,6 @@
     if(menu&&event.key==='Escape'){event.preventDefault();menu.open=false;menu.querySelector('summary').focus();}
   });
   document.addEventListener('focusin',event=>closeMenus(event.target.closest(menuSelector)));
-  const focusPostActions=button=>button.closest('.forum-post-actions').querySelector('summary').focus();
   const editedNote=(post,kind)=>post.edited_at&&!post.edit_hidden&&!(kind==='topic'&&post.category_id===4)?`<p class="forum-edited-note">Edited <time datetime="${esc(post.edited_at)}">${esc(new Date(post.edited_at).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</time></p>`:'';
   const badgeWidths = {Administrator: 1079, Moderator: 815, Member: 584};
   function roleBadge(member,{staffOnly=false}={}) {
@@ -164,6 +163,12 @@
         <p>${typeof comment==='string'&&comment.trim()?esc(comment):'No comment provided'}</p>
         <a href="/admin/#arena-reports/${id}">Report #${id}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>`).join('')}
+      ${topic.can_edit?`<div class="forum-comment-publish">
+        <span id="forum-public-help">Summarize the issue for everyone in the description below. Leave out names and private details.</span>
+        <button type="button" data-edit="topic" data-id="${topic.id}" aria-describedby="forum-public-help">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m15 5 4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z"/></svg>Edit public description
+        </button>
+      </div>`:''}
     </aside>`;
   }
   const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats" data-author-stats="${esc(post.member_id)}">${stat('posts',post.post_count,'posts')}<span data-author-likes>${stat('likes',post.likes_received,'likes received')}</span></div>${roleBadge(post,{staffOnly:true})}</aside><div class="forum-post-main">${kind==='topic'?`${d.isAdmin?`<section id="topic-management" class="forum-management" hidden><h3>Manage discussion</h3><form id="moderate-topic" class="issue-form"><label>Category<select name="categoryId">${options(d.categories,post.category_id)}</select></label><div class="forum-controls">${['pinned','locked','hidden'].map(k=>`<label><input type="checkbox" name="${k}" ${post[k]?'checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>${status}<button class="forum-management-save">Save changes</button></form></section>`:''}`:''}
@@ -231,18 +236,29 @@
   function bindEdits(d){root.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>{
     const kind=button.dataset.edit,post=kind==='topic'?d.topic:d.replies.find(r=>String(r.id)===button.dataset.id);
     if(!post)return;
-    const panel=button.closest('article').querySelector('.forum-post-main,.news-comment-body');if(panel.querySelector('.forum-edit-form'))return;
+    const article=button.closest('article');
+    const panel=article.querySelector('.forum-post-main,.news-comment-body');if(panel.querySelector('.forum-edit-form'))return;
     const management=panel.querySelector('#topic-management');
     if(management&&!management.hidden){
       management.hidden=true;
       $('manage-topic-toggle').setAttribute('aria-expanded','false');
     }
     panel.querySelector('[data-edit-saved]')?.remove();
-    const body=panel.querySelector('.forum-rich');body.hidden=true;button.hidden=true;
+    const body=panel.querySelector('.forum-rich');body.hidden=true;
+    const triggers=article.querySelectorAll('[data-edit]');
+    for(const trigger of triggers)trigger.hidden=true;
     const form=document.createElement('form');form.className='issue-form forum-edit-form';
-    form.innerHTML=`${kind==='topic'?`<label class="forum-title-field">Title<input name="title" minlength="${post.deck?1:5}" maxlength="160" required value="${esc(post.title)}"></label>`:''}<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="8" required>${esc(post.body)}</textarea></label>${post.deck?'<p class="issue-note">This edits the forum post only. The linked deck and its cards will stay unchanged.</p>':''}${kind==='topic'&&d.isAdmin&&post.category_id===4?newsField(post.news_category ?? 'site-updates')+releaseField(post.github_release_url):''}${d.isStaff&&!(kind==='topic'&&post.category_id===4)?'<label class="forum-hide-edit"><input type="checkbox" name="hideEdit">Hide the “Edited” note for this change</label>':''}${status}<div class="issue-form-actions"><button type="button" data-cancel-edit>Cancel</button><button class="issue-primary">Save changes</button></div>`;
-    body.after(form);openEditor(form);form.querySelector(kind==='topic'?'[name=title]':'[name=body]').focus();
-    form.querySelector('[data-cancel-edit]').onclick=()=>{form.remove();body.hidden=false;button.hidden=false;focusPostActions(button);};
+    const publicDescription=panel.querySelector('#forum-public-help');
+    form.innerHTML=`${kind==='topic'?`<label class="forum-title-field">Title<input name="title" minlength="${post.deck?1:5}" maxlength="160" required value="${esc(post.title)}"></label>`:''}<label>${publicDescription?'Public description':'Message'}<textarea name="body" minlength="2" maxlength="10000" rows="8" required>${esc(post.body)}</textarea></label>${post.deck?'<p class="issue-note">This edits the forum post only. The linked deck and its cards will stay unchanged.</p>':''}${kind==='topic'&&d.isAdmin&&post.category_id===4?newsField(post.news_category ?? 'site-updates')+releaseField(post.github_release_url):''}${d.isStaff&&!(kind==='topic'&&post.category_id===4)?'<label class="forum-hide-edit"><input type="checkbox" name="hideEdit">Hide the “Edited” note for this change</label>':''}${status}<div class="issue-form-actions"><button type="button" data-cancel-edit>Cancel</button><button class="issue-primary">Save changes</button></div>`;
+    if(publicDescription)form.elements.body.setAttribute('aria-describedby',publicDescription.id);
+    body.after(form);openEditor(form);
+    form.elements[kind==='topic'&&!button.closest('#forum-player-comments')?'title':'body'].focus();
+    function closeEditor(){
+      form.remove();body.hidden=false;
+      for(const trigger of triggers)trigger.hidden=false;
+      (button.closest('.forum-post-actions')?.querySelector('summary')||button).focus();
+    }
+    form.querySelector('[data-cancel-edit]').onclick=closeEditor;
     bindPost(form,f=>({...f,hideEdit:f.hideEdit==='on',action:kind+'Edit',id:post.id}),async result=>{
       Object.assign(post,Object.fromEntries(new FormData(form)),{edited_at:result.edited_at,edit_hidden:result.edit_hidden});
       if(result.body!==undefined)post.body=result.body;
@@ -253,9 +269,9 @@
       const message=body.querySelector('[data-deck-message]')||body;
       message.innerHTML=rich(post.body);
       if(post.deck)message.hidden=!post.deck_body_override;
-      body.hidden=false;form.remove();button.hidden=false;
+      closeEditor();
       if(kind==='topic'){updatePreview(post);root.querySelector('.forum-topic-name').textContent=post.title;if(!newsPage)root.querySelector('.forum-breadcrumbs [aria-current=page]').textContent=post.title;document.title=post.title+(newsPage?' | News':' | Forums')+' | Dragon Ball OCG';}
-      const saved=document.createElement('p');saved.className='issue-note';saved.setAttribute('role','status');saved.textContent='Changes saved.';panel.querySelector('[data-edit-saved]')?.remove();saved.dataset.editSaved='1';body.after(saved);focusPostActions(button);
+      const saved=document.createElement('p');saved.className='issue-note';saved.setAttribute('role','status');saved.textContent='Changes saved.';panel.querySelector('[data-edit-saved]')?.remove();saved.dataset.editSaved='1';body.after(saved);
     });
   });}
   const searchIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';

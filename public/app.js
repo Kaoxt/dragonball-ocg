@@ -24,7 +24,7 @@ import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
-import { setupArenaReports } from './arena-reports.js?v=20261231-issues';
+import { setupArenaReports } from './arena-reports.js?v=20261231-public-reports';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20261228-regional-deck';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';

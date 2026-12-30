@@ -23,22 +23,44 @@ export function setupArenaReports(currentGame) {
   const get = id => document.getElementById('arena-report-' + id);
   const dialog = get('dialog'), form = get('form'), comment = get('comment');
   const status = get('status'), send = get('send'), close = get('close');
-  const share=get('public'), title=get('issue-title');
-  let snapshot, lastError = '';
+  const share=get('public'), title=get('issue-title'), audience=get('audience');
+  const currentAuthor = () => window.DragonSession?.profile?.username || '';
+  let snapshot, draft, lastError = '';
   function updateAudience() {
-    get('public-fields').hidden = !share.checked;
-    get('audience').textContent = share.checked
-      ? 'Your title and comment will be public. Leave out personal details.'
-      : 'An anonymous summary may appear in Game Bugs and Issues. Your comment stays private.';
+    const publish = !!draft.author && share.checked;
+    // A player may take a public draft private. Never copy private edits back
+    // into the public field when they switch audiences.
+    if (publish && !draft.publishing) {
+      draft.privateText = comment.value;
+      comment.value = draft.publicText;
+    } else if (!publish && draft.publishing) {
+      draft.publicText = comment.value;
+      comment.value = draft.privateText ?? comment.value;
+    }
+    draft.publishing = publish;
+    get('public-fields').hidden = !publish;
+    audience.classList.toggle('public', publish);
+    audience.textContent = publish
+      ? 'Anyone can read your title, comment and username. Leave out personal details.'
+      : 'Only admins can read your comment. An anonymous summary may appear in Game Bugs and Issues.'
+        + (draft.author ? '' : ' Sign in to post your comment publicly.');
+    send.textContent = publish ? 'Post Report' : 'Send Report';
   }
   share.onchange = updateAudience;
+  window.addEventListener('dragon:session-member', () => {
+    if (draft && draft.author !== currentAuthor()) dialog.close();
+  });
+  window.addEventListener('dragon:auth-signed-out', () => dialog.close());
 
   document.getElementById('report-error').onclick = () => {
     const current = currentGame();
     if (!current.game || dialog.open) return;
     snapshot = arenaReportSnapshot(current, lastError);
-    get('share').hidden = !window.DragonSession?.profile;
-    share.checked = false;
+    form.reset();
+    const author = currentAuthor();
+    draft = {author, publishing:!!author};
+    get('share').hidden = !author;
+    share.checked = !!author;
     updateAudience();
     get('context').textContent = 'Turn ' + snapshot.turnNumber + ' · ' + snapshot.phase;
     const entries = snapshot.log.map(entry => entry.text);
@@ -59,15 +81,17 @@ export function setupArenaReports(currentGame) {
 
   close.onclick = () => dialog.close();
   dialog.onclose = () => {
-    snapshot = null;
+    if (dialog.open) return;
+    snapshot = draft = null;
     form.reset();
     get('log').replaceChildren();
   };
   form.onsubmit = async event => {
     event.preventDefault();
-    if (!snapshot || send.disabled || send.hidden) return;
+    if (!snapshot || !dialog.open || send.disabled || send.hidden) return;
+    if (draft.author !== currentAuthor()) return dialog.close();
     const report = snapshot;
-    const publish = !get('share').hidden && share.checked;
+    const publish = draft.publishing && share.checked;
     title.disabled = share.disabled = send.disabled = comment.disabled = true;
     status.textContent = 'Sending…';
     try {

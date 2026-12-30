@@ -524,7 +524,9 @@ test('discard down enlarges cards on tap or Enter and selects only by drag or Sh
 });
 
 test('Report Error previews battle events and preserves comments on retry without sending private cards or chat', async ({page},testInfo) => {
+  test.setTimeout(60000);
   const requests = [];
+  await page.route('**/api/auth/session', route => route.fulfill({json:{user:null}}));
   await page.route('**/api/arena-reports', route => {
     requests.push(route.request().postDataJSON());
     return route.fulfill(requests.length === 1 ? {status:503,json:{error:'Try again.'}} : {status:201,json:{id:42}});
@@ -541,6 +543,9 @@ test('Report Error previews battle events and preserves comments on retry withou
   await button.click();
   const dialog = page.getByRole('dialog',{name:'Report an error'});
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('#arena-report-share')).toBeHidden();
+  await expect(dialog.locator('#arena-report-issue-title')).toBeHidden();
+  await expect(dialog.getByRole('textbox')).toHaveAccessibleDescription(/anonymous summary.*Sign in to post your comment publicly/);
   await dialog.locator('summary').click();
   await expect(dialog.locator('ol')).toContainText('Goku used a power.');
   await expect(dialog).not.toContainText('secret chat');
@@ -594,27 +599,62 @@ test("Orange Vegeta's Assault offers a separate Drill attack on a phone",async({
   expect(saved.pendingAttack.damage).toBe('AT +3 stages');
 });
 
-test('Arena report offers signed-in players a public topic and resets consent on the next report',async({page})=>{
+test('Arena report defaults to an explained public topic and keeps private edits separate',async({page},testInfo)=>{
+  test.setTimeout(60000);
   const sent=[];
-  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'member',username:'Player',displayName:'Player'}}}));
+  let username='Player';
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:username,username,displayName:username}}}));
   await page.route('**/api/arena-reports',route=>{
-    sent.push(route.request().postDataJSON());
-    return route.fulfill({status:201,json:{id:5,topicId:38,linked:true,publicReport:true}});
+    const report=route.request().postDataJSON();
+    sent.push(report);
+    return route.fulfill({status:201,json:{id:5,topicId:38,linked:true,publicReport:!!report.publicReport}});
   });
   await resumeHand(page,['frieza-p9-red-blocking-hand']);
   await page.evaluate(()=>window.DragonSession.ready);
   await page.locator('#report-error').click();
   const toggle=page.locator('#arena-report-public'),title=page.locator('#arena-report-issue-title');
-  await expect(toggle).not.toBeChecked();
-  await expect(title).toBeHidden();
-  await toggle.check();
+  const comment=page.locator('#arena-report-comment'),dialog=page.locator('#arena-report-dialog');
+  await expect(toggle).toBeChecked();
+  await expect(toggle).toHaveAccessibleName('Post publicly in Game Bugs and Issues');
+  await expect(comment).toHaveAccessibleDescription(/Anyone can read your title, comment and username/);
+  await expect(title).toBeVisible();
+  await expect(page.locator('#arena-report-audience')).toBeInViewport();
+  expect(await title.evaluate(el=>el.getBoundingClientRect().top>=document.getElementById('arena-report-audience').getBoundingClientRect().bottom)).toBe(true);
+  await dialog.screenshot({path:testInfo.outputPath('arena-report-public.png')});
   await title.fill('Cannot confirm selection');
-  await page.locator('#arena-report-comment').fill('The confirmation button is out of reach.');
-  await page.locator('#arena-report-send').click();
+  await comment.fill('The confirmation button is out of reach.');
+  await dialog.getByRole('button',{name:'Post Report'}).click();
   await expect(page.locator('#arena-report-status a')).toHaveAttribute('href','/forums/topic/38');
   expect(sent[0]).toMatchObject({publicReport:true,issueTitle:'Cannot confirm selection',comment:'The confirmation button is out of reach.'});
   await page.locator('#arena-report-close').click();
   await page.locator('#report-error').click();
-  await expect(toggle).not.toBeChecked();
+  await expect(toggle).toBeChecked();
+  await expect(title).toHaveValue('');
+  await expect(comment).toHaveValue('');
+  await title.fill('Unpublished title');
+  await toggle.uncheck();
   await expect(title).toBeHidden();
+  await expect(comment).toHaveAccessibleDescription(/Only admins can read your comment/);
+  await comment.fill('Private notes');
+  await toggle.check();
+  await expect(comment).toHaveValue('');
+  await toggle.uncheck();
+  await expect(comment).toHaveValue('Private notes');
+  await dialog.getByRole('button',{name:'Send Report'}).click();
+  await expect(page.locator('#arena-report-status a')).toHaveText('View anonymous issue in the forum');
+  expect(sent[1].comment).toBe('Private notes');
+  expect(sent[1]).not.toHaveProperty('publicReport');
+  expect(sent[1]).not.toHaveProperty('issueTitle');
+  await page.locator('#arena-report-close').click();
+  await page.locator('#report-error').click();
+  await expect(toggle).toBeChecked();
+  await expect(comment).toHaveValue('');
+  await toggle.uncheck();
+  await comment.fill('Private draft from Player');
+  username='AnotherPlayer';
+  await page.evaluate(()=>window.dispatchEvent(new Event('dragon:auth-signed-in')));
+  await expect(dialog).toBeHidden();
+  await page.locator('#report-error').click();
+  await expect(comment).toHaveValue('');
+  expect(sent).toHaveLength(2);
 });

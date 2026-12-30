@@ -2254,6 +2254,11 @@ test('Arena reports publish only the consented issue and link forum status to pr
   assert.equal(initial.author,'player');
   assert.equal(initial.title,'Zoom problem');
   assert.ok(initial.body.includes(submitted.comment));
+  for (const viewer of ['player','other','staff']) {
+    const topic=(await forum(viewer,null,{view:'topic',id:topicId})).data.topic;
+    assert.equal(topic.body,initial.body);
+    assert.doesNotMatch(JSON.stringify(topic),/Private|Do not publish|reporter_id/);
+  }
   assert.equal((await forum('staff',null,{view:'topic',id:topicId})).data.topic.admin_report_comments,undefined);
   assert.doesNotMatch(JSON.stringify(initial),/Private|Do not publish|reporter_id/);
   assert.equal(initial.issue_status,'open');
@@ -2424,6 +2429,57 @@ test('only admins see the linked initial comments inside anonymous issue posts',
   assert.deepEqual((await read('staff')).admin_report_comments,expected);
   db.prepare('UPDATE forum_topics SET category_id=1 WHERE id=?').bind(topicId).run();
   assert.equal((await read('staff')).admin_report_comments,undefined);
+});
+
+test('Everyone can read the upgraded issue descriptions without exposing private reports or overwriting moderation',async()=>{
+  const {db,request,payload,reports,forum,inbox}=await reportFixture();
+  arenaReportsSchema(db);
+  const board=db.prepare('SELECT issue_category_id AS id FROM forum_settings').first().id;
+  const cases=[
+    ['Deck zoomed in, no OK button. Reloading fixes it.', 'The card picker appears zoomed in. The player cannot reach the confirmation button to finish choosing cards.',/Reloading the page/],
+    ["Gohan's Kamehameha, no blocks, click resolve for computer but damage is wrong.", "A player reported trouble selecting cards or confirming a choice.\n\nCard mentioned · Gohan's Kamehameha",/does not deal the expected damage/],
+    ['Getting the expanded prompt.', 'A player reported a problem during a game.',/draw three cards directly/,'Draw']
+  ];
+  const topics=[];
+  for (const [comment,prior,expected,phase='Combat'] of cases) {
+    const {topicId}=await request('player',reports,{...payload,phase,comment:comment+' Private contact secret@example.org'});
+    const old=prior+'\n\nPractice · Z Focused · Turn 2 · '+phase;
+    db.prepare('UPDATE forum_topics SET body=? WHERE id=?').bind(old,topicId).run();
+    topics.push({id:topicId,expected});
+  }
+  const submit=async()=> (await request('player',reports,{...payload,comment:cases[0][0]})).topicId;
+  const edited=await submit(),hidden=await submit(),custom=await submit();
+  const old=cases[0][1]+'\n\nPractice · Z Focused · Turn 2 · Combat';
+  db.prepare("UPDATE forum_topics SET body=?,edited_at='2026-12-30',edit_hidden=1 WHERE id=?").bind(old,edited).run();
+  db.prepare('UPDATE forum_topics SET body=?,hidden=1 WHERE id=?').bind(old,hidden).run();
+  db.prepare("UPDATE forum_topics SET body='Handwritten description' WHERE id=?").bind(custom).run();
+  assert.equal((await forum('staff',{action:'issueStatus',topicId:topics[0].id,status:'fixed'})).status,200);
+  assert.equal((await forum('other',{action:'categoryFollow',id:board,following:true})).status,200);
+  const saved=()=>db.prepare('SELECT * FROM forum_topics ORDER BY id').all().results;
+  const before=saved();
+  db.prepare("DELETE FROM auth_settings WHERE key='arena-public-descriptions-2026-12-30'").run();
+  arenaReportsSchema(db);
+  const migrated=saved();
+  arenaReportsSchema(db);
+  assert.deepEqual(saved(),migrated);
+  assert.deepEqual(migrated.slice(3),before.slice(3));
+  const metadata=({body,...rest})=>rest;
+  assert.deepEqual(migrated.map(metadata),before.map(metadata));
+  assert.equal((await inbox('other')).unreadCount,0);
+  for (const {id,expected} of topics) {
+    for (const viewer of [null,'player','other']) {
+      const {data}=await forum(viewer,null,{view:'topic',id});
+      assert.match(data.topic.body,expected);
+      if (id===topics[1].id) assert.match(data.topic.body,/Card text · Focused energy attack/);
+      assert.doesNotMatch(JSON.stringify(data),/Private|secret@|admin_report_comments|reporter_id/i);
+      assert.equal(data.topic.issue_status,id===topics[0].id?'fixed':'open');
+    }
+  }
+  const updated=await forum('staff',{action:'topicEdit',id:topics[0].id,title:'Card picker issue',body:'The OK button disappears on short screens.'});
+  assert.equal(updated.status,200);
+  arenaReportsSchema(db);
+  const guest=await forum(null,null,{view:'topic',id:topics[0].id});
+  assert.equal(guest.data.topic.body,'The OK button disappears on short screens.');
 });
 
 test('Historical Arena issues are anonymized, transactionally imported once and respect moderation',async()=>{
