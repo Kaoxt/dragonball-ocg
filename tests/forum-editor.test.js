@@ -27,6 +27,37 @@ test('HTML and link attributes are escaped and dangerous schemes stay text',()=>
 const memberId = '12345678-1234-1234-abcd-1234567890ab';
 const token = name => '@[' + name.replace(/[\\[\]]/g, '\\$&') + '](member:' + memberId + ')';
 
+test('pasted web addresses link safely without absorbing sentence punctuation or formatting', () => {
+  const deck = 'https://swudb.com/deck/wtWhmQojReNm';
+  const html = render(deck + '\n> See (http://example.org/wiki/Deck_(game)).\n- **www.example.com** and https://example.org/?a=1&b=2#cards!');
+  assert.ok(html.includes('<a href="' + deck + '" target="_blank" rel="noopener noreferrer nofollow">' + deck + '</a>'));
+  assert.match(html, /<blockquote>See \(<a href="http:\/\/example\.org\/wiki\/Deck_\(game\)"[^>]+>[^<]+<\/a>\)\.<\/blockquote>/);
+  assert.match(html, /<strong><a href="https:\/\/www\.example\.com\/"[^>]+>www\.example\.com<\/a><\/strong>/);
+  assert.match(html, /href="https:\/\/example\.org\/\?a=1&amp;b=2#cards"[^>]+>https:\/\/example\.org\/\?a=1&amp;b=2#cards<\/a>!/);
+});
+
+test('bare links leave code, existing links, mentions and uploads intact', () => {
+  const url = 'https://example.com';
+  const html = render([
+    '`' + url + '`', '~~~', url, '~~~', '[' + url + '](https://example.org)',
+    token(url), '![' + url + '](/api/forum/images/12345678-1234-4234-abcd-1234567890ab)'
+  ].join('\n'));
+  assert.equal((html.match(/<a /g) || []).length, 3);
+  assert.equal((html.match(/<code>https:\/\/example\.com<\/code>/g) || []).length, 2);
+  assert.ok(html.includes('href="https://example.org/"'));
+  assert.ok(html.includes('>@' + url + '</a>'));
+  assert.ok(html.includes('alt="' + url + '"'));
+});
+
+test('unsafe schemes, credentials and malformed addresses stay plain text', () => {
+  for (const value of ['javascript:alert(1)', 'data:text/html,https://example.com', 'ftp://www.example.org',
+    'user@www.example.org', 'https://safe.example@evil.example', 'https:///missing.host', 'https://bad:port', 'https://x\\y']) {
+    assert.doesNotMatch(render(value), /<a /, value);
+  }
+  const html = render('https://example.org/"onclick="bad <script>alert(1)</script>');
+  assert.doesNotMatch(html, /"onclick="|<script>/);
+});
+
 function mockEditor(value='') {
   const element = () => Object.assign(new EventTarget(), {
     children: [], dataset: {}, append(...nodes) { this.children.push(...nodes); },

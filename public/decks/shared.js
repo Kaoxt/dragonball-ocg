@@ -1,3 +1,4 @@
+import {setupDeckTools} from './deck-tools.js';
 import {fetchSharedDeck,qrPanel} from './public-qr.js?v=20261228-avatars-directory';
 import {gallery} from './card-gallery.js';
 import {gtBackers} from '../cards/gt-backers.js';
@@ -39,5 +40,9 @@ try{
   panel.append(grid,total);
  }
  panel.append(qrPanel(id,deck));
- root.replaceChildren(link('‹ Public Decks','/decks/?view=public','pd-back'),panel);
+ const bar=element('div','shared-actions'),menu=element('details','action-menu');
+ menu.id='tools-menu';
+ setupDeckTools(menu,()=>deck,()=>info?.author || '');
+ bar.append(link('‹ Public Decks','/decks/?view=public','pd-back'),menu);
+ root.replaceChildren(bar,panel);
 }catch(e){root.replaceChildren(el('h2','Shared deck'),el('p',e.message),link('Public Decks','/decks/?view=public'));}

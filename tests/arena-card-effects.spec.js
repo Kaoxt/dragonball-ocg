@@ -55,6 +55,65 @@ test('Bookworm keeps Confirm Choice reachable for a five-card search and the fol
  }finally{await run.close();}
 });
 
+test('card search keeps confirmation clickable through zoom, fullscreen, keyboard height and mat scrolling',async({browser,baseURL,browserName})=>{
+ const run=await clients(browser,baseURL,g=>{
+  g.phase='Declare';g.turn=1;
+  const p=g.players[1];
+  p.personalities[0]=card('kid-buu-101-gohan-the-bookworm');
+  const ids=['saiyan-026-gohans-physical-attack','saiyan-111-gohans-energy-defense','frieza-015-gohans-temper','frieza-056-gohans-anger-blast'];
+  p.zones.deck.splice(0,12,...Array.from({length:12},(_,i)=>card(ids[i%ids.length])));
+  g.players[0].zones.discard=Array.from({length:42},()=>card('saiyan-006-red-lunge-punch'));
+ });
+ const [other,page]=run.pages;
+ const panel=page.locator('#power-response'),search=panel.getByRole('searchbox');
+ const confirm=panel.getByRole('button',{name:'Confirm Choice',exact:true});
+ // Playwright's click() would normally scroll the page or a clipped form for us.
+ const reachable=async()=>{
+  await expect(confirm).toBeEnabled();
+  await expect.poll(()=>confirm.evaluate(button=>{
+   const r=button.getBoundingClientRect(),v=visualViewport;
+   return r.top>=v.offsetTop && r.bottom<=v.offsetTop+v.height && r.left>=v.offsetLeft && r.right<=v.offsetLeft+v.width &&
+     button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  })).toBe(true);
+ };
+ try{
+  await page.locator('#table .arena-fullscreen-toggle').click();
+  await expect(page.locator('html')).toHaveClass(/arena-expanded/);
+  await page.getByRole('button',{name:'Enter Combat',exact:true}).click();
+  await expect(panel.getByRole('radio')).toHaveCount(12);
+  await expect(other.locator('#power-response input')).toHaveCount(0);
+  await search.fill('Temper');
+  await panel.getByRole('radio').first().check();
+  await search.clear();
+  await reachable();
+  // Desktop browsers refuse window resizes while in native fullscreen.
+  await page.evaluate(()=>document.fullscreenElement && document.exitFullscreen());
+  await page.setViewportSize({width:580,height:230});
+  await reachable();
+  await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+  await reachable();
+  await page.setViewportSize({width:390,height:680});
+  if(browserName==='chromium'){
+   const cdp=await page.context().newCDPSession(page);
+   await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
+   await expect.poll(()=>page.evaluate(()=>visualViewport.scale)).toBeCloseTo(2);
+   await reachable();
+   await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+  }
+  await confirm.click();
+  const boxes=panel.getByRole('checkbox');
+  await expect(boxes).toHaveCount(42);
+  for(const i of [0,20,41])await boxes.nth(i).check();
+  await page.setViewportSize({width:320,height:255});
+  await reachable();
+  await confirm.click();
+  await expect(panel).toBeHidden();
+  expect(run.game.players[1].zones.hand[0].id).toBe('frieza-015-gohans-temper');
+  expect(run.game.players[0].zones.removed).toHaveLength(3);
+  expect(run.errors).toEqual([]);
+ }finally{await run.close();}
+});
+
 test('Supreme West Kai caps her shuffle at five across searches, then finishes the level 3 effect',async({browser,baseURL})=>{
  const disk=card('frieza-005-red-energy-disk');
  const run=await clients(browser,baseURL,g=>{

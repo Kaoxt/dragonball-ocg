@@ -66,11 +66,13 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice copy');
  await expect(page.locator('#save-status')).toHaveText('Saved to your account');
  expect(state.data.decks).toHaveLength(2);
- await tools.click();
- await page.locator('#delete-deck').click();await page.locator('#cancel-delete').click();
- await expect(page.locator('#deck-name')).toHaveValue('Orange practice copy');
- await tools.click();
- await page.locator('#delete-deck').click();await page.locator('#confirm-delete').click();
+ await page.locator('#library-tab').click();
+ const options=page.getByRole('button',{name:'Options for Orange practice copy'});
+ await options.click();
+ await page.locator('#tile-delete').click();await page.locator('#cancel-delete').click();
+ await expect(options).toBeVisible();
+ await options.click();
+ await page.locator('#tile-delete').click();await page.locator('#confirm-delete').click();
  await expect(page.locator('#deck-gallery')).toBeVisible();
  await expect(page.locator('.deck-tile')).toHaveCount(1);
  await expect.poll(()=>state.data.decks.map(d=>d.name)).toEqual(['Orange practice']);

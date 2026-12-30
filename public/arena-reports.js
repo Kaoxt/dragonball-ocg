@@ -23,12 +23,23 @@ export function setupArenaReports(currentGame) {
   const get = id => document.getElementById('arena-report-' + id);
   const dialog = get('dialog'), form = get('form'), comment = get('comment');
   const status = get('status'), send = get('send'), close = get('close');
+  const share=get('public'), title=get('issue-title');
   let snapshot, lastError = '';
+  function updateAudience() {
+    get('public-fields').hidden = !share.checked;
+    get('audience').textContent = share.checked
+      ? 'Your title and comment will be public. Leave out personal details.'
+      : 'An anonymous summary may appear in Game Bugs and Issues. Your comment stays private.';
+  }
+  share.onchange = updateAudience;
 
   document.getElementById('report-error').onclick = () => {
     const current = currentGame();
     if (!current.game || dialog.open) return;
     snapshot = arenaReportSnapshot(current, lastError);
+    get('share').hidden = !window.DragonSession?.profile;
+    share.checked = false;
+    updateAudience();
     get('context').textContent = 'Turn ' + snapshot.turnNumber + ' · ' + snapshot.phase;
     const entries = snapshot.log.map(entry => entry.text);
     if (snapshot.lastError) entries.push('Last error: ' + snapshot.lastError);
@@ -42,7 +53,7 @@ export function setupArenaReports(currentGame) {
     get('fields').hidden = send.hidden = false;
     status.textContent = '';
     close.textContent = 'Cancel';
-    comment.disabled = send.disabled = false;
+    title.disabled = share.disabled = comment.disabled = send.disabled = false;
     dialog.showModal();
   };
 
@@ -56,12 +67,14 @@ export function setupArenaReports(currentGame) {
     event.preventDefault();
     if (!snapshot || send.disabled || send.hidden) return;
     const report = snapshot;
-    send.disabled = comment.disabled = true;
+    const publish = !get('share').hidden && share.checked;
+    title.disabled = share.disabled = send.disabled = comment.disabled = true;
     status.textContent = 'Sending…';
     try {
       const response = await fetch('/api/arena-reports', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...report, comment:clean(comment.value)}),
+        body:JSON.stringify({...report, comment:clean(comment.value),
+          ...(publish ? {publicReport:true, issueTitle:clean(title.value)} : {})}),
         signal:AbortSignal.timeout(15000)
       });
       const result = await response.json();
@@ -74,12 +87,20 @@ export function setupArenaReports(currentGame) {
       status.textContent = 'Report #' + result.id + ' sent to the admins. ' + (result.linked
         ? 'You’ll get a notification when an admin replies.'
         : 'Thank you!');
+      if (Number.isSafeInteger(result.topicId) && result.topicId>0) {
+        const link = document.createElement('a');
+        link.href = '/forums/topic/' + result.topicId;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = result.publicReport ? 'View your public bug report' : 'View anonymous issue in the forum';
+        status.append(link);
+      } else if (publish) status.append(' No public topic was created.');
       close.textContent = 'Done';
       close.focus();
     } catch {
       if (report === snapshot) status.textContent = 'Could not confirm delivery. Check your connection and try again.';
     } finally {
-      if (report === snapshot) comment.disabled = send.disabled = false;
+      if (report === snapshot) title.disabled = share.disabled = comment.disabled = send.disabled = false;
     }
   };
   return {

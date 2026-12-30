@@ -1,3 +1,4 @@
+import {issueCategoryFlag, issueStatus, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion } from './deck-discussions.js';
 import { isForumStaff, reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk } from './forum-messages.js';
@@ -21,7 +22,7 @@ function categoryForPost(value, categoryId, admin, previous) {
   return newsCategory(value);
 }
 const protectCategory=c=>({...c,read_only:c.id===ANNOUNCEMENTS_ID?1:c.read_only});
-const categories = async db => (await db.prepare('SELECT * FROM forum_categories ORDER BY position,id').all()).results.map(protectCategory);
+const categories = async db => (await db.prepare(`SELECT c.*,${issueCategoryFlag} FROM forum_categories c ORDER BY position,id`).all()).results.map(protectCategory);
 const sections = async db => (await db.prepare('SELECT * FROM forum_sections ORDER BY position,id').all()).results;
 const overviewFields = `
  (SELECT COUNT(*) FROM forum_topics t WHERE t.category_id=c.id AND t.hidden=0) AS topic_count,
@@ -41,7 +42,7 @@ const memberGroup = `CASE (SELECT role FROM auth_accounts WHERE id=m.user_id)
   WHEN 'admin' THEN 'Administrator'
   WHEN 'moderator' THEN 'Moderator'
   ELSE 'Member' END AS member_group`;
-const topicFieldsFrom = `t.*,${memberLikes},${latestFields},c.name AS category_name,${memberSelect},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count,${replyCount} AS reply_count FROM forum_topics t JOIN forum_categories c ON c.id=t.category_id ${memberJoin} ${latestJoins}`;
+const topicFieldsFrom = `t.*,${issueStatus} AS issue_status,${memberLikes},${latestFields},c.name AS category_name,${memberSelect},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count,${replyCount} AS reply_count FROM forum_topics t JOIN forum_categories c ON c.id=t.category_id ${memberJoin} ${latestJoins}`;
 const topicSelect = `SELECT ${topicFieldsFrom}`;
 // Use the same read positions as the topic list. Guests get the News
 // seven-day window, measured from visible posts rather than moderation updates.
@@ -54,7 +55,7 @@ async function categoryOverview(db,session,me,parentId=null){
   // name for navigation. Skip counts and unrelated activity checks there.
   const fields=parentId?`CASE WHEN c.parent_id=? THEN ${activity} ELSE 0 END`:`${overviewFields}, ${activity}`;
   if(parentId)values.unshift(parentId);
-  const rows=await db.prepare(`SELECT c.*, ${fields} AS has_new FROM forum_categories c ORDER BY c.position,c.id`).bind(...values).all();
+  const rows=await db.prepare(`SELECT c.*, ${issueCategoryFlag}, ${fields} AS has_new FROM forum_categories c ORDER BY c.position,c.id`).bind(...values).all();
   return rows.results.map(protectCategory);
 }
 function paginate(total,current,pageSize=25){
@@ -148,6 +149,11 @@ function listQuery(q,session,me,admin,lastLogin){
   if(q.get('moderation')==='1')requireAdmin(admin);
   else filters.push('t.hidden=0');
   if(q.get('category')){filters.push('t.category_id=?');values.push(id(q.get('category')));}
+  if(q.has('issue')){
+    if(!validIssueStatus(q.get('issue')))throw new IssueError('Invalid issue status.');
+    filters.push(issueStatus+'=?');
+    values.push(q.get('issue'));
+  }
   const search=(q.get('q')||'').trim().slice(0,100);
   if(search){filters.push('instr(lower(t.title),lower(?))>0');values.push(search);}
   const filter=q.get('filter')||'all';
@@ -297,6 +303,10 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   if(!admin){
     await limitForumWrites(db,session.id,'writes',120,60);
     if(action==='topicEdit'||action==='replyEdit')await limitForumWrites(db,session.id,'edits',20,600);
+  }
+  if(action==='issueStatus'){
+    requireAdmin(admin);
+    return reply(setIssueStatus(db,id(data.topicId),data.status));
   }
   if(action==='report'){
     const member=await ensureMember(db,session,context.env);

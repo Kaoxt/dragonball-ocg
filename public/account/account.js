@@ -85,7 +85,7 @@
    // A new mount for each URL keeps late responses out of other conversations.
    const mount=document.createElement('div');
    reports.append(mount);
-   import('/arena-report-thread.js?v=20261229-report-replies')
+   import('/arena-report-thread.js?v=20261231-issues')
     .then(({showMyReports})=>mount.isConnected && showMyReports(mount,Number(report[1])))
     .catch(error=>{mount.textContent=error.message;});
   }

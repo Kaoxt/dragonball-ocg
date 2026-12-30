@@ -8,7 +8,9 @@
   const bootURL = document.currentScript?.src;
   const pageKey = bootURL && new URL(bootURL).searchParams.get('v');
   const forumKey = encodeURIComponent(pageKey || '20261211-forum-action-row');
-  const scriptURL = name => name === 'format' ? '/forum/format.js' : '/forum/' + name + '.js?v=' + forumKey;
+  // News shares alternate-news.js's static format import. Forums version
+  // the renderer with the rest of the topic scripts.
+  const scriptURL = name => newsPage && name === 'format' ? '/forum/format.js' : '/forum/' + name + '.js?v=' + forumKey;
   // Fetch in parallel, but execute only once each preceding dependency is ready.
   for (const name of files) {
     const preload = document.createElement('link');

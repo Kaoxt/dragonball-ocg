@@ -1,3 +1,6 @@
+import {toolModel,drawProbability} from '../public/decks/tool-model.js';
+import {addProxyList} from '../public/decks/proxy-printer.js';
+import {sheetLayout,proxyPDF} from '../public/decks/proxy-pdf.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -57,7 +60,7 @@ async function builder(deck=store.createDeck()){
   location:{pathname:'/decks/',search:'?view=builder'},URLSearchParams,structuredClone,
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
   account:{userId:'test-user',version:1,data},
-  setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),setupDeckImages(){}});
+  setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),setupDeckImages(){},setupDeckTools(){}});
  await vm.runInContext(`(async()=>{${source} await initialize(account,()=>{});})()`,context);
  assert.equal(elements['deck-workspace'].hidden,false);
  const select=(id,value)=>{elements[id].value=value;elements[id].onchange();};
@@ -380,5 +383,52 @@ test('every catalog personality and selectable form has a transparent thumbnail 
     assert.equal(bytes.readUIntLE(27, 3)+1, size, path);
    }
   }
+ }
+});
+
+test('deck tools count copies within each zone and use the current printed cards',()=>{
+ const deck=store.createDeck(),id='saiyan-006-red-lunge-punch';
+ deck.personalities[0]={id:'saiyan-158-goku'};
+ deck.mastery={id:'trunks-144-red-style-mastery'};
+ deck.sensei={id:'world-games-140-north-kai-sensei'};
+ deck.backer={id:'saiyan-007-red-reverse-punch'};
+ deck.cards=[{id,qty:2,image:'https://example.org/user-supplied'},{id}];
+ deck.senseiDeck=[{id}];
+ const before=structuredClone(deck);
+ const model=toolModel(deck,'Player');
+ assert.deepEqual(model.rows.map(r=>[r.role,r.qty]),[['Main Personality',1],['Mastery',1],['Sensei',1],['Backer',1],['Life Deck',3],['Sensei Deck',1]]);
+ assert.equal(model.rows[4].type,'Physical Combat');
+ assert.equal(model.rows[4].image,catalog.find(c=>c.id===id).image);
+ assert.equal(model.rows.filter(r=>r.zone!=='sensei' && r.role!=='Backer').reduce((n,r)=>n+r.qty,0),store.deckSize(deck));
+ assert.deepEqual(deck,before);
+ assert.equal(drawProbability(0,0,3),0);
+ assert.equal(drawProbability(2,1,3),1);
+ assert.equal(drawProbability(8,3,6),1);
+ assert.ok(Math.abs(drawProbability(10,2,3)-64/120)<1e-10);
+ assert.ok(Math.abs(drawProbability(10,2,6)-182/210)<1e-10);
+});
+
+test('proxy list edits leave the deck intact and the PDF keeps print scale across sheets',async()=>{
+ const deck={...store.createDeck(),cards:[{id:'saiyan-006-red-lunge-punch',qty:2}]};
+ const model=toolModel(deck),catalog=model.catalog();
+ const rows=addProxyList(model.rows,catalog,'2x saiyan-006-red-lunge-punch\n1 saiyan-0P1-goku-silver-variant');
+ assert.deepEqual(rows.map(r=>r.qty),[4,1]);
+ assert.throws(()=>addProxyList(model.rows,catalog,'1 Goku'),/Several cards/);
+ assert.throws(()=>addProxyList(model.rows,catalog,'2x saiyan-006-red-lunge-punch\n1 unknown-name'));
+ assert.equal(model.rows[0].qty,2);
+ for(const size of ['a4','letter'])for(const spaced of [false,true]){
+  const sheet=sheetLayout(size,spaced);
+  assert.equal(sheet.width,2.5*72);
+  assert.equal(sheet.height,3.5*72);
+  assert.ok(sheet.top>8 && sheet.left>8);
+  assert.equal(sheet.gap>0,spaced);
+  const file=proxyPDF([new Blob(['jpeg'])],Array(10).fill(0),sheet);
+  const output=await file.text();
+  assert.match(output,/\/PrintScaling \/None/);
+  assert.match(output,/\/Count 2 /);
+  assert.equal(output.match(/\/C0 Do/g).length,10);
+  assert.equal(output.match(/\/Subtype \/Image/g).length,1);
+  const offset=Number(output.match(/startxref\n(\d+)/)[1]);
+  assert.equal(await file.slice(offset,offset+4).text(),'xref');
  }
 });

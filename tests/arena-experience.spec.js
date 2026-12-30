@@ -219,7 +219,7 @@ test('Arena reports are admin-only and export the selected match with comments a
  await page.emulateMedia({reducedMotion:'reduce'});
  let isAdmin=false;
  const timestamp=Date.UTC(2026,11,27,15,30);
- const summary={id:42,createdAt:timestamp,reporter:'TestPlayer',mode:'multiplayer',format:'expanded',turnNumber:2,phase:'Combat',
+ const summary={id:42,topicId:86,issueStatus:'open',createdAt:timestamp,reporter:'TestPlayer',mode:'multiplayer',format:'expanded',turnNumber:2,phase:'Combat',
    comment:'Could not block <b data-test-markup>Red Energy Disk</b>.'};
  const report={...summary,matchId:'908819eb-a649-4588-afc1-30a594f5d477',version:17,status:'playing',seat:1,
    players:[
@@ -229,6 +229,11 @@ test('Arena reports are admin-only and export the selected match with comments a
    log:[{at:timestamp-2000,text:'Player one entered Combat.'},{at:timestamp-1000,text:'Player one used Red Energy Disk.'}],
    lastError:'The attack changed.'};
  const requests=[];
+ await page.route('**/api/forum',route=>{
+   expect(route.request().postDataJSON()).toEqual({action:'issueStatus',topicId:86,status:'fixed'});
+   report.issueStatus=summary.issueStatus='fixed';
+   return route.fulfill({json:{ok:true,topicId:86,issueStatus:'fixed'}});
+ });
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'test-account',displayName:'Administrator',isAdmin}}}));
  await page.route('**/api/admin/uploads',route=>route.fulfill({json:{storageReady:true,files:[]}}));
  await page.route('**/api/admin/arena-reports*',route=>{
@@ -260,6 +265,12 @@ test('Arena reports are admin-only and export the selected match with comments a
  await expect(dialog.locator('#report-log li')).toHaveCount(2);
  await expect(dialog.locator('#report-log li').last()).toContainText(report.log[1].text);
  await dialog.screenshot({path:testInfo.outputPath('arena-report-mobile.png'),animations:'disabled'});
+ await expect(dialog.locator('#report-issue-link')).toHaveAttribute('href','/forums/topic/86');
+ await expect(dialog.locator('#report-issue-save')).toBeDisabled();
+ await dialog.locator('#report-issue-status').selectOption('fixed');
+ await dialog.locator('#report-issue-save').click();
+ await expect(dialog.locator('#report-issue-notice')).toContainText('Status updated');
+ await expect(list.first().locator('.report-issue-label')).toHaveText('Fixed');
  await page.locator('#copy-report').click();
  await expect.poll(()=>page.evaluate(()=>JSON.parse(window.copiedReport||'null'))).toEqual(report);
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download-report').click()]);
@@ -321,7 +332,7 @@ test('admin can confirm a legacy Arena reporter, reply privately and keep the di
 
 test('reporter follows a notification, replies to admins and can return from their report list',async({page},testInfo)=>{
  await page.setViewportSize({width:360,height:800});
- const createdAt=Date.UTC(2026,11,29),report={id:3,comment:'Opponent stayed at level 3.',createdAt};
+ const createdAt=Date.UTC(2026,11,29),report={id:3,comment:'Opponent stayed at level 3.',createdAt,topicId:44,issueStatus:'in_progress'};
  const thread={comments:[{id:1,author:'Admin',isAdmin:true,body:'Fixed <b data-untrusted>today</b>.',createdAt}],
    nextBefore:null,canReply:true,recipient:'Tester',candidate:null};
  const notification={id:11,reason:'report-update',actor:{author:'Admin'},url:'/account/#arena-reports/3',topicTitle:'Arena report #3'};
@@ -346,6 +357,8 @@ test('reporter follows a notification, replies to admins and can return from the
  await expect(page).toHaveURL(/#arena-reports\/3$/);
  expect(reads).toEqual([{action:'notificationsRead',ids:[11]}]);
  const reports=page.locator('#my-reports'),reply=reports.getByLabel('Your reply'),send=reports.getByRole('button',{name:'Send reply'});
+ await expect(reports.getByRole('link',{name:/View public issue/})).toHaveAttribute('href','/forums/topic/44');
+ await expect(reports).toContainText('In progress');
  await expect(reports.locator('.report-thread li')).toContainText(thread.comments[0].body);
  await expect(page.locator('[data-untrusted],#report-log')).toHaveCount(0);
  await reply.fill('Working now.');

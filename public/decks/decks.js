@@ -1,3 +1,4 @@
+import {setupDeckTools} from './deck-tools.js';
 import {renderGatefoldDetail, renderPersonalityRules} from '../cards/gatefold-detail.js';
 import {gatefoldPair, gatefoldLabel, gatefoldStackError} from '../cards/gatefolds.js';
 import {cardViewImage,isLandscapeCard,thumbnailLayout} from '../cards/card-view.js';
@@ -335,7 +336,7 @@ function renderDeck(){
  const action=choices.length===1?'View avatar':'Change avatar';
  $('builder-cover').replaceChildren(coverArt(selected));
  $('choose-cover').setAttribute('aria-label',selected?action+', '+selected.label:'Choose deck avatar');
- $('tools-cover').textContent=$('tile-cover').textContent=action;
+ $('tile-cover').textContent=action;
  renderBacker();
  renderSharing();
  $('deck-name').value=deck.name;$('tokui').value=deck.tokui;
@@ -408,7 +409,8 @@ $('tokui').onchange=()=>{
 };
 $('new-deck').onclick=()=>{if(data.decks.length>=100){message('You have reached 100 decks. Remove a deck before creating another.');return;}deck=createDeck();data.decks.push(deck);changed();library();showView('builder');$('deck-tab').click();$('deck-name').focus();message('New deck created');};
 $('duplicate-deck').onclick=()=>{if(data.decks.length>=100){message('You have reached 100 decks. Remove a deck before duplicating another.');return;}try{assertDeckEligible(deck);}catch(e){message(e.message);return;}deck=structuredClone(deck);deck.id=crypto.randomUUID();deck.visibility='private';deck.createdAt=new Date().toISOString();deck.name=(deck.name+' copy').slice(0,70);data.decks.push(deck);changed();library();showView('builder');message('Deck duplicated');};
-$('delete-deck').onclick=()=>{$('delete-name').textContent=`“${deck.name||'Untitled deck'}” will be removed from ${syncUser?'your account':'this browser'}.`;$('delete-dialog').showModal();};$('cancel-delete').onclick=()=>$('delete-dialog').close();
+function confirmDeletion(){$('delete-name').textContent=`“${deck.name||'Untitled deck'}” will be removed from ${syncUser?'your account':'this browser'}.`;$('delete-dialog').showModal();}
+$('cancel-delete').onclick=()=>$('delete-dialog').close();
 $('confirm-delete').onclick=()=>{data.decks=data.decks.filter(d=>d.id!==deck.id);deck=data.decks[0]||createDeck();save(false);renderDeck();renderCounts();library();$('delete-dialog').close();showView('library');message('Deck deleted');};
 $('close-preview').onclick=()=>$('card-preview').close();$('preview-add').onclick=()=>add(previewCard);
 function setDeckLayout(layout){
@@ -424,7 +426,7 @@ for(const layout of ['grid','list'])$('builder-'+layout).onclick=()=>{
 for(const view of ['cards','deck'])$(view+'-tab').onclick=()=>{document.querySelector('.builder-layout').dataset.view=view;for(const v of ['cards','deck'])$(v+'-tab').setAttribute('aria-pressed',String(v===view));};
 $('library-tab').onclick=e=>{e.preventDefault();showView('library');};
 $('builder-tab').onclick=e=>{e.preventDefault();showView('builder');};
-$('empty-new-deck').onclick=$('builder-new-deck').onclick=()=>$('new-deck').click();
+$('empty-new-deck').onclick=()=>$('new-deck').click();
 $('gallery-import').onclick=()=>$('import-deck-image').click();
 if(new URLSearchParams(location.search).get('import')==='1'){
  $('gallery-import').classList.add('deck-action');
@@ -432,7 +434,7 @@ if(new URLSearchParams(location.search).get('import')==='1'){
  $('gallery-import').setAttribute('aria-label','Import deck image');
 }
 $('save-deck').onclick=()=>{save(false);clearTimeout(syncTimer);syncDecks();};
-$('choose-cover').onclick=$('tools-cover').onclick=openCover;
+$('choose-cover').onclick=openCover;
 $('close-cover').onclick=()=>$('cover-dialog').close();
 $('close-tile-actions').onclick=()=>$('tile-actions-dialog').close();
 for(const action of ['edit','cover','share','qr','duplicate','delete'])$('tile-'+action).onclick=()=>{
@@ -441,17 +443,15 @@ for(const action of ['edit','cover','share','qr','duplicate','delete'])$('tile-'
  else if(action==='cover')openCover();
  else if(action==='qr')$('export-deck-image').click();
  else if(action==='share'){showView('builder');$('share-menu').open=true;$('share-menu').querySelector('summary').focus();}
- else $(action+'-deck').click();
+ else if(action==='delete')confirmDeletion();
+ else $('duplicate-deck').click();
 };
 $('deck-sort').onchange=library;
 for(const layout of ['grid','list'])$('gallery-'+layout).onclick=()=>{$('deck-tiles').dataset.layout=layout;for(const name of ['grid','list'])$('gallery-'+name).setAttribute('aria-pressed',String(name===layout));};
-for(const id of ['share-menu','tools-menu']){
- const menu=$(id);
- menu.ontoggle=()=>{if(menu.open)for(const other of ['share-menu','tools-menu'])if(other!==id)$(other).open=false;};
- menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false;});
-}
-document.addEventListener('click',event=>{for(const id of ['share-menu','tools-menu'])if(!$(id).contains(event.target))$(id).open=false;});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const id of ['share-menu','tools-menu'])if($(id).open){$(id).open=false;$(id).querySelector('summary').focus();}});
+setupDeckTools($('tools-menu'),()=>deck,()=>{
+ const profile=window.DragonSession?.profile;
+ return profile?.displayName || profile?.username || '';
+},$('share-menu'));
 window.addEventListener('popstate',()=>{const params=new URLSearchParams(location.search),next=data.decks.find(d=>d.id===params.get('deck'));if(next)selectDeck(next);showView(params.get('view')==='builder'||next?'builder':'library',false);});
 const syncNote=document.querySelector('.storage-note');
 syncNote.textContent='Autosaved to your account across devices. Export a deck image to download a backup.';

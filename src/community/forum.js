@@ -80,6 +80,13 @@ export async function forumDb(env) {
     // Existing forums retain their IDs, discussions and order in the original section.
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
     await migrateSubforums(db);
+    await addColumns(db,'forum_settings',{issue_category_id:'INTEGER REFERENCES forum_categories(id) ON DELETE SET NULL'});
+    await db.prepare(`UPDATE forum_settings SET issue_category_id=(SELECT id FROM forum_categories
+      WHERE name='Game Bugs and Issues' AND parent_id IS NOT NULL AND id!=4) WHERE id=1 AND issue_category_id IS NULL`).run();
+    await db.prepare(`CREATE TABLE IF NOT EXISTS forum_issue_status (
+      topic_id INTEGER PRIMARY KEY REFERENCES forum_topics(id) ON DELETE CASCADE,
+      status TEXT NOT NULL CHECK(status IN ('open','in_progress','fixed','closed'))
+    )`).run();
     await addColumns(db,'forum_notifications',{followed_category_id:'INTEGER REFERENCES forum_categories(id)',reason:'TEXT'});
     await migrateNotificationSources(db);
     await db.prepare('CREATE INDEX IF NOT EXISTS forum_categories_section ON forum_categories(section_id,position,id)').run();

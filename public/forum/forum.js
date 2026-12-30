@@ -1,5 +1,5 @@
 (() => {
-  const {esc,api,date,author,flags,rows,submit,stat,readRoute}=window.DragonForum,$=id=>document.getElementById(id),root=$('forum-content');
+  const {esc,api,date,author,flags,issueBadge,issueStatuses,rows,submit,stat,readRoute}=window.DragonForum,$=id=>document.getElementById(id),root=$('forum-content');
   const newsPage=root.dataset.news==='true';
   const newsHome = newsPage ? $('news-home') : null;
   const forumURL = document.currentScript?.src;
@@ -255,7 +255,11 @@
     });
   }
   function newTopicButton(d,category){
-    return `<button id="new-topic" class="forum-start-topic" ${!d.authenticated?'hidden':''} ${canWrite(d)&&(!category||!category.archived&&(!category.read_only||d.isAdmin))?'':'disabled'}>Start New Topic</button>`;
+    if(category?.is_issue_forum&&!d.authenticated&&d.postingOpen&&!category.archived&&!category.read_only){
+      const next=encodeURIComponent('/forums/#list?category='+category.id+'&new=1');
+      return `<a class="forum-start-topic" href="/account/?next=${next}">Sign in to report a bug</a>`;
+    }
+    return `<button id="new-topic" class="forum-start-topic" ${!d.authenticated?'hidden':''} ${canWrite(d)&&(!category||!category.archived&&(!category.read_only||d.isAdmin))?'':'disabled'}>${category?.is_issue_forum?'Report a bug':'Start New Topic'}</button>`;
   }
   const forumName=(c,childActivity=false)=>esc(c.name)+(c.has_new||childActivity?'&nbsp;<span class="latest-new">New</span>':'');
   function subforums(categories,parentId){
@@ -270,7 +274,10 @@
       </a>`).join('')}</nav>`;
   }
   function forumHeader(d,category,title,description){
-    const newTopic=newTopicButton(d,category);
+    const statusFilter=category?.is_issue_forum
+      ? '<select id="issue-filter" aria-label="Filter by issue status"><option value="">All statuses</option>'+
+        Object.entries(issueStatuses).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')+'</select>' : '';
+    const newTopic=statusFilter+newTopicButton(d,category);
     const followCategory=category?`<button type="button" id="follow-category" aria-pressed="${!!d.categoryFollow?.following}" ${!d.canPost?'disabled':''} title="Follow this forum to get notifications for new topics">${followIcon}<span data-follow-label>${d.categoryFollow?.following?'Following':'Follow'}</span><span class="forum-follow-count">${d.categoryFollow?.follower_count||0}</span></button>`:'';
     return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row"><h2>${esc(title)}</h2>${category?followCategory:newTopic}</div>${description?`<p>${esc(description)}</p>`:''}${category?`${subforums(d.categories,category.id)}<div class="forum-category-follow-row">${newTopic}</div>`:''}</header>`;
   }
@@ -321,6 +328,12 @@
       settled?.();
     });
   }
+  function bugReport({title,categoryId,body,expected,steps}){
+    if(body.trim().length<2||expected.trim().length<2)throw Error('Describe what happened and what you expected.');
+    const sections=['**What happened**\n'+body.trim(),'**Expected result**\n'+expected.trim()];
+    if(steps.trim())sections.push('**Steps to reproduce**\n'+steps.trim());
+    return {action:'topic',categoryId,title,body:sections.join('\n\n')};
+  }
   function newTopic(d){
     if($('new-topic-form'))return;
     const categoryId=newsPage?d.announcementsCategoryId:d.selectedCategory;
@@ -329,9 +342,27 @@
       const chooser=document.createElement('section');chooser.id='choose-topic-category';chooser.className='issue-card';chooser.innerHTML='<h2>Choose a category</h2><div class="forum-category-choices">'+d.categories.filter(c=>!c.archived&&(!c.read_only||d.isAdmin)).map(c=>`<a href="#list?category=${c.id}&new=1">${esc(c.name)}</a>`).join('')+'</div>';$('forum-list').before(chooser);return;
     }
 
-    const section=document.createElement('section');section.className='issue-card';section.innerHTML=`<form id="new-topic-form" class="issue-form"><h2>${newsPage?'Publish news':'New discussion'}</h2><input type="hidden" name="categoryId" value="${categoryId}"><label class="forum-title-field">Title<input name="title" minlength="5" maxlength="160" required placeholder="What would you like to discuss?"></label><label>Message<textarea name="body" minlength="2" maxlength="10000" rows="6" required></textarea></label>${d.isAdmin&&Number(categoryId)===4?newsField()+releaseField():''}<p class="issue-note">${Number(categoryId)===4?'Announcements are visible to everyone. Only administrators can start topics here.':'Posts are public; keep passwords and API keys private.'}</p>${status}<div class="issue-form-actions"><button type="button" id="cancel-topic">Cancel</button><button class="issue-primary">Submit Post</button></div></form>`;
-    $('forum-list').before(section);$('cancel-topic').onclick=()=>section.remove();openEditor($('new-topic-form'));section.querySelector('[name=title]').focus();
-    bindPost($('new-topic-form'),f=>({...f,action:newsPage?'news':'topic'}),r=>{location.hash='topic/'+r.id;});
+    const bug=!newsPage&&d.categories.find(c=>c.id===categoryId)?.is_issue_forum;
+    const heading=bug?'Report a bug':newsPage?'Publish news':'New discussion';
+    const section=document.createElement('section');
+    section.className='issue-card';
+    section.innerHTML=`<form id="new-topic-form" class="issue-form${bug?' forum-bug-form':''}">
+      <h2>${heading}</h2><input type="hidden" name="categoryId" value="${categoryId}">
+      <label class="forum-title-field">${bug?'Issue summary':'Title'}<input name="title" minlength="5" maxlength="160" required placeholder="${bug?'Summarize the issue in a few words':'What would you like to discuss?'}"></label>
+      ${bug?`<label>What happened?<textarea name="body" minlength="2" maxlength="6000" rows="5" required placeholder="Include any cards, effects or game phases involved."></textarea></label>
+        <label>What did you expect?<textarea name="expected" minlength="2" maxlength="1800" rows="3" required></textarea></label>
+        <label>Steps to reproduce (optional)<textarea name="steps" maxlength="1800" rows="3" placeholder="What did you do just before the issue appeared?"></textarea></label>`
+        :'<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="6" required></textarea></label>'}
+      ${d.isAdmin&&Number(categoryId)===4?newsField()+releaseField():''}
+      <p class="issue-note">${bug?'This report will be public. Leave out private information, including in screenshots.':Number(categoryId)===4?'Announcements are visible to everyone. Only administrators can start topics here.':'Posts are public; keep passwords and API keys private.'}</p>
+      ${status}<div class="issue-form-actions"><button type="button" id="cancel-topic">Cancel</button><button class="issue-primary">${bug?'Submit report':'Submit Post'}</button></div>
+    </form>`;
+    const form=section.querySelector('form');
+    $('forum-list').before(section);
+    $('cancel-topic').onclick=()=>{section.remove();$('new-topic')?.focus();};
+    openEditor(form);
+    form.elements.title.focus();
+    bindPost(form,bug?bugReport:f=>({...f,action:newsPage?'news':'topic'}),r=>{location.hash='topic/'+r.id;});
   }
   const topicSorts=[
     ['updated','Recently Updated','Last post date'],['title','Title','Title'],
@@ -451,16 +482,31 @@
     const pages=d.totalPages>1?pager(d,link):'';
     const title=d.followingView?'Followed topics':category?.name||'All topics';
     const toolbar=d.followingView?'':topicToolbar(d,category,params,pages);
-    const topics=!d.topics.length&&customSort(params)
+    const topics=!d.topics.length&&params.has('issue')
+      ?`<div class="issue-empty">No issues match these filters. <a href="#list?category=${category?.id||''}">Show all issues</a></div>`
+      :!d.topics.length&&customSort(params)
       ?`<div class="issue-empty">No topics match these filters. <a href="${esc(sortLink(params,{sort:'updated'}))}">Clear filters</a></div>`
       :rows(d.topics);
     root.innerHTML=`${forumNavigation(d,category,category?'':title)}${forumHeader(d,category,title,d.followingView?'Topics you follow, including topics in followed forums.':category?.description||'The latest conversations from every category.')}${d.authenticated&&note(d)?`<p class="issue-note">${note(d)}</p>`:''}${params.get('q')?`<p class="issue-note">Search results for “${esc(params.get('q'))}”</p>`:''}
       <div id="forum-list" class="issue-results forum-topic-list">${toolbar}${topics}</div>${pages}`;
+    if(category?.is_issue_forum){
+      const filter=$('issue-filter');
+      filter.value=params.get('issue')||'';
+      filter.onchange=()=>{
+        const query=new URLSearchParams(pageParams);
+        query.delete('page');
+        if(filter.value)query.set('issue',filter.value);
+        else query.delete('issue');
+        location.hash='list?'+query;
+      };
+    }
     if(toolbar){
       bindTopicToolbar(d,category,params);
       if(fromBottom)root.querySelector('.forum-topic-toolbar').scrollIntoView({block:'start'});
     }
-    bindForumSearch(d,category?.id||'');$('new-topic').onclick=()=>newTopic(d);if(params.get('new')==='1'&&canWrite(d)&&(!category||!category.archived&&(!category.read_only||d.isAdmin)))newTopic(d);
+    bindForumSearch(d,category?.id||'');
+    if($('new-topic'))$('new-topic').onclick=()=>newTopic(d);
+    if(params.get('new')==='1'&&canWrite(d)&&(!category||!category.archived&&(!category.read_only||d.isAdmin)))newTopic(d);
     if(category)$('follow-category').onclick=async()=>{
       const b=$('follow-category');
       b.disabled=true;
@@ -551,7 +597,7 @@
     const signIn='/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash);
     const guestReply=!newsPage&&!d.authenticated&&!t.hidden&&!t.locked&&d.postingOpen;
     const share=newsPage?'':`<button type="button" class="mobile-topic-only" data-share="topic" data-id="${t.id}" aria-haspopup="dialog">${shareIcon}Share</button>`;
-    root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}<div class="topic-header-wrap"><header class="forum-topic-heading"><div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}</div></div><div class="forum-topic-details"><div class="forum-topic-byline">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}<div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div></div></div></header>
+    root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}<div class="topic-header-wrap"><header class="forum-topic-heading"><div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}${issueBadge(t.issue_status,d.isAdmin)}</div></div><div class="forum-topic-details"><div class="forum-topic-byline">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}<div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div></div></div></header>
       <div class="forum-topic-reply-row">
         <div class="forum-topic-shortcuts">${share}<button type="button" id="follow-topic" aria-pressed="${!!t.following}" ${!d.canPost||t.hidden?'disabled':''} title="${d.authenticated?'See new replies in your followed topics':'Sign in to follow this topic'}">${newsPage?'':followIcon}<span data-follow-label>${t.following?'Following':'Follow'}</span><span class="forum-follow-count">${t.follower_count||0}</span></button></div>
         ${canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`:guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">Sign in to reply</a>`:''}
@@ -571,10 +617,31 @@
       }).catch(()=>{}); // The plain link still works if the enhanced list cannot load.
     }
     if(!newsPage)bindForumSearch(d,t.category_id);
+    if(d.isAdmin&&$('issue-status'))bindIssueStatus(t);
     if($('manage-topic-toggle'))$('manage-topic-toggle').onclick=()=>{const panel=$('topic-management');panel.hidden=!panel.hidden;$('manage-topic-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
     if($('jump-to-reply'))$('jump-to-reply').onclick=e=>{e.preventDefault();$('reply-form').scrollIntoView({block:'center',behavior:'smooth'});$('reply-form').querySelector('textarea').focus();};
     bindPost($('moderate-topic'),f=>({action:'topicModerate',id:t.id,categoryId:f.categoryId,pinned:f.pinned==='on',locked:f.locked==='on',hidden:f.hidden==='on'}),load);
     bindDiscussion(d,params);
+  }
+  function bindIssueStatus(topic){
+    const select=$('issue-status'),feedback=$('issue-status-feedback');
+    select.onchange=async()=>{
+      const status=select.value;
+      select.disabled=true;
+      feedback.className='forum-sr-only';
+      feedback.textContent='Saving status…';
+      try{
+        const result=await api({},{action:'issueStatus',topicId:topic.id,status});
+        if(result.issueStatus!==status)throw Error('Could not update the issue status.');
+        topic.issue_status=result.issueStatus;
+        select.closest('[data-issue-status]').dataset.issueStatus=topic.issue_status;
+        feedback.textContent='Issue status updated.';
+      }catch(error){
+        select.value=topic.issue_status;
+        feedback.className='issue-error';
+        feedback.textContent=error.message;
+      }finally{select.disabled=false;}
+    };
   }
   function bindTopicFollow(topic){
     const top=$('follow-topic'),toggle=$('reply-follow');
@@ -909,7 +976,9 @@
         newsHome.querySelector('.latest-track').replaceChildren(retry);
         for(const control of newsHome.querySelectorAll('.latest-prev,.latest-next'))control.hidden=true;
       }else{
-        const reset=view==='list'&&(customSort(params)||params.has('sort'))
+        const reset=view==='list'&&params.has('issue')
+          ? '<a href="#list">Clear filters</a>'
+          :view==='list'&&(customSort(params)||params.has('sort'))
           ?`<a href="${esc(sortLink(params,{sort:'updated'}))}">Clear filters</a>`:'';
         root.innerHTML=back()+'<p><button id="retry-forum">Try again</button> '+reset+'</p>';
         $('retry-forum').onclick=load;

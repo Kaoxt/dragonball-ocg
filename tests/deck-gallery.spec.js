@@ -201,6 +201,7 @@ for(const width of [390,1280])test(`public directory only shows a QR code after 
  await page.route('**/api/**',route=>{
   const request=route.request(),{pathname,searchParams}=new URL(request.url());
   if(request.method()==='GET'){
+   if(pathname==='/api/arena-lobby' && searchParams.get('presence')==='1')return route.fulfill({status:204});
    if(pathname==='/api/auth/session')return route.fulfill({json:{user:null}});
    if(pathname==='/api/decks'&&searchParams.get('list')==='1')return route.fulfill({json:{decks:rows,page:1,hasMore:false}});
    const index=rows.findIndex(row=>row.share_id===searchParams.get('share'));
@@ -948,4 +949,56 @@ test(`shared and builder thumbnails preserve portrait slots and previews stay re
  await expect(page.locator('#close-preview')).toBeInViewport();
  await setEdition('v3');await check(page.locator('#preview-image'),false);
  await expect(page.locator('#card-preview')).toHaveAttribute('data-layout',card.width>card.height?'landscape':'portrait');
+});
+
+for(const width of [360,1280])test('deck tools show quantities, odds and independent print copies at '+width,async({page})=>{
+ await page.setViewportSize({width,height:820});
+ const deck=sample().decks[0];
+ const punch=snapshot(byId.get('saiyan-006-red-lunge-punch'));
+ deck.cards=[{...punch,qty:3},{...snapshot(byId.get('saiyan-007-red-reverse-punch')),qty:3},snapshot(byId.get('frieza-004-red-energy-suspension'))];
+ deck.senseiDeck=[punch];
+ const state=await account(page,{active:deck.id,decks:[deck]});
+ await page.route('**/api/decks?share=example',route=>route.fulfill({json:{deck}}));
+ await page.route('**/assets/cards/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="50" height="70"><rect width="50" height="70" fill="#c81232"/></svg>'}));
+ await page.goto('/decks/?view=builder');
+ const tools=page.locator('#tools-menu'),trigger=tools.locator('summary'),dialog=page.locator('#deck-tool-dialog');
+ await trigger.click();
+ await expect(trigger.locator('svg').first()).toBeVisible();
+ await expect(tools.locator('button')).toHaveText(['Statistics','Deck Image','Proxy Printer','Import deck QR image','Duplicate deck']);
+ await tools.getByText('Statistics').click();
+ await expect(dialog.locator('.deck-stat-group h4 strong')).toHaveText(['2','7','1']);
+ await expect(dialog.locator('.deck-stat-title')).toContainText('9 cards');
+ await expect(dialog.locator('.deck-odds tbody tr').filter({hasText:'Red Energy Suspension'}).locator('td')).toHaveText(['1','42.86%','85.71%']);
+ expect(await dialog.locator('.deck-tool-body').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+ await page.keyboard.press('Escape');
+ await expect(trigger).toBeFocused();
+ await trigger.click();
+ await tools.getByText('Deck Image').click();
+ await expect(dialog.locator('.deck-poster-preview img')).toHaveAttribute('alt',/3 × Red Lunge Punch.*1 × Red Lunge Punch/);
+ await expect(dialog.locator('.deck-poster-download')).toBeVisible({timeout:15000});
+ const imgFile=page.waitForEvent('download');
+ await dialog.getByText('Download PNG').click();
+ const png=await readFile(await (await imgFile).path());
+ expect(png.subarray(1,4).toString()).toBe('PNG');
+ await dialog.locator('.site-close').click();
+ await trigger.click();
+ await tools.getByText('Proxy Printer').click();
+ await expect(dialog.locator('.proxy-count')).toHaveText('10 cards · 2 sheets');
+ await expect(dialog.locator('.proxy-preview img')).toHaveCount(9);
+ await dialog.locator('.proxy-editor > summary').click();
+ await dialog.locator('.proxy-list input').last().fill('0');
+ await expect(dialog.locator('.proxy-count')).toHaveText('9 cards · 1 sheet');
+ await dialog.locator('#proxy-paper').selectOption('a4');
+ await dialog.locator('#proxy-ink').check();
+ const pdfFile=page.waitForEvent('download');
+ await dialog.locator('#proxy-download').click();
+ const pdf=(await readFile(await (await pdfFile).path())).toString('latin1');
+ expect(pdf).toMatch(/^%PDF-/);
+ expect(pdf.match(/\/C\d+ Do/g)).toHaveLength(9);
+ expect(state.posts).toBe(0);
+ await page.goto('/decks/shared.html?id=example');
+ await trigger.click();
+ await expect(tools.locator('button')).toHaveText(['Statistics','Deck Image','Proxy Printer']);
+ await tools.getByText('Statistics').click();
+ await expect(dialog.locator('.deck-stat-title')).toContainText('9 cards');
 });

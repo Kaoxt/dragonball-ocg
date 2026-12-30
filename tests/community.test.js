@@ -2040,3 +2040,159 @@ test('older Arena reports require an admin-confirmed unique account and save rep
   assert.equal((await request('player',mine,{body:'Comment'})).status,403);
   assert.equal((await request('staff',detail)).thread.canReply,false);
 });
+
+test('Arena reports publish only the consented issue and link forum status to private reports',async()=>{
+  const {db,request,payload,reports,admin,forum,inbox}=await reportFixture();
+  arenaReportsSchema(db);
+  const list=async()=> (await forum(null,null,{view:'list'})).data;
+  const board=(await list()).categories.find(c=>c.is_issue_forum);
+  assert.equal(board.name,'Game Bugs and Issues');
+  assert.equal((await forum(null,null,{view:'categories'})).data.categories.find(c=>c.id===board.id).is_issue_forum,1);
+  const submitted={...payload,publicReport:true,issueTitle:'  Zoom\nproblem  ',phase:'Do not publish',
+    comment:'I cannot zoom into the card before confirming.'};
+  assert.equal((await request('player',reports,{...submitted,issueTitle:'x'.repeat(101)})).status,400);
+  const created=await request('player',reports,submitted);
+  assert.equal(created.status,201);
+  assert.equal(created.publicReport,true);
+  const topicId=created.topicId;
+  const read=async()=> (await forum(null,null,{view:'topic',id:topicId})).data.topic;
+  const initial=await read();
+  assert.equal(initial.category_id,board.id);
+  assert.equal(initial.author,'player');
+  assert.equal(initial.title,'Zoom problem');
+  assert.ok(initial.body.includes(submitted.comment));
+  assert.doesNotMatch(JSON.stringify(initial),/Private|Do not publish|reporter_id/);
+  assert.equal(initial.issue_status,'open');
+  assert.equal((await list()).topics.find(t=>t.id===topicId).issue_status,'open');
+  const command={action:'issueStatus',topicId,status:'in_progress'};
+  assert.equal((await forum('guest',command)).status,401);
+  assert.equal((await forum('player',command)).status,403);
+  assert.equal((await forum('staff',{...command,status:'done'})).status,400);
+  assert.deepEqual((await forum('staff',command)).data,{ok:true,topicId,issueStatus:'in_progress'});
+  assert.equal((await read()).issue_status,'in_progress');
+  for(const [user,path] of [['player',reports],['staff',admin]]) {
+    const detail=await request(user,path+'?id='+created.id);
+    const latest=(await request(user,path)).reports[0];
+    for(const report of [latest,detail.report]) {
+      assert.equal(report.topicId,topicId);
+      assert.equal(report.issueStatus,'in_progress');
+    }
+  }
+  assert.equal((await inbox('player')).unreadCount,0);
+  assert.equal((await inbox('staff')).unreadCount,0);
+  assert.equal((await request('staff',admin+'?id='+created.id,{body:'Private follow-up'})).status,201);
+  assert.doesNotMatch(JSON.stringify((await forum(null,null,{view:'topic',id:topicId})).data),/Private/);
+  assert.equal((await request('other',reports+'?id='+created.id)).status,404);
+
+  const manual=(await forum('player',{...topic,categoryId:board.id})).data.id;
+  assert.equal((await list()).topics.find(t=>t.id===manual).issue_status,'open');
+  for(const status of ['fixed','closed','open']) {
+    assert.equal((await forum('staff',{...command,topicId:manual,status})).status,200);
+    assert.equal((await forum(null,null,{view:'topic',id:manual})).data.topic.issue_status,status);
+  }
+  const matching=async issue=>forum(null,null,{view:'list',category:board.id,issue});
+  assert.deepEqual((await matching('in_progress')).data.topics.map(t=>t.id),[topicId]);
+  assert.deepEqual((await matching('open')).data.topics.map(t=>t.id),[manual]);
+  assert.deepEqual((await matching('fixed')).data.topics,[]);
+  assert.equal((await matching('bogus')).status,400);
+  const regular=(await forum('player',topic)).data.id;
+  assert.equal((await forum('staff',{...command,topicId:regular})).status,404);
+  assert.equal((await list()).topics.find(t=>t.id===regular).issue_status,null);
+});
+
+test('Historical Arena issues are anonymized, transactionally imported once and respect moderation',async()=>{
+  const {db,request,payload,reports,forum}=await reportFixture();
+  const board=db.prepare("SELECT id FROM forum_categories WHERE name='Game Bugs and Issues'").first().id;
+  const stamp=Date.now()-86400000*30;
+  db.prepare(`CREATE TABLE arena_reports (id INTEGER PRIMARY KEY AUTOINCREMENT,created_at INTEGER NOT NULL,
+    reporter TEXT NOT NULL,comment TEXT NOT NULL,mode TEXT NOT NULL,format TEXT NOT NULL,
+    turn_number INTEGER NOT NULL,phase TEXT NOT NULL,details TEXT NOT NULL)`).run();
+  for (const comment of ['Cannot select a card','Unexpected Caught Off Guard Drill effect','Deck zoomed in, no OK button']) {
+    db.prepare("INSERT INTO arena_reports VALUES(NULL,?,'Original reporter',?,'practice','z',3,'Private phase','{}')")
+      .bind(stamp,comment+' Private player@example.org').run();
+  }
+  db.prepare("CREATE TRIGGER stop_import BEFORE INSERT ON forum_topics WHEN NEW.title LIKE '%effects%' BEGIN SELECT RAISE(ABORT,'unavailable'); END").run();
+  arenaReportsSchema(db);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_topics').first().n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM arena_report_topics').first().n,0);
+  db.prepare('DROP TRIGGER stop_import').run();
+  arenaReportsSchema(db);
+  arenaReportsSchema(db);
+  const topics=()=>db.prepare('SELECT * FROM forum_topics ORDER BY id').all().results;
+  const [first,second,third]=topics();
+  assert.equal(topics().length,3);
+  assert.equal(first.category_id,board);
+  assert.equal(first.created_at,new Date(stamp).toISOString());
+  assert.match(first.title,/selection/);
+  assert.match(second.title,/effects/);
+  assert.match(second.title,/Caught Off Guard Drill/i);
+  assert.match(third.title,/Zoomed card picker.*Report #3/);
+  assert.match(third.body,/cannot reach the confirmation button/);
+  assert.match(first.body,/Practice · Z Focused · Turn 3/);
+  assert.doesNotMatch(JSON.stringify(topics()),/Private|player@|Original reporter|Cannot select|Unexpected/);
+  assert.equal((await forum(null,null,{view:'topic',id:first.id})).data.topic.author,'Arena Reports');
+  db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(first.id).run();
+  assert.equal((await forum('staff',{action:'topicDelete',id:second.id})).status,200);
+  assert.equal((await forum('staff',{action:'topicDelete',id:third.id})).status,200);
+  arenaReportsSchema(db);
+  assert.equal(topics().length,1);
+  assert.equal(topics()[0].hidden,1);
+  assert.deepEqual((await request('staff','/api/admin/arena-reports')).reports.map(r=>r.topicId),[null,null,null]);
+
+  db.prepare("UPDATE forum_categories SET name='Renamed issue forum' WHERE id=?").bind(board).run();
+  db.prepare("INSERT INTO forum_categories(name) VALUES('Game Bugs and Issues')").run();
+  const guest=await request('guest',reports,{...payload,publicReport:true,comment:'Private zoom error',issueTitle:'Private title'});
+  assert.equal(guest.publicReport,false);
+  const guestTopic=topics().find(t=>t.id===guest.topicId);
+  assert.equal(guestTopic.category_id,board);
+  db.prepare('UPDATE forum_categories SET archived=1 WHERE id=?').bind(board).run();
+  assert.equal((await request('staff','/api/admin/arena-reports')).reports[0].topicId,null);
+  db.prepare('UPDATE forum_categories SET archived=0 WHERE id=?').bind(board).run();
+  assert.match(guestTopic.title,/preview/);
+  assert.doesNotMatch(JSON.stringify(guestTopic),/Private/);
+  const oldClient=await request('player',reports,{...payload,publicReport:'true',comment:'Private old client'});
+  assert.equal(oldClient.publicReport,false);
+  assert.doesNotMatch(JSON.stringify(topics()),/Private/);
+});
+
+test('Arena issues honor posting restrictions without losing private reports or replaying blocked posts',async()=>{
+  const {db,request,payload,reports,admin,forum}=await reportFixture();
+  arenaReportsSchema(db);
+  const board=db.prepare('SELECT issue_category_id FROM forum_settings').first().issue_category_id;
+  const submit=()=>request('player',reports,{...payload,publicReport:true,issueTitle:'Public title'});
+  async function blocked() {
+    const response=await submit();
+    assert.equal(response.status,201);
+    assert.equal(response.topicId,null);
+    assert.equal(response.publicReport,false);
+    assert.equal((await request('staff',admin+'?id='+response.id)).report.comment,payload.comment);
+  }
+  db.prepare('UPDATE forum_settings SET posting_open=0').run();
+  await blocked();
+  db.prepare('UPDATE forum_settings SET posting_open=1').run();
+  const playerId=db.prepare("SELECT id FROM forum_members WHERE author='player'").first().id;
+  db.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(playerId).run();
+  await blocked();
+  db.prepare('UPDATE forum_members SET banned=0 WHERE id=?').bind(playerId).run();
+  for(const column of ['archived','read_only']) {
+    db.prepare('UPDATE forum_categories SET '+column+'=1 WHERE id=?').bind(board).run();
+    await blocked();
+    db.prepare('UPDATE forum_categories SET '+column+'=0 WHERE id=?').bind(board).run();
+  }
+  for(let i=0;i<10;i++) assert.equal((await forum('player',topic)).status,201);
+  await blocked();
+  arenaReportsSchema(db);
+  const topics=()=>db.prepare('SELECT * FROM forum_topics WHERE category_id=?').bind(board).all().results;
+  assert.equal(topics().length,0);
+  db.prepare("CREATE TRIGGER failed_topic BEFORE INSERT ON forum_topics BEGIN SELECT RAISE(ABORT,'failed'); END").run();
+  const retry=await request('other',reports,{...payload,publicReport:true});
+  assert.equal(retry.status,201);
+  assert.equal(retry.topicId,null);
+  db.prepare('DROP TRIGGER failed_topic').run();
+  arenaReportsSchema(db);
+  assert.equal(topics().length,1);
+  assert.doesNotMatch(JSON.stringify(topics()),/Opponent stayed|Private/);
+  for(let i=0;i<14;i++) assert.equal((await request('guest',reports,payload)).status,201);
+  arenaReportsSchema(db);
+  assert.ok(topics().length<=10);
+});

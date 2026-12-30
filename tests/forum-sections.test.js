@@ -141,6 +141,13 @@ test('forum management keeps one active tab and preserves moderation filters and
  assert.match(members.html,/data-member="one"[\s\S]+name="banned" checked[\s\S]+name="clearAbout"/);
 });
 
+test('existing topics and replies turn plain web addresses into links at display time',async()=>{
+ const topic={id:34,title:'Deck suggestions',category_id:1,member_id:'one',author:'One',created_at:'2026-12-30',body:'See https://swudb.com/deck/wtWhmQojReNm'};
+ const reply={id:9,member_id:'two',author:'Two',created_at:'2026-12-30',body:'My list is at www.example.org/deck.'};
+ const {html}=await render('#topic/34',{topic,replies:[reply]});
+ assert.ok(html.includes('See <a href="https://swudb.com/deck/wtWhmQojReNm"'));
+ assert.ok(html.includes('My list is at <a href="https://www.example.org/deck"'));
+});
 test('the Edited note only appears on posts with a visible edit',async()=>{
  const post={id:1,title:'An edited topic',category_id:1,body:'Read this',created_at:'2026-12-21',edited_at:'2026-12-22'};
  const detail=async edit_hidden=>(await render('#topic/1',{topic:{...post,edit_hidden},replies:[{...post,edit_hidden}]})).html;

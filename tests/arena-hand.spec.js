@@ -556,6 +556,7 @@ test('Report Error previews battle events and preserves comments on retry withou
   await expect(dialog.getByRole('status')).toContainText('Report #42 sent');
   expect(requests).toHaveLength(2);
   expect(requests[0]).toEqual(requests[1]);
+  expect(requests[0]).not.toHaveProperty('publicReport');
   expect(requests[0]).toMatchObject({comment:'The stage counter did not move.',seat:0,mode:'practice',phase:'Combat'});
   expect(requests[0].players.map(p=>p.handCount)).toEqual([1,1]);
   expect(JSON.stringify(requests[0])).not.toMatch(/secret chat|frieza-p9|frieza-005|zones|token/);
@@ -591,4 +592,29 @@ test("Orange Vegeta's Assault offers a separate Drill attack on a phone",async({
   const saved=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game);
   expect(saved.players[0].zones.drills).toHaveLength(0);
   expect(saved.pendingAttack.damage).toBe('AT +3 stages');
+});
+
+test('Arena report offers signed-in players a public topic and resets consent on the next report',async({page})=>{
+  const sent=[];
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'member',username:'Player',displayName:'Player'}}}));
+  await page.route('**/api/arena-reports',route=>{
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({status:201,json:{id:5,topicId:38,linked:true,publicReport:true}});
+  });
+  await resumeHand(page,['frieza-p9-red-blocking-hand']);
+  await page.evaluate(()=>window.DragonSession.ready);
+  await page.locator('#report-error').click();
+  const toggle=page.locator('#arena-report-public'),title=page.locator('#arena-report-issue-title');
+  await expect(toggle).not.toBeChecked();
+  await expect(title).toBeHidden();
+  await toggle.check();
+  await title.fill('Cannot confirm selection');
+  await page.locator('#arena-report-comment').fill('The confirmation button is out of reach.');
+  await page.locator('#arena-report-send').click();
+  await expect(page.locator('#arena-report-status a')).toHaveAttribute('href','/forums/topic/38');
+  expect(sent[0]).toMatchObject({publicReport:true,issueTitle:'Cannot confirm selection',comment:'The confirmation button is out of reach.'});
+  await page.locator('#arena-report-close').click();
+  await page.locator('#report-error').click();
+  await expect(toggle).not.toBeChecked();
+  await expect(title).toBeHidden();
 });

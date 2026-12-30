@@ -206,6 +206,12 @@
     time.dateTime = created.toISOString();
     time.title = created.toLocaleString();
     meta.append(textNode('b', '#' + report.id), textNode('span', report.reporter), time);
+    if (report.topicId) {
+      const badge=textNode('span', issueLabel(report.issueStatus));
+      badge.className='report-issue-label';
+      badge.dataset.status=report.issueStatus;
+      meta.append(badge);
+    }
     button.append(
       meta,
       textNode('strong', report.comment || 'No comment provided'),
@@ -240,7 +246,46 @@
       if (version === listVersion) $('refresh-reports').disabled = $('more-reports').disabled = false;
     }
   }
+  const issueStatus = $('report-issue-status'), issueSave = $('report-issue-save');
+  const issueLabel = value => [...issueStatus.options].find(option=>option.value===value)?.text || 'Open';
+  issueStatus.onchange = () => {
+    issueSave.disabled = issueStatus.value === selectedReport?.issueStatus;
+    $('report-issue-notice').textContent = '';
+  };
+  issueSave.onclick = async () => {
+    const report=selectedReport, status=issueStatus.value;
+    if (!report?.topicId || !status || issueSave.disabled) return;
+    const notice=$('report-issue-notice');
+    issueSave.disabled=issueStatus.disabled=true;
+    notice.textContent='Saving…';
+    try {
+      await request('/api/forum', {method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'issueStatus', topicId:report.topicId, status})});
+      report.issueStatus=status;
+      const badge=reportList.querySelector('[data-report-id="'+report.id+'"] .report-issue-label');
+      if (badge) {
+        badge.textContent=issueLabel(status);
+        badge.dataset.status=status;
+      }
+      if (selectedReport===report) notice.textContent='Status updated in Game Bugs and Issues.';
+    } catch (error) {
+      if (selectedReport===report) notice.textContent=error.message;
+    } finally {
+      if (selectedReport===report) {
+        issueStatus.disabled=false;
+        issueSave.disabled=report.issueStatus===status;
+      }
+    }
+  };
   function renderReport(report) {
+    $('report-issue').hidden=!report.topicId;
+    if (report.topicId) {
+      $('report-issue-link').href='/forums/topic/'+report.topicId;
+      issueStatus.value=report.issueStatus || 'open';
+      issueStatus.disabled=false;
+      issueSave.disabled=true;
+      $('report-issue-notice').textContent='';
+    }
     $('report-meta').textContent = report.reporter + ' · ' + new Date(report.createdAt).toLocaleString() + '\n' + label(report);
     $('report-comment').textContent = report.comment || 'No comment provided';
     $('report-error').hidden = !report.lastError;
@@ -277,7 +322,7 @@
       if (version !== detailVersion || !dialog.open) return;
       renderReport(report);
       if (thread) {
-        const {showThread} = await import('/arena-report-thread.js?v=20261229-report-replies');
+        const {showThread} = await import('/arena-report-thread.js?v=20261231-issues');
         if (version === detailVersion && dialog.open) showThread($('report-thread'), id, thread, reportApi, true);
       }
     } catch (error) {
@@ -287,6 +332,7 @@
   function clearDetail() {
     detailVersion++;
     selectedReport = null;
+    $('report-issue-link').removeAttribute('href');
     $('report-detail').hidden = true;
     for (const id of ['report-title','report-status','report-meta','report-comment','report-thread','report-error-text','report-match','report-players','report-log'])
       $(id).replaceChildren();

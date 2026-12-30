@@ -13,6 +13,40 @@ const escapedAt = (value, index) => {
 };
 const plainMentions = value => String(value ?? '').replace(new RegExp(MENTION, 'gi'), (token, label, id, index, text) => escapedAt(text, index) || label.length > 160 ? token : '@' + mentionLabel(label));
 
+const webLink = (url, label) => '<a href="' + esc(url.href) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(label) + '</a>';
+
+// Scan the remaining plain text only. A NUL delimits an existing rich-text
+// token, so code, mentions, uploads and explicit links stay intact.
+function linkWebAddresses(text, keep) {
+  const addresses = /(^|[\s([{"'<“‘])(\*{1,2}|\+\+)?((?:https?:\/\/|www\.)[^\s\0<>"`]+)/gi;
+  return text.replace(addresses, (match, before, marker = '', raw) => {
+    // Leave sentence punctuation and unpaired closers outside the link,
+    // preserving balanced parentheses in paths and brackets in IPv6 hosts.
+    const balance = [0, 0, 0];
+    for (const char of raw) {
+      const open = '([{'.indexOf(char), close = ')]}'.indexOf(char);
+      if (open >= 0) balance[open]++;
+      if (close >= 0) balance[close]--;
+    }
+    let end = raw.length;
+    while (end > 0) {
+      const char = raw[end - 1], close = ')]}'.indexOf(char);
+      if (close >= 0 && balance[close] < 0) balance[close]++;
+      else if (!/[.,;:!?'”’*]/.test(char)) break;
+      end--;
+    }
+    if (marker === '++' && raw.slice(end - 2, end) === '++') end -= 2;
+    const label = raw.slice(0, end);
+    const href = /^www\./i.test(label) ? 'https://' + label : label;
+    if (!/^https?:\/\/[^/?#]/i.test(href) || /[\\\x00-\x1f]/.test(href)) return match;
+    try {
+      const parsed = new URL(href);
+      if (parsed.username || parsed.password) return match;
+      return before + marker + keep(webLink(parsed, label)) + raw.slice(end);
+    } catch { return match; }
+  });
+}
+
 // Protect whole code spans, selected mentions and links before formatting.
 // The scan can cross lines and requires matching backtick-run lengths.
 function tokenizeInline(value) {
@@ -46,15 +80,14 @@ function tokenizeInline(value) {
         if (url.startsWith('/')) {
           replacement = keep('<a href="' + esc(url.replace('/#topic/','/topic/')) + '">' + esc(linkLabel) + '</a>');
         } else {
-          const parsed = new URL(url);
-          replacement = keep('<a href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(linkLabel) + '</a>');
+          replacement = keep(webLink(new URL(url), linkLabel));
         }
       } catch { replacement = linkLabel; }
     }
     text += replacement;
     cursor = pattern.lastIndex;
   }
-  return { text: text + original.slice(cursor), tokens };
+  return { text: linkWebAddresses(text + original.slice(cursor), keep), tokens };
 }
 
 const formatInline = (text, tokens) => esc(text)
