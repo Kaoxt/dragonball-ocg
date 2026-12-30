@@ -9,6 +9,10 @@ test('both inboxes label quote and tag alerts and preserve older notifications',
  const link=(reason,followedForum)=>notificationLink({id:3,actor:{author:'Kai & Jo'},topicTitle:'Deck <ideas>',url:'/forums/topic/2?reply=7',reason,followedForum},DragonForumFormat.esc);
  assert.equal(link('quote','General'),'<a data-notification="3" href="/forums/topic/2?reply=7">Kai &amp; Jo quoted you in <strong>Deck &lt;ideas&gt;</strong></a>');
  assert.match(link('mention','General'),/tagged you in/);
+ assert.match(link('topic-follow'),/replied in <strong>Deck &lt;ideas&gt;/);
+ const digest={id:4,digest:'weekly',digestCount:3,topicTitle:'A & B',url:'/forums/topic/4'};
+ assert.match(notificationLink(digest,DragonForumFormat.esc),/Weekly digest · 3 replies in <strong>A &amp; B/);
+ assert.match(notificationLink({...digest,digest:'daily',digestCount:1,followedForum:'Bugs'},DragonForumFormat.esc),/Daily digest · 1 new topic in <strong>Bugs/);
  for (const reason of ['report-update','report-reply']) assert.match(link(reason),/replied to <strong>Deck &lt;ideas&gt;/);
  assert.match(link(null,'General'),/started a new topic in General/);
  assert.match(link(),/mentioned or quoted you in/);
@@ -25,6 +29,7 @@ async function render(hash,data={},admin=false){
  const move=(_state,_unused,url)=>{location.href=url.href;};
  const context=vm.createContext({history:{pushState:move,replaceState:move},window:{DragonForumFormat,addEventListener(){},DragonIssueMedia:{avatar:()=>''}},document,location,URL,URLSearchParams});
  vm.runInContext(fs.readFileSync(new URL('../public/forum/common.js',import.meta.url),'utf8'),context);
+ vm.runInContext(fs.readFileSync(new URL('../public/forum/topic-actions.js',import.meta.url),'utf8'),context);
  vm.runInContext(fs.readFileSync(new URL('../public/forum/profile.js',import.meta.url),'utf8'),context);
  context.window.DragonForum.api=async q=>{requests.push(q);return {sections,categories,topics:[],stats:{members:0,topics:0,replies:0,posts:0},members:[],...data};};
  vm.runInContext(fs.readFileSync(new URL(`../public/forum/${admin?'admin':'forum'}.js`,import.meta.url),'utf8'),context);

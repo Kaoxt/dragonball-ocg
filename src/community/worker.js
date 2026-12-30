@@ -14,6 +14,7 @@ import { forumDb } from './forum.js';
 import { publicTopic } from './topic-page.js';
 import { migrateKurtUsername, migrateKaoxtIdentity, grantKaoxtAdministrator, grantJarrettAdministrator } from './account-migrations.js';
 import { onRequestGet, onRequestPost } from './forum-api.js';
+import { messageImageRequest } from './message-images.js';
 import { forumImageRequest } from './forum-images.js';
 import { API_SECURITY_HEADERS } from './security.js';
 export class Community extends DurableObject{
@@ -52,6 +53,7 @@ export class Community extends DurableObject{
   if(u.pathname==='/api/arena-reports'||u.pathname==='/api/admin/arena-reports')return arenaReportsRequest(request,this.communityEnv);
   if(u.pathname==='/api/decks')return decksRequest(request,this.communityEnv);
   const context={request,env:this.communityEnv};
+  if(u.pathname==='/api/forum/message-images'||u.pathname.startsWith('/api/forum/message-images/'))return messageImageRequest(request,this.communityEnv);
   if(u.pathname==='/api/forum/images'||u.pathname.startsWith('/api/forum/images/'))return forumImageRequest(request,this.communityEnv);
   if(u.pathname==='/api/forum'&&request.method==='GET')return onRequestGet({...context,visitors:this.arenaVisitors});
   if(u.pathname==='/api/forum'&&request.method==='POST')return onRequestPost(context);

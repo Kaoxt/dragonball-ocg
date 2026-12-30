@@ -1,10 +1,47 @@
 import {gatefoldPair,gatefoldStackError} from '../../public/cards/gatefolds.js';
 import {gtBackers} from '../../public/cards/gt-backers.js';
 import {assertNoHiTechAllyAdditions, assertNoBannedCards, assertTokuiRestrictions} from '../../public/decks/eligibility.js';
+import {assertBuilderFormat, isDeckFormat} from '../../public/decks/format.js';
 import {readSession,assertSameOrigin} from './session.js';
 import {IssueError} from './issues.js';
-import {directoryPage, discussion, normalizeDeckAvatar, ownerTopics, syncDiscussions} from './deck-discussions.js';
+import {directoryPage, discussion, normalizeDeckAvatar, ownerTopics, sharedDeck, syncDiscussions} from './deck-discussions.js';
 import {API_SECURITY_HEADERS} from './security.js';
+
+function collectionFolders(data, saved, previous) {
+  // Older open tabs omit folder metadata. Preserve the current account's
+  // folders inside the same version-checked transaction as the deck edits.
+  const legacy = data.folders===undefined;
+  const folders = legacy ? (saved?.folders ?? []) : data.folders;
+  if (!Array.isArray(folders) || folders.length>100) throw new IssueError('Save up to 100 folders.');
+  const ids=new Set(), names=new Set();
+  data.folders=folders.map(folder=>{
+    const id=folder?.id, name=typeof folder?.name==='string'?folder.name.trim():'';
+    if (typeof id!=='string' || !id || id.length>80 || id.trim()!==id || ids.has(id) || /[\x00-\x1f\x7f]/.test(id))
+      throw new IssueError('Invalid folder ID.');
+    if (!name || name.length>70 || /[\x00-\x1f\x7f]/.test(name))
+      throw new IssueError('Use a folder name between 1 and 70 characters.');
+    const key=name.normalize().toLowerCase();
+    if (names.has(key)) throw new IssueError('Choose a different name for each folder.');
+    ids.add(id);
+    names.add(key);
+    return {id,name};
+  });
+  for (const deck of data.decks) {
+    const prior=previous.get(deck.id);
+    if (legacy && deck.folderId===undefined && prior?.folderId) deck.folderId=prior.folderId;
+    if (deck.folderId!=null && !ids.has(deck.folderId)) throw new IssueError('Choose a folder in My Decks.');
+  }
+}
+
+// Incomplete drafts can be saved before the full Arena deck-size checks.
+// Always resolve eligibility by catalog ID across every starting and draw pile.
+function checkFormat(deck, prior) {
+  if (deck.format===undefined && isDeckFormat(prior?.format)) deck.format=prior.format;
+  if (deck.format===undefined) return;
+  if (!isDeckFormat(deck.format)) throw new Error('Choose Expanded, Focused Z or Focused GT.');
+  assertBuilderFormat(deck);
+}
+
 export async function decksRequest(request,env,{backers=gtBackers}={}){
  const db=env.DB,reply=(data,status=200)=>Response.json(data,{status,headers:{...API_SECURITY_HEADERS,'Cache-Control':'no-store'}});
  try{
@@ -13,7 +50,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   if(request.method==='GET'&&share){
    const row=db.prepare('SELECT data FROM public_decks WHERE share_id=?').bind(share).first();
    if(!row)throw new IssueError('This deck is private or no longer available.',404);
-   return reply({deck:{...normalizeDeckAvatar(JSON.parse(row.data)),discussion:discussion(db,{share})}});
+   return reply({deck:{...sharedDeck(normalizeDeckAvatar(JSON.parse(row.data))),discussion:discussion(db,{share})}});
   }
   const sharesFor=id=>Object.fromEntries(db.prepare('SELECT deck_id,share_id FROM public_decks WHERE user_id=?').bind(id).all().results.map(r=>[r.deck_id,r.share_id]));
   const user=await readSession(request,env);if(!user)throw new IssueError('Log in to create and save decks.',401);
@@ -21,9 +58,11 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   if(request.method==='GET'){
    const row=db.prepare('SELECT data,version FROM account_decks WHERE user_id=?').bind(user.id).first();
    const data=row?JSON.parse(row.data):{decks:[],active:null},topics=ownerTopics(db,user.id);
+   data.folders ??= [];
    // Before the directory, share links were the only audience promised.
    for(const deck of data.decks){
     normalizeDeckAvatar(deck);
+    if (!isDeckFormat(deck.format)) delete deck.format;
     if(deck.visibility==='public'&&!Object.hasOwn(topics,deck.id))deck.visibility='unlisted';
    }
    return reply({shares:sharesFor(user.id),topics,userId:user.id,version:row?.version||0,data});
@@ -61,9 +100,12 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   const version=db.transaction(()=>{
    const row=db.prepare('SELECT data,version FROM account_decks WHERE user_id=?').bind(user.id).first();
    if((row?.version||0)!==body.version)throw new IssueError('Decks changed on another device. Export your changes, then reload.',409);
-   const previous=new Map((row?JSON.parse(row.data).decks:[]).map(deck=>[deck.id,deck]));
+   const saved=row?JSON.parse(row.data):null;
+   const previous=new Map((saved?.decks ?? []).map(deck=>[deck.id,deck]));
+   collectionFolders(data,saved,previous);
    try{
     for(const deck of data.decks){
+     checkFormat(deck,previous.get(deck.id));
      const error=gatefoldStackError(deck.personalities);
      if(error){
        const prior=previous.get(deck.id);
@@ -93,7 +135,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
    const oldShares=sharesFor(user.id);
    db.prepare('DELETE FROM public_decks WHERE user_id=?').bind(user.id).run();
    for(const deck of data.decks.filter(d=>d.visibility!=='private')){
-    db.prepare('INSERT INTO public_decks(share_id,user_id,deck_id,data) VALUES(?,?,?,?)').bind((Object.hasOwn(oldShares,deck.id)&&!(deck.visibility==='unlisted'&&Object.hasOwn(topics,deck.id))?oldShares[deck.id]:crypto.randomUUID()),user.id,deck.id,JSON.stringify(deck)).run();
+    db.prepare('INSERT INTO public_decks(share_id,user_id,deck_id,data) VALUES(?,?,?,?)').bind((Object.hasOwn(oldShares,deck.id)&&!(deck.visibility==='unlisted'&&Object.hasOwn(topics,deck.id))?oldShares[deck.id]:crypto.randomUUID()),user.id,deck.id,JSON.stringify(sharedDeck(deck))).run();
    }
    return next;
   });

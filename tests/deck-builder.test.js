@@ -22,17 +22,19 @@ import * as personalityIdentity from '../public/cards/personality-identity.js';
 import * as store from '../public/decks/store.js';
 import * as backerOptions from '../public/decks/backer-options.js';
 import * as gallery from '../public/decks/gallery.js';
-import {deckFormatLabel} from '../public/decks/format.js';
+import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from '../public/decks/format.js';
+import {formatError} from '../public/arena-formats.js';
 import {deckAvatars} from '../public/decks/avatars.js';
 
 const source=readFileSync(new URL('../public/decks/decks.js',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace('export async function initialize','async function initialize');
 const html=readFileSync(new URL('../public/decks/index.html',import.meta.url),'utf8');
 
 // Exercise the real builder event handlers with account data and a small DOM adapter.
-async function builder(deck=store.createDeck()){
+async function builder(deck=store.createDeck(),browserDecks=[]){
  class Element {
   constructor(tag='div'){this.tagName=tag;this.children=[];this.options=[];this.dataset={};this.value='';}
   append(...children){this.children.push(...children);}
+  after(element){this.nextSibling=element;}
   replaceChildren(...children){this.children=children;}
   add(option){this.options.push(option);}
   setAttribute(name,value){this[name]=value;}
@@ -59,13 +61,14 @@ async function builder(deck=store.createDeck()){
   window:{addEventListener(){},scrollTo(){}},localStorage:{getItem(){return null;}},
   location:{pathname:'/decks/',search:'?view=builder'},URLSearchParams,structuredClone,
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
-  account:{userId:'test-user',version:1,data},
+  account:{userId:'test-user',version:1,data},assertBuilderFormat,builderCards,builderFormatError,isDeckFormat,
+  readDecks:()=>({decks:browserDecks}),setupLibrary(){return {id:null,url:'/decks/?view=library',list:()=>data.decks}},
   setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),setupDeckImages(){},setupDeckTools(){}});
  await vm.runInContext(`(async()=>{${source} await initialize(account,()=>{});})()`,context);
  assert.equal(elements['deck-workspace'].hidden,false);
  const select=(id,value)=>{elements[id].value=value;elements[id].onchange();};
  const cards=()=>elements['card-grid'].children.map(article=>catalog.find(card=>card.id===article.children[3].children[1].dataset.id));
- return {elements,layout,deck,select,cards};
+ return {elements,layout,deck,select,cards,data,importBrowser:()=>note.nextSibling.click()};
 }
 
 test('starting destinations select their visible card type and add to the matching slot',async()=>{
@@ -252,6 +255,96 @@ test('deck format uses printed IDs in every zone, including older decks without 
  for(const id of ['unknown','tuff-enuff-tf1-black-smackdown']){
   assert.equal(deckFormatLabel({...deck,cards:[z,{id}]}),'');
  }
+});
+
+test('each selected format limits search, filter options and advancement using Arena printings',async()=>{
+ for(const [format,label] of [['expanded','Expanded'],['z','Focused Z'],['gt','Focused GT']]){
+  const deck=store.createDeck(format),b=await builder(deck);
+  assert.equal(deckFormatLabel(deck),label);
+  assert.equal(b.elements['builder-format'].textContent,label);
+  assert.equal(toolModel(deck).format,label);
+  const expected=catalog.filter(card=>!formatError(card,format));
+  assert.equal(b.elements.results.textContent,expected.length+' cards');
+  for(const key of ['set','style','type']){
+   assert.deepEqual(b.elements[key].options.slice(1).map(o=>o.value),[...new Set(expected.map(c=>c[key]).filter(Boolean))].sort());
+  }
+  for(const [name,id] of [['Red Lunge Punch','saiyan-006-red-lunge-punch'],['Black Combat Defense','baby-015-black-combat-defense'],
+   ['Sugoro, Shapeshifter','baby-172-sugoro-shapeshifter'],['Terrible Torture Tour','super-17-op32-terrible-torture-tour'],
+   ['Flashy Move','cell-games-redemptions-02-flashy-move'],['Black Smackdown','tuff-enuff-tf1-black-smackdown']]){
+   b.elements.query.value=name;
+   b.elements.query.oninput();
+   assert.equal(b.cards().some(c=>c.id===id),expected.some(c=>c.id===id),format+' '+name);
+  }
+  assert.equal(b.elements['deck-advancement'].options[1].disabled,format==='z');
+  b.select('deck-advancement','discard');
+  assert.equal(deck.advancement,format==='z'?'anger':'discard');
+ }
+});
+
+test('format restrictions cover direct adds, starting cards, Backers and both piles',()=>{
+ const z=store.createDeck('z'),gt=store.createDeck('gt'),mixed=store.createDeck('expanded');
+ const get=id=>catalog.find(c=>c.id===id);
+ const gtCard=get('baby-015-black-combat-defense'),zCard=get('saiyan-006-red-lunge-punch');
+ for(const [deck,card] of [[z,gtCard],[gt,zCard],[mixed,get('baby-172-sugoro-shapeshifter')]]){
+  for(const destination of ['auto','cards','senseiDeck']){
+   assert.throws(()=>store.addCard(deck,{...card,game:'Dragon Ball Z',set:'Saiyan Saga'},destination),/eligible/);
+  }
+  for(const slot of ['mastery','sensei','backer','personalities','cards','senseiDeck']){
+   const value=Array.isArray(deck[slot])?[card]:card;
+   assert.throws(()=>assertBuilderFormat({...deck,[slot]:value}),/eligible/,slot);
+  }
+  assert.throws(()=>store.addCard(deck,get('league-l6-8-scientific-repatching')),/Tuff Enuff/);
+  assert.equal(store.deckSize(deck),0);
+ }
+ assert.throws(()=>store.selectBacker(z,gtCard),/eligible/);
+ assert.throws(()=>store.addCard(gt,get('saiyan-158-goku')),/eligible/);
+ assert.throws(()=>store.createDeck('other'),/Choose/);
+ store.addCard(mixed,gtCard);
+ store.addCard(mixed,zCard);
+ assert.equal(store.deckSize(mixed),2);
+ assert.doesNotThrow(()=>assertBuilderFormat(mixed));
+});
+
+test('QR and JSON keep the selected format without exposing private folders or locking old lists',async()=>{
+ for(const format of ['expanded','z','gt',undefined]){
+  const deck=store.createDeck(format);
+  deck.folderId='private-folder';
+  store.addCard(deck,catalog.find(c=>c.id===(format==='gt'?'baby-015-black-combat-defense':'saiyan-006-red-lunge-punch')));
+  const copy=await decodeDeck(await encodeDeck(deck),catalog);
+  for(const exported of [copy,store.exportDeck(deck)]){
+   assert.equal(exported.format,format);
+   assert.equal('folderId' in exported,false);
+   assert.equal(deckFormatLabel(exported),format==='expanded'?'Expanded':format==='gt'?'Focused GT':'Focused Z');
+  }
+  assert.notEqual(copy.id,deck.id);
+  assert.equal(copy.visibility,'private');
+ }
+ const z=store.createDeck('z');
+ await assert.rejects(decodeDeck(await encodeDeck({...z,advancement:'discard'}),catalog),/anger advancement/);
+ await assert.rejects(decodeDeck(await encodeDeck({...z,senseiDeck:[{id:'baby-015-black-combat-defense'}]}),catalog),/eligible/);
+});
+
+test('local deck imports validate the entire batch before changing the account and refresh incompatible filters',async()=>{
+ const local=store.createDeck('gt');
+ local.folderId='local-folder';
+ store.addCard(local,catalog.find(c=>c.id==='baby-015-black-combat-defense'));
+ const invalid={...local,id:'invalid',format:'z'};
+ const b=await builder(store.createDeck('z'),[local,invalid]);
+ b.importBrowser();
+ assert.equal(b.data.decks.length,1);
+ assert.match(b.elements['builder-message'].textContent,/not eligible/);
+ const legacy={...local,id:'old',format:'Expanded'};
+ const c=await builder(store.createDeck('z'),[legacy,local]);
+ c.select('set','Saiyan Saga');
+ c.importBrowser();
+ assert.equal(c.data.decks.length,3);
+ assert.equal('format' in c.data.decks[1],false);
+ assert.equal(c.data.decks[2].format,'gt');
+ assert.equal(c.data.decks[2].folderId,null);
+ assert.equal(local.folderId,'local-folder');
+ assert.equal(c.elements.set.value,'');
+ assert.equal(c.elements['builder-format'].textContent,'Focused GT');
+ assert.ok(c.cards().length&&c.cards().every(card=>card.game==='Dragon Ball GT'));
 });
 
 test('all catalog Masteries resolve to a shared cover for their style',()=>{

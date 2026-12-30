@@ -22,8 +22,9 @@ async function mockMessenger(page) {
       posts.push(post);
       if(post.action==='messagesRead')messages[0].read_at=created_at;
       else if(post.action==='messageSend'){
-        messages.push({id:18,sender_id:me.member_id,body:post.body,created_at,read_at:null});
-        return route.fulfill({status:201,json:{id:18}});
+        const id=messages.at(-1).id+1;
+        messages.push({id,sender_id:me.member_id,body:post.body,subject:post.subject,attachments:post.attachments,created_at,read_at:null});
+        return route.fulfill({status:201,json:{id}});
       }else{
         expect(post.action).toBe('messageOptions');
         if(post.folder)options.folder=post.folder;
@@ -34,9 +35,8 @@ async function mockMessenger(page) {
     }
     const view=query.get('view');
     if(view==='alerts')return route.fulfill({json:{notifications:0,messages:0}});
-    if(view==='mentionMembers'){
-      expect(query.get('q')).toBe('Shine');
-      return route.fulfill({json:{members:[member]}});
+    if(view==='messageMembers'){
+      return route.fulfill({json:{members:[{...member,member_group:'Member'}]}});
     }
     expect(view).toBe('messages');
     const data={myMemberId:me.member_id,hasMore:false};
@@ -64,9 +64,16 @@ test('compose opens a private conversation with forum typography and supports qu
   await expect(page.locator('.pm-activity b')).toHaveCSS('background-color',forumRed);
   await compose.click();
   const dialog=page.getByRole('dialog');
-  await dialog.getByLabel('New message to').fill('Shine');
-  await dialog.getByRole('button',{name:'Find member'}).click();
-  await dialog.getByRole('link',{name:'Shine'}).click();
+  await dialog.getByRole('combobox',{name:'To'}).fill('Shi');
+  await dialog.getByRole('option',{name:/Shine/}).click();
+  await expect(dialog.getByRole('button',{name:'Remove Shine'})).toBeVisible();
+  await expect(dialog.getByLabel('Subject')).toBeFocused();
+  await dialog.getByLabel('Subject').fill('Battle plans');
+  await dialog.getByRole('textbox',{name:'Message',exact:true}).fill('Let’s play tonight.');
+  await expect(dialog.getByRole('button',{name:'Bold'})).toBeVisible();
+  await expect(dialog.getByRole('button',{name:'Tag a member'})).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'Send',exact:true})).toHaveCSS('background-color',forumRed);
+  await dialog.getByRole('button',{name:'Send',exact:true}).click();
   await expect(page).toHaveURL(/#messages\?member=peer$/);
   await expect(dialog).toBeHidden();
   const heading=page.locator('#forum-content h2').filter({hasText:'Shine'});
@@ -78,7 +85,8 @@ test('compose opens a private conversation with forum typography and supports qu
     await expect(el).toHaveCSS('transform','none');
   }
   await expect(name).toHaveText('Shine');
-  await expect.poll(()=>posts).toContainEqual({action:'messagesRead',member:'peer',expectedMemberId:'reader',through:17});
+  await expect(page.locator('.pm-subject')).toHaveText('Battle plans');
+  await expect.poll(()=>posts).toContainEqual({action:'messagesRead',member:'peer',expectedMemberId:'reader',through:18});
   const message=page.locator('article').filter({hasText:'Play a match tonight?'});
   await expect(message).toHaveCSS('background-image',/repeating-linear-gradient/);
   await expect(page.getByRole('link',{name:'Message List'})).toHaveCSS('background-image','none');
@@ -94,9 +102,96 @@ test('compose opens a private conversation with forum typography and supports qu
   await expect(send).toHaveCSS('background-color',forumRed);
   await send.click();
   await expect(page.locator('article').filter({hasText:'See you at eight.'}).locator('blockquote')).toContainText('Play a match tonight?');
-  expect(posts.find(p=>p.action==='messageSend').body).toContain('See you at eight.');
+  expect(posts.findLast(p=>p.action==='messageSend').body).toContain('See you at eight.');
   await expect(editor.locator('textarea')).toHaveValue('');
   await fitsScreen(page);
+});
+
+test('recipient lookup ignores stale results and picks only an available member by keyboard',async({page})=>{
+  await page.setViewportSize({width:800,height:1024});
+  const posts=await mockMessenger(page);
+  let release;
+  const old=new Promise(resolve=>{release=resolve;});
+  await page.route('**/api/forum?*view=messageMembers',async route=>{
+    const q=new URL(route.request().url()).searchParams.get('q');
+    if(q==='Jar')await old;
+    const matches=q==='Jar'?[{member_id:'stale',author:'Old result'}]:[
+      {member_id:'reader',author:'Self'}, {member_id:'blocked',author:'Blocked',banned:true},
+      {member_id:'peer',author:'Shine <&>',member_group:'Moderator'}];
+    await route.fulfill({json:{members:matches}});
+  });
+  await page.goto('/forums/#messages');
+  await page.getByRole('button',{name:'Compose New'}).click();
+  const dialog=page.getByRole('dialog'),to=dialog.getByRole('combobox',{name:'To'});
+  const request=page.waitForRequest('**/api/forum?q=Jar&view=messageMembers');
+  await to.fill('Jar');await request;
+  await to.fill('Shi');
+  await expect(dialog.getByRole('option')).toHaveCount(1);
+  const response=page.waitForResponse('**/api/forum?q=Jar&view=messageMembers');
+  release();await response;
+  await expect(dialog.getByRole('option')).toContainText('Shine <&>');
+  await expect(dialog.getByRole('option').locator('.issue-avatar')).toBeVisible();
+  await dialog.screenshot({path:test.info().outputPath('compose-results.png')});
+  await to.press('ArrowDown');
+  await expect(to).toHaveAttribute('aria-activedescendant','pm-match-0');
+  await to.press('Enter');
+  await dialog.getByRole('button',{name:'Remove Shine <&>'}).click();
+  await expect(to).toBeFocused();
+  await to.fill('Shi');
+  await expect(dialog.getByRole('option')).toBeVisible();
+  await to.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('option')).toHaveCount(0);
+  await dialog.getByLabel('Subject').fill('No selected recipient');
+  await dialog.getByRole('textbox',{name:'Message',exact:true}).fill('Not sent');
+  await dialog.getByRole('button',{name:'Send',exact:true}).click();
+  expect(posts).toHaveLength(0);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('private compose keeps attachments local until send and reuses uploaded IDs on retry',async({page})=>{
+  const posts=await mockMessenger(page),uploads=[];
+  const id='11111111-1111-4111-8111-111111111111';
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+  await page.route('**/api/forum/message-images**',route=>{
+    const request=route.request();
+    if(request.method()==='GET')return route.fulfill({body:png,contentType:'image/png'});
+    uploads.push(request.headers());
+    return route.fulfill({json:{id},status:201});
+  });
+  let retry=true;
+  await page.route('**/api/forum?*',route=>{
+    if(retry&&route.request().method()==='POST'){
+      retry=false;
+      return route.fulfill({status:400,json:{error:'Try sending again.'}});
+    }
+    return route.fallback();
+  });
+  await page.goto('/forums/#messages');
+  await page.getByRole('button',{name:'Compose New'}).click();
+  const dialog=page.getByRole('dialog'),send=dialog.getByRole('button',{name:'Send',exact:true});
+  await dialog.getByRole('combobox',{name:'To'}).fill('Shi');
+  await dialog.getByRole('option').click();
+  await dialog.getByLabel('Subject').fill('Deck image');
+  await dialog.getByRole('textbox',{name:'Message',exact:true}).fill('Check this out.');
+  await dialog.locator('.pm-attach').evaluate((target,bytes)=>{
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(bytes)],'sample.png',{type:'image/png'}));
+    target.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));
+  },[...png]);
+  await dialog.getByRole('button',{name:'Remove sample.png'}).click();
+  await dialog.locator('[type=file]').setInputFiles({name:'deck.png',mimeType:'image/png',buffer:png});
+  await expect(dialog.getByRole('button',{name:'Remove deck.png'})).toBeVisible();
+  expect(uploads).toHaveLength(0);
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await dialog.screenshot({path:test.info().outputPath('compose-draft.png')});
+  await send.click();
+  await expect(dialog).toContainText('Try sending again.');
+  await send.click();
+  await expect(page.locator('.pm-message .pm-images img')).toHaveAttribute('src','/api/forum/message-images/'+id);
+  expect(uploads).toEqual([expect.objectContaining({'content-type':'image/jpeg','x-forum-member':'reader'})]);
+  expect(posts[0]).toEqual({action:'messageSend',member:'peer',expectedMemberId:'reader',subject:'Deck image',body:'Check this out.',attachments:[id]});
 });
 
 test('mobile options update notifications and folders, and require confirmation to delete',async({page})=>{

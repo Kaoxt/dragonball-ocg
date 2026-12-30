@@ -1,0 +1,146 @@
+import {test,expect} from '@playwright/test';
+
+const category={id:1,name:'General Discussion',section_id:1};
+const topic={id:15,category_id:1,category_name:category.name,member_id:'player',author:'Player',
+  title:'Card play & deck ideas',body:'Example body',created_at:'2026-12-30T12:00:00Z'};
+
+async function forums(page){
+  const defaults={frequency:'weekly',publicly:false};
+  const states={follow:{...defaults},categoryFollow:{...defaults}};
+  const actions=[];
+  const user={id:'member',username:'reader',displayName:'Reader',memberId:'reader-profile',cardView:'v3'};
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum**',route=>{
+    const request=route.request();
+    const query=new URL(request.url()).searchParams;
+    if(request.method()==='POST'){
+      const data=request.postDataJSON();
+      actions.push(data);
+      if(data.action==='followPreferences'){
+        Object.assign(defaults,{frequency:data.frequency,publicly:data.publicly});
+        return route.fulfill({json:defaults});
+      }
+      if(!states[data.action])return route.fulfill({status:400,json:{error:'Unexpected request'}});
+      if(data.frequency==='daily')return route.fulfill({status:403,json:{error:'Unable to save this choice.'}});
+      const state=states[data.action];
+      Object.assign(state,data.following?{frequency:data.frequency,publicly:data.publicly}:defaults,
+        {following:data.following,follower_count:Number(data.following),
+          publicFollowers:data.following&&data.publicly?[{author:'Reader',memberId:'reader-profile'}]:[]});
+      return route.fulfill({json:state});
+    }
+    if(query.get('view')==='alerts')return route.fulfill({json:{notifications:0,messages:0}});
+    if(query.get('view')==='followPreferences')return route.fulfill({json:defaults});
+    if(query.get('view')==='notifications')return route.fulfill({json:{notifications:[]}});
+    return route.fulfill({json:{
+      sections:[{id:1,name:'Community'}],categories:[category],topics:[topic],replies:[],
+      topic:{...topic,...states.follow},categoryFollow:states.categoryFollow,
+      authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic
+    }});
+  });
+  await page.goto('/forums/#list?category=1');
+  return actions;
+}
+
+test('Share opens beside the desktop shortcut with a copyable URL and social links',async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'share',{value:undefined});
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.copiedLink=url;}}});
+  });
+  const actions=await forums(page);
+  await page.getByRole('link',{name:topic.title}).click();
+  const opener=page.locator('.forum-topic-shortcuts [data-share]');
+  await opener.click();
+  const sheet=page.getByRole('dialog',{name:'Share'}),url=new URL('/forums/topic/15',page.url()).href;
+  await expect(sheet.getByLabel('Share link')).toHaveValue(url);
+  const popup=await sheet.boundingBox(),trigger=await opener.boundingBox();
+  expect(popup.x).toBeCloseTo(trigger.x,0);
+  expect(popup.y+popup.height<=trigger.y || popup.y>=trigger.y+trigger.height).toBe(true);
+  await sheet.getByRole('button',{name:'Copy link'}).click();
+  expect(await page.evaluate(()=>window.copiedLink)).toBe(url);
+  await expect(sheet.locator('.share-channels a')).toHaveCount(5);
+  await expect(sheet.getByRole('link',{name:'Share on Reddit'})).toHaveAttribute('href',/title=Card%20play%20%26%20deck%20ideas/);
+  await sheet.getByText('More sharing options…').click();
+  await expect(sheet.getByText('WhatsApp')).toBeVisible();
+  expect(actions).toEqual([]);
+  await sheet.press('Escape');
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await expect(sheet.getByRole('button',{name:'Close share options'})).toBeVisible();
+});
+
+test('topic followers can update frequency, show their name and unfollow',async({page})=>{
+  const actions=await forums(page);
+  await page.getByRole('link',{name:topic.title}).click();
+  const button=page.locator('#follow-topic');
+  await button.click();
+  const dialog=page.getByRole('dialog',{name:'Follow '+topic.title});
+  await expect(dialog.getByLabel('One notification per week')).toBeChecked();
+  await dialog.getByLabel('Let others see').check();
+  await dialog.getByRole('button',{name:'Follow',exact:true}).click();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#reply-follow')).toBeChecked();
+  expect(actions[0]).toEqual({action:'follow',id:15,following:true,frequency:'weekly',publicly:true});
+  await button.click();
+  await expect(dialog.getByRole('link',{name:'Reader'})).toHaveAttribute('href','/forums/#member/reader-profile');
+  await dialog.getByLabel('One notification per day').check();
+  await dialog.getByText('Save changes').click();
+  await expect(dialog.getByRole('alert')).toHaveText('Unable to save this choice.');
+  await dialog.getByLabel('No notifications').check();
+  await dialog.getByText('Save changes').click();
+  await expect(dialog).toHaveCount(0);
+  await button.click();
+  await expect(dialog.getByLabel('No notifications')).toBeChecked();
+  await dialog.getByRole('button',{name:'Unfollow'}).click();
+  await expect(button).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#reply-follow')).not.toBeChecked();
+  expect(actions.at(-1)).toEqual({action:'follow',id:15,following:false});
+  await button.click();
+  await expect(dialog.getByLabel('One notification per week')).toBeChecked();
+  await expect(dialog.getByLabel('Let others see')).not.toBeChecked();
+});
+
+test('mobile forum follow and global notification settings stay distinct',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  const actions=await forums(page);
+  const button=page.locator('#follow-category');
+  await button.click();
+  const dialog=page.getByRole('dialog',{name:'Follow General Discussion'});
+  await dialog.getByLabel('A notification for each new topic').check();
+  await dialog.getByText('Follow',{exact:true}).click();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  expect(actions[0]).toEqual({action:'categoryFollow',id:1,following:true,frequency:'immediate',publicly:false});
+  await button.click();
+  expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await dialog.getByRole('link',{name:'Notification Settings'}).click();
+  await expect(page).toHaveURL(/\/account\/#notifications$/);
+  const settings=page.locator('#follow-preferences');
+  await expect(settings.getByLabel('Send me')).toHaveValue('weekly');
+  await settings.getByLabel('Send me').selectOption('none');
+  await settings.getByLabel('Show my name').check();
+  await settings.getByRole('button',{name:'Save settings'}).click();
+  await expect(settings.getByRole('status')).toHaveText('Settings saved.');
+  expect(actions.at(-1)).toEqual({action:'followPreferences',frequency:'none',publicly:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('mobile forum avatars show centered initials, with uploaded photos taking precedence',async({page},testInfo)=>{
+  await page.setViewportSize({width:390,height:844});
+  await forums(page);
+  const listImage=page.locator('.forum-topic-avatar img').first();
+  await expect(listImage).toBeVisible();
+  const source=await listImage.getAttribute('src');
+  expect(decodeURIComponent(source)).toContain('>P</text>');
+  await listImage.evaluate(img=>img.decode());
+  await page.getByRole('link',{name:topic.title}).click();
+  const profile=page.locator('.forum-post-author .issue-avatar img').first();
+  await expect(profile).toHaveAttribute('src',source);
+  await profile.evaluate(img=>img.decode());
+  await page.screenshot({path:testInfo.outputPath('initial.png')});
+  const url='/assets/news/navigation-logo-456.webp';
+  const fallback=await page.evaluate(url=>{
+    const group=document.createElement('div');
+    group.innerHTML=window.DragonIssueMedia.avatar('marklcfc',url);
+    return group.querySelector('img').getAttribute('src');
+  },url);
+  expect(fallback).toBe(url);
+});

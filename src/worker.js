@@ -40,7 +40,7 @@ export default {
     const arenaLobby = u.pathname === '/api/arena-lobby';
     const profileCover = u.pathname.startsWith('/api/covers/');
     const communityRoute = profileCover || arenaLobby || arenaReport || u.pathname === '/api/admin/arena-reports' ||
-      u.pathname === '/api/decks' || u.pathname === '/api/forum' || u.pathname.startsWith('/api/forum/images') || u.pathname.startsWith('/api/auth/') || u.pathname.startsWith('/api/avatars/');
+      u.pathname === '/api/decks' || u.pathname === '/api/forum' || u.pathname.startsWith('/api/forum/images') || u.pathname.startsWith('/api/forum/message-images') || u.pathname.startsWith('/api/auth/') || u.pathname.startsWith('/api/avatars/');
     if (communityRoute) {
       if (profileCover ? !['GET','HEAD'].includes(req.method) : !['GET','POST'].includes(req.method)) return json({error:'Method not allowed.'},405);
       if ((req.method === 'POST' || (arenaLobby && req.headers.has('Origin'))) && req.headers.get('Origin') !== u.origin)

@@ -17,6 +17,7 @@ const profile=id=>'#member/'+encodeURIComponent(id);
 const avatar=m=>window.DragonIssueMedia.avatar(m.author,m.avatar_url,m.avatar_color);
 const paths={
   compose:'M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18 3l3 3-10 10-4 1 1-4Z',
+  attach:'M21 10 11 20a6 6 0 1 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 1 1-3-3l9-9',
   down:'m6 9 6 6 6-6', back:'m15 6-6 6 6 6',
   person:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 6 0 0 1 16 0v2Z',
   folder:'M3 5h6l2 2h10v13H3Z', trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
@@ -49,8 +50,8 @@ function activityTime(value){
   return `<time datetime="${esc(value)}" title="${esc(date(value))}">${size?Math.floor(minutes/size)+' '+unit:'Now'}</time>`;
 }
 
-// Conversations are one per member. Use the first visible line for the
-// subject and skip quoted material when previewing the latest reply.
+// Conversations are one per member. Older threads may lack a subject.
+// Skip quoted material when previewing the latest reply.
 function excerpt(value){
   const text=plainMentions(value).trim();
   return (text.replace(/^>.*$/gm,'').trim()||text).replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1')
@@ -62,7 +63,7 @@ function inbox(data,folder,page,options){
   const entries=data.conversations.map(c=>{
     const opening=excerpt(c.first_body).split('\n')[0],body=excerpt(c.body);
     const replies=c.reply_count??0;
-    const title=opening&&replies?opening:'Conversation with '+c.author;
+    const title=c.subject||(opening&&replies?opening:'Conversation with '+c.author);
     const match=q&&scope!=='members'?body.toLowerCase().indexOf(q.toLowerCase()):-1;
     const start=Math.max(0,match-36);
     const preview=(start?'…':'')+body.slice(start,start+250);
@@ -212,25 +213,214 @@ function conversation(data,back){
   </form>`}`;
 }
 
-function bindSearch(root,myId,current){
-  const dialog=root.querySelector('#pm-compose'), form=dialog.querySelector('form');
-  const results=dialog.querySelector('#member-results');
-  root.querySelector('.pm-top .pm-compose').onclick=()=>dialog.showModal();
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    const q=form.elements.q.value.trim();
+function bindRecipient(form,myId,current){
+  const input=form.elements.recipient,chip=form.querySelector('.pm-chip');
+  const results=form.querySelector('#member-results'),notice=form.querySelector('.pm-lookup-status');
+  let selected=null,members=[],active=-1,version=0,timer;
+  function clear(){
+    version++;
+    clearTimeout(timer);
+    active=-1;
+    members=[];
+    results.hidden=true;
+    results.replaceChildren();
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+    notice.textContent='';
+  }
+  function highlight(index){
+    active=index;
+    [...results.children].forEach((option,i)=>option.setAttribute('aria-selected',String(i===active)));
+    const row=results.children[index];
+    input.setAttribute('aria-activedescendant',row.id);
+    row.scrollIntoView({block:'nearest'});
+  }
+  function choose(person){
+    clear();
+    selected=person;
+    input.value='';
+    input.hidden=input.disabled=!!selected;
+    chip.hidden=!selected;
+    chip.innerHTML=selected?'<span>'+esc(person.author)+'</span>'+icon('close'):'';
+    chip.setAttribute('aria-label',selected?'Remove '+person.author:'Remove recipient');
+    (selected?form.elements.subject:input).focus();
+  }
+  function lookup(){
+    clear();
+    const q=input.value.trim(),request=version;
+    input.setCustomValidity(q?'Select a member from the list.':'');
     if(!q)return;
-    results.textContent='Searching…';
-    await submit(form,async()=>{
-      const {members}=await api({view:'mentionMembers',q});
-      if(!current()||!dialog.open)return;
-      results.innerHTML=members.filter(m=>m.member_id!==myId).map(m=>
-        `<a href="${threadLink(m.member_id)}">${avatar(m)}${esc(m.author)}</a>`
-      ).join('')||'No members found.';
-    });
+    timer=setTimeout(async()=>{
+      if(!current()||request!==version)return;
+      notice.textContent='Searching…';
+      try{
+        const data=await api({view:'messageMembers',q});
+        if(!current()||request!==version)return;
+        members=data.members.filter(m=>m.member_id!==myId&&!m.banned&&!m.blocked);
+        notice.textContent=members.length?'':'No members found.';
+        results.innerHTML=members.map((m,i)=>`<div role="option" id="pm-match-${i}" aria-selected="false">
+          ${avatar(m)}<span><strong>${esc(m.author)}</strong>${m.member_group?'<small>'+esc(m.member_group)+'</small>':''}</span></div>`).join('');
+        results.hidden=!members.length;
+        input.setAttribute('aria-expanded',String(!!members.length));
+      }catch(error){
+        if(current()&&request===version)notice.textContent=error.message;
+      }
+    },150);
+  }
+  input.oninput=lookup;
+  input.onfocus=lookup;
+  input.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'&&(members.length||notice.textContent)){
+      e.preventDefault();clear();return;
+    }
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(members.length)choose(members[Math.max(0,active)]);
+      else input.reportValidity();
+      return;
+    }
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    if(!members.length){lookup();return;}
+    const step=e.key==='ArrowDown'?1:-1;
+    highlight(active<0?(step===1?0:members.length-1):(active+step+members.length)%members.length);
   };
-  results.onclick=e=>{if(e.target.closest('a'))dialog.close();};
-  dialog.onclose=()=>{form.reset();results.textContent='';form.querySelector('[data-status]').textContent='';};
+  results.onmousedown=e=>e.preventDefault();
+  results.onclick=e=>{
+    const option=e.target.closest('[role=option]');
+    if(option)choose(members[[...results.children].indexOf(option)]);
+  };
+  form.addEventListener('focusin',e=>{if(e.target!==input)clear();});
+  form.onpointerdown=e=>{if(e.target!==input&&!results.contains(e.target))clear();};
+  chip.onclick=()=>choose(null);
+  return ()=>selected?.member_id;
+}
+
+const privateImageId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id);
+function attachments(ids){
+  const links=(ids||[]).filter(privateImageId).map((id,i)=>{
+    const url='/api/forum/message-images/'+id;
+    return `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Attached image ${i+1}" loading="lazy"></a>`;
+  });
+  return links.length?'<div class="pm-images">'+links.join('')+'</div>':'';
+}
+
+// Keep drafts local. A failed Send may reuse only this draft's own private uploads.
+function privateImages(form,myId,current){
+  const picker=form.querySelector('[type=file]'),drop=form.querySelector('.pm-attach');
+  const previews=form.querySelector('.pm-images'),status=form.querySelector('[data-status]');
+  const images=[];
+  let processing=false;
+  async function add(files){
+    if(processing||form.dataset.busy||!files.length)return;
+    if(images.length+files.length>4){status.textContent='Attach up to four images.';return;}
+    processing=true;
+    status.textContent='Preparing images…';
+    try{
+      for(const file of files){
+        const src=await window.DragonIssueMedia.compress(file);
+        if(!current())return;
+        const image={src};
+        images.push(image);
+        const tile=document.createElement('button'),preview=document.createElement('img');
+        tile.type='button';tile.setAttribute('aria-label','Remove '+file.name);
+        preview.src=src;preview.alt='';
+        tile.innerHTML=icon('close');tile.prepend(preview);
+        tile.onclick=()=>{images.splice(images.indexOf(image),1);tile.remove();status.textContent='';};
+        previews.append(tile);
+      }
+      status.textContent='';
+    }catch(error){status.textContent=error.message;}
+    finally{processing=false;}
+  }
+  drop.onclick=()=>picker.click();
+  picker.onchange=()=>{add([...picker.files]);picker.value='';};
+  form.ondragover=e=>{
+    if(!e.dataTransfer.types.includes('Files'))return;
+    e.preventDefault();
+    drop.classList.add('is-dragging');
+  };
+  form.ondragleave=e=>{if(!form.contains(e.relatedTarget))drop.classList.remove('is-dragging');};
+  form.ondrop=e=>{
+    e.preventDefault();
+    drop.classList.remove('is-dragging');
+    add([...e.dataTransfer.files]);
+  };
+  return async()=>{
+    if(processing)throw new Error('Please wait for the images to finish processing.');
+    for(const image of images){
+      if(image.id||!current())continue;
+      status.textContent='Uploading images…';
+      const response=await fetch('/api/forum/message-images',{
+        method:'POST',credentials:'same-origin',signal:AbortSignal.timeout(60000),
+        headers:{'Content-Type':'image/jpeg','X-Forum-Member':myId},
+        body:Uint8Array.from(atob(image.src.split(',')[1]),c=>c.charCodeAt(0))
+      });
+      const data=await response.json();
+      if(!response.ok||!privateImageId(data.id))throw new Error(data.error||'Unable to attach this image.');
+      image.id=data.id;
+    }
+    return images.map(image=>image.id);
+  };
+}
+
+function bindCompose(root,myId,current,openEditor,sent){
+  const dialog=root.querySelector('#pm-compose');
+  dialog.oncancel=e=>{if(dialog.querySelector('form[data-busy]'))e.preventDefault();};
+  dialog.onclose=()=>dialog.querySelector('form')?.remove();
+  root.querySelector('.pm-top .pm-compose').onclick=()=>{
+    const form=document.createElement('form');
+    form.setAttribute('data-private-message','');
+    const label=(id,name)=>`<label for="${id}">${name}<span aria-hidden="true">Required</span></label>`;
+    form.innerHTML=`<div class="pm-field">
+      ${label('pm-to','To')}
+      <div class="pm-recipient">
+        <input id="pm-to" type="text" name="recipient" role="combobox" aria-autocomplete="list" aria-controls="member-results"
+          aria-expanded="false" maxlength="80" required autofocus autocomplete="off" placeholder="Type a member’s name">
+        <button type="button" class="pm-chip" hidden></button>
+        <div id="member-results" role="listbox" aria-label="Matching members" hidden></div>
+      </div>
+      <div class="pm-lookup-status" role="status"></div>
+    </div>
+    <div class="pm-field">
+      ${label('pm-subject','Subject')}
+      <input id="pm-subject" name="subject" required maxlength="160" autocomplete="off">
+    </div>
+    <div class="pm-field">
+      ${label('pm-body','Message')}
+      <textarea id="pm-body" name="body" required maxlength="5000" rows="5"></textarea>
+      <input type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Attach private images">
+      <button type="button" class="pm-attach">${icon('attach')}<span>Drop images or <u>choose files…</u></span>${icon('folder')}</button>
+      <div class="pm-images"></div>
+      <p data-status role="status" tabindex="-1"></p>
+    </div>
+    <div class="pm-send"><button type="submit" class="pm-action pm-compose">Send</button></div>`;
+    const active=()=>current()&&form.isConnected&&dialog.open;
+    const recipient=bindRecipient(form,myId,active);
+    const upload=privateImages(form,myId,active);
+    const {body,subject}=form.elements;
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const member=recipient();
+      if(!member||!active())return;
+      await submit(form,async()=>{
+        if(!subject.value.trim()||!body.value.trim())throw new Error('Enter a subject and message.');
+        body.readOnly=subject.readOnly=true;
+        try{
+          const attachments=await upload();
+          if(!active())return;
+          await api({},{action:'messageSend',member,expectedMemberId:myId,subject:subject.value.trim(),body:body.value.trim(),attachments});
+        }finally{body.readOnly=subject.readOnly=false;}
+        if(!active())return;
+        dialog.close();
+        sent(member);
+      });
+    };
+    dialog.append(form);
+    dialog.showModal();
+    openEditor(form);
+  };
 }
 
 export async function renderMessenger(root,params,current,quotes){
@@ -263,27 +453,25 @@ export async function renderMessenger(root,params,current,quotes){
     ${member?conversation(data,esc(back)):inbox(data,folder,page,options)}
     <dialog class="pm-dialog" id="pm-compose" aria-labelledby="pm-compose-title">
       <div class="pm-heading"><h3 id="pm-compose-title">Compose New</h3><button type="button" data-close aria-label="Close">${icon('close')}</button></div>
-      <form id="member-search">
-        <label>New message to<input name="q" type="search" placeholder="Search members" maxlength="80" required autofocus></label>
-        <button class="pm-action pm-compose">Find member</button>
-        <p data-status role="alert"></p>
-      </form>
-      <div id="member-results" aria-live="polite"></div>
     </dialog>
     <dialog id="pm-options" class="pm-dialog" aria-label="${member?'Conversation':'Message list'} options"></dialog>
   </div>`;
   root.querySelector('.pm-folder select').onchange=e=>{location.hash=listLink(e.target.value);};
   for(const dialog of root.querySelectorAll('.pm-dialog')){
     dialog.addEventListener('click',e=>{
+      if(dialog.querySelector('form[data-busy]'))return;
       if(e.target.closest('[data-close]'))dialog.close();
       if(e.target!==dialog)return;
       const rect=dialog.getBoundingClientRect();
       if(e.clientY<rect.top||e.clientY>rect.bottom||e.clientX<rect.left||e.clientX>rect.right)dialog.close();
     });
   }
-  bindSearch(root,data.myMemberId,current);
-  if(member)bindConversation(root,member,data,before,current,quotes,threadLink(member,folder,page,options));
-  else bindInbox(root,data,folder,options,current,()=>renderMessenger(root,params,current,quotes));
+  const refresh=member&&bindConversation(root,member,data,before,current,quotes,threadLink(member,folder,page,options));
+  if(!member)bindInbox(root,data,folder,options,current,()=>renderMessenger(root,params,current,quotes));
+  bindCompose(root,data.myMemberId,current,quotes.openEditor,peer=>{
+    if(member===peer&&!before)refresh();
+    else location.hash=threadLink(peer);
+  });
 }
 
 
@@ -383,7 +571,9 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
             <div class="forum-action-menu"><button type="button" data-copy="${row.id}">Copy message</button></div>
           </details>
         </div>
+        ${row.subject?`<h3 class="pm-subject">${esc(row.subject)}</h3>`:''}
         <div class="forum-rich">${rich(row.body)}</div>
+        ${attachments(row.attachments)}
         ${form?quoteControls(row,'message'):''}
       </article>`;
     }).join('');
@@ -452,4 +642,12 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     if(current())setTimeout(poll,15000);
   }
   if(!before)setTimeout(poll,15000);
+  return async()=>{
+    try{
+      await refresh();
+      thread.scrollTop=thread.scrollHeight;
+    }catch{
+      if(current())root.querySelector('.pm-feedback').textContent='Message sent. Reload to see the latest replies.';
+    }
+  };
 }

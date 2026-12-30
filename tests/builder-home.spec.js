@@ -39,6 +39,8 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await expect(page.locator('#public-tab')).toHaveAttribute('aria-current','page');
  await expect(page.locator('.pd-status')).toContainText('No public decks yet.');
  await page.locator('#builder-tab').click();
+ await page.locator('#library-dialog [value=expanded]').check();
+ await page.locator('#library-submit').click();
  await expect(page.locator('#builder-view')).toBeVisible();
  if(width<800)await page.locator('#cards-tab').click();
  await expect(page.locator('#card-grid article').first()).toBeVisible();

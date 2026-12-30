@@ -459,7 +459,7 @@ test('mobile topic shortcuts, post links and share sheet stay on the current dis
   const menu=page.locator('#reply-12 .forum-post-actions');
   await menu.locator('summary').click();
   await menu.getByText('Share this post').click();
-  await expect(sheet.locator('.share-copy')).toContainText(url+'?reply=12');
+  await expect(sheet.getByLabel('Share link')).toHaveValue(url+'?reply=12');
   await sheet.locator('.share-more').click();
   await expect(sheet).toHaveCount(0);
   expect(await page.evaluate(()=>window.shareRequest.url)).toBe(url+'?reply=12');
@@ -486,7 +486,7 @@ test('mobile topic shortcuts, post links and share sheet stay on the current dis
   await page.locator('#jump-to-reply').click();
   await expect(page.locator('#reply-body')).toBeFocused();
   await page.setViewportSize({width:1280,height:800});
-  await expect(share).toBeHidden();
+  await expect(share).toBeVisible();
   await expect(page.locator('#follow-topic')).toBeVisible();
   expect(writes).toEqual([]);
 });

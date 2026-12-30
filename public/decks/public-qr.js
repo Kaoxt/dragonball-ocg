@@ -43,14 +43,14 @@ export function qrPanel(id,deck){
   const actions=element('div','pd-qr-actions');
   const add=link('Add to My Decks','/decks/?view=library&copy='+encodeURIComponent(id),'pd-qr-add');
   const tip=element('p','pd-qr-tip');
-  tip.append('Have a PNG? ',link('Import deck image','/decks/?view=library&import=1'));
+  tip.append('Have a PNG? ',link('Import QR Code','/decks/?view=library&import=1'));
   const info=element('div','pd-qr-info');
   info.append(element('h3','','Deck QR code'),status,actions,tip);
   panel.append(info);
   async function render(){
     status.replaceChildren('Creating QR code…');
     try{
-      const {drawDeckQR}=await import('./deck-image.js?v=20261228-avatars');
+      const {drawDeckQR}=await import('./deck-image.js?v=20261231-folders');
       const canvas=await drawDeckQR(deck);
       const img=element('img','pd-qr-image');
       img.src=canvas.toDataURL('image/png');

@@ -1,13 +1,15 @@
+import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
 import {issueCategoryFlag, issueStatus, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion } from './deck-discussions.js';
 import { isForumStaff, reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
-import { unreadMessages, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk } from './forum-messages.js';
+import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
 import { NEWS_CATEGORIES } from '../../public/forum/format.js';
-import { preparePost, newTopicNotifications, mentionInsert, syncMentionVisibility, notifications, unreadNotifications } from './forum-mentions.js';
+import { preparePost, mentionInsert, syncMentionVisibility, notifications, unreadNotifications } from './forum-mentions.js';
 import { limitForumWrites, forumHandle, forumInput, releaseUrl, IssueError, textField, id, page, requireAdmin, memberSelect, memberJoin, counts, selfMember, ensureMember, mayPost, validCategory } from './forum.js';
 import { markForumRead, markTopicRead, topicUnreadSql } from './forum-reads.js';
+import { advancedSearch } from './forum-search.js';
 import { previousLogin } from './session.js';
 import { memberOnline } from './arena-chat.js';
 const canEdit=(post,member,admin)=>admin||!!member&&!member.banned&&!post.hidden&&member.id===post.member_id&&Date.now()-Date.parse(post.created_at)<86400000;
@@ -146,16 +148,23 @@ function listQuery(q,session,me,admin,lastLogin){
   if(!Object.hasOwn(topicSorts,sort)||!['asc','desc'].includes(direction))throw new IssueError('Invalid topic sort.');
   const order=direction==='asc'?'ASC':'DESC';
   const filters=[],values=[],member=me?.id||'';
+  const advanced=q.get('advanced')==='1';
   if(q.get('moderation')==='1')requireAdmin(admin);
-  else filters.push('t.hidden=0');
+  if(advanced||q.get('moderation')!=='1')filters.push('t.hidden=0');
   if(q.get('category')){filters.push('t.category_id=?');values.push(id(q.get('category')));}
   if(q.has('issue')){
     if(!validIssueStatus(q.get('issue')))throw new IssueError('Invalid issue status.');
     filters.push(issueStatus+'=?');
     values.push(q.get('issue'));
   }
-  const search=(q.get('q')||'').trim().slice(0,100);
-  if(search){filters.push('instr(lower(t.title),lower(?))>0');values.push(search);}
+  const search=advanced?advancedSearch(q,replyCount,latestPostedAt):null;
+  if(search){
+    filters.push(...search.filters);
+    values.push(...search.values);
+  }else{
+    const title=(q.get('q')||'').trim().slice(0,100);
+    if(title){filters.push('instr(lower(t.title),lower(?))>0');values.push(title);}
+  }
   const filter=q.get('filter')||'all';
   if(!session&&['mine','participated','followed','unread'].includes(filter))throw new IssueError('Sign in to use this filter.',401);
   switch(filter){
@@ -176,9 +185,11 @@ function listQuery(q,session,me,admin,lastLogin){
   const since=lastReplyCutoff(q,lastLogin);
   if(since){filters.push(latestPostedAt+'>=?');values.push(since);}
   const where=filters.length?'WHERE '+filters.join(' AND '):'';
+  const needsLatest=since||search?.needsLatest;
   return {
-    where,values,countJoin:since?lastReplyJoin:'',pageJoin:since||sort==='updated'?lastReplyJoin:'',
-    sortKey:topicSorts[sort],orderBy:`t.pinned DESC,sort_key ${order},t.id ${order}`
+    where,values,countJoin:needsLatest?lastReplyJoin:'',pageJoin:needsLatest||sort==='updated'?lastReplyJoin:'',
+    advanced,post:search?.post,
+    sortKey:topicSorts[sort],orderBy:`${advanced?'':'t.pinned DESC,'}sort_key ${order},t.id ${order}`
   };
 }
 export const onRequestGet = context => forumHandle(context,false,async({db,session,admin,reply})=>{
@@ -187,6 +198,14 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   const isNews=['news','latestNews','newsTopic','newsLegacy'].includes(view);
   const legacyId=isNews?await importLegacyNews(db):null;
   const me=await selfMember(db,session);
+  if(view==='followPreferences'){
+    if(!session)throw new IssueError('Sign in to view notification preferences.',401);
+    return reply(followPreferences(db,me));
+  }
+  if(view==='messageMembers'){
+    if(!session)throw new IssueError('Sign in to find message recipients.',401);
+    return reply(messageMembers(db,me,q.get('q')));
+  }
   if(view==='messages'){if(!session)throw new IssueError('Sign in to view messages.',401);return reply(await messageView(db,me,q));}
   const staff=isForumStaff(session,me);
   if(view==='reports'){
@@ -246,7 +265,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     const after=q.get('reply')?id(q.get('reply'))-1:Math.max(0,Number(q.get('after'))||0);
     const rows=(await db.prepare(`SELECT t.id,t.body,t.created_at,t.edited_at,t.edit_hidden,t.hidden,${memberSelect},${memberGroup},${memberLikes},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count FROM forum_replies t ${memberJoin} WHERE t.topic_id=? AND t.id>? ${admin?'':'AND t.hidden=0'} ORDER BY t.id LIMIT 21`).bind(topic.id,after).all()).results;
     const visible=rows.slice(0,20);
-    const follow=await db.prepare('SELECT COUNT(*) AS follower_count,COALESCE(MAX(CASE WHEN member_id=? THEN 1 ELSE 0 END),0) AS following FROM forum_follows WHERE topic_id=?').bind(me?.id||'',topic.id).first();
+    const follow=followState(db,me,topic.id,false);
     if(session&&!topic.hidden&&(!q.has('after')||visible.length)){
       const through=visible.filter(r=>!r.hidden).at(-1)?.id||0;
       await markTopicRead(db,session.id,topic.id,through,follow.following?me?.id:null);
@@ -278,7 +297,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   }
   if(view!=='list')throw new IssueError('Not found.',404);
   const lastLogin=await previousLogin(db,session);
-  const {where,values,countJoin,pageJoin,sortKey,orderBy}=listQuery(q,session,me,admin,lastLogin);
+  const {where,values,countJoin,pageJoin,sortKey,orderBy,advanced,post}=listQuery(q,session,me,admin,lastLogin);
   const pagination=await topicPages(db,`FROM forum_topics t ${countJoin} ${where}`,values,current);
   const viewer=session?[session.id,me?.id||'']:[];
   // Rank lightweight IDs first so deep pages only load author statistics
@@ -287,14 +306,15 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     SELECT t.id,${sortKey} AS sort_key FROM forum_topics t ${pageJoin}
     ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?
   )
-  SELECT ${session?topicUnreadSql:'0'} AS unread,${topicFieldsFrom}
+  SELECT ${session?topicUnreadSql:'0'} AS unread,${post?'NULLIF('+post.sql+',0) AS matched_reply_id,':''}${topicFieldsFrom}
   JOIN topic_page ON topic_page.id=t.id ORDER BY ${orderBy}`)
-    .bind(...values,pagination.pageSize,(pagination.page-1)*pagination.pageSize,...viewer).all()).results;
+    .bind(...values,pagination.pageSize,(pagination.page-1)*pagination.pageSize,...viewer,...(post?.values||[])).all()).results;
   const categoryId=q.get('category')?id(q.get('category')):null;
-  const categoryFollow=categoryId?await db.prepare('SELECT COUNT(*) AS follower_count,COALESCE(MAX(CASE WHEN member_id=? THEN 1 ELSE 0 END),0) AS following FROM forum_category_follows WHERE category_id=?').bind(me?.id||'',categoryId).first():null;
+  const categoryFollow=categoryId?followState(db,me,categoryId,true):null;
   const forums=categoryId?await categoryOverview(db,session,me,categoryId):await categories(db);
   // Bodies are not needed on list pages.
-  return reply({...common,categoryFollow,lastLogin,categories:forums,topics:rows.map(({body,...t})=>t),...pagination});
+  const topics=rows.map(({body,...t})=>advanced?{...t,updated_at:t.latest_posted_at}:t);
+  return reply({...common,categoryFollow,lastLogin,categories:forums,topics,...pagination});
 });
 export const onRequestPost = context => forumHandle(context,true,async({db,session,admin,reply})=>{
   const data=await forumInput(context.request);
@@ -336,6 +356,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     const member=await selfMember(db,session);
     const writes=[];
     if(member){
+      deliverDigests(db,member);
       const now=new Date().toISOString(),chunks=all?[[]]:[ids.slice(0,90),ids.slice(90)].filter(chunk=>chunk.length);
       // D1 permits 100 bound parameters per statement, including timestamp/owner.
       for(const chunk of chunks)writes.push(db.prepare(`UPDATE forum_notifications SET read_at=? WHERE recipient_id=? AND read_at IS NULL ${all?'':`AND id IN (${chunk.map(()=>'?').join(',')})`}`).bind(now,member.id,...chunk));
@@ -351,27 +372,11 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     await markForumRead(db,session.id,id(data.id));
     return reply({ok:true});
   }
-  if(action==='categoryFollow'){
-    if(typeof data.following!=='boolean')throw new IssueError('Invalid follow setting.');
-    const categoryId=id(data.id),target=await db.prepare('SELECT id FROM forum_categories WHERE id=?').bind(categoryId).first();
-    if(!target)throw new IssueError('Forum not found.',404);
+  if(['follow','categoryFollow','followPreferences'].includes(action)){
     const member=await ensureMember(db,session,context.env,data.profileId);
     if(member.banned&&!admin)throw new IssueError('Posting is disabled for this account.',403);
-    if(data.following)await db.prepare('INSERT OR IGNORE INTO forum_category_follows(category_id,member_id) VALUES(?,?)').bind(categoryId,member.id).run();
-    else await db.prepare('DELETE FROM forum_category_follows WHERE category_id=? AND member_id=?').bind(categoryId,member.id).run();
-    const count=await db.prepare('SELECT COUNT(*) AS n FROM forum_category_follows WHERE category_id=?').bind(categoryId).first();
-    return reply({following:data.following,follower_count:count.n});
-  }
-  if(action==='follow'){
-    if(typeof data.following!=='boolean')throw new IssueError('Invalid follow setting.');
-    const topicId=id(data.id),target=await db.prepare('SELECT hidden FROM forum_topics WHERE id=?').bind(topicId).first();
-    if(!target||target.hidden)throw new IssueError('Discussion not found.',404);
-    const member=await ensureMember(db,session,context.env,data.profileId);
-    if(member.banned&&!admin)throw new IssueError('Posting is disabled for this account.',403);
-    if(data.following)await db.prepare('INSERT OR IGNORE INTO forum_follows(topic_id,member_id,last_read_reply) SELECT ?,?,COALESCE(MAX(id),0) FROM forum_replies WHERE topic_id=?').bind(topicId,member.id,topicId).run();
-    else await db.prepare('DELETE FROM forum_follows WHERE topic_id=? AND member_id=?').bind(topicId,member.id).run();
-    const count=await db.prepare('SELECT COUNT(*) AS n FROM forum_follows WHERE topic_id=?').bind(topicId).first();
-    return reply({following:data.following,follower_count:count.n});
+    if(action==='followPreferences')return reply(followPreferences(db,member,data));
+    return reply(updateFollow(db,member,id(data.id),action==='categoryFollow',data));
   }
   if(action==='like'){
     if(!['topic','reply'].includes(data.kind)||typeof data.liked!=='boolean')throw new IssueError('Invalid like.');
@@ -503,12 +508,23 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   }
   await mayPost(db,member,admin);
   const now=new Date().toISOString(),since=new Date(Date.now()-86400000).toISOString();
+  function publish(insert,kind,parentId,after) {
+    return db.transaction(()=>{
+      const result=insert.run();
+      if(!result.meta.changes)return result;
+      const postId=result.meta.last_row_id;
+      mentionInsert(db,{kind,postId,actorId:member.id,recipients,quoted,createdAt:now})?.run();
+      recordFollows(db,kind,postId,member.id,parentId || postId,now);
+      after?.run();
+      return result;
+    });
+  }
   if(action==='topic'){
     const category=await validCategory(db,data.categoryId,admin);
     if(githubUrl&&category!==ANNOUNCEMENTS_ID)throw new IssueError('GitHub release links are only available for Announcements.');
     const label=categoryForPost(data.newsCategory,category,admin);
     const insert=db.prepare(`INSERT INTO forum_topics(member_id,category_id,title,body,created_at,updated_at,github_release_url,news_category) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM forum_topics WHERE member_id=? AND created_at>?)<10 AND EXISTS(SELECT 1 FROM forum_members WHERE id=? AND (banned=0 OR ?=1)) AND EXISTS(SELECT 1 FROM forum_settings WHERE posting_open=1 OR ?=1) AND EXISTS(SELECT 1 FROM forum_categories WHERE id=? AND archived=0 AND ((read_only=0 AND id!=4) OR ?=1))`).bind(member.id,category,title,body,now,now,githubUrl,label,member.id,since,member.id,+admin,+admin,category,+admin);
-    const [result]=await db.batch([insert,newTopicNotifications(db,recipients,quoted)]);
+    const result=publish(insert,'topic');
     if(!result.meta.changes)throw new IssueError('Unable to post: the forum settings changed or you reached the limit of 10 topics per day.',429);
     return reply({id:result.meta.last_row_id},201);
   }
@@ -516,8 +532,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   if(!topic||topic.hidden)throw new IssueError('Discussion not found.',404);
   if(topic.locked&&!admin)throw new IssueError('This discussion is locked.',409);
   const insert=db.prepare(`INSERT INTO forum_replies(topic_id,member_id,body,created_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM forum_replies WHERE member_id=? AND created_at>?)<50 AND EXISTS(SELECT 1 FROM forum_topics WHERE id=? AND hidden=0 AND (locked=0 OR ?=1)) AND EXISTS(SELECT 1 FROM forum_members WHERE id=? AND (banned=0 OR ?=1)) AND EXISTS(SELECT 1 FROM forum_settings WHERE posting_open=1 OR ?=1)`).bind(topicId,member.id,body,now,member.id,since,topicId,+admin,member.id,+admin,+admin);
-  const notification=mentionInsert(db,{kind:'reply',actorId:member.id,recipients,quoted,createdAt:now,newPost:true});
-  const [result]=await db.batch([insert,...(notification?[notification]:[]),db.prepare('UPDATE forum_topics SET updated_at=(SELECT MAX(created_at) FROM forum_replies WHERE topic_id=? AND hidden=0) WHERE id=? AND updated_at<(SELECT MAX(created_at) FROM forum_replies WHERE topic_id=? AND hidden=0)').bind(topicId,topicId,topicId)]);
+  const result=publish(insert,'reply',topicId,db.prepare('UPDATE forum_topics SET updated_at=(SELECT MAX(created_at) FROM forum_replies WHERE topic_id=? AND hidden=0) WHERE id=? AND updated_at<(SELECT MAX(created_at) FROM forum_replies WHERE topic_id=? AND hidden=0)').bind(topicId,topicId,topicId));
   if(!result.meta.changes)throw new IssueError('Unable to reply: the discussion settings changed or you reached the limit of 50 replies per day.',429);
   return reply({id:result.meta.last_row_id},201);
 });

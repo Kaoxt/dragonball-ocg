@@ -1,3 +1,4 @@
+import { messageImageRequest } from '../src/community/message-images.js';
 import { arenaReportsSchema, arenaReportsRequest } from '../src/community/arena-reports.js';
 import {decksRequest} from '../src/community/decks-api.js';
 import { coverRequest, COVER_LIMIT } from '../src/community/profile-cover.js';
@@ -1101,6 +1102,68 @@ async function imageFixture() {
  f.image=(url,who)=>forumImageRequest(new Request('https://dragonball.test'+url,{headers:{Cookie:f.cookies[who]||''}}),f.env);
  return f;
 }
+test('message images stay private to participants and respect per-reader deletion',async()=>{
+ const f=await imageFixture();
+ await f.register('alice');
+ const sender=(await f.auth('alice','session')).data.user.memberId;
+ await f.register('bobby');
+ const peer=(await f.auth('bobby','session')).data.user.memberId;
+ await f.register('staff');
+ const admin=(await f.auth('staff','session')).data.user.memberId;
+ const db=f.env.DB;
+ db.prepare("UPDATE auth_accounts SET role='admin' WHERE id=(SELECT user_id FROM forum_members WHERE id=?)").bind(admin).run();
+ const endpoint='https://dragonball.test/api/forum/message-images';
+ const jpeg=Buffer.from([255,216,255,224,0,2,255,217]);
+ const upload=(who,member,bytes=jpeg,origin='https://dragonball.test')=>messageImageRequest(new Request(endpoint,{
+   method:'POST',headers:{Origin:origin,Cookie:f.cookies[who]||'','Content-Type':'image/jpeg','X-Forum-Member':member},body:bytes
+ }),f.env);
+ const get=(who,id)=>messageImageRequest(new Request(endpoint+'/'+id,{headers:{Cookie:f.cookies[who]||''}}),f.env);
+ assert.equal((await upload(null,sender)).status,401);
+ assert.equal((await upload('alice',peer)).status,409);
+ assert.equal((await upload('alice',sender,jpeg,'https://other.test')).status,403);
+ assert.equal((await upload('alice',sender,Buffer.alloc(FORUM_IMAGE_LIMIT+1))).status,413);
+ assert.equal((await upload('alice',sender,Buffer.from('<svg>'))).status,400);
+ const uploaded=await upload('alice',sender);
+ assert.equal(uploaded.status,201);
+ const {id}=await uploaded.json();
+ assert.equal((await get('bobby',id)).status,404);
+ assert.equal((await f.image('/api/forum/images/'+id,'staff')).status,404);
+ const send=await f.forum('alice',{action:'messageSend',expectedMemberId:sender,member:peer,body:'A play',subject:'Deck advice',attachments:[id]});
+ assert.equal(send.status,201);
+ for(const who of ['alice','bobby']){
+   const view=await get(who,id);
+   assert.equal(view.status,200);
+   assert.equal(view.headers.get('Cache-Control'),'private, no-store');
+   assert.equal(view.headers.get('Content-Type'),'image/jpeg');
+   assert.deepEqual(Buffer.from(await view.arrayBuffer()),jpeg);
+ }
+ assert.equal((await get('staff',id)).status,404);
+ assert.equal((await get(null,id)).status,401);
+ assert.equal((await f.forum('bobby',{action:'messageOptions',member:sender,deleteThrough:send.data.id})).status,200);
+ assert.equal((await get('bobby',id)).status,404);
+ assert.equal((await get('alice',id)).status,200);
+ db.prepare("UPDATE forum_members SET banned=1 WHERE id=?").bind(sender).run();
+ assert.equal((await get('alice',id)).status,403);
+});
+
+test('message attachment uploads reclaim stale drafts and roll back storage failures',async()=>{
+ const f=await imageFixture();
+ await f.register('alice');
+ const owner=(await f.auth('alice','session')).data.user.memberId;
+ const upload=()=>messageImageRequest(new Request('https://dragonball.test/api/forum/message-images',{
+   method:'POST',headers:{Origin:'https://dragonball.test',Cookie:f.cookies.alice,'Content-Type':'image/jpeg','X-Forum-Member':owner},
+   body:Buffer.from([255,216,255,224,0,2,255,217])
+ }),f.env);
+ const {id}=await (await upload()).json();
+ const deleted=[];
+ f.env.UPLOADS.delete=async keys=>deleted.push(...keys);
+ f.env.DB.prepare("UPDATE forum_message_images SET created_at='2020-01-01'").run();
+ f.env.UPLOADS.put=async()=>{throw new Error('offline')};
+ assert.equal((await upload()).status,503);
+ assert.deepEqual(deleted,['message-images/'+id]);
+ assert.equal(f.env.DB.prepare('SELECT COUNT(*) AS n FROM forum_message_images').first().n,0);
+});
+
 test('post image uploads require an active account, same origin, bounded JPEG bytes, and posting permission',async()=>{
  const f=await imageFixture();await f.register('alice');
  assert.equal((await f.upload(null)).status,401);
@@ -1552,6 +1615,88 @@ test('forum list rejects invalid sort parameters and requires a session for priv
  for(const params of [{sort:'invalid'},{direction:'sideways'},{filter:'unknown'},{lastReply:'2'},{lastReply:'today',offset:9999}]){
    assert.equal(await status(params),400,JSON.stringify(params));
  }
+});
+
+test('advanced forum search matches only public posts by the displayed author, once per topic',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('reader');
+ db.prepare(`INSERT INTO forum_members(id,user_id,author,created_at) VALUES
+   ('a','private-a','Alice','2026-01-01'),('b','private-b','OriginalName','2026-01-01')`).run();
+ db.prepare("INSERT INTO account_preferences(user_id,display_name,updated_at) VALUES('private-b','Blue Hero','2026-01-01')").run();
+ db.prepare(`INSERT INTO forum_topics(id,category_id,member_id,title,body,created_at,updated_at,hidden,pinned,view_count) VALUES
+   (1,1,'a','Red style','Energy deck','2026-05-01','2026-12-21',0,1,2),
+   (2,2,'b','Blue style','Some deck ideas','2026-08-01','2026-11-21',0,0,35),
+   (3,2,'a','Hidden secret','Energy deck','2026-08-02','2026-11-22',1,0,99)`).run();
+ db.prepare(`INSERT INTO forum_replies(id,topic_id,member_id,body,created_at,hidden) VALUES
+   (101,1,'b','Blue sword combo','2026-11-01',0),(102,1,'b','Blue sword strategy','2026-11-02',0),
+   (103,1,'a','Hidden secret','2026-12-21',1),(104,2,'a','Energy sword','2026-11-21',0),
+   (105,3,'b','Hidden secret','2026-11-22',0)`).run();
+ const list=async(params,who=null)=>{
+   const {status,data}=await f.forum(who,null,{view:'list',advanced:1,sort:'views',...params});
+   assert.equal(status,200,data.error);
+   assert.equal(data.total,data.topics.length);
+   assert.doesNotMatch(JSON.stringify(data),/Hidden secret|OriginalName|private-[ab]|"body"/);
+   return data.topics;
+ };
+ const ids=async params=>(await list(params)).map(t=>t.id);
+ assert.deepEqual(await ids({q:'sword',advanced:0}),[]); // Existing title-only search.
+ assert.deepEqual(await ids({q:'sword'}),[2,1]);
+ assert.deepEqual(await ids({q:'blue',scope:'titles'}),[2]);
+ assert.deepEqual(await ids({q:'blue',scope:'body'}),[1]);
+ assert.deepEqual(await ids({q:'RED energy'}),[1]);
+ assert.deepEqual(await ids({q:'blue energy'}),[]); // Different authors or posts cannot supply separate terms.
+ assert.deepEqual(await ids({q:'red sword',match:'any',direction:'asc'}),[1,2]);
+ assert.deepEqual(await ids({q:'sword',category:1,author:'Alice'}),[]);
+ assert.deepEqual(await ids({q:'sword',author:'OriginalName'}),[]);
+ assert.deepEqual(await ids({author:'@Blue',scope:'titles'}),[2]);
+ assert.deepEqual(await ids({q:'secret'}),[]);
+ assert.deepEqual(await ids({q:"%' OR 1=1 --"}),[]);
+ assert.deepEqual(await ids({q:'% _',match:'any'}),[]);
+ const [item]=await list({q:'blue sword',author:'@HeRo'},'reader');
+ assert.equal(item.id,1);assert.equal(item.matched_reply_id,101);
+ assert.equal(item.reply_count,2);assert.equal(item.updated_at,'2026-11-02');
+ assert.equal((await list({q:'energy',category:1}))[0].matched_reply_id,null);
+ assert.deepEqual(await ids({minReplies:2,maxReplies:2,maxViews:2}),[1]);
+ assert.deepEqual(await ids({maxReplies:1,minViews:35}),[2]);
+ assert.deepEqual(await ids({maxViews:0}),[]);
+});
+
+test('advanced date filters use creation and latest visible posts before sorting and pagination',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-31T12:00:00Z')});
+ const f=await fixture(),db=f.env.DB;
+ db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES('a','alice','Alice','2024-01-01')").run();
+ const insert=db.prepare(`INSERT INTO forum_topics(member_id,category_id,title,body,created_at,updated_at,view_count)
+   VALUES('a',1,'Deck','Article body',?,'2026-12-31T01:00:00.000Z',?)`);
+ for(const [i,date] of ['2025-12-30','2026-06-29','2026-06-30','2026-11-30','2026-12-26','2026-12-31'].entries()){
+   insert.bind(date+'T12:00:00.000Z',i).run();
+ }
+ db.prepare(`INSERT INTO forum_replies(topic_id,member_id,body,created_at,hidden) VALUES
+   (1,'a','visible','2026-12-29T18:00:00.000Z',0),(1,'a','hidden','2026-12-31T01:00:00.000Z',1)`).run();
+ const list=async params=>(await f.forum(null,null,{view:'list',advanced:1,sort:'start',...params})).data;
+ const ids=async params=>(await list(params)).topics.map(t=>t.id);
+ for(const [created,total] of Object.entries({day:1,week:2,month:3,half:4,year:5,any:6})){
+   assert.equal((await list({created})).total,total,created);
+ }
+ assert.deepEqual(await ids({created:'custom',createdTo:'2025-12-30',updated:'week'}),[1]);
+ assert.deepEqual(await ids({updated:'day',sort:'views'}),[6]);
+ assert.deepEqual(await ids({updated:'custom',updatedFrom:'2026-12-30',updatedTo:'2026-12-30',offset:-480}),[1]);
+ assert.deepEqual(await ids({updated:'custom',updatedFrom:'2026-12-30',updatedTo:'2026-12-30',offset:0}),[]);
+ for(let i=6;i<32;i++)insert.bind('2026-12-30T14:00:00.000Z',i).run();
+ const page=await list({q:'article',minViews:6,created:'week',sort:'views',page:2});
+ assert.deepEqual([page.total,page.totalPages,page.topics.length,page.topics[0].view_count],[26,2,1,6]);
+});
+
+test('advanced search validates filters without allowing moderation or private list access',async()=>{
+ const f=await fixture();
+ const status=async params=>(await f.forum(null,null,{view:'list',advanced:1,...params})).status;
+ for(const params of [{scope:'everything'},{match:'unknown'},{minViews:'-2'},{minReplies:'3.2'},
+   {minViews:2,maxViews:1},{maxReplies:'0 OR 1'},{created:'yesterday'},{updated:'custom'},
+   {created:'custom',createdFrom:'2026-02-31'},{updated:'custom',updatedFrom:'2026-05-01',updatedTo:'2026-04-30'},
+   {updated:'custom',updatedTo:'2026-05-01',offset:9999}]){
+   assert.equal(await status(params),400,JSON.stringify(params));
+ }
+ assert.equal(await status({moderation:1}),403);
+ assert.equal(await status({filter:'mine'}),401);
 });
 
 test('public directory binds one discussion per owner, counts visible replies, and revokes shares',async()=>{
@@ -2103,6 +2248,7 @@ test('Arena reports publish only the consented issue and link forum status to pr
 test('Historical Arena issues are anonymized, transactionally imported once and respect moderation',async()=>{
   const {db,request,payload,reports,forum}=await reportFixture();
   const board=db.prepare("SELECT id FROM forum_categories WHERE name='Game Bugs and Issues'").first().id;
+  assert.equal((await forum('other',{action:'categoryFollow',id:board,following:true})).status,200);
   const stamp=Date.now()-86400000*30;
   db.prepare(`CREATE TABLE arena_reports (id INTEGER PRIMARY KEY AUTOINCREMENT,created_at INTEGER NOT NULL,
     reporter TEXT NOT NULL,comment TEXT NOT NULL,mode TEXT NOT NULL,format TEXT NOT NULL,
@@ -2121,6 +2267,7 @@ test('Historical Arena issues are anonymized, transactionally imported once and 
   const topics=()=>db.prepare('SELECT * FROM forum_topics ORDER BY id').all().results;
   const [first,second,third]=topics();
   assert.equal(topics().length,3);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_follow_events').first().n,0);
   assert.equal(first.category_id,board);
   assert.equal(first.created_at,new Date(stamp).toISOString());
   assert.match(first.title,/selection/);
@@ -2195,4 +2342,380 @@ test('Arena issues honor posting restrictions without losing private reports or 
   for(let i=0;i<14;i++) assert.equal((await request('guest',reports,payload)).status,201);
   arenaReportsSchema(db);
   assert.ok(topics().length<=10);
+});
+
+test('follow settings respect account defaults, edit visibility privately and preserve read positions',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  for(const who of ['alice','bob']) await f.register(who);
+  const id=(await f.forum('alice',topic)).data.id;
+  const settings=who=>f.forum(who,null,{view:'followPreferences'});
+  const state=async who=>(await f.forum(who,null,{view:'topic',id})).data.topic;
+  const forum=async who=>(await f.forum(who,null,{view:'list',category:1})).data.categoryFollow;
+  const defaults={frequency:'weekly',publicly:true};
+  assert.equal((await settings(null)).status,401);
+  assert.deepEqual((await settings('bob')).data,{frequency:'immediate',publicly:false});
+  assert.deepEqual((await f.forum('bob',{action:'followPreferences',...defaults})).data,defaults);
+  assert.deepEqual((await settings('bob')).data,defaults);
+  assert.equal((await state('bob')).frequency,'weekly');
+  assert.equal((await forum('bob')).publicly,true);
+  const follow={action:'follow',id,following:true};
+  const category={action:'categoryFollow',id:1,following:true};
+  for(const bad of [{frequency:'all'},{frequency:null},{publicly:'true'},{publicly:0}]) {
+    assert.equal((await f.forum('bob',{...follow,...bad})).status,400);
+    assert.equal((await f.forum('bob',{action:'followPreferences',...defaults,...bad})).status,400);
+  }
+  await f.forum('bob',follow);
+  await f.forum('bob',{...category,frequency:'none',publicly:false});
+  const bob=(await f.auth('bob','session')).data.user.memberId;
+  const guest=await state(null);
+  assert.equal(guest.frequency,'immediate');
+  assert.equal(guest.publicly,false);
+  assert.deepEqual(guest.publicFollowers,[{memberId:bob,author:'bob'}]);
+  assert.deepEqual((await forum(null)).publicFollowers,[]);
+  assert.equal((await forum('bob')).frequency,'none');
+  await f.forum('alice',{action:'reply',id,body:'Unseen reply'});
+  await f.forum('bob',{...follow,frequency:'immediate',publicly:false});
+  assert.equal(db.prepare('SELECT last_read_reply FROM forum_follows WHERE member_id=?').bind(bob).first().last_read_reply,0);
+  assert.deepEqual((await state(null)).publicFollowers,[]);
+  assert.equal((await state('bob')).frequency,'immediate');
+  assert.equal((await forum(null)).follower_count,1);
+  assert.equal((await f.forum('bob',{...follow,following:false})).data.follower_count,0);
+  assert.equal((await state('bob')).following,false);
+  assert.equal((await state('bob')).frequency,'weekly');
+  assert.equal((await f.forum('bob',{...category,following:false})).data.following,false);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_follow_events').first().n,0);
+});
+
+test('immediate topic follows survive mention edits once, silent bookmarks and unfollows produce no follow alerts',async()=>{
+  const f=await fixture();
+  for(const who of ['alice','bob'])await f.register(who);
+  const id=(await f.forum('alice',topic)).data.id;
+  const post=body=>f.forum('alice',{action:'reply',id,body});
+  const inbox=async who=>(await f.forum(who,null,{view:'notifications'})).data.notifications;
+  const follow={action:'follow',id,following:true,frequency:'immediate'};
+  await f.forum('alice',follow);
+  await f.forum('bob',follow);
+  const first=(await post('Hello @bob')).data.id;
+  assert.deepEqual((await inbox('bob')).map(n=>n.reason),['mention']);
+  await f.forum('alice',{action:'replyEdit',id:first,body:'Hello again'});
+  const after=await inbox('bob');
+  assert.deepEqual(after.map(n=>n.reason),['topic-follow']);
+  assert.equal(after[0].url,'/forums/topic/'+id+'?reply='+first);
+  await post('Another new post');
+  assert.equal((await inbox('bob')).length,2);
+  assert.equal((await inbox('alice')).length,0);
+  await f.forum('bob',{...follow,frequency:'none'});
+  await post('Silent bookmark');
+  assert.equal((await inbox('bob')).length,2);
+  await post('Hello @bob');
+  assert.equal((await inbox('bob')).length,3);
+  await f.forum('bob',{...follow,following:false});
+  await post('No longer following');
+  assert.equal((await inbox('bob')).length,3);
+});
+
+test('daily and weekly follows combine visible posts once, skip mentions, and drop cancelled deliveries',async()=>{
+  const {deliverDigests}=await import('../src/community/forum-follows.js');
+  const f=await fixture(),db=f.env.DB;
+  for(const who of ['alice','bob','carol'])await f.register(who);
+  const id=(await f.forum('alice',topic)).data.id;
+  const post=body=>f.forum('alice',{action:'reply',id,body});
+  const inbox=async who=>(await f.forum(who,null,{view:'notifications'})).data.notifications;
+  const daily={action:'follow',id,following:true,frequency:'daily'};
+  const weekly={action:'categoryFollow',id:1,following:true,frequency:'weekly'};
+  await f.forum('bob',daily);
+  await f.forum('carol',weekly);
+  const first=(await post('One')).data.id;
+  await post('Two');
+  const hidden=(await post('Three')).data.id;
+  db.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(hidden).run();
+  await post('Hello @bob');
+  await f.forum('alice',topic);
+  await f.forum('alice',topic);
+  assert.deepEqual((await inbox('bob')).map(n=>n.reason),['mention']);
+  assert.deepEqual(await inbox('carol'),[]);
+  const member=name=>db.prepare('SELECT * FROM forum_members WHERE author=?').bind(name).first();
+  const due=name=>db.prepare('SELECT MIN(due_at) AS ts FROM forum_follow_events WHERE member_id=? AND due_at>0')
+    .bind(member(name).id).first().ts;
+  const day=due('bob'),week=due('carol');
+  assert.equal(new Date(day).getUTCHours(),0);
+  assert.equal(new Date(week).getUTCDay(),1);
+  deliverDigests(db,member('bob'),day-1);
+  assert.equal((await inbox('bob')).length,1);
+  deliverDigests(db,member('bob'),day);
+  deliverDigests(db,member('bob'),day+1);
+  const [digest]=await inbox('bob');
+  assert.equal((await inbox('bob')).length,2);
+  assert.equal(digest.digest,'daily');
+  assert.equal(digest.digestCount,2);
+  assert.equal(digest.url,'/forums/topic/'+id+'?reply='+first);
+  db.prepare('UPDATE forum_follow_events SET due_at=1 WHERE due_at=? AND member_id=?').bind(week,member('carol').id).run();
+  assert.equal((await f.forum('carol',null,{view:'alerts'})).data.notifications,1);
+  const [summary]=await inbox('carol');
+  assert.equal(summary.digest,'weekly');
+  assert.equal(summary.digestCount,2);
+  assert.equal(summary.followedForum,'General');
+  assert.equal(summary.url,'/forums/#list?category=1');
+  await f.forum('carol',{action:'notificationsRead',all:true});
+  assert.equal((await f.forum('carol',null,{view:'alerts'})).data.notifications,0);
+  await f.forum('alice',topic);
+  await f.forum('carol',{...weekly,following:false});
+  deliverDigests(db,member('carol'),week+1);
+  assert.equal((await inbox('carol')).length,1);
+  await post('After delivery');
+  await f.forum('bob',{...daily,frequency:'none'});
+  deliverDigests(db,member('bob'),day+1);
+  assert.equal((await inbox('bob')).length,2);
+});
+
+test('message recipient search finds public accounts before their first post and excludes logins, self, bans and publishers',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  for(const who of ['alice','bob','bobby'])await f.register(who);
+  const bob=(await f.auth('bob','session')).data.user.memberId;
+  await f.auth('bob','profile',{displayName:'Deck Expert'});
+  db.prepare("UPDATE forum_members SET banned=1 WHERE author='bobby'").run();
+  db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES('site','publisher:arena-reports','Arena Reports','2026')").run();
+  const find=(who,q)=>f.forum(who,null,{view:'messageMembers',q});
+  assert.equal((await find(null,'Deck')).status,401);
+  assert.equal((await find('bobby','Deck')).status,403);
+  for(const term of ['','alice','bob','Reports','%'])assert.deepEqual((await find('alice',term)).data.members,[]);
+  const {members}=(await find('alice','EXper')).data;
+  assert.equal(members.length,1);
+  assert.equal(members[0].author,'Deck Expert');
+  assert.equal(members[0].member_id,bob);
+  assert.equal(members[0].member_group,'Member');
+  assert.doesNotMatch(JSON.stringify(members),/user_id|username|bob/);
+  assert.equal((await f.forum('alice',{action:'messageSend',member:'site',subject:'Message',body:'Do not send'})).status,404);
+});
+
+test('message subjects are private, searchable and respect each participant’s own deleted history',async()=>{
+  const f=await fixture();
+  for(const who of ['alice','bob','carol'])await f.register(who);
+  const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+  const compose=subject=>f.forum('alice',{action:'messageSend',member:b,expectedMemberId:a,subject,body:'A question'});
+  for(const bad of [null,13,'','   ','two\nlines','x'.repeat(161)])assert.equal((await compose(bad)).status,400);
+  const first=await compose('  Saiyan deck help  ');
+  assert.equal(first.status,201);
+  await f.forum('bob',{action:'messageSend',member:a,body:'Ordinary reply'});
+  const history=async who=>(await f.forum(who,null,{view:'messages',member:a})).data;
+  const list=async(who,q='',scope='all')=>(await f.forum(who,null,{view:'messages',q,scope})).data.conversations;
+  const thread=await history('bob');
+  assert.equal(thread.subject,'Saiyan deck help');
+  assert.deepEqual(thread.messages.map(m=>m.subject),['Saiyan deck help','']);
+  assert.equal((await list('alice'))[0].subject,'Saiyan deck help');
+  assert.equal((await list('bob','saiyan','messages'))[0].body,'A question');
+  assert.deepEqual(await list('bob','Saiyan','members'),[]);
+  assert.deepEqual(await list('carol','Saiyan'),[]);
+  assert.equal((await history('carol')).subject,'');
+  await compose('Tournament rules');
+  assert.equal((await list('bob'))[0].subject,'Tournament rules');
+  assert.equal((await list('bob','saiyan'))[0].subject,'Saiyan deck help');
+  assert.equal((await history('bob')).subject,'Tournament rules');
+  await f.forum('bob',{action:'messageOptions',member:a,deleteThrough:first.data.id});
+  assert.deepEqual(await list('bob','Saiyan'),[]);
+  assert.equal((await list('alice','Saiyan'))[0].subject,'Saiyan deck help');
+  assert.doesNotMatch(JSON.stringify(await history('bob')),/Saiyan/);
+});
+
+test('private attachments must be distinct, owned, ready, recent and atomically bound to one message',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  for(const who of ['alice','bob','carol'])await f.register(who);
+  const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+  const send=attachments=>f.forum('alice',{action:'messageSend',member:b,subject:'Cards',body:'Look here',attachments});
+  const upload=(owner=a,ready=1,at=Date.now())=>{
+    const id=crypto.randomUUID();
+    db.prepare('INSERT INTO forum_message_images(id,owner_id,size,created_at,ready) VALUES(?,?,123,?,?)')
+      .bind(id,owner,new Date(at).toISOString(),ready).run();
+    return id;
+  };
+  const good=upload();
+  for(const bad of [null,good,[good,good],[good,upload(b)],[good,upload(a,0)],
+    [good,upload(a,1,Date.now()-86400001)],[good,'unknown'],[good,upload(),upload(),upload(),upload()]]) {
+    assert.equal((await send(bad)).status,400);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_messages').first().n,0);
+    assert.equal(db.prepare('SELECT message_id FROM forum_message_images WHERE id=?').bind(good).first().message_id,null);
+  }
+  const files=[good,upload(),upload(),upload()];
+  const sent=await send(files);
+  assert.equal(sent.status,201);
+  assert.equal((await send([good])).status,400);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_messages').first().n,1);
+  for(const [viewer,peer] of [['alice',b],['bob',a],['carol',a]]) {
+    const {messages}=(await f.forum(viewer,null,{view:'messages',member:peer})).data;
+    if(viewer==='carol')assert.deepEqual(messages,[]);
+    else assert.deepEqual(new Set(messages[0].attachments),new Set(files));
+  }
+  await f.forum('bob',{action:'messageOptions',member:a,deleteThrough:sent.data.id});
+  assert.deepEqual((await f.forum('bob',null,{view:'messages',member:a})).data.messages,[]);
+});
+
+async function deckFolderFixture(){
+ const f=await fixture();
+ await f.register('alice');
+ const call=async(query='',data,member='alice')=>{
+  const response=await decksRequest(new Request('https://dragonball.test/api/decks'+query,{
+   method:data?'POST':'GET',headers:{Cookie:f.cookies[member]||'',Origin:'https://dragonball.test','Content-Type':'application/json'},
+   body:JSON.stringify(data)
+  }),f.env);
+  return {status:response.status,...await response.json()};
+ };
+ const {userId}=await call();
+ let version=0;
+ async function save(decks,folders){
+  const result=await call('',{version,userId,listPublic:true,data:{active:decks[0]?.id??null,decks,folders}});
+  if(result.status===200)version=result.version;
+  return result;
+ }
+ const deck={id:'one',name:'My strategy',tokui:'',personalities:Array(5).fill(null),mastery:null,sensei:null,
+   cards:[],senseiDeck:[],visibility:'private'};
+ return {...f,save,call,deck};
+}
+
+test('Decks forum followers see only new member discussions, never seeds, private saves or edits',async()=>{
+ const f=await deckFolderFixture();
+ await f.register('bob');
+ const inbox=async name=>(await f.forum(name,null,{view:'notifications'})).data.notifications;
+ for(const who of ['alice','bob']){
+  assert.equal((await f.forum(who,{action:'categoryFollow',id:2,following:true})).status,200);
+ }
+ const {publishOfficialDecks}=await import('../src/community/official-decks.js');
+ assert.equal(publishOfficialDecks(f.env.DB),true);
+ for(const visibility of ['private','unlisted']){
+  assert.equal((await f.save([{...f.deck,visibility}],[])).status,200);
+ }
+ assert.deepEqual(await inbox('bob'),[]);
+ const listed={...f.deck,visibility:'public'};
+ const created=await f.save([listed],[]);
+ assert.equal(created.status,200);
+ assert.deepEqual(await inbox('alice'),[]);
+ const entry=(await inbox('bob'))[0];
+ assert.equal(entry.topicId,created.topics.one);
+ assert.equal(entry.actor.author,'alice');
+ assert.equal(entry.followedForum,'Decks & Strategies');
+ assert.equal((await f.save([{...listed,name:'Changed'}],[])).status,200);
+ assert.equal((await f.save([f.deck],[])).status,200);
+ assert.deepEqual(await inbox('bob'),[]);
+ assert.equal((await f.save([listed],[])).status,200);
+ assert.deepEqual((await inbox('bob')).map(n=>n.id),[entry.id]);
+});
+
+test('issue followers receive only new public topics, with anonymous summaries and no self-alerts',async()=>{
+ const {db,request,payload,reports,inbox,forum}=await reportFixture();
+ arenaReportsSchema(db);
+ const board=db.prepare('SELECT issue_category_id FROM forum_settings').first().issue_category_id;
+ for(const who of ['player','other']){
+  assert.equal((await forum(who,{action:'categoryFollow',id:board,following:true})).status,200);
+ }
+ const full=await request('player',reports,{...payload,publicReport:true,issueTitle:'New issue'});
+ const anonymous=await request('player',reports,{...payload,comment:'Private zoom'});
+ assert.ok(full.topicId && anonymous.topicId);
+ assert.deepEqual((await inbox('player')).notifications,[]);
+ const guest=await request('guest',reports,payload);
+ db.prepare('UPDATE forum_settings SET posting_open=0').run();
+ assert.equal((await request('player',reports,payload)).topicId,null);
+ const alerts=(await inbox('other')).notifications;
+ assert.deepEqual(alerts.map(n=>n.topicId),[guest.topicId,anonymous.topicId,full.topicId]);
+ assert.deepEqual(alerts.map(n=>n.actor.author),['Arena Reports','Arena Reports','player']);
+ assert.doesNotMatch(JSON.stringify(alerts.slice(0,2)),/Private|player|Opponent stayed/);
+ assert.deepEqual((await inbox('player')).notifications.map(n=>n.topicId),[guest.topicId]);
+});
+
+test('account folders stay private when sharing decks, survive legacy clients and preserve discussions',async()=>{
+ const f=await deckFolderFixture();
+ const {call,save,deck,forum,env:{DB:db}}=f;
+ await f.register('bob');
+ const folder={id:'private-folder',name:'Practice plans'};
+ assert.deepEqual((await call()).data.folders,[]);
+ assert.equal((await save([], [folder])).status,200);
+ const publicDeck={...deck,visibility:'public',format:'expanded',folderId:folder.id};
+ const unlisted={...publicDeck,id:'second',visibility:'unlisted'};
+ const first=await save([publicDeck,unlisted],[folder]);
+ assert.equal(first.status,200);
+ const owner=(await call()).data;
+ assert.deepEqual(owner.folders,[folder]);
+ assert.equal(owner.decks[0].folderId,folder.id);
+ assert.deepEqual((await call('',undefined,'bob')).data.folders,[]);
+ for (const share of Object.values(first.shares)){
+  const result=await call('?share='+share,undefined,null);
+  assert.equal(result.deck.format,'expanded');
+  assert.doesNotMatch(JSON.stringify(result),/folder|Practice plans/);
+ }
+ assert.doesNotMatch(JSON.stringify(db.prepare('SELECT data FROM public_decks').all().results),/folder|Practice plans/);
+ const sharedTopic=await forum(null,null,{view:'topic',id:first.topics.one});
+ assert.doesNotMatch(JSON.stringify(sharedTopic.data.topic.deck),/folder|Practice plans/);
+ assert.equal(sharedTopic.data.topic.deck.format,'Expanded');
+ const listing=await call('?list=1&format=expanded',undefined,null);
+ assert.equal(listing.decks[0].format,'Expanded');
+ assert.equal((await call('?list=1&format=z',undefined,null)).decks.length,0);
+
+ // Simulate an older tab that only sends its deck collection.
+ const legacy=owner.decks.map(({folderId,format,...d})=>d);
+ assert.equal((await save(legacy)).status,200);
+ const after=(await call()).data;
+ assert.deepEqual(after.folders,[folder]);
+ assert.equal(after.decks[1].folderId,folder.id);
+ assert.equal(after.decks[1].format,'expanded');
+ db.prepare('UPDATE forum_settings SET posting_open=0').run();
+ const moved=await save([{...publicDeck,folderId:null,updatedAt:'2026-12-30'},unlisted],[{...folder,name:'Renamed'}]);
+ assert.equal(moved.status,200);
+ assert.deepEqual(moved.shares,first.shares);
+ assert.deepEqual(moved.topics,first.topics);
+ assert.equal((await call()).data.folders[0].name,'Renamed');
+ assert.equal((await save(legacy,[])).status,200);
+ assert.deepEqual((await call()).data.folders,[]);
+});
+
+test('account folder validation rejects malformed or duplicate folders and dangling references atomically',async()=>{
+ const {save,deck,call}=await deckFolderFixture();
+ const folder={id:'folder',name:'Finalists'};
+ const assigned={...deck,folderId:folder.id};
+ assert.equal((await save([assigned],[folder])).status,200);
+ for(const invalid of [null,1,{},[],[folder,folder],[folder,{id:'b',name:'  FINALISTS '}],[null],
+   [{...folder,id:''}],[{...folder,name:'  '}],[{...folder,name:'a'.repeat(71)}],
+   Array.from({length:101},(_,i)=>({id:'folder'+i,name:'Deck '+i}))]) {
+  assert.equal((await save([assigned],invalid)).status,400);
+ }
+ assert.equal((await save([{...deck,folderId:17}],[folder])).status,400);
+ const saved=await call();
+ assert.equal(saved.version,1);
+ assert.deepEqual(saved.data.folders,[folder]);
+ assert.equal(saved.data.decks[0].folderId,folder.id);
+});
+
+test('explicit deck formats validate canonical printings in every zone before publishing, while legacy drafts still load',async()=>{
+ const {save,deck,call}=await deckFolderFixture();
+ const z={id:'saiyan-158-goku',name:'Goku',game:'Dragon Ball GT'};
+ const gt={id:'baby-015-black-combat-defense',name:'Wrong name',game:'Dragon Ball Z'};
+ const zDraft={...deck,format:'z',visibility:'public',personalities:[z,null,null,null,null]};
+ const gtDraft={...deck,id:'two',format:'gt',visibility:'public',cards:[gt]};
+ const mixed={...zDraft,id:'three',format:'expanded',cards:[gt]};
+ const legacy={...deck,id:'legacy',cards:[{id:'old-save',name:'Unknown historical card'}]};
+ const saved=await save([zDraft,gtDraft,mixed,legacy],[]);
+ assert.equal(saved.status,200,JSON.stringify(saved));
+ for(const [key,expected] of [['z','Focused Z'],['gt','Focused GT'],['expanded','Expanded']]){
+  const entries=(await call('?list=1&format='+key,undefined,null)).decks;
+  assert.equal(entries.length,1);
+  assert.equal(entries[0].format,expected);
+ }
+ const reject=async change=>assert.equal((await save([{...zDraft,...change}],[])).status,400,JSON.stringify(change));
+ for(const format of ['unknown','Z',['z'],null,7])await reject({format});
+ for(const zone of ['cards','senseiDeck','mastery','sensei','personalities']){
+  const value=zone==='personalities'?[gt,null,null,null,null]:['cards','senseiDeck'].includes(zone)?[gt]:gt;
+  await reject({[zone]:value});
+ }
+ await reject({format:undefined,cards:[gt]});
+ await reject({format:'gt'});
+ await reject({advancement:'discard'});
+ await reject({cards:legacy.cards});
+ for(const format of ['z','gt','expanded']){
+  for(const id of ['tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move']){
+   const invalid=await save([{...deck,format,cards:[{id,name:'Fake',game:'Dragon Ball GT'}]}],[]);
+   assert.equal(invalid.status,400);
+   assert.match(invalid.error,/Tuff Enuff/);
+  }
+ }
+ const owner=await call();
+ assert.equal(owner.version,1);
+ assert.deepEqual(owner.data.decks.map(d=>d.format),['z','gt','expanded',undefined]);
+ assert.deepEqual(owner.shares,saved.shares);
 });

@@ -1,11 +1,13 @@
 import {gtBackers} from '../cards/gt-backers.js';
-import {selectBacker} from './store.js';
+import {selectBacker} from './store.js?v=20261231-folders';
+import {builderFormatError} from './format.js?v=20261231-folders';
 
 // Offer existing copies first. A Sensei Deck entry can be the Backer in a
 // deck list. Life Deck copies are ordinary cards unless explicitly moved.
 export function backerOptions(deck) {
   const moves = [], standalone = [];
   for (const card of gtBackers.choices(deck)) {
+    if (builderFormatError(card, deck)) continue;
     const same = entry => entry.id === card.id;
     const selected = deck.backer?.id === card.id;
     if (!selected && deck.senseiDeck.some(same)) {

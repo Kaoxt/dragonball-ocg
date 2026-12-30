@@ -1,3 +1,4 @@
+import {deliverDigests} from './forum-follows.js';
 import { IssueError } from './issues.js';
 import { MENTION, escapedAt } from '../../public/forum/format.js';
 
@@ -91,45 +92,27 @@ function directTargets(recipients, quoted) {
   };
 }
 
-// Run immediately after the topic INSERT. Keep the original forum even if a
-// moderator later moves the topic or the member stops following that forum.
-export function newTopicNotifications(db, recipients, quoted) {
-  const targets = directTargets(recipients, quoted);
-  return db.prepare(`WITH posted AS MATERIALIZED (
-      SELECT id,category_id,member_id,created_at FROM forum_topics
-      WHERE id=last_insert_rowid() AND changes()>0 AND hidden=0
-    ), direct(member_id,reason) AS (${targets.sql}), recipients AS (
-      SELECT f.member_id,f.category_id,NULL AS reason FROM posted t JOIN forum_category_follows f ON f.category_id=t.category_id
-      UNION ALL SELECT member_id,NULL,reason FROM direct
-    )
-    INSERT INTO forum_notifications(recipient_id,actor_id,kind,post_id,topic_id,created_at,followed_category_id,reason)
-    SELECT r.member_id,t.member_id,'topic',t.id,t.id,t.created_at,MAX(r.category_id),MAX(r.reason)
-    FROM posted t CROSS JOIN recipients r JOIN forum_members m ON m.id=r.member_id
-    WHERE m.banned=0 AND m.id!=t.member_id
-    GROUP BY r.member_id`).bind(...targets.values);
-}
-
-export function mentionInsert(db, { kind, postId, actorId, recipients, quoted, createdAt, newPost = false }) {
+export function mentionInsert(db, { kind, postId, actorId, recipients, quoted, createdAt }) {
   if (!recipients.length) return null;
   const targets = directTargets(recipients, quoted);
   const isReply = kind === 'reply', source = isReply ? 'r' : 't';
-  // For creation this immediately follows the post INSERT in the same D1 batch.
-  // One INSERT handles every recipient; its row IDs cannot affect post lookup.
   return db.prepare(`WITH direct(member_id,reason) AS (${targets.sql})
     INSERT OR IGNORE INTO forum_notifications(recipient_id,actor_id,kind,post_id,topic_id,reply_id,created_at,reason)
     SELECT recipient.id,?,'${kind}',${source}.id,t.id,${isReply ? 'r.id' : 'NULL'},?,direct.reason
     FROM ${isReply ? 'forum_replies r JOIN forum_topics t ON t.id=r.topic_id' : 'forum_topics t'}
     CROSS JOIN direct JOIN forum_members recipient ON recipient.id=direct.member_id
-    WHERE ${source}.id=${newPost ? 'last_insert_rowid()' : '?'} AND t.hidden=0 ${isReply ? 'AND r.hidden=0' : ''}
-    AND recipient.banned=0 AND recipient.id!=? ${newPost ? 'AND changes()>0' : ''}`)
-    .bind(...targets.values, actorId, createdAt, ...(newPost ? [] : [postId]), actorId);
+    WHERE ${source}.id=? AND t.hidden=0 ${isReply ? 'AND r.hidden=0' : ''}
+    AND recipient.banned=0 AND recipient.id!=?`)
+    .bind(...targets.values, actorId, createdAt, postId, actorId);
 }
 
 export function syncMentionVisibility(db, kind, postId, recipients, quoted) {
   const targets = directTargets(recipients, quoted);
   return db.prepare(`WITH direct(member_id,reason) AS (${targets.sql})
     UPDATE forum_notifications SET
-      active=(followed_category_id IS NOT NULL OR recipient_id IN (SELECT member_id FROM direct)),
+      active=(followed_category_id IS NOT NULL OR recipient_id IN (SELECT member_id FROM direct)
+        OR EXISTS(SELECT 1 FROM forum_follow_events f WHERE f.member_id=recipient_id
+          AND f.kind=forum_notifications.kind AND f.post_id=forum_notifications.post_id AND f.due_at=0)),
       reason=(SELECT reason FROM direct WHERE member_id=recipient_id)
     WHERE kind=? AND post_id=?`).bind(...targets.values, kind, postId);
 }
@@ -145,6 +128,10 @@ const visibleWhere = `n.recipient_id=? AND n.active=1 AND (n.kind='arena'
   OR (n.kind='topic' AND n.post_id=t.id) OR (n.kind='reply' AND r.id=n.post_id AND r.hidden=0))`;
 
 function notificationTarget(row) {
+  if (row.frequency === 'daily' || row.frequency === 'weekly') {
+    return {digest:row.frequency,digestCount:row.entry_count,topicTitle:row.topic_title,
+      url:row.followed_category_id ? '/forums/#list?category='+row.followed_category_id : '/forums/topic/'+row.topic_id+'?reply='+row.reply_id};
+  }
   if (row.kind === 'arena-report') {
     const page = row.reason === 'report-update' ? 'account' : 'admin';
     return {topicTitle:`Arena report #${row.post_id}`, url:`/${page}/#arena-reports/${row.post_id}`};
@@ -155,23 +142,25 @@ function notificationTarget(row) {
 
 export async function unreadNotifications(db, member) {
   if (!member || member.banned) return 0;
+  deliverDigests(db,member);
   return (await db.prepare(`SELECT COUNT(*) AS n ${visibleJoins} WHERE ${visibleWhere} AND n.read_at IS NULL`).bind(member.id).first()).n;
 }
 
 export async function notifications(db, member, cursor) {
   const unreadCount = await unreadNotifications(db, member);
   if (!member || member.banned) return { notifications: [], unreadCount, hasMore: false, nextCursor: null };
-  const rows = (await db.prepare(`SELECT n.id,n.kind,n.post_id,n.topic_id,n.reply_id,n.created_at,n.read_at,n.reason,t.title AS topic_title,c.name AS followed_forum,
+  const rows = (await db.prepare(`SELECT n.id,n.kind,n.post_id,n.topic_id,n.reply_id,n.created_at,n.read_at,n.reason,n.followed_category_id,event.frequency,event.entry_count,t.title AS topic_title,c.name AS followed_forum,
     m.id AS member_id,COALESCE(NULLIF(p.display_name,''),m.author) AS author,
     COALESCE(CASE WHEN a.url!='' THEN a.url WHEN a.id IS NOT NULL THEN '/api/avatars/'||a.id END,m.avatar_url) AS avatar_url,m.avatar_color
     ${visibleJoins} LEFT JOIN forum_categories c ON c.id=n.followed_category_id
+    LEFT JOIN forum_follow_events event ON event.member_id=n.recipient_id AND event.kind=n.kind AND event.post_id=n.post_id AND event.due_at=0
     LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id
     WHERE ${visibleWhere} ${cursor ? 'AND n.id<?' : ''} ORDER BY n.id DESC LIMIT 21`)
     .bind(member.id, ...(cursor ? [cursor] : [])).all()).results;
   const page = rows.slice(0, 20);
   return {
     notifications: page.map(row => ({
-      id: row.id, reason: row.reason,
+      id: row.id, reason: row.reason || (row.frequency && row.kind==='reply' ? 'topic-follow' : null),
       actor: { member_id: row.member_id, author: row.author, avatar_url: row.avatar_url, avatar_color: row.avatar_color },
       topicId: row.topic_id, replyId: row.reply_id, followedForum: row.followed_forum,
       createdAt: row.created_at, readAt: row.read_at,

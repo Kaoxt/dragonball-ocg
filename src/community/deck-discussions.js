@@ -1,16 +1,28 @@
 import {catalog} from '../../public/cards/catalog.js';
 import {isPersonality} from '../../public/cards/card-types.js';
 import {deckSize} from '../../public/decks/store.js';
-import {deckFormatLabel} from '../../public/decks/format.js';
+import {deckFormatLabel, isDeckFormat} from '../../public/decks/format.js';
 import {deckFormatLabels} from '../../public/decks/format-labels.js';
 import {deckPalette} from '../../public/decks/avatars.js';
 import {portraitCharacter, portraitUrl, validPortraitId} from '../../public/arena-portraits.js';
 import {IssueError} from './issues.js';
 import {isAdminUser} from './session.js';
+import {recordFollows} from './forum-follows.js';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 const DECKS = 2;
 const pageSize = 24;
+
+// Only publish deck content. Folder names, membership and account-side edit
+// timestamps stay in the owner's collection, even for unlisted share links.
+const sharedFields = ['id','name','visibility','format','tokui','advancement','alignment','personalities',
+  'mastery','sensei','backer','cards','senseiDeck','avatarId','coverCardId'];
+export function sharedDeck(deck) {
+  if (!deck) return;
+  const projection = Object.fromEntries(sharedFields.filter(key=>Object.hasOwn(deck,key)).map(key=>[key,deck[key]]));
+  if (!isDeckFormat(projection.format)) delete projection.format;
+  return projection;
+}
 
 // Never use a caller-supplied name, type or URL to authorize an avatar.
 // Dropping a stale selection keeps a draft editable after its MP changes.
@@ -60,14 +72,16 @@ export function syncDiscussions(db,user,decks,previous) {
       WHERE user_id=? AND deck_id=?`).bind(Number(row.hidden===0),user.id,row.deck_id).run();
   }
   if(!listed.size)return;
-  const member=db.prepare('SELECT id,banned FROM forum_members WHERE user_id=?').bind(user.id).first();
+  const member=db.prepare(`SELECT m.id,m.banned,EXISTS(SELECT 1 FROM auth_accounts a WHERE a.id=m.user_id) AS is_account
+    FROM forum_members m WHERE m.user_id=?`).bind(user.id).first();
   const category=db.prepare('SELECT archived,read_only FROM forum_categories WHERE id=?').bind(DECKS).first();
   const open=db.prepare('SELECT posting_open FROM forum_settings WHERE id=1').first()?.posting_open;
   const now=new Date().toISOString(),since=new Date(Date.now()-86400000).toISOString();
   for(const deck of decks){
     if(!listed.has(deck.id))continue;
     const row=known.get(deck.id);
-    if(row?.listed && JSON.stringify(previous.get(deck.id))===JSON.stringify(deck))continue;
+    // A folder move is not a forum edit, even when posting is temporarily closed.
+    if(row?.listed && JSON.stringify(sharedDeck(previous.get(deck.id)))===JSON.stringify(sharedDeck(deck)))continue;
     if(!member || !category || category.archived || (!isAdminUser(user) && (member.banned || category.read_only || !open)))
       throw new IssueError('Posting in the Decks forum is unavailable. Choose Private or Unlisted to save without publishing.',403);
     const metadata=summary(deck);
@@ -80,6 +94,8 @@ export function syncDiscussions(db,user,decks,previous) {
       if(!result.meta.changes)throw new IssueError('Daily forum topic limit reached. Choose Private or Unlisted to save without publishing.',429);
       db.prepare(`INSERT INTO deck_discussions(user_id,deck_id,topic_id,listed,style,card_count,personality,mastery)
         VALUES(?,?,?,1,?,?,?,?)`).bind(user.id,deck.id,result.meta.last_row_id,...metadata).run();
+      // The official deck seed uses a site identity without a login.
+      if(member.is_account)recordFollows(db,'topic',result.meta.last_row_id,member.id,result.meta.last_row_id,now);
     }else{
       // Preserve replies, moderation and activity order as the builder autosaves.
       db.prepare(`UPDATE forum_topics SET title=?,body=?,hidden=CASE WHEN ? THEN 0 ELSE hidden END
@@ -129,7 +145,7 @@ export function directoryPage(db,params) {
     args.push(pageSize+1,skip);
     skip=0;
   }
-  // Formats are derived from the current card pool, including for old posts.
+  // Older posts without an explicit format still use the current card pool.
   // Stream candidates in order and count only matches towards the page offset.
   const decks=[];
   for(const {data,...info} of db.prepare(query).bind(...args).iterate()){

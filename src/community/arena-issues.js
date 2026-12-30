@@ -1,5 +1,6 @@
 import {catalog} from '../../public/cards/catalog.js';
 import {IssueError} from './issues.js';
+import {recordFollows} from './forum-follows.js';
 
 // Remember the seeded subforum by ID across administrator renames. Never
 // substitute the parent forum, Announcements, or another same-named board.
@@ -135,6 +136,9 @@ export function publishArenaIssue(db, row, member, consent, title) {
         .bind(author.id,since).first().n;
       if (count < 10) {
         topicId = insertIssue(db,board,author,row,share,title);
+        // Notify only for this newly created public topic. An anonymous
+        // summary uses the site's identity even in a follower's inbox.
+        recordFollows(db,'topic',topicId,author.id,topicId,new Date(row.created_at).toISOString(),member?.id);
         published = share;
       } else if (!share) {
         const issue = publicIssue(row,false);

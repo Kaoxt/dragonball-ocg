@@ -3,7 +3,7 @@
   const earlyNews = document.currentScript?.hasAttribute('data-news-entry');
   const newsPage = earlyNews || document.getElementById('forum-content')?.dataset.news === 'true';
   const admin = location.pathname.startsWith('/forums/admin');
-  const files = admin ? ['media', 'common', 'admin'] : ['common', 'media', 'format', 'forum'];
+  const files = admin ? ['media', 'common', 'admin'] : ['common', 'media', 'format', ...(newsPage ? [] : ['topic-actions']), 'forum'];
   // Each page versions the topic renderer through its boot script URL.
   const bootURL = document.currentScript?.src;
   const pageKey = bootURL && new URL(bootURL).searchParams.get('v');

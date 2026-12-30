@@ -10,6 +10,26 @@ const publishedReplacements = new Map([
   ['58cafd4e-c156-48fc-a53d-96b3ce890d89', '/assets/news/build-your-next-deck-v3.webp'],
 ]);
 
+export async function readForumJpeg(request) {
+  if (request.headers.get('Content-Type') !== 'image/jpeg') throw new IssueError('Choose a JPG, PNG, or WebP image.', 415);
+  if (Number(request.headers.get('Content-Length')) > FORUM_IMAGE_LIMIT) throw new IssueError('Image is too large. Try a smaller image.', 413);
+  const reader = request.body?.getReader();
+  if (!reader) throw new IssueError('Choose an image to upload.');
+  const chunks = []; let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > FORUM_IMAGE_LIMIT) { await reader.cancel(); throw new IssueError('Image is too large. Try a smaller image.', 413); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = Buffer.concat(chunks);
+  if (size < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 || bytes[size - 2] !== 255 || bytes[size - 1] !== 217) throw new IssueError('This image could not be read. Choose another image.');
+  return bytes;
+}
+
 export function forumImageRequest(request, env) {
   const path = new URL(request.url).pathname;
   return forumHandle({ request, env }, request.method === 'POST', async ({ db, session, admin, reply }) => {
@@ -51,22 +71,7 @@ export function forumImageRequest(request, env) {
     await mayPost(db, member, admin);
     if (!env.UPLOADS) throw new IssueError('Image uploads are temporarily unavailable.', 503);
     await limitForumWrites(db, session.id, 'image-upload', 20, 600);
-    if (request.headers.get('Content-Type') !== 'image/jpeg') throw new IssueError('Choose a JPG, PNG, or WebP image.', 415);
-    if (Number(request.headers.get('Content-Length')) > FORUM_IMAGE_LIMIT) throw new IssueError('Image is too large. Try a smaller image.', 413);
-    const reader = request.body?.getReader();
-    if (!reader) throw new IssueError('Choose an image to upload.');
-    const chunks = []; let size = 0;
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.length;
-        if (size > FORUM_IMAGE_LIMIT) { await reader.cancel(); throw new IssueError('Image is too large. Try a smaller image.', 413); }
-        chunks.push(value);
-      }
-    } finally { reader.releaseLock(); }
-    const bytes = Buffer.concat(chunks);
-    if (size < 4 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 || bytes[size - 2] !== 255 || bytes[size - 1] !== 217) throw new IssueError('This image could not be read. Choose another image.');
+    const bytes = await readForumJpeg(request), size = bytes.length;
     const id = crypto.randomUUID(), key = 'forum-images/' + id;
     // Reserve the record before the asynchronous object write, so concurrent
     // requests count toward the quota. A failed upload never leaves a record.

@@ -46,7 +46,7 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-count {justify-content:flex-start;gap:6px;font-size:13px;color:var(--issue-muted);margin-top:8px;line-height:1.5}
 .pm-count svg {width:15px;flex:none;fill:currentColor}
 .pm-members {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px;max-width:540px}
-#messenger :is(.pm-person,.pm-entry),#messenger #member-results a {
+#messenger :is(.pm-person,.pm-entry) {
   display:flex;gap:12px;align-items:center;min-width:0;color:inherit;text-decoration:none;overflow-wrap:anywhere;
 }
 #messenger .issue-avatar {width:36px;height:36px;flex:0 0 36px}
@@ -142,10 +142,10 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
   #messenger .pm-tools .pm-action:hover:not(:disabled),#messenger .pm-confirm button[data-close]:hover {
     background:var(--surface-raised);border-color:var(--issue-muted);
   }
-  #messenger :is(.pm-row,#member-results a):hover {background-image:var(--forum-row-gloss)}
+  #messenger .pm-row:hover {background-image:var(--forum-row-gloss)}
   #messenger :is(.pm-pick,.pm-settings,.pm-search button):hover {color:white;background-color:#ffffff09}
 }
-#messenger :is(.pm-entry,#member-results a):focus-visible {background-image:var(--forum-row-gloss)}
+#messenger .pm-entry:focus-visible {background-image:var(--forum-row-gloss)}
 .pm-pages {justify-content:center;gap:24px;padding-block:12px}
 #messenger .pm-empty {margin:0;padding:var(--pm-pad);text-align:center;color:var(--issue-muted)}
 
@@ -177,15 +177,84 @@ body:has(.pm-dialog[open]) {overflow:hidden}
 #messenger .pm-confirm {padding:0 8px}
 #messenger .pm-confirm .pm-delete {background:var(--news-red);color:white;border-color:transparent}
 #messenger .pm-confirm .pm-delete:hover {filter:brightness(1.07)}
-#messenger #member-search {padding:8px 10px;display:grid;gap:14px}
-#messenger #member-search label {display:grid;gap:6px;font-size:14px;color:inherit}
-#messenger #member-search input {box-sizing:border-box;width:100%;min-height:44px;padding:10px;font-size:16px}
-#messenger #member-search input:focus-visible {outline:2px solid var(--news-red);outline-offset:1px}
 #messenger .pm-dialog [data-status]:empty {display:none}
 #messenger .pm-dialog form p[data-status] {color:#ffb6c7;margin:0}
-#member-results:not(:empty) {padding:8px 10px}
-#member-results a {padding:10px 4px}
 #messenger :is(a,button,summary):focus-visible {outline:2px solid white;outline-offset:-2px}
+
+/* The composer stays centered while the options sheets dock on phones. */
+#messenger #pm-compose {
+  width:min(820px,calc(100% - 24px));max-height:calc(100dvh - 32px);margin:auto;
+  padding:0;background:#1b1e22;border:1px solid #3b3e44;border-radius:8px;
+}
+#pm-compose::before {display:none}
+#messenger #pm-compose .pm-heading {
+  padding:10px 10px 10px var(--pm-pad);background:#141619;border-bottom:1px solid #ffffff1c;
+}
+#pm-compose .pm-heading h3 {font-size:20px}
+#messenger #pm-compose form {display:block}
+#pm-compose .pm-field {padding:clamp(14px,2vw,22px) var(--pm-pad);border-bottom:1px solid #ffffff19;min-width:0}
+#messenger #pm-compose label {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:0 0 9px;color:white;font:700 15px/1.4 var(--font-ui);
+}
+#pm-compose label span {font:700 10px/1 var(--font-ui);letter-spacing:.055em;color:#ff6280;text-transform:uppercase}
+#messenger #pm-compose :is(.pm-recipient,#pm-subject,.forum-editor) {
+  width:100%;min-width:0;box-sizing:border-box;margin:0;background:#13161a;
+  color:var(--content-copy);border:1px solid #464b54;border-radius:5px;
+}
+#messenger #pm-compose :is(.pm-recipient:focus-within,#pm-subject:focus,.forum-editor:focus-within) {
+  border-color:#ff6380;box-shadow:0 0 0 1px #ff63803a;outline:none;
+}
+#messenger #pm-compose :is(input,textarea) {font:400 16px/1.45 var(--font-ui);margin:0;min-width:0;box-sizing:border-box}
+#messenger #pm-compose #pm-subject {padding:10px 12px;min-height:46px}
+#messenger #pm-compose [hidden] {display:none}
+.pm-recipient {position:relative;min-height:46px}
+#messenger #pm-to {display:block;width:100%;border:0;min-height:44px;padding:10px 12px;background:transparent;box-shadow:none;outline:none}
+#messenger #pm-compose .pm-chip:not([hidden]) {
+  max-width:calc(100% - 10px);display:flex;align-items:center;gap:10px;margin:5px;
+  padding:6px 9px;min-height:34px;background:#ca103331;color:#fff;border:1px solid #e441605c;
+  box-shadow:none;border-radius:4px;font:600 14px/1.3 var(--font-ui);text-transform:none;
+}
+.pm-chip span {overflow-wrap:anywhere}
+.pm-chip svg {color:#ff829a}
+#member-results {
+  position:absolute;inset:calc(100% + 5px) -1px auto;z-index:5;max-height:min(280px,36dvh);
+  overflow-y:auto;overscroll-behavior:contain;border:1px solid #464b54;border-radius:6px;
+  background:#24282e;box-shadow:0 12px 26px #0008;
+}
+#member-results [role=option] {display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;overflow-wrap:anywhere}
+#member-results [role=option]+[role=option] {border-top:1px solid #ffffff12}
+#member-results [role=option]:is(:hover,[aria-selected=true]) {background:#47303a;box-shadow:inset 3px 0 var(--news-red)}
+#member-results [role=option]>span:last-child {display:grid;gap:2px;font-size:14px;color:#fff}
+#member-results small,.pm-lookup-status {font-size:12px;color:var(--issue-muted)}
+.pm-lookup-status:not(:empty) {margin-top:6px}
+#messenger #pm-compose textarea {
+  display:block;background:#14171a;width:100%;min-height:clamp(118px,19dvh,220px);padding:12px 14px;resize:vertical;
+}
+#pm-compose .forum-editor-tools {display:flex;flex-wrap:wrap;gap:1px;background:#262a30;border-bottom:1px solid #464b54}
+#messenger #pm-compose .forum-editor-tools button {
+  display:grid;place-items:center;flex:1 0 32px;max-width:48px;min-width:32px;height:44px;min-height:44px;padding:5px;
+}
+#pm-compose .forum-editor-hint {display:none}
+#messenger #pm-compose .pm-attach {
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:12px 14px;margin:10px 0 0;
+  width:100%;min-height:54px;border:1px dashed #59606b;border-radius:5px;background:#15181c;color:#c2c7d0;
+  box-shadow:none;text-align:start;text-transform:none;white-space:normal;font:400 13px/1.55 var(--font-ui);
+}
+#messenger #pm-compose .pm-attach:is(:hover,.is-dragging) {border-color:#f75777;color:white}
+.pm-attach svg:last-child {margin-left:auto}
+#messenger #pm-compose [data-status]:not(:empty) {margin-top:10px;font-size:13px}
+.pm-send {display:flex;justify-content:center;padding:16px;background:#15181c}
+#messenger .pm-send button {min-width:124px;min-height:44px}
+#messenger .pm-subject {margin-top:16px;font-size:17px}
+.pm-images:not(:empty) {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#messenger .pm-images :is(a,button) {
+  display:block;position:relative;background:#101114;padding:0;min-height:0;box-shadow:none;
+  border:1px solid #ffffff26;border-radius:4px;overflow:hidden;
+}
+#messenger .pm-images img {width:128px;max-width:35vw;height:96px;display:block;object-fit:contain}
+#messenger .pm-images button img {width:82px;height:68px}
+#messenger .pm-images button svg {position:absolute;right:3px;top:3px;background:#121316eb;color:white;border-radius:50%}
 
 @media(max-width:700px) {
   .forum-layout .forum-page:has(#messenger) {padding:12px 0 24px}
@@ -207,7 +276,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
     width:100%;margin:auto 0 0;border-width:1px 0 0;
     padding:4px 8px max(14px,env(safe-area-inset-bottom));
   }
-  .pm-dialog::before {display:block;content:"";width:44px;height:4px;background:var(--news-red);border-radius:8px;margin:4px auto 0}
+  #pm-options::before {display:block;content:"";width:44px;height:4px;background:var(--news-red);border-radius:8px;margin:4px auto 0}
   #messenger #pm-options form>button {padding-left:12px}
 }
 @media(max-width:359px) {
@@ -218,6 +287,6 @@ body:has(.pm-dialog[open]) {overflow:hidden}
   #messenger .pm-search input::placeholder {font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:700px) {
-  .pm-dialog[open] {animation:pm-slide-up .18s ease-out}
+  #pm-options[open] {animation:pm-slide-up .18s ease-out}
   @keyframes pm-slide-up {from {transform:translateY(100%)}}
 }

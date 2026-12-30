@@ -47,21 +47,24 @@ export function openShareSheet({url,title,trigger=document.activeElement}){
   sheet.innerHTML=`
     <button type="button" class="share-handle" aria-label="Close share options"></button>
     <div class="share-panel">
-      <button type="button" class="share-copy" aria-label="Copy link" autofocus><span role="status"></span></button>
+      <div class="share-copy">
+        <button type="button" aria-label="Copy link" title="Copy link" autofocus></button>
+        <input aria-label="Share link" readonly>
+        <span role="status"></span>
+      </div>
       <div class="share-channels" role="group" aria-label="Share options"></div>
       <button type="button" class="share-more">More sharing options…</button>
       <div class="share-extra" id="forum-share-extra" hidden>
-        <input aria-label="Share link" readonly>
         <div class="share-links"></div>
       </div>
     </div>`;
   const handle=sheet.querySelector('.share-handle');
-  const copy=sheet.querySelector('.share-copy'),status=copy.querySelector('span');
+  const copy=sheet.querySelector('.share-copy button'),status=sheet.querySelector('[role=status]');
   const more=sheet.querySelector('.share-more'),extra=sheet.querySelector('.share-extra');
-  const field=extra.querySelector('input');
+  const field=sheet.querySelector('input');
   const link=encodeURIComponent(url),name=encodeURIComponent(title.replace(/[\r\n]+/g,' '));
   copy.prepend(icon('copy'));
-  status.textContent=field.value=url;
+  field.value=url;
   sheet.querySelector('.share-channels').append(
     shortcut('Share on X','https://twitter.com/intent/tweet?url='+link+'&text='+name,'x'),
     shortcut('Share on Facebook','https://www.facebook.com/sharer/sharer.php?u='+link,'facebook'),
@@ -80,18 +83,18 @@ export function openShareSheet({url,title,trigger=document.activeElement}){
     extra.hidden=!show;
     more.setAttribute('aria-controls',extra.id);
     more.setAttribute('aria-expanded',String(show));
-    if(show){field.focus();field.select();}
+    if(show)extra.querySelector('a').focus();
   }
   if(!navigator.share)showExtra(false);
-  field.onclick=()=>field.select();
+  field.onclick=field.onfocus=()=>field.select();
   let feedback;
   copy.onclick=async()=>{
     try{
       await navigator.clipboard.writeText(url);
       clearTimeout(feedback);
       status.textContent='Link copied';
-      feedback=setTimeout(()=>{status.textContent=url;},2000);
-    }catch{showExtra(true);}
+      feedback=setTimeout(()=>{status.textContent='';},2000);
+    }catch{field.focus();field.select();}
   };
   more.onclick=async()=>{
     if(!navigator.share||!extra.hidden)return showExtra(extra.hidden);
@@ -99,6 +102,19 @@ export function openShareSheet({url,title,trigger=document.activeElement}){
     catch(error){if(error.name!=='AbortError')showExtra(true);}
   };
 
+  // Keep the desktop panel next to its opener, including when the extra
+  // channels unfold. Small screens retain the full-width draggable sheet.
+  const desktop=matchMedia('(min-width:701px)');
+  function position(){
+    if(!desktop.matches||!sheet.open)return;
+    const rect=opener.getBoundingClientRect();
+    const left=Math.max(10,Math.min(rect.left,innerWidth-sheet.offsetWidth-10));
+    const bottom=innerHeight-sheet.offsetHeight-10;
+    const top=rect.bottom+8<=bottom?rect.bottom+8:rect.top-sheet.offsetHeight-8;
+    sheet.style.setProperty('--share-left',left+'px');
+    sheet.style.setProperty('--share-top',Math.max(10,Math.min(top,bottom))+'px');
+  }
+  const observer=new ResizeObserver(position);
   function dismiss(){
     if(!sheet.open||sheet.classList.contains('closing'))return;
     sheet.classList.add('closing');
@@ -110,6 +126,9 @@ export function openShareSheet({url,title,trigger=document.activeElement}){
   sheet.onclick=event=>{if(event.target===sheet)dismiss();};
   sheet.onclose=()=>{
     clearTimeout(feedback);
+    observer.disconnect();
+    window.removeEventListener('resize',position);
+    if(trigger===opener)trigger.setAttribute('aria-expanded','false');
     if(!sheet.isConnected)return;
     sheet.remove();
     if(opener?.isConnected)opener.focus({preventScroll:true});
@@ -118,7 +137,7 @@ export function openShareSheet({url,title,trigger=document.activeElement}){
   // A tap on the handle dismisses it too. A short drag snaps back into place.
   let startY,offset=0;
   handle.onpointerdown=event=>{
-    if(!event.isPrimary||event.button!==0)return;
+    if(desktop.matches||!event.isPrimary||event.button!==0)return;
     startY=event.clientY;
     offset=0;
     handle.setPointerCapture(event.pointerId);
@@ -138,5 +157,9 @@ export function openShareSheet({url,title,trigger=document.activeElement}){
   handle.onclick=event=>{if(!event.detail||offset<6)dismiss();};
   document.body.append(sheet);
   sheet.showModal();
+  if(trigger===opener)trigger.setAttribute('aria-expanded','true');
+  position();
+  observer.observe(sheet);
+  window.addEventListener('resize',position);
   return sheet;
 }

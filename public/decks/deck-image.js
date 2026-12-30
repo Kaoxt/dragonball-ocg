@@ -1,5 +1,6 @@
-import {encodeDeck,decodeDeck} from './deck-code.js?v=20261228-avatars';
-import {count,deckSize} from './store.js';
+import {encodeDeck,decodeDeck} from './deck-code.js?v=20261231-folders';
+import {count,deckSize} from './store.js?v=20261231-folders';
+import {deckFormatLabel,isDeckFormat} from './format.js?v=20261231-folders';
 
 const $=id=>document.getElementById(id);
 function drawDragonBall(ctx,x,y,r){
@@ -80,6 +81,11 @@ export async function drawDeckQR(deck){
  return canvas;
 }
 
+function deckCaption(deck){
+ const format=isDeckFormat(deck.format)?deckFormatLabel(deck)+' · ':'';
+ return `${format}${deckSize(deck)} cards · ${count(deck.senseiDeck)} Sensei Deck · ${deck.tokui||'No Tokui-Waza'}`;
+}
+
 export async function drawDeckImage(deck){
  const qr=await drawDeckQR(deck);
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1500;
@@ -90,10 +96,10 @@ export async function drawDeckImage(deck){
  ctx.fillStyle='#fff';ctx.font='900 italic 70px sans-serif';ctx.fillText('DECK TRANSMISSION',540,183,960);
  ctx.fillStyle='#ffba55';ctx.font='600 26px sans-serif';ctx.fillText('BUILD • SHARE • BATTLE',540,237);
  ctx.fillStyle='#fff';ctx.font='bold 42px sans-serif';ctx.fillText(deck.name||'Untitled deck',540,326,930);
- ctx.fillStyle='#dbc5cd';ctx.font='25px sans-serif';ctx.fillText(`${deckSize(deck)} cards · ${count(deck.senseiDeck)} Sensei Deck · ${deck.tokui||'No Tokui-Waza'}`,540,379,930);
+ ctx.fillStyle='#dbc5cd';ctx.font='25px sans-serif';ctx.fillText(deckCaption(deck),540,379,930);
  if(deck.backer)ctx.fillText(`GT Backer · ${deck.backer.name} · ${deck.backer.set} #${deck.backer.number}`,540,419,930);
  ctx.drawImage(qr,Math.floor((1080-qr.width)/2),447);
- ctx.fillStyle='#fff';ctx.font='24px sans-serif';ctx.fillText('Import deck image at dragonballocg.com/decks',540,1432);
+ ctx.fillStyle='#fff';ctx.font='24px sans-serif';ctx.fillText('Import QR Code at dragonballocg.com/decks',540,1432);
  return canvas;
 }
 
@@ -104,12 +110,12 @@ export function setupDeckImages({catalog,getDeck,onImport}){
  function open(title){clear();$('deck-image-title').textContent=title;status.textContent='';if(!dialog.open)dialog.showModal();return generation;}
  dialog.addEventListener('close',clear);$('close-deck-image').onclick=()=>dialog.close();
  $('export-deck-image').onclick=async()=>{
-  const token=open('Export deck image');status.textContent='Creating your deck image…';
+  const token=open('Download QR Code');status.textContent='Creating your deck image…';
   try{const deck=structuredClone(getDeck()),canvas=await drawDeckImage(deck);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(token!==generation)return;if(!blob)throw Error('Unable to create image. Please try again.');downloadURL=URL.createObjectURL(blob);canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`Import code for ${deck.name}`);preview.append(canvas);const link=$('download-deck-image');link.href=downloadURL;link.download=(deck.name.replace(/[^a-z0-9_-]+/gi,'-')||'deck')+'-dragonball.png';link.hidden=false;status.textContent='This image contains a copy of your deck. Anyone you send it to can import it. Your visibility setting stays unchanged.';}catch(e){if(token===generation)status.textContent=e.message||'Unable to create the image.';}
  };
  function showCopy(imported){
    pending=imported;
-   const title=document.createElement('h3');title.textContent=imported.name;const detail=document.createElement('p');detail.textContent=`${deckSize(imported)} cards · ${count(imported.senseiDeck)} Sensei Deck · ${imported.tokui||'No Tokui-Waza'}`;preview.append(title,detail);
+   const title=document.createElement('h3');title.textContent=imported.name;const detail=document.createElement('p');detail.textContent=deckCaption(imported);preview.append(title,detail);
    if(imported.backer){
     const backer=document.createElement('p');
     backer.textContent=`GT Backer · ${imported.backer.name} · ${imported.backer.set} #${imported.backer.number}`;
@@ -123,7 +129,7 @@ export function setupDeckImages({catalog,getDeck,onImport}){
   const token=open('Add to My Decks');
   status.textContent='Loading shared deck…';
   try{
-   const {fetchSharedDeck}=await import('./public-qr.js?v=20261228-avatars');
+   const {fetchSharedDeck}=await import('./public-qr.js?v=20261231-folders');
    const source=await fetchSharedDeck(id);
    const imported=await decodeDeck(await encodeDeck(source),catalog);
    if(token===generation)showCopy(imported);
@@ -132,7 +138,7 @@ export function setupDeckImages({catalog,getDeck,onImport}){
  $('import-deck-image').onclick=()=>$('deck-image-file').click();
  $('deck-image-file').onchange=async event=>{
   const file=event.target.files[0];event.target.value='';if(!file)return;
-  const token=open('Import deck image');status.textContent='Reading deck code…';let image;
+  const token=open('Import QR Code');status.textContent='Reading deck code…';let image;
   try{
    if(file.size>15*1024*1024||!file.type.startsWith('image/'))throw Error('Choose an image smaller than 15 MB.');
    const {default:jsQR}=await import('./vendor/jsQR.js');image=await createImageBitmap(file);

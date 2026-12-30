@@ -1,5 +1,5 @@
 import {element} from './presentation.js?v=20261228-formats';
-import {toolModel,drawProbability} from './tool-model.js';
+import {toolModel,drawProbability} from './tool-model.js?v=20261231-folders';
 
 const icons={
   tools:'M21 6.5a6 6 0 0 1-7.7 7.8l-6.6 6.6a2.6 2.6 0 0 1-3.6-3.6l6.6-6.6A6 6 0 0 1 17.5 3l-4.1 4.1 3.5 3.5L21 6.5Z',

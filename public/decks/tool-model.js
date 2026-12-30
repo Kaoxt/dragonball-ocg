@@ -2,7 +2,7 @@ import {catalog} from '../cards/catalog.js';
 import {cardTypeLabel} from '../cards/card-types.js';
 import {cardViewImage,isLandscapeCard} from '../cards/card-view.js';
 import {gtBackers} from '../cards/gt-backers.js';
-import {deckFormatLabel} from './format.js';
+import {deckFormatLabel} from './format.js?v=20261231-folders';
 
 // Shared decks and old saves may only contain IDs. Resolve artwork from the
 // catalog, including the viewer’s edition and the selected GT Backer.

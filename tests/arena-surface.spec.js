@@ -41,8 +41,11 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await expect(profile).toHaveAttribute('href','/forums/#member/reader-profile?preview=1');
   await expect(profile.locator('a,svg')).toHaveCount(0);
   const links=page.locator('#community-nav-alerts a');
-  await expect(links.nth(1)).toHaveAttribute('href','/forums/#messages');
-  await expect(links.nth(1).locator('.account-badge')).toHaveText('2');
+  await expect(links.nth(1)).toHaveAttribute('href','/forums/#search');
+  await expect(links.nth(1)).toHaveAccessibleName('Forum Search');
+  await expect(links.nth(1).locator('svg')).toBeVisible();
+  await expect(links.nth(2)).toHaveAttribute('href','/forums/#messages');
+  await expect(links.nth(2).locator('.account-badge')).toHaveText('2');
   const settings=links.first();
   await expect(settings).toHaveAccessibleName('Settings');
   await expect(settings.locator('svg')).toBeVisible();
