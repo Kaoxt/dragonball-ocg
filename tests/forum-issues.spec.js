@@ -3,10 +3,11 @@ import {test, expect} from '@playwright/test';
 const general = {id:1, section_id:1, name:'Feedback and Suggestions'};
 const bugs = {id:13, section_id:1, parent_id:1, name:'Game Bugs and Issues', is_issue_forum:1};
 
-async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false}={}) {
+async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false, comments}={}) {
   const author = {author:'Player', member_id:'player', created_at:'2026-12-30T12:00:00Z'};
   const topic = {...author, id:32, title:'Combat paused unexpectedly', body:'The game paused.',
-    category_id:bugs.id, category_name:bugs.name, issue_status:status, locked,
+    category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:admin,
+    admin_report_comments:comments,
     can_reply:signedIn&&!locked,can_reopen:signedIn&&!locked&&['closed','fixed'].includes(status)};
   const actions=[];
   await page.route('**/api/auth/session', route=>route.fulfill({json:{user:null}}));
@@ -15,6 +16,7 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
     if(req.method()==='POST'){
       const data=req.postDataJSON();
       actions.push(data);
+      if(data.action==='reply')return route.fulfill({status:201,json:{id:37}});
       if(data.action==='issueReopen'){
         if(reject)return route.fulfill({status:409,json:{error:'The issue is already in progress.'}});
         topic.issue_status='open';
@@ -42,6 +44,58 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
   });
   return actions;
 }
+
+test('Arena comments stay private when an admin edits, shares or quotes the public issue',async({page})=>{
+  const comment='PrivateDetail <img src="x"> & **literal**\nhttps://example.org/'+'a'.repeat(100);
+  const actions=await forum(page,{admin:true,comments:[{id:42,comment},{id:43,comment:'  '}]});
+  await page.goto('/forums/#topic/32');
+  const post=page.locator('#topic-32');
+  const panel=post.getByRole('complementary',{name:'Private Arena reports'});
+  await expect(panel.getByText('Admins only')).toBeVisible();
+  await expect(panel.locator('strong')).toHaveText('Player comments');
+  await expect(panel.locator('p')).toHaveText([comment,'No comment provided']);
+  expect(await panel.locator('p').first().innerText()).toBe(comment);
+  await expect(panel.locator('p :is(img,strong,a)')).toHaveCount(0);
+  for(const id of [42,43])await expect(panel.getByRole('link',{name:'Report #'+id})).toHaveAttribute('href','/admin/#arena-reports/'+id);
+  await expect(post.locator('#forum-player-comments + .forum-rich')).toHaveText('The game paused.');
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content','The game paused.');
+  await page.setViewportSize({width:320,height:700});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+
+  await post.locator('.forum-post-actions summary').click();
+  await post.getByRole('button',{name:'Edit post'}).click();
+  await expect(post.locator('.forum-edit-form [name=body]')).toHaveValue('The game paused.');
+  await post.getByRole('button',{name:'Cancel'}).click();
+  await page.locator('.forum-share-control').click();
+  await expect(page.getByLabel('Share link')).toHaveValue(/\/forums\/topic\/32$/);
+  expect(await page.locator('#forum-share-sheet').innerHTML()).not.toContain('PrivateDetail');
+  await page.keyboard.press('Escape');
+
+  // Even a selection spanning both the private note and the public summary
+  // must only quote the public post body.
+  await post.locator('.forum-post-main').evaluate(el=>window.getSelection().selectAllChildren(el));
+  await post.locator('[data-quote]').click();
+  await expect(page.locator('.forum-quoted-post')).toContainText('The game paused.');
+  await expect(page.locator('#reply-form')).not.toContainText('PrivateDetail');
+  await page.getByRole('button',{name:'Submit Reply'}).click();
+  await expect.poll(()=>actions.length).toBe(1);
+  expect(actions[0].body).toContain('> The game paused.');
+  expect(JSON.stringify(actions)).not.toContain('PrivateDetail');
+});
+
+test('only admins viewing a linked issue see player comments',async({page})=>{
+  const comments=[{id:3,comment:'PrivateDetail'}];
+  await forum(page,{admin:true,comments});
+  await page.goto('/forums/#topic/32');
+  await expect(page.locator('#forum-player-comments strong')).toHaveText('Player comment');
+  for(const settings of [{comments},{admin:true,comments,status:null},{admin:true,comments:[]},{admin:true}]){
+    await forum(page,settings);
+    await page.reload();
+    await expect(page.locator('#topic-32 .forum-rich')).toHaveText('The game paused.');
+    await expect(page.locator('#forum-player-comments')).toHaveCount(0);
+    await expect(page.locator('#forum-content')).not.toContainText('PrivateDetail');
+  }
+});
 
 test('members can submit a public bug report with the usual editor on mobile',async({page})=>{
   await page.setViewportSize({width:360,height:740});

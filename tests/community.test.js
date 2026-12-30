@@ -2254,6 +2254,7 @@ test('Arena reports publish only the consented issue and link forum status to pr
   assert.equal(initial.author,'player');
   assert.equal(initial.title,'Zoom problem');
   assert.ok(initial.body.includes(submitted.comment));
+  assert.equal((await forum('staff',null,{view:'topic',id:topicId})).data.topic.admin_report_comments,undefined);
   assert.doesNotMatch(JSON.stringify(initial),/Private|Do not publish|reporter_id/);
   assert.equal(initial.issue_status,'open');
   assert.equal((await list()).topics.find(t=>t.id===topicId).issue_status,'open');
@@ -2387,6 +2388,44 @@ test('reopening honors explicit locks, visibility, forum settings, account restr
   assert.equal((await forum('player',reopen)).status,200);
 });
 
+test('only admins see the linked initial comments inside anonymous issue posts',async()=>{
+  const {db,request,payload,reports,admin,forum}=await reportFixture();
+  arenaReportsSchema(db);
+  const comment='Private <image>\nCannot click OK in the picker.';
+  const {topicId,id}=await request('player',reports,{...payload,comment});
+  const view={view:'topic',id:topicId};
+  assert.equal((await request('staff',admin+'?id='+id,{body:'Secret follow-up'})).status,201);
+  const original=db.prepare('SELECT * FROM forum_topics WHERE id=?').bind(topicId).first();
+  // The daily anonymous posting budget can produce multiple report links to one topic.
+  const extra=await request('guest',reports,{...payload,comment:''});
+  db.prepare('UPDATE arena_report_topics SET topic_id=? WHERE report_id=?').bind(topicId,extra.id).run();
+  const read=async who=>(await forum(who,null,view)).data.topic;
+  const expected=[{id,comment},{id:extra.id,comment:''}];
+  const post=await read('staff');
+  assert.deepEqual(post.admin_report_comments,expected);
+  assert.equal(post.body,original.body);
+  assert.doesNotMatch(JSON.stringify(post),/Secret follow-up|Private log|Private player|Private error|Private match|reporter_id/);
+  assert.doesNotMatch(JSON.stringify(original),/Private|Secret/);
+  for(const name of ['guest','player','other']){
+    const data=await forum(name,null,{...view,admin:1});
+    assert.equal(data.status,200);
+    assert.doesNotMatch(JSON.stringify(data.data),/admin_report_comments|Private|Secret/);
+  }
+  db.prepare("UPDATE auth_accounts SET role='moderator' WHERE username='other'").run();
+  const moderator=await forum('other',null,view);
+  assert.equal(moderator.data.isStaff,true);
+  assert.doesNotMatch(JSON.stringify(moderator.data),/admin_report_comments|Private|Secret/);
+  for(const params of [{...view,after:0},{view:'list',category:original.category_id},{view:'categories'}]){
+    const data=await forum('staff',null,params);
+    assert.equal(data.status,200);
+    assert.doesNotMatch(JSON.stringify(data.data),/admin_report_comments|Private|Secret/);
+  }
+  assert.equal((await forum('staff',{action:'issueStatus',topicId,status:'closed'})).status,200);
+  assert.deepEqual((await read('staff')).admin_report_comments,expected);
+  db.prepare('UPDATE forum_topics SET category_id=1 WHERE id=?').bind(topicId).run();
+  assert.equal((await read('staff')).admin_report_comments,undefined);
+});
+
 test('Historical Arena issues are anonymized, transactionally imported once and respect moderation',async()=>{
   const {db,request,payload,reports,forum}=await reportFixture();
   const board=db.prepare("SELECT id FROM forum_categories WHERE name='Game Bugs and Issues'").first().id;
@@ -2420,6 +2459,9 @@ test('Historical Arena issues are anonymized, transactionally imported once and 
   assert.match(first.body,/Practice · Z Focused · Turn 3/);
   assert.doesNotMatch(JSON.stringify(topics()),/Private|player@|Original reporter|Cannot select|Unexpected/);
   assert.equal((await forum(null,null,{view:'topic',id:first.id})).data.topic.author,'Arena Reports');
+  const imported=await forum('staff',null,{view:'topic',id:first.id});
+  assert.deepEqual(imported.data.topic.admin_report_comments,[{id:1,comment:'Cannot select a card Private player@example.org'}]);
+  assert.equal(imported.data.topic.body,first.body);
   db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(first.id).run();
   assert.equal((await forum('staff',{action:'topicDelete',id:second.id})).status,200);
   assert.equal((await forum('staff',{action:'topicDelete',id:third.id})).status,200);

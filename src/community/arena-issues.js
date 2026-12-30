@@ -105,8 +105,21 @@ function issueBoard(db) {
     AND read_only=0 AND (SELECT posting_open FROM forum_settings WHERE id=1)=1`).first();
 }
 
+const reportPublisher = 'publisher:arena-reports';
+
+// The publisher can group duplicate reports. Only administrators get original
+// submissions in the opening post. Never join the private conversation, player
+// identity or match details, or copy the comment into the editable public body.
+export function adminReportComments(db, topic) {
+  if (!db.prepare('SELECT 1 FROM forum_members WHERE id=? AND user_id=?')
+    .bind(topic.member_id,reportPublisher).first()) return [];
+  return db.prepare(`SELECT r.id,r.comment FROM arena_report_topics link
+    JOIN arena_reports r ON r.id=link.report_id WHERE link.topic_id=?
+    ORDER BY r.id LIMIT 20`).bind(topic.id).all().results;
+}
+
 function siteMember(db) {
-  const user = 'publisher:arena-reports';
+  const user = reportPublisher;
   db.prepare(`INSERT OR IGNORE INTO forum_members(id,user_id,author,avatar_url,avatar_color,created_at)
     VALUES(?,?,'Arena Reports','/assets/news/navigation-logo-456.webp','#ca1030',?)`)
     .bind(crypto.randomUUID(),user,new Date().toISOString()).run();

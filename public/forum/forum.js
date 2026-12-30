@@ -149,7 +149,26 @@
     const revision = name === 'Administrator' ? '20261229-teko' : '20261221-clean';
     return `<img class="forum-role-badge" src="/assets/news/forum-badges/${name.toLowerCase()}.webp?v=${revision}" alt="${name}" width="${badgeWidths[name]}" height="138">`;
   }
-  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats" data-author-stats="${esc(post.member_id)}">${stat('posts',post.post_count,'posts')}<span data-author-likes>${stat('likes',post.likes_received,'likes received')}</span></div>${roleBadge(post,{staffOnly:true})}</aside><div class="forum-post-main">${kind==='topic'?`${d.isAdmin?`<section id="topic-management" class="forum-management" hidden><h3>Manage discussion</h3><form id="moderate-topic" class="issue-form"><label>Category<select name="categoryId">${options(d.categories,post.category_id)}</select></label><div class="forum-controls">${['pinned','locked','hidden'].map(k=>`<label><input type="checkbox" name="${k}" ${post[k]?'checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>${status}<button class="forum-management-save">Save changes</button></form></section>`:''}`:''}<div class="forum-rich">${rich(post.body)}</div>${kind==='topic'?`<div data-release-link>${releaseLink(post)}</div>`:''}<div data-edited-note>${editedNote(post,kind)}</div>${socialFooter(post,d,kind)}</div></article>`;
+  // Keep private notes outside the public body used by editing, quoting and previews.
+  function playerComments({isAdmin,topic}){
+    const rows=topic.admin_report_comments;
+    if(!isAdmin||newsPage||!topic.issue_status||!Array.isArray(rows))return '';
+    const comments=rows.filter(row=>Number.isSafeInteger(row?.id)&&row.id>0);
+    if(!comments.length)return '';
+    return `<aside id="forum-player-comments" aria-label="Private Arena reports" data-nosnippet>
+      <div class="forum-player-heading">
+        <strong>Player comment${comments.length>1?'s':''}</strong>
+        <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Admins only</span>
+      </div>
+      ${comments.map(({id,comment})=>`<div class="forum-player-comment">
+        <p>${typeof comment==='string'&&comment.trim()?esc(comment):'No comment provided'}</p>
+        <a href="/admin/#arena-reports/${id}">Report #${id}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>`).join('')}
+    </aside>`;
+  }
+  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats" data-author-stats="${esc(post.member_id)}">${stat('posts',post.post_count,'posts')}<span data-author-likes>${stat('likes',post.likes_received,'likes received')}</span></div>${roleBadge(post,{staffOnly:true})}</aside><div class="forum-post-main">${kind==='topic'?`${d.isAdmin?`<section id="topic-management" class="forum-management" hidden><h3>Manage discussion</h3><form id="moderate-topic" class="issue-form"><label>Category<select name="categoryId">${options(d.categories,post.category_id)}</select></label><div class="forum-controls">${['pinned','locked','hidden'].map(k=>`<label><input type="checkbox" name="${k}" ${post[k]?'checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>${status}<button class="forum-management-save">Save changes</button></form></section>`:''}`:''}
+    ${kind==='topic'?playerComments(d):''}
+    <div class="forum-rich">${rich(post.body)}</div>${kind==='topic'?`<div data-release-link>${releaseLink(post)}</div>`:''}<div data-edited-note>${editedNote(post,kind)}</div>${socialFooter(post,d,kind)}</div></article>`;
   const postUrl=(kind,id,topicId)=>location.origin+'/forums/topic/'+topicId+(kind==='reply'?'?reply='+id:'');
   const quoteControls=(post,kind)=>`<div class="forum-quote-controls">
     <button type="button" data-multiquote="${kind}" data-id="${post.id}" aria-label="Select post by ${esc(post.author)} to quote" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="quote-plus" d="M10 3v14M3 10h14"/><path class="quote-check" d="m3 10 4.5 4.5L17 5"/></g></svg></button>
@@ -792,6 +811,7 @@
       const after=d.replies.at(-1)?.id||0;
       const page=await api({view:newsPage?'newsTopic':'topic',id:t.id,after});
       if(route!==version)return;
+      if(!page.isAdmin)$('forum-player-comments')?.remove();
       if(page.replies.length){
         replies.querySelector('.discussion-empty')?.remove();
         replies.insertAdjacentHTML('beforeend',page.replies.map(r=>replyHtml(r,page)).join(''));
@@ -1025,6 +1045,7 @@
   window.addEventListener('pageshow',event=>{if(event.persisted)refreshDiscussion?.();});
   window.addEventListener('hashchange',locationChanged);window.addEventListener('popstate',locationChanged);
   function accountChanged(){
+    $('forum-player-comments')?.remove();
     $('messenger')?.remove();
     load();
   }
