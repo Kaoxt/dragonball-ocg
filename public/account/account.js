@@ -132,7 +132,7 @@
      <label><img data-fixed-card-view loading="lazy" width="1060" height="1484" alt="" src="/assets/cards/restored/saiyan-002-orange-one-knuckle-punch.webp?view=classic">
       <span><input type="radio" name="card-design" value="classic">Original Template</span></label>
      <label><img data-fixed-card-view loading="lazy" width="1060" height="1484" alt="" src="/assets/cards/saiyan-002-orange-one-knuckle-punch.webp">
-      <span><input type="radio" name="card-design" value="v3">V3</span></label>
+      <span><input type="radio" name="card-design" value="v3">Dragon Ball OCG Template</span></label>
     </div>
     <p id="card-view-help">Original Template uses updated artwork in the original Score layout. Cards awaiting conversion keep their restored image where available.</p>${status}
    </section>
