@@ -6,6 +6,17 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const restoredPath = /^\/assets\/cards\/restored\/(downloads\/)?([A-Za-z0-9_-]+\.webp)$/;
 
+export function replacementShape(path, landscape = false) {
+  const match = typeof path === 'string' && /^\/assets\/cards\/(classic\/)?(downloads\/)?(foil\/)?([A-Za-z0-9_-]+\.webp)$/.exec(path);
+  if (!match || (match[1] && (match[3] || landscape))) return null;
+  const [,classic='',download,foil='',file] = match;
+  const scale = download ? 2 : 1;
+  return {
+    companion:'/assets/cards/' + classic + (download ? '' : 'downloads/') + foil + file,
+    width:(landscape ? 1484 : 1060) * scale, height:(landscape ? 1060 : 1484) * scale,
+  };
+}
+
 function validDigest(asset) {
   return typeof asset?.sha256 === 'string' && /^[a-f0-9]{64}$/.test(asset.sha256) &&
     Number.isSafeInteger(asset.size) && asset.size > 0 && asset.size <= 25 * 1024 * 1024;
@@ -44,6 +55,20 @@ export function validateManifest(manifest) {
       throw new Error('Unregistered restored image path: ' + path);
     }
   }
+  if (manifest.replacements !== undefined || manifest.replacementLandscape !== undefined) {
+    const {replacements:paths, replacementLandscape:wide=[]} = manifest;
+    if (!Array.isArray(paths) || !paths.length || !Array.isArray(wide) ||
+        new Set(paths).size !== paths.length || new Set(wide).size !== wide.length) {
+      throw new Error('Invalid replacement image list');
+    }
+    const all = new Set(paths), landscape = new Set(wide);
+    if (wide.some(path => !all.has(path))) throw new Error('Unknown landscape replacement image');
+    for (const path of all) {
+      const shape = replacementShape(path,landscape.has(path));
+      if (!shape || !Object.hasOwn(manifest.assets,path) || !all.has(shape.companion) ||
+          landscape.has(shape.companion) !== landscape.has(path)) throw new Error('Invalid replacement image pair');
+    }
+  }
   return manifest;
 }
 
@@ -51,15 +76,25 @@ export function validateManifest(manifest) {
 // the string "VP8L", and an extended canvas can disagree with the image itself.
 export function verifyRestoredImage(path, bytes, asset) {
   const match = typeof path === 'string' && restoredPath.exec(path);
-  if (!match || !validDigest(asset) ||
+  if (!match) throw new Error(`Invalid restored image: ${path}`);
+  return verifyWebP('restored', path, bytes, asset, match[1] ? 2500 : 1060, match[1] ? 3500 : 1484);
+}
+
+export function verifyReplacementImage(path, bytes, asset, landscape = false) {
+  const shape = replacementShape(path,landscape);
+  if (!shape) throw new Error(`Invalid replacement image: ${path}`);
+  return verifyWebP('replacement',path,bytes,asset,shape.width,shape.height);
+}
+
+function verifyWebP(kind, path, bytes, asset, width, height) {
+  if (!validDigest(asset) ||
       (asset.key !== undefined && asset.key !== `sha256/${asset.sha256}.webp`)) {
-    throw new Error(`Invalid restored image: ${path}`);
+    throw new Error(`Invalid ${kind} image: ${path}`);
   }
   if (!(bytes instanceof Uint8Array) || bytes.length !== asset.size || hash(bytes) !== asset.sha256) {
-    throw new Error(`Restored image checksum mismatch: ${path}`);
+    throw new Error(`${kind} image checksum mismatch: ${path}`);
   }
   const data = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
-  const [width, height] = match[1] ? [2500, 3500] : [1060, 1484];
   const invalid = () => { throw new Error(`Expected a lossless ${width}x${height} WebP: ${path}`); };
   if (data.length < 12 || data.toString('latin1', 0, 4) !== 'RIFF' ||
       data.readUInt32LE(4) !== data.length - 8 || data.toString('latin1', 8, 12) !== 'WEBP') invalid();
@@ -105,27 +140,37 @@ export async function syncAssets(manifest, storage, {
   const receipt = saved ? JSON.parse(Buffer.from(saved).toString('utf8')) : { schema: 1, verified: {} };
   const isMap = value => value && typeof value === 'object' && !Array.isArray(value);
   if (receipt?.schema !== 1 || !isMap(receipt.verified) ||
-      (receipt.restored !== undefined && !isMap(receipt.restored))) throw new Error('Invalid R2 checkpoint');
-  // Keep just the current digest for each restored URL. A rollback or re-add
+      (receipt.restored !== undefined && !isMap(receipt.restored)) ||
+      (receipt.replacements !== undefined && !isMap(receipt.replacements))) throw new Error('Invalid R2 checkpoint');
+  // Keep just the current digest for each reviewed URL. A rollback or re-add
   // must read R2 again, even if its digest was once uploaded by Git migration.
   const restored = new Set(manifest.restored);
-  const checked = receipt.restored ??= {};
+  const replacements = new Set(manifest.replacements);
+  const landscape = new Set(manifest.replacementLandscape);
+  const reviews = new Map();
   let removed = false;
-  for (const path of Object.keys(checked)) {
-    const asset = manifest.assets[path];
-    if (!restored.has(path) || checked[path]?.sha256 !== asset.sha256 || checked[path]?.size !== asset.size) {
-      delete checked[path];
-      removed = true;
+  for (const [key, paths] of [['restored', restored], ['replacements', replacements]]) {
+    const checked = receipt[key] ??= {};
+    for (const path of paths) reviews.set(path, checked);
+    for (const path of Object.keys(checked)) {
+      const asset = manifest.assets[path];
+      if (!paths.has(path) || checked[path]?.sha256 !== asset.sha256 || checked[path]?.size !== asset.size ||
+          !!checked[path]?.landscape !== landscape.has(path)) {
+        // Reverting to the archive must verify that the original is still available.
+        if (asset && !paths.has(path)) delete receipt.verified[asset.sha256];
+        delete checked[path];
+        removed = true;
+      }
     }
   }
   const unique = new Map();
   for (const [path, asset] of Object.entries(manifest.assets)) {
-    if (!unique.has(asset.key)) unique.set(asset.key, { path, asset, restoredPaths: [] });
-    if (restored.has(path)) unique.get(asset.key).restoredPaths.push(path);
+    if (!unique.has(asset.key)) unique.set(asset.key, { path, asset, reviewed: [] });
+    if (reviews.has(path)) unique.get(asset.key).reviewed.push(path);
   }
-  // A restored alias still needs the stricter resolution and format checks.
-  const pending = [...unique.values()].filter(({asset, restoredPaths}) => restoredPaths.length
-    ? restoredPaths.some(path => !Object.hasOwn(checked, path))
+  // An alias still needs the stricter resolution and format checks.
+  const pending = [...unique.values()].filter(({asset, reviewed}) => reviewed.length
+    ? reviewed.some(path => !Object.hasOwn(reviews.get(path), path))
     : receipt.verified[asset.sha256] !== asset.size);
   log(`Card storage: ${unique.size - pending.length}/${unique.size} objects already verified; ${pending.length} to check.`);
   if (removed && !pending.length) await storage.put(receiptKey, Buffer.from(JSON.stringify(receipt)), 'application/json');
@@ -137,17 +182,21 @@ export async function syncAssets(manifest, storage, {
     let failure;
     await Promise.all(Array.from({ length: concurrency }, async () => {
       while (next < batch.length) {
-        const { path, asset, restoredPaths } = batch[next++];
+        const { path, asset, reviewed } = batch[next++];
         try {
-          if (restoredPaths.length) {
-            const bytes = await storage.get(asset.key);
-            if (!bytes) throw new Error(`Missing restored image in R2: ${restoredPaths[0]}`);
-            for (const url of restoredPaths) verifyRestoredImage(url, bytes, asset);
-            for (const url of restoredPaths) checked[url] = { sha256: asset.sha256, size: asset.size };
+          const bytes = await storage.get(asset.key);
+          if (reviewed.length) {
+            if (!bytes) throw new Error(`Missing ${restored.has(reviewed[0]) ? 'restored' : 'replacement'} image in R2: ${reviewed[0]}`);
+            for (const url of reviewed) {
+              if (restored.has(url)) verifyRestoredImage(url, bytes, asset);
+              else verifyReplacementImage(url, bytes, asset, landscape.has(url));
+            }
+            for (const url of reviewed) reviews.get(url)[url] = {
+              sha256:asset.sha256, size:asset.size, ...(landscape.has(url) ? {landscape:true} : {}),
+            };
             completed++;
             continue;
           }
-          const bytes = await storage.get(asset.key);
           if (!bytes) throw new Error(`Missing card image in R2: ${path}`);
           if (bytes.length !== asset.size || hash(bytes) !== asset.sha256) {
             throw new Error(`R2 checksum mismatch: ${path}`);
