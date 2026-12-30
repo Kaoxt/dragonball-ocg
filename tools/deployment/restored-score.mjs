@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { addReplacements, readReplacements } from './card-replacements.mjs';
 
+export const templatePath = 'tools/deployment/original-template.json';
 export const registryPath = 'tools/deployment/restored-score.json';
 export const archivePath = 'tools/deployment/archived-cards.json';
 const prefix = '/assets/cards/restored/';
@@ -33,7 +34,9 @@ export function restoredAssets(registry) {
 }
 
 export function readRestored(root, records) {
+  const templateRecord = records.find(r => r.path === templatePath);
   const record = records.find(r => r.path === registryPath);
+  if (templateRecord && !record) throw new Error('Missing Score fallback registry');
   if (!record) {
     if (records.some(r => r.path.startsWith('public' + prefix))) throw new Error('Missing Restored Score registry');
     return null;
@@ -43,7 +46,19 @@ export function readRestored(root, records) {
   const data = JSON.parse(execFileSync('git', ['cat-file', 'blob', record.oid], { cwd: root, maxBuffer: 4 * 1024 * 1024 }));
   const assets = restoredAssets(data);
   if (!data.cards.length) throw new Error('Empty Restored Score registry');
-  return { cards: data.cards, assets };
+  if (!templateRecord) return { cards: data.cards, assets };
+  if (templateRecord.mode !== '100644' || templateRecord.type !== 'blob') throw new Error('Invalid Original Template registry file');
+  const templates = JSON.parse(execFileSync('git', ['cat-file', 'blob', templateRecord.oid], { cwd: root, maxBuffer: 4 * 1024 * 1024 }));
+  restoredAssets(templates);
+  const baseline = new Set(data.cards.map(card => card.id));
+  const templateIds = templates.cards.map(card => card.id);
+  for (const id of templateIds) {
+    if (!baseline.has(id) || baseline.has('original-template-' + id)) throw new Error('Invalid Original Template fallback or alias: ' + id);
+  }
+  // Use a distinct verified pair. Preserve the archived and live originals at their existing paths.
+  const converted = templates.cards.map(card => ({ ...card, id: 'original-template-' + card.id }));
+  const combined = restoredAssets({ schema: 1, cards: [...data.cards, ...converted] });
+  return { cards: data.cards, assets: combined, templateIds };
 }
 
 export function addRestored(manifest, registry) {
