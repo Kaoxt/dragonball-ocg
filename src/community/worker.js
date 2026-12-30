@@ -51,7 +51,7 @@ export class Community extends DurableObject{
   if(u.pathname==='/api/decks')return decksRequest(request,this.communityEnv);
   const context={request,env:this.communityEnv};
   if(u.pathname==='/api/forum/images'||u.pathname.startsWith('/api/forum/images/'))return forumImageRequest(request,this.communityEnv);
-  if(u.pathname==='/api/forum'&&request.method==='GET')return onRequestGet(context);
+  if(u.pathname==='/api/forum'&&request.method==='GET')return onRequestGet({...context,visitors:this.arenaVisitors});
   if(u.pathname==='/api/forum'&&request.method==='POST')return onRequestPost(context);
   return Response.json({error:'Not found.'},{status:404,headers:{...API_SECURITY_HEADERS,'Cache-Control':'no-store'}});
  }

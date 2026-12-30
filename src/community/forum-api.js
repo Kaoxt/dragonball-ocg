@@ -8,6 +8,7 @@ import { preparePost, newTopicNotifications, mentionInsert, syncMentionVisibilit
 import { limitForumWrites, forumHandle, forumInput, releaseUrl, IssueError, textField, id, page, requireAdmin, memberSelect, memberJoin, counts, selfMember, ensureMember, mayPost, validCategory } from './forum.js';
 import { markForumRead, markTopicRead, topicUnreadSql } from './forum-reads.js';
 import { previousLogin } from './session.js';
+import { memberOnline } from './arena-chat.js';
 const canEdit=(post,member,admin)=>admin||!!member&&!member.banned&&!post.hidden&&member.id===post.member_id&&Date.now()-Date.parse(post.created_at)<86400000;
 function newsCategory(value) {
   if (typeof value !== 'string' || !Object.hasOwn(NEWS_CATEGORIES,value)) throw new IssueError('Choose a valid news category.');
@@ -56,11 +57,65 @@ async function categoryOverview(db,session,me,parentId=null){
   const rows=await db.prepare(`SELECT c.*, ${fields} AS has_new FROM forum_categories c ORDER BY c.position,c.id`).bind(...values).all();
   return rows.results.map(protectCategory);
 }
+function paginate(total,current,pageSize=25){
+  const totalPages=Math.max(1,Math.ceil(total/pageSize)),selected=Math.min(current,totalPages);
+  return {total,totalPages,page:selected,pageSize,hasMore:selected<totalPages};
+}
 const topicPages=async(db,from,values,current)=>{
   const {total}=await db.prepare(`SELECT COUNT(*) AS total ${from}`).bind(...values).first();
-  const totalPages=Math.max(1,Math.ceil(total/25)),selected=Math.min(current,totalPages);
-  return {total,totalPages,page:selected,pageSize:25,hasMore:selected<totalPages};
+  return paginate(total,current);
 };
+
+// Keep profiles public even for staff and the author. Rank the visible post
+// IDs before loading bodies, topic metadata and reactions for just this page.
+async function memberActivity(db,memberId,content,{page,pageSize}){
+  const sources=[];
+  if(content!=='replies')sources.push(`SELECT 'topic' AS kind,id,id AS topic_id,created_at
+    FROM forum_topics WHERE member_id=? AND hidden=0`);
+  if(content!=='topics')sources.push(`SELECT 'reply' AS kind,r.id AS id,r.topic_id,r.created_at AS created_at
+    FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id
+    WHERE r.member_id=? AND r.hidden=0 AND t.hidden=0`);
+  return (await db.prepare(`WITH posts AS (
+    ${sources.join(' UNION ALL ')}
+    ORDER BY created_at DESC,kind,id DESC LIMIT ? OFFSET ?
+  )
+  SELECT posts.*,t.title,t.category_id,c.name AS category_name,
+    COALESCE(NULLIF(p.display_name,''),m.author) AS topic_author,
+    CASE WHEN posts.kind='topic' THEN t.body ELSE r.body END AS body,
+    ${replyCount} AS reply_count,
+    (SELECT COUNT(*) FROM forum_likes l WHERE l.kind=posts.kind AND l.post_id=posts.id) AS like_count
+  FROM posts JOIN forum_topics t ON t.id=posts.topic_id
+  JOIN forum_categories c ON c.id=t.category_id
+  JOIN forum_members m ON m.id=t.member_id
+  LEFT JOIN account_preferences p ON p.user_id=m.user_id
+  LEFT JOIN forum_replies r ON posts.kind='reply' AND r.id=posts.id
+  ORDER BY posts.created_at DESC,posts.kind,posts.id DESC`)
+    .bind(...sources.map(()=>memberId),pageSize,(page-1)*pageSize).all()).results;
+}
+
+async function memberPage(db,visitors,q,current){
+  const content=q.get('content');
+  if(content!==null&&!['recent','all','topics','replies'].includes(content))throw new IssueError('Invalid activity filter.');
+  const member=await db.prepare(`SELECT ${memberSelect},m.about,m.created_at,${counts},${memberGroup},
+    (SELECT MAX(posted) FROM (
+      SELECT MAX(ft.created_at) AS posted FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0
+      UNION ALL SELECT MAX(fr.created_at) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id
+      WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0
+    )) AS last_post_at
+    FROM forum_members m LEFT JOIN account_preferences p ON p.user_id=m.user_id
+    LEFT JOIN account_avatars a ON a.user_id=m.user_id WHERE m.id=?`).bind(q.get('id')||'').first();
+  if(!member)throw new IssueError('Member not found.',404);
+  member.online=memberOnline(db,visitors,member.member_id);
+  const total=(content==='replies'?0:member.topic_count)+(content==='topics'?0:member.reply_count);
+  const pagination=!content||content==='recent'?paginate(total,1,5):paginate(total,current,20);
+  const activity=await memberActivity(db,member.member_id,content,pagination);
+  if(content)return {member,activity,...pagination};
+  // Older clients use the unfiltered member route for "Topics started".
+  const legacy=paginate(member.topic_count,current);
+  const topics=(await db.prepare(`${topicSelect} WHERE t.member_id=? AND t.hidden=0 ORDER BY t.id DESC LIMIT ? OFFSET ?`)
+    .bind(member.member_id,legacy.pageSize,(legacy.page-1)*legacy.pageSize).all()).results;
+  return {member,activity,topics,...legacy};
+}
 // Only these expressions and literal directions can enter ORDER BY. The
 // latest visible post can differ from updated_at after moderating a reply.
 const topicSorts={
@@ -174,14 +229,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     return reply({...common,categories:await categoryOverview(db,session,me),stats,newestMember});
   }
   if(view==='self'){const stats=me?await db.prepare(`SELECT ${counts} FROM forum_members m WHERE m.id=?`).bind(me.id).first():{topic_count:0,reply_count:0,likes_received:0};const follows=me?await db.prepare(`SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN ${unreadSql}>0 THEN 1 ELSE 0 END),0) AS unread FROM forum_topics t LEFT JOIN forum_follows f ON f.topic_id=t.id AND f.member_id=? LEFT JOIN forum_category_follows cf ON cf.category_id=t.category_id AND cf.member_id=? WHERE (f.member_id IS NOT NULL OR cf.member_id IS NOT NULL) AND t.hidden=0`).bind(me.id,me.id).first():{total:0,unread:0};return reply({...common,about:me?.about||'',stats,follows});}
-  if(view==='member'){
-    const member=await db.prepare(`SELECT ${memberSelect},m.about,m.created_at,${counts},${memberGroup}
-     FROM forum_members m LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id WHERE m.id=?`).bind(q.get('id')||'').first();
-    if(!member)throw new IssueError('Member not found.',404);
-    const pagination=await topicPages(db,'FROM forum_topics t WHERE t.member_id=? AND t.hidden=0',[member.member_id],current);
-    const rows=(await db.prepare(`${topicSelect} WHERE t.member_id=? AND t.hidden=0 ORDER BY t.id DESC LIMIT 25 OFFSET ?`).bind(member.member_id,(pagination.page-1)*25).all()).results;
-    return reply({...common,member,topics:rows,...pagination});
-  }
+  if(view==='member')return reply({...common,...await memberPage(db,context.visitors,q,current)});
   if(view==='topic'||view==='newsTopic'||view==='newsLegacy'){
     const topic=await db.prepare(`SELECT ${memberGroup},${topicFieldsFrom} WHERE t.id=? ${admin?'':'AND t.hidden=0'} ${isNews?'AND t.category_id='+ANNOUNCEMENTS_ID:''}`).bind(view==='newsLegacy'?legacyId:id(q.get('id'))).first();
     if(!topic)throw new IssueError('Discussion not found.',404);

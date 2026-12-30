@@ -1,0 +1,214 @@
+(() => {
+  'use strict';
+  const icons = {
+    arrow:'M9 6l6 6-6 6', down:'M6 9l6 6 6-6',
+    edit:'M13 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7M16 4l4 4M9 12l9-10 4 4-10 9-4 1Z',
+    camera:'M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    mail:'M3 5h18v14H3zM3 6l9 7 9-7',
+    member:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 6 0 0 1 16 0',
+    settings:'M10 2h4l1 3 2 1 3-.5 2 3.5-2 2v2l2 2-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5L2 15l2-2v-2L2 9l2-3.5L7 6l2-1ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+    posts:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
+    topics:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5',
+    replies:'M10 5l-7 7 7 7v-4c6 0 9 1 11 5 0-7-3-11-11-11Z',
+    likes:'M12 21 3.8 13A5.6 5.6 0 0 1 12 5.3 5.6 5.6 0 0 1 20.2 13Z',
+    time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+    filter:'M3 6h18M6 12h12M9 18h6'
+  };
+  const icon = key => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
+  const calendar = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
+  const relative = new Intl.RelativeTimeFormat(undefined,{numeric:'auto'});
+  function timestamp(value,joined=false) {
+    if (!value || !Number.isFinite(Date.parse(value))) return 'No posts yet';
+    const {esc,date} = window.DragonForum;
+    const seconds = Math.max(0,Math.floor((Date.now()-Date.parse(value))/1000));
+    let label = calendar.format(new Date(value));
+    if (!joined && seconds < 604800) {
+      const [span,unit] = seconds < 3600 ? [60,'minute'] : seconds < 86400 ? [3600,'hour'] : [86400,'day'];
+      label = seconds < 60 ? 'Just now' : relative.format(-Math.floor(seconds/span),unit);
+    }
+    return `<time datetime="${esc(value)}" title="${esc(date(value))}">${esc(label)}</time>`;
+  }
+
+  function entry(post,member,full) {
+    const {esc} = window.DragonForum;
+    const {render,summary} = window.DragonForumFormat;
+    const reply = post.kind === 'reply';
+    const href = '/forums/topic/'+Number(post.topic_id)+(reply?'?reply='+Number(post.id):'');
+    const action = reply ? 'replied to '+esc(post.topic_author)+'’s topic' : 'started a topic';
+    const html = render(post.body);
+    // Show what the member wrote first, even if the reply starts with a long quote.
+    const excerpt = summary(html.replace(/<blockquote>[\s\S]*?<\/blockquote>/g,''),full?480:155) || summary(html) || 'Shared an image';
+    const replies = Number(post.reply_count)||0, likes = Number(post.like_count)||0;
+    return `<li class="profile-entry">
+      ${window.DragonIssueMedia.avatar(member.author,member.avatar_url)}
+      <div>
+        <h3><a href="${href}">${esc(post.title)}</a></h3>
+        <p class="profile-byline"><strong>${esc(member.author)}</strong> ${action} in <a href="/forums/#list?category=${Number(post.category_id)}">${esc(post.category_name)}</a></p>
+        <p class="profile-excerpt">${esc(excerpt)}</p>
+        <div class="profile-meta">
+          <a href="${href}">${icon('time')}${timestamp(post.created_at)}</a>
+          <span>${icon('topics')}${replies} ${replies===1?'reply':'replies'}</span>
+          ${likes?`<span class="profile-likes">${icon('likes')}${likes} ${likes===1?'like':'likes'}</span>`:''}
+        </div>
+      </div>
+    </li>`;
+  }
+
+  async function edit(button,member,avatar=false) {
+    if (button.hasAttribute('aria-busy')) return;
+    button.setAttribute('aria-busy','true');
+    try {
+      const editor = import('/forum/profile-avatar.js?v=20261230-profile-motion');
+      if (avatar) await Promise.all([
+        editor, import('/account/avatar-image.js?v=20261105-free-position'),
+        import('/account/avatar-crop.js?v=20261105-free-position')
+      ]);
+      else await editor;
+      if (!button.isConnected || button.closest('#forum-content[aria-busy="true"]')) return;
+      const props = {name:member.author,memberId:member.member_id};
+      if (avatar) window.DragonProfileAvatar.open({...props,avatarUrl:member.avatar_url});
+      else window.DragonProfileAvatar.editProfile({...props,about:member.about || ''});
+    } catch {
+      if (button.isConnected) document.getElementById('forum-error').textContent='The editor couldn’t load. Please try again.';
+    } finally { button.removeAttribute('aria-busy'); }
+  }
+
+  function expand(button,open) {
+    button.setAttribute('aria-expanded',String(open));
+    button.nextElementSibling.inert = !open;
+  }
+  // One set of dismissal handlers across hash navigation and account changes.
+  function dismiss(event) {
+    if (event.type==='keydown' && event.key!=='Escape') return;
+    const expanded = document.querySelectorAll('#member-profile button[aria-expanded="true"]');
+    for (const button of expanded) {
+      if (event.type==='keydown') {
+        event.stopPropagation(); // Escape belongs to this menu, not the site navigation.
+        expand(button,false);
+        button.focus({preventScroll:true});
+      } else if (!button.parentElement.contains(event.target)) expand(button,false);
+    }
+  }
+  document.addEventListener('click',dismiss);
+  document.addEventListener('focusin',dismiss);
+  document.addEventListener('keydown',dismiss,true);
+
+  function render(root,data,content,pager) {
+    const {member:m,activity=[]} = data, {esc} = window.DragonForum;
+    const owner = !!data.authenticated && data.myMemberId === m.member_id;
+    const name = esc(m.author), id = encodeURIComponent(m.member_id), url = '#member/'+id;
+    const full = content !== 'recent';
+    const topics = Number(m.topic_count)||0, replies = Number(m.reply_count)||0;
+    const filters = {all:'All content',topics:'Topics',replies:'Replies'};
+    const heading = {recent:'Recent activity',all:'Everything posted by '+name,topics:'Topics started by '+name,replies:'Replies by '+name}[content];
+    const stats = [
+      ['posts','Posts',topics+replies,'all'],['topics','Topics',topics,'topics'],
+      ['replies','Replies',replies,'replies'],['likes','Likes received',Number(m.likes_received)||0]
+    ].map(([key,label,count,filter])=>{
+      const row = `${icon(key)}<span>${label}</span><strong>${count.toLocaleString()}</strong>`;
+      return filter ? `<a href="${url}?content=${filter}">${row}</a>` : `<div>${row}</div>`;
+    }).join('');
+    const previous = root.querySelector('#member-profile');
+    const same = previous?.dataset.member === id && previous.dataset.viewer === (data.myMemberId || '');
+    const identity = JSON.stringify([!!data.authenticated,m.author,m.member_group,m.avatar_url]);
+    const filterFocused = same && previous.querySelector('.profile-filter')?.contains(document.activeElement);
+    const paging = same && previous.querySelector('.forum-pagination') && full && previous.dataset.content === content;
+    const switchLabel = icon(full?'member':'posts')+(full?'View profile':owner?'See my activity':'See activity');
+    const switchUrl = full?url:url+'?content=all';
+    const facts = `
+          <div><dt>Joined</dt><dd>${timestamp(m.created_at,true)}</dd></div>
+          <div><dt>Last post</dt><dd>${timestamp(m.last_post_at)}</dd></div>
+          <div><dt>Status</dt><dd><span class="profile-dot${m.online?' online':''}"></span>${m.online?'Online':'Offline'}</dd></div>`;
+    document.title = m.author+(full?' – Activity':'')+' | Dragon Ball OCG';
+    const body = `<div class="profile-body${full?' profile-full':''}">
+        ${full?`<div class="profile-panel profile-filter">
+          <button type="button" id="profile-filter" aria-expanded="false" aria-controls="profile-filter-options">
+            ${icon('filter')}Content type<span>${filters[content]}</span>${icon('down')}
+          </button>
+          <div id="profile-filter-options" inert><div>
+            ${Object.entries(filters).map(([key,label])=>`<a href="${url}?content=${key}"${key===content?' aria-current="page"':''}>${icon(key==='all'?'posts':key)}${label}</a>`).join('')}
+          </div></div>
+        </div>`:''}
+        ${full?'':`<aside>
+          <section class="profile-panel profile-about"><h2>About me</h2>
+            ${m.about?`<p>${esc(m.about)}</p>`:owner?'<p><button type="button" data-editor="profile" aria-haspopup="dialog">Add a bio</button></p>':'<p class="profile-muted">No bio yet.</p>'}
+          </section>
+          <div class="profile-panel profile-stats" role="group" aria-label="Forum statistics">${stats}</div>
+        </aside>`}
+        <section class="profile-panel profile-feed" aria-labelledby="profile-feed-title">
+          <div class="profile-feed-head"><h2 id="profile-feed-title" tabindex="-1">${heading}</h2>
+            ${!full && data.hasMore?`<a href="${url}?content=all">View all ${icon('arrow')}</a>`:''}
+          </div>
+          ${activity.length?`<ul>${activity.map(post=>entry(post,m,full)).join('')}</ul>`:
+            `<p class="profile-empty">${content==='topics'?'No topics yet.':content==='replies'?'No replies yet.':'No public posts yet.'}</p>`}
+          ${full && data.totalPages>1?pager(data,p=>url+'?content='+content+'&page='+p):''}
+        </section>
+      </div>`;
+    // Keep the cover, avatar and focused switch in place when only the view changes.
+    if (same && previous.dataset.content !== content && previous.identity === identity) {
+      previous.dataset.content = content;
+      const link = previous.querySelector('.profile-switch');
+      link.href = switchUrl;
+      link.innerHTML = switchLabel;
+      previous.querySelector('.profile-facts').innerHTML = facts;
+      previous.querySelector('.profile-body').outerHTML = body;
+    } else {
+      root.innerHTML = `<div id="member-profile" data-member="${id}" data-viewer="${esc(data.myMemberId || '')}" data-content="${content}">
+      <nav class="profile-crumbs" aria-label="Forum breadcrumb"><a href="/forums/">Forums</a>${icon('arrow')}<span aria-current="page">${name}</span></nav>
+      <section class="profile-panel profile-header" aria-labelledby="profile-name">
+        <div class="profile-cover">
+          ${owner?`<div class="profile-edit">
+            <button type="button" class="profile-action" id="profile-edit-toggle" aria-controls="profile-edit-options" aria-expanded="false">${icon('edit')}Edit profile${icon('down')}</button>
+            <div id="profile-edit-options" inert>
+              <button type="button" data-editor="avatar" aria-haspopup="dialog">${icon('camera')}Edit avatar</button>
+              <button type="button" data-editor="profile" aria-haspopup="dialog">${icon('edit')}Edit profile</button>
+              <a href="/account/">${icon('settings')}Account settings</a>
+            </div>
+          </div>`:
+            data.authenticated?`<a class="profile-action" href="#messages?member=${id}">${icon('mail')}Message member</a>`:''}
+        </div>
+        <div class="profile-identity">
+          <div class="profile-portrait">
+            ${window.DragonIssueMedia.avatar(m.author,m.avatar_url,m.avatar_color)}
+            ${owner?`<button type="button" id="profile-camera" aria-label="Edit avatar" title="Edit avatar" aria-haspopup="dialog">${icon('camera')}</button>`:''}
+          </div>
+          <div class="profile-name"><h1 id="profile-name" class="page-wordmark">${name}</h1><span>${esc(m.member_group||'Member')}</span></div>
+          <a class="profile-action profile-switch" href="${switchUrl}">${switchLabel}</a>
+        </div>
+        <dl class="profile-facts">${facts}</dl>
+      </section>
+      ${body}
+    </div>`;
+      const profile = root.querySelector('#member-profile');
+      if (profile) profile.identity = identity;
+    }
+    const camera = root.querySelector('#profile-camera');
+    const toggle = root.querySelector('#profile-edit-toggle');
+    if (camera) camera.onclick = () => edit(camera,m,true);
+    for (const button of root.querySelectorAll('button[data-editor]')) {
+      button.onclick = () => {
+        const trigger = button.closest('#profile-edit-options') ? toggle : button;
+        if (trigger === toggle) {
+          expand(toggle,false);
+          toggle.focus({preventScroll:true});
+        }
+        edit(trigger,m,button.dataset.editor==='avatar');
+      };
+    }
+    for (const button of root.querySelectorAll('button[aria-controls^="profile-"]')) {
+      button.onclick = () => expand(button,button.getAttribute('aria-expanded')!=='true');
+    }
+    const filter = root.querySelector('#profile-filter');
+    const selected = root.querySelector('#profile-filter-options [aria-current]');
+    if (selected) selected.onclick = event => {
+      if (selected.hash !== location.hash) return;
+      event.preventDefault();
+      expand(filter,false);
+      filter.focus({preventScroll:true});
+    };
+    if (filterFocused) filter?.focus({preventScroll:true});
+    else if (paging) root.querySelector('#profile-feed-title').focus();
+    else if (!same) root.querySelector('.profile-crumbs')?.scrollIntoView({block:'nearest'});
+  }
+  window.DragonMemberProfile = {render};
+})();

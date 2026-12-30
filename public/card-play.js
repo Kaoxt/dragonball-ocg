@@ -1,4 +1,4 @@
-import { cardRules, compileCard } from './card-rules.js?v=20261228-regional-deck';
+import { cardRules, compileCard } from './card-rules.js?v=20261230-arena-reports';
 import { isHiTechPersonality } from './decks/eligibility.js?v=20261228-regional-deck';
 import { catalog } from './cards/catalog.js';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js?v=20261205-combat-response';
@@ -96,6 +96,8 @@ export function isHandDefense(card) {
 
 export function defensePower(card, zone, attack, {ignoreFocused=false} = {}) {
   if(zone==='mastery')return null;
+  // Older games can contain a spent Flight stranded in the combat area.
+  if(zone==='combat' && card?.id==='kid-buu-saga-previews-01-gokus-flight')return null;
   const rules = combatText(card, zone);
   if (!rules || !attack || attack.resolution) return null;
   if (zone === 'mp' || zone === 'allies') {
@@ -108,7 +110,7 @@ export function defensePower(card, zone, attack, {ignoreFocused=false} = {}) {
   }
   if (zone !== 'hand' && !/\bstops? (?:a |an |any |one |all )|\b(?:POWER:|as (?:a )?defen[cs]e|once per Combat|you may (?:prevent|reduce))\b/i.test(rules)) return null;
   // Read the immediate defense clause. "HIT: stop the next attack" is a later effect.
-  const stop = rules.match(/(?:^|[.!?)]\s*|\bPOWER:\s*|\bas (?:a )?defen[cs]e[:,]\s*|\bto )(?:(?:or|also) )?stops? (?:a |an |any |one |all )((?:(?:non-focused|focused|physical|energy|or|and|attack or an?) )*)attacks?\b/i);
+  const stop = rules.match(/(?:^|[.!?)]\s*|\bPOWER:\s*|\bas (?:a )?defen[cs]e[:,]\s*|\bto )(?:(?:or,?|also) )?stops? (?:a |an |any |one |all )((?:(?:non-focused|focused|physical|energy|or|and|attack or an?) )*)attacks?\b/i);
   if (card.id === 'cell-games-051-caught-in-the-act' && attack.from === 'allies') {
     const outcome = attack.focused || attack.unstoppable ? 'effect' : attack.restricted ? 'manual' : 'blocked';
     return {outcome, label:'Ally defense', rules};

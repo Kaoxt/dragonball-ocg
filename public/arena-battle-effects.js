@@ -1,6 +1,6 @@
 import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
-import {damageLabel} from './attack-damage.js?v=20261228-regional-deck';
+import {damageLabel} from './attack-damage.js?v=20261230-arena-reports';
 
 const byId = id => document.getElementById(id);
 const names = {discard:'Discarded', removed:'Banished'};

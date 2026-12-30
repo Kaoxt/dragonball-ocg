@@ -95,7 +95,7 @@ export function compileClause(input) {
   if ((m=text.match(/^Your opponent discards (\d+) random cards? from their hand$/i))) return [{op:'move',target:'opponent',from:'hand',to:'discard',random:true,amount:Number(m[1])}];
   if (/^(?:\(?Limit [\s\S]+?\)?|Endurance:? (?:\d+|X)|Sensei Deck(?: only)?|Starburst|Banish after use|This attack (?:is focused|is unstoppable|cannot be stopped(?: or prevented)?))$/i.test(text)) return [];
   if (/^(?:Focused |Unstoppable )?(?:Physical|Energy) attack(?: costing \d+ (?:power )?stages?)?$/i.test(text) || /^DAMAGE: /i.test(text)) return [];
-  if (/^(?:Or )?Stops? (?:a|an|any|one|all) (?:(?:physical|energy|or|and|focused|non-focused) )*attacks?$/i.test(text)) return [];
+  if (/^(?:Or,? )?Stops? (?:a|an|any|one|all) (?:(?:physical|energy|or|and|focused|non-focused) )*attacks?$/i.test(text)) return [];
   if(/^(?:This )?Damage(?: from this attack)? cannot be (?:reduced or )?prevented$/i.test(text)||/^X (?:=|is) /i.test(text))return [];
   if(/^Remain:? \d+$|^Remains in play to be used \d+ more times this Combat$/i.test(text))return [];
   if(/^Stops? an? (?:physical|energy) attack, even if (?:it|the attack) cannot be stopped$/i.test(text))return [];
@@ -359,6 +359,21 @@ export function compileCard(card) {
   // except when the card explicitly orders the remaining cards.
   const search=(filter,to='hand',extra={})=>({op:'search',from:'deck',amount:1,filter,to,...extra});
   switch(d.id){
+    case 'league-l3-team-work-kamehameha':
+      // Attack setup collects the modified cost from one Ally, not the performer.
+      result.allyPaysAttack=true;
+      result.immediate=[];
+      break;
+    case 'majin-buu-151-majin-buu':
+      result.immediate=[];
+      result.insteadOfAttack=[{op:'move',target:'self',from:'discard',to:'deck',amount:10,choose:true,shuffle:true,
+        prompt:'Choose cards from your discard pile to shuffle into your Life Deck.'}];
+      break;
+    case 'infogrames-game-boy-gb6-black-body-destruction':
+      result.immediate=[{op:'if',condition:'you declared a Tokui-Waza',ops:[
+        {op:'move',target:'opponent',from:'hand',to:'discard',random:true,amount:1}
+      ]}];
+      break;
     // These clauses affect damage reveals, not the attack's own action
     // window. Keep any separate costs, HIT effects and cleanup in place.
     case 'shadow-dragon-gki2-your-wish-has-been-granted':
@@ -682,6 +697,13 @@ export function compileCard(card) {
       result.immediate=[];
       result.unique=true;
       result.attachesTo='mp';
+      break;
+    case 'kid-buu-saga-previews-01-gokus-flight':
+      result.immediate=[
+        {op:'angerTarget',amount:1},
+        {op:'if',condition:'you declared Freestyle Tokui-Waza',ops:[{op:'floatingStop',next:true}]}
+      ];
+      result.afterUse={to:'deck',bottom:true,condition:'Goku uses this',checkOnUse:true};
       break;
   }
   // The search, alternative destination and shuffle are one entering-Combat effect.

@@ -1,15 +1,15 @@
 import {randomInt, shuffleLifeDeck} from './arena-shuffle.js?v=20261228-regional-deck';
-import {formats,gtRules,validateFormat} from './arena-formats.js?v=20261228-regional-deck';
-import {availableCards, cardCostReason, combatDefense} from './arena-availability.js?v=20261228-regional-deck';
-import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?v=20261228-regional-deck';
+import {formats,gtRules,validateFormat} from './arena-formats.js?v=20261230-arena-reports';
+import {availableCards, cardCostReason, combatDefense} from './arena-availability.js?v=20261230-arena-reports';
+import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?v=20261230-arena-reports';
 import {alignmentOptions, deckAlignment, prepareStartingPersonality, firstPlayerRule, publicFirstPlayer} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {arenaAvatar} from './arena-identity.js';
 import {validPortraitId} from './arena-portraits.js?v=20261228-avatars';
-import {cardRules,compileCard} from './card-rules.js?v=20261228-regional-deck';
-import {nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20261228-regional-deck';
-import {replaceField, personalityPur, activateTablePower, powerPlan, choose, cardOptions, takePowerChoice, resolvePowerChoice, publicPowerChoice, drainPowers, activeMastery, activeSensei, discardDestination, discardDrillsOnLevelChange, protectedDrills, beginGamePowers, phasePowerTriggers, endTurnPowers, prepareAttackPowers, afterAttackPowers, afterDefensePowers, recordBanishedDamage, controlledPersonality, tableAttackRestrictions, advanceAttackPhase, afterRejuvenation, advanceWithDiscard, canAdvanceWithDiscard, validateTablePlay, moveEffectOptions, afterManualMovement, enqueuePower, moveForPower, note} from './table-powers.js?v=20261228-regional-deck';
-import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20261228-regional-deck';
-import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261228-regional-deck';
+import {cardRules,compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20261230-arena-reports';
+import {replaceField, personalityPur, activateTablePower, powerPlan, choose, cardOptions, takePowerChoice, resolvePowerChoice, publicPowerChoice, drainPowers, activeMastery, activeSensei, discardDestination, discardDrillsOnLevelChange, protectedDrills, beginGamePowers, phasePowerTriggers, endTurnPowers, prepareAttackPowers, afterAttackPowers, afterDefensePowers, recordBanishedDamage, controlledPersonality, tableAttackRestrictions, advanceAttackPhase, afterRejuvenation, advanceWithDiscard, canAdvanceWithDiscard, validateTablePlay, moveEffectOptions, afterManualMovement, enqueuePower, moveForPower, note} from './table-powers.js?v=20261230-arena-reports';
+import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20261230-arena-reports';
+import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261230-arena-reports';
 import {gtBackers} from './cards/gt-backers.js';
 import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20261228-regional-deck';
 import { powerChart } from './personality-power.js';
@@ -500,13 +500,22 @@ function passAttack(g, seat) {
   } else advanceAttackPhase(g,seat);
 }
 
+function closeAttack(g) {
+  // A "next attack" stop expires even when the attack bypasses it or was
+  // blocked another way. Preserve fresh effects and Combat-long stops.
+  const attack=g.pendingAttack, effects=g.players[1-attack.owner].cardEffects;
+  if(effects?.floatingStops)effects.floatingStops=effects.floatingStops.filter(stop=>
+    stop.afterAttack==null || stop.afterAttack===(attack.effectId||attack.version));
+  delete g.pendingAttack;
+}
+
 function finishDamage(g, seat, attack, say) {
   const r = attack.resolution;
   const detail = `${damageLabel({stages:r.stages,life:r.dealt})} applied${r.prevented ? ` · Endurance prevented ${r.prevented}` : ''}`;
   g.lastDamage = {version:g.version+1,owner:seat,targetUid:r.targetUid,blocked:r.blocked,name:attack.name,stages:r.stages,life:r.dealt,prevented:r.prevented,notes:r.notes};
   say(`${r.response} ${detail}.${r.notes.length ? ' ' + r.notes.join('; ') + '.' : ''}`);
   if (g.status === 'finished') log(g, `${g.players[attack.owner].name} wins by survival.`);
-  delete g.pendingAttack;
+  closeAttack(g);
   afterAttackPowers(g,attack,!!r.blocked);
 }
 function continueDamage(g, seat, attack, say) {
@@ -584,7 +593,7 @@ function answerAttack(g, seat, action, say, resuming=false) {
     }
     say(`chose to resolve the defense and damage against ${attack.name} on the table.`);
     g.lastTableEffect={type:'attackResponse',version:g.version+1,owner:seat,choice:'manual',name:attack.name};
-    delete g.pendingAttack;
+    closeAttack(g);
     if (attack.from==='rule' || locked) advanceAttackPhase(g,attack.owner);
     return;
   }
@@ -803,7 +812,7 @@ function applyAction(g, seat, a) {
         } else if (['manual-hit-damage','west-kai-damage'].includes(g.pendingPower?.job.key)) {
           takePowerChoice(g,seat,a);
           const attack=g.pendingAttack;
-          delete g.pendingAttack;
+          closeAttack(g);
           say('resolved damage from '+attack.name+' on the table.');
           afterAttackPowers(g,attack,false);
         } else if (g.pendingPower?.job.key === 'defense-shield') {

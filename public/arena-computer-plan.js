@@ -1,7 +1,7 @@
-import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261228-regional-deck';
-import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261228-regional-deck';
-import {attackTable, sameDragonBall} from './attack-damage.js?v=20261228-regional-deck';
-import {attackStageCost, cannotWinByAnger, personalityPur} from './table-powers.js?v=20261228-regional-deck';
+import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261230-arena-reports';
+import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261230-arena-reports';
+import {attackTable, sameDragonBall} from './attack-damage.js?v=20261230-arena-reports';
+import {attackStageCost, cannotWinByAnger, personalityPur} from './table-powers.js?v=20261230-arena-reports';
 
 export const count = pile => pile.count ?? pile.length;
 export const mp = player => player.personalities[player.level-1];
@@ -98,7 +98,9 @@ export function assess(game, seat) {
     const raw = amount('stage');
     const life = amount('life card') + (exact ? 0 : Math.max(0,raw-opposingStages));
     const stageDamage = Math.min(raw,opposingStages);
-    const cost = attackStageCost(game,seat,card,from==='allies'?card:actor,attack.type==='energy',true);
+    // Availability checks the Ally payment separately. Don't also budget MP stages.
+    const cost = compileCard(card).allyPaysAttack ? 0 :
+      attackStageCost(game,seat,card,from==='allies'?card:actor,attack.type==='energy',true);
     // Denying the last few stages can shut down a whole energy counterattack.
     const damage = life + stageDamage*.45 + (stageDamage && opposingStages-stageDamage<=1 ? 1.2 : 0);
     return {cost,life,stageDamage,damage,lethal:!!exact && life>=them.zones.deck.count && life>0};

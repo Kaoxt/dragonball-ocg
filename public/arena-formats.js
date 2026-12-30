@@ -1,7 +1,7 @@
 import {catalog} from './cards/catalog.js';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {isPersonality} from './cards/card-types.js';
-import {cardRules, namedForPersonality} from './card-rules.js?v=20261228-regional-deck';
+import {cardRules, namedForPersonality} from './card-rules.js?v=20261230-arena-reports';
 import {personalityCharacter, personalityMetadata} from './cards/personality-identity.js';
 import {requiresFusion} from './decks/eligibility.js?v=20261228-regional-deck';
 

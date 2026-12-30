@@ -1,7 +1,7 @@
-import {defensePower} from './card-play.js?v=20261228-regional-deck';
-import {cardData, compileCard} from './card-rules.js?v=20261228-regional-deck';
-import {damageTraits} from './attack-damage.js?v=20261228-regional-deck';
-import {assess,count} from './arena-computer-plan.js?v=20261229-strategy';
+import {defensePower} from './card-play.js?v=20261230-arena-reports';
+import {cardData, compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {damageTraits} from './attack-damage.js?v=20261230-arena-reports';
+import {assess,count} from './arena-computer-plan.js?v=20261230-arena-reports';
 
 const blue = card => cardData(card).style === 'Blue';
 

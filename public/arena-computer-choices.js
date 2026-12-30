@@ -1,6 +1,6 @@
-import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261228-regional-deck';
-import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20261228-regional-deck';
-import {mp} from './arena-computer-plan.js?v=20261229-strategy';
+import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261230-arena-reports';
+import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {mp} from './arena-computer-plan.js?v=20261230-arena-reports';
 
 const permanent = card => ['drills','noncombat','dragonballs','allies','location'].includes(cardPlayPlan(card)?.to);
 

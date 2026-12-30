@@ -1,12 +1,12 @@
 import {randomInt} from './arena-shuffle.js?v=20261228-regional-deck';
-import {runEventEffect, returnTrainedCards} from './arena-event-effects.js?v=20261228-regional-deck';
-import {gtRules} from './arena-formats.js?v=20261228-regional-deck';
-import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality } from './card-rules.js?v=20261228-regional-deck';
-import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20261228-regional-deck';
+import {runEventEffect, returnTrainedCards} from './arena-event-effects.js?v=20261230-arena-reports';
+import {gtRules} from './arena-formats.js?v=20261230-arena-reports';
+import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality } from './card-rules.js?v=20261230-arena-reports';
+import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20261230-arena-reports';
 import { endsCombat } from './decks/eligibility.js?v=20261228-regional-deck';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261228-regional-deck';
+import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261230-arena-reports';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -204,6 +204,13 @@ function matches(c,filter) {
   if(['physical combat','energy combat','event','combat','setup','drill'].includes(f))return d.type?.toLowerCase()===f;
   return null;
 }
+// All three Movie 9 Bojack levels let emblem Allies take control above one stage.
+export function bojackAllyControl(g,seat,c) {
+  const leader=mp(g.players[seat]);
+  return cardData(c).set==='Movie 9: Bojack Unbound' && !c.faceDown &&
+    cardData(leader).set==='Movie 9: Bojack Unbound' && personalityCharacter(leader)==='bojack' &&
+    faceUp(g,leader) && !personalityPowersDisabled(g,seat);
+}
 export function allyControlPlan(g,seat,c) {
   const p=g.players[seat];
   if(!p.zones.allies.some(a=>a.uid===c.uid))return 'Choose an Ally in play.';
@@ -211,7 +218,7 @@ export function allyControlPlan(g,seat,c) {
   if(g.combatSequence!==undefined&&p.cardEffects?.actedSequence===g.combatSequence)return 'Choose an Ally before using a card this Attack Phase.';
   if(controlledPersonality(g,seat).uid===c.uid)return '';
   const limit=ballEffect(g,seat,'ally4')?4:1;
-  if(p.stages>limit&&!/regardless of your (?:Main Personality|MP)'s current stage/i.test(cardRules(c)))return 'Your MP must be in its bottom '+(limit+1)+' stages for this Ally to take control.';
+  if(p.stages>limit&&!bojackAllyControl(g,seat,c)&&!/regardless of your (?:Main Personality|MP)'s current stage/i.test(cardRules(c)))return 'Your MP must be in its bottom '+(limit+1)+' stages for this Ally to take control.';
   return '';
 }
 export function takeAllyControl(g,seat,c) {
@@ -334,6 +341,14 @@ export function cardPowerPlan(g,seat,c,zone) {
   if(!reason&&c.id===guardianDrill&&!g.players[seat].zones.hand.some(card=>['noncombat','drills'].includes(searchPlayZone(g,seat,card))))
     reason='No eligible Setup or Drill in hand.';
   if(!reason&&zone==='allies')reason=allyControlPlan(g,seat,c);
+  if(program.insteadOfAttack && (zone==='mp'||zone==='allies')){
+    const player=g.players[seat], count=Math.min(program.insteadOfAttack[0].amount,player.zones.discard.length);
+    // Both choices spend the same power. An attack restriction need not prevent recovery.
+    if(!reason)try{validateCardUse(g,seat,c,zone,{preview:true});}catch(error){reason=error.message;}
+    actions.push({key:'card',insteadOfAttack:true,reason:reason||(!count?'No cards in your discard pile.':''),previousUse:c.lastPowerVersion||0,
+      label:'Shuffle '+(count||program.insteadOfAttack[0].amount)+' discarded '+(count===1?'card':'cards')+' into your Life Deck'});
+    if(!reason)try{validateCardUse(g,seat,c,zone,{preview:true,attackType:attackPower(c,zone).type});}catch(error){reason=error.message;}
+  }
   if(active&&!/^(?:Physical|Energy) attack/i.test(program.rules)&&!/(?:^|\. )(?:Focused |Unstoppable )?(?:Physical|Energy) attack/i.test(program.rules))actions.push({key:'card',label:zone==='allies'?'Use Ally power':zone==='noncombat'?'Use Setup':'Use card power',reason,previousUse:c.lastPowerVersion||0});
   if(zone==='allies'&&controlledPersonality(g,seat).uid!==c.uid)actions.push({key:'control',label:'Take control of Combat',reason:allyControlPlan(g,seat,c),previousUse:c.lastPowerVersion||0});
   if(zone==='dragonballs'&&g.players[seat].cardEffects?.floating?.[c.uid]?.endCombat)actions.push({key:'endBallCombat',label:'End Combat and power up',reason,previousUse:c.lastPowerVersion||0});
@@ -353,12 +368,16 @@ export function activateCardPower(g,seat,a) {
   const plan=cardPowerPlan(g,seat,c,a.from),action=plan?.actions.find(x=>x.key==='card');require(action&&!action.reason,action?.reason||'This card has no available activated power.');
   g.lastPlay={version:g.version+1,owner:seat,uid:c.uid,from:a.from,to:a.from};
   validateCardUse(g,seat,c,a.from);note(g,{owner:seat,source:source(c,a.from)},'Used power.');markCardUse(g,seat,c,a.from);
-  queueCardEffects(g,seat,c,a.from,'immediate',{cleanup:a.from==='noncombat',consume:g.phase==='Combat'});drainPowers(g);
+  queueCardEffects(g,seat,c,a.from,'immediate',{cleanup:a.from==='noncombat',consume:g.phase==='Combat',insteadOfAttack:action.insteadOfAttack});drainPowers(g);
 }
 export function queueCardEffects(g,owner,c,zone,phase='immediate',context={}) {
   const program=compileCard(c);
+  // Raising anger can level the MP and end an Ally's control before cleanup.
+  if(context.cleanup && program.afterUse?.checkOnUse)
+    context.returnAfterUse=condition(g,owner,program.afterUse.condition);
   // Choosing the defensive mode of a personality never starts its alternative attack.
-  const effects=context.defense && program.defenseReduction ? [] : program[phase] || [];
+  const effects=context.insteadOfAttack ? program.insteadOfAttack :
+    context.defense && program.defenseReduction ? [] : program[phase] || [];
   const ops=structuredClone(effects.filter(op=>!op.entryRole||
     (/attacker|active player/.test(op.entryRole)?owner===g.turn:owner!==g.turn)||
     op.defendingMP&&personalityCharacter(mp(g.players[owner]))===op.defendingMP).filter(op=>!op.ownTurn||owner===g.turn)
@@ -523,7 +542,7 @@ export function finishCardUse(g,job) {
   let to=plan.afterUse;
   if(job.context.empowered&&/Banish after use/i.test(cardRules(c).slice(job.context.empowerOffset||0)))to='discard';
   let destination=program.afterUse&&!(job.context.blocked&&program.afterUse.scope==='hit')&&(!job.context.empowered||program.afterUse.index<(job.context.empowerIndex??Infinity))?program.afterUse:null;
-  if(destination?.condition&&!condition(g,job.owner,destination.condition)){
+  if(destination?.condition&&!(job.context.returnAfterUse??condition(g,job.owner,destination.condition))){
     to=destination.otherwise||to;
     destination=null;
   }
@@ -1145,7 +1164,9 @@ export function runCardEffectJob(g,job) {
     }
     else if(op.op==='floatingStop'){
       const stops=state(p).floatingStops||=[];
-      stops.push({combat:g.combatId??g.turnNumber,attackType:op.attackType,name:cardName(job.source),uid:job.source.uid});
+      const stop={combat:g.combatId??g.turnNumber,attackType:op.attackType,name:cardName(job.source),uid:job.source.uid};
+      if(op.next)stop.afterAttack=g.pendingAttack?.effectId||g.pendingAttack?.version||0;
+      stops.push(stop);
     }
     else if(op.op==='disableShields')state(g.players[1-job.owner]).shieldsDisabled=g.combatId??g.turnNumber;
     else if(op.op==='forbidAttack'){state(g.players[seat]).nextForbiddenAttack=op.attackType;}
