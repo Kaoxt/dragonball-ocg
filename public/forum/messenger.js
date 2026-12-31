@@ -1,5 +1,5 @@
 const {api,esc,date,submit}=window.DragonForum;
-const {render:rich,plainMentions}=window.DragonForumFormat;
+const {renderMessage:rich,plainMentions}=window.DragonForumFormat;
 const folders={inbox:'Inbox',new:'New',drafts:'Drafts',all:'All messages'};
 const listLink=(folder,page=1,options={},member)=>{
   const query=new URLSearchParams();
@@ -62,7 +62,7 @@ function inbox(data,folder,page,options){
   const {sort,filter,scope,q}=options;
   const disabled=!data.conversations.length;
   const entries=data.conversations.map(c=>{
-    const opening=excerpt(c.first_body).split('\n')[0],body=excerpt(c.body);
+    const opening=excerpt(c.first_body).split('\n')[0],body=c.body?excerpt(c.body):'Shared an image';
     const replies=c.reply_count??0;
     const title=c.subject||(opening&&replies?opening:'Conversation with '+c.author);
     const match=q&&scope!=='members'?body.toLowerCase().indexOf(q.toLowerCase()):-1;
@@ -241,29 +241,35 @@ function bindInbox(root,data,folder,options,current,refresh){
   }
 }
 
+const attachmentControls=`<input type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Attach private images">
+  <div class="pm-images"></div>
+  <button type="button" class="pm-attach" title="Up to 4 JPG, PNG or WebP images, 15 MB each">
+    ${icon('attach')}<span>Drag files here to attach, or <u>choose files…</u></span>${icon('folder')}
+  </button>`;
+
 function conversation(data,back){
-  const peer=data.member;
   return `<section class="pm-overview">
     <div class="pm-tools">
       <a class="pm-action pm-back" href="${back}">${icon('back')}Message List</a>
       <button type="button" class="pm-action pm-options" aria-haspopup="dialog" aria-expanded="false" ${data.latestId?'':'disabled'}>Options ${icon('down')}</button>
     </div>
-    <h2>Conversation with <a href="${profile(peer.member_id)}">${esc(peer.author)}</a></h2>
+    <h2 class="pm-subject"></h2>
     <div class="pm-count">${icon('person')}2 members in this conversation (including you)</div>
     <div class="pm-members"></div>
     <div class="pm-feedback" role="status"></div>
   </section>
   <div id="message-thread" aria-label="Private messages" role="log" aria-live="polite"></div>
-  ${peer.banned?'<p class="pm-empty">This member cannot receive messages.</p>':`
-  <form id="reply-form" data-private-message class="issue-form forum-reply-form is-compact" aria-label="Private reply">
-    <div class="forum-reply-field">
-      <span class="forum-reply-icon">${icon('chat')}</span>
+  ${data.member.banned?'<p class="pm-empty">This member cannot receive messages.</p>':`
+  <form id="reply-form" data-private-message class="issue-form forum-reply-form" aria-label="Private reply">
+    <div class="forum-reply-avatar" aria-hidden="true">${avatar(data.me)}</div>
+    <div class="forum-reply-field pm-writing">
       <div class="forum-quoted-posts forum-rich"></div>
       <textarea name="body" aria-label="Reply to this conversation" placeholder="Reply to this conversation…" minlength="1" maxlength="5000" rows="5" required></textarea>
+      ${attachmentControls}
     </div>
     <div class="forum-multiquote-tray" hidden><button type="button" data-insert-quotes>Quote selected messages</button><button type="button" data-clear-quotes aria-label="Clear quote selection">×</button></div>
-    <p data-status class="issue-error" role="status"></p>
-    <div class="forum-reply-actions"><button type="submit" class="forum-reply-submit" disabled>Send message</button></div>
+    <p data-status class="issue-error" role="status" tabindex="-1"></p>
+    <div class="forum-reply-actions"><button type="submit" class="forum-reply-submit" disabled>Submit Reply</button></div>
   </form>`}`;
 }
 
@@ -361,15 +367,20 @@ function attachments(ids){
 }
 
 // Keep drafts local. A failed Send may reuse only this draft's own private uploads.
-function privateImages(form,myId,current){
+function privateImages(form,myId,current,validate){
   const picker=form.querySelector('[type=file]'),drop=form.querySelector('.pm-attach');
   const previews=form.querySelector('.pm-images'),status=form.querySelector('[data-status]');
   const images=[];
   let processing=false;
+  function update(){
+    drop.disabled=processing||!!form.dataset.busy;
+    validate();
+  }
   async function add(files){
     if(processing||form.dataset.busy||!files.length)return;
     if(images.length+files.length>4){status.textContent='Attach up to four images.';return;}
     processing=true;
+    update();
     status.textContent='Preparing images…';
     try{
       for(const file of files){
@@ -381,13 +392,19 @@ function privateImages(form,myId,current){
         tile.type='button';tile.setAttribute('aria-label','Remove '+file.name);
         preview.src=src;preview.alt='';
         tile.innerHTML=icon('close');tile.prepend(preview);
-        tile.onclick=()=>{images.splice(images.indexOf(image),1);tile.remove();status.textContent='';};
+        tile.onclick=()=>{images.splice(images.indexOf(image),1);tile.remove();status.textContent='';update();};
         previews.append(tile);
       }
       status.textContent='';
     }catch(error){status.textContent=error.message;}
-    finally{processing=false;}
+    finally{processing=false;update();}
   }
+  form.addEventListener('reset',()=>{
+    images.length=0;
+    previews.replaceChildren();
+    status.textContent='';
+    update();
+  });
   drop.onclick=()=>picker.click();
   picker.onchange=()=>{add([...picker.files]);picker.value='';};
   form.ondragover=e=>{
@@ -401,10 +418,11 @@ function privateImages(form,myId,current){
     drop.classList.remove('is-dragging');
     add([...e.dataTransfer.files]);
   };
-  return async()=>{
+  async function upload(){
     if(processing)throw new Error('Please wait for the images to finish processing.');
     for(const image of images){
-      if(image.id||!current())continue;
+      if(!current())break;
+      if(image.id)continue;
       status.textContent='Uploading images…';
       const response=await fetch('/api/forum/message-images',{
         method:'POST',credentials:'same-origin',signal:AbortSignal.timeout(60000),
@@ -416,7 +434,8 @@ function privateImages(form,myId,current){
       image.id=data.id;
     }
     return images.map(image=>image.id);
-  };
+  }
+  return {upload,get pending(){return processing;},get count(){return images.length;}};
 }
 
 function bindCompose(root,myId,current,openEditor,sent){
@@ -443,26 +462,29 @@ function bindCompose(root,myId,current,openEditor,sent){
     </div>
     <div class="pm-field">
       ${label('pm-body','Message')}
-      <textarea id="pm-body" name="body" required maxlength="5000" rows="5"></textarea>
-      <input type="file" hidden multiple accept="image/jpeg,image/png,image/webp" aria-label="Attach private images">
-      <button type="button" class="pm-attach">${icon('attach')}<span>Drop images or <u>choose files…</u></span>${icon('folder')}</button>
-      <div class="pm-images"></div>
+      <div class="pm-writing">
+        <textarea id="pm-body" name="body" required maxlength="5000" rows="5"></textarea>
+        ${attachmentControls}
+      </div>
       <p data-status role="status" tabindex="-1"></p>
     </div>
     <div class="pm-send"><button type="submit" class="pm-action pm-compose">Send</button></div>`;
     const active=()=>current()&&form.isConnected&&dialog.open;
     const recipient=bindRecipient(form,myId,active);
-    const upload=privateImages(form,myId,active);
     const {body,subject}=form.elements;
+    const images=privateImages(form,myId,active,()=>{
+      body.required=!images.count;
+      form.querySelector('[type=submit]').disabled=images.pending||!!form.dataset.busy;
+    });
     form.onsubmit=async e=>{
       e.preventDefault();
       const member=recipient();
       if(!member||!active())return;
       await submit(form,async()=>{
-        if(!subject.value.trim()||!body.value.trim())throw new Error('Enter a subject and message.');
+        if(!subject.value.trim()||(!body.value.trim()&&!images.count))throw new Error('Enter a subject and add text or an image.');
         body.readOnly=subject.readOnly=true;
         try{
-          const attachments=await upload();
+          const attachments=await images.upload();
           if(!active())return;
           await api({},{action:'messageSend',member,expectedMemberId:myId,subject:subject.value.trim(),body:body.value.trim(),attachments});
         }finally{body.readOnly=subject.readOnly=false;}
@@ -589,19 +611,22 @@ function participants(data){
   }).join('');
 }
 
-function bindConversation(root,member,data,before,current,{bindQuoting,quoteControls},link){
+function bindConversation(root,member,data,before,current,{bindQuoting,quoteControls,openEditor},link){
   const write=change=>api({},{member,expectedMemberId:data.myMemberId,...change});
   const thread=root.querySelector('#message-thread'), form=root.querySelector('#reply-form');
   const input=form?.elements.body, send=form?.querySelector('[type=submit]');
   const quotes={replies:[]};
   const quoting=form&&bindQuoting(form,quotes,validate);
+  const active=()=>current()&&form.isConnected;
+  const images=form&&privateImages(form,data.myMemberId,active,validate);
   function validate(){
     const body=quoting.message();
+    input.required=!images.count&&!quoting.message('');
     input.setCustomValidity(body.length>input.maxLength?'Shorten your reply or remove a quote.':'');
-    send.disabled=!!form.dataset.busy||!body.trim()||!input.validity.valid;
+    send.disabled=!!form.dataset.busy||images.pending||(!body.trim()&&!images.count)||!input.validity.valid;
   }
   bindOptions(root,data,current,write);
-  const people=root.querySelector('.pm-members');
+  const people=root.querySelector('.pm-members'),heading=root.querySelector('.pm-subject');
   let lastIds,version=0;
   function show(result){
     data.messages=result.messages;
@@ -610,7 +635,12 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     people.innerHTML=participants(data);
     const ids=data.messages.map(m=>m.id).join(',');
     if(ids===lastIds)return;
-    const atBottom=lastIds===undefined||thread.scrollHeight-thread.scrollTop-thread.clientHeight<60;
+    // The latest subject may be on another page. Keep earlier topic changes
+    // visible inline when two members have used Compose more than once.
+    const latest=data.messages.findLast(row=>row.subject);
+    const subject=result.subject||latest?.subject;
+    const opening=excerpt(result.first_body||'').split('\n')[0];
+    heading.textContent=subject||(opening.length>160?opening.slice(0,159)+'…':opening)||'Conversation with '+data.member.author;
     lastIds=ids;
     const pages=(result.hasMore?`<a href="${link}&before=${data.messages[0].id}">Older messages</a>`:'')+
       (before?`<a href="${link}">Latest messages</a>`:'');
@@ -621,19 +651,18 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
         <div class="pm-byline">
           <a class="pm-person" href="${profile(sender.member_id)}">${avatar(sender)}
             <span><strong>${esc(sender.author)}</strong><small>${time(row.created_at)}</small></span></a>
-          <details class="forum-post-actions"><summary aria-label="Message actions"><span class="forum-action-icon" aria-hidden="true"></span></summary>
+          ${row.body?`<details class="forum-post-actions"><summary aria-label="Message actions"><span class="forum-action-icon" aria-hidden="true"></span></summary>
             <div class="forum-action-menu"><button type="button" data-copy="${row.id}">Copy message</button></div>
-          </details>
+          </details>`:''}
         </div>
-        ${row.subject?`<h3 class="pm-subject">${esc(row.subject)}</h3>`:''}
+        ${row.subject&&(row.id!==latest?.id||row.subject!==subject)?`<h3 class="pm-earlier-subject">${esc(row.subject)}</h3>`:''}
         <div class="forum-rich">${rich(row.body)}</div>
         ${attachments(row.attachments)}
-        ${form?quoteControls(row,'message'):''}
+        ${form&&row.body?quoteControls(row,'message'):''}
       </article>`;
     }).join('');
     thread.innerHTML=(pages?'<div class="pm-pages">'+pages+'</div>':'')+(messages||'<p class="pm-empty">Start your conversation below.</p>');
     quoting?.bindButtons();
-    if(atBottom)thread.scrollTop=thread.scrollHeight;
   }
   thread.onclick=async e=>{
     const button=e.target.closest('[data-copy]');
@@ -666,21 +695,26 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     await mark();
   }
   if(form){
+    openEditor(form);
     form.addEventListener('input',validate);
     form.onsubmit=async e=>{
       e.preventDefault();
       if(send.disabled)return;
       await submit(form,async()=>{
         input.readOnly=true;
-        try{await write({action:'messageSend',body:quoting.message()});}
-        finally{input.readOnly=false;}
-        if(!current())return;
+        try{
+          const body=quoting.message();
+          const attachments=await images.upload();
+          if(!active())return;
+          await write({action:'messageSend',body,attachments});
+        }finally{input.readOnly=false;}
+        if(!active())return;
         form.reset();
         input.dispatchEvent(new Event('input',{bubbles:true}));
         if(before){location.hash=link;return;}
         try{
           await refresh();
-          thread.scrollTop=thread.scrollHeight;
+          if(current())thread.lastElementChild?.scrollIntoView({block:'nearest'});
         }catch{form.querySelector('[data-status]').textContent='Message sent. Reload to see the latest replies.';}
       });
       validate();
@@ -699,7 +733,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
   return async()=>{
     try{
       await refresh();
-      thread.scrollTop=thread.scrollHeight;
+      if(current())thread.lastElementChild?.scrollIntoView({block:'nearest'});
     }catch{
       if(current())root.querySelector('.pm-feedback').textContent='Message sent. Reload to see the latest replies.';
     }

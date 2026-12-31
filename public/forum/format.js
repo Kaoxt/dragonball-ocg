@@ -96,14 +96,43 @@ const formatInline = (text, tokens) => esc(text)
   .replace(/\+\+([^+\n]+)\+\+/g, '<u>$1</u>')
   .replace(/\u0000(\d+)\u0000/g, (_, n) => tokens[Number(n)] || '');
 
-function renderText(lines) {
+// Private messages share the forum's escaped inline syntax. The extra controls
+// emit only named styles. Never turn message text into CSS or arbitrary HTML.
+export const messageStyles = Object.freeze({
+  size: Object.freeze(['small', 'normal', 'large', 'larger']),
+  color: Object.freeze(['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white'])
+});
+
+function messageInline(text, tokens) {
+  const parts = [];
+  const pattern = /\[(size|color)=([a-z]{3,8})\]|\[\/(size|color)\]/g;
+  // Mark matched pairs before adding tags. Unbalanced markup stays literal.
+  const stack = [];
+  for (const match of text.matchAll(pattern)) {
+    const [, kind, value, close] = match;
+    if (kind && messageStyles[kind].includes(value)) stack.push(match);
+    else if (close && stack.at(-1)?.[1] === close) {
+      const open = stack.pop();
+      parts.push([open, '<span class="pm-' + open[1] + '-' + open[2] + '">'], [match, '</span>']);
+    }
+  }
+  let cursor = 0, marked = '';
+  for (const [match, tag] of parts.sort((a,b) => a[0].index - b[0].index)) {
+    marked += text.slice(cursor, match.index) + '\u0000' + (tokens.push(tag)-1) + '\u0000';
+    cursor = match.index + match[0].length;
+  }
+  return formatInline(marked + text.slice(cursor), tokens);
+}
+
+function renderText(lines, message = false) {
+  const inline = message ? messageInline : formatInline;
   let html = '', group = [], quote = false;
   const flush = () => {
     if (!group.length) return;
     const { text, tokens } = tokenizeInline(group.join('\n'));
     // Consecutive quoted lines form one quotation, including its attribution.
     if (quote) {
-      html += '<blockquote>' + text.split('\n').map(line => formatInline(line, tokens)).join('<br>') + '</blockquote>';
+      html += '<blockquote>' + text.split('\n').map(line => inline(line, tokens)).join('<br>') + '</blockquote>';
       group = [];
       return;
     }
@@ -113,10 +142,15 @@ function renderText(lines) {
       const bullet = line.match(/^\s*[-*] (.*)$/), number = line.match(/^\s*\d+\. (.*)$/), kind = bullet ? 'ul' : number ? 'ol' : '';
       if (kind) {
         if (list !== kind) { close(); list = kind; html += '<' + kind + '>'; }
-        html += '<li>' + formatInline((bullet || number)[1], tokens) + '</li>';
+        html += '<li>' + inline((bullet || number)[1], tokens) + '</li>';
       } else {
         close();
-        html += line ? '<div>' + formatInline(line, tokens) + '</div>' : '<br>';
+        const heading = message && line.match(/^(#{2,6}) (.+)$/);
+        if (heading) {
+          const tag = 'h' + heading[1].length;
+          html += '<' + tag + '>' + inline(heading[2], tokens) + '</' + tag + '>';
+        } else if (message && line === '---') html += '<hr>';
+        else html += line ? '<div>' + inline(line, tokens) + '</div>' : '<br>';
       }
     }
     close();
@@ -131,10 +165,34 @@ function renderText(lines) {
   return html;
 }
 
-function render(value) {
+function messageBlock(kind, lines) {
+  if (kind === 'table') {
+    const rows = lines.map(line => line.split('|'));
+    const row = (cells, tag) => '<tr>' + cells.map(cell => {
+      const {text,tokens} = tokenizeInline(cell.trim());
+      return '<' + tag + '>' + messageInline(text,tokens) + '</' + tag + '>';
+    }).join('') + '</tr>';
+    return '<div class="pm-table"><table><thead>' + row(rows[0] || [],'th') + '</thead><tbody>' +
+      rows.slice(1).map(cells => row(cells,'td')).join('') + '</tbody></table></div>';
+  }
+  const content = renderText(lines, true);
+  return kind === 'box' ? '<div class="pm-box">' + content + '</div>'
+    : '<details class="pm-spoiler"><summary>Spoiler</summary>' + content + '</details>';
+}
+
+function renderContent(value, message) {
   const lines = String(value ?? '').replace(/\r\n?/g, '\n').split('\n');
   let html = '', pending = [], code = null, fence = '', fenceLength = 0;
+  let block = '';
   for (const line of lines) {
+    if (block) {
+      if (line === '[/' + block + ']') {
+        html += messageBlock(block,pending);
+        pending = [];
+        block = '';
+      } else pending.push(line);
+      continue;
+    }
     const marker = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
     if (code !== null) {
       if (marker && marker[1][0] === fence && marker[1].length >= fenceLength && !marker[2].trim()) {
@@ -142,16 +200,24 @@ function render(value) {
         code = null;
       } else code.push(line);
     } else if (marker) {
-      html += renderText(pending);
+      html += renderText(pending, message);
       pending = [];
       code = [];
       fence = marker[1][0];
       fenceLength = marker[1].length;
+    } else if (message && /^\[(box|spoiler|table)\]$/.test(line)) {
+      html += renderText(pending, true);
+      pending = [];
+      block = line.slice(1,-1);
     } else pending.push(line);
   }
   if (code !== null) html += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
-  return html + renderText(pending);
+  if (block) pending.unshift('[' + block + ']');
+  return html + renderText(pending, message);
 }
+
+function render(value) { return renderContent(value, false); }
+export function renderMessage(value) { return renderContent(value, true); }
 
 export { esc, render, plainMentions, memberIdPattern, IMAGE_PATH, MENTION, escapedAt };
 

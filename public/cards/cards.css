@@ -198,7 +198,10 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
   font:500 14px/1.4 var(--font-ui);cursor:pointer;text-overflow:ellipsis;
  }
  #search-options #filters select{width:100%;background-image:url('/assets/icons/chevron-down.svg');background-position:right 13px center;background-repeat:no-repeat;background-size:16px}
- #search-options #clear{padding:0 17px;background:#292a2e}
+ #search-options #filters #clear{
+  padding:0 17px;background:var(--news-red,#ca1033);border-color:transparent;color:#fff;font-weight:700
+ }
+ #search-options #filters #clear:hover{background:#e1163b}
  #search-options #filters :is(select,button):hover{border-color:#85858a;color:white}
  #search-options #filters :is(select,button):focus-visible{outline:2px solid #f3f3f4;outline-offset:2px}
 }

@@ -21,6 +21,7 @@ import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261230-arena-reports';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261226-power-reveal';
 import { newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261230-arena-reports';
+import { observeCombat, practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-practice';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
@@ -113,6 +114,7 @@ function disconnect() {
   connected = false;
 }
 function returnToLobby() {
+  finishPractice(practiceGame);
   arenaFullscreen.close();
   battleLog.close(); renderCombat(null, seat, false);powerChoices.render(null,seat,false);
   resumeAttempt++; intentional = true; disconnect(); clearArenaSession();
@@ -176,11 +178,18 @@ async function restoreTable() {
 function canAutoReady(table, index) {
   return table.players[index].alignment && ((computerPlaying() && index === 1) || !needsSenseiChoice(table,index));
 }
+// Keep the update in the practice snapshot so refresh and Undo follow the
+// same game state. Manual control of the computer does not train it.
+function practiceAction(next,owner,action,perspective) {
+  act(next,owner,action);
+  if (computerPlaying() && action.type!=='undo' && next.version!==perspective.version)
+    next.computerMemory=observeCombat(next.computerMemory,perspective.pendingAttack,next.lastDamage,next.version);
+}
 function send(action, owner = seat) {
   if (practiceGame) {
     try {
       const next = structuredClone(practiceGame);
-      act(next, owner, action);
+      practiceAction(next,owner,action,game);
       const other = 1 - owner;
       if (action.type === 'ready' && next.status === 'setup' && !next.players[other].ready &&
           canAutoReady(next,other)) act(next,other,{type:'ready'});
@@ -209,7 +218,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20261230-arena-reports').catch(() => null);
+  const ready = import('./arena-computer.js?v=20261231-practice').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -228,8 +237,8 @@ function requestComputerMove(snapshot) {
     if (document.hidden || !computerPlaying() || practiceGame !== source || game !== snapshot) return;
     const perspective = view(source, 1);
     const next = structuredClone(source);
-    for (const action of computer.computerActions(perspective, 1)) {
-      try { act(next, 1, action); } catch { continue; }
+    for (const action of computer.computerActions(perspective, 1, source.computerMemory)) {
+      try { practiceAction(next,1,action,perspective); } catch { continue; }
       practiceGame = next; game = view(next, seat); render(); return;
     }
     // A manual ruling cannot be acknowledged as though its effect happened.
@@ -354,6 +363,7 @@ async function practice() {
     const deck = $('lobby-deck').value === '@practice' ? (next.format==='gt'?gtPracticeDeck():playtestDeck()) : selectedLobbyDeck();
     if (!deck) throw Error('Choose your deck in the lobby first.');
     next.computerSeat = 1;
+    next.computerMemory = practiceTendencies(next.format);
     addPlayer(next, 'practice-a', arenaProfile?.displayName || arenaProfile?.username || $('name').value || 'You', arenaProfile?.avatarUrl);
     addPlayer(next, 'practice-b', 'Computer');
     act(next, 0, {type:'load',deck});

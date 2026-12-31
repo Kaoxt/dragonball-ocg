@@ -7,9 +7,9 @@
 }
 .deck-builder #deck-workspace .action-menu[open] summary,
 .deck-builder #deck-workspace .action-menu summary:hover {background:#32373e;border-color:#858a95}
-.deck-builder #deck-workspace .action-menu[open] summary svg:first-child {color:#ff647d}
+.deck-builder #deck-workspace .action-menu svg {flex-shrink:0;color:#fff}
 .deck-builder #deck-workspace .action-menu .action-popover {
-  background:#191d22;border:1px solid #414650;border-top:3px solid #ce1235;
+  background:#191d22;border:1px solid #414650;
   box-shadow:0 16px 38px #000a;border-radius:8px;
   padding:6px;gap:0;max-height:65dvh;overflow:auto;overscroll-behavior:contain;
 }
@@ -24,17 +24,21 @@ body.deck-builder #deck-workspace .action-menu .action-popover :is(button,a):not
 body.deck-builder #deck-workspace .action-menu .action-popover :is(button,a):is(:hover,:focus-visible):not(:disabled) {
   color:white;background:#30353e;
 }
-.deck-builder .action-popover svg {flex-shrink:0;color:#c2c8d2}
-.deck-builder .action-popover :is(button,a):is(:hover,:focus-visible):not(:disabled) svg {color:#ff647d}
 .deck-builder #share-menu .action-popover label {margin:8px 10px;font-size:14px}
 .deck-builder #share-menu #deck-visibility {width:calc(100% - 18px);margin-inline:9px}
 .deck-builder #share-menu #share-note {margin:8px 10px 4px;padding-bottom:12px;border-bottom:1px solid #373c45}
 .deck-builder #share-menu #share-note:empty {padding:0}
 .deck-builder #share-menu .action-popover {width:304px}
 .deck-builder #deck-workspace #tools-menu summary {padding-inline:12px}
+@media (max-width:1000px) {
+  .deck-builder #deck-workspace .builder-toolbar .action-menu .action-popover {
+    scroll-margin-bottom:calc(64px + env(safe-area-inset-bottom));
+    max-height:min(65dvh,calc(100dvh - 124px - env(safe-area-inset-bottom)));
+  }
+}
 @media (max-width:600px) {
   .deck-builder #deck-workspace .builder-toolbar :is(#tools-menu,#share-menu) .action-popover {
-    left:12px;right:12px;width:auto;max-height:min(65dvh,calc(100dvh - 98px - env(safe-area-inset-bottom)));
+    left:0;right:0;width:auto;
   }
   .deck-builder #deck-workspace .builder-toolbar {gap:6px}
   body.deck-builder #deck-workspace .action-menu .action-popover :is(button,a):not([hidden]) {min-height:48px}

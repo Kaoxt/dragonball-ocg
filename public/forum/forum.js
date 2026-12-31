@@ -324,12 +324,24 @@
     const guest=!d.authenticated && !(title==='Search' && !forum);
     return `${guest?`<p class="issue-note forum-sign-in-note">${note(d)}</p>`:''}<div class="forum-navigation-row"><nav class="forum-breadcrumbs" aria-label="Forum breadcrumb">${crumbs.map((c,i)=>`${i?'<span aria-hidden="true">&gt;</span>':''}${i===crumbs.length-1?`<span aria-current="page">${esc(c.name)}</span>`:`<a href="${c.href}">${esc(c.name)}</a>`}`).join('')}</nav>${!guest?'':`<a href="/forums/#search${forum?'?category='+forum.id:''}" class="forum-search-toggle" aria-label="Forum Search">${searchIcon}</a>`}</div>`;
   }
-  function newTopicButton(d,category){
-    if(category?.is_issue_forum&&!d.authenticated&&d.postingOpen&&!category.archived&&!category.read_only){
-      const next=encodeURIComponent('/forums/#list?category='+category.id+'&new=1');
-      return `<a class="forum-start-topic" href="/account/?next=${next}">Sign in to report a bug</a>`;
+  // Use the seeded forum IDs even when staff rename a board.
+  const deckForumId=2;
+  const newDeckUrl='/decks/?view=builder&new=1';
+  const allowsTopics=(d,c)=>!c.archived&&(d.isAdmin||(!c.read_only&&c.id!==(d.announcementsCategoryId??4)));
+  const creationUrl=c=>c.id===deckForumId?newDeckUrl:'/forums/#list?category='+c.id+'&new=1';
+  function newTopicButton(d,category,inTopic=false){
+    if(category&&!allowsTopics(d,category))return '';
+    const bug=category?.is_issue_forum,deck=category?.id===deckForumId;
+    const signIn=bug&&!d.authenticated&&d.postingOpen;
+    if(!signIn&&(!d.authenticated||!canWrite(d)))return '';
+    const label=bug?alertIcon+(signIn?'Sign in to report an error':'Report an error')
+      :deck?deckIcon+'New Deck':composeIcon+'Start new topic';
+    if(inTopic||deck||signIn){
+      const href=signIn?'/account/?next='+encodeURIComponent(creationUrl(category)):creationUrl(category);
+      const attrs=inTopic?'class="forum-create-link"':'id="new-topic" class="forum-start-topic"';
+      return `<a ${attrs} href="${esc(href)}">${label}</a>`;
     }
-    return `<button id="new-topic" class="forum-start-topic" ${!d.authenticated?'hidden':''} ${canWrite(d)&&(!category||!category.archived&&(!category.read_only||d.isAdmin))?'':'disabled'}>${category?.is_issue_forum?'Report a bug':'Start New Topic'}</button>`;
+    return `<button type="button" id="new-topic" class="forum-start-topic">${label}</button>`;
   }
   const forumName=(c,childActivity=false)=>esc(c.name)+(c.has_new||childActivity?'&nbsp;<span class="latest-new">New</span>':'');
   function subforums(categories,parentId){
@@ -357,7 +369,7 @@
       ? `<button type="button" id="report-history" aria-haspopup="dialog">${d.isAdmin?'Report history':'My reports'}</button>`:'';
     const newTopic=statusFilter+(statusFilter?issueCount(d):'')+historyButton+newTopicButton(d,category);
     const followCategory=category?followButton('category',d,d.categoryFollow||{}):'';
-    return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row"><h2>${esc(title)}</h2>${category?followCategory:newTopic}</div>${description?`<p>${esc(description)}</p>`:''}${category?`${subforums(d.categories,category.id)}<div class="forum-category-follow-row">${newTopic}</div>`:''}</header>`;
+    return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row"><h2>${esc(title)}</h2>${category?followCategory:newTopic}</div>${description?`<p>${esc(description)}</p>`:''}${category?`${subforums(d.categories,category.id)}${newTopic?`<div class="forum-category-follow-row">${newTopic}</div>`:''}`:''}</header>`;
   }
   const memberStatistics=d=>`<section class="issue-results forum-member-statistics" aria-labelledby="member-statistics-heading"><div class="forum-section-title"><h2 id="member-statistics-heading">Member Statistics</h2></div><div class="forum-member-statistics-body"><dl class="forum-community-totals">${[['members','Total Members'],['topics','Topics'],['posts','Posts']].map(([key,label])=>`<div><dt>${label}</dt><dd>${(Number(d.stats?.[key])||0).toLocaleString()}</dd></div>`).join('')}</dl><div class="forum-newest-member">${d.newestMember?`<a class="forum-newest-avatar" href="#member/${encodeURIComponent(d.newestMember.member_id)}" aria-label="${esc(d.newestMember.author)}">${window.DragonIssueMedia.avatar(d.newestMember.author,d.newestMember.avatar_url,d.newestMember.avatar_color)}</a><div><p class="forum-newest-label">Newest Member</p><a class="forum-newest-name" href="#member/${encodeURIComponent(d.newestMember.member_id)}">${esc(d.newestMember.author)}</a><p class="issue-note">Joined <time datetime="${esc(d.newestMember.created_at)}">${date(d.newestMember.created_at)}</time></p></div>`:'<p class="issue-note">No members yet.</p>'}</div></div></section>`;
   const categoryRow=(c,childActivity)=>`<article class="forum-category"><div class="forum-category-icon" aria-hidden="true"><img src="/favicon.svg?v=20261029-optical-star" width="36" height="36" alt=""></div><div class="forum-category-main"><h3><a href="#list?category=${c.id}">${forumName(c,childActivity)}</a>${c.archived?' <span class="issue-badge">Archived</span>':''}</h3><p>${esc(c.description)}</p></div><div class="forum-category-count"><strong>${c.topic_count+c.reply_count}</strong><span>posts</span></div>${c.latest_id?`<div class="forum-latest forum-category-activity"><a href="/forums/topic/${c.latest_id}" title="${esc(c.latest_title)}">${esc(c.latest_title)}</a><span>${date(c.latest_at)}</span></div>`:'<span class="issue-note forum-category-activity">No discussions yet</span>'}</article>`;
@@ -371,7 +383,7 @@
       const forums=d.categories.filter(c=>!c.parent_id&&(c.section_id||1)===section.id);
       return `<section class="issue-results forum-group" aria-label="${esc(section.name)}">${d.section?'':`<div class="forum-section-title"><h2><a class="forum-section-link" href="#section/${section.id}">${esc(section.name)}</a></h2>${section.description?`<p class="forum-section-description">${esc(section.description)}</p>`:''}</div>`}${forums.map(c=>categoryRow(c,activeParents.has(c.id))).join('')||'<p class="forum-section-empty issue-note">No forums in this section yet.</p>'}</section>`;
     }).join('')}</div>${d.section?'':memberStatistics(d)}`;
-    $('new-topic').onclick=()=>newTopic(d);
+    if($('new-topic'))$('new-topic').onclick=()=>newTopic(d);
   }
   const options=(cats,value,filter=false,admin=false)=>cats.filter(c=>!filter||(!c.archived&&(c.id!==4&&!c.read_only||admin))).map(c=>`<option value="${c.id}" ${Number(value)===c.id?'selected':''}>${esc(c.name)}${c.archived?' (archived)':''}</option>`).join('');
   const pager=(data,link)=>{
@@ -412,35 +424,50 @@
     if(steps.trim())sections.push('**Steps to reproduce**\n'+steps.trim());
     return {action:'topic',categoryId,title,body:sections.join('\n\n')};
   }
+  function createTopicData(fields,bug){
+    const {followTopic,...data}=fields;
+    const post=bug?bugReport(data):{...data,action:newsPage?'news':'topic'};
+    if(followTopic==='on')post.followTopic=true;
+    return post;
+  }
   function newTopic(d){
-    if($('new-topic-form'))return;
+    if($('new-topic-form')||!canWrite(d))return;
     const categoryId=newsPage?d.announcementsCategoryId:d.selectedCategory;
     if(!categoryId){
       if($('choose-topic-category'))return;
-      const chooser=document.createElement('section');chooser.id='choose-topic-category';chooser.className='issue-card';chooser.innerHTML='<h2>Choose a category</h2><div class="forum-category-choices">'+d.categories.filter(c=>!c.archived&&(!c.read_only||d.isAdmin)).map(c=>`<a href="#list?category=${c.id}&new=1">${esc(c.name)}</a>`).join('')+'</div>';$('forum-list').before(chooser);return;
+      const chooser=document.createElement('section');chooser.id='choose-topic-category';chooser.className='issue-card';chooser.innerHTML='<h2>Choose a category</h2><div class="forum-category-choices">'+d.categories.filter(c=>allowsTopics(d,c)).map(c=>`<a href="${esc(creationUrl(c))}">${esc(c.name)}${c.id===deckForumId?' · New Deck':''}</a>`).join('')+'</div>';$('forum-list').before(chooser);return;
     }
 
-    const bug=!newsPage&&d.categories.find(c=>c.id===categoryId)?.is_issue_forum;
-    const heading=bug?'Report a bug':newsPage?'Publish news':'New discussion';
+    const category=newsPage?null:d.categories.find(c=>c.id===categoryId);
+    if(newsPage?!d.isAdmin:!category||!allowsTopics(d,category))return;
+    if(categoryId===deckForumId){location.replace(newDeckUrl);return;}
+    const bug=category?.is_issue_forum;
+    const heading=bug?'Report an error':newsPage?'Publish news':'New discussion';
     const section=document.createElement('section');
     section.className='issue-card';
     section.innerHTML=`<form id="new-topic-form" class="issue-form${bug?' forum-bug-form':''}">
-      <h2>${heading}</h2><input type="hidden" name="categoryId" value="${categoryId}">
-      <label class="forum-title-field">${bug?'Issue summary':'Title'}<input name="title" minlength="5" maxlength="160" required placeholder="${bug?'Summarize the issue in a few words':'What would you like to discuss?'}"></label>
+      <div class="forum-compose-heading"><h2>${heading}</h2>
+        <button type="button" id="cancel-topic" aria-label="Cancel" title="Cancel">${topicIcon('<path d="M6 6l12 12M18 6 6 18"/>')}</button>
+      </div><input type="hidden" name="categoryId" value="${categoryId}">
+      <label class="forum-title-field"><span>${bug?'Issue summary':'Title'}${requiredFlag}</span><input name="title" minlength="5" maxlength="160" required placeholder="${bug?'Summarize the issue in a few words':'What would you like to discuss?'}"></label>
       ${bug?`<label>What happened?<textarea name="body" minlength="2" maxlength="6000" rows="5" required placeholder="Include any cards, effects or game phases involved."></textarea></label>
         <label>What did you expect?<textarea name="expected" minlength="2" maxlength="1800" rows="3" required></textarea></label>
         <label>Steps to reproduce (optional)<textarea name="steps" maxlength="1800" rows="3" placeholder="What did you do just before the issue appeared?"></textarea></label>`
-        :'<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="6" required></textarea></label>'}
+        :`<label class="forum-message-label" for="topic-message">Message${requiredFlag}</label>
+          <textarea id="topic-message" name="body" minlength="2" maxlength="10000" rows="6" required></textarea>`}
       ${d.isAdmin&&Number(categoryId)===4?newsField()+releaseField():''}
-      <p class="issue-note">${bug?'This report will be public. Leave out private information, including in screenshots.':Number(categoryId)===4?'Announcements are visible to everyone. Only administrators can start topics here.':'Posts are public; keep passwords and API keys private.'}</p>
-      ${status}<div class="issue-form-actions"><button type="button" id="cancel-topic">Cancel</button><button class="issue-primary">${bug?'Submit report':'Submit Post'}</button></div>
+      ${bug?'<p class="issue-note">This report will be public. Leave out private information, including in screenshots.</p>':
+        Number(categoryId)===4?'<p class="issue-note">Announcements are visible to everyone. Only administrators can start topics here.</p>':''}
+      ${status}
+      ${newsPage?'':'<div class="forum-create-follow"><label class="forum-reply-follow"><input type="checkbox" role="switch" name="followTopic">Follow topic</label></div>'}
+      <div class="forum-submit-topic"><button type="submit" class="issue-primary">${bug?'Submit report':'Submit Topic'}</button></div>
     </form>`;
     const form=section.querySelector('form');
     $('forum-list').before(section);
     $('cancel-topic').onclick=()=>{section.remove();$('new-topic')?.focus();};
     openEditor(form);
     form.elements.title.focus();
-    bindPost(form,bug?bugReport:f=>({...f,action:newsPage?'news':'topic'}),r=>{location.hash='topic/'+r.id;});
+    bindPost(form,f=>createTopicData(f,bug),r=>{location.hash='topic/'+r.id;});
   }
   const topicSorts=[
     ['updated','Recently Updated','Last post date'],['title','Title','Title'],
@@ -585,8 +612,9 @@
       bindTopicToolbar(d,category,params);
       if(fromBottom)root.querySelector('.forum-topic-toolbar').scrollIntoView({block:'start'});
     }
-    if($('new-topic'))$('new-topic').onclick=()=>newTopic(d);
-    if(params.get('new')==='1'&&canWrite(d)&&(!category||!category.archived&&(!category.read_only||d.isAdmin)))newTopic(d);
+    const create=$('new-topic');
+    if(create?.tagName==='BUTTON')create.onclick=()=>newTopic(d);
+    if(params.get('new')==='1'&&category)newTopic(d);
     if(category)window.DragonTopicActions.connect({
       button:$('follow-category'),state:d.categoryFollow||{},id:category.id,title:category.name,
       category:true,authenticated:d.authenticated,refresh:params.get('filter')==='followed'?load:null
@@ -651,11 +679,16 @@
       ${composer}`;
   }
   const topicIcon=path=>`<svg class="topic-action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const requiredFlag='<small aria-hidden="true" class="forum-required">Required</small>';
+  const composeIcon=topicIcon('<path d="M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18 3l3 3-10 10-4 1 1-4Z"/>');
+  const deckIcon=topicIcon('<rect x="7" y="3" width="14" height="17" rx="2"/><path d="M3 7v12a3 3 0 0 0 3 3h10M11 11.5h6M14 8.5v6"/>');
+  const alertIcon=topicIcon('<path stroke="#fff" d="M10.3 4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3ZM12 9v4m0 3.6v.1"/>');
+  const replyIcon=topicIcon('<path fill="currentColor" stroke="none" d="M10.8 3a1 1 0 0 0-1.1.2l-8 7a1 1 0 0 0 0 1.6l8 7A1 1 0 0 0 11.4 18v-4c5.2 0 8.3 1.6 10.1 6.3.3.8 1.5.6 1.5-.3C23 12 19.8 7.5 11.4 7V4a1 1 0 0 0-.6-1Z"/>');
   const shareIcon=topicIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-3.8m-6 6.8 6 3.8"/>');
   const followIcon=topicIcon('<path d="M12 2v2m6 6a6 6 0 0 0-12 0c0 4-1 6-2 7h16c-1-1-2-3-2-7ZM10 20q2 3 4 0"/>');
-  function followButton(kind,d,state){
+  function followButton(kind,d,state,suffix=''){
     const disabled=state.hidden||d.authenticated&&!d.canPost;
-    return `<button type="button" id="follow-${kind}" class="forum-follow-control" aria-pressed="${!!state.following}"
+    return `<button type="button" id="follow-${kind}${suffix}" class="forum-follow-control" aria-pressed="${!!state.following}"
       ${d.authenticated?'aria-haspopup="dialog" aria-expanded="false"':'title="Sign in to follow"'} ${disabled?'disabled':''}>
       ${newsPage?'':followIcon}<span data-follow-label>${state.following?'Following':'Follow'}</span>
       <span class="forum-follow-count" title="Followers">${Number(state.follower_count)||''}</span>
@@ -682,18 +715,33 @@
       <span id="issue-status-feedback" role="status" class="forum-sr-only"></span>
     </div>`;
   }
+  function topicFooter(d,share){
+    const t=d.topic,next=d.nextUnreadTopicId;
+    const back=topicIcon('<path d="M20 12H4m7-7-7 7 7 7"/>');
+    const forward=topicIcon('<path d="M4 12h16m-7-7 7 7-7 7"/>');
+    return `<footer class="forum-topic-footer">
+      <div class="forum-bottom-actions">${share}${followButton('topic',d,t,'-bottom')}</div>
+      <nav aria-label="Topic navigation">
+        <a href="/forums/#list?category=${t.category_id}">${back}Go to topic listing</a>
+        ${Number.isSafeInteger(next)&&next>0&&next!==t.id?`<a href="/forums/topic/${next}">Next unread topic${forward}</a>`:''}
+      </nav>
+    </footer>`;
+  }
   function topicView(d,params){
     const t=d.topic;document.title=t.title+(newsPage?' | News':' | Forums')+' | Dragon Ball OCG';
-    const replyLabel=newsPage?'Reply':'Reply to this topic';
+    const category=!newsPage&&d.categories.find(c=>c.id===t.category_id);
+    const create=category?newTopicButton(d,category,true):'';
+    const replyLabel=newsPage?'Reply':replyIcon+'Reply to this topic';
     const signIn='/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash);
     const guestReply=!newsPage&&!d.authenticated&&!t.hidden&&!t.locked&&d.postingOpen;
     const share=newsPage?'':`<button type="button" class="forum-share-control" aria-expanded="false" data-share="topic" data-id="${t.id}" aria-haspopup="dialog">${shareIcon}Share</button>`;
     root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}<div class="topic-header-wrap"><header class="forum-topic-heading"><div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}</div></div><div class="forum-topic-details"><div class="forum-topic-byline">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}<div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div></div>${issueControls(d)}</div></header>
       <div class="forum-topic-reply-row">
         <div class="forum-topic-shortcuts">${share}${followButton('topic',d,t)}</div>
-        ${canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`:guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">Sign in to reply</a>`:''}
+        ${create}
+        ${canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`:guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">${replyIcon}Sign in to reply</a>`:''}
       </div></div>
-      ${postHtml(t,d,'topic')}${discussionHtml(d,params)}`;
+      ${postHtml(t,d,'topic')}${discussionHtml(d,params)}${newsPage?'':topicFooter(d,share)}`;
     if(t.deck&&!newsPage){
       // The formatted message and live deck have separate containers. An edit
       // must preserve the card list even if its module is still loading.
@@ -767,7 +815,7 @@
   function bindTopicFollow(topic,authenticated){
     const top=$('follow-topic'),toggle=$('reply-follow');
     if(top&&!newsPage)return window.DragonTopicActions.connect({
-      button:top,state:topic,id:topic.id,title:topic.title,toggle,authenticated
+      button:top,mirror:$('follow-topic-bottom'),state:topic,id:topic.id,title:topic.title,toggle,authenticated
     });
     async function setFollowing(following){
       if(top)top.disabled=true;

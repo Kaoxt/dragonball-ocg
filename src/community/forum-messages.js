@@ -86,11 +86,18 @@ export async function messageView(db, me, q) {
   const pair=pairParams(me.id,peer);
   const [self,conversation,history]=await db.batch([
    db.prepare(`SELECT ${profileFields} FROM forum_members m ${profileJoins} WHERE m.id=?`).bind(me.id),
-   db.prepare(`SELECT ${profileFields},m.banned,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
-     (SELECT MAX(id) FROM forum_messages WHERE ${visiblePair}) AS latestId,
-     (SELECT subject FROM forum_messages WHERE ${visiblePair} AND subject!='' ORDER BY id DESC LIMIT 1) AS subject
-     FROM forum_members m ${profileJoins}
-     LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=m.id WHERE m.id=?`).bind(...pair,...pair,me.id,peer),
+   // Match the inbox heading across every page. Apply this member's deletion
+   // cutoff to both the latest subject and the legacy first-message preview.
+   db.prepare(`WITH visible AS (
+     SELECT MIN(id) AS first_id,MAX(id) AS latest_id,MAX(CASE WHEN subject!='' THEN id END) AS subject_id
+     FROM forum_messages WHERE ${visiblePair}
+   )
+   SELECT ${profileFields},m.banned,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
+     v.latest_id AS latestId,heading.subject,substr(first.body,1,160) AS first_body
+     FROM forum_members m ${profileJoins} CROSS JOIN visible v
+     LEFT JOIN forum_messages first ON first.id=v.first_id
+     LEFT JOIN forum_messages heading ON heading.id=v.subject_id
+     LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=m.id WHERE m.id=?`).bind(...pair,me.id,peer),
    db.prepare(`SELECT id,sender_id,subject,body,created_at,read_at,
      (SELECT json_group_array(id) FROM forum_message_images
        WHERE message_id=forum_messages.id AND ready=1 AND owner_id=forum_messages.sender_id) AS attachments
@@ -98,9 +105,9 @@ export async function messageView(db, me, q) {
      WHERE ${visiblePair} AND id<? ORDER BY id DESC LIMIT 51`).bind(...pair,before)
   ]);
   if(!conversation.results.length)throw new IssueError('Member not found.',404);
-  const {folder,muted,latestId,subject,...member}=conversation.results[0],rows=history.results;
+  const {folder,muted,latestId,subject,first_body,...member}=conversation.results[0],rows=history.results;
   const messages=rows.slice(0,50).reverse().map(row=>({...row,attachments:JSON.parse(row.attachments)}));
-  return {member,me:self.results[0],folder,muted:!!muted,latestId,subject:subject||'',messages,hasMore:rows.length>50,myMemberId:me.id};
+  return {member,me:self.results[0],folder,muted:!!muted,latestId,subject:subject||'',first_body:first_body||'',messages,hasMore:rows.length>50,myMemberId:me.id};
  }
  const folder=q.get('folder')??'inbox';
  if(folder!=='all'&&!folders.includes(folder))throw new IssueError('Invalid message folder.');
@@ -229,7 +236,7 @@ export async function messageOptions(db,me,data) {
 }
 export async function sendMessage(db, me, data) {
  if(me.banned)throw new IssueError('Messaging is disabled for this account.',403);
- const peer=textField(data.member,'Member',1,128),body=textField(data.body,'Message',1,5000);
+ const peer=textField(data.member,'Member',1,128);
  if(peer===me.id)throw new IssueError('Choose another member.');
  // Existing reply forms omit subject. Explicit compose requests must provide
  // a nonempty, single-line subject, even when this pair already has a history.
@@ -239,6 +246,9 @@ export async function sendMessage(db, me, data) {
  if(!Array.isArray(images)||images.length>4||new Set(images).size!==images.length||
     images.some(id=>typeof id!=='string'||!id||id.length>128))
    throw new IssueError('Choose up to four distinct images.');
+ // Image-only messages are valid only if every draft binds successfully in
+ // the transaction below. An unavailable or foreign upload rolls back the post.
+ const body=textField(data.body,'Message',images.length?0:1,5000);
  return db.transaction(()=>{
    const recipient=db.prepare(`SELECT m.id FROM forum_members m JOIN auth_accounts a ON a.id=m.user_id
      WHERE m.id=? AND m.banned=0`).bind(peer).first();

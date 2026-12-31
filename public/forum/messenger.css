@@ -25,7 +25,7 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 }
 #messenger .pm-action svg,#messenger .pm-dialog svg {flex:none;width:17px;height:17px}
 #messenger :disabled {cursor:not-allowed;opacity:.55}
-.pm-top,.pm-heading,.pm-tools,.pm-count,.pm-members,.pm-byline,.pm-pages,.pm-confirm {
+.pm-top,.pm-heading,.pm-count,.pm-members,.pm-byline,.pm-pages,.pm-confirm {
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 .pm-top {padding:14px var(--pm-pad)}
@@ -40,13 +40,12 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-pick:focus-within {outline:2px solid var(--site-nav-red);outline-offset:-2px}
 .pm-overview {margin-top:var(--pm-gap)}
 .pm-overview {padding:var(--pm-pad)}
-.pm-tools {gap:8px;margin-bottom:22px}
-#messenger .pm-back {flex:1.25}
-#messenger .pm-options {flex:1}
+.pm-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
+/* Trim each chevron's empty viewBox space so the visible arrow and label center together. */
+#messenger .pm-back svg {margin-inline-start:-6px}
+#messenger .pm-options svg {margin-inline-end:-4px}
 .pm-options[aria-expanded=true] svg {transform:rotate(180deg)}
-#messenger .pm-overview h2 {font-size:clamp(22px,3vw,26px)}
-#messenger .pm-overview h2 a {color:inherit;font:inherit;text-decoration:none}
-#messenger .pm-overview h2 a:hover {text-decoration:underline}
+#messenger .pm-overview h2 {font-size:clamp(22px,3.5vw,28px)}
 .pm-count {justify-content:flex-start;gap:6px;font-size:13px;color:var(--issue-muted);margin-top:8px;line-height:1.5}
 .pm-count svg {width:15px;flex:none;fill:currentColor}
 .pm-members {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px;max-width:540px}
@@ -58,7 +57,7 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-person strong,.pm-summary strong {font-size:14px;line-height:1.35;font-weight:600}
 .pm-person small,.pm-activity {font-size:12px;line-height:1.4;font-weight:400;color:var(--issue-muted)}
 #messenger .pm-feedback:not(:empty) {margin-top:14px;font-size:13px}
-#messenger #message-thread {margin:var(--pm-gap) 0 0;max-height:65vh;max-height:65dvh;overflow-y:auto}
+#messenger #message-thread {margin:var(--pm-gap) 0 0;max-height:none;overflow:visible}
 .pm-message {padding:0 var(--pm-pad) 4px}
 .pm-message+.pm-message {margin-top:var(--pm-gap)}
 .pm-byline {
@@ -70,15 +69,22 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 #messenger .pm-message>.forum-rich {margin:16px 0 22px;white-space:pre-wrap}
 #messenger .forum-rich blockquote {border-left-color:var(--news-red)}
 #messenger .pm-message .forum-quote-controls {margin-inline-start:-12px}
+/* Replies use the same charcoal writing surface as Compose, with the
+   sender beside it and the shared reply button below on the right. */
 #messenger #reply-form {
-  --avatar-size:50px;grid-template-columns:minmax(0,1fr);
-  padding:var(--pm-gap);margin:var(--pm-gap) 0 0;gap:12px;
+  --avatar-size:clamp(34px,6vw,45px);
+  margin:var(--pm-gap) 0 0;
 }
-#messenger #reply-form .forum-reply-field::before {display:none}
-#messenger #reply-form :is([data-status],.forum-reply-actions) {grid-column:1}
-#messenger #reply-form .forum-editor-tools {flex-wrap:wrap;overflow:visible}
+#messenger #reply-form .forum-reply-actions {justify-content:flex-end}
 #messenger #reply-form textarea {font-family:var(--font-ui);font-size:16px!important}
-#messenger #reply-form.is-compact textarea::placeholder {font-size:14px}
+#messenger #reply-form .forum-editor-tools {flex-wrap:wrap;overflow:visible}
+#messenger .pm-writing input[hidden] {display:none}
+@media(max-width:480px) {
+  #messenger #reply-form {grid-template-columns:minmax(0,1fr)}
+  #messenger #reply-form :is(.forum-reply-avatar,[data-status],.forum-reply-actions) {grid-column:1}
+  #messenger #reply-form .forum-reply-avatar,
+  #messenger #reply-form .forum-reply-field::before {display:none}
+}
 
 .pm-list {border-top:0}
 .pm-toolbar {
@@ -220,11 +226,11 @@ body:has(.pm-dialog[open]) {overflow:hidden}
   margin:0 0 9px;color:white;font:700 15px/1.4 var(--font-ui);
 }
 #pm-compose label span {font:700 10px/1 var(--font-ui);letter-spacing:.055em;color:#ff6280;text-transform:uppercase}
-#messenger #pm-compose :is(.pm-recipient,#pm-subject,.forum-editor) {
+#messenger #pm-compose :is(.pm-recipient,#pm-subject,.pm-writing) {
   width:100%;min-width:0;box-sizing:border-box;margin:0;background:#13161a;
   color:var(--content-copy);border:1px solid #464b54;border-radius:5px;
 }
-#messenger #pm-compose :is(.pm-recipient:focus-within,#pm-subject:focus,.forum-editor:focus-within) {
+#messenger #pm-compose :is(.pm-recipient:focus-within,#pm-subject:focus,.pm-writing:focus-within) {
   border-color:#ff6380;box-shadow:0 0 0 1px #ff63803a;outline:none;
 }
 #messenger #pm-compose :is(input,textarea) {font:400 16px/1.45 var(--font-ui);margin:0;min-width:0;box-sizing:border-box}
@@ -250,25 +256,32 @@ body:has(.pm-dialog[open]) {overflow:hidden}
 #member-results [role=option]>span:last-child {display:grid;gap:2px;font-size:14px;color:#fff}
 #member-results small,.pm-lookup-status {font-size:12px;color:var(--issue-muted)}
 .pm-lookup-status:not(:empty) {margin-top:6px}
-#messenger #pm-compose textarea {
-  display:block;background:#14171a;width:100%;min-height:clamp(118px,19dvh,220px);padding:12px 14px;resize:vertical;
+#messenger #pm-compose .pm-writing {padding:8px;background:#161a20}
+#messenger #pm-compose .forum-editor {
+  width:100%;min-width:0;margin:0;border:0;background:transparent;box-shadow:none;overflow:visible;
 }
-#pm-compose .forum-editor-tools {display:flex;flex-wrap:wrap;gap:1px;background:#262a30;border-bottom:1px solid #464b54}
-#messenger #pm-compose .forum-editor-tools button {
-  display:grid;place-items:center;flex:1 0 32px;max-width:48px;min-width:32px;height:44px;min-height:44px;padding:5px;
+#messenger #pm-compose textarea {
+  display:block;background:transparent;width:100%;min-height:clamp(148px,25dvh,240px);padding:12px 9px;
+  border:0;outline:none;box-shadow:none;resize:vertical;
 }
 #pm-compose .forum-editor-hint {display:none}
-#messenger #pm-compose .pm-attach {
-  display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:12px 14px;margin:10px 0 0;
-  width:100%;min-height:54px;border:1px dashed #59606b;border-radius:5px;background:#15181c;color:#c2c7d0;
-  box-shadow:none;text-align:start;text-transform:none;white-space:normal;font:400 13px/1.55 var(--font-ui);
+#messenger .pm-writing .pm-attach {
+  display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box;
+  padding:12px 16px;margin:0;width:100%;min-height:clamp(52px,7.3vw,70px);
+  border:1px solid transparent;border-radius:5px;background:#202831;color:#f1f3f6;
+  box-shadow:none;text-align:start;text-transform:none;white-space:normal;font:600 14px/1.4 var(--font-ui);
 }
-#messenger #pm-compose .pm-attach:is(:hover,.is-dragging) {border-color:#f75777;color:white}
+#messenger .pm-writing .pm-attach:is(:hover,.is-dragging) {background:#2a333d;color:white}
+#messenger .pm-writing .pm-attach.is-dragging {border-color:var(--news-red)}
+.pm-attach svg {flex:none;color:#8e99a6}
 .pm-attach svg:last-child {margin-left:auto}
+@media(max-width:600px) {
+  #messenger .pm-writing .pm-attach {gap:8px;padding:9px;font-size:13px}
+}
 #messenger #pm-compose [data-status]:not(:empty) {margin-top:10px;font-size:13px}
 .pm-send {display:flex;justify-content:center;padding:16px;background:#15181c}
 #messenger .pm-send button {min-width:124px;min-height:44px}
-#messenger .pm-subject {margin-top:16px;font-size:17px}
+#messenger .pm-earlier-subject {margin-top:16px;font-size:17px}
 .pm-images:not(:empty) {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 #messenger .pm-images :is(a,button) {
   display:block;position:relative;background:#101114;padding:0;min-height:0;box-shadow:none;
@@ -282,7 +295,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
   .forum-layout .forum-page:has(#messenger) {padding:12px 0 24px}
   .pm-top {padding:12px 6%;gap:8px}
   #messenger .pm-folder,#messenger .pm-folder h2 {font-size:18px}
-  #messenger .pm-tools .pm-action {font-size:13px;padding-inline:10px;gap:6px}
+  #messenger .pm-tools .pm-action {font-size:13px;padding-inline:8px;gap:6px}
   #messenger .pm-top .pm-compose {flex:none;gap:6px}
   #messenger .issue-avatar {width:32px;height:32px;flex-basis:32px}
   .pm-toolbar {grid-template-columns:1fr 1fr 68px 64px}
