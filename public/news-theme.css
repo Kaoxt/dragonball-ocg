@@ -120,7 +120,7 @@
     object-position:center bottom;
   }
   /* Variable page titles use the same 900-weight face, 18° shear, outline and shadow as the vector titles. */
-  html[data-site-variant=v3] body :is(main,#deck-access) :is(h1:not(.page-wordmark,.sr-only,.forum-accessible-title,.story-headline),
+  html[data-site-variant=v3] body :is(main,#deck-access) :is(h1:not(.page-wordmark,.sr-only,.forum-accessible-title,.story-headline,.notice-title),
     .latest-archive-heading h2,#forum-content>.issue-card:first-child>h2:first-child) {
     font-family:"M PLUS 1 Heading",sans-serif;font-style:normal;font-weight:900;font-synthesis:none;
     color:white;text-transform:uppercase;letter-spacing:0;overflow-wrap:anywhere;

@@ -1067,12 +1067,17 @@
   function accountChanged(){
     $('forum-player-comments')?.remove();
     $('messenger')?.remove();
+    $('notification-center')?.remove();
     load();
   }
+  let notificationOwner=window.DragonSession?.accountId;
   window.addEventListener('dragon:session-member',event=>{
+    const accountId=window.DragonSession?.accountId;
+    const inboxChanged=$('notification-center')&&accountId!==notificationOwner;
+    notificationOwner=accountId;
     const messenger=$('messenger');
     const profile=$('member-profile');
-    if((messenger&&messenger.dataset.owner!==event.detail)||(profile&&profile.dataset.viewer!==(event.detail||'')))accountChanged();
+    if(inboxChanged||(messenger&&messenger.dataset.owner!==event.detail)||(profile&&profile.dataset.viewer!==(event.detail||'')))accountChanged();
   });
   window.addEventListener('dragon:auth-signed-out',accountChanged);window.addEventListener('dragon:auth-signed-in',accountChanged);locationChanged();
 })();

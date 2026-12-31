@@ -4,7 +4,8 @@ const category={id:1,name:'General Discussion',section_id:1};
 const topic={id:15,category_id:1,category_name:category.name,member_id:'player',author:'Player',
   title:'Card play & deck ideas',body:'Example body',created_at:'2026-12-30T12:00:00Z'};
 
-async function forums(page){
+async function forums(page,{path='#list?category=1',notifications=[]}={}){
+  const unreadCount=()=>notifications.filter(n=>!n.readAt).length;
   const defaults={frequency:'weekly',publicly:false};
   const states={follow:{...defaults},categoryFollow:{...defaults}};
   const actions=[];
@@ -16,6 +17,10 @@ async function forums(page){
     if(request.method()==='POST'){
       const data=request.postDataJSON();
       actions.push(data);
+      if(data.action==='notificationsRead'&&data.all===true){
+        for(const notice of notifications)notice.readAt ||= new Date().toISOString();
+        return route.fulfill({json:{unreadCount:unreadCount()}});
+      }
       if(data.action==='followPreferences'){
         Object.assign(defaults,{frequency:data.frequency,publicly:data.publicly});
         return route.fulfill({json:defaults});
@@ -28,16 +33,16 @@ async function forums(page){
           publicFollowers:data.following&&data.publicly?[{author:'Reader',memberId:'reader-profile'}]:[]});
       return route.fulfill({json:state});
     }
-    if(query.get('view')==='alerts')return route.fulfill({json:{notifications:0,messages:0}});
+    if(query.get('view')==='alerts')return route.fulfill({json:{notifications:unreadCount(),messages:0}});
     if(query.get('view')==='followPreferences')return route.fulfill({json:defaults});
-    if(query.get('view')==='notifications')return route.fulfill({json:{notifications:[]}});
+    if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
       sections:[{id:1,name:'Community'}],categories:[category],topics:[topic],replies:[],
       topic:{...topic,...states.follow},categoryFollow:states.categoryFollow,
       authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic
     }});
   });
-  await page.goto('/forums/#list?category=1');
+  await page.goto('/forums/'+path);
   return actions;
 }
 
@@ -136,6 +141,84 @@ test('mobile forum follow and global notification settings stay distinct',async(
   await expect(settings.getByRole('status')).toHaveText('Settings saved.');
   expect(actions.at(-1)).toEqual({action:'followPreferences',frequency:'none',publicly:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('mobile notifications show member avatars, save follow defaults and clear unread alerts',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  const actor={author:topic.author,member_id:topic.member_id,avatar_url:'/assets/news/navigation-logo-456.webp'};
+  const notice={id:12,actor,reason:'quote',topicTitle:topic.title,url:'/forums/topic/15',createdAt:topic.created_at,readAt:null};
+  const actions=await forums(page,{path:'#notifications',notifications:[notice]});
+  const inbox=page.locator('#forum-content');
+  const title=inbox.getByRole('heading',{level:1,name:'Notifications',exact:true});
+  const badge=page.locator('#community-nav-alerts a[href$="#notifications"] .account-badge');
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS('font-family',/^system-ui\b/i);
+  await expect(inbox.locator('img[src="'+actor.avatar_url+'"]')).toBeVisible();
+  await expect(inbox.locator('[data-notification="12"]')).toHaveText('Player quoted you in '+topic.title);
+  await expect(badge).toHaveText('1');
+  const settings=inbox.getByRole('link',{name:'Settings',exact:true});
+  await expect(settings).toHaveAttribute('href',/#notifications\?options=1$/);
+  await settings.click();
+  await expect(inbox.getByRole('heading',{name:'Notification Types Available'})).toBeVisible();
+  await inbox.locator('summary').filter({hasText:'Followed Content'}).click();
+  const frequency=inbox.locator('select[name=frequency]'),publicly=inbox.locator('input[name=publicly]');
+  await expect(frequency).toHaveValue('weekly');
+  await expect(publicly).not.toBeChecked();
+  await frequency.selectOption('daily');
+  await publicly.check();
+  await inbox.getByRole('button',{name:'Save settings'}).click();
+  await expect.poll(()=>actions.at(-1)).toEqual({action:'followPreferences',frequency:'daily',publicly:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await inbox.locator('nav[aria-label="Breadcrumb"]').getByRole('link',{name:'Notifications',exact:true}).click();
+  await expect(title).toBeVisible();
+  await expect(badge).toHaveText('1');
+  await inbox.getByRole('button',{name:'Mark all as read'}).click();
+  await expect(badge).toHaveCount(0);
+  expect(actions.at(-1)).toEqual({action:'notificationsRead',all:true});
+  await expect(inbox.locator('[data-notification="12"]')).toBeVisible();
+});
+
+test('notification delivery is private and browser alerts need an explicit opt-in',async({page})=>{
+  await page.addInitScript(()=>{
+    window.calls=[];
+    window.Notification=class {
+      static permission='default';
+      static async requestPermission(){calls.push('prompt');return this.permission='granted';}
+    };
+    window.ServiceWorkerRegistration=class {
+      active=true;
+      scope=location.origin+'/account/alerts/';
+      showNotification(title,options){calls.push(options.data);}
+    };
+    const worker=new ServiceWorkerRegistration();
+    Object.defineProperty(navigator,'serviceWorker',{value:{
+      register:async(path,options)=>{calls.push([path,options.scope]);return worker;},
+      getRegistration:async()=>worker
+    }});
+  });
+  await forums(page,{path:'#notifications?options=1'});
+  const alerts=page.locator('[data-browser-alerts]');
+  await expect(alerts).toBeVisible();
+  const calls=()=>page.evaluate(()=>window.calls);
+  expect(await calls()).toEqual([]);
+  await alerts.click();
+  await expect(alerts).toHaveText('Turn off browser notifications');
+  expect(await calls()).toEqual(['prompt',['/account/notifications-worker.js','/account/alerts/']]);
+  await alerts.click();
+  await expect(alerts).toHaveText('Enable browser notifications');
+  await page.reload();
+  await expect(alerts).toHaveText('Enable browser notifications');
+  expect(await calls()).toEqual([]);
+});
+
+test('a private notification link offers sign-in without exposing any settings',async({page})=>{
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+  await page.route('**/api/forum**',route=>route.fulfill({status:401,json:{error:'Sign in'}}));
+  await page.goto('/forums/#notifications?options=1');
+  const center=page.locator('#notification-center');
+  await expect(center.getByRole('link',{name:'Log in to view notifications'})).toHaveAttribute('href','/account/');
+  await expect(center.locator('form')).toHaveCount(0);
+  await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
 test('forum staff logos use the same title-case lettering, outline and shadow at every size',async({page})=>{
