@@ -1,32 +1,46 @@
-/* Share and Follow use the same controls in the heading and footer. */
-body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category) {
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  background:#2a3036;color:#f6f7fa;border:1px solid #424950;
-  font:650 14px/1.25 var(--font-ui);border-radius:var(--action-radius);padding:8px 14px;min-height:40px;
+/* The heading, footer and category list use the same compact controls. */
+#forum-content :is(.forum-topic-shortcuts,.forum-bottom-actions) {gap:7px}
+#forum-content .forum-follow-group {display:inline-flex}
+#forum-content .forum-follow-group:has([aria-pressed=true]) {
+  --follow-bg:var(--action-neutral-fill,#d8dee2);--follow-fg:var(--action-neutral-ink,#151a1e);
+  --follow-divider:#0002;
 }
-body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category):hover:not(:disabled) {
-  background:#394049;border-color:#5f6973;
+#forum-content .forum-follow-control[aria-pressed=true] .topic-action-icon {fill:currentColor}
+body.community-page #forum-content :is(.forum-share-control,.forum-follow-control,.forum-follow-count,#follow-category) {
+  display:var(--follow-display,inline-flex);position:relative;align-items:center;justify-content:center;gap:7px;
+  background:var(--follow-bg,#202930);color:var(--follow-fg,#b9c3cd);border:0;box-shadow:none;
+  border-radius:var(--follow-radius,7px);font:500 12px/1.25 var(--font-ui);white-space:nowrap;
+  padding:0 var(--follow-pad,14px);min-height:32px;
 }
-body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category):is([aria-pressed=true],[aria-expanded=true]) {
-  background:#511826;border-color:#ba2a47;color:#fff;
+#forum-content .forum-share-control {min-width:82px}
+#forum-content .forum-follow-control {flex:1}
+#forum-content .forum-follow-control:has(+ .forum-follow-count:not(:empty)) {
+  --follow-radius:7px 0 0 7px;--follow-pad:12px;
 }
-#forum-content .forum-follow-control::after {
+#forum-content :is(.forum-share-control,.forum-follow-group):hover {filter:brightness(1.12)}
+#forum-content :is(.forum-share-control,.forum-follow-control,.forum-follow-count):focus-visible {
+  outline:2px solid white;outline-offset:2px;z-index:1;
+}
+#forum-content [data-follow-label] {display:inline-flex;align-items:center;gap:9px}
+#forum-content [data-follow-label]::after {
   content:"";border:4px solid transparent;border-block-start-color:currentColor;
-  border-block-end:0;margin-inline-start:2px;
+  border-block-end:0;
 }
-#forum-content .forum-follow-control .forum-follow-count:empty {display:none}
-#forum-content .forum-follow-control .forum-follow-count {background:#0004;font-size:12px;color:inherit}
+#forum-content .forum-follow-group .forum-follow-count:empty {--follow-display:none}
+#forum-content .forum-follow-group .forum-follow-count {
+  --follow-radius:0 7px 7px 0;--follow-pad:12px;
+}
+#forum-content .forum-follow-group .forum-follow-count::after {
+  content:"";position:absolute;inset:3px auto 3px 0;width:1px;background:var(--follow-divider,#ffffff20);
+}
 #forum-content :is(.forum-topic-shortcuts,.forum-bottom-actions,#follow-category) .topic-action-icon {
-  display:block;width:17px;height:17px;flex:none;
+  display:block;width:12px;height:12px;flex:none;
 }
-@media (max-width:700px),(pointer:coarse) {
-  body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category) {
-    min-height:44px;gap:6px;padding:8px 10px;
+@media (pointer:coarse) {
+  /* Retain a 44px touch target without enlarging the visible buttons. */
+  #forum-content :is(.forum-share-control,.forum-follow-control,.forum-follow-count)::before {
+    content:"";position:absolute;inset:-6px 0;
   }
-}
-@media (max-width:380px) {
-  .forum-topic-page #forum-content .forum-topic-shortcuts {grid-template-columns:minmax(0,1fr) auto}
-  body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category) {font-size:13px}
 }
 
 #forum-share-sheet .share-copy {
@@ -102,7 +116,6 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
   flex:none;margin-inline-start:auto;margin-inline-end:-8px;
   width:40px;padding:0;background:none;border:0;
 }
-#forum-follow-dialog header button svg {width:23px;height:23px}
 #forum-follow-dialog fieldset {border:0;padding:0 var(--pad) 16px;margin:18px 0 0;min-width:0}
 #forum-follow-dialog legend {font-size:16px;font-weight:700;margin:0 0 5px;padding:0}
 #forum-follow-dialog label {margin:0;font:inherit;color:inherit;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
@@ -111,7 +124,6 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
 #forum-follow-dialog a:hover {color:white}
 #forum-follow-dialog .follow-choice a {display:block;width:fit-content;margin:-2px 0 7px 30px;font-size:13px}
 #forum-follow-dialog .follow-visibility {padding:10px var(--pad);border-top:1px solid #383e45}
-#forum-follow-dialog .follow-visibility p {font-size:13px;margin:0 0 6px 30px;color:#bdc5cd;overflow-wrap:anywhere}
 #forum-follow-dialog .follow-error {margin:0 var(--pad) 12px;color:#ff97a9;font-size:14px}
 #forum-follow-dialog .follow-error:empty {display:none}
 #forum-follow-dialog footer {
@@ -122,6 +134,27 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
   color:#d7dbe1;text-decoration:none;font:600 13px/1.3 var(--font-ui)
 }
 #forum-follow-dialog footer a:hover {text-decoration:underline}
+#forum-follow-dialog.forum-followers {width:min(760px,100vw - 32px);border:0;background:#1b2127}
+#forum-follow-dialog.forum-followers :is(header,footer) {
+  background:#171d23;padding-block:10px;border-color:#ffffff17;
+}
+#forum-follow-dialog.forum-followers h2 {font-size:18px}
+#forum-follow-dialog .follower-list {padding:12px var(--pad);font-size:14px;color:#acb6c1}
+#forum-follow-dialog .follower-list ul {list-style:none;padding:0;margin:0}
+#forum-follow-dialog .follower-list li+li {border-top:1px solid #ffffff12}
+#forum-follow-dialog .follower-list a {
+  display:flex;align-items:center;gap:12px;padding:12px 2px;color:#f2f4f6;
+  font:600 14px/1.4 var(--font-ui);text-decoration:none;overflow-wrap:anywhere;
+}
+#forum-follow-dialog .follower-list a:hover {text-decoration:underline}
+#forum-follow-dialog .follower-list .issue-avatar {width:30px;height:30px;flex:0 0 30px}
+#forum-follow-dialog .follower-list time {display:block;margin-top:2px;color:#aab5c0;font:400 12px/1.4 var(--font-ui)}
+#forum-follow-dialog .follower-list nav {
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding-block:12px;
+}
+#forum-follow-dialog.forum-followers [data-settings] {
+  background:var(--action-neutral-fill,#d8dee2);color:var(--action-neutral-ink,#151a1e);border:0;
+}
 @media(max-width:480px) {
   #forum-follow-dialog footer {column-gap:14px}
   #forum-follow-dialog footer:has([value=unfollow]) a {flex-basis:100%;justify-content:center}
@@ -192,7 +225,7 @@ body.community-page #forum-content .forum-create-link:hover {background:#ffffff0
 }
 #forum-content .forum-topic-footer {margin:18px 0 0}
 .forum-topic-footer .forum-bottom-actions {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  display:grid;grid-template-columns:1fr 1fr;
   padding:14px var(--topic-pad,18px);border-block:1px solid #ffffff12;background:#191d22;
 }
 .forum-topic-footer nav {

@@ -1,14 +1,10 @@
 /* Deck directory, share page and the opening post of a Decks discussion. */
 .deck-builder #deck-workspace:has(> :is(#deck-loading,#public-gallery,#shared-deck):not([hidden])) {padding-bottom:42px}
-.pd-tools,.pd-total,.pd-pages,.pd-intro,.pd-mastery,.pd-comments,.pd-new {display:flex;align-items:center;gap:12px}
-.pd-tools {margin-bottom:22px}
-.deck-builder #deck-workspace .pd-tools :is(input,select) {margin:0;min-height:46px;border-radius:7px;font-size:15px;width:auto}
-.pd-tools input {flex:1;min-width:0}
-.pd-tools select {flex:0 1 185px;min-width:0}
+.pd-total,.pd-pages,.pd-intro,.pd-mastery,.pd-comments,.pd-new {display:flex;align-items:center;gap:12px}
 body #deck-workspace a.pd-new {justify-content:center;padding:10px 20px;background:var(--action-red,#bd0e27);border-radius:var(--action-radius);color:#fff;text-decoration:none;font-size:15px;font-weight:650;min-height:46px}
 .pd-new:hover {filter:brightness(1.12)}
 .pd-status:not(:empty) {padding:28px;background:var(--striped-panel)}
-/* Keep the current table in place while a different page or filter loads. */
+/* Keep the current grid in place while a different page or filter loads. */
 #public-gallery {position:relative}
 #public-gallery .page-loader:has(+ .pd-results:not(:empty)) {
   position:absolute;inset-inline:0;z-index:1;pointer-events:none;
@@ -18,15 +14,8 @@ body #deck-workspace a.pd-new {justify-content:center;padding:10px 20px;backgrou
 }
 .pd-pages {justify-content:center;margin-top:16px}
 .pd-surface {background:var(--striped-panel);border:1px solid #ffffff22}
-.pd-row {display:grid;grid-template-columns:35% 27% 7% 16% 15%;padding:9px 14px 9px 28px;position:relative;align-items:center;border-top:1px solid #ffffff26;color:#f7f8fb}
-.pd-head {min-height:46px;background:#0005;border-top:0;font-size:13px;font-weight:600;color:#c5cbd1}
-.pd-head span:nth-child(n+3),.pd-count {text-align:center}
-.pd-count {font-weight:600}
 .pd-title,.pd-mastery {min-width:0;overflow-wrap:anywhere}
 .pd-title {padding-right:14px;flex:1}
-#deck-workspace .pd-open {font-size:21px;line-height:1.3;font-weight:700;letter-spacing:-.32px;color:white;text-decoration:none}
-.pd-open:after {content:'';position:absolute;inset:0}
-.pd-row:has(.pd-open:hover,.pd-open:focus-visible){background:#ffffff0b}
 .pd-by,.pd-mastery small,.pd-title small {display:block;color:#bec4cb;font-weight:400;font-size:14px;margin-top:5px;line-height:1.35}
 .pd-by b {font-weight:600;color:#e1e4e8}
 .pd-emblem {position:relative;display:block;flex:none;width:46px;height:46px;overflow:hidden;border-radius:50%;background:#181818;box-shadow:0 1px 6px #0009;pointer-events:none}
@@ -125,34 +114,16 @@ html body .pd-face .pd-art img {display:block;position:absolute;width:85%;left:7
 html body .pd-face img.pd-placeholder {display:block;width:74%;height:74%;margin:13%;object-fit:contain}
 
 @media(max-width:1100px){
- .pd-row .pd-comments span {display:none}
- .pd-row {--sz:78px;grid-template-columns:33% 28% 8% 15% 16%;padding-inline:16px}
- #deck-workspace .pd-open {font-size:18px}
  .pd-mastery,#deck-workspace .pd-comments {font-size:14px}
  .pd-mastery {gap:8px}
  .pd-intro {--sz:105px;gap:19px}
-}
-@media(max-width:1050px){
- .pd-tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
- .pd-tools input {grid-column:span 2}
- .pd-tools a {grid-area:1/3}
 }
 @media(max-width:800px){
  .pd-detail .pd-export {gap:16px}
  html body .pd-export .pd-qr-actions a {font-size:14px;padding:9px 13px}
  .deck-builder #deck-workspace:has(> :is(#deck-loading,#public-gallery,#shared-deck):not([hidden])) {padding-bottom:24px}
- .deck-builder #deck-workspace .pd-tools :is(input,select),body #deck-workspace a.pd-new {min-height:40px;padding:8px 11px;font-size:13px}
- .deck-builder #deck-workspace .pd-tools select {padding-right:30px}
- .pd-row {--sz:68px;grid-template-columns:minmax(0,1fr) auto 90px;grid-template-rows:auto auto;gap:0 4px;min-height:104px;padding:7px 10px 7px 16px}
- .pd-head,.pd-row .pd-count,.pd-row .pd-mastery small {display:none}
- .pd-row .pd-title {grid-area:1/1/2/3;align-self:end;padding:0}
- #deck-workspace .pd-open {font-size:16px}
+ body #deck-workspace a.pd-new {min-height:40px;padding:8px 11px;font-size:13px}
  .pd-by {font-size:12px;margin-top:4px}
- .pd-row .pd-mastery {grid-area:2/1;font-size:12px;gap:6px}
- .pd-row .pd-emblem {width:21px;height:21px}
- #deck-workspace .pd-row .pd-comments {grid-area:2/2;min-width:44px;min-height:40px;font-size:13px}
- .pd-row .pd-comments svg {width:16px;margin:0}
- .pd-row .pd-face {grid-area:1/3/3/4;margin-right:4px}
  .pd-list {columns:1;padding:18px 16px}
  .pd-list .pd-group {margin-bottom:20px}
  html body .pd-list .pd-group li {font-size:15px;gap:7px}
@@ -169,14 +140,6 @@ html body .pd-face img.pd-placeholder {display:block;width:74%;height:74%;margin
  .pd-post .pd-intro .pd-mastery {display:none}
  .pd-post .pd-intro .pd-face {grid-area:1/2/3/3}
  .pd-post .pd-intro .deck-text-link {justify-self:start;font-size:14px;margin:4px 0}
-}
-@media(max-width:500px){
- .pd-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
- .pd-tools a {grid-area:auto}
-}
-@media(max-width:380px){
- .pd-tools {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
- .pd-row {grid-template-columns:minmax(0,1fr) auto 72px;padding-left:10px;--sz:56px}
 }
 
 @media(min-width:980px){

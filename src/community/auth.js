@@ -5,6 +5,8 @@ import { IssueError, textField } from './issues.js';
 import { forumInput, ensureMember, selfMember } from './forum.js';
 import { OWNER_SETUP_HASH } from './owner-key.js';
 import { API_SECURITY_HEADERS } from './security.js';
+import { emailAddress } from './mail-filter.js';
+import { providerSchema, providerStatus, startProvider, providerCallback, pendingProvider, linkNewAccount } from './auth-providers.js';
 const duration=30*86400000;
 const secret=()=>randomBytes(32).toString('hex');
 const safeEqual=(a,b)=>timingSafeEqual(Buffer.from(hash(a)),Buffer.from(hash(b)));
@@ -12,6 +14,18 @@ export function passwordHash(password,salt=randomBytes(16).toString('hex')){
  const key=scryptSync(password,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024}).toString('hex');return `scrypt:32768:8:3:${salt}:${key}`;
 }
 export function validPassword(password){if(typeof password!=='string'||password.length<8||password.length>128)throw new IssueError('Use a password with 8–128 characters.');return password;}
+function registrationEmail(value){
+ // Older clients omitted this field. A password account's email is a private
+ // sign-in alias only. Recovery still requires the saved code.
+ if(value===undefined)return null;
+ const email=typeof value==='string'&&!/[\r\n]/.test(value)?emailAddress(value):'';
+ const [local,domain]=email.split('@');
+ if(!email||local.length>64||local.startsWith('.')||local.endsWith('.')||email.includes('..')||
+    domain.split('.').some(label=>label.length>63||label.startsWith('-')||label.endsWith('-'))){
+  throw new IssueError('Enter a valid email address.');
+ }
+ return email;
+}
 export function verifyPassword(password,encoded){
  if(typeof password!=='string'||password.length>128)return false;
  const parts=String(encoded).split(':');if(parts.length!==6)return false;
@@ -33,6 +47,11 @@ export function authSchema(db){
   db.prepare(`CREATE TABLE IF NOT EXISTS account_card_views(user_id TEXT PRIMARY KEY REFERENCES auth_accounts(id),design TEXT NOT NULL CHECK(design IN ('v3','classic')))`),
   db.prepare(`CREATE TABLE IF NOT EXISTS account_avatars(user_id TEXT PRIMARY KEY,id TEXT,url TEXT NOT NULL DEFAULT '',image TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL)`)
  ]);
+ if(!db.prepare('PRAGMA table_info(auth_accounts)').all().results.some(c=>c.name==='email')){
+  db.prepare('ALTER TABLE auth_accounts ADD COLUMN email TEXT').run();
+ }
+ db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS auth_accounts_email ON auth_accounts(email)').run();
+ providerSchema(db);
  // Seed only dates still available from sessions created before login tracking.
  if(!db.prepare('SELECT 1 FROM auth_login_history LIMIT 1').first()){
   db.prepare(`INSERT INTO auth_login_history(user_id,current_login,previous_login)
@@ -60,10 +79,21 @@ function issueSession(db,request,account,{login=true}={}){
  return cookie(request,token);
 }
 export async function authRequest(request,env){
- const db=env.DB,action=new URL(request.url).pathname.split('/').at(-1);
+ const db=env.DB,url=new URL(request.url),path=url.pathname;
+ const completing=path==='/api/auth/oauth/complete';
+ const action=completing?'register':path.slice('/api/auth/'.length);
  const reply=(data,status=200,setCookie)=>Response.json(data,{status,headers:{...API_SECURITY_HEADERS,'Cache-Control':'no-store',...(setCookie?{'Set-Cookie':setCookie}:{})}});
  try{
+  if(action==='oauth/callback/google'||action==='oauth/callback/apple'){
+   return await providerCallback(request,env,issueSession,registrationEmail);
+  }
   if(request.method==='GET'){
+   if(action==='providers')return reply(providerStatus(url,env));
+   if(action==='oauth/start'){
+    rate(db,'oauth:ip:'+hash(request.headers.get('CF-Connecting-IP')||'local'),20,600);
+    return await startProvider(request,env);
+   }
+   if(action==='oauth/pending')return reply({provider:pendingProvider(request,env).provider});
    if(action==='config'){const {required,ready,siteKey}=turnstileConfig(env);return reply({turnstile:{required,ready,siteKey:ready?siteKey:''}});}
    if(action==='card-finish'){
     const user=await readSession(request,env);
@@ -81,29 +111,47 @@ export async function authRequest(request,env){
   db.prepare('DELETE FROM auth_limits WHERE window_start<?').bind(Math.floor(Date.now()/1000)-172800).run();
   rate(db,'all:'+ip,50,60);
   if(['register','login','recover'].includes(action)){
-   const username=typeof body.username==='string'?body.username.trim().toLowerCase():'';
-   if(!/^[a-z0-9_]{3,24}$/.test(username))throw new IssueError('Username must be 3–24 letters, numbers, or underscores.');
+   const pending=completing?pendingProvider(request,env):null;
+   if(pending&&await readSession(request,env))throw new IssueError('You are already signed in.',409);
+   const displayName=typeof body.username==='string'?body.username.trim():'';
+   const username=displayName.toLowerCase();
+   const byEmail=action==='login'&&username.includes('@');
+   if(byEmail)registrationEmail(username);
+   else if(!/^[a-z0-9_]{3,24}$/.test(username))throw new IssueError('Username must be 3–24 letters, numbers, or underscores.');
    rate(db,action+':ip:'+ip,action==='register'?5:20,action==='register'?3600:600);
-   if(action!=='register')rate(db,action+':user:'+username,10,600);
    await verifyRegistration(request,env,body['cf-turnstile-response'],action);
-   const existing=db.prepare('SELECT * FROM auth_accounts WHERE username=?').bind(username).first();
+   const existing=db.prepare(`SELECT id,password_hash,recovery_hash,password_version FROM auth_accounts WHERE ${byEmail?'email':'username'}=?`).bind(username).first();
+   // Both aliases share a limit. Avoid logging an email in the rate table.
+   if(action!=='register')rate(db,action+':user:'+(existing?.id||hash(username)),10,600);
    if(action==='register'){
-    validPassword(body.password);
+    if(!pending){
+     validPassword(body.password);
+     if(body.confirmPassword!==undefined&&body.confirmPassword!==body.password)throw new IssueError('Passwords do not match.');
+    }
+    const email=pending?pending.email:registrationEmail(body.email);
     if(['admin','administrator','moderator','system','support'].includes(username))throw new IssueError('Please choose another username.');
     if(existing)throw new IssueError('That username is already in use.',409);
+    if(email&&db.prepare('SELECT 1 FROM auth_accounts WHERE email=?').bind(email).first()){
+     throw new IssueError('Unable to register with these details. Try signing in or use a different email address.',409);
+    }
     const recoveryCode=secret(),now=new Date().toISOString();
     const account={id:crypto.randomUUID(),password_version:1};
-    const encoded=passwordHash(body.password);
+    // Provider-only accounts cannot use a password until the member sets one
+    // via recovery. Keep password checks indistinguishable from local users.
+    const encoded=passwordHash(pending?secret():body.password);
     db.transaction(()=>{
-     db.prepare('INSERT INTO auth_accounts(id,username,password_hash,recovery_hash,created_at) VALUES(?,?,?,?,?)').bind(account.id,username,encoded,hash(recoveryCode),now).run();
-     db.prepare('INSERT INTO account_preferences(user_id,display_name,updated_at) VALUES(?,?,?)').bind(account.id,username,now).run();
-     db.prepare('INSERT INTO forum_members(id,user_id,author,avatar_color,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),account.id,username,'#842a40',now).run();
+     db.prepare('INSERT INTO auth_accounts(id,username,password_hash,recovery_hash,created_at,email) VALUES(?,?,?,?,?,?)').bind(account.id,username,encoded,hash(recoveryCode),now,email).run();
+     if(pending)linkNewAccount(db,account.id,pending);
+     db.prepare('INSERT INTO account_preferences(user_id,display_name,updated_at) VALUES(?,?,?)').bind(account.id,displayName,now).run();
+     db.prepare('INSERT INTO forum_members(id,user_id,author,avatar_color,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),account.id,displayName,'#842a40',now).run();
     });
-    return reply({ok:true,recoveryCode},201,issueSession(db,request,account));
+    const response=reply({ok:true,recoveryCode,...(pending?{next:pending.destination}:{})},201,issueSession(db,request,account));
+    if(pending)response.headers.append('Set-Cookie',pending.clearCookie);
+    return response;
    }
    if(action==='login'){
     const valid=verifyPassword(body.password,existing?.password_hash||dummy);
-    if(!existing||!valid)throw new IssueError('Incorrect username or password.',401);
+    if(!existing||!valid)throw new IssueError('Incorrect username, email or password.',401);
     return reply({ok:true},200,issueSession(db,request,existing));
    }
    if(!existing||typeof body.recoveryCode!=='string'||!safeEqual(hash(body.recoveryCode.trim()),existing.recovery_hash))throw new IssueError('Incorrect username or recovery code.',401);
@@ -151,7 +199,7 @@ export async function authRequest(request,env){
   }
   if(action==='password'){
    rate(db,'password:'+user.id,8,600);
-   const account=db.prepare('SELECT * FROM auth_accounts WHERE id=?').bind(user.id).first();
+   const account=db.prepare('SELECT password_hash,password_version FROM auth_accounts WHERE id=?').bind(user.id).first();
    if(!verifyPassword(body.currentPassword,account.password_hash))throw new IssueError('Current password is incorrect.',401);
    const encoded=passwordHash(validPassword(body.password)),recoveryCode=secret();
    db.transaction(()=>{db.prepare('UPDATE auth_accounts SET password_hash=?,recovery_hash=?,password_version=password_version+1 WHERE id=?').bind(encoded,hash(recoveryCode),user.id).run();db.prepare('DELETE FROM auth_sessions WHERE user_id=?').bind(user.id).run();});

@@ -470,7 +470,9 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
    content:"";width:28px;height:28px;background:currentColor;--log-menu-shape:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M3%207.6%208%207.1%207.4%206.7%2016.3%207.1%2015.8%206.5%2026.2%207.4%2024.3%208.1%2029%208.7%2026.7%209.4%2028.6%2010.4%2021.8%2010.8%2022.4%2011.3%2014.3%2010.8%2011.1%2011.4%2011.4%2010.8%203.7%2011.1%205.4%2010.3%202%209.8%204.3%209.1%202.6%208.7Z%20M8.2%208.5%2012.2%208.2%2010.5%208.8%208%209Z%20M4.2%2020.7%2010.2%2020.1%209.5%2019.6%2018%2020.2%2023.8%2019.7%2023.2%2020.4%2029.2%2020.7%2027.2%2021.5%2029.8%2022.1%2026.5%2022.7%2027.2%2023.3%2020.8%2023.4%2021.4%2024%2013.8%2023.6%2014.2%2024.1%205%2023.7%206.4%2023%202.2%2022.5%204.2%2021.8%202.7%2021.5Z%20M20.4%2021.4%2025.3%2021.2%2023.8%2021.7%2020.2%2021.9Z%22%2F%3E%3C%2Fsvg%3E");
    mask:var(--log-menu-shape) center/contain no-repeat;-webkit-mask:var(--log-menu-shape) center/contain no-repeat
  }
- .arena-table-page #battle-log-toggle[aria-expanded=true] .battle-log-menu::before{--log-menu-shape:var(--nav-close-shape);background:#fff}
+ .arena-table-page #battle-log-toggle[aria-expanded=true] .battle-log-menu::before {
+   width:20px;height:20px;background:var(--close-lines);color:white;mask:none;-webkit-mask:none
+ }
  html:root[data-site-variant=v3] .arena-table-page #battle-log-content,
  html:root[data-site-variant=v3] .arena-table-page #arena-results > ol.results-log{
    background:var(--panel-stripes) #101114;border:1px solid #55565b;border-radius:0;
@@ -555,11 +557,6 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
  }
  #concede-dialog #confirm-concede {width:70%;font-size:16px;font-weight:750}
  #concede-dialog #cancel-concede {margin-top:16px;width:48px;height:48px;padding:0}
- #cancel-concede::before {
-   content:"";width:32px;height:32px;background:currentColor;
-   -webkit-mask:var(--nav-close-shape) center/contain no-repeat;
-   mask:var(--nav-close-shape) center/contain no-repeat
- }
  #board .power-disabled {
    position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#f6f7f9aa;
    border-radius:inherit;pointer-events:none;color:#df1833
@@ -783,9 +780,11 @@ html:root[data-site-design=v2] body.arena-table-page #table .mat-controls :is(#s
   --command-shadow:none;min-width:75px;max-width:100%;text-wrap:balance;
 }
 html:root[data-site-design=v2] body.arena-table-page #table .mat-controls :is(#setup-bar,#turn-bar) button.arena-command:not([data-action="passAttack"],[data-combat="false"]),
+html:root[data-site-design=v2] body.arena-table-page #table #power-response .draw-order-actions button[type="submit"],
 html:root[data-site-design=v2] body.arena-table-page #arena-results button:is(.results-proceed,[data-results="close"]),
 html:root[data-site-design=v2] body.arena-table-page #table #combat-response :is(#choose-defense,#use-endurance) {
-  --command-paper:#f3662b;--command-dots:#ba491a;
+  --command-paper:#f3662b;--command-dots:#ba491a;--command-ink:#fff;
+  &:enabled {text-shadow:0 1px 1px #822b0c,0 0 2px #822b0c}
 }
 .shared-playmat:has(#combat-response:not([hidden])) .mat-controls .turn-commands {visibility:hidden}
 

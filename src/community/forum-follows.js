@@ -9,9 +9,12 @@ export async function followSchema(db, addColumns) {
   // A legacy category follow generated alerts. A legacy topic follow was
   // only a bookmark. Never publish an existing member's follows by default.
   for (const [table,frequency] of [['forum_follows','none'],['forum_category_follows','immediate']]) {
-    await addColumns(db,table,{frequency:`TEXT NOT NULL DEFAULT '${frequency}'`,publicly:'INTEGER NOT NULL DEFAULT 0'});
+    // Existing follows have no reliable date. Leave it unknown.
+    await addColumns(db,table,{frequency:`TEXT NOT NULL DEFAULT '${frequency}'`,publicly:'INTEGER NOT NULL DEFAULT 0',followed_at:'TEXT'});
   }
   await db.batch([
+    db.prepare('CREATE INDEX IF NOT EXISTS public_topic_followers ON forum_follows(topic_id,followed_at DESC,member_id) WHERE publicly=1'),
+    db.prepare('CREATE INDEX IF NOT EXISTS public_category_followers ON forum_category_follows(category_id,followed_at DESC,member_id) WHERE publicly=1'),
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_follow_preferences (
       member_id TEXT PRIMARY KEY REFERENCES forum_members(id) ON DELETE CASCADE, ${preferenceColumns})`),
     // Until due_at the event is private to this subscription. Once delivered
@@ -50,6 +53,32 @@ export function followPreferences(db, member, changes) {
 
 const topicScope = {table:'forum_follows', key:'topic_id', kind:'reply'};
 const categoryScope = {table:'forum_category_follows', key:'category_id', kind:'topic'};
+const visibleFollower = 'f.publicly=1 AND m.banned=0';
+
+function followTarget(db, id, category) {
+  const target = db.prepare(category ? 'SELECT id FROM forum_categories WHERE id=?' :
+    'SELECT id FROM forum_topics WHERE id=? AND hidden=0').bind(id).first();
+  if (!target) throw new IssueError(category ? 'Forum not found.' : 'Discussion not found.',404);
+}
+
+// Fetch on dialog open, independently of cached topics and read tracking.
+// Filter before counting and paging, including for staff and the follower.
+export function followerPage(db, scope, id, current, memberSelect, paginate) {
+  if (scope !== 'topic' && scope !== 'category') throw new IssueError('Choose a topic or forum.');
+  const category = scope === 'category';
+  followTarget(db,id,category);
+  const {table,key} = category ? categoryScope : topicScope;
+  const from = `FROM ${table} f JOIN forum_members m ON m.id=f.member_id`;
+  const where = `WHERE f.${key}=? AND ${visibleFollower}`;
+  const total = db.prepare(`SELECT COUNT(*) AS n ${from} ${where}`).bind(id).first('n');
+  const pagination = paginate(total,current,20);
+  const rows = db.prepare(`SELECT ${memberSelect},f.followed_at ${from}
+    LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id
+    ${where} ORDER BY f.followed_at DESC,f.member_id LIMIT ? OFFSET ?`)
+    .bind(id,pagination.pageSize,(pagination.page-1)*pagination.pageSize).all().results;
+  return {...pagination,publicFollowers:rows.map(({member_id:memberId,author,avatar_url,avatar_color,followed_at}) =>
+    ({memberId,author,avatar_url,avatar_color,followed_at}))};
+}
 
 export function followState(db, member, id, category) {
   const {table,key} = category ? categoryScope : topicScope;
@@ -59,7 +88,7 @@ export function followState(db, member, id, category) {
     .bind(member?.id ?? '',member?.id ?? '',id).first();
   const publicFollowers = state.follower_count ? db.prepare(`SELECT m.id AS memberId,COALESCE(NULLIF(p.display_name,''),m.author) AS author
     FROM ${table} f JOIN forum_members m ON m.id=f.member_id LEFT JOIN account_preferences p ON p.user_id=m.user_id
-    WHERE f.${key}=? AND f.publicly=1 AND m.banned=0 ORDER BY author COLLATE NOCASE,m.id LIMIT 50`).bind(id).all().results : [];
+    WHERE f.${key}=? AND ${visibleFollower} ORDER BY author COLLATE NOCASE,m.id LIMIT 50`).bind(id).all().results : [];
   const settings = state.frequency ? {frequency:state.frequency,publicly:!!state.publicly} : followPreferences(db,member);
   return {following:!!state.frequency,follower_count:state.follower_count,...settings,publicFollowers};
 }
@@ -68,9 +97,7 @@ export function updateFollow(db, member, id, category, data) {
   if (typeof data.following !== 'boolean') throw new IssueError('Invalid follow setting.');
   const {table,key,kind} = category ? categoryScope : topicScope;
   return db.transaction(() => {
-    const target = db.prepare(category ? 'SELECT id FROM forum_categories WHERE id=?' :
-      'SELECT id FROM forum_topics WHERE id=? AND hidden=0').bind(id).first();
-    if (!target) throw new IssueError(category ? 'Forum not found.' : 'Discussion not found.',404);
+    followTarget(db,id,category);
     const current = followState(db,member,id,category);
     const settings = options({...current,...data});
     if (!data.following || current.frequency !== settings.frequency) {
@@ -80,9 +107,12 @@ export function updateFollow(db, member, id, category, data) {
     if (data.following) {
       const extra = category ? '' : ',last_read_reply';
       const position = category ? '' : ',(SELECT COALESCE(MAX(id),0) FROM forum_replies WHERE topic_id=?)';
-      db.prepare(`INSERT INTO ${table}(${key},member_id,frequency,publicly${extra}) VALUES(?,?,?,?${position})
-        ON CONFLICT(${key},member_id) DO UPDATE SET frequency=excluded.frequency,publicly=excluded.publicly`)
-        .bind(id,member.id,settings.frequency,+settings.publicly,...(category ? [] : [id])).run();
+      // Date the public follow, never a preceding private subscription.
+      const followedAt = settings.publicly ? new Date().toISOString() : null;
+      db.prepare(`INSERT INTO ${table}(${key},member_id,frequency,publicly,followed_at${extra}) VALUES(?,?,?,?,?${position})
+        ON CONFLICT(${key},member_id) DO UPDATE SET frequency=excluded.frequency,publicly=excluded.publicly,
+          followed_at=CASE WHEN publicly=excluded.publicly THEN followed_at ELSE excluded.followed_at END`)
+        .bind(id,member.id,settings.frequency,+settings.publicly,followedAt,...(category ? [] : [id])).run();
     } else {
       db.prepare(`DELETE FROM ${table} WHERE ${key}=? AND member_id=?`).bind(id,member.id).run();
     }

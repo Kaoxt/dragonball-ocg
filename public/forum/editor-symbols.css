@@ -1,0 +1,79 @@
+/* Keep the tabs, search field and tone selector still while results scroll. */
+:is(#messenger .pm-editor,.forum-editor) .pm-format-panel.pm-emoji-panel:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  width:min(380px,100%);height:min(450px,57dvh);max-height:min(450px,57dvh);padding:0;overflow:hidden;
+  color:#f5f6f8;background:#1a1e23;color-scheme:dark;
+}
+.pm-emoji-panel .pm-symbols {
+  --symbol-red:var(--news-red,#ca1033);
+  --symbol-emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji,sans-serif;
+  display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+  min-height:0;font:400 14px/1.4 var(--font-ui,sans-serif);text-align:left;
+}
+.pm-symbol-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;background:#222830}
+.pm-symbol-body {display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;grid-template-columns:minmax(0,1fr)}
+.pm-symbol-filters {display:flex;align-items:center;gap:6px;padding:6px;position:relative}
+.pm-symbol-filters::before,.pm-symbol-filters::after {
+  content:"";position:absolute;color:#dce1e7;pointer-events:none;
+}
+.pm-symbol-filters::before {top:calc(50% - 8px);left:18px;width:10px;height:10px;border:2px solid;border-radius:50%}
+.pm-symbol-filters::after {top:calc(50% + 5px);left:28px;width:7px;height:2px;transform:rotate(45deg);background:currentColor}
+:is(#messenger #pm-compose,.forum-editor) .pm-emoji-panel .pm-symbol-filters :is(input,select) {
+  box-sizing:border-box;min-width:0;height:42px;min-height:0;margin:0;padding:0 9px;
+  font:400 16px/1.35 var(--font-ui,sans-serif);background:#262e37;color:white;
+  border:1px solid #56616d;border-radius:7px;
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-emoji-panel .pm-symbol-filters input {
+  flex:1;width:0;padding-left:36px;
+}
+.pm-symbol-filters input::placeholder {color:#b3bdc8;opacity:1;font-size:14px}
+:is(#messenger #pm-compose,.forum-editor) .pm-emoji-panel .pm-symbol-filters select {
+  flex:0 0 72px;width:72px;appearance:auto;font:21px/1 var(--symbol-emoji);cursor:pointer;
+}
+.pm-symbol-results {
+  grid-row:2;grid-column:1;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#56616d transparent;
+  scroll-padding-top:33px;min-height:0;padding-bottom:7px;
+}
+.pm-symbol-heading {
+  color:#b7c1ce;background:#1a1e23;position:sticky;top:0;z-index:1;
+  font-size:13px;font-weight:600;padding:6px 10px;
+}
+.pm-symbol-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(39px,1fr));
+  gap:0;padding:0 6px;
+  content-visibility:auto;contain-intrinsic-block-size:auto 900px;
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-format-panel.pm-emoji-panel .pm-symbols button {
+  display:grid;place-items:center;min-width:0;width:100%;min-height:0;height:40px;
+  padding:0;margin:0;border:0;border-radius:5px;box-shadow:none;background:transparent;
+  text-align:center;letter-spacing:normal;color:white;text-transform:none;text-decoration:none;
+  font:400 26px/1 var(--symbol-emoji);
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-emoji-panel .pm-symbols .pm-symbol-tabs button {
+  height:35px;font:600 14px/1.2 var(--font-ui,sans-serif);
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-emoji-panel .pm-symbols .pm-icons button {
+  color:#aab6c4;font:400 21px/1 "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2","DejaVu Sans",sans-serif;
+  font-variant-emoji:text;
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-format-panel.pm-emoji-panel .pm-symbols button:is(:hover,:focus-visible) {
+  color:white;background:#363e49;
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-format-panel.pm-emoji-panel .pm-symbols button[aria-selected=true] {
+  color:white;background:var(--symbol-red);
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-format-panel.pm-emoji-panel .pm-symbols :is(input,select):focus {
+  outline:2px solid var(--symbol-red);outline-offset:-2px;
+}
+:is(#messenger #pm-compose,.forum-editor) .pm-format-panel.pm-emoji-panel .pm-symbols button:focus-visible {
+  outline:2px solid white;outline-offset:-2px;
+}
+.pm-symbol-status {grid-row:2;grid-column:1;place-self:center;color:#bbc5cf}
+.pm-symbol-results:not(:empty)+.pm-symbol-status {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+@media (max-height:420px) {
+  .pm-symbol-filters,.pm-symbol-tabs {padding-block:3px}
+  .pm-symbol-heading {padding-block:3px}
+}

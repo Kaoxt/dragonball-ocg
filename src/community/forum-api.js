@@ -1,9 +1,9 @@
-import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
+import {followPreferences, followState, followerPage, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
 import {canReopenIssue, issueCategoryFlag, issueReportIds, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
 import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForumMember } from './forum-permissions.js';
 import { reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
-import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder } from './forum-messages.js';
+import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder, messageAvailability } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
 import { NEWS_CATEGORIES } from '../../public/forum/format.js';
@@ -201,6 +201,7 @@ function listQuery(q,session,me,admin,lastLogin){
 }
 export const onRequestGet = context => forumHandle(context,false,async({db,session,admin,reply})=>{
   const q=new URL(context.request.url).searchParams,view=q.get('view')||'list',current=page(q.get('page')),offset=(current-1)*20;
+  if(view==='followers')return reply(followerPage(db,q.get('scope'),id(q.get('id')),current,memberSelect,paginate));
   // Only the public news surfaces need to run the idempotent historical import.
   const isNews=['news','latestNews','newsTopic','newsLegacy'].includes(view);
   const legacyId=isNews?await importLegacyNews(db):null;
@@ -397,10 +398,11 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     await readReport(db,session.id,id(data.id));
     return reply({ok:true});
   }
-  if(['messageSend','messagesRead','messageOptions','messageBulk','messageFolder'].includes(action)){
+  if(['messageSend','messagesRead','messageOptions','messageBulk','messageFolder','messageAvailability'].includes(action)){
     const member=await ensureMember(db,session,context.env,data.profileId);
     if(member.banned)throw new IssueError('Messaging is disabled for this account.',403);
-    if((action==='messageBulk'||action==='messageFolder'||data.expectedMemberId!==undefined)&&data.expectedMemberId!==member.id)throw new IssueError('Account changed. Reload your messages.',409);
+    if((['messageBulk','messageFolder','messageAvailability'].includes(action)||data.expectedMemberId!==undefined)&&data.expectedMemberId!==member.id)throw new IssueError('Account changed. Reload your messages.',409);
+    if(action==='messageAvailability')return reply(messageAvailability(db,member,data));
     if(action==='messageSend'){await limitForumWrites(db,session.id,'messages',20,60);return reply(await sendMessage(db,member,data),201);}
     if(action==='messageBulk')messageBulk(db,member,data);
     else if(action==='messageFolder'){
@@ -583,8 +585,8 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       const postId=result.meta.last_row_id;
       if(kind==='topic'&&data.followTopic){
         const {frequency,publicly}=followPreferences(db,member);
-        db.prepare('INSERT INTO forum_follows(topic_id,member_id,frequency,publicly) VALUES(?,?,?,?)')
-          .bind(postId,member.id,frequency,+publicly).run();
+        db.prepare('INSERT INTO forum_follows(topic_id,member_id,frequency,publicly,followed_at) VALUES(?,?,?,?,?)')
+          .bind(postId,member.id,frequency,+publicly,publicly?now:null).run();
       }
       mentionInsert(db,{kind,postId,actorId:member.id,recipients,quoted,createdAt:now})?.run();
       recordFollows(db,kind,postId,member.id,parentId || postId,now);

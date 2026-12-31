@@ -18,6 +18,7 @@
     "ws": "8.23.4"
   },
   "dependencies": {
+    "jose": "6.3.1",
     "postal-mime": "4.1.4"
   }
 }

@@ -10,20 +10,221 @@
   const report=/^#arena-reports(?:\/([1-9]\d{0,14}))?$/.exec(location.hash);
   return report?'/forums/#game-issues?reports=mine'+(report[1]?'&report='+report[1]:''):'';
  }
- const next=(()=>{try{const u=new URL(new URLSearchParams(location.search).get('next')||legacyReportURL()||'/forums/',location.origin);return u.origin===location.origin?u.pathname+u.search+u.hash:'/forums/';}catch{return '/forums/';}})();
- async function api(action,data){const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/'+action,{credentials:'same-origin',cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});const result=await r.json();if(!r.ok)throw Error(result.error||'Please try again.');return result;}
+ function returnPath(value){
+  try{
+   const url=new URL(value,location.origin);
+   if(url.origin===location.origin&&url.pathname.startsWith('/')&&!url.pathname.startsWith('//'))return url.pathname+url.search+url.hash;
+  }catch{}
+  return '/forums/';
+ }
+ const query=new URLSearchParams(location.search);
+ const next=returnPath(query.get('next')||legacyReportURL()||'/forums/');
+ async function api(action,data,signal){
+  const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/'+action,{
+   credentials:'same-origin',cache:'no-store',signal,
+   ...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  });
+  const result=await r.json();
+  if(!r.ok)throw Error(result.error||'Please try again.');
+  return result;
+ }
  const status='<p class="account-status" role="status" tabindex="-1"></p>';
- function bind(id,action,after){const form=document.getElementById(id);form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button[type=submit]'),out=form.querySelector('.account-status');button.disabled=true;out.textContent='';try{const data=Object.fromEntries(new FormData(form));if(data.confirmPassword!==undefined&&data.confirmPassword!==data.password)throw Error('Passwords do not match.');if(['register','login','recover'].includes(action))window.DragonSecurity.validate();const r=await api(action,data);await after(r,out,data);}catch(e){out.textContent=e.message;out.focus();if(['register','login','recover'].includes(action))window.DragonSecurity.reset();}finally{button.disabled=['register','login','recover'].includes(action)&&!window.DragonSecurity.canSubmit();}};}
- function credentials(){
-  document.title='Account | Dragon Ball OCG';
+ function bind(id,action,after){
+  const form=document.getElementById(id);
+  const protectedAction=['register','login','recover','oauth/complete'].includes(action);
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const button=form.querySelector('button[type=submit]'),out=form.querySelector('.account-status');
+   if(button.disabled)return;
+   button.disabled=true;out.textContent='';
+   try{
+    const data=Object.fromEntries(new FormData(form));
+    if(data.confirmPassword!==undefined&&data.confirmPassword!==data.password)throw Error('Passwords do not match.');
+    if(protectedAction)window.DragonSecurity.validate();
+    const r=await api(action,data);
+    await after(r,out,data);
+   }catch(error){
+    out.textContent=error.message;out.focus();
+    if(protectedAction&&form.isConnected)window.DragonSecurity.reset();
+   }finally{button.disabled=protectedAction&&!window.DragonSecurity.canSubmit();}
+  };
+ }
+ function modeURL(target,method){
+  const url=new URL(location.href);
+  url.searchParams.set('mode',target);
+  url.searchParams.delete('oauth');
+  if(method)url.searchParams.set('method',method);
+  else url.searchParams.delete('method');
+  return url.pathname+url.search+url.hash;
+ }
+ function switchLink(registering){
+  return registering?`Existing user? <a href="${esc(modeURL('login'))}">Sign In</a>`
+   :`New user? <a href="${esc(modeURL('register'))}">Sign Up</a>`;
+ }
+ const providerNames={google:'Google',apple:'Apple'};
+ const providerIcons={
+  email:'<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></g>',
+  google:'<path fill="currentColor" d="M22.5 12.25c0-.77-.07-1.5-.19-2.18H12v4.11h5.89c-.65 2.71-2.79 4.4-5.89 4.4a6.58 6.58 0 1 1 0-13.16c1.63 0 3.09.59 4.22 1.66l3.14-3.11A10.75 10.75 0 0 0 12 1.1a10.9 10.9 0 1 0 0 21.8c6.35 0 10.5-4.44 10.5-10.65Z"/>',
+  apple:'<path fill="currentColor" d="M16.95 1c.18 1.62-.54 3.13-1.48 4.09-.94.96-2.28 1.69-3.63 1.55-.16-1.41.55-2.94 1.45-3.89C14.25 1.74 15.7 1.05 16.95 1Zm2.99 7.79c-1.54.92-2.43 2.27-2.43 4.08 0 2.08 1.18 3.76 3.01 4.48-.37 1.11-.97 2.23-1.63 3.18-.91 1.32-1.94 2.61-3.33 2.59-1.29-.02-1.7-.81-3.28-.81-1.53 0-2.1.8-3.32.83-1.38.03-2.43-1.32-3.33-2.58-2.56-3.68-3.29-9.02-1.14-11.79 1.03-1.32 2.39-2.05 4.11-2.06 1.33 0 2.55.9 3.47.9.94 0 2.62-1.09 4.33-.97 1.21.07 2.62.53 3.54 2.15Z"/>'
+ };
+ function chooseMethod(){
+  const registering=mode==='register';
+  const title=registering?'Sign Up':'Sign In';
+  document.title=title+' | Dragon Ball OCG';
   clearAvatarEditor();
   window.DragonSecurity.remove();
-  root.innerHTML=`<div class="account-auth-heading"><h1>${mode==='register'?'Register':mode==='recover'?'Recover account':'Log in'}</h1><p>${ownerCode?'Create your account or log in to finish setting up your administrator access.':mode==='register'?'One account for your profile and the forums.':mode==='recover'?'Use the recovery code you saved when you registered.':'Welcome back. Log in to share decks and join the conversation.'}</p></div><section class="account-card account-auth-card" aria-label="Account access">${mode!=='recover'?`<div class="account-tabs" role="group" aria-label="Account action"><button type="button" data-mode="login" aria-pressed="${mode==='login'}">Log in</button><button type="button" data-mode="register" aria-pressed="${mode==='register'}">Register</button></div>`:''}<form id="credentials-form"><label>Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"></label>${mode==='register'?'<small>3–24 letters, numbers, or underscores.</small>':''}${mode==='recover'?'<label>Recovery code<input name="recoveryCode" autocomplete="off" required maxlength="64" spellcheck="false"></label>':''}<label>${mode==='recover'?'New password':'Password'}<input name="password" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" minlength="${mode==='login'?1:8}" maxlength="128" required></label>${mode!=='login'?'<small>At least 8 characters. A few memorable words work well.</small><label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>':''}<div id="registration-security"></div>${status}<button class="primary" type="submit">${mode==='register'?'Create account':mode==='recover'?'Reset password':'Log in'}</button></form><button type="button" class="account-text-button" data-mode="${mode==='recover'?'login':'recover'}">${mode==='recover'?'Back to login':'Forgot your password?'}</button></section>`;
-  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;credentials();});
-  window.DragonSecurity.mount(document.getElementById('credentials-form'),mode);
-  bind('credentials-form',mode,async result=>{
+  const choice=(key,label)=>`<button type="button" data-provider="${key}" ${key==='email'?'':'disabled'}>
+   <span class="provider-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24">${providerIcons[key]}</svg></span>
+   <span>${label}</span>
+  </button>`;
+  root.innerHTML=`<section class="account-card account-auth-card" id="auth-choices" aria-labelledby="auth-title">
+   <h1 id="auth-title">${title}</h1>
+   ${query.get('oauth')==='error'?'<p class="account-status" role="alert">Sign-in did not finish. Please try again or choose another option.</p>':''}
+   <div class="provider-options">
+    ${choice('email',registering?'Sign up with Email':'Sign in with Email')}
+    ${choice('google',registering?'Sign up with Google':'Sign in with Google')}
+    ${choice('apple',registering?'Sign Up With Apple':'Sign In With Apple')}
+   </div>
+   <p id="provider-status" role="status"></p>
+   <button type="button" id="retry-providers" hidden>Try again</button>
+   <p class="account-switch">${switchLink(registering)}</p>
+  </section>`;
+  const panel=document.getElementById('auth-choices');
+  const out=panel.querySelector('#provider-status'),retry=panel.querySelector('#retry-providers');
+  const button=key=>panel.querySelector('[data-provider="'+key+'"]');
+  button('email').onclick=()=>location.assign(modeURL(mode,'email'));
+  async function availability(){
+   retry.hidden=true;
+   out.textContent='Checking available options…';
+   try{
+    const enabled=await api('providers',null,AbortSignal.timeout(10000));
+    if(!panel.isConnected)return;
+    const providers=Object.keys(providerNames);
+    if(providers.some(key=>typeof enabled?.[key]!=='boolean'))throw Error('Invalid provider list.');
+    for(const key of providers){
+     const option=button(key);
+     if(!enabled[key])continue;
+     option.disabled=false;
+     option.onclick=()=>location.assign('/api/auth/oauth/start?'+new URLSearchParams({provider:key,next}));
+    }
+    const missing=providers.filter(key=>!enabled[key]).map(key=>providerNames[key]);
+    out.textContent=missing.length?missing.join(' and ')+(missing.length===1?' is':' are')+' currently unavailable.':'';
+   }catch{
+    out.textContent='Could not load Google or Apple. You can still use email.';
+    retry.hidden=false;
+   }
+  }
+  retry.onclick=availability;
+  availability();
+ }
+ async function showAccess(){
+  if(ownerCode||query.get('method')==='email')return credentials();
+  if(query.get('mode')!=='oauth')return chooseMethod();
+  root.innerHTML='<p role="status">Checking your sign-in…</p>';
+  try{
+   const pending=await api('oauth/pending',null,AbortSignal.timeout(10000));
+   if(!Object.hasOwn(providerNames,pending.provider))throw Error();
+   mode='register';
+   credentials(providerNames[pending.provider]);
+  }catch{
+   root.innerHTML='<section class="account-card"><p role="alert">Your sign-in could not be confirmed. Please start again.</p><a href="/account/">Sign In</a></section>';
+  }
+ }
+ function signUp(provider){
+  const required='<span class="signup-required" aria-hidden="true">Required</span>';
+  return `<section id="signup" class="account-card account-auth-card" aria-labelledby="signup-title">
+   <div class="access-heading">
+    <h1 id="signup-title">${provider?'Finish Sign Up':'Sign Up'}</h1>
+    ${provider?'<p>Choose a display name to continue with '+provider+'.</p>':''}
+    <p>${switchLink(true)}</p>
+   </div>
+   ${ownerCode?'<p>Create your account or sign in to finish setting up your administrator access.</p>':''}
+   <form id="credentials-form">
+    <div class="signup-field">
+     <label for="signup-name">Display Name ${required}</label>
+     <input id="signup-name" name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false" aria-describedby="signup-name-help">
+     <small id="signup-name-help">Use 3–24 letters, numbers or underscores.${provider?'':' Sign in with this name or your email.'}</small>
+    </div>
+    ${provider?'':`<div class="signup-field">
+     <label for="signup-email">Email Address ${required}</label>
+     <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" pattern=".+@.+[.][A-Za-z]{2,63}" required autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="signup-field">
+     <label for="signup-password">Password ${required}</label>
+     <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="signup-password-help signup-strength">
+     <div id="signup-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="No password entered"></div>
+     <div class="signup-strength-row"><small id="signup-password-help">Use at least 8 characters.</small><small id="signup-strength" aria-live="polite"></small></div>
+    </div>
+    <div class="signup-field">
+     <label for="signup-confirm">Confirm Password ${required}</label>
+     <input id="signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="signup-match">
+     <small id="signup-match" aria-live="polite"></small>
+    </div>`}
+    <div id="registration-security"></div>
+    ${status}
+    <div class="signup-actions"><button class="primary" type="submit">Create my Account</button></div>
+   </form>
+  </section>`;
+ }
+ function bindSignUp(form){
+  const {password,confirmPassword}=form.elements;
+  const meter=form.querySelector('#signup-meter');
+  const strength=form.querySelector('#signup-strength');
+  const match=form.querySelector('#signup-match');
+  function update(){
+   // Local guidance only. Keep the server's existing password requirements.
+   const value=password.value;
+   const simple=new Set(value.toLowerCase()).size<5 || /^(?:password|qwerty|12345678|letmein)/i.test(value);
+   const level=!value?0:value.length<8||simple?1:value.length<12?2:value.length<16?3:4;
+   const label=value&&value.length<8?'Too short':['','Weak','Fair','Good','Strong'][level];
+   meter.setAttribute('aria-valuenow',level);
+   meter.setAttribute('aria-valuetext',label||'No password entered');
+   if(strength.textContent!==label)strength.textContent=label;
+   const mismatch=confirmPassword.value!==''&&confirmPassword.value!==value;
+   confirmPassword.setCustomValidity(mismatch?'Passwords do not match.':'');
+   confirmPassword.setAttribute('aria-invalid',String(mismatch));
+   const message=mismatch?'Passwords do not match.':confirmPassword.value&&password.validity.valid?'Passwords match.':'';
+   if(match.textContent!==message)match.textContent=message;
+  }
+  password.addEventListener('input',update);
+  confirmPassword.addEventListener('input',update);
+  update();
+ }
+ function credentials(provider){
+  const registering=mode==='register',recovering=mode==='recover';
+  document.title=(registering?'Sign Up':recovering?'Recover account':'Sign In')+' | Dragon Ball OCG';
+  clearAvatarEditor();
+  window.DragonSecurity.remove();
+  root.innerHTML=registering?signUp(provider):`
+   <section id="signin" class="account-card account-auth-card" aria-labelledby="auth-title">
+    <div class="access-heading">
+     <h1 id="auth-title">${recovering?'Recover account':'Sign In'}</h1>
+     <p>${recovering?'Use the recovery code you saved when you registered.':switchLink(false)}</p>
+    </div>
+    ${ownerCode?'<p>Sign in to finish setting up your administrator access.</p>':''}
+    <form id="credentials-form">
+     ${recovering?'<label>Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" required autocapitalize="none" spellcheck="false"></label>'
+       :'<label>Username or email<input name="username" autocomplete="username" maxlength="254" required autocapitalize="none" spellcheck="false"></label>'}
+     ${recovering?'<label>Recovery code<input name="recoveryCode" autocomplete="off" required maxlength="64" spellcheck="false"></label>':''}
+     <label>${recovering?'New password':'Password'}<input name="password" type="password" autocomplete="${recovering?'new-password':'current-password'}" minlength="${recovering?8:1}" maxlength="128" required></label>
+     ${recovering?'<small>At least 8 characters. A few memorable words work well.</small><label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>':''}
+     <div id="registration-security"></div>
+     ${status}
+     <button class="primary" type="submit">${recovering?'Reset password':'Sign In'}</button>
+    </form>
+    <button type="button" class="account-text-button" data-mode="${recovering?'login':'recover'}">${recovering?'Back to login':'Forgot your password?'}</button>
+   </section>`;
+  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+   mode=b.dataset.mode;
+   credentials();
+  });
+  const form=document.getElementById('credentials-form');
+  if(registering&&!provider)bindSignUp(form);
+  window.DragonSecurity.mount(form,mode);
+  bind('credentials-form',provider?'oauth/complete':mode,async result=>{
+   const destination=provider?returnPath(result.next||'/forums/'):next;
    if(mode==='recover'){await recovery(result.recoveryCode,()=>{mode='login';credentials();});return;}
-   const finish=async()=>{const settingUp=!!ownerCode;try{await claimOwner();window.dispatchEvent(new Event('dragon:auth-signed-in'));location.assign(settingUp?'/account/':next);}catch(e){root.innerHTML=`<section class="account-card"><h1>Account created</h1><p role="alert">${esc(e.message)}</p><a href="/account/">Continue to your account</a></section>`;}};
+   const finish=async()=>{const settingUp=!!ownerCode;try{await claimOwner();window.dispatchEvent(new Event('dragon:auth-signed-in'));location.assign(settingUp?'/account/':destination);}catch(e){root.innerHTML=`<section class="account-card"><h1>Account created</h1><p role="alert">${esc(e.message)}</p><a href="/account/">Continue to your account</a></section>`;}};
    if(result.recoveryCode)await recovery(result.recoveryCode,finish);else await finish();
   });
  }
@@ -97,7 +298,7 @@
  }
  window.addEventListener('hashchange',showSetting);
  window.addEventListener('pageshow',event=>{if(event.persisted && legacyReportURL())load();});
- window.addEventListener('dragon:auth-signed-out',()=>{if(user){user=null;credentials();}});
+ window.addEventListener('dragon:auth-signed-out',()=>{if(user){user=null;mode='login';chooseMethod();}});
  async function account(){
   clearAvatarEditor();
   if(ownerCode){try{await claimOwner();user=(await api('session')).user;}catch(e){root.innerHTML=`<section class="account-card"><h1>Owner setup</h1><p role="alert">${esc(e.message)}</p><a href="/account/">Continue to account</a></section>`;return;}}
@@ -149,7 +350,7 @@
   document.title='Settings | Dragon Ball OCG';
   showSetting();
   bindCardView();
-  document.getElementById('logout').onclick=async()=>{try{await api('logout',{});user=null;window.dispatchEvent(new Event('dragon:auth-signed-out'));credentials();}catch(e){alert(e.message);}};
+  document.getElementById('logout').onclick=async()=>{try{await api('logout',{});user=null;window.dispatchEvent(new Event('dragon:auth-signed-out'));mode='login';chooseMethod();}catch(e){alert(e.message);}};
   const avatarForm=document.getElementById('avatar-form'),fileInput=document.getElementById('avatar-file');
   const editor=avatarEditor=window.DragonAvatarCrop.mount(avatarForm);
   avatarForm.onsubmit=async event=>{
@@ -231,7 +432,7 @@
    };
   }catch(error){showError(error);}
  }
- async function load(){try{user=(await api('session')).user;if(user)await account();else credentials();}catch(e){root.innerHTML=`<section class="account-card"><h1>Account</h1><p role="alert">${esc(e.message)}</p><button id="retry-account" type="button">Try again</button></section>`;document.getElementById('retry-account').onclick=load;}}
+ async function load(){try{user=(await api('session')).user;if(user)await account();else await showAccess();}catch(e){root.innerHTML=`<section class="account-card"><h1>Account</h1><p role="alert">${esc(e.message)}</p><button id="retry-account" type="button">Try again</button></section>`;document.getElementById('retry-account').onclick=load;}}
  load();
 })();
 

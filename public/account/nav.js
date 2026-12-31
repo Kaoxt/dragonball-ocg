@@ -3,7 +3,13 @@
  const icon=path=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
  const chevron=icon('m6 9 6 6 6-6'),message=icon('M21 11a8 8 0 0 1-8 8H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z'),bell=icon('M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4');
  const search=icon('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5');
+ const mail=icon('M3 5h18v14H3ZM3 5l9 7 9-7');
+ const book=icon('M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15');
  const settings=icon('M10 2h4l.5 2.6 2.6 1.5 2.5-.9 2 3.5-2 1.7v3.2l2 1.7-2 3.5-2.5-.9-2.6 1.5L14 22h-4l-.5-2.6-2.6-1.5-2.5.9-2-3.5 2-1.7v-3.2l-2-1.7 2-3.5 2.5.9 2.6-1.5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z');
+ const person=icon('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1');
+ const signIn=icon('M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5');
+ const signOut=icon('M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5');
+ const signInLink='<a id="account-nav" class="account-nav-link" href="/account/">'+signIn+'Sign In</a>';
  const mobileMenu=window.matchMedia('(max-width:899px), (max-width:1200px) and (orientation:portrait)');
  const isMobileMenu=()=>mobileMenu.matches;
  const syncAccountMode=()=>{const menu=document.querySelector('.account-dropdown');if(menu)menu.open=isMobileMenu();};
@@ -48,7 +54,7 @@
  });
  function initialPreview(){
   const cached=preview();
-  if(typeof cached?.name!=='string'||!cached.name.trim())return '<a id="account-nav" class="account-nav-link" href="/account/">Log In</a>';
+  if(typeof cached?.name!=='string'||!cached.name.trim())return signInLink;
   const name=cached.name.slice(0,100);
   return '<a class="account-loading-preview" href="/account/" aria-label="Checking account" aria-busy="true"><img src="'+esc(safeAvatar(cached?.avatar,cached?.avatarName||name))+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span>'+esc(name)+'</span>'+chevron+'</a>';
  }
@@ -75,13 +81,33 @@
     identity=key;
     lastAlerts=null;
     const publicProfile=user.memberId?'/forums/#member/'+encodeURIComponent(user.memberId)+'?preview=1':'/account/#community-profile';
-    actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><a class="account-menu-profile" href="'+esc(publicProfile)+'"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span></a><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
+    actions.innerHTML=`<details class="account-dropdown">
+     <summary id="account-nav" aria-label="Account: ${esc(name)}"><img class="account-trigger-avatar" src="${esc(avatar)}" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">${esc(name)}</span>${chevron}</summary>
+     <div class="account-dropdown-panel">
+      <a class="account-menu-profile" href="${esc(publicProfile)}"><img src="${esc(avatar)}" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>${esc(name)}</strong></span></a>
+      <div class="account-menu-tools">
+       ${user.isAdmin?'<a href="/mail/">'+mail+'E-Mail</a>':''}
+       <a class="account-settings" href="/account/">${settings}Settings</a>
+      </div>
+      <div id="community-nav-alerts">
+       <a href="/forums/#messages">${message}<span>Messages</span></a>
+       <a href="/forums/#notifications">${bell}<span>Notifications</span></a>
+       <a href="/rulebook/">${book}<span>Rules</span></a>
+       <a href="/forums/#search">${search}<span>Forum Search</span></a>
+      </div>
+      <div class="account-menu-footer">
+       ${user.isAdmin?'<a class="account-menu-admin" href="/admin/">'+person+'Admin</a>':''}
+       <button type="button" id="nav-logout">${signOut}Sign Out</button>
+      </div>
+      <p id="account-menu-error" role="alert" hidden></p>
+     </div>
+    </details>`;
     syncAccountMode();
     renderAlerts({});
     actions.querySelectorAll('img').forEach(image=>{image.onerror=()=>{image.onerror=null;image.hidden=false;image.src=defaultAvatar(avatarName);};});
     document.getElementById('nav-logout').onclick=async e=>{
      const button=e.currentTarget;button.disabled=true;const error=document.getElementById('account-menu-error');
-     try{const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Unable to log out. Please try again.');window.dispatchEvent(new Event('dragon:auth-signed-out'));}
+     try{const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('Unable to sign out. Please try again.');window.dispatchEvent(new Event('dragon:auth-signed-out'));}
      catch(e){error.hidden=false;error.textContent=e.message;button.disabled=false;}
     };
    }
@@ -97,10 +123,19 @@
  }
  function renderAlerts(counts){
    const count=n=>Math.max(0,Math.floor(Number(n)||0));
-   const badge=n=>count(n)?'<span class="account-badge">'+count(n)+'</span>':'';
-   const markup='<a href="/forums/#messages">'+message+'<span>Messages</span>'+badge(counts.messages)+'</a><a href="/forums/#notifications">'+bell+'<span>Notifications</span>'+badge(counts.notifications)+'</a>';
-   document.getElementById('community-nav-alerts').innerHTML='<a href="/account/">'+settings+'<span>Settings</span></a><a href="/forums/#search">'+search+'<span>Forum Search</span></a>'+markup+'<a href="/mail/">'+icon('M3 5h18v14H3ZM3 5l9 7 9-7')+'<span>Mailbox</span></a>';
-   const fa=document.getElementById('forum-alerts');if(fa){fa.hidden=false;fa.innerHTML=markup;}
+   // Update just the counts so polling never removes the focused shortcut.
+   const fa=document.getElementById('forum-alerts');
+   if(fa){fa.hidden=false;fa.replaceChildren();}
+   for(const key of ['messages','notifications']){
+    const link=document.querySelector('#community-nav-alerts a[href="/forums/#'+key+'"]');
+    const value=count(counts[key]);
+    let badge=link.querySelector('.account-badge');
+    if(value){
+     if(!badge){badge=document.createElement('span');badge.className='account-badge';link.append(badge);}
+     badge.textContent=String(value);
+    }else badge?.remove();
+    if(fa)fa.append(link.cloneNode(true));
+   }
    const toggle=document.getElementById('nav-toggle'),total=count(counts.messages)+count(counts.notifications);
    let mobile=document.getElementById('mobile-alert-count');if(toggle&&total){if(!mobile){mobile=document.createElement('span');mobile.id='mobile-alert-count';mobile.className='account-badge';toggle.append(mobile);}mobile.textContent=String(total);}else mobile?.remove();
  }
@@ -139,7 +174,7 @@
   showCardView('v3');
   if(actions){
    actions.classList.remove('is-signed-in');
-   actions.innerHTML='<a id="account-nav" class="account-nav-link" href="/account/">Log In</a>';
+   actions.innerHTML=signInLink;
   }
   document.getElementById('mobile-alert-count')?.remove();
   const alerts=document.getElementById('forum-alerts');
@@ -147,7 +182,7 @@
  }
  document.addEventListener('click',e=>{
   // Forum inbox links can change only the hash, leaving the open menu over the inbox.
-  const alert=e.target.closest('#community-nav-alerts a, .account-menu-profile');
+  const alert=e.target.closest('.account-dropdown-panel a');
   if(isMobileMenu()){
    if(alert)document.querySelector('#nav-toggle[aria-expanded="true"]')?.click();
   }else if(alert||!e.target.closest('.account-dropdown')){

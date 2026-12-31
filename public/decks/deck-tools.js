@@ -8,7 +8,6 @@ const icons={
   printer:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11.5h1',
   qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7-2v2h2m5-7v.1M6.5 6.5h.1m10.9 0h.1M6.5 17.5h.1',
   duplicate:'M9 9h12v12H9zM5 15H3V3h12v2',
-  share:'M12 15V3m-4 4 4-4 4 4M4 12v8h16v-8',
   link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2',
   download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   comments:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',
@@ -43,6 +42,10 @@ export function setupDeckTools(menu,getDeck,getAuthor,share) {
     list.append(button);
   }
   if (share) {
+    const shareIcon=share.querySelector('summary svg');
+    for (const id of ['native-share','tile-share']) {
+      document.getElementById(id).prepend(shareIcon.cloneNode(true));
+    }
     const extra=element('div','deck-secondary-actions');
     for (const [id,key] of [['import-deck-image','qr'],['duplicate-deck','duplicate']]) {
       const button=document.getElementById(id);
@@ -50,7 +53,7 @@ export function setupDeckTools(menu,getDeck,getAuthor,share) {
       extra.append(button);
     }
     list.append(extra);
-    for (const [id,key] of Object.entries({'share-deck':'link','native-share':'share','export-deck-image':'qr','export-deck':'download','published-deck':'open','deck-comments':'comments'})) {
+    for (const [id,key] of Object.entries({'share-deck':'link','export-deck-image':'qr','export-deck':'download','published-deck':'open','deck-comments':'comments'})) {
       document.getElementById(id).prepend(icon(key));
     }
   }
