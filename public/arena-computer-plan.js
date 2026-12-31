@@ -1,3 +1,4 @@
+import {tendencies} from './arena-computer-memory.js?v=20261231-practice';
 import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261230-arena-reports';
 import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261230-arena-reports';
 import {attackTable, sameDragonBall} from './attack-damage.js?v=20261230-arena-reports';
@@ -10,7 +11,8 @@ const blueMasteries = ['trunks-149-blue-style-mastery','cosmic-anthology-ca34-bl
 
 // Use the same public information as a player. Values are estimates of life
 // cards saved or lost, never changes to the game or the costs paid by a card.
-export function assess(game, seat) {
+export function assess(game, seat, memory) {
+  const {physicalBias,physicalStops,energyStops}=tendencies(memory);
   const us = game.players[seat], them = game.players[1-seat];
   const actor = controller(us), defender = controller(them);
   const stages = actor === mp(us) ? us.stages : actor.stages;
@@ -103,7 +105,7 @@ export function assess(game, seat) {
       attackStageCost(game,seat,card,from==='allies'?card:actor,attack.type==='energy',true);
     // Denying the last few stages can shut down a whole energy counterattack.
     const damage = life + stageDamage*.45 + (stageDamage && opposingStages-stageDamage<=1 ? 1.2 : 0);
-    return {cost,life,stageDamage,damage,lethal:!!exact && life>=them.zones.deck.count && life>0};
+    return {cost,life,stageDamage,damage,exact,lethal:!!exact && life>=them.zones.deck.count && life>0};
   }
 
   // A single valuation is used for search, discard, payments and draw ordering.
@@ -131,7 +133,10 @@ export function assess(game, seat) {
     const blocks = ['physical','energy'].filter(type=>defensePower(card,'hand',{type})?.outcome==='blocked');
     if (blocks.length) {
       const threat = attackPower(defender,defender===mp(them)?'mp':'allies');
-      value = Math.max(value,5.8 + (blocks.length===2 ? 2 : 0) +
+      // Prefer coverage for the pressure we actually see, while keeping
+      // universal defenses and a visible personality attack more valuable.
+      const fit=blocks[0]==='physical' ? physicalBias : -physicalBias;
+      value = Math.max(value,5.8 + (blocks.length===2 ? 2 : 1.2*fit) +
         (blocks.includes(threat?.type) ? .8 : 0) + benefits*.65);
     }
     if (program.immediate.some(op=>op.op==='manual')) value -= 3;
@@ -140,5 +145,9 @@ export function assess(game, seat) {
     return value;
   }
 
-  return {stages,afterPowerUp,actor,defender,angerValue,effectValue,attackInfo,keepValue};
+  function expectedHit(type) {
+    const stops=type==='physical' ? physicalStops : energyStops;
+    return .72 - .26*stops;
+  }
+  return {stages,afterPowerUp,actor,defender,angerValue,effectValue,attackInfo,keepValue,expectedHit};
 }

@@ -1,4 +1,4 @@
-import {assess, count, mp} from './arena-computer-plan.js?v=20261230-arena-reports';
+import {assess, count, mp} from './arena-computer-plan.js?v=20261231-practice';
 import {powerChoice} from './arena-computer-choices.js?v=20261230-arena-reports';
 import {defenseActions} from './arena-computer-defense.js?v=20261230-arena-reports';
 import {protectedDrills} from './table-powers.js?v=20261230-arena-reports';
@@ -52,7 +52,9 @@ function discardAttack(game, seat, keepValue) {
   const cost = [...hand].sort((a,b) => keepValue(a) - keepValue(b))[0];
   if (!cost || !lethal && (cardPlayPlan(cost)?.to === 'dragonballs' ||
       isBlock(cost) && !opponent.finalPhysicalUsed)) return;
-  return {score:lethal ? 9 : 1, action:{type:option.final ? 'finalPhysicalAttack' : 'berserkAttack',
+  const exposed=opponent.finalPhysicalUsed || !count(opponent.zones.hand);
+  const clearWin=lethal && exposed && defensePower(mp(opponent),'mp',{type:'physical'})?.outcome!=='blocked';
+  return {score:clearWin ? 55 : lethal ? 9 : 1, clearWin, action:{type:option.final ? 'finalPhysicalAttack' : 'berserkAttack',
     uid:cost.uid, expectedVersion:game.version}};
 }
 
@@ -143,6 +145,10 @@ function ranked(plays) {
 function attackCandidate(game,seat,plan,card,from,attack) {
   const other=game.players[1-seat], program=compileCard(card);
   const info=plan.attackInfo(card,from,attack);
+  // Don't burn an ordinary hand attack on a visible passive reduction.
+  // An anger gain, a HIT effect or another attack can still justify playing it.
+  if (from==='hand' && info.exact && !info.damage && !program.remain &&
+      !program.immediate.length && !program.hit.length) return null;
   const performer=from==='allies' ? card : plan.actor;
   const immediate=plan.effectValue(program.immediate,performer);
   const hit=plan.effectValue(program.hit,performer);
@@ -154,7 +160,8 @@ function attackCandidate(game,seat,plan,card,from,attack) {
   const blocked = knownDefense && knownDefense.some(d=>d?.outcome==='blocked');
   const reduced = knownDefense && knownDefense.some(d=>d?.outcome==='reduced');
   const exposed = other.finalPhysicalUsed || count(other.zones.hand)===0;
-  const chance = blocked ? .24 : exposed || attack.unstoppable ? 1 : attack.focused ? .9 : .72;
+  const chance = blocked ? .24 : exposed || attack.unstoppable ? 1 : attack.focused ? .9 :
+    Array.isArray(other.zones.hand) ? .72 : plan.expectedHit(attack.type);
   const damage=info.damage*(reduced ? .7 : 1);
   let score = 3 + immediate + chance*(damage+hit) - info.cost*.28;
   if (info.lethal && !blocked) score += exposed || attack.unstoppable ? 55 : 24;
@@ -202,7 +209,7 @@ function combatActions(game,seat,options,plan) {
       }
       if (requiresManualEffect(game,seat,card,from,true)) continue;
       const candidate=attackCandidate(game,seat,plan,card,from,attack);
-      if (from!=='allies' || (!available?.attackReason && candidate.cost<=card.stages))
+      if (candidate && (from!=='allies' || (!available?.attackReason && candidate.cost<=card.stages)))
         attacks.push(candidate);
       continue;
     }
@@ -252,7 +259,10 @@ function combatActions(game,seat,options,plan) {
   }
   const discard=discardAttack(game,seat,plan.keepValue);
   if (game.assaultAttackOption) add(6,{type:'assaultAttack',expectedVersion:game.version});
-  if (discard && (!attacks.length || !game.handAttackOption.final)) plays.push(discard);
+  // Do not spend the last card on a nonlethal play when discarding it wins.
+  // Prefer an ordinary lethal attack that leaves the rest of combat available.
+  if (discard && (!attacks.length || !game.handAttackOption.final ||
+      discard.clearWin && !attacks.some(a=>a.lethal))) plays.push(discard);
   const danger=!other.finalPhysicalUsed && (count(other.zones.hand)>0 || attackPower(plan.defender,'mp'));
   if (danger && (!attacks.length || p.zones.deck.count<=4)) {
     for (const play of plays) if (play.ends) play.score=p.zones.deck.count<=4 ? 14 : 4;
@@ -262,10 +272,10 @@ function combatActions(game,seat,options,plan) {
 
 // The strategy only receives the same seat-filtered view as a connected player.
 // Candidates are ordered by preference. Only a successful reducer action counts as a move.
-export function computerActions(game, seat) {
+export function computerActions(game, seat, memory) {
   if (decisionSeat(game) !== seat) return [];
   const player = game.players[seat], power = game.pendingPower, attack = game.pendingAttack;
-  const plan = assess(game,seat);
+  const plan = assess(game,seat,memory);
   if (power) return powerChoice(game,seat,plan);
   const options = player.availableCards.map(key => {
     const [from, uid] = key.split(':');

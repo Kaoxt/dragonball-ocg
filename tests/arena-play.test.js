@@ -5,6 +5,7 @@ import {cardPlayPlan} from '../public/card-play.js';
 import {practiceDeck, playtestDeck, sampleCards} from '../public/practice-deck.js';
 import {newGame, addPlayer, act, view} from '../public/game.js';
 import {automaticDrawAction, automaticPowerUpAction, decisionSeat} from '../public/arena-turn-flow.js';
+import {observeCombat} from '../public/arena-computer-memory.js';
 import {computerActions} from '../public/arena-computer.js';
 import {logKind} from '../public/arena-battle-log.js';
 const lookup = id => {const c=catalog.find(c=>c.id===id);assert.ok(c,id);return c;};
@@ -815,4 +816,77 @@ test('computer counts the Ally payment for Team Work Kamehameha independently of
   const ally=give(g,1,'saiyan-086-chi-chi','allies');
   ally.stages=4;
   assert.equal(choose().combat,true);
+});
+
+test('computer keeps a block against recent attacks and adjusts when the opponent switches',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Discard',turn:1,combatActor:1});
+  g.players[0].level=3; // No visible MP attack breaks the tie.
+  const physical=give(g,1,'saiyan-054-red-knee-strike');
+  const energy=give(g,1,'saiyan-072-black-axe-heel-kick');
+  act(g,1,{type:'turnAction',expectedVersion:g.version});
+  let memory,version=0;
+  function seen(type) {
+    memory=observeCombat(memory,{owner:0,type,masked:true},{blocked:false,owner:1,version:++version},version);
+  }
+  function kept() {
+    const copy=structuredClone(g);
+    act(copy,1,computerActions(view(copy,1),1,memory)[0]);
+    return copy.players[1].zones.hand.map(c=>c.uid);
+  }
+  for(let i=0;i<6;i++)seen('physical');
+  assert.deepEqual(kept(),[physical.uid]);
+  for(let i=0;i<5;i++)seen('energy');
+  assert.deepEqual(kept(),[energy.uid]);
+});
+
+test('repeated visible blocks change attack order only when the opposing hand is unknown',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+  Object.assign(g.players[1],{level:1,stages:10});
+  Object.assign(g.players[0],{level:1,stages:0});
+  give(g,0,'saiyan-006-red-lunge-punch');
+  const physical=give(g,1,'saiyan-027-tiens-physical-attack');
+  const energy=give(g,1,'saiyan-248-gokus-plan');
+  const v=view(g,1);
+  assert.deepEqual(v.players[0].zones.hand,{count:1});
+  const pick=type=>{
+    let memory;
+    for(let version=1;version<=6;version++)
+      memory=observeCombat(memory,{owner:1,type},{owner:0,version,blocked:true},version);
+    return computerActions(v,1,memory)[0].uid;
+  };
+  assert.equal(pick('physical'),energy.uid);
+  assert.equal(pick('energy'),physical.uid);
+  v.players[0].zones.hand={count:0};
+  assert.equal(pick('physical'),pick('energy'));
+});
+
+test('computer uses a winning Final Physical Attack instead of spending its only card on a weaker attack',()=>{
+  for(const id of ['saiyan-122-yajirobes-energy-attack','saiyan-115-yamchas-energy-attack']){
+    const g=computerTable();
+    Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+    Object.assign(g.players[1],{level:1,stages:10});
+    Object.assign(g.players[0],{level:1,stages:0});
+    g.players[0].zones.deck=[];
+    for(let i=0;i<2;i++)give(g,0,'saiyan-006-red-lunge-punch','deck');
+    const cost=give(g,1,id);
+    const v=view(g,1);
+    const action=computerActions(v,1,{physicalStops:1})[0];
+    assert.deepEqual(action,{type:'finalPhysicalAttack',uid:cost.uid,expectedVersion:g.version});
+    act(g,1,action);
+    act(g,0,reply(g,'take'));
+    assert.equal(g.winner,1);
+  }
+});
+
+test('computer keeps a zero damage card instead of wasting it against an existing reduction',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+  Object.assign(g.players[1],{level:1,stages:10});
+  give(g,0,'saiyan-006-red-lunge-punch');
+  const card=give(g,1,'saiyan-122-yajirobes-energy-attack');
+  const v=view(g,1);
+  assert.equal(v.attackPreviews[card.uid],'If unblocked · 0 damage');
+  assert.ok(!computerActions(v,1).some(a=>a.uid===card.uid));
 });

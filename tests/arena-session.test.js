@@ -4,6 +4,7 @@ import { newGame, addPlayer, act, view, parseDeck } from '../public/game.js';
 import { practiceDeck } from '../public/practice-deck.js';
 import { exportDeck } from '../public/decks/store.js';
 import { characterHTML } from '../public/arena-character.js';
+import { practiceTendencies, finishPractice, observeCombat } from '../public/arena-computer-memory.js';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from '../public/arena-session.js';
 
 function storage(t) {
@@ -119,3 +120,43 @@ test('invalid or unavailable storage never prevents entering the Arena', t => {
   assert.doesNotThrow(clearArenaSession);
 });
 
+
+test('practice learns once at resolution, remembers only three numbers and forgets over rematches',t=>{
+  const values=storage(t),game=practice();
+  game.format='expanded';game.computerSeat=1;
+  const initial=practiceTendencies('expanded');
+  const attack={type:'physical',owner:0,masked:true};
+  const result={owner:1,version:18,blocked:false};
+  assert.equal(observeCombat(initial,attack,result,19),initial);
+  assert.equal(observeCombat(initial,attack,null,18),initial);
+  assert.equal(observeCombat(initial,attack,{...result,owner:0},18),initial);
+  const first=observeCombat(initial,attack,result,18);
+  assert.deepEqual(first,{physicalBias:.25,physicalStops:0,energyStops:0});
+  const stop={owner:0,version:19,blocked:true};
+  const energy={type:'energy',owner:1};
+  for(const flag of ['focused','unstoppable'])assert.deepEqual(observeCombat(first,{...energy,[flag]:true},stop,19),first);
+  game.computerMemory=observeCombat(first,energy,stop,19);
+  assert.equal(game.computerMemory.energyStops,.25);
+  assert.ok(!('computerMemory' in view(game,1)));
+  assert.ok(saveArenaSession({kind:'practice',seat:0,game}));
+  assert.deepEqual(readArenaSession().game.computerMemory,game.computerMemory);
+  clearArenaSession();
+  finishPractice(game);
+  finishPractice({...game,status:'finished',computerSeat:undefined});
+  assert.equal(values.size,0);
+  game.status='finished';
+  game.computerMemory.extra='never store this';
+  finishPractice(game);
+  assert.equal(values.size,1);
+  assert.deepEqual(JSON.parse([...values.values()][0]),{physicalBias:.125,physicalStops:0,energyStops:.125});
+  assert.equal(practiceTendencies('expanded').energyStops,.125);
+  assert.deepEqual(practiceTendencies('gt'),initial);
+  const [key]=values.keys();
+  values.set(key,'invalid');
+  assert.deepEqual(practiceTendencies('expanded'),initial);
+  values.set(key,'{"energyStops":65,"physicalBias":"bad"}');
+  assert.deepEqual(practiceTendencies('expanded'),{...initial,energyStops:1});
+  globalThis.sessionStorage=null;
+  assert.deepEqual(practiceTendencies('expanded'),initial);
+  assert.doesNotThrow(()=>finishPractice(game));
+});
