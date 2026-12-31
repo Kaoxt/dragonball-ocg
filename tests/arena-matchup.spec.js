@@ -55,6 +55,8 @@ for(const width of [320,390,844,1440])test(`matchup, scouter and automatic pass 
   await page.locator('[data-confirm-turn]').click();
   const discard=page.locator('#power-response.discard-target');
   await expect(discard).toContainText('Discard Here');
+  // The phase title briefly covers the discard controls.
+  await expect(discard).toBeVisible();
   const choices=page.locator('#hand [data-card]');await expect(choices).toHaveCount(3);
   await page.locator('#hand').scrollIntoViewIfNeeded();
   const start=await choices.first().boundingBox(), x=start.x+start.width*.25, y=start.y+start.height*.4;
@@ -64,6 +66,7 @@ for(const width of [320,390,844,1440])test(`matchup, scouter and automatic pass 
   await page.mouse.move(drop.x+drop.width/2,drop.y+drop.height/2);await page.mouse.up();
   await expect(discard).toContainText('1 of 2 selected');
   await choices.nth(1).press('Shift+Enter');
+  await expect(discard.getByRole('button',{name:/from discard selection$/})).toHaveCount(2);
   // The shuffled practice deck has one Dragon Ball. If selected, it
   // returns to the Life Deck in addition to the rejuvenated card.
   const returnedBall=await discard.getByRole('button',{name:/Remove Namek Dragon Ball 1 from discard selection/}).count();
