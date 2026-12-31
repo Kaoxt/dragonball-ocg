@@ -219,7 +219,9 @@ test('members can submit a public bug report with the usual editor on mobile',as
   const actions=await forum(page);
   await page.goto('/forums/#list?category=13');
   await expect(page.locator('.forum-topic-row .forum-issue-status')).toHaveText('Open');
-  await page.getByRole('button',{name:'Report a bug'}).click();
+  const report=page.getByRole('button',{name:'Report an error'});
+  await expect(report.locator('svg path')).toHaveCSS('stroke','rgb(255, 255, 255)');
+  await report.click();
   const form=page.locator('#new-topic-form');
   await expect(form.getByRole('button',{name:'Preview'})).toBeVisible();
   await form.getByLabel('Issue summary').fill('Draw animation repeats');
@@ -276,7 +278,13 @@ for(const status of ['fixed','closed'])test('members can reply to a '+status+' i
   await expect(reopen).toBeVisible();
   await expect(page.getByLabel('Issue status')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.getByRole('button',{name:'Reply to this topic'}).click();
+  const create=page.getByRole('link',{name:'Report an error'}),replyButton=page.getByRole('button',{name:'Reply to this topic'});
+  await expect(create).toHaveAttribute('href','/forums/#list?category=13&new=1');
+  await expect(create.locator('svg')).toBeVisible();
+  await expect(replyButton.locator('svg')).toBeVisible();
+  const upper=await create.boundingBox(),lower=await replyButton.boundingBox();
+  expect(upper.y+upper.height).toBeLessThanOrEqual(lower.y);
+  await replyButton.click();
   const reply=page.locator('#reply-body');
   await reply.fill('I can still reproduce this on my phone.');
   await expect(page.getByRole('button',{name:'Submit Reply'})).toBeEnabled();
@@ -313,14 +321,14 @@ test('the bug form is restricted to the designated category and signed-in poster
   await forum(page);
   await page.goto('/forums/#list?category=1');
   await expect(page.locator('.forum-issue-status')).toHaveCount(0);
-  await page.getByRole('button',{name:'Start New Topic'}).click();
+  await page.getByRole('button',{name:'Start new topic'}).click();
   await expect(page.getByRole('heading',{name:'New discussion'})).toBeVisible();
   await expect(page.getByLabel('What did you expect?')).toHaveCount(0);
   await page.goto('/forums/#list?category=13&new=1');
   await expect(page.getByLabel('What did you expect?')).toBeVisible();
   await forum(page,{signedIn:false});
   await page.reload();
-  await expect(page.getByRole('link',{name:'Sign in to report a bug'})).toHaveAttribute('href',/next=.*category%3D13/);
+  await expect(page.getByRole('link',{name:'Sign in to report an error'})).toHaveAttribute('href',/next=.*category%3D13/);
   await expect(page.locator('#new-topic-form')).toHaveCount(0);
 });
 

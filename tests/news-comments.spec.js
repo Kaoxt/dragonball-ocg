@@ -475,7 +475,8 @@ test('mobile topic shortcuts, post links and share sheet stay on the current dis
   await sheet.locator('.share-more').click();
   await expect(sheet).toHaveCount(0);
   expect(await page.evaluate(()=>window.shareRequest.url)).toBe(url+'?reply=12');
-  await expect(page.locator('.topic-nav,#topic-more,#jump-to-reply svg')).toHaveCount(0);
+  await expect(page.locator('.topic-nav,#topic-more')).toHaveCount(0);
+  await expect(page.locator('#jump-to-reply svg')).toBeVisible();
   const select=page.locator('[data-multiquote]'),tray=page.locator('.forum-multiquote-tray');
   const clear=tray.getByRole('button',{name:'Clear quote selection'});
   await select.first().click();
@@ -518,6 +519,7 @@ test('mobile forum lists put topic creation above sorting and center the page pi
   const create=page.locator('#new-topic'),sort=page.locator('.forum-sort summary');
   const pager=page.locator('.forum-topic-toolbar .forum-pagination'),picker=pager.locator('.forum-page-select');
   await expect(picker.locator('span')).toHaveText('Page 1 of 46');
+  await expect(create.locator('svg')).toBeVisible();
   const button=await create.boundingBox(),sortBox=await sort.boundingBox(),pageBox=await picker.boundingBox();
   expect(button.width).toBeGreaterThan(340);
   expect(button.y+button.height).toBeLessThanOrEqual(sortBox.y);

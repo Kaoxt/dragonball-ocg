@@ -42,7 +42,7 @@ test('topic headers show sorting at any size and a second pager only above 25 to
  const topic={id:9,title:'A discussion',member_id:'alice',author:'Alice',created_at:'2026-12-21',unread:1};
  const data={authenticated:true,canPost:true,postingOpen:true,page:1,pageSize:25,topics:[topic]};
  const small=await render('#list?category=1',{...data,total:25,totalPages:1});
- assert.match(small.html,/Start New Topic[\s\S]*Mark forum as read[\s\S]*Sort By[\s\S]*forum-unread[\s\S]*A discussion/);
+ assert.match(small.html,/Start new topic[\s\S]*Mark forum as read[\s\S]*Sort By[\s\S]*forum-unread[\s\S]*A discussion/);
  assert.doesNotMatch(small.html,/forum-pagination/);
  assert.deepEqual([...small.html.matchAll(/data-sort="(\w+)"/g)].map(m=>m[1]),['updated','title','start','views','helpful','replies','custom']);
  assert.match(small.html,/data-sort="updated" aria-pressed="true"/);
@@ -97,14 +97,14 @@ test('section, forum and topic breadcrumbs resolve current parent names and stab
  assert.match(breadcrumb(moved.html),/href="\/forums\/#section\/1">Community/);
  assert.doesNotMatch(breadcrumb(moved.html),/TCG/);
 });
-test('subforums appear above Start New Topic and include their parent in breadcrumbs',async()=>{
+test('subforums appear above Start new topic and include their parent in breadcrumbs',async()=>{
  const parent={id:6,name:'Feedback and Suggestions',section_id:1};
  const child={id:13,name:'Game Bugs and Issues',description:'Test <steps>',section_id:1,parent_id:6};
  const data={categories:[...categories,parent,child],authenticated:true,canPost:true,postingOpen:true};
  const index=await render('',data);
  assert.doesNotMatch(index.html,/Game Bugs and Issues/);
  const feedback=await render('#list?category=6',data);
- assert.match(feedback.html,/aria-label="Subforums"[\s\S]*href="#list\?category=13"[\s\S]*Game Bugs and Issues[\s\S]*Test &lt;steps&gt;[\s\S]*Start New Topic/);
+ assert.match(feedback.html,/aria-label="Subforums"[\s\S]*href="#list\?category=13"[\s\S]*Game Bugs and Issues[\s\S]*Test &lt;steps&gt;[\s\S]*Start new topic/);
  const bugs=await render('#list?category=13',data);
  assert.doesNotMatch(bugs.html,/aria-label="Subforums"/);
  assert.match(breadcrumb(bugs.html),/href="\/forums\/#list\?category=6">Feedback and Suggestions.*aria-current="page">Game Bugs and Issues/);
@@ -277,4 +277,28 @@ test('Forum AdminCP provides account lookup and limits moderator actions to elig
  assert.equal(mods.requests[0].group,'moderators');
  assert.match(mods.html,/Review reports · Manage issues/);
  assert.match(mods.html,/Edit permissions/);
+});
+
+test('list and discussion creation use the same board permissions and destination',async()=>{
+ const member={authenticated:true,canPost:true,postingOpen:true,announcementsCategoryId:4};
+ const topic={id:8,title:'A topic',member_id:'member',body:'A post',created_at:'2026-11-02',reply_count:0};
+ async function actions(category,permissions={}){
+  const data={...member,...permissions,categories:[category],topic:{...topic,category_id:category.id,category_name:category.name},replies:[]};
+  const list=await render('#list?category='+category.id,data);
+  const thread=await render('#topic/8',data);
+  assert.match(thread.html,/id="jump-to-reply"><svg[^>]+aria-hidden="true".*Reply to this topic/);
+  return [list.html,thread.html];
+ }
+ const noCreate=/class="forum-(?:start-topic|create-link)"/;
+ const news={id:4,name:'Latest News',read_only:0};
+ for(const html of await actions(news,{isStaff:true}))assert.doesNotMatch(html,noCreate);
+ for(const html of await actions({...news,read_only:1},{isAdmin:true}))assert.match(html,/Start new topic/);
+ for(const html of await actions({id:2,name:'Showcase'})){
+  assert.match(html,/href="\/decks\/\?view=builder&amp;new=1"><svg.*New Deck/);
+  assert.doesNotMatch(html,/Start new topic/);
+ }
+ for(const html of await actions({id:3,name:'General',archived:1},{isAdmin:true}))assert.doesNotMatch(html,noCreate);
+ for(const html of await actions({id:3,name:'General',read_only:1}))assert.doesNotMatch(html,noCreate);
+ const [,thread]=await actions({id:1,name:'Talk'});
+ assert.match(thread,/href="\/forums\/#list\?category=1&amp;new=1"><svg.*Start new topic[\s\S]*id="jump-to-reply"/);
 });

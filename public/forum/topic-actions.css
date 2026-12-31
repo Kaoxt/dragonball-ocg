@@ -129,3 +129,28 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
   #forum-follow-dialog[open] {animation:forum-follow-enter .18s ease-out}
   @keyframes forum-follow-enter {from {opacity:0;transform:translateY(8px)}}
 }
+
+/* Keep creation secondary to the primary reply action within discussions. */
+#forum-content :is(.forum-start-topic,.forum-reply-shortcut,.forum-create-link),
+#forum-page-actions .forum-start-topic {gap:8px}
+.forum-shell :is(#forum-content,#forum-page-actions) :is(.forum-start-topic,.forum-reply-shortcut,.forum-create-link) .topic-action-icon {
+  flex:none;display:block;width:18px;height:18px;color:#fff
+}
+body.community-page #forum-content .forum-create-link {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:6px 14px;box-sizing:border-box;
+  font:650 15px/1.3 var(--font-ui);color:#fff;text-decoration:none;border-radius:8px
+}
+body.community-page #forum-content .forum-create-link:hover {background:#ffffff0d}
+@media(min-width:701px) {
+  .forum-topic-reply-row:has(.forum-create-link) {
+    display:grid;grid-template-columns:1fr auto;gap:4px 16px
+  }
+  .forum-topic-reply-row:has(.forum-create-link) .forum-topic-shortcuts {grid-row:1 / span 2}
+  .forum-topic-reply-row:has(.forum-create-link) :is(.forum-create-link,.forum-reply-shortcut) {grid-column:2}
+}
+@media(max-width:700px) {
+  .forum-topic-page #forum-content .forum-create-link {order:2;margin:8px var(--topic-pad) 0}
+  .forum-topic-page #forum-content .topic-header-wrap .forum-create-link + .forum-reply-shortcut {margin-top:6px}
+  .forum-topic-page #forum-content .forum-create-link:last-child {margin-bottom:8px}
+}
