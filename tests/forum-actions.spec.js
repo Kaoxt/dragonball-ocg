@@ -4,7 +4,7 @@ const category={id:1,name:'General Discussion',section_id:1};
 const topic={id:15,category_id:1,category_name:category.name,member_id:'player',author:'Player',
   title:'Card play & deck ideas',body:'Example body',created_at:'2026-12-30T12:00:00Z'};
 
-async function forums(page,{path='#list?category=1',notifications=[]}={}){
+async function forums(page,{path='#list?category=1',notifications=[],pinned=false}={}){
   const unreadCount=()=>notifications.filter(n=>!n.readAt).length;
   const defaults={frequency:'weekly',publicly:false};
   const states={follow:{...defaults},categoryFollow:{...defaults}};
@@ -39,7 +39,7 @@ async function forums(page,{path='#list?category=1',notifications=[]}={}){
     if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
       sections:[{id:1,name:'Community'}],categories:[category],topics:[topic],replies:[],
-      topic:{...topic,...states.follow},nextUnreadTopicId:17,categoryFollow:states.categoryFollow,
+      topic:{...topic,pinned,...states.follow},nextUnreadTopicId:17,categoryFollow:states.categoryFollow,
       authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic
     }});
   });
@@ -60,6 +60,37 @@ for(const width of [390,1280])test(`new topic title uses the site red focus ring
   await expect(title).toHaveCSS('outline-color','rgb(202, 16, 51)');
   await expect(title).toHaveCSS('outline-style','solid');
   await expect(title).toHaveCSS('outline-width','2px');
+  await expect(title).toHaveCSS('outline-offset','-1px');
+  await expect(title).toHaveCSS('border-top-color','rgb(202, 16, 51)');
+  await expect(title).toHaveCSS('box-shadow','none');
+});
+
+test('desktop topics align the pin with the title and keep both action groups on the right',async({page})=>{
+  await forums(page,{path:'#topic/15',pinned:true});
+  const header=page.locator('.forum-topic-heading');
+  const pin=header.getByRole('img',{name:'Pinned'});
+  await expect(pin).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [800,1280]){
+    await page.setViewportSize({width,height:1000});
+    const [title,flag,share,follow,author,start,reply]=await Promise.all([
+      header.locator('h2'),pin,header.locator('[data-share]'),header.locator('#follow-topic'),
+      header.locator('.forum-topic-details'),page.locator('.forum-create-link'),page.locator('#jump-to-reply')
+    ].map(el=>el.boundingBox()));
+    const middle=box=>box.y+box.height/2;
+    expect(flag.x-title.x-title.width).toBeGreaterThan(0);
+    expect(flag.x-title.x-title.width).toBeLessThan(18);
+    expect(Math.abs(middle(flag)-middle(title))).toBeLessThan(3);
+    expect(share.x).toBeGreaterThan(flag.x+flag.width);
+    expect(follow.x).toBeGreaterThan(share.x+share.width);
+    expect(Math.abs(middle(share)-middle(title))).toBeLessThan(3);
+    expect(Math.abs(middle(follow)-middle(title))).toBeLessThan(3);
+    expect(start.y).toBeGreaterThan(author.y+author.height);
+    expect(start.x+start.width/2).toBeGreaterThan(width/2);
+    expect(reply.x).toBeGreaterThan(start.x+start.width);
+    expect(Math.abs(middle(reply)-middle(start))).toBeLessThan(2);
+    expect(Math.abs(reply.x+reply.width-author.x-author.width)).toBeLessThan(5);
+  }
 });
 
 test('Share opens beside the desktop shortcut with a copyable URL and social links',async({page})=>{
@@ -74,7 +105,8 @@ test('Share opens beside the desktop shortcut with a copyable URL and social lin
   const sheet=page.getByRole('dialog',{name:'Share'}),url=new URL('/forums/topic/15',page.url()).href;
   await expect(sheet.getByLabel('Share link')).toHaveValue(url);
   const popup=await sheet.boundingBox(),trigger=await opener.boundingBox();
-  expect(popup.x).toBeCloseTo(trigger.x,0);
+  const viewport=page.viewportSize().width;
+  expect(popup.x).toBeCloseTo(Math.min(trigger.x,viewport-popup.width-10),0);
   expect(popup.y+popup.height<=trigger.y || popup.y>=trigger.y+trigger.height).toBe(true);
   await sheet.getByRole('button',{name:'Copy link'}).click();
   expect(await page.evaluate(()=>window.copiedLink)).toBe(url);
@@ -87,6 +119,32 @@ test('Share opens beside the desktop shortcut with a copyable URL and social lin
   await expect(opener).toBeFocused();
   await opener.click();
   await expect(sheet.getByRole('button',{name:'Close share options'})).toBeVisible();
+});
+
+test('Follow shows red choices and centers its action and settings link on one line',async({page})=>{
+  await forums(page,{path:'#topic/15'});
+  await page.locator('#follow-topic').click();
+  const dialog=page.getByRole('dialog',{name:'Follow '+topic.title});
+  await expect(dialog.locator('h2')).toHaveCSS('border-left-width','0px');
+  await expect(dialog.locator('h2')).toHaveCSS('padding-inline-start','0px');
+  const radio=dialog.getByLabel('One notification per week'),check=dialog.getByLabel('Let others see');
+  await expect(radio).toBeChecked();
+  await check.focus();
+  await check.press('Space');
+  for(const input of [radio,check]){
+    await expect(input).toBeChecked();
+    await expect(input).toHaveCSS('background-color','rgb(202, 16, 51)');
+    await expect(input).toHaveCSS('appearance','none');
+  }
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,390,800,1280]){
+    await page.setViewportSize({width,height:900});
+    const follow=await dialog.getByRole('button',{name:'Follow',exact:true}).boundingBox();
+    const settings=await dialog.getByRole('link',{name:'Notification Settings'}).boundingBox();
+    expect(follow.x+follow.width).toBeLessThan(settings.x);
+    expect(Math.abs(follow.y+follow.height/2-settings.y-settings.height/2)).toBeLessThan(2);
+    expect(Math.abs((follow.x+settings.x+settings.width)/2-width/2)).toBeLessThan(2);
+  }
 });
 
 test('topic followers can update frequency, show their name and unfollow',async({page})=>{

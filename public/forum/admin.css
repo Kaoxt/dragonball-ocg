@@ -10,13 +10,10 @@
   & * {box-sizing:border-box;min-width:0}
   & .admin-heading {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
   & .admin-heading h1 {
-    display:flex;align-items:center;gap:12px;font:800 clamp(21px,3.8vw,32px)/1.2 var(--font-ui);
+    font:800 clamp(21px,3.8vw,32px)/1.2 var(--font-ui);
     letter-spacing:-.025em;text-transform:none;text-shadow:none;transform:none;padding:0;margin:0;color:#fff;
   }
-  & .admin-heading h1::before {
-    content:"";position:static;flex:none;display:block;width:7px;height:1.35em;
-    margin-left:6px;background:var(--news-red);transform:skewX(-18deg);
-  }
+  & .admin-heading h1::before,
   & .admin-heading h1::after {content:none}
   & .admin-visit {
     display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 17px;
@@ -197,8 +194,7 @@
     & #admin-search:not(:has(select)) {grid-template-columns:minmax(0,1fr)}
     & .admin-visit {font-size:12px;padding:8px 12px}
     & .admin-heading {gap:8px}
-    & .admin-heading h1 {gap:9px;font-size:clamp(18px,5.5vw,22px)}
-    & .admin-heading h1::before {width:5px}
+    & .admin-heading h1 {font-size:clamp(18px,5.5vw,22px)}
     & .forum-navigation-row {padding:10px 12px}
     & .forum-breadcrumbs {gap:7px;font-size:12px}
     & .admin-counts {grid-template-columns:1fr 1fr;row-gap:12px}

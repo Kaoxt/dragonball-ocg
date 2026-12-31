@@ -44,6 +44,8 @@ for (const width of [360,800,1440])test('Forum Search menu, filters and results 
   await area.getByLabel('Replies maximum').fill('1');
   await area.getByLabel('Any of my search terms').check();
   await area.getByLabel('Posts only').check();
+  await expect(area.getByLabel('Posts only')).toHaveCSS('width','18px');
+  await expect(area.getByLabel('Posts only')).toHaveCSS('height','18px');
   await area.getByRole('group',{name:'Date created'}).getByLabel('Last six months').check();
   await area.getByRole('group',{name:'Last updated'}).getByLabel('Custom').check();
   await area.getByLabel('Last updated from').fill('2026-11-11');

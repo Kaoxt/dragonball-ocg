@@ -31,9 +31,9 @@
       </div>
       <p class="follow-error" role="alert"></p>
       <footer>
-        <a href="${settings}">${icon('<circle cx="12" cy="12" r="3"/><path d="m9 3 1-2h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1 2-1Z"/>')} Notification Settings</a>
         ${state.following?'<button type="submit" value="unfollow">Unfollow</button>':''}
         <button type="submit" value="save">${state.following?'Save changes':'Follow'}</button>
+        <a href="${settings}">Notification Settings</a>
       </footer>
     </form>`;
     const form=dialog.querySelector('form');

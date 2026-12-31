@@ -698,9 +698,10 @@
     const full=date(value);
     if(newsPage)return `<time datetime="${esc(value)}">${prefix}${full}</time>`;
     const posted=new Date(value);
-    const short=posted.toLocaleDateString(undefined,{month:'short',day:'numeric',
-      year:posted.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
-    return `<time datetime="${esc(value)}" title="${full}"><span class="topic-full-date">${prefix}${full}</span><span class="mobile-topic-only">${short}</span></time>`;
+    const year=posted.getFullYear()===new Date().getFullYear()?undefined:'numeric';
+    const desktop=posted.toLocaleDateString('en-US',{month:'long',day:'numeric',year});
+    const short=posted.toLocaleDateString(undefined,{month:'short',day:'numeric',year});
+    return `<time datetime="${esc(value)}" title="${esc(full)}"><span class="topic-full-date">${desktop}</span><span class="mobile-topic-only">${short}</span></time>`;
   }
   function issueControls(d){
     const t=d.topic;
@@ -735,12 +736,25 @@
     const signIn='/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash);
     const guestReply=!newsPage&&!d.authenticated&&!t.hidden&&!t.locked&&d.postingOpen;
     const share=newsPage?'':`<button type="button" class="forum-share-control" aria-expanded="false" data-share="topic" data-id="${t.id}" aria-haspopup="dialog">${shareIcon}Share</button>`;
-    root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}<div class="topic-header-wrap"><header class="forum-topic-heading"><div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}</div></div><div class="forum-topic-details"><div class="forum-topic-byline">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}<div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div></div>${issueControls(d)}</div></header>
-      <div class="forum-topic-reply-row">
-        <div class="forum-topic-shortcuts">${share}${followButton('topic',d,t)}</div>
-        ${create}
-        ${canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`:guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">${replyIcon}Sign in to reply</a>`:''}
-      </div></div>
+    const shortcuts=`<div class="forum-topic-shortcuts">${share}${followButton('topic',d,t)}</div>`;
+    const reply=canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`
+      :guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">${replyIcon}Sign in to reply</a>`:'';
+    const actions=(newsPage?shortcuts:'')+create+reply;
+    root.innerHTML=`${newsPage?`<nav class="forum-breadcrumbs" aria-label="Discussion navigation">${back()}<span aria-hidden="true">/</span><a href="${newsPage?'/forums/topic/'+t.id:'#list?category='+t.category_id}">${newsPage?'View in Announcements':esc(t.category_name)}</a></nav>`:forumNavigation(d,{id:t.category_id,name:t.category_name},t.title)}
+      <div class="topic-header-wrap">
+        <header class="forum-topic-heading">
+          <div class="forum-topic-title"><h2 class="forum-topic-name">${esc(t.title)}</h2><div class="issue-meta">${flags(t)}</div></div>
+          ${newsPage?'':shortcuts}
+          <div class="forum-topic-details">
+            <div class="forum-topic-byline">
+              ${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}
+              <div class="forum-topic-author-info"><span class="forum-topic-author-line"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a></span><span class="forum-topic-date">${topicDate(t.created_at)} in <a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a></span></div>
+            </div>
+            ${issueControls(d)}
+          </div>
+        </header>
+        ${actions?`<div class="forum-topic-reply-row">${actions}</div>`:''}
+      </div>
       ${postHtml(t,d,'topic')}${discussionHtml(d,params)}${newsPage?'':topicFooter(d,share)}`;
     if(t.deck&&!newsPage){
       // The formatted message and live deck have separate containers. An edit

@@ -159,7 +159,7 @@ test('the Edited note only appears on posts with a visible edit',async()=>{
  assert.equal(((await detail(0)).match(/class="forum-edited-note"/g)||[]).length,2);
  assert.doesNotMatch(await detail(1),/forum-edited-note/);
 });
-test('mobile post dates omit only the current year and preserve full timestamps', async () => {
+test('topic and post dates use full months on desktop, compact months on mobile and preserve timestamps', async () => {
  const year=new Date().getFullYear();
  const topic={id:5,member_id:'one',author:'One',title:'Dates',category_id:1,body:'Topic'};
  for(const y of [year,year-1]){
@@ -169,7 +169,10 @@ test('mobile post dates omit only the current year and preserve full timestamps'
    const postDate=detail.html.match(/<span class="forum-post-date">(.*?)<\/time>/)[1];
    assert.ok(postDate.includes(`<span class="mobile-topic-only">${short}</span>`));
    assert.ok(postDate.includes(`datetime="${date.toISOString()}"`));
-   assert.match(postDate,/class="topic-full-date">Posted /);
+   const desktop='December 2'+(y===year?'':', '+y);
+   assert.ok(postDate.includes(`<span class="topic-full-date">${desktop}</span>`));
+   assert.ok(postDate.includes('title="'));
+   assert.ok(detail.html.includes(`<span class="forum-topic-date">${postDate}</time> in `));
  }
 });
 test('posts use title-case lettering for staff badges only and profiles keep plain member groups', async () => {
