@@ -67,10 +67,14 @@ const profileFields=`m.id AS member_id,${displayName} AS author,
  COALESCE(CASE WHEN a.url!='' THEN a.url WHEN a.id IS NOT NULL THEN '/api/avatars/'||a.id END,m.avatar_url) AS avatar_url,m.avatar_color`;
 const profileJoins=`LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id`;
 const sorts={
- recent:'l.id DESC',oldest:'l.id ASC',replies:'l.reply_count DESC,l.id DESC',
+ recent:'l.id DESC',start:'l.first_id DESC',oldest:'l.id ASC',replies:'l.reply_count DESC,l.id DESC',
  member:`${displayName} COLLATE NOCASE,l.id DESC`
 };
-const filters={all:'1',read:'l.unread=0',unread:'l.unread>0',muted:'l.muted=1'};
+// Use the first visible message, independent of which reply matched a search.
+const filters={
+ all:'1',read:'l.unread=0',unread:'l.unread>0',muted:'l.muted=1',
+ started:'first.recipient_id=l.peer_id',others:'first.sender_id=l.peer_id'
+};
 // The two directions share a message history, but only the requesting member's cutoff applies.
 const cutoff='COALESCE((SELECT deleted_through FROM forum_message_options WHERE member_id=? AND peer_id=?),0)';
 const visiblePair=`((sender_id=? AND recipient_id=?) OR (recipient_id=? AND sender_id=?)) AND id>${cutoff}`;

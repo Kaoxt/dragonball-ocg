@@ -790,6 +790,29 @@ test('deleting a conversation hides only my history through the selected message
  assert.deepEqual(theirs.map(m=>!!m.read_at),[false,false,false,true]);
 });
 
+test('message start order and starter filters use each participant’s first visible message',async()=>{
+ const f=await fixture();for(const name of ['alice','bob','carol'])await f.register(name);
+ const [a,b]=await Promise.all(['alice','bob'].map(async who=>(await f.auth(who,'session')).data.user.memberId));
+ const send=async(who,member,body)=>(await f.forum(who,{action:'messageSend',member,body})).data.id;
+ const list=async(params,who='alice')=>(await f.forum(who,null,{view:'messages',...params})).data.conversations.map(r=>r.author);
+ const original=await send('alice',b,'Original');
+ await send('carol',a,'Another conversation');
+ await send('bob',a,'Matching reply');
+ assert.deepEqual(await list({sort:'recent'}),['bob','carol']);
+ assert.deepEqual(await list({sort:'start'}),['carol','bob']);
+ assert.deepEqual(await list({filter:'started',scope:'messages',q:'Matching'}),['bob']);
+ assert.deepEqual(await list({filter:'others'}),['carol']);
+ assert.deepEqual(await list({filter:'others',q:'Matching'}),[]);
+ assert.equal((await f.forum('alice',{action:'messageOptions',member:b,deleteThrough:original})).status,200);
+ assert.deepEqual(await list({sort:'start',filter:'others'}),['bob','carol']);
+ assert.deepEqual(await list({filter:'started'}),[]);
+ assert.deepEqual(await list({filter:'others',q:'Original'}),[]);
+ assert.deepEqual(await list({filter:'others',q:'Original'},'bob'),['alice']);
+ assert.equal((await f.forum('alice',{action:'messageOptions',member:b,folder:'new'})).status,200);
+ assert.deepEqual(await list({filter:'others'}),['carol']);
+ assert.deepEqual(await list({folder:'new',filter:'others',scope:'members',q:'Bob'}),['bob']);
+});
+
 test('message pages apply folder and deletion filters before limiting results',async()=>{
  const f=await fixture(),db=f.env.DB;await f.register('alice');
  const a=(await f.auth('alice','session')).data.user.memberId;

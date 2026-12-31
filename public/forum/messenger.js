@@ -40,8 +40,9 @@ function time(value,inline=false){
   return `<time datetime="${esc(value)}" title="${esc(date(value))}">${esc(label)}</time>`;
 }
 
-const sorts={recent:'Most recent',oldest:'Oldest',replies:'Most replies',member:'Member'};
-const filters={all:'All messages',unread:'Unread',read:'Read',muted:'Muted'};
+const sorts={recent:'Recently Updated',start:'Start Time',replies:'Replies',oldest:'Oldest',member:'Member'};
+const filters={all:'All Conversations',started:'Conversations I Started',others:'Conversations Others Started',
+  read:'Read',unread:'Unread',muted:'Muted'};
 const scopes={all:'Messages and members',messages:'Messages only',members:'Members only'};
 const choices=(name,values,selected,disabled=false)=>
   `<select aria-label="${name}" ${disabled?'disabled':''}>${Object.entries(values).map(([key,label])=>
@@ -59,6 +60,41 @@ function excerpt(value){
   const text=plainMentions(value).trim();
   return (text.replace(/^>.*$/gm,'').trim()||text).replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1')
     .replace(/(\*\*|\+\+|\*|`)([^\n]+?)\1/g,'$2');
+}
+
+function choiceButton(key,label,option){
+  return `<button type="button" class="pm-pick" data-${key} aria-label="${label}" aria-description="${option}"
+    aria-haspopup="dialog" aria-controls="pm-choices" aria-expanded="false">${label}${icon('down')}</button>`;
+}
+
+function bindChoices(root,options,navigate){
+  const menu=root.querySelector('#pm-choices');
+  for(const [key,values] of [['sort',sorts],['filter',filters]]){
+    const toggle=root.querySelector('[data-'+key+']');
+    toggle.onclick=()=>{
+      menu.setAttribute('aria-label',toggle.getAttribute('aria-label'));
+      menu.innerHTML=Object.entries(values).map(([value,label])=>{
+        const checked=options[key]===value;
+        const divider=(key==='filter'&&value==='started')||(key==='sort'&&value==='oldest');
+        return `${divider?'<hr>':''}<button type="button" value="${value}" aria-pressed="${checked}">
+          ${checked?icon('check'):'<span aria-hidden="true"></span>'}${label}</button>`;
+      }).join('');
+      const buttons=[...menu.querySelectorAll('button')];
+      for(const button of buttons)button.onclick=()=>{
+        menu.close();
+        if(button.value!==options[key])navigate({[key]:button.value});
+      };
+      menu.onkeydown=e=>{
+        const index=buttons.indexOf(document.activeElement);
+        const next={Home:0,End:buttons.length-1,ArrowDown:index+1,ArrowUp:index-1};
+        if(!Object.hasOwn(next,e.key))return;
+        e.preventDefault();
+        buttons[(next[e.key]+buttons.length)%buttons.length].focus();
+      };
+      openMenu(menu,toggle);
+      menu.querySelector('[aria-pressed=true]')?.focus();
+    };
+  }
 }
 function inbox(data,folder,page,options,member){
   const {sort,filter,scope,q}=options;
@@ -90,8 +126,8 @@ function inbox(data,folder,page,options,member){
   }).join('');
   return `<section class="pm-list" aria-label="Conversations">
     <div class="pm-toolbar">
-      <div class="pm-pick" data-sort>${sort==='recent'?'Sort by':sorts[sort]}${icon('down')}${choices('Sort by',sorts,sort)}</div>
-      <div class="pm-pick" data-filter>${filter==='all'?'Filter by':filters[filter]}${icon('down')}${choices('Filter by',filters,filter)}</div>
+      ${choiceButton('sort','Sort by',sorts[sort])}
+      ${choiceButton('filter','Filter by',filters[filter])}
       <button class="pm-settings" aria-label="Message list options" title="Message list options" aria-haspopup="dialog" aria-controls="pm-list-options" aria-expanded="false">
         ${icon('settings')}${icon('down')}<span></span>
       </button>
@@ -184,8 +220,7 @@ function bindInbox(root,data,folders,folder,options,current,refresh,refine){
     input.focus();
     input.select();
   };
-  root.querySelector('[data-sort] select').onchange=e=>navigate({sort:e.target.value});
-  root.querySelector('[data-filter] select').onchange=e=>navigate({filter:e.target.value});
+  bindChoices(root,options,navigate);
 
   const rows=data.conversations,checks=[...root.querySelectorAll('.pm-row input')];
   const all=root.querySelector('.pm-select input'),picker=root.querySelector('[data-select] select');
@@ -514,11 +549,11 @@ function bindCompose(root,myId,current,openEditor,sent){
   };
 }
 
-// The folder picker uses the same menu on phones and desktops. The action
+// The folder and list pickers use the same menus on phones and desktops. The action
 // menus keep their bottom sheets on small screens.
 function openMenu(dialog,toggle){
   toggle.setAttribute('aria-expanded','true');
-  const anchored=dialog.id==='pm-folders'||matchMedia('(min-width:1024px)').matches;
+  const anchored=!dialog.classList.contains('pm-actions')||matchMedia('(min-width:800px)').matches;
   dialog.classList.toggle('pm-popover',anchored);
   dialog.showModal();
   function position(){
@@ -553,7 +588,7 @@ function bindFolders(root,folders,counts,owner,current){
   function show(){
     const selected=toggle.dataset.folder;
     menu.innerHTML=Object.entries(folders).map(([key,label])=>
-      `<a href="${esc(listLink(key))}" aria-description="${esc(counts[key]??0)} conversations" ${key===selected?'aria-current="true"':''}>
+      `<a href="${esc(listLink(key))}" aria-description="${esc(counts[key]??0)} conversation${counts[key]===1?'':'s'}" ${key===selected?'aria-current="true"':''}>
         <span>${esc(label)}</span><small aria-hidden="true">${esc(counts[key]??0)}</small></a>`
     ).join('')+`<hr><button type="button">${icon('addFolder')}Add Folder</button>`;
     menu.querySelector('button').onclick=()=>{
@@ -621,6 +656,7 @@ export async function renderMessenger(root,params,current,quotes){
       <div class="pm-heading"><h3 id="pm-compose-title">Compose New</h3><button type="button" data-close aria-label="Close">${icon('close')}</button></div>
     </dialog>
     <dialog id="pm-folders" class="pm-dialog" aria-label="Message folders"></dialog>
+    <dialog id="pm-choices" class="pm-dialog"></dialog>
     <dialog id="pm-add-folder" class="pm-dialog" aria-labelledby="pm-add-title">
       <div class="pm-heading"><h3 id="pm-add-title">Add Folder</h3><button type="button" data-close aria-label="Close">${icon('close')}</button></div>
       <form>

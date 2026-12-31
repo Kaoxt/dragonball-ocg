@@ -85,13 +85,13 @@ async function chooseFolder(page,name){
   await expect(folderButton(page)).toContainText(name);
 }
 
-test('phone and tablet conversation actions share the row evenly and center each icon with its label',async({page})=>{
+test('single-pane conversation actions share the row evenly and center each icon with its label',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages?member=peer');
   const actions=page.locator('.pm-tools .pm-action');
   await expect(actions).toHaveCount(2);
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [320,390,800,1023]){
+  for(const width of [320,390,768,799]){
     await page.setViewportSize({width,height:844});
     await expect(page.locator('.pm-list')).toBeHidden();
     const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
@@ -156,7 +156,7 @@ test('unread conversations use solid forum red across the whole row until marked
   await expect(row.locator('.pm-activity b')).toHaveCount(0);
 });
 
-test('desktop waits for a selection and keeps the active conversation red beside the reader',async({page})=>{
+test('the two-pane inbox waits for a selection and keeps the active conversation red beside the reader',async({page})=>{
   await page.setViewportSize({width:1280,height:900});
   const posts=await mockMessenger(page);
   await page.goto('/forums/#messages');
@@ -177,7 +177,7 @@ test('desktop waits for a selection and keeps the active conversation red beside
   await expect(row).toHaveCSS('background-image','none');
   await expect(row.locator('.pm-preview')).toHaveCSS('color','rgb(255, 255, 255)');
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [1280,1024]){
+  for(const width of [1280,1024,800]){
     await page.setViewportSize({width,height:900});
     await expect(list).toBeVisible();
     await expect(reader.locator('.pm-back')).toBeHidden();
@@ -189,12 +189,69 @@ test('desktop waits for a selection and keeps the active conversation red beside
     expect(Math.max(subject.y,options.y)).toBeLessThan(Math.min(subject.y+subject.height,options.y+options.height));
     await fitsScreen(page);
   }
-  await page.setViewportSize({width:800,height:900});
+  await page.setViewportSize({width:799,height:900});
   await expect(list).toBeHidden();
   await expect(page.getByRole('link',{name:'Message List'})).toBeVisible();
-  await page.setViewportSize({width:1280,height:900});
+  await page.setViewportSize({width:800,height:900});
   await expect(row).toBeVisible();
 });
+
+for(const width of [390,800]){
+  test('Sort by and Filter by anchor to the toolbar and show the current choices at '+width+'px',async({page})=>{
+    await page.setViewportSize({width,height:width===390?844:1024});
+    await mockMessenger(page);
+    const split=width===800;
+    await page.goto('/forums/#messages'+(split?'?member=peer':''));
+    const draft=page.getByRole('textbox',{name:'Reply to this conversation'});
+    if(split)await draft.fill('Unsent reply');
+    const menu=page.locator('#pm-choices');
+    const button=name=>page.getByRole('button',{name,exact:true});
+    const choice=name=>menu.getByRole('button',{name,exact:true});
+    async function checkMenu(label,selected){
+      const toggle=button(label);
+      await expect(toggle).toHaveText(label);
+      await expect(toggle).toHaveAttribute('aria-expanded','false');
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded','true');
+      await expect(menu).toBeInViewport({ratio:1});
+      const anchor=await toggle.boundingBox(),box=await menu.boundingBox();
+      expect(box.x).toBeLessThan(anchor.x+anchor.width);
+      expect(box.x+box.width).toBeGreaterThan(anchor.x);
+      expect(Math.abs(box.y-(anchor.y+anchor.height))).toBeLessThan(12);
+      await expect(menu.locator('[aria-pressed=true]')).toHaveCount(1);
+      const active=choice(selected);
+      await expect(active).toHaveAttribute('aria-pressed','true');
+      await expect(active).toBeFocused();
+      await expect(active).toHaveCSS('background-color',forumRed);
+      await expect(active).toHaveCSS('background-image','none');
+      await expect(active.locator('svg')).toBeVisible();
+      await expect(active.locator('svg')).toHaveCSS('stroke','rgb(255, 255, 255)');
+      await fitsScreen(page);
+    }
+    const menus=[
+      ['Sort by',['Recently Updated','Start Time','Replies','Oldest','Member'],'Start Time','sort=start'],
+      ['Filter by',['All Conversations','Conversations I Started','Conversations Others Started','Read','Unread','Muted'],
+        'Conversations Others Started','sort=start&filter=others']
+    ];
+    for(const [label,labels,selection,query] of menus){
+      await checkMenu(label,labels[0]);
+      for(const name of labels)await expect(choice(name)).toBeVisible();
+      if(split){
+        for(let i=0;i<labels.indexOf(selection);i++)await page.keyboard.press('ArrowDown');
+        await expect(choice(selection)).toBeFocused();
+        await page.keyboard.press('Enter');
+      }else await choice(selection).click();
+      await expect(menu).toBeHidden();
+      await expect(page).toHaveURL('/forums/#messages?'+(split?'member=peer&':'')+query);
+      await expect(page.locator('.pm-list .pm-entry')).toHaveAttribute('href','#messages?member=peer&'+query);
+      if(split)await expect(draft).toHaveValue('Unsent reply');
+      await checkMenu(label,selection);
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+      await expect(button(label)).toHaveAttribute('aria-expanded','false');
+    }
+  });
+}
 
 test('desktop search and sorting update the sidebar without dropping a reply',async({page})=>{
   await page.setViewportSize({width:1280,height:850});
@@ -207,15 +264,19 @@ test('desktop search and sorting update the sidebar without dropping a reply',as
   await search.press('Enter');
   await expect(page).toHaveURL(/#messages\?member=peer&q=match$/);
   await expect(page.locator('.pm-list input[type=search]')).toHaveValue('match');
-  await page.locator('[data-sort] select').selectOption('oldest');
-  await expect(page.locator('[data-sort]')).toContainText('Oldest');
+  const sort=page.getByRole('button',{name:'Sort by',exact:true});
+  await sort.click();
+  await page.locator('#pm-choices').getByRole('button',{name:'Oldest',exact:true}).click();
   await expect(page).toHaveURL(/#messages\?member=peer&sort=oldest&q=match$/);
+  await expect(page.locator('.pm-list .pm-entry')).toHaveAttribute('href','#messages?member=peer&sort=oldest&q=match');
+  await expect(sort).toHaveText('Sort by');
   await expect(draft).toHaveValue('Still writing');
   await folderButton(page).click();
   const menu=page.locator('#pm-folders');
-  for(const [width,height] of [[844,390],[390,844]]){
+  for(const [width,height] of [[844,390],[390,844],[800,390],[390,800]]){
     await page.setViewportSize({width,height});
     await expect(menu).toBeInViewport({ratio:1});
+    await expect(page.locator('.pm-list')).toBeVisible({visible:width>=800});
     await fitsScreen(page);
   }
   await page.keyboard.press('Escape');
@@ -620,7 +681,7 @@ test('private replies keep local images through a failed send, then clear them a
     }
     return route.fallback();
   });
-  await page.setViewportSize({width:800,height:900});
+  await page.setViewportSize({width:799,height:900});
   await page.goto('/forums/#messages?member=peer');
   const form=page.getByRole('form',{name:'Private reply'});
   const picker=form.getByLabel('Attach private images'),send=form.getByRole('button',{name:'Submit Reply'});
