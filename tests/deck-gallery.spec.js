@@ -66,6 +66,26 @@ for(const width of [390,1440])test(`public decks reload at ${width}px independen
  }finally{directory.resolve();session.resolve();}
 });
 
+for(const width of [320,390,768,960,1440])test(`Cards and Decks titles line up with Circuit and Arena at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await account(page);
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
+ let reference;
+ for(const path of ['/circuit/','/arena/','/cards/','/cards/saiyan-saga/','/decks/?view=public','/decks/?view=library']){
+  await page.goto(path);
+  if(path.includes('library'))await expect(page.locator('.deck-tile')).toHaveCount(3);
+  if(path.includes('public'))await expect(page.locator('.directory-toolbar')).toBeVisible();
+  const title=page.locator('h1.page-wordmark img');
+  await expect(title).toBeVisible();
+  const {x,y,height}=await title.boundingBox();
+  reference??={x,y,height};
+  expect({x,y,height},path).toEqual(reference);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
+ }
+ const columns=await page.locator('#deck-tiles').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+ expect(columns).toBe(width<=680?2:width<=1100?3:4);
+});
+
 for(const width of [390,800,1280])test(`Cards and Public Decks use one red field edge at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
@@ -201,12 +221,12 @@ test('public deck format survives pagination and resets the page without clearin
  }
  await expect(filter.locator('option:checked')).toHaveText('Focused Z');
  await page.getByRole('button',{name:/Load more/i}).click();
- await expect(page.locator('.directory-tile')).toHaveCount(2);
+ await expect(page.locator('article.pd-row')).toHaveCount(2);
  expect(query).toEqual({list:'1',...base,format:'z',page:'2'});
  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({...base,format:'z'});
  await filter.selectOption({label:'Focused GT'});
- await expect(page.locator('.directory-tile')).toHaveCount(1);
- await expect(page.locator('.directory-meta')).toContainText('Focused GT');
+ await expect(page.locator('article.pd-row')).toHaveCount(1);
+ await expect(page.locator('.pd-by')).toContainText('Focused GT');
  checkQuery({format:'gt'});
  await filter.selectOption({label:'Expanded'});
  await expect(page.locator('.pd-status')).toContainText('No matching decks');
@@ -238,12 +258,13 @@ for(const width of [390,1280])test(`public directory only shows a QR code after 
   return route.abort();
  });
  await page.goto('/decks/');
- const gallery=page.locator('#public-gallery'),list=gallery.locator('article.directory-tile');
+ const gallery=page.locator('#public-gallery'),list=gallery.locator('article.pd-row');
  await expect(list).toHaveCount(decks.length);
  await expect(list.first().locator('.pd-emblem img')).toHaveAttribute('src','/assets/deck-covers/red.webp');
  await expect(list.first().locator('.pd-by')).toContainText('Dragon Ball OCG');
  await expect(gallery.getByRole('button',{name:/QR code/i})).toHaveCount(0);
- await expect(list.first().locator('.directory-meta')).toHaveText('2 cards · Focused Z');
+ await expect(list.first().locator('.pd-by')).toContainText('Focused Z');
+ await expect(list.first().locator('.pd-count')).toHaveText('2');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const index of [1,0]){
   const row=list.nth(index);
@@ -294,6 +315,14 @@ for(const width of [360,390,768,1280])test(`deck gallery and builder persist ava
  const base=choices[0],ssj=choices.find(c=>c.id==='goku-ssj-z'),ssj4=choices.find(c=>c.id==='goku-ssj4-gt');
  const tile=page.getByRole('link',{name:'Open Goku • Red Mastery',exact:true});
  await expect(tile.locator('.pd-face img')).toHaveAttribute('src',base.url);
+ await expect(tile.locator('.directory-cover .pd-emblem img')).toHaveAttribute('src','/assets/deck-covers/red.webp');
+ await expect(tile.locator('.pd-emblem')).toBeVisible();
+ await expect(tile.locator('.deck-visibility')).toBeHidden();
+ await expect(tile.locator('.deck-tile-copy')).toHaveCSS('text-align','center');
+ const coverBox=await tile.locator('.directory-cover').boundingBox();
+ const faceBox=await tile.locator('.pd-face').boundingBox();
+ expect(faceBox.width).toBeCloseTo(coverBox.width,0);
+ expect(faceBox.height).toBeCloseTo(coverBox.width*.8,0);
  await expect(tile.locator('.pd-face img')).toHaveAttribute('loading','lazy');
  await expect(tile.locator('.pd-face img')).toHaveAttribute('srcset',/\/hd\/goku\.webp 512w/);
  await expect(page.locator('#builder-view')).toBeHidden();
@@ -303,6 +332,8 @@ for(const width of [360,390,768,1280])test(`deck gallery and builder persist ava
  await page.screenshot({path:`test-results/decks-gallery-${width}.png`,fullPage:true});
  await page.getByRole('button',{name:'List view',exact:true}).click();
  await expect(page.locator('#deck-tiles')).toHaveAttribute('data-layout','list');
+ await expect(tile.locator('.deck-visibility')).toBeVisible();
+ await expect(tile.locator('.pd-emblem')).toBeHidden();
  await expect(page.locator('.avatar-edit')).toHaveCount(0);
  const edit=page.getByRole('button',{name:'Options for Goku • Red Mastery',exact:true});
  await edit.click();
@@ -1258,7 +1289,7 @@ test('Deck Image previews before downloads finish and only reuses complete, unch
  expect(requests.some(p=>p.includes('/restored/')&&p.includes('red-lunge-punch'))).toBe(true);
 });
 
-for(const width of [320,390,960,1440])test(`public deck tiles, search and sort at ${width}px`,async({page})=>{
+for(const width of [320,390,960,1440])test(`public deck lists, tiles, search and sort at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  const rows=Array.from({length:10},(_,i)=>({
   title:'Public deck '+i,author:'Kai',style:'Saiyan',card_count:80,format:'Expanded',comments:i,
@@ -1273,8 +1304,20 @@ for(const width of [320,390,960,1440])test(`public deck tiles, search and sort a
   return route.fulfill({json:{decks,page:1,hasMore:false}});
  });
  await page.goto('/decks/');
- const tiles=page.locator('.directory-tile');
+ const list=page.locator('article.pd-row'),tiles=page.locator('.directory-tile');
+ const views=page.getByRole('group',{name:'Public deck display'});
+ const listView=views.getByRole('button',{name:'List view'}),gridView=views.getByRole('button',{name:'Grid view'});
+ await expect(listView).toHaveAttribute('aria-pressed','true');
+ await expect(list).toHaveCount(8);
+ await expect(list.first().locator('.pd-by')).toContainText('Kai');
+ await expect(list.first().locator('.pd-comments')).toHaveAttribute('href','/forums/topic/1');
+ await expect(list.first().locator('.pd-art img')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const toolbar=page.locator('.directory-toolbar'),bounds=await toolbar.boundingBox();
+ await gridView.click();
+ await expect(gridView).toHaveAttribute('aria-pressed','true');
  await expect(tiles).toHaveCount(8);
+ expect(await toolbar.boundingBox()).toEqual(bounds);
  await expect(tiles.first().locator('.pd-art img')).toHaveAttribute('srcset',/goku.webp 512w/);
  await expect(page.locator('#directory-filters')).toBeHidden();
  await expect(page.locator('.directory-new')).toHaveCSS('text-transform','uppercase');
@@ -1283,6 +1326,11 @@ for(const width of [320,390,960,1440])test(`public deck tiles, search and sort a
  const columns=await page.locator('.pd-results').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
  expect(columns).toBe(width<500?2:4);
  await page.getByRole('button',{name:/load more \(2\)/i}).click();
+ await expect(tiles).toHaveCount(10);
+ await listView.click();
+ await expect(list).toHaveCount(10);
+ await expect(list.last().locator('.pd-open')).toHaveText('Public deck 9');
+ await gridView.click();
  await expect(tiles).toHaveCount(10);
  await page.locator('#directory-order').click();
  await expect(page.locator('.pd-open').first()).toHaveText('Public deck 9');
@@ -1301,4 +1349,10 @@ for(const width of [320,390,960,1440])test(`public deck tiles, search and sort a
  await page.locator('#directory-filters button').click();
  await expect(page.locator('#directory-toggle span')).toBeHidden();
  await expect(field).toHaveValue('deck 4');
+ await page.reload();
+ await expect(tiles.locator('.pd-open')).toHaveText('Public deck 4');
+ await listView.click();
+ await expect(list.locator('.pd-open')).toHaveText('Public deck 4');
+ await expect(field).toHaveValue('deck 4');
+ await expect(page.locator('#directory-order')).toHaveAttribute('aria-pressed','true');
 });

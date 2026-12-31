@@ -147,10 +147,9 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
 }
 
 /* Cards heading, live total and set logo */
-body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 auto;padding:0 0 54px;--ui:'JetBrains Sans',sans-serif}
-#cards-page .database-intro{height:128px;gap:20px;padding:4px 0 0}
-#cards-page #cards-page-title{margin:0;width:179px;flex-shrink:0}
-#cards-page #cards-page-title img{display:block;width:100%;height:auto}
+body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-serif}
+#cards-page .database-intro{gap:20px;padding:0 0 clamp(18px,3.2vw,30px)}
+#cards-page #cards-page-title{align-self:flex-start;margin:0;flex-shrink:0}
 #cards-page .collection-brand{flex-basis:228px}
 #cards-page .collection-brand img{width:100%;height:auto;max-height:100%;max-width:100%}
 #cards-page .card-total{order:1;margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;margin-top:9px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
@@ -263,8 +262,6 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
 #card-tools .chip .rarity-ball{width:21px;height:21px}
 
 @media(min-width:1150px){
- #cards-page .database-intro{height:134px}
- #cards-page #cards-page-title{width:198px}
  #card-tools #filters{column-gap:36px}
  #card-tools .choices .ink,#card-tools #type-choices .ink{font-size:16px}
  #card-tools #rarity-choices .slope{height:110px}
@@ -276,7 +273,6 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
  #cards-page .card-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 16px}
 }
 @media(max-width:1050px){
- body.database-page #cards-page{width:94%}
  #card-tools{--pad:21px;--action-gap:28px;--field-gap:10px}
  #card-tools .quick{grid-template-columns:minmax(0,1fr) 159px max-content}
  #card-tools #query,#card-tools select{font-size:15px}
@@ -301,8 +297,6 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
  #card-tools #rarity-choices .slope{height:94px}
  #card-tools .rarity-ball{width:53px;height:53px}
  #card-tools #filters{column-gap:17px}
- #cards-page .database-intro{height:109px}
- #cards-page #cards-page-title{width:156px}
  #cards-page .collection-brand{flex-basis:195px}
 }
 @media(max-width:760px){
@@ -317,8 +311,7 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
  #cards-page .collection-brand{flex-basis:166px}
 }
 @media(max-width:650px){
- #cards-page .database-intro{height:84px;gap:10px}
- #cards-page #cards-page-title{width:min(28vw,141px)}
+ #cards-page .database-intro{gap:10px}
  #cards-page .collection-brand{flex-basis:min(30vw,146px)}
  #cards-page .card-total{gap:4px;font-size:12px;margin-top:5px}
  #cards-page #card-count{font-size:19px}

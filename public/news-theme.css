@@ -132,10 +132,9 @@
   html[data-site-variant=v3] body.rulebook-page .manual .attack-reference .pat-table tr:nth-child(n) td:not(.selected-damage) {
     background:transparent;
   }
-  /* Match Cards' main padding + intro padding + title margin. Forums
-     keeps its banner above the title. The playmat uses its own layout. */
+  /* Shared page-title inset. Forums keeps its banner and the playmat has its own layout. */
   html[data-site-variant=v3] body :is(
-    .forum-page-heading, #deck-workspace, .circuit-page main, main.mail-main, #manual-top,
+    .forum-page-heading, #cards-page, #deck-workspace, .circuit-page main, main.mail-main, #manual-top,
     main.admin-main, .admin-page main.forum-page,
     #account-content:has(>.settings-heading), main:has(>#lobby:not([hidden]))
   ) {

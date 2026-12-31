@@ -79,7 +79,13 @@ async function builder(deck=store.createDeck(),browserDecks=[]){
   querySelector:selector=>selector==='.builder-layout'?layout:note,
   querySelectorAll:selector=>selector.startsWith('.')?all().filter(el=>el.className?.split(' ').includes(selector.slice(1))):[]};
  const data={active:deck.id,decks:[deck]};
- const context=vm.createContext({...gatefolds,renderGatefoldDetail,renderPersonalityRules,...store,...backerOptions,...eligibility,...personalityIdentity,...gallery,deckFormatLabel,deckAvatars,portrait:avatar=>Object.assign(new Element('img'),{src:avatar.portrait}),catalog,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,gtBackers,document,navigator:{},history:{pushState(){}},
+ const portrait=avatar=>Object.assign(new Element('img'),{src:avatar.portrait});
+ const portraitCover=deck=>{
+  const cover=Object.assign(new Element('span'),{classList:new Set(['directory-cover'])});
+  cover.append(portrait(deck));
+  return cover;
+ };
+ const context=vm.createContext({...gatefolds,renderGatefoldDetail,renderPersonalityRules,...store,...backerOptions,...eligibility,...personalityIdentity,...gallery,deckFormatLabel,deckAvatars,portrait,portraitCover,catalog,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,gtBackers,document,navigator:{},history:{pushState(){}},
   window:{addEventListener(){},scrollTo(){}},localStorage:{getItem(){return null;}},
   location:{pathname:'/decks/',search:'?view=builder'},URLSearchParams,structuredClone,
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
