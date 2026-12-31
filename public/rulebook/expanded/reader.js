@@ -83,3 +83,15 @@ function restore() {
 }
 window.addEventListener('popstate', restore);
 restore();
+
+// Font swaps can move a deep fragment by several screens in this long document.
+// Re-align only the initial link, after Firefox has restored its scroll position.
+if (location.hash) {
+  const target = document.getElementById(location.hash.slice(1));
+  const href = location.href;
+  window.addEventListener('pageshow', () => {
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (target && href === location.href && !target.hidden) target.scrollIntoView({behavior:'instant'});
+    }));
+  }, {once:true});
+}
