@@ -3,6 +3,34 @@
   font-family:"M PLUS 1 Heading";font-style:normal;font-weight:900;font-display:swap;
   src:url('/assets/fonts/mplus-1-black.woff2') format('woff2');
 }
+/* Standard form choices share one appearance across page-specific field themes.
+   Keep switches distinct and let the system draw high-contrast controls. */
+@media screen and (forced-colors:none) {
+  input:is([type=checkbox],[type=radio]):not([role=switch]) {
+    appearance:none!important;display:inline-grid;place-items:center;vertical-align:middle;
+    box-sizing:border-box;flex:none;width:18px;height:18px;min-height:0;padding:0;
+    background:#232a31!important;border:1px solid #76808a!important;
+    border-radius:4px!important;box-shadow:none!important;cursor:pointer;
+    &[type=radio] {border-radius:50%!important}
+    &:is(:checked,[type=checkbox]:indeterminate) {
+      background:var(--news-red,#ca1033)!important;border-color:transparent!important;
+      /* Keep selected choices visible on red rows and card designs. */
+      :is(.pm-row,.search-radio,.card-designs) & {border-color:white!important}
+    }
+    &:is(:checked,[type=checkbox]:indeterminate)::before {
+      content:"";display:block;box-sizing:border-box;background:white;width:7px;height:7px;border-radius:50%
+    }
+    &[type=checkbox]:checked::before {
+      width:11px;height:6px;background:none;border-left:2px solid white;border-bottom:2px solid white;
+      border-radius:0;transform:translateY(-1px) rotate(-45deg)
+    }
+    &[type=checkbox]:indeterminate::before {
+      width:10px;height:2px;background:white;border:0;border-radius:1px;transform:none
+    }
+    &:focus-visible {outline:2px solid white;outline-offset:3px}
+    &:disabled {cursor:not-allowed;opacity:.55}
+  }
+}
 @media screen {
   html[data-site-variant=v3] {
     --site-header-texture:linear-gradient(105deg,#050507f0,#0d0e10e8),url('/assets/legends-x-background.webp') center/cover;
