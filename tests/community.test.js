@@ -711,7 +711,7 @@ test('private messages show public participant profiles and read times only for 
  assert.equal(empty.latestId,null);
  assert.equal(empty.myMemberId,b);
  assert.deepEqual(empty.me,{member_id:b,author:'bob',avatar_color:'#842a40',avatar_url:'/api/avatars/bob-photo'});
- assert.deepEqual(empty.member,{member_id:a,author:'Alice Plays',avatar_color:'#842a40',avatar_url:'https://example.com/alice.webp',banned:0});
+ assert.deepEqual(empty.member,{member_id:a,author:'Alice Plays',avatar_color:'#842a40',avatar_url:'https://example.com/alice.webp',banned:0,messengerDisabled:false});
  const first=await f.forum('alice',{action:'messageSend',member:b,body:'First'});
  const second=await f.forum('alice',{action:'messageSend',member:b,body:'Second'});
  const inbox=(await f.forum('alice',null,{view:'messages'})).data;
@@ -3609,4 +3609,179 @@ test('forum moderator powers are independent, protect private Arena reports and 
   await grant();
   for(const action of [edit,pin,status])assert.equal(await send(action),403);
   assert.equal((await review()).status,403);
+});
+
+test('sign-up keeps email private and preserves account and recovery credentials through upgrades',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('existing');
+ // Model the deployed schema with an existing user and active session.
+ db.prepare('DROP INDEX auth_accounts_email').run();
+ db.prepare('ALTER TABLE auth_accounts DROP COLUMN email').run();
+ const oldAccount=db.prepare("SELECT * FROM auth_accounts WHERE username='existing'").first();
+ authSchema(db);
+ const migrated=db.prepare("SELECT * FROM auth_accounts WHERE username='existing'").first();
+ assert.deepEqual({...migrated},{...oldAccount,email:null});
+ assert.equal((await f.auth('existing','session')).data.user.id,oldAccount.id);
+ const registration={username:'Test_Player',email:'Player+signup@Example.test',password:'Three tiny paper lanterns'};
+ const created=await f.auth('new','register',registration);
+ assert.equal(created.status,201);
+ assert.ok(created.data.recoveryCode);
+ authSchema(db);
+ const profile=(await f.auth('new','session')).data.user;
+ assert.equal(profile.username,'test_player');
+ assert.equal(profile.displayName,registration.username);
+ const savedEmail=()=>db.prepare('SELECT email FROM auth_accounts WHERE id=?').bind(profile.id).first('email');
+ assert.equal(savedEmail(),'player+signup@example.test');
+ const post=await f.forum('new',topic);
+ const visible=await f.forum(null,null,{view:'topic',id:post.data.id});
+ assert.equal(visible.data.topic.author,registration.username);
+ assert.doesNotMatch(JSON.stringify([created.data,profile,visible.data]),/email|player\+signup/i);
+ assert.equal((await f.auth('device','login',{username:'TEST_PLAYER',password:registration.password})).status,200);
+ assert.equal((await f.auth('email','login',{username:'PLAYER+signup@example.test',password:registration.password})).status,200);
+ assert.equal((await f.auth('email','session')).data.user.id,profile.id);
+ assert.equal((await f.auth('other','register',{...registration,username:'other',email:'player+signup@example.test'})).status,409);
+ assert.equal((await f.auth('device','login',{username:registration.email,password:'Wrong password'})).status,401);
+ assert.equal((await f.auth('device','recover',{username:registration.email,recoveryCode:created.data.recoveryCode,password:'Another private passphrase'})).status,400);
+ const recovered=await f.auth('device','recover',{username:registration.username,recoveryCode:created.data.recoveryCode,password:'Another private passphrase'});
+ assert.equal(recovered.status,200);
+ assert.equal(savedEmail(),'player+signup@example.test');
+});
+
+test('sign-up validates supplied addresses and matching passwords before writing account data',async()=>{
+ const f=await fixture();
+ const registration={username:'Test_Player',password:'Three tiny paper lanterns'};
+ for(const [i,email] of [null,13,[],['user@example.test'],'','invalid','dot..dot@example.test','bad@domain','user@a..test',
+  'user@-a.test','name@example.test\n','a'.repeat(65)+'@example.test','name@'+'a'.repeat(64)+'.test'].entries()){
+  const response=await f.auth('invalid'+i,'register',{...registration,email});
+  assert.equal(response.status,400);
+  assert.equal(response.data.error,'Enter a valid email address.');
+ }
+ const mismatch=await f.auth('mismatch','register',{...registration,email:'user@example.test',confirmPassword:'Different password'});
+ assert.equal(mismatch.status,400);
+ assert.match(mismatch.data.error,/do not match/);
+ assert.equal(f.env.DB.prepare('SELECT COUNT(*) AS n FROM auth_accounts').first().n,0);
+});
+
+test('message search distinguishes title, body and the public names on each visible message',async()=>{
+ const f=await fixture();
+ for(const who of ['alice','bob','carol'])await f.register(who);
+ const [a,b,c]=await Promise.all(['alice','bob','carol'].map(async who=>(await f.auth(who,'session')).data.user.memberId));
+ const send=async(who,member,body,subject)=>(await f.forum(who,{action:'messageSend',member,body,subject})).data.id;
+ const first=await send('alice',b,'Orange ladder','Night flight');
+ const latest=await send('bob',a,'Current reply');
+ await send('carol',a,'Scout meeting','Other subject');
+ await send('bob',c,'Private exchange','Secret topic');
+ await f.auth('alice','profile',{displayName:'Moon Pilot'});
+ await f.auth('bob','profile',{displayName:'Star Scout'});
+ const request=(scope,q,params={},who='alice')=>f.forum(who,null,{view:'messages',scope,q,...params});
+ const find=async(...args)=>(await request(...args)).data.conversations;
+ const bodies=async(...args)=>(await find(...args)).map(row=>row.body);
+ assert.deepEqual(await bodies('title','NIGHT'),['Orange ladder']);
+ assert.deepEqual(await bodies('body','Night'),[]);
+ assert.deepEqual(await bodies('title','Orange'),[]);
+ assert.deepEqual(await bodies('body,title','orange'),['Orange ladder']);
+ assert.deepEqual(await bodies('body,title','Moon'),[]);
+ assert.deepEqual(await bodies('sender','Scout'),['Current reply']);
+ assert.deepEqual(await bodies('recipient','Scout'),['Orange ladder']);
+ assert.deepEqual(await bodies('body,recipient','Scout'),['Scout meeting','Orange ladder']);
+ assert.deepEqual(await bodies('body,title,recipient,sender','Scout'),['Scout meeting','Current reply']);
+ assert.deepEqual(await bodies('sender','Moon'),['Orange ladder']);
+ assert.deepEqual(await bodies('recipient','Moon'),['Scout meeting','Current reply']);
+ assert.deepEqual(await bodies('sender','carol'),['Scout meeting']);
+ assert.deepEqual(await bodies('recipient','carol'),[]);
+ for(const term of ['bob','Secret topic','Private exchange','%'])assert.deepEqual(await bodies('body,title,recipient,sender',term),[]);
+ assert.deepEqual(await bodies('messages','Night'),['Orange ladder']);
+ assert.deepEqual(await bodies('members','Scout'),['Current reply']);
+ assert.deepEqual(await bodies('all','Moon'),[]);
+ const [older]=await find('recipient','Scout',{filter:'unread'});
+ assert.deepEqual([older.id,older.unread,older.reply_count],[latest,1,1]);
+ assert.deepEqual(await bodies('recipient','Scout',{filter:'read'}),[]);
+ const options=data=>f.forum('alice',{action:'messageOptions',member:b,...data});
+ assert.equal((await options({folder:'new'})).status,200);
+ assert.deepEqual(await bodies('recipient','Scout'),[]);
+ assert.deepEqual(await bodies('recipient','Scout',{folder:'new'}),['Orange ladder']);
+ assert.equal((await options({deleteThrough:first})).status,200);
+ assert.deepEqual(await bodies('recipient','Scout',{folder:'all'}),[]);
+ assert.deepEqual(await bodies('body,title','Night',{folder:'all'}),[]);
+ assert.deepEqual(await bodies('sender','Scout',{folder:'all'}),['Current reply']);
+ assert.deepEqual(await bodies('sender','Moon',{},'bob'),['Orange ladder']);
+});
+
+test('message search accepts only legacy scopes or ordered combinations of the four search fields',async()=>{
+ const f=await fixture();await f.register('alice');
+ const search=scope=>f.forum('alice',null,{view:'messages',scope,q:'example'});
+ const fields=['body','title','recipient','sender'];
+ for(let mask=1;mask<16;mask++){
+  const selection=fields.filter((field,i)=>mask&(1<<i)).join(',');
+  assert.equal((await search(selection)).status,200,selection);
+ }
+ for(const bad of ['','recipient,','body,,title','body,body','title,body','sender,recipient','all,body','subject','recipient, sender','constructor']){
+  const result=await search(bad);
+  assert.equal(result.status,400,bad);
+  assert.equal(result.data.error,'Invalid message search scope.');
+ }
+});
+
+test('message image usage counts only the owner’s occupied upload slots on folder lists',async()=>{
+ const f=await imageFixture();await f.register('alice');await f.register('bob');
+ const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+ const usage=async(who,params={})=>(await f.forum(who,null,{view:'messages',...params})).data.imageUsage;
+ const upload=()=>messageImageRequest(new Request('https://dragonball.test/api/forum/message-images',{
+  method:'POST',headers:{Origin:'https://dragonball.test',Cookie:f.cookies.alice,'Content-Type':'image/jpeg','X-Forum-Member':a},
+  body:Buffer.from([255,216,255,224,0,2,255,217])
+ }),f.env);
+ assert.deepEqual(await usage('alice'),{used:0,limit:2000});
+ const {id}=await (await upload()).json();
+ assert.deepEqual(await usage('alice'),{used:1,limit:2000});
+ const sent=await f.forum('alice',{action:'messageSend',member:b,body:'A photo',attachments:[id]});
+ assert.equal(sent.status,201);
+ assert.deepEqual(await usage('bob'),{used:0,limit:2000});
+ assert.equal(await usage('alice',{member:b}),undefined);
+ assert.deepEqual(await usage('alice',{folder:'drafts',q:'absent'}),{used:1,limit:2000});
+ f.env.DB.prepare(`WITH RECURSIVE slots(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM slots WHERE n<1998)
+  INSERT INTO forum_message_images(id,owner_id,size,created_at,ready)
+  SELECT 'slot-'||n,?,100,?,1 FROM slots`).bind(a,new Date().toISOString()).run();
+ assert.equal((await upload()).status,201);
+ assert.deepEqual(await usage('alice'),{used:2000,limit:2000});
+ assert.equal((await upload()).status,409);
+});
+
+test('message availability is an account opt-out for both directions with readable history',async()=>{
+ const f=await fixture();await f.register('alice');await f.register('bob');
+ const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+ const change=(who,expectedMemberId,disabled,origin)=>f.forum(who,{action:'messageAvailability',expectedMemberId,disabled},{},origin);
+ const send=(who,member,body)=>f.forum(who,{action:'messageSend',member,body});
+ const view=async(who,member)=>(await f.forum(who,null,{view:'messages',...(member?{member}:{})})).data;
+ const find=async()=>(await f.forum('bob',null,{view:'messageMembers',q:'alice'})).data.members.map(m=>m.member_id);
+ assert.equal((await view('alice')).messengerDisabled,false);
+ assert.deepEqual(await find(),[a]);
+ assert.equal((await change(null,a,true)).status,401);
+ assert.equal((await change('alice',a,true,'https://evil.test')).status,403);
+ assert.equal((await change('bob',a,true)).status,409);
+ assert.equal((await change('alice',undefined,true)).status,409);
+ for(const invalid of [null,undefined,1,'true',{}])assert.equal((await change('alice',a,invalid)).status,400);
+ const original=await send('bob',a,'Our history');
+ assert.equal(original.status,201);
+ for(let i=0;i<2;i++)assert.deepEqual((await change('alice',a,true)).data,{ok:true,messengerDisabled:true});
+ await f.auth('phone','login',{username:'alice',password:'My private password 123!'});
+ assert.equal((await view('phone')).messengerDisabled,true);
+ assert.deepEqual(await find(),[]);
+ assert.equal((await send('bob',a,'Blocked incoming')).status,404);
+ assert.equal((await send('alice',b,'Blocked outgoing')).status,403);
+ const mine=await view('phone',b),theirs=await view('bob',a);
+ assert.deepEqual([mine.messengerDisabled,mine.member.messengerDisabled],[true,false]);
+ assert.deepEqual([theirs.messengerDisabled,theirs.member.messengerDisabled],[false,true]);
+ for(const thread of [mine,theirs])assert.deepEqual(thread.messages.map(m=>m.body),['Our history']);
+ assert.equal((await f.forum('alice',{action:'messagesRead',member:b,through:original.data.id})).status,200);
+ assert.equal((await f.forum('alice',{action:'messageOptions',member:b,folder:'new'})).status,200);
+ assert.deepEqual((await change('phone',a,false)).data,{ok:true,messengerDisabled:false});
+ assert.deepEqual(await find(),[a]);
+ assert.equal((await send('alice',b,'Sending again')).status,201);
+ assert.equal((await send('bob',a,'Receiving again')).status,201);
+ const restored=await view('alice',b);
+ assert.equal(restored.folder,'new');
+ assert.ok(restored.messages[0].read_at);
+ assert.deepEqual(restored.messages.map(m=>m.body),['Our history','Sending again','Receiving again']);
+ f.env.DB.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(a).run();
+ assert.equal((await change('alice',a,false)).status,403);
 });

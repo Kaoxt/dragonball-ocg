@@ -11,6 +11,9 @@ export const messageSchema = [
    size INTEGER NOT NULL,created_at TEXT NOT NULL,ready INTEGER NOT NULL DEFAULT 0)`,
  'CREATE INDEX IF NOT EXISTS forum_message_images_owner ON forum_message_images(owner_id,created_at)',
  'CREATE INDEX IF NOT EXISTS forum_message_images_message ON forum_message_images(message_id,created_at)',
+ // Only explicit opt-outs have a row. Re-enabling never changes existing messages.
+ `CREATE TABLE IF NOT EXISTS forum_messenger_disabled (
+   member_id TEXT PRIMARY KEY NOT NULL REFERENCES forum_members(id) ON DELETE CASCADE)`,
  `CREATE TABLE IF NOT EXISTS forum_message_options (
    member_id TEXT NOT NULL REFERENCES forum_members(id), peer_id TEXT NOT NULL REFERENCES forum_members(id),
    folder TEXT NOT NULL DEFAULT 'inbox' CHECK(folder IN ('inbox','new','drafts')),
@@ -25,6 +28,9 @@ export const messageSchema = [
    PRIMARY KEY(member_id,peer_id),
    FOREIGN KEY(member_id,folder_id) REFERENCES forum_message_folders(member_id,id) ON DELETE CASCADE)`,
 ];
+// Staged uploads and sent attachments both occupy an image slot for their owner.
+export const MESSAGE_IMAGE_LIMIT=2000;
+export const messageImageCount='SELECT COUNT(*) AS used FROM forum_message_images WHERE owner_id=?';
 const folders=['inbox','new','drafts'];
 function createFolder(db,owner,value){
  const name=textField(value,'Folder name',1,40);
@@ -75,6 +81,16 @@ const filters={
  all:'1',read:'l.unread=0',unread:'l.unread>0',muted:'l.muted=1',
  started:'first.recipient_id=l.peer_id',others:'first.sender_id=l.peer_id'
 };
+const searchColumns={body:'msg.body',title:'x.subject',recipient:'recipient.author',sender:'sender.author'};
+function searchFields(scope){
+ // Legacy member searches match the other participant, regardless of direction.
+ if(scope==='members')return [];
+ if(scope==='all'||scope==='messages')return ['body','title'];
+ const requested=scope.split(',');
+ const fields=Object.keys(searchColumns).filter(field=>requested.includes(field));
+ if(!fields.length||fields.join(',')!==scope)throw new IssueError('Invalid message search scope.');
+ return fields;
+}
 // The two directions share a message history, but only the requesting member's cutoff applies.
 const cutoff='COALESCE((SELECT deleted_through FROM forum_message_options WHERE member_id=? AND peer_id=?),0)';
 const visiblePair=`((sender_id=? AND recipient_id=?) OR (recipient_id=? AND sender_id=?)) AND id>${cutoff}`;
@@ -128,6 +144,17 @@ function folderSummary(db,owner,folder){
  return {count,through,unread,snapshot:hash(JSON.stringify([owner,folder,ids]))};
 }
 
+const disabledMember='EXISTS (SELECT 1 FROM forum_messenger_disabled WHERE member_id=m.id)';
+function messengerDisabled(db,id){
+ return !!db.prepare('SELECT 1 FROM forum_messenger_disabled WHERE member_id=?').bind(id).first();
+}
+export function messageAvailability(db,me,{disabled}){
+ if(typeof disabled!=='boolean')throw new IssueError('Choose whether to disable your messenger.');
+ db.prepare(disabled?'INSERT INTO forum_messenger_disabled(member_id) VALUES(?) ON CONFLICT(member_id) DO NOTHING'
+   :'DELETE FROM forum_messenger_disabled WHERE member_id=?').bind(me.id).run();
+ return {ok:true,messengerDisabled:disabled};
+}
+
 export function messageMembers(db,me,query) {
  if(!me || me.banned)throw new IssueError('Messaging is disabled for this account.',403);
  const term=(query||'').trim().slice(0,80);
@@ -137,7 +164,7 @@ export function messageMembers(db,me,query) {
  const members=db.prepare(`SELECT * FROM (
    SELECT ${profileFields},${memberGroup}
    FROM forum_members m JOIN auth_accounts account ON account.id=m.user_id ${profileJoins}
-   WHERE m.banned=0 AND m.id!=?
+   WHERE m.banned=0 AND m.id!=? AND NOT ${disabledMember}
  ) WHERE instr(lower(author),lower(?))>0
  ORDER BY author=? COLLATE NOCASE DESC,instr(lower(author),lower(?))=1 DESC,author COLLATE NOCASE,member_id LIMIT 10`)
    .bind(me.id,term,term,term).all().results;
@@ -154,6 +181,7 @@ export async function messageView(db, me, q) {
  if(!me || me.banned)throw new IssueError('Sign in with an active account to view messages.',403);
  const folder=q.get('folder')??'inbox';
  folderId(db,me.id,folder,true);
+ const scope=q.get('scope')??'all',fields=searchFields(scope);
  const peer=q.get('member');
  if(peer){
   if(peer===me.id)throw new IssueError('Member not found.',404);
@@ -161,14 +189,14 @@ export async function messageView(db, me, q) {
   if(!Number.isSafeInteger(before)||before<1)throw new IssueError('Invalid message cursor.');
   const pair=pairParams(me.id,peer);
   const [self,conversation,history,names,totals]=await db.batch([
-   db.prepare(`SELECT ${profileFields} FROM forum_members m ${profileJoins} WHERE m.id=?`).bind(me.id),
+   db.prepare(`SELECT ${profileFields},${disabledMember} AS disabled FROM forum_members m ${profileJoins} WHERE m.id=?`).bind(me.id),
    // Match the inbox heading across every page. Apply this member's deletion
    // cutoff to both the latest subject and the legacy first-message preview.
    db.prepare(`WITH visible AS (
      SELECT MIN(id) AS first_id,MAX(id) AS latest_id,MAX(CASE WHEN subject!='' THEN id END) AS subject_id
      FROM forum_messages WHERE ${visiblePair}
    )
-   SELECT ${profileFields},m.banned,${effectiveFolder} AS folder,COALESCE(o.muted,0) AS muted,
+   SELECT ${profileFields},m.banned,${disabledMember} AS disabled,${effectiveFolder} AS folder,COALESCE(o.muted,0) AS muted,
      v.latest_id AS latestId,heading.subject,substr(first.body,1,160) AS first_body
      FROM forum_members m ${profileJoins} CROSS JOIN visible v
      LEFT JOIN forum_messages first ON first.id=v.first_id
@@ -183,18 +211,24 @@ export async function messageView(db, me, q) {
    ...folderInfoQueries(db,me.id)
   ]);
   if(!conversation.results.length)throw new IssueError('Member not found.',404);
-  const {folder,muted,latestId,subject,first_body,...member}=conversation.results[0],rows=history.results;
+  const {disabled:ownDisabled,...profile}=self.results[0];
+  const {folder,muted,latestId,subject,first_body,disabled,...member}=conversation.results[0],rows=history.results;
   const messages=rows.slice(0,50).reverse().map(row=>({...row,attachments:JSON.parse(row.attachments)}));
-  return {member,me:self.results[0],folder,muted:!!muted,latestId,subject:subject||'',first_body:first_body||'',messages,hasMore:rows.length>50,myMemberId:me.id,...folderInfo(names,totals)};
+  return {member:{...member,messengerDisabled:!!disabled},me:profile,messengerDisabled:!!ownDisabled,
+    folder,muted:!!muted,latestId,subject:subject||'',first_body:first_body||'',messages,hasMore:rows.length>50,myMemberId:me.id,...folderInfo(names,totals)};
  }
- const sort=q.get('sort')??'recent',filter=q.get('filter')??'all',scope=q.get('scope')??'all';
+ const sort=q.get('sort')??'recent',filter=q.get('filter')??'all';
  if(!Object.hasOwn(sorts,sort))throw new IssueError('Invalid message sort.');
  if(!Object.hasOwn(filters,filter))throw new IssueError('Invalid message filter.');
- if(!['all','members','messages'].includes(scope))throw new IssueError('Invalid message search scope.');
  const query=(q.get('q')||'').trim().slice(0,120);
- const inBodies=query&&scope!=='members',inNames=query&&scope!=='messages';
+ const active=query?fields:[],inNames=query&&(scope==='members'||scope==='all');
+ const hit=active.map(field=>`instr(lower(${searchColumns[field]}),lower(?))>0`).join(' OR ');
+ // Resolve each role on the visible message itself. Use current public names only.
+ const roles=['recipient','sender'].filter(role=>active.includes(role)).map(role=>
+   `JOIN (SELECT m.id,${displayName} AS author FROM forum_members m
+     LEFT JOIN account_preferences p ON p.user_id=m.user_id) ${role} ON ${role}.id=msg.${role}_id`);
  const matches=[];
- if(inBodies)matches.push('l.match_id IS NOT NULL');
+ if(hit)matches.push('l.match_id IS NOT NULL');
  if(inNames)matches.push(`instr(lower(${displayName}),lower(?))>0`);
  const offset=Math.min(100000,Math.max(0,Math.floor(Number(q.get('page'))-1)||0))*50;
  // Search within visible history without shrinking reply or unread counts.
@@ -203,9 +237,10 @@ export async function messageView(db, me, q) {
    SELECT x.peer_id,MIN(x.id) AS first_id,MAX(x.id) AS id,COUNT(*)-1 AS reply_count,
      MAX(CASE WHEN x.subject!='' THEN x.id END) AS subject_id,
      SUM(x.unread) AS unread,x.folder,x.muted,
-     ${inBodies?'MAX(CASE WHEN instr(lower(msg.body),lower(?))>0 OR instr(lower(x.subject),lower(?))>0 THEN x.id END)':'NULL'} AS match_id
+     ${hit?`MAX(CASE WHEN ${hit} THEN x.id END)`:'NULL'} AS match_id
    FROM visible x
-   ${inBodies?'JOIN forum_messages msg ON msg.id=x.id':''}
+   ${active.includes('body')||roles.length?'JOIN forum_messages msg ON msg.id=x.id':''}
+   ${roles.join('\n')}
    GROUP BY x.peer_id
  )
  SELECT ${profileFields},l.folder,l.muted,l.unread,l.reply_count,substr(first.body,1,160) AS first_body,
@@ -217,10 +252,12 @@ export async function messageView(db, me, q) {
  JOIN forum_members m ON m.id=l.peer_id ${profileJoins}
  WHERE ${filters[filter]}${matches.length?' AND ('+matches.join(' OR ')+')':''}
  ORDER BY ${sorts[sort]} LIMIT 51 OFFSET ?`)
-   .bind(...folderParams(me.id,folder),...(inBodies?[query,query]:[]),...(inNames?[query]:[]),offset);
- const [rows,summary,names,totals]=db.transaction(()=>[page.all().results,folderSummary(db,me.id,folder),
-   ...folderInfoQueries(db,me.id).map(statement=>statement.all())]);
- return {myMemberId:me.id,folderSummary:summary,conversations:rows.slice(0,50).map(row=>({...row,muted:!!row.muted})),hasMore:rows.length>50,...folderInfo(names,totals)};
+   .bind(...folderParams(me.id,folder),...active.map(()=>query),...(inNames?[query]:[]),offset);
+ const [rows,summary,names,totals,used,disabled]=db.transaction(()=>[page.all().results,folderSummary(db,me.id,folder),
+   ...folderInfoQueries(db,me.id).map(statement=>statement.all()),db.prepare(messageImageCount).bind(me.id).first('used'),
+   messengerDisabled(db,me.id)]);
+ return {myMemberId:me.id,folderSummary:summary,messengerDisabled:disabled,imageUsage:{used,limit:MESSAGE_IMAGE_LIMIT},
+   conversations:rows.slice(0,50).map(row=>({...row,muted:!!row.muted})),hasMore:rows.length>50,...folderInfo(names,totals)};
 }
 
 export function messageFolder(db,me,{operation,folder,through,count,snapshot,name}){
@@ -335,8 +372,9 @@ export async function sendMessage(db, me, data) {
  // the transaction below. An unavailable or foreign upload rolls back the post.
  const body=textField(data.body,'Message',images.length?0:1,5000);
  return db.transaction(()=>{
+   if(messengerDisabled(db,me.id))throw new IssueError('Enable your messenger to send messages.',403);
    const recipient=db.prepare(`SELECT m.id FROM forum_members m JOIN auth_accounts a ON a.id=m.user_id
-     WHERE m.id=? AND m.banned=0`).bind(peer).first();
+     WHERE m.id=? AND m.banned=0 AND NOT ${disabledMember}`).bind(peer).first();
    if(!recipient)throw new IssueError('This member cannot receive messages.',404);
    const time=Date.now(),created=new Date(time).toISOString(),since=new Date(time-86400000).toISOString();
    const result=db.prepare(`INSERT INTO forum_messages(sender_id,recipient_id,subject,body,created_at)

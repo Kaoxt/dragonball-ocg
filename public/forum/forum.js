@@ -92,7 +92,7 @@
         document.head.append(script);
       }).finally(()=>{ editorLoading=null; });
     }
-    editorLoading.then(()=>{
+    return editorLoading.then(()=>{
       if (form.isConnected) window.DragonForumEditor.attach(form);
     }).catch(()=>{
       const status=form.querySelector('[data-status]');
@@ -1101,6 +1101,9 @@
         return;
       }
       if(!newsPage&&['messages','notifications'].includes(view)){
+        if(view==='messages'){
+          root.innerHTML='<div class="page-loader pm-loading" role="status" aria-label="Loading messages"></div>';
+        }
         await import('./inbox.js?v='+encodeURIComponent(pageKey || 'community'));
         if(current!==version)return;
         // A sidebar change can update the link without reloading an open draft.

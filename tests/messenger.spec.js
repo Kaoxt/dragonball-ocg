@@ -3,7 +3,8 @@ import {test, expect} from '@playwright/test';
 test.use({viewport:{width:390,height:844}});
 const forumRed='rgb(202, 16, 51)';
 
-async function mockMessenger(page) {
+async function mockMessenger(page,alerts={notifications:0,messages:0}) {
+  let messengerDisabled=false;
   const me={member_id:'reader',author:'Reader',avatar_url:null};
   const member={member_id:'peer',author:'Shine',avatar_url:null};
   const created_at='2026-12-23T12:00:00Z';
@@ -20,6 +21,10 @@ async function mockMessenger(page) {
       const post=req.postDataJSON();
       expect(post.expectedMemberId).toBe(me.member_id);
       posts.push(post);
+      if(post.action==='messageAvailability'){
+        messengerDisabled=post.disabled;
+        return route.fulfill({json:{ok:true,messengerDisabled}});
+      }
       if(post.action==='messageFolder'){
         if(post.operation==='create'){
           const folder={id:'custom-'+(customFolders.length+1),name:post.name};
@@ -51,7 +56,7 @@ async function mockMessenger(page) {
       return route.fulfill({json:{ok:true}});
     }
     const view=query.get('view');
-    if(view==='alerts')return route.fulfill({json:{notifications:0,messages:0}});
+    if(view==='alerts')return route.fulfill({json:alerts});
     if(view==='messageMembers'){
       return route.fulfill({json:{members:[{...member,member_group:'Member'}]}});
     }
@@ -59,7 +64,7 @@ async function mockMessenger(page) {
     const folderCounts={inbox:0,new:0,drafts:0,all:0};
     for(const {id} of customFolders)folderCounts[id]=0;
     if(messages.length)folderCounts[options.folder]=folderCounts.all=1;
-    const data={myMemberId:me.member_id,hasMore:false,customFolders,folderCounts};
+    const data={myMemberId:me.member_id,hasMore:false,customFolders,folderCounts,messengerDisabled,imageUsage:{used:40,limit:2000}};
     if(query.has('member')){
       expect(query.get('member')).toBe(member.member_id);
       return route.fulfill({json:{...data,member,me,...options,latestId:messages.at(-1)?.id,messages}});
@@ -377,6 +382,7 @@ test('Inbox gear opens folder actions and requires confirmation before emptying'
   const request={action:'messageFolder',folder:'inbox',expectedMemberId:'reader',count:1,through:17,snapshot:'test-folder'};
   await gear.click();
   await expect(menu).toHaveAccessibleName("With 'Inbox'");
+  await expect(menu).toHaveCSS('transform','none');
   const bounds=await menu.boundingBox();
   expect(bounds.width).toBe(390);
   expect(bounds.y+bounds.height).toBeCloseTo(844,0);
@@ -727,4 +733,103 @@ test('private replies keep local images through a failed send, then clear them a
   await send.click();
   await expect(page.locator('article').last()).toContainText('Another reply');
   expect(sends.at(-1).attachments).toEqual([]);
+});
+
+test('the inbox search and row pickers stay by the trigger and keep the selected fields',async({page})=>{
+  await page.setViewportSize({width:800,height:1100});
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  await expect(page.getByRole('progressbar',{name:'Messenger image storage'})).toHaveAttribute('value','40');
+  const search=page.getByRole('searchbox');
+  await search.fill('Shine');
+  await page.getByRole('button',{name:'Search in',exact:true}).click();
+  const menu=page.getByRole('dialog',{name:'Search in'});
+  const field=name=>menu.getByRole('checkbox',{name,exact:true});
+  for(const name of ['Messages','Title'])await expect(field(name)).toBeChecked();
+  for(const name of ['Recipient name','Sender name'])await expect(field(name)).not.toBeChecked();
+  await field('Sender name').check();
+  await field('Messages').uncheck();
+  await field('Title').uncheck();
+  await expect(field('Sender name')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/scope=sender&q=Shine$/);
+  await expect(search).toHaveValue('Shine');
+  const picker=page.getByRole('button',{name:'Select conversations',exact:true});
+  const row=page.getByRole('checkbox',{name:'Select conversation with Shine'});
+  for(const name of ['All','None']){
+    await picker.click();
+    const dialog=page.getByRole('dialog',{name:'Select rows'});
+    const box=await dialog.boundingBox(),anchor=await picker.boundingBox();
+    expect(box.y).toBeCloseTo(anchor.y+anchor.height+5,0);
+    await dialog.getByRole('button',{name,exact:true}).click();
+    await expect(row).toBeChecked({checked:name==='All'});
+  }
+  expect(posts).toEqual([]);
+});
+
+test('Compose New uses the shared loader until the editor is ready, with required flags on the right',async({page})=>{
+  let finish;
+  const ready=new Promise(resolve=>{finish=resolve;});
+  await mockMessenger(page);
+  await page.route('**/forum/editor.js*',async route=>{await ready;await route.continue();});
+  await page.setViewportSize({width:800,height:1100});
+  await page.goto('/forums/#messages');
+  await page.getByRole('button',{name:'Compose New'}).click();
+  const dialog=page.locator('#pm-compose');
+  const loader=dialog.locator('.page-loader');
+  try{
+    await expect(loader).toBeVisible();
+    expect(await loader.evaluate(el=>getComputedStyle(el,'::before').animationName)).toContain('loader-spin');
+    await expect(dialog.locator('.pm-required')).toHaveCount(3);
+    for(const label of await dialog.locator('.pm-field > label').all()){
+      const flag=label.locator('.pm-required');
+      await expect(flag).toHaveText('Required');
+      await expect(flag).toHaveCSS('text-transform','uppercase');
+      const a=await label.boundingBox(), b=await flag.boundingBox();
+      expect(a.x+a.width).toBeCloseTo(b.x+b.width,0);
+    }
+  }finally{finish();}
+  await expect(dialog.locator('.pm-editor')).toBeVisible();
+  await expect(loader).toHaveCount(0);
+  await fitsScreen(page);
+});
+
+test('disabling messenger needs confirmation and can be reversed from the folder menu',async({page})=>{
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  for(const action of ['Cancel','Disable','Enable']){
+    await page.getByRole('button',{name:'Message folder'}).click();
+    await page.locator('#pm-folders').getByRole('button',{name:/my messenger/}).click();
+    const confirm=page.locator('#pm-availability');
+    await expect(confirm.getByRole('button',{name:'Cancel'})).toBeFocused();
+    await confirm.getByRole('button',{name:action,exact:true}).click();
+    if(action==='Cancel')expect(posts).toEqual([]);
+    else{
+      await expect(confirm).toBeHidden();
+      const compose=page.getByRole('button',{name:'Compose New'});
+      if(action==='Disable')await expect(compose).toBeDisabled();
+      else await expect(compose).toBeEnabled();
+    }
+  }
+  expect(posts.map(p=>p.disabled)).toEqual([true,false]);
+});
+
+test('header alert counts use a compact badge and keep room for multiple digits',async({page})=>{
+  const alerts={notifications:1,messages:12};
+  await mockMessenger(page,alerts);
+  await page.goto('/forums/#messages');
+  const total=page.locator('#nav-toggle #mobile-alert-count');
+  await expect(total).toHaveText('13');
+  for(const width of [390,800,1280]){
+    await page.setViewportSize({width,height:960});
+    const badges=page.locator('#community-nav-alerts .account-badge');
+    await expect(badges).toHaveText(['12','1']);
+    for(const badge of [total,...await badges.all()]){
+      await expect(badge).toHaveCSS('font-size','11px');
+      await expect(badge).toHaveCSS('height','17px');
+      await expect(badge).toHaveCSS('border-radius','3px');
+      await expect(badge).toHaveCSS('font-variant-numeric','tabular-nums');
+    }
+  }
 });

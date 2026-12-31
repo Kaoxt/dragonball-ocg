@@ -256,6 +256,10 @@ for(const width of [390,800,1280]){
     await expect(page.locator('#news-home .latest-panel + .latest-arena')).toBeVisible();
     const heading=page.getByRole('heading',{name:'Latest News',exact:true});
     const more=page.getByRole('link',{name:'More News',exact:true});
+    // Only the black face has clipped corners. Keep a rectangular focus target.
+    await expect(more).toHaveCSS('border-radius','0px');
+    expect(await more.evaluate(link=>getComputedStyle(link,'::before').clipPath)).toContain('polygon(18px');
+    expect(await more.evaluate(link=>getComputedStyle(link).filter)).toContain('drop-shadow');
     await page.evaluate(()=>document.fonts.ready);
     const titleBox=await heading.locator('img').boundingBox(), moreBox=await more.boundingBox();
     const trackBox=await track.boundingBox();

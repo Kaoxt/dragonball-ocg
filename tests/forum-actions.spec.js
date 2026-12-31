@@ -542,3 +542,238 @@ for(const width of [320,390,1280])test(`topic and reply footers follow, submit a
   await expect(page.getByRole('dialog',{name:'Share'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+async function registrationPage(page,{security=false,providers={google:false,apple:false}}={}){
+  const requests=[];
+  await page.route('**/api/**',route=>{
+    const req=route.request(),path=new URL(req.url()).pathname;
+    if(path==='/api/auth/session')return route.fulfill({json:{user:null}});
+    if(path==='/api/auth/providers')return route.fulfill({json:providers});
+    if(path==='/api/auth/oauth/start')return route.fulfill({contentType:'text/html',body:'Provider redirect'});
+    if(path==='/api/auth/config')return route.fulfill({json:{turnstile:{required:security,ready:security,siteKey:'test-site'}}});
+    if(req.method()==='POST'){
+      requests.push({path,data:req.postDataJSON()});
+      if(path==='/api/auth/register')return route.fulfill({status:201,json:{ok:true,recoveryCode:'mock-recovery-code'}});
+    }
+    return route.fulfill({json:{}});
+  });
+  return requests;
+}
+
+test('sign-up uses the forum theme and validates the four fields before account creation',async({page},testInfo)=>{
+  test.setTimeout(75000);
+  const requests=await registrationPage(page);
+  const destination='/forums/topic/123?reply=45#reply-45';
+  await page.route('**/forums/topic/*',route=>route.fulfill({contentType:'text/html',body:'Return destination'}));
+  await page.goto('/account/?mode=register&next='+encodeURIComponent(destination));
+  await page.getByRole('button',{name:'Sign up with Email'}).click();
+  const card=page.locator('#signup');
+  await expect(card.getByRole('heading',{name:'Sign Up'})).toBeVisible();
+  await expect(card.getByRole('link',{name:'Sign In'})).toHaveAttribute('href',/mode=login&next=/);
+  await expect(card.locator('[required]')).toHaveCount(4);
+  await expect(card.locator('.signup-required')).toHaveCount(4);
+  await expect(card.getByRole('checkbox')).toHaveCount(0);
+  await expect(card.locator('#registration-security')).toBeHidden();
+  const name=card.getByRole('textbox',{name:'Display Name'}),email=card.getByRole('textbox',{name:'Email Address'});
+  const password=card.locator('[name=password]'),confirm=card.locator('[name=confirmPassword]');
+  await expect(password).toHaveAccessibleName('Password');
+  await expect(confirm).toHaveAccessibleName('Confirm Password');
+  const submit=card.getByRole('button',{name:'Create my Account'});
+  await expect(submit).toBeEnabled();
+  await expect(submit).toHaveCSS('background-color','rgb(202, 16, 51)');
+  for(const width of [320,390,800,1280]){
+    await page.setViewportSize({width,height:850});
+    const [panel,field,button]=await Promise.all([card.boundingBox(),name.boundingBox(),submit.boundingBox()]);
+    expect(panel.width).toBeLessThanOrEqual(700);
+    expect(Math.abs(button.width-field.width)).toBeLessThan(2);
+    expect(field.height).toBeCloseTo(40,0);
+    expect((await card.getByRole('link',{name:'Sign In'}).boundingBox()).y).toBeLessThan(field.y-28);
+    await expect(card.getByRole('heading')).toHaveCSS('text-transform','none');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:testInfo.outputPath('signup-'+width+'.png'),fullPage:true});
+  }
+  await name.fill('Sample_Player');
+  await expect(name).toHaveCSS('outline-color','rgb(202, 16, 51)');
+  await email.fill('invalid');
+  await password.fill('abc');
+  await expect(card.getByRole('meter')).toHaveAttribute('aria-valuetext','Too short');
+  await password.fill('A summer night in May');
+  await expect(card.getByRole('meter')).toHaveAttribute('aria-valuetext','Strong');
+  await expect(card.locator('#signup-strength')).toHaveCSS('color','rgb(95, 208, 156)');
+  await confirm.fill('A different password');
+  await expect(confirm).toHaveAttribute('aria-invalid','true');
+  await expect(card.getByText('Passwords do not match.')).toBeVisible();
+  await submit.click();
+  await expect(email).toBeFocused();
+  await email.fill('member@example.test');
+  await submit.click();
+  await expect(confirm).toBeFocused();
+  await confirm.fill('A summer night in May');
+  await expect(card.getByText('Passwords match.')).toBeVisible();
+  await password.fill('Changed since confirming');
+  await expect(confirm).toHaveAttribute('aria-invalid','true');
+  await confirm.fill('Changed since confirming');
+  await expect(confirm).toHaveAttribute('aria-invalid','false');
+  expect(requests).toEqual([]);
+  await submit.click();
+  await expect(page.getByRole('heading',{name:'Save your recovery code'})).toBeVisible();
+  expect(requests).toEqual([{path:'/api/auth/register',data:{
+    username:'Sample_Player',email:'member@example.test',password:'Changed since confirming',confirmPassword:'Changed since confirming'
+  }}]);
+  const proceed=page.getByRole('button',{name:'Continue'});
+  await expect(proceed).toBeDisabled();
+  await page.getByLabel('I saved my recovery code.').check();
+  await proceed.click();
+  await expect(page).toHaveURL(destination);
+});
+
+test('sign-up keeps configured Turnstile, sign-in, recovery and the local return path',async({page})=>{
+  test.setTimeout(75000);
+  await page.setViewportSize({width:390,height:844});
+  const requests=await registrationPage(page,{security:true});
+  await page.addInitScript(()=>{
+    window.turnstile={
+      render(box,config){
+        const token=document.createElement('input');
+        token.type='hidden';
+        token.name='cf-turnstile-response';
+        box.append(token);
+        window.completeCheck=()=>{token.value='test-token';config.callback(token.value);};
+        window.expireCheck=config['expired-callback'];
+        box.dataset.action=config.action;
+        return 'test-widget';
+      },remove(){}
+    };
+  });
+  await page.goto('/account/?next=%2Fdecks%2F');
+  await page.getByRole('link',{name:'Sign Up'}).click();
+  await page.getByRole('button',{name:'Sign up with Email'}).click();
+  const security=page.locator('#registration-security');
+  await expect(security).toBeVisible();
+  await expect(security.locator('.security-widget')).toHaveAttribute('data-action','register');
+  const create=page.getByRole('button',{name:'Create my Account'});
+  await expect(create).toBeDisabled();
+  await page.evaluate(()=>window.completeCheck());
+  await expect(create).toBeEnabled();
+  await page.evaluate(()=>window.expireCheck());
+  await expect(create).toBeDisabled();
+  await page.getByRole('link',{name:'Sign In',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Sign In'})).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('next')).toBe('/decks/');
+  await page.getByRole('button',{name:'Sign in with Email'}).click();
+  await expect(security.locator('.security-widget')).toHaveAttribute('data-action','login');
+  await page.getByRole('button',{name:'Forgot your password?'}).click();
+  await expect(page.getByLabel('Recovery code')).toBeVisible();
+  await expect(security.locator('.security-widget')).toHaveAttribute('data-action','recover');
+  await page.getByRole('button',{name:'Back to login'}).click();
+  await expect(page.getByRole('heading',{name:'Sign In'})).toBeVisible();
+  expect(requests).toEqual([]);
+  await page.getByRole('link',{name:'Sign Up'}).click();
+  await page.getByRole('button',{name:'Sign up with Email'}).click();
+  await expect(security.locator('.security-widget')).toHaveAttribute('data-action','register');
+  await page.locator('#signup-name').fill('TestAccount');
+  await page.locator('#signup-email').fill('test@example.test');
+  await page.locator('#signup-password').fill('Sample registration password');
+  await page.locator('#signup-confirm').fill('Sample registration password');
+  await page.evaluate(()=>window.completeCheck());
+  await create.click();
+  await expect(page.getByRole('heading',{name:'Save your recovery code'})).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0].data['cf-turnstile-response']).toBe('test-token');
+});
+
+test('sign-in options show available providers and preserve the destination on desktop and mobile',async({page},testInfo)=>{
+  test.setTimeout(75000);
+  await registrationPage(page,{providers:{google:true,apple:true}});
+  const next='/forums/topic/13?reply=21#reply-21';
+  const panel=page.locator('#auth-choices');
+  for(const [provider,mode] of [['google','login'],['apple','register']]){
+    await page.goto('/account/?mode='+mode+'&next='+encodeURIComponent(next));
+    const buttons=panel.locator('[data-provider]');
+    await expect(buttons).toHaveText(mode==='register'
+      ?['Sign up with Email','Sign up with Google','Sign Up With Apple']
+      :['Sign in with Email','Sign in with Google','Sign In With Apple']);
+    await expect(buttons.nth(1)).toBeEnabled();
+    await expect(buttons.nth(2)).toBeEnabled();
+    await expect(buttons.locator('svg')).toHaveCount(3);
+    for(const width of mode==='login'?[320,390,800,1280]:[390]){
+      await page.setViewportSize({width,height:844});
+      const rect=await panel.boundingBox();
+      expect(rect.width).toBeLessThanOrEqual(470);
+      expect(Math.abs(rect.x+rect.width/2-width/2)).toBeLessThan(1);
+      const rows=await buttons.evaluateAll(items=>items.map(i=>i.getBoundingClientRect().toJSON()));
+      for(const row of rows.slice(1)){
+        expect(row.x).toBe(rows[0].x);
+        expect(row.width).toBe(rows[0].width);
+      }
+      expect(rows[1].y-rows[0].y-rows[0].height).toBeCloseTo(12,0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+      await page.screenshot({path:testInfo.outputPath('providers-'+mode+'-'+width+'.png'),fullPage:true});
+    }
+    await panel.locator('[data-provider='+provider+']').click();
+    await expect(page).toHaveURL(/\/api\/auth\/oauth\/start\?/);
+    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({provider,next});
+  }
+});
+
+test('sign-in options handle unavailable providers and still allow email login',async({page})=>{
+  test.setTimeout(60000);
+  const requests=await registrationPage(page,{providers:{google:true,apple:false}});
+  await page.route('**/api/auth/providers',route=>route.abort());
+  await page.route('**/decks/?*',route=>route.fulfill({contentType:'text/html',body:'Deck builder'}));
+  await page.goto('/account/?next='+encodeURIComponent('/decks/?view=builder'));
+  const panel=page.locator('#auth-choices');
+  await expect(panel.getByRole('status')).toContainText('Could not load');
+  await expect(panel.getByRole('button',{name:'Sign in with Email'})).toBeEnabled();
+  await expect(panel.getByRole('button',{name:'Sign in with Google'})).toBeDisabled();
+  await page.unroute('**/api/auth/providers');
+  await panel.getByRole('button',{name:'Try again'}).click();
+  await expect(panel.getByRole('status')).toContainText('Apple is currently unavailable.');
+  await expect(panel.getByRole('button',{name:'Sign in with Google'})).toBeEnabled();
+  await expect(panel.getByRole('button',{name:'Sign In With Apple'})).toBeDisabled();
+  await panel.getByRole('button',{name:'Sign in with Email'}).click();
+  await page.getByLabel('Username or email').fill('tester@example.test');
+  await page.getByLabel('Password',{exact:true}).fill('Chosen password');
+  await page.getByRole('button',{name:'Sign In',exact:true}).click();
+  await expect(page).toHaveURL('/decks/?view=builder');
+  expect(requests).toEqual([{path:'/api/auth/login',data:{username:'tester@example.test',password:'Chosen password'}}]);
+});
+
+test('first provider sign-up requests only the public name before recovery and redirects locally',async({page})=>{
+  await registrationPage(page);
+  const delivered=[];
+  await page.route('**/api/auth/oauth/pending',route=>route.fulfill({json:{provider:'apple'}}));
+  await page.route('**/api/auth/oauth/complete',route=>{
+    delivered.push(route.request().postDataJSON());
+    return route.fulfill({status:201,json:{ok:true,recoveryCode:'example-code',next:'/decks/?view=public'}});
+  });
+  await page.route('**/decks/?*',route=>route.fulfill({contentType:'text/html',body:'Public decks'}));
+  await page.goto('/account/?mode=oauth');
+  await expect(page.getByRole('heading',{name:'Finish Sign Up'})).toBeVisible();
+  await expect(page.locator('#signup').getByRole('link',{name:'Sign In',exact:true})).toHaveAttribute('href','/account/?mode=login');
+  await expect(page.locator('#credentials-form input')).toHaveCount(1);
+  await page.getByRole('textbox',{name:'Display Name'}).fill('Sample_Player');
+  await page.getByRole('button',{name:'Create my Account'}).click();
+  await page.getByLabel('I saved my recovery code.').check();
+  await page.getByRole('button',{name:'Continue'}).click();
+  await expect(page).toHaveURL('/decks/?view=public');
+  expect(delivered).toEqual([{username:'Sample_Player'}]);
+});
+
+test('sign-in options respect setup and do not assume a provider succeeded after cancellation or expiry',async({page})=>{
+  test.setTimeout(60000);
+  await registrationPage(page);
+  await page.goto('/account/?mode=register&oauth=error');
+  await expect(page.getByRole('alert')).toContainText('Sign-in did not finish');
+  await expect(page.locator('#provider-status')).toHaveText('Google and Apple are currently unavailable.');
+  await expect(page.locator('[data-provider=google]')).toBeDisabled();
+  await expect(page.locator('[data-provider=apple]')).toBeDisabled();
+  await page.goto('/account/?mode=oauth');
+  await expect(page.getByRole('alert')).toContainText('could not be confirmed');
+  await page.goto('/account/?mode=register#setup=example-setup');
+  await expect(page.getByRole('textbox',{name:'Display Name'})).toBeVisible();
+  await expect(page.locator('[data-provider]')).toHaveCount(0);
+  await page.getByRole('link',{name:'Sign In'}).click();
+  await expect(page).toHaveURL(/#setup=example-setup$/);
+  await expect(page.getByLabel('Username or email')).toBeVisible();
+});

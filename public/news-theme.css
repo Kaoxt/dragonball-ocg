@@ -347,15 +347,15 @@
     position:relative;isolation:isolate;
     display:inline-flex;align-items:center;justify-content:center;gap:.625em;
     width:min(43vw,clamp(12rem,20.2vw,19rem));min-width:min(9.25rem,100%);
-    min-height:48px;padding:10px;white-space:nowrap;border-radius:var(--action-radius);
+    min-height:48px;padding:10px;white-space:nowrap;
     color:#fff;filter:drop-shadow(3px 3px 0 var(--news-red));
     font:900 1rem/1.25 "M PLUS 1 Heading",var(--font-ui),sans-serif;
     text-align:center;text-decoration:none;text-shadow:none;text-transform:none;
   }
-  /* Keep the red offset shadow on the rounded black button face. */
+  /* Clip only the black face so the hit area and focus ring stay rectangular. */
   .latest-all-news::before {
     content:"";position:absolute;inset:0;z-index:-1;background:#000;
-    border-radius:inherit;
+    clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
   }
   .latest-all-news::after {
     content:"";flex:none;width:.5em;height:.75em;background:currentColor;

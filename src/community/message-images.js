@@ -1,4 +1,5 @@
 import { forumHandle, selfMember, limitForumWrites, IssueError } from './forum.js';
+import { MESSAGE_IMAGE_LIMIT, messageImageCount } from './forum-messages.js';
 import { readForumJpeg } from './forum-images.js';
 import { API_SECURITY_HEADERS } from './security.js';
 
@@ -50,8 +51,8 @@ export function messageImageRequest(request, env) {
     await expireDrafts(db,bucket);
     const id=crypto.randomUUID();
     const result=db.prepare(`INSERT INTO forum_message_images(id,owner_id,size,created_at)
-      SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM forum_message_images WHERE owner_id=?)<2000`)
-      .bind(id,member.id,bytes.length,new Date().toISOString(),member.id).run();
+      SELECT ?,?,?,? WHERE (${messageImageCount})<?`)
+      .bind(id,member.id,bytes.length,new Date().toISOString(),member.id,MESSAGE_IMAGE_LIMIT).run();
     if(!result.meta.changes)throw new IssueError('Your image upload limit has been reached.',409);
     try {
       await bucket.put(key(id),bytes,{httpMetadata:{contentType:'image/jpeg'}});

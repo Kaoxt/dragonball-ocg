@@ -3,7 +3,7 @@ import {canReopenIssue, issueCategoryFlag, issueReportIds, issueStatus, reopenIs
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
 import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForumMember } from './forum-permissions.js';
 import { reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
-import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder } from './forum-messages.js';
+import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder, messageAvailability } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
 import { NEWS_CATEGORIES } from '../../public/forum/format.js';
@@ -397,10 +397,11 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     await readReport(db,session.id,id(data.id));
     return reply({ok:true});
   }
-  if(['messageSend','messagesRead','messageOptions','messageBulk','messageFolder'].includes(action)){
+  if(['messageSend','messagesRead','messageOptions','messageBulk','messageFolder','messageAvailability'].includes(action)){
     const member=await ensureMember(db,session,context.env,data.profileId);
     if(member.banned)throw new IssueError('Messaging is disabled for this account.',403);
-    if((action==='messageBulk'||action==='messageFolder'||data.expectedMemberId!==undefined)&&data.expectedMemberId!==member.id)throw new IssueError('Account changed. Reload your messages.',409);
+    if((['messageBulk','messageFolder','messageAvailability'].includes(action)||data.expectedMemberId!==undefined)&&data.expectedMemberId!==member.id)throw new IssueError('Account changed. Reload your messages.',409);
+    if(action==='messageAvailability')return reply(messageAvailability(db,member,data));
     if(action==='messageSend'){await limitForumWrites(db,session.id,'messages',20,60);return reply(await sendMessage(db,member,data),201);}
     if(action==='messageBulk')messageBulk(db,member,data);
     else if(action==='messageFolder'){

@@ -55,7 +55,11 @@ export default {
       u.pathname === '/api/decks' || u.pathname === '/api/forum' || u.pathname.startsWith('/api/forum/images') || u.pathname.startsWith('/api/forum/message-images') || u.pathname.startsWith('/api/auth/') || u.pathname.startsWith('/api/avatars/');
     if (communityRoute) {
       if (profileCover ? !['GET','HEAD'].includes(req.method) : !['GET','POST'].includes(req.method)) return json({error:'Method not allowed.'},405);
-      if ((req.method === 'POST' || (arenaLobby && req.headers.has('Origin'))) && req.headers.get('Origin') !== u.origin)
+      // Apple returns the authorization code via a cross-site form POST.
+      // The callback also verifies a single-use, browser-bound state.
+      const appleCallback = req.method === 'POST' && u.pathname === '/api/auth/oauth/callback/apple' &&
+        req.headers.get('Origin') === 'https://appleid.apple.com';
+      if (!appleCallback && (req.method === 'POST' || (arenaLobby && req.headers.has('Origin'))) && req.headers.get('Origin') !== u.origin)
         return json({error:'Same-origin requests only.'},403);
       const ip = req.headers.get('CF-Connecting-IP') || 'local';
       if (env.COMMUNITY_LIMITER && !(await env.COMMUNITY_LIMITER.limit({key:ip})).success) return json({error:'Too many requests. Please try again shortly.'},429,{'Retry-After':'60'});
