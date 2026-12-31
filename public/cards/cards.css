@@ -153,7 +153,7 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
 #cards-page #cards-page-title img{display:block;width:100%;height:auto}
 #cards-page .collection-brand{flex-basis:228px}
 #cards-page .collection-brand img{width:100%;height:auto;max-height:100%;max-width:100%}
-#cards-page .card-total{display:flex;align-items:baseline;gap:6px;margin-top:9px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
+#cards-page .card-total{order:1;margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;margin-top:9px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
 #cards-page #card-count{font:700 26px/1 'Barlow Condensed',sans-serif;color:white;font-variant-numeric:tabular-nums}
 /* Keep the full page range announced on pagination. */
 #cards-page :is(.visually-hidden,.results-bar){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
