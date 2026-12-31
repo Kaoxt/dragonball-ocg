@@ -2964,6 +2964,40 @@ test('message subjects are private, searchable and respect each participant’s 
   assert.doesNotMatch(JSON.stringify(await history('bob')),/Saiyan/);
 });
 
+test('conversation headings match the inbox outside the current page and after one-sided deletion',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  for(const who of ['alice','bob','carol'])await f.register(who);
+  const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+  const send=(sender,peer,body,subject='')=>db.prepare(`INSERT INTO forum_messages(sender_id,recipient_id,body,subject,created_at)
+    VALUES(?,?,?,?,'2026-12-31')`).bind(sender,peer,body,subject).run().meta.last_row_id;
+  const history=async(who,member,params={})=>(await f.forum(who,null,{view:'messages',member,...params})).data;
+  const inbox=async()=>(await f.forum('bob',null,{view:'messages'})).data.conversations[0];
+  const opening='A question about an older deck. '.repeat(8);
+  send(a,b,opening);
+  for(let i=1;i<=51;i++)send(b,a,'Old reply '+i);
+  const page=await history('bob',a);
+  assert.equal(page.hasMore,true);
+  assert.equal(page.messages[0].body,'Old reply 2');
+  assert.equal(page.subject,'');
+  assert.equal(page.first_body,opening.slice(0,160));
+  assert.equal(page.first_body,(await inbox()).first_body);
+  assert.equal((await history('carol',a)).first_body,'');
+  send(b,a,'Second opener','Previous subject');
+  const last=send(a,b,'Third opener','Latest subject');
+  send(b,a,'Fresh reply');
+  const earlier=await history('bob',a,{before:page.messages[0].id});
+  assert.equal(earlier.subject,'Latest subject');
+  assert.equal(earlier.first_body,page.first_body);
+  assert.equal((await f.forum('bob',{action:'messageOptions',member:a,deleteThrough:last})).status,200);
+  const current=await history('bob',a);
+  assert.equal(current.subject,'');
+  assert.equal(current.first_body,'Fresh reply');
+  assert.equal(current.first_body,(await inbox()).first_body);
+  const theirs=await history('alice',b);
+  assert.equal(theirs.subject,'Latest subject');
+  assert.equal(theirs.first_body,page.first_body);
+});
+
 test('private attachments must be distinct, owned, ready, recent and atomically bound to one message',async()=>{
   const f=await fixture(),db=f.env.DB;
   for(const who of ['alice','bob','carol'])await f.register(who);

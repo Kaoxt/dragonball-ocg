@@ -45,9 +45,7 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 #messenger .pm-back svg {margin-inline-start:-6px}
 #messenger .pm-options svg {margin-inline-end:-4px}
 .pm-options[aria-expanded=true] svg {transform:rotate(180deg)}
-#messenger .pm-overview h2 {font-size:clamp(22px,3vw,26px)}
-#messenger .pm-overview h2 a {color:inherit;font:inherit;text-decoration:none}
-#messenger .pm-overview h2 a:hover {text-decoration:underline}
+#messenger .pm-overview h2 {font-size:clamp(22px,3.5vw,28px)}
 .pm-count {justify-content:flex-start;gap:6px;font-size:13px;color:var(--issue-muted);margin-top:8px;line-height:1.5}
 .pm-count svg {width:15px;flex:none;fill:currentColor}
 .pm-members {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px;max-width:540px}
@@ -59,7 +57,7 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-person strong,.pm-summary strong {font-size:14px;line-height:1.35;font-weight:600}
 .pm-person small,.pm-activity {font-size:12px;line-height:1.4;font-weight:400;color:var(--issue-muted)}
 #messenger .pm-feedback:not(:empty) {margin-top:14px;font-size:13px}
-#messenger #message-thread {margin:var(--pm-gap) 0 0;max-height:65vh;max-height:65dvh;overflow-y:auto}
+#messenger #message-thread {margin:var(--pm-gap) 0 0;max-height:none;overflow:visible}
 .pm-message {padding:0 var(--pm-pad) 4px}
 .pm-message+.pm-message {margin-top:var(--pm-gap)}
 .pm-byline {
@@ -269,7 +267,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
 #messenger #pm-compose [data-status]:not(:empty) {margin-top:10px;font-size:13px}
 .pm-send {display:flex;justify-content:center;padding:16px;background:#15181c}
 #messenger .pm-send button {min-width:124px;min-height:44px}
-#messenger .pm-subject {margin-top:16px;font-size:17px}
+#messenger .pm-earlier-subject {margin-top:16px;font-size:17px}
 .pm-images:not(:empty) {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 #messenger .pm-images :is(a,button) {
   display:block;position:relative;background:#101114;padding:0;min-height:0;box-shadow:none;

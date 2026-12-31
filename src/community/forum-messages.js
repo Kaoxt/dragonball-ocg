@@ -86,11 +86,18 @@ export async function messageView(db, me, q) {
   const pair=pairParams(me.id,peer);
   const [self,conversation,history]=await db.batch([
    db.prepare(`SELECT ${profileFields} FROM forum_members m ${profileJoins} WHERE m.id=?`).bind(me.id),
-   db.prepare(`SELECT ${profileFields},m.banned,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
-     (SELECT MAX(id) FROM forum_messages WHERE ${visiblePair}) AS latestId,
-     (SELECT subject FROM forum_messages WHERE ${visiblePair} AND subject!='' ORDER BY id DESC LIMIT 1) AS subject
-     FROM forum_members m ${profileJoins}
-     LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=m.id WHERE m.id=?`).bind(...pair,...pair,me.id,peer),
+   // Match the inbox heading across every page. Apply this member's deletion
+   // cutoff to both the latest subject and the legacy first-message preview.
+   db.prepare(`WITH visible AS (
+     SELECT MIN(id) AS first_id,MAX(id) AS latest_id,MAX(CASE WHEN subject!='' THEN id END) AS subject_id
+     FROM forum_messages WHERE ${visiblePair}
+   )
+   SELECT ${profileFields},m.banned,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
+     v.latest_id AS latestId,heading.subject,substr(first.body,1,160) AS first_body
+     FROM forum_members m ${profileJoins} CROSS JOIN visible v
+     LEFT JOIN forum_messages first ON first.id=v.first_id
+     LEFT JOIN forum_messages heading ON heading.id=v.subject_id
+     LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=m.id WHERE m.id=?`).bind(...pair,me.id,peer),
    db.prepare(`SELECT id,sender_id,subject,body,created_at,read_at,
      (SELECT json_group_array(id) FROM forum_message_images
        WHERE message_id=forum_messages.id AND ready=1 AND owner_id=forum_messages.sender_id) AS attachments
@@ -98,9 +105,9 @@ export async function messageView(db, me, q) {
      WHERE ${visiblePair} AND id<? ORDER BY id DESC LIMIT 51`).bind(...pair,before)
   ]);
   if(!conversation.results.length)throw new IssueError('Member not found.',404);
-  const {folder,muted,latestId,subject,...member}=conversation.results[0],rows=history.results;
+  const {folder,muted,latestId,subject,first_body,...member}=conversation.results[0],rows=history.results;
   const messages=rows.slice(0,50).reverse().map(row=>({...row,attachments:JSON.parse(row.attachments)}));
-  return {member,me:self.results[0],folder,muted:!!muted,latestId,subject:subject||'',messages,hasMore:rows.length>50,myMemberId:me.id};
+  return {member,me:self.results[0],folder,muted:!!muted,latestId,subject:subject||'',first_body:first_body||'',messages,hasMore:rows.length>50,myMemberId:me.id};
  }
  const folder=q.get('folder')??'inbox';
  if(folder!=='all'&&!folders.includes(folder))throw new IssueError('Invalid message folder.');

@@ -242,19 +242,18 @@ function bindInbox(root,data,folder,options,current,refresh){
 }
 
 function conversation(data,back){
-  const peer=data.member;
   return `<section class="pm-overview">
     <div class="pm-tools">
       <a class="pm-action pm-back" href="${back}">${icon('back')}Message List</a>
       <button type="button" class="pm-action pm-options" aria-haspopup="dialog" aria-expanded="false" ${data.latestId?'':'disabled'}>Options ${icon('down')}</button>
     </div>
-    <h2>Conversation with <a href="${profile(peer.member_id)}">${esc(peer.author)}</a></h2>
+    <h2 class="pm-subject"></h2>
     <div class="pm-count">${icon('person')}2 members in this conversation (including you)</div>
     <div class="pm-members"></div>
     <div class="pm-feedback" role="status"></div>
   </section>
   <div id="message-thread" aria-label="Private messages" role="log" aria-live="polite"></div>
-  ${peer.banned?'<p class="pm-empty">This member cannot receive messages.</p>':`
+  ${data.member.banned?'<p class="pm-empty">This member cannot receive messages.</p>':`
   <form id="reply-form" data-private-message class="issue-form forum-reply-form is-compact" aria-label="Private reply">
     <div class="forum-reply-field">
       <span class="forum-reply-icon">${icon('chat')}</span>
@@ -601,7 +600,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     send.disabled=!!form.dataset.busy||!body.trim()||!input.validity.valid;
   }
   bindOptions(root,data,current,write);
-  const people=root.querySelector('.pm-members');
+  const people=root.querySelector('.pm-members'),heading=root.querySelector('.pm-subject');
   let lastIds,version=0;
   function show(result){
     data.messages=result.messages;
@@ -610,7 +609,12 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     people.innerHTML=participants(data);
     const ids=data.messages.map(m=>m.id).join(',');
     if(ids===lastIds)return;
-    const atBottom=lastIds===undefined||thread.scrollHeight-thread.scrollTop-thread.clientHeight<60;
+    // The latest subject may be on another page. Keep earlier topic changes
+    // visible inline when two members have used Compose more than once.
+    const latest=data.messages.findLast(row=>row.subject);
+    const subject=result.subject||latest?.subject;
+    const opening=excerpt(result.first_body||'').split('\n')[0];
+    heading.textContent=subject||(opening.length>160?opening.slice(0,159)+'…':opening)||'Conversation with '+data.member.author;
     lastIds=ids;
     const pages=(result.hasMore?`<a href="${link}&before=${data.messages[0].id}">Older messages</a>`:'')+
       (before?`<a href="${link}">Latest messages</a>`:'');
@@ -625,7 +629,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
             <div class="forum-action-menu"><button type="button" data-copy="${row.id}">Copy message</button></div>
           </details>
         </div>
-        ${row.subject?`<h3 class="pm-subject">${esc(row.subject)}</h3>`:''}
+        ${row.subject&&(row.id!==latest?.id||row.subject!==subject)?`<h3 class="pm-earlier-subject">${esc(row.subject)}</h3>`:''}
         <div class="forum-rich">${rich(row.body)}</div>
         ${attachments(row.attachments)}
         ${form?quoteControls(row,'message'):''}
@@ -633,7 +637,6 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     }).join('');
     thread.innerHTML=(pages?'<div class="pm-pages">'+pages+'</div>':'')+(messages||'<p class="pm-empty">Start your conversation below.</p>');
     quoting?.bindButtons();
-    if(atBottom)thread.scrollTop=thread.scrollHeight;
   }
   thread.onclick=async e=>{
     const button=e.target.closest('[data-copy]');
@@ -680,7 +683,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
         if(before){location.hash=link;return;}
         try{
           await refresh();
-          thread.scrollTop=thread.scrollHeight;
+          if(current())thread.lastElementChild?.scrollIntoView({block:'nearest'});
         }catch{form.querySelector('[data-status]').textContent='Message sent. Reload to see the latest replies.';}
       });
       validate();
@@ -699,7 +702,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
   return async()=>{
     try{
       await refresh();
-      thread.scrollTop=thread.scrollHeight;
+      if(current())thread.lastElementChild?.scrollIntoView({block:'nearest'});
     }catch{
       if(current())root.querySelector('.pm-feedback').textContent='Message sent. Reload to see the latest replies.';
     }

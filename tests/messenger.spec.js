@@ -186,8 +186,8 @@ test('compose opens a private conversation with forum typography and supports qu
   await dialog.getByRole('button',{name:'Send',exact:true}).click();
   await expect(page).toHaveURL(/#messages\?member=peer$/);
   await expect(dialog).toBeHidden();
-  const heading=page.locator('#forum-content h2').filter({hasText:'Shine'});
-  const name=heading.getByRole('link',{name:'Shine',exact:true});
+  const heading=page.locator('.pm-overview h2');
+  const name=page.locator('.pm-members a strong').filter({hasText:'Shine'});
   const font=await page.locator('.forum-shell').evaluate(el=>getComputedStyle(el).fontFamily);
   for(const el of [heading,name]){
     await expect(el).toHaveCSS('font-family',font);
@@ -195,7 +195,8 @@ test('compose opens a private conversation with forum typography and supports qu
     await expect(el).toHaveCSS('transform','none');
   }
   await expect(name).toHaveText('Shine');
-  await expect(page.locator('.pm-subject')).toHaveText('Battle plans');
+  await expect(heading).toHaveText('Battle plans');
+  await expect(page.getByText('Battle plans',{exact:true})).toHaveCount(1);
   await expect.poll(()=>posts).toContainEqual({action:'messagesRead',member:'peer',expectedMemberId:'reader',through:18});
   const message=page.locator('article').filter({hasText:'Play a match tonight?'});
   await expect(message).toHaveCSS('background-image',/repeating-linear-gradient/);
@@ -341,6 +342,31 @@ test('mobile options update notifications and folders, and require confirmation 
   await expect(folder).toBeVisible();
   await expect(peer).toHaveCount(0);
   expect(updates().at(-1)).toEqual({action:'messageOptions',member:'peer',expectedMemberId:'reader',deleteThrough:17});
+  await fitsScreen(page);
+});
+
+test('conversation subjects survive paging and messages scroll with the whole page',async({page})=>{
+  await mockMessenger(page);
+  const subject='League <questions> & answers';
+  const member={member_id:'peer',author:'Shine'},me={member_id:'reader',author:'Reader'};
+  const messages=Array.from({length:15},(_,i)=>({
+    id:i+1,sender_id:'peer',body:'Message '+i,created_at:'2026-12-24T12:00:00Z',read_at:'2026-12-25T12:00:00Z'
+  }));
+  messages[0].subject='Earlier discussion';
+  await page.route('**/api/forum?*view=messages',route=>route.fulfill({json:{
+    member,me,myMemberId:'reader',folder:'inbox',latestId:70,subject,messages
+  }}));
+  await page.goto('/forums/#messages?member=peer&before=16');
+  await expect(page.locator('.pm-overview h2')).toHaveText(subject);
+  await expect(page.locator('.pm-earlier-subject')).toHaveText('Earlier discussion');
+  const thread=page.locator('#message-thread');
+  await expect(thread).toHaveCSS('overflow-y','visible');
+  await expect(thread).toHaveCSS('max-height','none');
+  await expect(page.getByText('Latest messages')).toBeVisible();
+  await expect(page.locator('.pm-overview')).toBeInViewport();
+  await thread.locator('article').last().scrollIntoViewIfNeeded();
+  await expect(page.locator('.pm-overview')).not.toBeInViewport();
+  expect(await thread.evaluate(el=>el.scrollTop)).toBe(0);
   await fitsScreen(page);
 });
 
