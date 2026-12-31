@@ -255,6 +255,7 @@ test('Ally inspector can attack, pays Ally stages, and waits for the opponent',a
   await Promise.all(run.pages.map(async page=>{
    const art=page.locator('#arena-play-reveal[data-combat=attack] #arena-play-reveal-image');
    await expect(art).toBeVisible();
+   await expect(page.locator('#arena-combat-notice')).not.toHaveAttribute('data-kind','attack');
    await expect(art).toHaveAttribute('src',/saiyan-171-raditz/);
   }));
   await expect(guest.locator('#combat-response')).toBeVisible();expect(run.game.players[0].zones.allies[0].stages).toBe(2);expect(run.game.players[0].stages).toBe(1);expect(run.game.players[1].zones.deck).toHaveLength(40);
@@ -306,6 +307,101 @@ test('discard and banishment fly to their own piles for both seats',async({brows
  } finally {await run.close();}
 });
 
+async function expectDockedTab(page) {
+ const notice=page.locator('#arena-effect-notice');
+ await expect(notice.locator('.effect-content')).toBeHidden();
+ await expect(notice.locator('#arena-effect-title')).toHaveText('');
+ await expect(notice.locator('svg')).toBeInViewport({ratio:.99});
+ const panel=await notice.boundingBox(),mat=await page.locator('.shared-playmat').boundingBox();
+ // Only the colored end should extend onto the mat, even when the mat is inset.
+ expect(panel.x+panel.width-mat.x).toBeCloseTo(panel.width*.105,0);
+ return panel;
+}
+
+test('a public Drill slides onto both mats during Planning without a second phase title',async({browser,baseURL})=>{
+ const drill=card('frieza-065-red-energy-defense-drill');
+ const run=await clients(browser,baseURL,g=>{
+  g.turn=1;g.phase='Planning';g.players[1].zones.hand=[drill];
+ });
+ try {
+  await Promise.all(run.pages.map(pauseArenaClock));
+  const docked=await Promise.all(run.pages.map(expectDockedTab));
+  act(run.game,1,{type:'play',uid:drill.uid});run.broadcast();
+  await Promise.all(run.pages.map(async(page,seat)=>{
+   const activity=page.locator('#arena-effect-notice');
+   await expect(activity).toBeVisible();
+   await expect(activity).toHaveAttribute('data-side',seat===1?'self':'opponent');
+   await expect(activity.locator('#arena-effect-title')).toHaveText(drill.name);
+   await expect(activity.locator('#arena-effect-detail')).toContainText('-1 life card');
+   await expect(page.locator('#arena-phase-notice')).toBeHidden();
+   await expect(page.locator('#arena-combat-notice')).toBeHidden();
+   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
+   await expect(activity).toHaveCSS('pointer-events','none');
+   const motion=await activity.evaluate(node=>{
+    const [slide]=node.getAnimations();
+    slide.pause();
+    const positions=[0,100,3700,3800,450].map(t=>{
+     slide.currentTime=t;
+     return node.querySelector('svg').getBoundingClientRect().x;
+    });
+    return positions;
+   });
+   const [start,enter,leave,end,open]=motion;
+   expect(start).toBeCloseTo(end,0);
+   for(const mid of [enter,leave]) {
+    expect(mid).toBeGreaterThan(start);
+    expect(mid).toBeLessThan(open);
+   }
+   const panel=await activity.boundingBox(), mat=await page.locator('.shared-playmat').boundingBox();
+   expect(Math.abs(panel.x-mat.x)).toBeLessThan(2);
+   expect(panel.height).toBeCloseTo(docked[seat].height,0);
+   expect(panel.y).toBeLessThan(mat.y+mat.height*.25);
+   expect(panel.x+panel.width).toBeLessThan(mat.x+mat.width);
+   await page.clock.fastForward(3900);
+   await expectDockedTab(page);
+   await expect(activity).toHaveAttribute('data-side',seat===1?'self':'opponent');
+  }));
+  act(run.game,1,{type:'undo'});run.broadcast();
+  for(const page of run.pages) await expectDockedTab(page);
+  expect(run.errors).toEqual([]);
+ } finally {await run.close();}
+});
+
+async function checkActionCaption(page,kind,name,detail) {
+ const caption=page.locator(`#arena-play-reveal[data-combat="${kind}"] .arena-play-reveal-caption`);
+ const word=caption.locator('svg #arena-action-word');
+ await expect(word).toHaveText(kind.toUpperCase());
+ await expect(word).toBeVisible();
+ await expect(caption.locator('#arena-play-reveal-name')).toHaveText(name);
+ await expect(caption.locator('#arena-play-reveal-destination')).toHaveText(detail);
+ // A 1px accessibility-only caption can still pass Playwright's visibility check.
+ // Inspect layout dimensions, independent of the entrance animation's transform.
+ for(const el of [caption,caption.locator('#arena-play-reveal-name'),caption.locator('#arena-play-reveal-destination')]){
+  await expect(el).toBeVisible();
+  await expect(el).toHaveCSS('clip-path','none');
+  expect(await el.evaluate(node=>node.offsetWidth>1 && node.offsetHeight>1)).toBe(true);
+ }
+}
+
+async function checkDiskPlay(page,mine) {
+ const cue=page.locator('#arena-combat-notice'), activity=page.locator('#arena-effect-notice');
+ await expect(cue).toBeHidden();
+ await expect(activity.locator('#arena-effect-title')).toHaveText('Red Energy Disk');
+ await expect(activity).toHaveAttribute('data-side',mine?'self':'opponent');
+ await expect(activity).toBeVisible();
+ const strip=page.locator('#turn-bar .phase-strip');
+ await expect(strip.locator('.phase-current .phase-name')).toHaveText('Combat');
+ await expect(strip.locator('.phase-action .phase-intent')).toHaveText('Defense');
+ await expect(strip).toHaveAttribute('data-actor',mine?'opponent':'self');
+ // Hand attacks use the defender's existing response panel instead of a second reveal.
+ if(mine) await checkActionCaption(page,'attack','Red Energy Disk',/^Damage · /);
+ else {
+  await expect(page.locator('#combat-response-name')).toHaveText('Red Energy Disk');
+  await expect(page.locator('#combat-response-name')).toBeVisible();
+ }
+ await expect(cue).not.toHaveAttribute('data-kind','attack');
+}
+
 for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before either client shows the attack',async({browser,baseURL})=>{
  const attacking = card('frieza-005-red-energy-disk');
  const run = await clients(browser,baseURL,g=>{
@@ -319,7 +415,7 @@ for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before ei
   await Promise.all(run.pages.map(async(page,seat)=>{
    const cue=page.locator('#arena-combat-notice');
    await expect(cue).toBeVisible();
-   await expect(cue.locator('strong')).toHaveText('Entering Combat');
+   await expect(cue.locator('strong')).toHaveText('Combat Step');
    await expect(cue.locator('span')).toHaveText(name);
    await expect(cue).toHaveAttribute('data-side',owner===seat?'self':'opponent');
    expect(await cue.evaluate(el=>el.closest('.shared-playmat')!==null)).toBe(true);
@@ -329,23 +425,18 @@ for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before ei
   }));
   // Another client can send the first attack even while this browser is reading the declaration.
   act(run.game,owner,{type:'attack',uid:attacking.uid,from:'hand'});run.broadcast();
-  await Promise.all(run.pages.map(async (page,seat)=>{
-   const cue=page.locator('#arena-combat-notice');
-   await expect(cue).toHaveAttribute('data-kind','attack');
-   await expect(cue.locator('strong')).toHaveText(/energy\s+attack/i);
-   await expect(cue.locator('span')).toHaveText('Red Energy Disk');
-   await expect(cue).toBeHidden();
-   if(seat===owner) await expect(page.locator('#arena-play-reveal-name')).toHaveText('Red Energy Disk');
-  }));
+  await Promise.all(run.pages.map((page,seat)=>checkDiskPlay(page,seat===owner)));
   const defender=run.pages[1-owner];
   await defender.reload();
   await expect(defender.locator('#arena-combat-notice')).toBeHidden();
+  await expectDockedTab(defender);
   const art=defender.locator('#combat-response-art'),block=defender.locator('#choose-defense'),hit=defender.locator('#take-hit');
   await expect(art).toBeVisible();
   await expect(art).toHaveAttribute('src',/red-energy-disk/);
   await expect(block).toHaveCSS('background-color','rgb(243, 102, 43)');
   await expect(block).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(hit).toHaveCSS('background-color','rgb(213, 214, 216)');
+  await expect(hit).toHaveCSS('color','rgb(21, 21, 24)');
   const mat=await defender.locator('.shared-playmat').boundingBox(),left=await art.boundingBox(),right=await hit.boundingBox();
   expect(left.x+left.width).toBeLessThan(right.x);
   expect(right.x).toBeGreaterThan(mat.x+mat.width/2);
@@ -375,6 +466,30 @@ async function pauseArenaClock(page) {
  await page.clock.install({time:new Date('2026-12-26T11:59:00Z')});
  await page.clock.pauseAt(new Date('2026-12-26T12:00:00Z'));
 }
+
+test('an energy strike waits for damage, respects reduced motion and clears on undo',async({browser,baseURL})=>{
+ const attack=card('frieza-005-red-energy-disk');
+ const run=await clients(browser,baseURL,g=>{
+  g.phase='Combat';g.turn=g.combatActor=0;g.players[0].stages=10;
+  g.players[0].zones.hand=[attack];
+  act(g,0,{type:'attack',from:'hand',uid:attack.uid});
+ });
+ const [host,guest]=run.pages;
+ try {
+  await guest.emulateMedia({reducedMotion:'reduce'});
+  await Promise.all(run.pages.map(pauseArenaClock));
+  const strike=host.locator('[data-strike=energy] .arena-strike');
+  await expect(strike).toHaveCount(0);
+  await guest.locator('#take-hit').click();
+  await expect(strike).toHaveCount(1);
+  await expect(guest.locator('.arena-impact.is-hit')).toBeVisible();
+  await expect(guest.locator('.arena-strike')).toHaveCount(0);
+  act(run.game,1,{type:'undo'});run.broadcast();
+  await expect(strike).toHaveCount(0);
+  await expect(host.locator('.arena-impact')).toHaveCount(0);
+  expect(run.errors).toEqual([]);
+ } finally {await run.close();}
+});
 
 test('both players see each Personality and Drill entry result once, in order, before the attack',async({browser,baseURL})=>{
  test.slow(); // Both clients load the catalog again on reconnect.
@@ -408,12 +523,13 @@ test('both players see each Personality and Drill entry result once, in order, b
    await checkPower(page,'trigger','Alice · Entry Effect',krillin,'Drew 1 card.');
    await page.clock.fastForward(2150);
    const cue=page.locator('#arena-combat-notice');
-   await expect(cue).toHaveAttribute('data-kind','attack');
-   await page.clock.resume();
    await expect(cue).toBeHidden();
-   await expect(page.locator('#arena-effect-notice')).toBeHidden();
+   // Keep the brief attack reveal on screen until both caption lines are checked.
+   await checkDiskPlay(page,seat===1);
+   await page.clock.resume();
    await page.reload();await expect(page.locator('#table')).toBeVisible();
    await expect(cue).toBeHidden();
+   await expectDockedTab(page);
    await expect(page.locator('#arena-play-reveal')).toBeHidden();
   }));
   expect(run.errors).toEqual([]);
@@ -464,8 +580,7 @@ for(const seat of [0,1])test('defender draw reaches seat '+seat+' once after the
   await checkPower(defender,'trigger',run.game.players[seat].name+' · Entry Effect',krillin,'Drew 1 card.');
   await queued();
   await defender.clock.fastForward(2150);
-  await expect(defender.locator('#arena-combat-notice')).toHaveAttribute('data-kind','attack');
-  await defender.clock.fastForward(1000);
+  await expect(defender.locator('#arena-combat-notice')).toBeHidden();
   const layer=defender.locator('#arena-draw-layer');
   if(reduced)await expect(layer).toBeHidden();
   else await expect(layer).toBeVisible();
@@ -492,7 +607,7 @@ test('activated Personality power shows its card on both screens and Undo cancel
   act(run.game,0,{type:'undo'});run.broadcast();
   for(const page of run.pages){
    await expect(page.locator('#arena-play-reveal')).toBeHidden();
-   await expect(page.locator('#arena-effect-notice')).toBeHidden();
+   await expectDockedTab(page);
    await expect(page.locator('[data-card^="0:mp:"]')).toBeVisible();
   }
   expect(run.errors).toEqual([]);
@@ -548,6 +663,7 @@ test('defender keeps a block, takes the hit, reconnects and blocks the next atta
     await host.locator('#hand .can-attack').first().press('Shift+Enter');
     await expect(guest.locator('#combat-response-art')).toBeVisible();
     await expect(guest.locator('#arena-play-reveal')).toBeHidden();
+    await Promise.all(run.pages.map(page=>expect(page.locator('#arena-combat-notice')).not.toHaveAttribute('data-kind','attack')));
   };
   try {
     await attack();
@@ -568,11 +684,10 @@ test('defender keeps a block, takes the hit, reconnects and blocks the next atta
     await expect(guest.locator('#arena-combat-notice')).toBeHidden();
     await guest.locator('#choose-defense').click();
     await guest.getByRole('button',{name:'Block with Red Blocking Hand from Hand',exact:true}).click();
-    for(const page of run.pages) {
+    await Promise.all(run.pages.map(async page=>{
       await expect(page.locator('#combat-response')).toBeHidden();
-      await expect(page.locator('#arena-play-reveal[data-combat=block] #arena-play-reveal-name')).toHaveText('Red Blocking Hand');
-      await expect(page.locator('#arena-play-reveal-destination')).toHaveText('Stopped Red Lunge Punch');
-    }
+      await checkActionCaption(page,'block','Red Blocking Hand','Stopped Red Lunge Punch');
+    }));
     expect(run.game.lastDamage.blocked).toBe(true);
     expect(run.errors).toEqual([]);
   } finally {await run.close();}

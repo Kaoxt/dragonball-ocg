@@ -22,15 +22,15 @@ function harness({cardView,reduced=false,hidden=false,offscreen=false,missing=fa
       if(force)this.setAttribute(name,'');else this.removeAttribute(name);
       return force;
     },
-    append(){},showPopover(){this.open=true;},hidePopover(){this.open=false;},
+    children:[],append(...nodes){this.children.push(...nodes);},showPopover(){this.open=true;},hidePopover(){this.open=false;},
     remove(){this.removed=true;},getBoundingClientRect:()=>({left:60,top:150,right:330,bottom:528,width:270,height:378}),
     animate(frames,options){const a={frames,options,cancel(){this.oncancel?.();}};animations.push(a);return a;}});
-  const ids=['arena-play-reveal','arena-play-reveal-panel','arena-play-reveal-image','arena-play-reveal-player','arena-play-reveal-name','arena-play-reveal-destination'];
+  const ids=['arena-play-reveal','arena-play-reveal-panel','arena-play-reveal-image','arena-play-reveal-player','arena-play-reveal-name','arena-play-reveal-destination','arena-action-word'];
   const elements=Object.fromEntries(ids.map(id=>[id,node()]));elements['arena-play-reveal'].hidden=true;
   const image=elements['arena-play-reveal-image'];Object.assign(image,{complete:loaded,naturalWidth:loaded?1060:0,cloneNode(){const g=node();ghosts.push(g);return g;}});
   const destination={...node(),getBoundingClientRect:()=>offscreen?{...rect,top:-200,bottom:-102}:rect,
     scrollIntoView(){scrolls++;offscreen=false;}};
-  const document={hidden,addEventListener:(name,fn)=>{events[name]=fn;},getElementById:id=>elements[id],querySelector:()=>missing?null:destination,querySelectorAll:()=>[destination]};
+  const document={hidden,body:node(),createElement:node,createElementNS:node,addEventListener:(name,fn)=>{events[name]=fn;},getElementById:id=>elements[id],querySelector:()=>missing?null:destination,querySelectorAll:()=>[destination]};
   const context=vm.createContext({document,isLandscapeCard,removedPileLabel:()=>removedPileLabel(cardView),CSS:{escape:s=>s},matchMedia:()=>({matches:reduced}),innerHeight:900,innerWidth:390,
     setTimeout(fn,delay){const id=++nextTimer;timers.set(id,{fn,at:now+delay});return id;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(source,context);
@@ -68,6 +68,36 @@ test('both seats see the public card centered before its flight, once per confir
   }
   assert.equal(text(h,'player'),'You played');assert.equal(text(opponent,'player'),'Alice played');
   h.present(view(g,0));assert.equal(reveal(h).hidden,true,'repeated state never replays the event');
+});
+
+test('the charge follows a public play, then the landing clears independently of the next reveal',()=>{
+  const g=table(['frieza-013-empowerment','frieza-065-red-energy-defense-drill']),h=harness();
+  h.present(view(g,0));
+  for(const card of [...g.players[0].zones.hand]){
+    act(g,0,{type:'play',uid:card.uid});h.present(view(g,0));
+  }
+  const first=reveal(h).children[0];
+  assert.equal(first.className,'arena-play-charge');
+  assert.equal(first.attributes.get('aria-hidden'),'true');
+  assert.equal(h.document.body.children.length,0);
+  h.advance(2200);
+  const flight=h.animations.at(-1);
+  assert.match(flight.frames[1].transform,/rotateX/);
+  flight.onfinish();
+  assert.equal(first.removed,true);
+  const impact=h.document.body.children[0];
+  assert.equal(impact.className,'arena-play-landing');
+  assert.equal(impact.style.left,'55px');
+  assert.equal(impact.style.top,'89px');
+  const second=reveal(h).children.at(-1);
+  assert.equal(second.className,'arena-play-charge');
+  assert.notEqual(first,second);
+  h.animations.at(-2).onfinish();
+  assert.equal(impact.removed,true);
+  assert.equal(second.removed,undefined);
+  h.context.resetPlayMotion();
+  assert.equal(second.removed,true);
+  assert.equal(h.timers.size,0);
 });
 
 test('banishment and every persistent area are announced, including Setup use',()=>{
@@ -144,6 +174,8 @@ test('Undo and moving a card privately cancel its reveal and restore the destina
     act(g,0,{type:'play',uid});h.present(view(g,1),1);
     act(g,0,undo?{type:'undo'}:{type:'move',from:'noncombat',to:'hand',uid});h.present(view(g,1),1);
     assert.equal(reveal(h).hidden,true);h.advance(5000);assert.equal(h.ghosts.length,0);
+    assert.equal(reveal(h).children[0].removed,true);
+    assert.equal(h.document.body.children.length,0);
     assert.equal(h.destination.classList.values.has('arena-play-pending'),false);
   }
 });
@@ -153,6 +185,7 @@ test('reduced motion still shows the readable announcement, without zoom or flig
   act(g,0,{type:'play',uid:g.players[0].zones.hand[0].uid});h.present(view(g,0));
   assert.equal(reveal(h).hidden,false);h.advance(2200);assert.equal(reveal(h).hidden,true);
   assert.equal(h.animations.length,0);assert.equal(h.ghosts.length,0);
+  assert.equal(reveal(h).children.length,0);assert.equal(h.document.body.children.length,0);
 });
 
 test('restoring a game, hidden tabs and leaving the table never replay old cards',()=>{
@@ -189,9 +222,11 @@ test('both seats see the attack and chosen block by name, including the calculat
   g.phase='Combat';present();act(g,0,{type:'attack',from:'hand',uid:card.uid});present();
   act(g,1,{type:'respond',choice:'card',attackVersion:g.pendingAttack.version,from:'hand',uid:block.uid});present();
   for(const [seat,h] of clients.entries()){
+    assert.equal(h.elements['arena-action-word'].textContent,'ATTACK');
     assert.equal(text(h,'player'),(seat?'Alice':'You')+' · Physical attack');
     assert.equal(text(h,'name'),card.name);assert.equal(text(h,'destination'),'Damage · 1 stage + 1 life card');
     h.advance(2250);
+    assert.equal(h.elements['arena-action-word'].textContent,'BLOCK');
     assert.equal(text(h,'name'),block.name);assert.equal(text(h,'player'),(seat?'You':'Bob')+' · Physical block');
     assert.equal(text(h,'destination'),'Stopped Red Lunge Punch');
     h.advance(2250);assert.equal(reveal(h).hidden,true);assert.equal(h.timers.size,0);
@@ -199,3 +234,18 @@ test('both seats see the attack and chosen block by name, including the calculat
   }
 });
 
+test('a defensive power that reduces damage is labeled DEFENSE for both seats',()=>{
+  const g=table(['frieza-005-red-energy-disk']), clients=[harness(),harness()];
+  g.phase='Combat';g.players[0].stages=7;
+  act(g,0,{type:'attack',from:'hand',uid:g.players[0].zones.hand[0].uid});
+  clients.forEach((h,seat)=>h.present(view(g,seat),seat));
+  const defender=g.players[1].personalities[0];
+  act(g,1,{type:'respond',choice:'card',attackVersion:g.pendingAttack.version,from:'mp',uid:defender.uid});
+  assert.equal(g.lastDamage.blocked,false);
+  for(const [seat,h] of clients.entries()){
+    h.present(view(g,seat),seat);
+    assert.equal(h.elements['arena-action-word'].textContent,'DEFENSE');
+    assert.equal(text(h,'name'),defender.name);
+    assert.equal(text(h,'destination'),'Against Red Energy Disk');
+  }
+});

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 184" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="black">
+      <stop stop-opacity=".63"/><stop offset=".3" stop-opacity=".82"/>
+      <stop offset=".64" stop-opacity=".82"/><stop offset="1" stop-opacity=".61"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#black)" d="M0 32H800V134L0 160Z"/>
+  <!-- Each dash is one round dot. Stagger adjacent rows by half a step.
+       Separate runs let the two edges build up and break away independently. -->
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-dasharray="0 17" opacity=".91">
+    <g transform="translate(0 32) scale(1 -1)">
+      <path stroke-width="10" d="M21 4h110 M157 4h74 M412 4h74 M531 4h125 M684 4h90"/>
+      <path stroke-width="7.5" d="M140 4h6 M242 4h23 M361 4h40 M497 4h22 M667 4h6 M786 4h6"/>
+      <path stroke-width="4.5" d="M276 4h40 M344 4h5"/>
+      <path stroke-width="9.3" d="M29.5 11h91 M182.5 11h40 M437.5 11h21 M556.5 11h91 M692.5 11h39"/>
+      <path stroke-width="6.4" d="M12.5 11h5 M131.5 11h5 M165.5 11h5 M233.5 11h5 M386.5 11h39 M471.5 11h5 M522.5 11h21 M658.5 11h22 M743.5 11h23"/>
+      <path stroke-width="3" d="M148.5 11h4 M250.5 11h22 M352.5 11h22 M488.5 11h5 M777.5 11h6"/>
+      <path stroke-width="7.7" d="M55 18h58 M191 18h23 M565 18h57 M701 18h6"/>
+      <path stroke-width="5" d="M38 18h6 M123 18h6 M174 18h6 M429 18h22 M548 18h5 M633 18h21 M684 18h5 M718 18h23"/>
+      <path stroke-width="3" d="M21 18h6 M225 18h5 M310 18h5 M395 18h22 M463 18h6 M531 18h6 M667 18h6 M752 18h6"/>
+      <path stroke-width="5.4" d="M63.5 25h39 M182.5 25h6 M573.5 25h39"/>
+      <path stroke-width="2.8" d="M46.5 25h6 M114.5 25h6 M199.5 25h6 M437.5 25h6 M556.5 25h6 M624.5 25h5 M692.5 25h22"/>
+      <path stroke-width="2" d="M72 30h22 M565 30h39 M718 30h6"/>
+    </g>
+    <g transform="translate(0 160) skewY(-1.86)">
+      <path stroke-width="10.8" d="M4 4h177 M225 4h143 M395 4h92 M514 4h126 M684 4h107"/>
+      <path stroke-width="8" d="M191 4h23 M378 4h6 M497 4h6 M650 4h22"/>
+      <path stroke-width="9.3" d="M12.5 11h109 M148.5 11h22 M250.5 11h107 M403.5 11h73 M539.5 11h74 M709.5 11h74"/>
+      <path stroke-width="6.7" d="M131.5 11h6 M182.5 11h6 M216.5 11h22 M369.5 11h22 M488.5 11h39 M624.5 11h22 M675.5 11h22"/>
+      <path stroke-width="3.3" d="M199.5 11h6 M658.5 11h6"/>
+      <path stroke-width="8" d="M55 18h57 M259 18h40 M327 18h23 M412 18h40 M548 18h56 M718 18h57"/>
+      <path stroke-width="6" d="M4 18h40 M123 18h39 M242 18h6 M361 18h6 M395 18h5 M463 18h21 M531 18h6 M616 18h21 M701 18h6 M786 18h5"/>
+      <path stroke-width="3.7" d="M174 18h6 M225 18h5 M310 18h5 M378 18h6 M497 18h6 M650 18h5 M684 18h6"/>
+      <path stroke-width="6.1" d="M267.5 25h23 M420.5 25h22 M556.5 25h40 M726.5 25h40"/>
+      <path stroke-width="4" d="M97.5 25h22 M233.5 25h22 M335.5 25h39 M403.5 25h6 M471.5 25h6 M539.5 25h6 M607.5 25h6 M709.5 25h6 M777.5 25h6"/>
+      <path stroke-width="2.6" d="M131.5 25h6 M386.5 25h6 M488.5 25h6 M522.5 25h6 M624.5 25h6 M692.5 25h6"/>
+      <path stroke-width="4.2" d="M293 32h6 M429 32h23 M565 32h23 M735 32h6"/>
+      <path stroke-width="2.3" d="M327 32h6 M412 32h6 M463 32h6 M548 32h6 M599 32h23 M701 32h22 M752 32h23"/>
+      <path stroke-width="2" d="M454.5 37h6 M573.5 39h22 M726.5 39h22"/>
+    </g>
+    <g stroke-dasharray="none" stroke-width="2.4">
+      <path d="M51 4h0 M106 10h0 M157 15h0 M223 9h0 M270 19h0 M388 20h0 M447 7h0 M518 15h0 M608 3h0 M676 11h0 M744 13h0"/>
+      <path d="M74 182h0 M109 180h0 M218 178h0 M259 181h0 M283 181h0 M360 177h0 M444 183h0 M484 173h0 M540 177h0 M568 182h0 M615 179h0 M636 168h0 M708 172h0 M757 177h0"/>
+    </g>
+  </g>
+</svg>

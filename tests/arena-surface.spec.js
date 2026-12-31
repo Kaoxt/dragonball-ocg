@@ -459,7 +459,7 @@ test('phase and combat banners share one size and stay centered on the field div
       sync({});
       sync({lastPlay:{version:game.version+1,uid:'energy',cue:{kind:'attack'}},
         pendingAttack:{uid:'energy',owner:0,from:'hand',label:'Energy attack',name:'A long attack name that wraps on narrow screens'}});
-      capture();
+      if (!document.getElementById('arena-combat-notice').hidden) throw Error('An attack must go straight to its card');
       notices.reset();
       return {seam,banners};
     });
@@ -487,6 +487,15 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await page.clock.pauseAt(new Date('2026-12-09T12:00:00Z'));
   await page.locator('#start-practice-match').click();
   await page.clock.runFor(1500);
+  await expect(notice).toHaveText('Your Turn');
+  await expect(notice).toHaveAttribute('data-side','self');
+  await expect(notice).toHaveCSS('pointer-events','none');
+  await expect(notice).toHaveCSS('animation-name','none');
+  await expect(counts).toHaveText(['50','50']);
+  await page.clock.runFor(900);
+  await expect(notice).toHaveText('Draw Step');
+  await expect(notice).toBeVisible();
+  await page.clock.runFor(900);
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
   await expect(counts).toHaveText(['50','47']);
   await expect(notice).toBeHidden();
@@ -494,8 +503,7 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await expect(notice).toHaveText('Planning Phase');
   await expect(notice).toBeVisible();
   await expect(notice).toHaveCSS('animation-name','none');
-  await expect(notice.locator('.phase-planning')).toBeVisible();
-  await expect(notice.locator('.phase-power')).toBeHidden();
+  await expect(notice.locator('use')).toHaveAttribute('href',/#planning$/);
   const title=await notice.locator('strong').boundingBox();
   for(const target of [...await counts.all(),page.locator('.turn-commands')]){
     const box=await target.boundingBox();
@@ -510,14 +518,118 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#turn-bar button').click();
   await expect(notice).toBeVisible();
-  await expect(notice).toHaveText('Power Up');
-  await expect(notice.locator('.phase-power')).toBeVisible();
-  await expect(notice.locator('.phase-planning')).toBeHidden();
+  await expect(notice).toHaveText('Power Up Step');
+  await expect(notice.locator('use')).toHaveAttribute('href',/#power$/);
   await expect(notice).toHaveCSS('animation-name','phase-stamp');
   await page.clock.runFor(1000);
-  await expect(notice).toBeHidden();
+  await expect(notice).toHaveText('Declare Step');
+  await expect(notice).toBeVisible();
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Declare');
+  await page.clock.runFor(900);
+  await expect(notice).toBeHidden();
   await expect(counts).toHaveText(['50','47']);
+});
+
+test('turn changes precede the draw once, even on the other seat and during a fast update',async({page})=>{
+  await openPracticeTable(page);
+  await page.clock.install({time:new Date('2026-12-09T11:59:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-09T12:00:00Z'));
+  await page.evaluate(async()=>{
+    const {setupTurnNotices}=await import('/arena-turn-flow.js');
+    const notices=setupTurnNotices(()=>null);
+    let game={status:'playing',matchId:'changes',turn:0,turnNumber:1,version:0,phase:'Rejuvenation',
+      players:[{name:'Player'},{name:'Opponent'}]};
+    window.transition=(patch,seat=0)=>{
+      game={...game,...patch,version:game.version+1};
+      notices.sync(game,seat);
+      notices.after(()=>notices.presentPhase());
+    };
+    window.transition({});
+    window.transition({turn:1,turnNumber:2,phase:'Draw'});
+  });
+  const notice=page.locator('#arena-phase-notice');
+  await expect(notice).toHaveText('Opponent’s Turn');
+  await expect(notice).toHaveAttribute('data-side','opponent');
+  await page.clock.runFor(450);
+  await page.evaluate(()=>{window.transition({});window.transition({phase:'Planning'})});
+  await page.clock.runFor(500);
+  await expect(notice).toHaveText('Draw Step');
+  await page.clock.runFor(900);
+  await expect(notice).toHaveText('Planning Phase');
+  await expect(notice).toHaveAttribute('data-side','opponent');
+  await page.clock.runFor(900);
+  await expect(notice).toBeHidden();
+  await page.evaluate(()=>window.transition({turn:0,turnNumber:3,phase:'Draw'}));
+  await expect(notice).toHaveText('Your Turn');
+  await page.evaluate(()=>window.transition({},1));
+  await expect(notice).toBeHidden();
+  await page.clock.runFor(1000);
+  await expect(notice).toBeHidden();
+});
+
+test('step titles follow each format, skipping folded steps and combat when passed',async({page})=>{
+  await openPracticeTable(page);
+  const labels=await page.evaluate(async()=>{
+    const {setupTurnNotices}=await import('/arena-turn-flow.js');
+    const notices=setupTurnNotices(()=>null), phase=document.getElementById('arena-phase-notice');
+    const names={};
+    const seen=new MutationObserver(()=>{});
+    seen.observe(phase.querySelector('strong'),{childList:true});
+    for(const format of ['z','gt','expanded']){
+      const game={format,status:'playing',matchId:format,turn:0,turnNumber:1,players:[{},{}]};
+      names[format]=[];
+      for (const [version,step] of ['Planning','Power Up','Declare','Discard','Rejuvenation'].entries()){
+        notices.sync({...game,version,phase:step,combatDeclared:step==='Discard'},0);
+        notices.presentPhase();
+        if(!document.getElementById('arena-combat-notice').hidden) throw Error('Skipped combat must not announce entry');
+        if(seen.takeRecords().length) names[format].push(phase.textContent.trim().replace(/\s+/g,' '));
+      }
+    }
+    seen.disconnect();
+    notices.reset();
+    return names;
+  });
+  expect(labels.z).toEqual(['Power Up Step','Declare Step','Discard Step','Rejuvenation Step']);
+  expect(labels.gt).toEqual(['Power Up Step','Rejuvenation Step']);
+  expect(labels.expanded).toEqual(labels.gt);
+});
+
+for(const width of [390,1440])test(`phase strip rotates between adjacent steps and stays clear of commands at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await openPracticeTable(page);
+  await page.clock.install({time:new Date('2026-12-09T11:59:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-09T12:00:00Z'));
+  const bar=page.locator('#turn-bar'), strip=bar.locator('.phase-strip');
+  const current=strip.locator('.phase-current');
+  const steps=strip.locator('.phase-prev,.phase-current,.phase-next');
+  const checkFit=async()=>{
+    const rect=await strip.boundingBox();
+    expect(rect.x).toBeGreaterThanOrEqual((await bar.boundingBox()).x-1);
+    for(const button of await bar.locator('button:visible').all()){
+      expect(rect.x+rect.width).toBeLessThanOrEqual((await button.boundingBox()).x);
+    }
+  };
+  await page.locator('#start-practice-match').click();
+  await page.clock.runFor(1500);
+  await expect(page.locator('#arena-phase-notice')).toHaveText('Your Turn');
+  await expect(current.locator('.phase-name')).toHaveText('Draw');
+  await page.clock.runFor(900);
+  await expect(page.locator('#arena-phase-notice')).toHaveText('Draw Step');
+  await page.clock.runFor(1800);
+  await expect(steps).toHaveText(['Draw','Planning','Power Up']);
+  await expect(steps.locator('svg use')).toHaveCount(3);
+  await expect(strip.locator('[aria-hidden=true]:is(.phase-prev,.phase-next)')).toHaveCount(2);
+  await expect(current).toHaveAttribute('aria-current','step');
+  await expect(current).toHaveCSS('animation-name','none');
+  await checkFit();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await bar.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(current).toHaveCSS('animation-name','phase-center');
+  await expect(steps).toHaveText(['Planning','Power Up','Declare']);
+  await page.clock.runFor(2000);
+  await expect(steps).toHaveText(['Power Up','Declare','Combat']);
+  await checkFit();
 });
 
 test('desktop hover, fine wheel, keyboard and large hands stay responsive without playing cards',async({page})=>{
@@ -930,6 +1042,8 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  await expect(start).toBeVisible();
  await expect(start).toHaveCSS('font-family',/Arena Headline/);
  await expect(start).toHaveCSS('font-style','italic');
+ await expect(start).toHaveCSS('color','rgb(255, 255, 255)');
+ await start.hover();
  await expect(start).toHaveCSS('color','rgb(255, 255, 255)');
  const command=await start.evaluate(el=>{
    const c=getComputedStyle(el);return {color:c.backgroundColor,shadow:c.boxShadow,border:c.borderTopColor};

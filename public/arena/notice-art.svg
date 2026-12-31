@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320">
+  <!-- Reusable ink shapes. The two seats supply their own paint colors. -->
+  <defs>
+    <pattern id="screen" width="6.6" height="6.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <circle cx="3.3" cy="3.3" r="2.05" fill="white"/>
+    </pattern>
+    <pattern id="half" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(37)">
+      <circle cx="2.2" cy="2.2" r="1.76" fill="#e8e8e8"/>
+    </pattern>
+    <pattern id="grain" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+      <path stroke="#000" stroke-width=".7" d="M0 0v4"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".2" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tone" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset=".77" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="shade"><path fill="url(#tone)" d="M0 0h560v320H0z"/></mask>
+    <mask id="screen-mask"><path fill="url(#screen)" d="M0 0h188v164H0z"/></mask>
+    <path id="dots" mask="url(#screen-mask)" fill="url(#fade)" d="M0 0h188v164H0z"/>
+    <mask id="dot-mask"><use href="#dots"/></mask>
+    <path id="print" mask="url(#dot-mask)" fill="currentColor" d="M0 0h188v164H0z"/>
+    <clipPath id="panel"><path d="M46 82 537 65 544 294 9 254Z"/></clipPath>
+    <g id="scratches" fill="none" stroke="#747478" opacity=".39">
+      <path stroke-width="1.2" d="m49 180 42-66-7 24m-16 7 9-15m55-67 13 52-5-5 12 23m278 66 81-88-14 24m-34-22 26 50m-2-59 7 13m-74 102 30-16m4-18 28 8"/>
+      <path stroke-width=".68" d="m39 175 96-96m10 9 19 46m-67 57 61-43m223 55 107-46m-31 31 19 19m-5-75-60-44m77 74 18-43m-49 90 13-15m-317-84-24-24m2 88 28 33"/>
+    </g>
+    <g id="paper">
+      <path fill="url(#half)" d="M3 182 145 59 558 89 482 214 222 268Z"/>
+      <path fill="#d8d8d9" d="m15 178 134-110 397 28-69 113-254 51Z"/>
+      <use href="#scratches"/>
+    </g>
+    <g id="orbit">
+      <path fill="url(#half)" d="M14 152Q83 46 326 63L260 30Q431 13 528 125L382 94C541 110 585 196 435 250Q242 316 47 232L138 253Q4 230 14 152Z"/>
+      <path fill="#d3d3d4" d="M73 70Q257 33 428 95 242 58 73 70ZM22 170Q246 6 498 119L474 109Q576 153 522 202L532 190Q456 250 327 258L420 242Q224 293 48 220L99 228Q12 212 24 174L17 182ZM40 165Q166 79 368 94 173 72 85 128L113 119Q48 143 40 165ZM90 227C197 265 426 233 479 163Q469 100 240 103Q327 111 370 125Q198 85 112 191L133 184 114 203Q236 238 388 185L364 204Q248 242 90 227ZM0 202Q38 163 118 141L76 161ZM5 147Q16 106 143 85L116 94Q18 110 5 147Z" fill-rule="evenodd"/>
+      <path fill="#d3d3d4" d="M30 169Q46 232 239 251L127 251 142 246Q21 231 30 169ZM399 211l48-18-32 22 32-7-34 18Z"/>
+      <use href="#scratches" opacity=".56"/>
+    </g>
+    <g id="burst">
+      <path fill="url(#half)" d="M4 201 158 142 58 55 190 101 184 4 244 78 307 9 302 63 366 26 337 83 514 10 449 77 554 70 448 120 546 124 440 160 559 209 434 192 484 249 425 238 474 318 368 233 332 295 314 245 202 308 210 265 79 315 140 228 48 257 132 193Z"/>
+      <path fill="#d8d8d9" d="M47 194 173 147 89 75 202 110 193 28 247 98 291 47 295 102 467 39 406 100 512 79 421 140 476 132 413 159 498 191 404 178 457 236 399 213 447 288 369 218 335 269 319 225 224 285 239 241 114 286 170 204 131 219 166 181Z"/>
+      <use href="#scratches"/>
+    </g>
+    <!-- Broken bristle marks and flecks along the edges of the stroke. -->
+    <g id="bristles" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path stroke-width="2.6" d="M5 42l3-2m4-3 55-31M1 55l28-17m45-25 13-7M15 53l14-9m6-3 7-4m4-3 48-24M40 47l41-24m16-10 4-2M35 59l2-1m9-5 50-25M28 62l2-2"/>
+      <path stroke-width="1.3" d="m0 41 25-17m4-2 2-1M5 43l66-42M19 55l9-6m9-7 41-29m8-6 2-1M1 62l10-6m7 9 70-41m-8 15 6-4M21 36l19-12m5-3 3-2M54 29l32-22M91 41l7-5"/>
+    </g>
+    <g id="swipe">
+      <path fill="var(--paint)" d="M28 273 78 231 32 257 87 215 67 223 98 196 58 213 52 208 101 175 83 182 121 152 64 190 62 185 69 178 54 179 88 155 55 171 97 136 83 142 191 69 177 82 257 26 240 44 276 19 275 26 316 4 294 24 319 15 288 37 325 21 318 29 337 27 298 58 354 28 342 41 393 14 370 38 387 32 375 46 437 17 422 29 445 21 413 49 432 45 427 51 454 50 461 55 443 78 453 73 424 100 449 87 441 96 466 82 473 87 449 110 492 88 482 99 488 102 457 127 492 111 472 130 493 128 464 146 485 143 479 150 498 145 458 172 474 167 418 204 434 186 382 224 393 209 342 246 348 236 303 271 308 258 278 284 298 259 245 302 249 294 221 311 231 300 196 311 233 279 172 311 184 297 144 312 188 278 119 316 131 301 87 317 94 306 69 314 94 288 55 309 67 293 29 301 35 291 15 294 43 266Z"/>
+      <path fill="var(--deep)" d="M89 207 262 69 199 111 302 36 319 32 340 20 334 31 355 25 309 58 341 42 206 137 257 96 133 188 170 150ZM121 255l289-175-87 66 140-80-65 52 74-43-58 48 36-20-113 75 27-23-147 96 54-46-69 52 22-24-115 67 59-47z"/>
+      <path fill="var(--paint)" d="M15 275 86 223 75 238 226 132 177 178 364 57 405 45 376 73 457 43 428 70 443 64 379 121 343 137 328 153 292 170 297 160 211 229 186 236 138 267 150 250 14 303 67 264 9 295ZM56 191 219 72 251 59 98 154ZM447 118l54-34-17 16 28-14-37 26 13-3-45 30 28-25Zm52 7 27-15-16 14-9 2-22 14ZM178 285l185-136-97 80 43-26-109 81 27-29z"/>
+      <path fill="var(--deep)" d="M132 296 255 197 208 241 436 98 395 136 267 224 285 205ZM194 297l67-54-17 18 120-84-76 60 23-10-119 78 38-32ZM302 260l120-86-33 28-79 54ZM117 186l91-72-51 47Z"/>
+      <path fill="var(--light)" opacity=".72" d="M76 157 272 28 233 61 122 131 174 92ZM286 86l76-50-23 24 72-45-46 37 38-20-85 53 27-26ZM265 190l164-94-107 76 20-20ZM202 282l128-90-47 42ZM62 266l102-76-47 43 24-15Z"/>
+      <path fill="var(--paint)" d="M14 260 83 213 61 232ZM2 297l32-22-9 11ZM77 131l79-52-50 37ZM268 31l51-29-35 27ZM367 27l41-26-12 14ZM429 32l53-24-30 20ZM416 95l51-55-11 21ZM476 120l52-35-35 29ZM445 176l59-28-46 27ZM364 226l104-56-35 26ZM259 306l60-46-29 29Z"/>
+      <path fill="none" stroke="var(--paint)" stroke-width="2.5" stroke-linecap="round" d="m42 203 63-46m-57 55 34-24m-43 54 9-7m32 65 22-18m21 28 32-25m-89-136 16-11m47-28 53-39m6-5 13-9m104-34 17-13m25 24 40-26m51 13 21-15m-6 79 25-26m9 25 13-9m6 30 18-13m-72 85 28-18m-124 75 25-20m-156 86 28-21"/>
+      <g color="var(--paint)">
+        <use href="#bristles" transform="translate(48 141) rotate(-9)"/>
+        <use href="#bristles" transform="translate(18 239) rotate(-6)"/>
+        <use href="#bristles" transform="translate(232 9) scale(.85)"/>
+        <use href="#bristles" transform="translate(349 12) scale(1 .8)"/>
+        <use href="#bristles" transform="translate(508 130) rotate(175)"/>
+        <use href="#bristles" transform="translate(464 180) rotate(173)"/>
+        <use href="#bristles" transform="translate(250 320) rotate(183)"/>
+      </g>
+      <g color="var(--deep)">
+        <use href="#bristles" transform="translate(184 86) rotate(-6)"/>
+        <use href="#bristles" transform="translate(163 254) rotate(-6)"/>
+      </g>
+      <!-- Broad ink underlayer with a chipped leading edge. -->
+      <path fill="var(--deep)" d="m74 301 49-37-14 12 119-86-73 66 60-32-94 73 21-20-39 31 8-11-13 6Zm55 5 28-34-4 11 64-49 50-18-48 43-38 35-12 1-12 16-12-5 13-12-21 13Z"/>
+      <path fill="var(--paint)" d="m33 260 90-66-27 32 244-151-92 76 112-64-159 121 11-16-117 91 5-13-56 27 7-10-29 3Zm287-85 99-81-9 13 33-21-15 22 37-21-8 17 33-21-33 36 13-5-35 41 4-12-49 37 11-19-81 52 15-19-122 65Z"/>
+      <g color="var(--paint)" stroke="currentColor" stroke-linecap="round">
+        <path fill="none" stroke-width="4.4" d="m25 284 27-24m-36 32 4-3m9-9 4-3m22-99 43-32m-32 21 52-41m63-47 72-48m8-6 7-4m19-1 21-14m69 50 34-29m22 8 6-5m-12 44 28-25m-4 54 26-26m-8 20 9-6m-2 21 27-19m-37 49 13-9m-19 33 29-19m-59 27 41-28m-73 53 9-6m-18 19 9-5m-93 50 31-26m-66 50 18-12M70 311l23-20m-39 3 39-24"/>
+        <path fill="none" stroke-width="1.4" d="m9 283 52-40m-43 26 16-13m19-43 28-20m-31-16 22-16m-9 2 9-7m88-63 34-25m-14 5 18-13m96-46 12-11m103 37 38-33m-9 23 21-20m14 76 20-15m-6 26 15-12m-24 45 24-13m-75 75 31-23m-60 49 9-7m-53 44 29-18"/>
+        <path fill="currentColor" d="m30 276 28-31 28-10-38 28-3 11Zm40-98-13 1-13 11 7-2 8 1 16-12Zm37-61 40-22-43 30-6-1Zm325-70 9-13 6-2-1 8-7 4Zm59 53 5-5 4 3-3 4Zm-15 54 13-11-3 6-7 6Z"/>
+      </g>
+    </g>
+    <g id="cell">
+      <path fill-rule="evenodd" d="M217 85A94 94 0 1 1 175 140Q198 153 215 135T217 85ZM275 103a63 63 0 1 0 .01 0ZM276 116a50 50 0 1 0 .01 0Z"/>
+      <circle cx="187" cy="110" r="24"/>
+      <path d="M325 93Q333 65 362 41Q357 76 339 98ZM202 210Q169 225 134 256Q172 244 215 224ZM338 218Q379 242 394 286Q355 256 328 233Z"/>
+    </g>
+    <g id="punch">
+      <path d="M148 175 185 162Q174 239 233 269L207 282Q122 262 148 175Z"/>
+      <path d="M188 161Q206 142 251 137Q246 207 292 246L235 268Q178 235 188 161Z"/>
+      <path d="M259 77 300 58 333 98 310 121 279 106 277 113 305 128 313 156 287 169 294 171 319 160Q331 200 349 221L296 244Q246 205 254 137Z"/>
+      <path d="M309 73 365 48 406 88 411 208 363 209Q347 210 343 202L336 183 372 171Q385 166 374 162L332 174Q323 164 319 145L362 128Q373 122 362 121L318 137 314 124 337 103 360 97Q370 89 358 90L337 96Z"/>
+    </g>
+  </defs>
+
+  <g id="turn">
+    <path fill="#d9d9da" d="M19 93 546 46 537 249 40 287Z"/>
+    <g clip-path="url(#panel)">
+      <path fill="#2c2c2c" d="M0 45h560v270H0z"/>
+      <path fill="none" stroke="#111" stroke-width="1.25" opacity=".8" d="M52 168 384 93 252 131 545 79M429 56l10 253M61 173l182 11-106-8 400 101m-106-40 100 27M35 218l52-7m367-78 16-10-1 5 48-27"/>
+      <g color="#010102">
+        <use href="#print" transform="translate(-76 -15) scale(1.52)"/>
+        <use href="#print" transform="translate(372 172) scale(1.53)"/>
+      </g>
+    </g>
+    <g color="var(--paint)">
+      <use href="#print" transform="translate(44 30) rotate(-8) scale(1.37 1.16)"/>
+      <use href="#print" transform="translate(256 180) scale(1.52 .94)"/>
+    </g>
+    <use href="#swipe" transform="translate(2 4) scale(.98 .985)"/>
+  </g>
+  <g id="planning">
+    <use href="#paper"/>
+    <use href="#swipe" transform="translate(72 43) scale(.74 .72)"/>
+    <use href="#print" color="var(--light)" transform="translate(81 156) scale(1.22 .8)"/>
+  </g>
+  <g id="draw">
+    <use href="#orbit"/>
+    <g fill="var(--deep)" stroke="#fcfaf5" stroke-width="2.5" stroke-linejoin="round">
+      <path d="m135 97 127-58 85 189-132 49Z"/>
+      <path d="M199 53 344 42 360 251 218 265Z" fill="var(--light)"/>
+      <path d="m283 25 139 52-77 210-139-56Z" fill="var(--paint)"/>
+    </g>
+    <path fill="url(#grain)" opacity=".34" d="m295 48 101 39-35 94-113 28ZM152 99l47-19 4 107Z"/>
+  </g>
+  <g id="power">
+    <use href="#orbit"/>
+    <use href="#cell" fill="var(--paint)"/>
+    <use href="#cell" fill="var(--deep)" mask="url(#shade)"/>
+    <use href="#print" color="var(--light)" opacity=".6" transform="translate(210 64) scale(.8 .64)"/>
+  </g>
+  <g id="declare">
+    <g transform="rotate(9 280 160)">
+      <path fill="url(#half)" d="M25 118 423 0 532 194 83 310Z"/>
+      <path fill="#d8d8d9" d="m38 61 471 34-30 177-456-39Z"/>
+      <use href="#scratches"/>
+    </g>
+    <path fill="var(--deep)" d="M116 120 213 114 374 50 414 205 235 203 147 219Z"/>
+    <path fill="var(--paint)" d="m107 107 108-5L378 34l43 158-171-2 11 64-68 27-35-96-43 4Z"/>
+    <path fill="var(--deep)" d="m404 66 43-41-23 55Zm21 27 83-29-69 48Zm11 35 69 26-61-1Z"/>
+    <use href="#print" color="var(--deep)" opacity=".65" transform="translate(141 107) scale(.85 .9)"/>
+  </g>
+  <g id="combat">
+    <use href="#burst"/>
+    <use href="#punch" fill="var(--deep)"/>
+    <use href="#punch" fill="var(--paint)" mask="url(#shade)"/>
+    <use href="#print" color="var(--light)" opacity=".74" transform="translate(135 117) scale(1.08 .95)"/>
+  </g>
+  <g id="discard">
+    <use href="#paper"/>
+    <path fill="var(--deep)" d="M139 103 275 39 354 212 214 269Z"/>
+    <path fill="var(--paint)" stroke="#fff" stroke-width="2" d="M226 31 383 55 353 251 199 223Z"/>
+    <path fill="var(--light)" d="M295 113h72l-15 82h53l-97 97-72-97h49Z"/>
+  </g>
+  <g id="rejuvenation">
+    <use href="#orbit"/>
+    <path fill="var(--deep)" d="M127 139A166 153 0 0 1 383 63L425 27 417 134 309 109 346 88Q253 23 127 139Z"/>
+    <path fill="var(--paint)" d="M432 178A166 153 0 0 1 175 249L135 285 142 173 248 210 211 227Q313 287 432 178Z"/>
+    <path fill="var(--light)" d="m265 48 25 77 84 1-68 50 24 77-65-49-68 47 26-76-67-51h83Z"/>
+  </g>
+</svg>

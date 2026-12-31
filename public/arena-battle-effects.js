@@ -37,6 +37,7 @@ export function captureBattleEffects(game, seat) {
   if (current?.matchId !== game.matchId || viewer !== seat || game.version < lastVersion) {
     clear(); viewer = seat; current = game; lastVersion = game.version; return null;
   }
+  const attack = current?.pendingAttack;
   current = game;
   const previous = lastVersion;
   lastVersion = game.version;
@@ -49,6 +50,15 @@ export function captureBattleEffects(game, seat) {
     if (active.damage && !game.lastDamage) active.damage.remove();
   }
   const damage = game.lastDamage?.version > previous ? game.lastDamage : null;
+  // Resolution can move the attack straight to discard. Capture its public
+  // position before the board redraw, without retaining any art or hand data.
+  let strike;
+  if (damage && !damage.blocked && (damage.life || damage.stages) &&
+      attack && !attack.masked && attack.owner !== damage.owner && attack.name === damage.name &&
+      ['energy','physical'].includes(attack.type)) {
+    const origin = anchor(attack.owner, attack.zone, attack.uid)?.getBoundingClientRect();
+    if (origin?.width && origin.height) strike = {origin, type:attack.type};
+  }
   const event = game.lastTableEffect, play = game.lastPlay;
   const moves = game.lastPileMoves?.version > previous ? game.lastPileMoves.moves : [];
   const flights = moves.filter(move => {
@@ -58,7 +68,7 @@ export function captureBattleEffects(game, seat) {
     if (event.banished?.uid === move.uid && move.to === 'removed') return false;
     return !event.moves?.slice(0, 8).some(other => other.uid === move.uid && other.to === move.to);
   }).map(move => ({...move, origin:anchor(move.fromOwner ?? move.owner, move.from, move.uid)?.getBoundingClientRect()}));
-  return damage || flights.length ? {damage, flights} : null;
+  return damage || flights.length ? {damage, strike, flights} : null;
 }
 
 function point(rect, owner, width) {
@@ -100,6 +110,21 @@ function pileFlight(layer, move, card, imageFor, delay, count) {
   return node;
 }
 
+function animateStrike(group, {origin, type}, target) {
+  const x = origin.left + origin.width/2, y = origin.top + origin.height/2;
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return;
+  const dx = target.x - x, dy = target.y - y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 36) return;
+  const trail = document.createElement('i');
+  trail.className = 'arena-strike';
+  trail.setAttribute('aria-hidden','true');
+  Object.assign(trail.style, {left:x+'px', top:y+'px', width:distance+'px',
+    transform:'rotate('+Math.atan2(dy,dx)+'rad)'});
+  group.dataset.strike = type;
+  group.append(trail);
+}
+
 function present(batch, imageFor) {
   const layer = byId('arena-battle-layer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
@@ -123,7 +148,9 @@ function present(batch, imageFor) {
     const target = anchor(damage.owner, zone, damage.targetUid);
     const p = point(target?.getBoundingClientRect(), damage.owner, Math.min(160, innerWidth*.4));
     badge.style.left = p.x + 'px'; badge.style.top = p.y + 'px';
-    layer.append(badge); state.damage = badge;
+    const group = document.createElement('div');
+    if (!reduced && batch.strike && target) animateStrike(group, batch.strike, p);
+    group.append(badge); layer.append(group); state.damage = group;
     summary.push(current.players[damage.owner].name + ' · ' + badge.textContent);
   }
   let duration = damage ? 1000 : 0;

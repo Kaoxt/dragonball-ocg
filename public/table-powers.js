@@ -2,7 +2,7 @@ import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=202612
 import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20261231-expanded-rules';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20261231-expanded-rules';
+import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20261231-ink';
 import {
   personalityCharacter,
   personalityMetadata,
@@ -446,9 +446,9 @@ export function powerPlan(g, seat, zone = 'mastery') {
     else if (a.when === 'entry' && (g.phase !== 'Combat' || g.combatStarted)) reason =
       'Use this power when entering Combat, before attacks begin.';
     else if (a.when === 'planning' && (!['Planning', 'Non-Combat'].includes(g.phase) || g.turn !== seat))
-      reason = 'Use during your Planning Step.';
+      reason = 'Use during your Planning Phase.';
     else if (a.when === 'anyPlanning' && !['Planning', 'Non-Combat'].includes(g.phase)) reason =
-      'Use during either player’s Planning Step.';
+      'Use during either player’s Planning Phase.';
     else if (a.when === 'rejuvenation' && g.phase !== 'Rejuvenation') reason = 'Use during Rejuvenation.';
     else if (a.when === 'combat' && (g.phase !== 'Combat' || g.pendingAttack || currentActor(g) !== seat))
       reason = 'Use during Combat outside an opponent’s Attack Phase.';

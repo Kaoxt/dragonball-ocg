@@ -9,7 +9,7 @@ import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
-import {setupTablePowerChoices} from './arena-powers.js?v=20261230-visible-picker';
+import {setupTablePowerChoices} from './arena-powers.js?v=20261231-ink';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20261231-folders';
@@ -18,9 +18,9 @@ import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20261230-arena-reports';
 import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261230-arena-reports';
 import { catalog } from './cards/catalog.js';
-import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261230-arena-reports';
-import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261226-power-reveal';
-import { newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261231-expanded-rules';
+import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
+import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261231-ink';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
@@ -29,9 +29,9 @@ import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
-import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20261228-regional-deck';
+import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20261231-reveal';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-hand-icons';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-card-events';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
 import { handCardType } from './arena-hand-types.js?v=20261231-hand-icons';
 const $ = id => document.getElementById(id);
@@ -86,6 +86,7 @@ function showPileCount(button) {
   button.parentElement.querySelector('[data-pile-count]').hidden = false;
   pileCountTimer = setTimeout(hidePileCount, 2000);
 }
+const renderPhaseStrip = setupPhaseStrip($('turn-bar').querySelector('.phase-strip'), PHASES);
 const turnNotices = setupTurnNotices(arenaAudio.play, (power, done) =>
   revealPower(power, cardImage, arenaAudio.play, done));
 const turnConfirmation = setupTurnConfirmation(send, () => ({game, seat}));
@@ -103,6 +104,14 @@ function rememberTable() {
     toast('Browser storage is unavailable. Keep this tab open to retain this practice game.');
   }
 }
+function resetTableMotion() {
+  turnNotices.reset();
+  renderPhaseStrip(null);
+  resetPlayMotion();
+  resetBattleEffects();
+  resetDeckShuffle();
+  resetTableEffects();
+}
 function disconnect() {
   reports.reset();
   matchChat.reset();
@@ -110,7 +119,7 @@ function disconnect() {
   clearTimeout(computerTimer); computerPausedAt = null;
   hidePileCount();
   automaticStepKey = automaticStepFailed = ''; turnConfirmation.close(); senseiSetup.close(); handAttackPicker.close();
-  results.close(); matchup.close(true); turnNotices.reset(); resetPlayMotion(); resetBattleEffects(); resetDeckShuffle(); resetTableEffects(); arenaAudio.stopAll();
+  results.close(); matchup.close(true); resetTableMotion(); arenaAudio.stopAll();
   clearTimeout(reconnectTimer);
   if (socket) { socket.onclose = socket.onmessage = socket.onerror = null; socket.close(); socket = null; }
   connected = false;
@@ -344,7 +353,8 @@ function connect() {
     }
   };
   socket.onclose = event => {
-    if (event.target === socket) { turnNotices.reset(); resetTableEffects(); }
+    // The first snapshot after reconnect may include events we missed.
+    if (event.target === socket) resetTableMotion();
     handAttackPicker.close();
     connected = false;
     if (pendingLobbyLoad?.room === room) pendingLobbyLoad.sent = false;
@@ -722,7 +732,7 @@ function render(openingShuffle = null) {
   const active = turnOwner === seat;
   const blocked = !active || game.pendingAttack || game.pendingPower || game.turnResolving;
   const turnName = playing ? game.players[turnOwner].name : '';
-  const turnHeading = game.status==='finished' ? `${esc(game.players[game.winner].name)} wins` : turnName==='You' ? 'Your turn' : playing ? `${esc(turnName)}’s turn` : '';
+  const turnHeading = game.status==='finished' ? `${game.players[game.winner].name} wins` : turnName==='You' ? 'Your turn' : playing ? `${turnName}’s turn` : '';
   const action = (label,type='turnAction',extra='') => `<button class="arena-command" data-action="${type}" ${extra} ${blocked?'disabled':''}>${label}</button>`;
   let actions = '';
   if (playing) {
@@ -752,11 +762,12 @@ function render(openingShuffle = null) {
     actions += '<button class="arena-command" data-computer-seat>Resume Computer</button>';
   }
   if(game.status === 'finished') actions = '<button type="button" class="arena-command" data-show-results>Match Results</button><button type="button" class="arena-command" data-return-lobby>Lobby</button>';
-  const phaseName=game.phase==='Combat' ? (game.pendingPower?.drawOrder?'Prepare':game.pendingAttack?'Defense':'Attack')
-    : gtRules(game.format) && game.phase==='Declare' ? 'Power Up'
-    : gtRules(game.format) && game.phase==='Discard' ? 'Rejuvenation' : game.phase;
-  $('turn-bar').hidden=preparing;
-  $('turn-bar').innerHTML = preparing?'':`<div class="turn-status"><h2>${turnHeading}</h2>${playing?`<p><span class="phase-turn">Turn ${esc(game.turnNumber)}</span> <strong class="phase-name">${esc(phaseName)}</strong></p>`:''}</div><div class="toolbar turn-commands">${actions}</div>`;
+  const bar = $('turn-bar');
+  bar.hidden = preparing;
+  bar.querySelector('h2').textContent = turnHeading;
+  bar.querySelector('.phase-turn').textContent = playing ? 'Turn ' + game.turnNumber : '';
+  renderPhaseStrip(game,seat);
+  bar.querySelector('.turn-commands').innerHTML = actions;
   const board = $('board');
   board.querySelectorAll(':scope > .player-field').forEach(field=>field.remove());
   board.insertAdjacentHTML('afterbegin',fieldHTML(opponent,1-seat,turnOwner));
@@ -765,6 +776,11 @@ function render(openingShuffle = null) {
   selfPanelSize.observe(board.querySelector('.player-field:not(.opponent) .player-badge'));
   styleCharacterPortraits($('board'));
   layoutPlayedCards();
+  const attack = game.pendingAttack;
+  if (attack?.from === 'hand') {
+    const key = CSS.escape(`${attack.owner}:combat:${attack.uid}`);
+    board.querySelector(`[data-card="${key}"]`)?.classList.add('incoming-attack');
+  }
   matchup.render(game, seat);
   const revealed = turnNotices.sync(game, seat);
   $('concede').disabled = !playing || (computerMatch() && seat === 1);

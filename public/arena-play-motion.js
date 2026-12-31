@@ -52,11 +52,55 @@ function syncDestinations() {
     if (card || cardsAt(play)?.at(-1)?.uid === play.uid) destinationFor(play)?.classList.add('arena-play-pending');
   }
 }
+// Group the tapered streaks and four-point sparks into two paths. Only their
+// transforms and opacity animate, even on a high-DPI mobile screen.
+function playBurst(rect, landing = false) {
+  const burst = document.createElement('div');
+  burst.className = landing ? 'arena-play-landing' : 'arena-play-charge';
+  burst.setAttribute('aria-hidden','true');
+  const size = Math.max(rect.width, rect.height) * (landing ? 4.4 : 2.2);
+  Object.assign(burst.style, {left: `${rect.left + rect.width / 2}px`, top: `${rect.top + rect.height / 2}px`,
+    width:`${size}px`, height:`${size}px`});
+  let streaks = '', stars = '';
+  // Distribute each group by the golden angle so neither forms regular spokes.
+  for (let i = 0; i < 80; i++) {
+    const x = Math.cos(i * 2.4), y = Math.sin(i * 2.4);
+    const point = (r, w = 0) => `${Math.round(x*r-y*w)} ${Math.round(y*r+x*w)}`;
+    const r = 127 + i * 73 % 113, w = .7 + (i % 6) ** 2 * .09;
+    streaks += `M${point(r)}L${point(r-12,-w)} ${point(r-38-i%8*7)} ${point(r-12,w)}Z`;
+    const star = i % 7 ? 'm0 -2l2 2 -2 2 -2 -2Z' : 'm0 -8l1 7 6 1 -6 1 -1 7 -1 -7 -6 -1 6 -1Z';
+    stars += `M${point(103+i*53%127)}${star}`;
+  }
+  for (const d of [streaks, stars]) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox','-250 -250 500 500');
+    svg.setAttribute('preserveAspectRatio','none');
+    path.setAttribute('d', d);
+    svg.append(path); burst.append(svg);
+  }
+  return burst;
+}
+
+// The board is visible again as soon as the card touches down. This short
+// afterglow contains no card data and never holds up the next reveal.
+let impact;
+function landBurst(rect) {
+  impact?.remove();
+  const burst = impact = playBurst(rect, true);
+  document.body.append(burst);
+  const fade = burst.animate([{opacity:1}, {opacity:1,offset:.55}, {opacity:0}], {duration:480});
+  fade.onfinish = fade.oncancel = () => {
+    burst.remove();
+    if (impact === burst) impact = null;
+  };
+}
+
 function finish(state, completed = true) {
   if (active !== state) return;
   active = null;
   clearTimeout(state.timer); clearTimeout(state.fallback);
-  state.animation?.cancel(); state.ghost?.remove();
+  state.animation?.cancel(); state.ghost?.remove(); state.charge?.remove();
   state.backAnimation?.cancel();
   state.sounds?.forEach(sound => sound?.cancel());
   const back = $('arena-play-reveal-back');
@@ -70,6 +114,7 @@ function finish(state, completed = true) {
   showNext();
 }
 function clearVisuals() {
+  impact?.remove(); impact = null;
   queue.length = 0;
   if (active) finish(active, false);
   syncDestinations();
@@ -111,17 +156,25 @@ function flyToDestination(state) {
   $('arena-play-reveal').append(ghost); state.ghost = ghost;
   $('arena-play-reveal').classList.add('is-flying');
   state.sounds.push(state.motion.sound?.('travel'));
-  const x = end.left-start.left, y = end.top-start.top, sx = end.width/start.width, sy = end.height/start.height;
+  const x = end.left-start.left + (end.width-start.width)/2;
+  const y = end.top-start.top + (end.height-start.height)/2;
+  const sx = end.width/start.width, sy = end.height/start.height;
+  const tilt = x < 0 ? -1 : 1;
+  ghost.style.transformOrigin = 'center';
   const animation = ghost.animate([
-    {transform:'translate(0,0) scale(1)',opacity:1},
-    {transform:`translate(${x*.55}px,${y*.55-18}px) scale(${1+(sx-1)*.55},${1+(sy-1)*.55})`,opacity:1,offset:.48},
-    {transform:`translate(${x}px,${y-2}px) scale(${sx*1.04},${sy*1.04})`,opacity:1,offset:.86},
+    {transform:'translate(0,0) scale(1) perspective(1100px) rotateX(0deg) rotateY(0deg)',opacity:1},
+    {transform:`translate(${x*.55}px,${y*.55-36}px) scale(${.45+sx*.55},${.45+sy*.55}) perspective(1100px) rotateX(32deg) rotateY(${tilt*14}deg)`,opacity:1,offset:.55},
+    {transform:`translate(${x}px,${y-12}px) scale(${sx*1.13},${sy*1.13}) perspective(1100px) rotateX(26deg) rotateY(${tilt*7}deg)`,opacity:1,offset:.87},
     {transform:`translate(${x}px,${y}px) scale(${sx},${sy})`,opacity:1}
   ],{duration:380,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
   state.animation = animation;
   const land = () => {
     if (active !== state) return;
-    if (!document.hidden && stillPublic(state.motion)) state.motion.sound?.('land');
+    if (!document.hidden && stillPublic(state.motion)) {
+      state.motion.sound?.('land');
+      const target = destinationFor(play)?.getBoundingClientRect();
+      if (!reduced() && visible(target)) landBurst(target);
+    }
     finish(state);
   };
   animation.onfinish = land;
@@ -142,6 +195,9 @@ function showNext() {
   else overlay.removeAttribute('data-combat');
   if (motion.power) overlay.setAttribute('data-power', motion.power);
   else overlay.removeAttribute('data-power');
+  // Keep the actor and specific attack type in the live region. A defense
+  // that failed to stop an attack must never display the Block graphic.
+  $('arena-action-word').textContent = {attack:'ATTACK',block:'BLOCK',defense:'DEFENSE'}[cue?.kind] || '';
   $('arena-play-reveal-player').textContent = cue ? `${who} · ${cue.label}` : `${who} ${motion.play.from === 'hand' ? 'played' : 'used'}`;
   $('arena-play-reveal-name').textContent = motion.name;
   $('arena-play-reveal-destination').textContent = cue
@@ -157,8 +213,15 @@ function showNext() {
       const dx = origin ? origin.left + origin.width/2 - rect.left - rect.width/2 : 0;
       const dy = origin ? origin.top + origin.height/2 - rect.top - rect.height/2 : (motion.mine ? 90 : -90);
       const scale = origin ? Math.min(.8, Math.max(.2, origin.height/rect.height)) : .72;
+      const charge = !motion.power && !image.hidden && image.naturalWidth;
+      if (charge) {
+        state.charge = playBurst(image.getBoundingClientRect());
+        overlay.append(state.charge);
+      }
+      const tilt = motion.mine ? -1 : 1;
+      const tiltIn = charge ? ` perspective(1100px) rotateX(${-tilt*18}deg) rotateZ(${tilt*10}deg)` : '';
       state.animation = panel.animate([
-        {transform:`translate(${dx}px,${dy}px) scale(${scale})`,opacity:.3},
+        {transform:`translate(${dx}px,${dy}px) scale(${scale})${tiltIn}`,opacity:.3},
         {transform:'translate(0,-6px) scale(1.025)',opacity:1,offset:.78},
         {transform:'translate(0,0) scale(1)',opacity:1}
       ],{duration:380,easing:'cubic-bezier(.18,.7,.22,1)'});

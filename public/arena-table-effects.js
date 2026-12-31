@@ -1,5 +1,6 @@
 import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
+import {cardData, cardRules} from './card-rules.js?v=20261231-expanded-rules';
 import { animateMasteryEffect, syncMasteryEffect, resetMasteryEffects } from './arena-mastery-effects.js?v=20261229-score-back';
 
 // Present only confirmed actions. A fresh connection or a practice seat change
@@ -14,7 +15,8 @@ export function afterTableDraws(run) {
   if (draws.size) afterDraws.push(run);
   else run();
 }
-let lastVersion = -1, viewingSeat = -1, centerJob, noticeTimer;
+let lastVersion = -1, viewingSeat = -1, matchId, hadEffects, centerJob;
+let noticeTimer, slide, activity, queuedAttack, noticeFrame, noticeVersion = -1;
 let viewportFrame = 0;
 
 function visibleViewport() {
@@ -32,14 +34,66 @@ function resizeDraw() {
 globalThis.addEventListener?.('resize', resizeDraw);
 globalThis.visualViewport?.addEventListener('resize', resizeDraw);
 
-function hideNotice() {
-  clearTimeout(noticeTimer);
+function alignNotice() {
+  noticeFrame = null;
   const notice = byId('arena-effect-notice');
-  notice.hidePopover?.();
-  notice.hidden = true;
+  if (notice.hidden) return;
+  const mat = document.querySelector('.shared-playmat').getBoundingClientRect();
+  const view = visibleViewport();
+  notice.style.visibility = mat.bottom <= view.top || !mat.width ? 'hidden' : '';
+  notice.style.setProperty('--notice-x', Math.max(mat.left, view.left) + 'px');
+  notice.style.setProperty('--notice-y', Math.max(mat.top, view.top) + 'px');
+  notice.style.setProperty('--mat-width', mat.width + 'px');
 }
-function showNotice(player, title, detail, image) {
+function repositionNotice() {
+  if (!noticeFrame && !byId('arena-effect-notice').hidden) noticeFrame = requestAnimationFrame(alignNotice);
+}
+for (const target of [globalThis, globalThis.visualViewport]) {
+  target?.addEventListener?.('resize', repositionNotice);
+  target?.addEventListener?.('scroll', repositionNotice, {passive:true});
+}
+const matObserver = globalThis.ResizeObserver && new ResizeObserver(repositionNotice);
+function mountNotice(turn) {
+  const notice = byId('arena-effect-notice');
+  if (!notice.hidden) return;
+  notice.dataset.side = turn == null || turn === viewingSeat ? 'self' : 'opponent';
+  notice.hidden = false;
+  alignNotice();
+  matObserver?.observe(document.querySelector('.shared-playmat'));
+  notice.showPopover?.();
+}
+// A delayed reveal also enters the top layer. Keep the activity strip over
+// its dimmer without restarting the slide or repeating the announcement.
+document.addEventListener('beforetoggle', event => {
+  if (event.target.id !== 'arena-play-reveal' || event.newState !== 'open') return;
+  queueMicrotask(() => {
+    const notice = byId('arena-effect-notice');
+    if (!activity || notice.hidden) return;
+    notice.hidePopover?.();
+    notice.showPopover?.();
+  });
+}, true);
+
+function collapseNotice() {
+  clearTimeout(noticeTimer);
+  slide?.cancel();
+  slide = activity = null;
+  const notice = byId('arena-effect-notice');
+  notice.toggleAttribute('data-open', false);
+  for (const field of ['player','title','detail']) byId('arena-effect-' + field).textContent = '';
+  const art = byId('arena-effect-art');
+  art.hidden = true;
+  art.removeAttribute('src');
+}
+function showNotice(event, player, title, detail, image = '', card = null) {
+  // Delayed draws can leave the presentation queue after a newer play.
+  if (event.version <= noticeVersion) return;
+  noticeVersion = event.version;
   const notice = byId('arena-effect-notice'), art = byId('arena-effect-art');
+  slide?.cancel();
+  activity = card;
+  notice.dataset.side = event.owner === viewingSeat ? 'self' : 'opponent';
+  notice.toggleAttribute('data-open', true);
   byId('arena-effect-player').textContent = player;
   byId('arena-effect-title').textContent = title;
   byId('arena-effect-detail').textContent = detail || '';
@@ -47,12 +101,17 @@ function showNotice(player, title, detail, image) {
   art.hidden = !image;
   if (image) art.src = image; else art.removeAttribute('src');
   clearTimeout(noticeTimer);
-  notice.hidden = false;
-  notice.showPopover?.();
+  alignNotice();
+  const duration = card ? 3800 : detail ? 3100 : 2100;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    notice.animate?.([{opacity:0, translate:'0 -8px'}, {opacity:1, translate:'0 0'}], {duration:180, easing:'ease-out'});
+    const out = {translate:'calc(-1 * var(--panel-width)) 0', clipPath:'inset(0 0 0 var(--panel-width))'};
+    const inside = {translate:'0 0', clipPath:'inset(0 0 0 0)'};
+    slide = notice.animate?.([
+      {...out, easing:'ease-out'}, {...inside, offset:250/duration},
+      {...inside, offset:1-200/duration, easing:'ease-in'}, out
+    ], {duration, fill:'both'});
   }
-  noticeTimer = setTimeout(hideNotice, detail ? 3100 : 2100);
+  noticeTimer = setTimeout(collapseNotice, duration);
 }
 function removeDrawCard(state, job) {
   job.done = true;
@@ -74,10 +133,15 @@ function clearDraw(state) {
 function clearEffects() {
   for (const state of draws) clearDraw(state);
   resetMasteryEffects();
-  hideNotice();
+  queuedAttack = null;
+  collapseNotice();
 }
 export function resetTableEffects() {
-  clearEffects(); lastVersion = -1; viewingSeat = -1;
+  clearEffects(); lastVersion = noticeVersion = -1; viewingSeat = -1;
+  matObserver?.disconnect();
+  const notice = byId('arena-effect-notice');
+  notice.hidePopover?.();
+  notice.hidden = true;
 }
 function syncHand() {
   for (const state of draws) {
@@ -228,16 +292,109 @@ function flyCard(state, job) {
   }, arrivalDuration);
 }
 
+// Resolve identity only from a face-up card in a public area. Neither the
+// owner's private hand nor an unredacted Masked attack is a public source.
+const publicAreas = ['mp','mastery','sensei','noncombat','drills','allies','dragonballs','location','combat','discard','removed'];
+function publicSource(game, owner, uid) {
+  const player = game.players[owner];
+  if (!uid || !player || (game.pendingAttack?.masked && game.pendingAttack.uid === uid)) return;
+  for (const zone of publicAreas) {
+    const card = zone === 'mp' ? player.personalities?.[player.level-1]
+      : zone === 'mastery' || zone === 'sensei' ? player[zone]
+      : player.zones[zone]?.find(c => c.uid === uid);
+    if (card?.uid === uid && !card.faceDown && !card.masked) return card;
+  }
+}
+
+function cardActivity(game, previous, cardImage, revealed) {
+  const play = game.lastPlay, effect = game.lastTableEffect, triggers = game.lastTriggers;
+  const version = Math.max(play?.version || 0, triggers?.version || 0, effect?.version || 0);
+  if (version <= previous || version > game.version || version === game.undonePlayVersion) return;
+  const power = effect?.version === version && effect.type === 'mastery' && !effect.triggered &&
+    publicAreas.includes(effect.sourceType);
+  const announce = (owner, verb, card, name, detail) => {
+    if (!game.players[owner] || !card || card.faceDown || card.masked || !name ||
+        (card.zone && !publicAreas.includes(card.zone))) return;
+    const who = owner === viewingSeat ? 'You' : game.players[owner].name;
+    const summary = (detail || cardRules(card) || cardData(card).type || '').replace(/\s+/g, ' ').trim();
+    showNotice({owner,version}, who + ' ' + verb, name, summary, cardImage(card), {owner,uid:card.uid});
+  };
+  // A play can also pay a cost and trigger other cards in one server update.
+  // Keep the played card prominent and use its actual result when available.
+  if (play?.version === version && publicAreas.includes(play.to)) {
+    const card = publicSource(game, play.owner, play.uid);
+    if (card) {
+      const cue = play.cue;
+      const detail = cue ? [cue.label, cue.detail].filter(Boolean).join(' · ')
+        : power && effect.sourceUid === play.uid ? effect.detail?.replace(/^Used power\.\s*/, '') : '';
+      return announce(play.owner, play.from === 'hand' ? 'played' : 'used', card, card.name, detail);
+    }
+  }
+  // Trigger snapshots are produced by the server only for public sources,
+  // even if the source left play or the main event became a draw.
+  if (triggers?.version === version) {
+    const trigger = triggers.notices.at(-1);
+    if (trigger) return announce(trigger.owner, 'triggered', trigger.source, trigger.sourceName, trigger.detail);
+  }
+  if (power) {
+    // Level changes can replace a Personality in the same action. Use its
+    // snapshot only when the turn queue already verified the public face.
+    const card = publicSource(game, effect.owner, effect.sourceUid) ||
+      (revealed?.has(effect.sourceUid) && {name:effect.sourceName, image:effect.sourceImage});
+    announce(effect.owner, 'used', card, card?.name, effect.detail?.replace(/^Used power\.\s*/, ''));
+  }
+}
+
 // The hand is already rendered, but entry effects may hold presentation for
 // several seconds. Reserve the exact incoming cards before the first paint.
 export function captureTableEffect(game, seat, sound, cardImage, revealed) {
-  const event = game.lastTableEffect;
-  if (viewingSeat !== seat || lastVersion < 0 || game.version < lastVersion) {
-    resetTableEffects(); viewingSeat = seat; lastVersion = game.version; return;
+  if (game.status !== 'playing' && game.status !== 'setup') {
+    resetTableEffects();
+    return;
   }
-  const fresh = event && event.version > lastVersion;
+  const event = game.lastTableEffect;
+  const cleared = hadEffects && !event && !game.lastTriggers;
+  hadEffects = !!(event || game.lastTriggers);
+  if (viewingSeat !== seat || matchId !== game.matchId || lastVersion < 0 || game.version < lastVersion) {
+    resetTableEffects(); viewingSeat = seat; matchId = game.matchId;
+    lastVersion = noticeVersion = game.version;
+    mountNotice(game.turn);
+    return;
+  }
+  const previous = lastVersion, fresh = event && event.version > previous;
   lastVersion = Math.max(lastVersion, game.version);
-  if (document.hidden || game.status !== 'playing' || !event) { clearEffects(); return; }
+  if (document.hidden || game.status !== 'playing') { clearEffects(); return; }
+  if (cleared) clearEffects();
+  if (activity && (game.undonePlayVersion === noticeVersion ||
+      (activity.uid && !publicSource(game, activity.owner, activity.uid)))) collapseNotice();
+  if (queuedAttack && (game.undonePlayVersion === queuedAttack.version ||
+      !publicSource(game, queuedAttack.owner, queuedAttack.uid))) queuedAttack = null;
+  const play = game.lastPlay;
+  const delayed = play?.cue?.kind === 'attack' && play.version > previous;
+  if (!delayed) cardActivity(game, previous, cardImage, revealed);
+  const effect = captureEvent(game, seat, sound, cardImage, revealed, fresh);
+  if (!delayed) return effect;
+  // Entry powers can take longer than the full strip duration. Start the
+  // attack strip when both players reach the attack in the notice queue.
+  queuedAttack = play;
+  return {
+    cancel() {
+      if (queuedAttack === play) queuedAttack = null;
+      effect?.cancel?.();
+    },
+    present() {
+      if (queuedAttack === play) {
+        queuedAttack = null;
+        cardActivity(game, previous, cardImage, revealed);
+      }
+      effect?.present();
+    }
+  };
+}
+
+function captureEvent(game, seat, sound, cardImage, revealed, fresh) {
+  const event = game.lastTableEffect;
+  if (!event) return;
   // A discard-down choice needs the actual hand immediately, even mid-deal.
   if (game.pendingPower?.sourceName === 'Discard Step' && game.pendingPower.chooser === seat) {
     for (const draw of draws) clearDraw(draw);
@@ -268,7 +425,7 @@ export function captureTableEffect(game, seat, sound, cardImage, revealed) {
       if (!draws.has(state) || state.ready) return;
       state.ready = true;
       state.artDeadline = performance.now() + artworkWait;
-      if (!mine || reduced) showNotice('', `${actor} drew ${event.count === 1 ? 'a card' : event.count + ' cards'}.`, '', '');
+      if (!mine || reduced) showNotice(event, '', `${actor} drew ${event.count === 1 ? 'a card' : event.count + ' cards'}.`, '');
       if (!reduced) {
         const layer = byId('arena-draw-layer');
         layer.hidden = false; layer.showPopover?.();
@@ -281,7 +438,7 @@ export function captureTableEffect(game, seat, sound, cardImage, revealed) {
 function presentEffect(event, owner, player, actor, sound, cardImage, revealed) {
   if (event.type === 'powerUp') {
     const allies = event.allies || [];
-    showNotice(player.name, 'Power Up', [`MP +${event.gain} stages`, ...allies.map(ally =>
+    showNotice(event, player.name, 'Power Up', [`MP +${event.gain} stages`, ...allies.map(ally =>
       `${player.zones.allies.find(c=>c.uid===ally.uid)?.name || 'Ally'} +${ally.gain}`)].join(' · '), '');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       for (const [zone,uid] of [['mp',event.mpUid],...allies.map(ally=>['allies',ally.uid])]) {
@@ -293,15 +450,13 @@ function presentEffect(event, owner, player, actor, sound, cardImage, revealed) 
   }
   if (event.type === 'attackResponse') {
     const tookHit = event.choice === 'take';
-    showNotice(actor + (tookHit ? ' took the hit' : ' chose manual defense'), event.name,
+    showNotice(event, actor + (tookHit ? ' took the hit' : ' chose manual defense'), event.name,
       tookHit ? 'Damage resolves automatically. Resolve printed HIT effects.' : 'Resolve the defense on the table.', '');
     return;
   }
   if (event.type === 'mastery') {
     const source=event.sourceType==='sensei'?player.sensei:player.mastery;
-    const art=event.sourceImage?{image:event.sourceImage}:source;
     const presented = event.triggered || revealed?.has(event.sourceUid);
-    if (!presented) showNotice(actor + ' used', event.sourceName||source?.name||'Card power', event.detail, art&&cardImage(art));
     animateMasteryEffect(event, player, cardImage);
     const card = document.querySelector(`[data-card="${CSS.escape(owner + ':' + (event.sourceType||'mastery') + ':' + (event.sourceUid||source?.uid))}"]`);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

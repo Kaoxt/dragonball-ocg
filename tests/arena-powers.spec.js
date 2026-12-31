@@ -43,6 +43,11 @@ test('Cell Black private choices survive reconnect without leaking the opposing 
   await expect(host.locator('#power-response')).toContainText('Choose a card to discard');
   await selectVisibleCard(host,'Red Lunge Punch');
   await expect(host.locator('#power-response')).toContainText('Waiting for Bob');await expect(host.locator('#power-response input')).toHaveCount(0);
+  const wait=host.locator('.mat-controls > #power-response');
+  await expect(wait).toBeVisible();
+  await expect(wait).toHaveCSS('pointer-events','none');
+  expect(await wait.evaluate(el=>getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\([0-9], [0-9], 10/);
+  await expect(guest.locator('.mat-controls > #power-response')).toHaveCount(0);
   await guest.reload();await expect(guest.locator('#power-response input[type=radio]')).toHaveCount(2);
   await selectVisibleCard(guest,'Red Blocking Hand');
   await expect(guest.locator('#power-response')).toBeHidden();

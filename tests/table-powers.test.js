@@ -406,7 +406,7 @@ test('Buu Blue banishes selected Blue discards to prevent two life cards each', 
   assert.equal(g.lastDamage.life, 2);
   assert.equal(g.players[1].zones.removed.length, 2);
 });
-test('East Kai is usable in either Planning Step once per game, including Undo', () => {
+test('East Kai is usable in either Planning Phase once per game, including Undo', () => {
   const g = game();
   sensei(g, 'world-games-125-east-kai-sensei', 1);
   g.phase = 'Planning';
@@ -445,7 +445,7 @@ test('North Kai suppresses all Mastery effects for the turn and only twice per g
   use(g, 0, 'sensei:north-kai');
   assert.throws(() => use(g, 0, 'sensei:north-kai'), /twice/);
 });
-test('Supreme Kai Sensei shuffles up to five styled discards on its owner’s Planning Step once per game', () => {
+test('Supreme Kai Sensei shuffles up to five styled discards on its owner’s Planning Phase once per game', () => {
   for (const seat of [0, 1]) {
     const g = game(), p = g.players[seat], other = 1 - seat;
     const power = () => use(g, seat, 'sensei:supreme-kai');
@@ -455,10 +455,10 @@ test('Supreme Kai Sensei shuffles up to five styled discards on its owner’s Pl
     p.zones.discard = [...styled, free];
     const initial = p.zones.deck.length;
     const opponent = g.players[other].zones.deck.map(c => c.uid);
-    assert.throws(power, /Planning Step/);
+    assert.throws(power, /Planning Phase/);
     g.phase = 'Planning';
     g.turn = other;
-    assert.throws(power, /Planning Step/);
+    assert.throws(power, /Planning Phase/);
     g.turn = seat;
     power();
     assert.deepEqual(g.pendingPower.options.map(o => o.value).sort(), styled.map(c => c.uid).sort());
