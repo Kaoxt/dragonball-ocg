@@ -3,7 +3,7 @@
   const {esc,api,date,author,rows,submit}=window.DragonForum;
   const $=id=>document.getElementById(id),root=$('forum-content');
   const status='<p data-status class="issue-error" role="alert" tabindex="-1"></p>';
-  const tabs={overview:'Dashboard',members:'Members',moderators:'Moderators',categories:'Forums',sections:'Sections',topics:'Topics & news'};
+  const tabs={overview:'Dashboard',members:'Members',moderators:'Moderators',categories:'Forums',sections:'Sections',topics:'Topics & news',reports:'Reported posts'};
   const icons={
     overview:'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
     members:'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8M18 14a5 5 0 0 1 4 5v2',
@@ -46,7 +46,7 @@
         <span>People</span>${link('members')}${link('moderators')}
         <span>Community</span>${link('categories')}${link('sections')}${link('topics')}
         <span>Moderation</span>
-        <a href="/forums/#notifications?reports=1">${icon('reports')}Reported posts</a>
+        ${link('reports')}
         <a href="/forums/#game-issues">${icon('issues')}Game Bugs and Issues</a>
       </nav></div>
     </div>`;
@@ -93,7 +93,7 @@
     return `${stats(data)}${searchForm('members',new URLSearchParams(),true)}
       <section class="admin-panel"><h2>Forum tools</h2>
         <div class="admin-actions">${links.map(([key,label,note])=>
-          `<a href="${key==='reports'?'/forums/#notifications?reports=1':'#'+key}">
+          `<a href="#${key}">
             ${icon(key)}<span><strong>${label}</strong>${note}</span>
           </a>`).join('')}
         </div>
@@ -239,8 +239,19 @@
     try{
       const data=await api({...Object.fromEntries(params),view:tab==='topics'?'list':'admin',...(tab==='topics'?{moderation:1}:tab==='moderators'?{group:'moderators'}:{})});
       if(n!==version)return;
-      const body=tab==='overview'?overview(data):tab==='sections'||tab==='categories'?structure(data,tab):search(data,tab,params);
+      let body,reportTools;
+      if(tab==='reports'){
+        reportTools=await import('./post-reports.js?v=20261231-admin-reports');
+        if(n!==version)return;
+        body=await reportTools.reportList(params,{admin:true});
+        if(n!==version)return;
+      }else{
+        body=tab==='overview'?overview(data):tab==='sections'||tab==='categories'?structure(data,tab):search(data,tab,params);
+      }
+      $('admin-current').textContent=tabs[tab];
+      document.title=tabs[tab]+' | Forum AdminCP | Dragon Ball OCG';
       root.innerHTML=chrome(tab)+`<div class="admin-tab-content"><p id="admin-feedback" tabindex="-1" role="status"></p>${body}</div>`;
+      reportTools?.bindReportLinks(root,()=>n===version);
       const menu=$('admin-menu');
       menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
       root.querySelectorAll('[data-permissions]').forEach(button=>{

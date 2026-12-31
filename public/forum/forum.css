@@ -773,3 +773,40 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
   #forum-content #report-history {width:100%}
 }
 @media print {#report-history,.forum-report-tools {display:none}}
+
+/* Staff reports share the forum section frame in both entry points. */
+.forum-shell .post-reports {
+  margin:0;overflow-wrap:anywhere;
+  & ul {list-style:none;padding:0;margin:0}
+  & .post-report {
+    position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);
+    gap:18px;align-items:start;padding:22px 24px 22px;
+  }
+  & .post-report+.post-report {border-top:1px solid var(--surface-border)}
+  & .post-report:hover {background:var(--forum-row-gloss) #101115}
+  & .report-icon {
+    display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;
+    border:1px solid #ffffff40;border-radius:50%;color:#bfc4cc;background:#090a0c;
+  }
+  & .post-report:has(.report-new) .report-icon {color:var(--tab-active-text);border-color:currentColor}
+  & [data-report-read] {font:700 17px/1.4 var(--font-ui);text-decoration:none;color:#fff}
+  & [data-report-read]:hover {color:var(--tab-active-text)}
+  & .report-new {
+    display:inline-block;vertical-align:2px;margin-left:5px;padding:1px 6px;
+    background:var(--news-red);color:white;font:800 italic 11px/1.35 var(--font-ui);text-transform:uppercase;
+  }
+  & .report-meta {font-size:13px;margin:4px 0 0;color:#bfc4cc}
+  & .forum-report-reason {font-size:15px;line-height:1.55;white-space:pre-wrap;color:#f0f1f4;margin:10px 0 0}
+  & .reports-empty {display:grid;place-items:center;gap:12px;padding:clamp(32px,6vw,56px) 18px}
+  & .reports-empty svg {color:#a4aab4;width:30px;height:30px}
+  & .reports-empty p {margin:0;color:#c8cdd5;font-size:15px}
+  & .issue-pagination {margin:0;padding:12px 18px;border-top:1px solid var(--surface-border)}
+  @media(max-width:600px){
+    & .post-report {padding:16px 14px;gap:12px;grid-template-columns:32px minmax(0,1fr)}
+    & .report-icon {width:32px;height:32px}
+    & .report-icon svg {width:17px}
+    & [data-report-read] {font-size:16px}
+    & .report-meta {font-size:12px}
+    & .forum-report-reason {font-size:14px}
+  }
+}

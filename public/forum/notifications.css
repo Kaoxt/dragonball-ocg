@@ -47,7 +47,6 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;paddin
 #notification-center .notice-actions {font-size:14px;border-top:1px solid var(--line)}
 #notification-center .notice-action:disabled {opacity:.65;cursor:wait}
 #notification-center .notice-row,
-#notification-center .notice-report,
 #notification-center .notice-reports,
 #notification-center .notice-empty {display:block;padding:16px 20px;border-top:1px solid var(--line)}
 #notification-center .notice-empty {color:var(--secondary);text-align:center;padding:40px 15px}
