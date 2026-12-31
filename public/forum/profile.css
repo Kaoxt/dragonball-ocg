@@ -42,7 +42,7 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & button {font:inherit;margin:0;color:white;cursor:pointer;text-transform:none;letter-spacing:normal}
   & .profile-action {
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:38px;padding:9px 15px;border-radius:7px;line-height:1.25;
+    min-height:38px;padding:9px 15px;border-radius:var(--action-radius);line-height:1.25;
     font-size:13px;font-weight:650;white-space:nowrap;background:#121318ea;
     border:1px solid #ffffff38;box-shadow:0 2px 6px #0004;
   }
@@ -104,7 +104,7 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & #profile-edit-options[inert] {opacity:0;visibility:hidden;transform:scale(.96)}
   & #profile-edit-options>:is(button,a),& #profile-filter-options a,& #profile-filter {
     display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
-    min-height:42px;border:0;border-radius:5px;background:none;text-align:left;
+    min-height:42px;border:0;border-radius:var(--action-radius);background:none;text-align:left;
     font:600 13px/1.4 var(--font-ui);box-shadow:none;
   }
   & #profile-edit-options a {border-top:var(--edge);border-radius:0 0 5px 5px}

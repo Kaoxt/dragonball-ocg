@@ -17,7 +17,7 @@
 .manual :is(.crd-feature,.crd-heading) .hero-links {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:19px 0 0}
 body.rulebook-page .manual :is(.crd-feature,.crd-heading) .hero-links a {
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  background:#323438;border:0;border-radius:7px;padding:12px 17px;min-height:44px;
+  background:#323438;border:0;border-radius:var(--action-radius);padding:12px 17px;min-height:44px;
   font:700 14px/1.3 var(--font-ui);color:white;text-decoration:none;white-space:nowrap;
 }
 body.rulebook-page .manual :is(.crd-feature,.crd-heading) .hero-links :is(.primary-link,.crd-download:only-child),
@@ -118,7 +118,7 @@ body.rulebook-page .manual.crd-reader .chapter :is(.crd-blue,.crd-red) :is(h4,sm
   background:#2b2d32;color:white;border:1px solid #ffffff24;border-radius:7px;
   font:600 14px/1.2 var(--font-ui);height:40px;margin:0;padding:0 8px;
 }
-.pdf-toolbar button {display:grid;place-items:center;min-width:40px;font-size:17px}
+.pdf-toolbar button {border-radius:var(--action-radius);display:grid;place-items:center;min-width:40px;font-size:17px}
 .pdf-toolbar button:not(:disabled):hover {background:var(--news-red)}
 .pdf-toolbar button:disabled {opacity:.42;cursor:default}
 .pdf-toolbar :is(button,select):focus-visible,.pdf-sheet a:focus-visible {outline:2px solid #ff506c}

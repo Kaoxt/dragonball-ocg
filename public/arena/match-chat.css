@@ -8,7 +8,7 @@ body.arena-table-page dialog#table-chat {
 #table-chat::backdrop {background:#000c}
 #battle-log #open-match-chat {
   min-height:40px;padding:7px 12px;font:700 13px var(--font-ui);white-space:nowrap;
-  background:#17191e;color:#fff;border:1px solid #68696e;border-radius:9px;
+  background:#17191e;color:#fff;border:1px solid #68696e;border-radius:var(--action-radius);
 }
 #close-match-chat[hidden] {display:none!important}
 #match-panel:not([hidden]) {
@@ -90,7 +90,7 @@ body.arena-table-page dialog#table-chat {
 #match-chat #chat-form svg {display:none}
 #match-panel #chat-form button,#match-panel #open-deck-image,#match-panel :is(#match-actions,#match-invite) button {
   justify-content:center;min-height:44px;padding:8px 16px;font:700 14px/1.2 var(--font-ui);
-  border:1px solid #ec405c;border-radius:5px;background:var(--news-red);color:white;box-shadow:none;
+  border:1px solid #ec405c;border-radius:var(--action-radius);background:var(--news-red);color:white;box-shadow:none;
 }
 #match-panel #open-deck-image,#match-panel #match-actions #leave-match,#match-panel #match-invite :is(#change-invite,#cancel-invite) {background:#25272d;border-color:#62656d}
 #match-panel #open-deck-image {margin-top:10px;width:100%}

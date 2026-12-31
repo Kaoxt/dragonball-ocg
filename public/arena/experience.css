@@ -480,7 +480,7 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
  .arena-table-page #arena-log-pane{display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden}
  html:root[data-site-variant=v3] body.arena-table-page :is(.arena-log-tools,.arena-table-tools) button:is(#concede,#arena-sound,#report-error,#switch-seat,#copy-invite) {
    min-height:40px;padding:7px 12px;font-size:13px;font-weight:750;white-space:nowrap;
-   background:#17191e;color:#fff;border:1px solid #68696e;border-radius:9px
+   background:#17191e;color:#fff;border:1px solid #68696e;border-radius:var(--action-radius)
  }
  html:root[data-site-variant=v3] body.arena-table-page .arena-table-tools button#concede {border-color:#fa5366}
  #report-error {display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -769,7 +769,7 @@ html:root[data-site-design=v2] body.arena-table-page #table .mat-controls :is(#s
 html:root[data-site-design=v2] body.arena-table-page #arena-results :is(.results-proceed,.results-actions button),
 html:root[data-site-design=v2] body.arena-table-page #table #combat-response button {
   --command-paper:#d5d6d8;--command-dots:#babcc0;--command-ink:#151518;
-  padding:7px 10px;border-radius:999px;min-height:44px;
+  padding:7px 10px;border-radius:var(--action-radius);min-height:44px;
   font:italic 900 clamp(16px,2.3cqw,22px)/1.05 var(--arena-headline);
 }
 html:root[data-site-design=v2] body.arena-table-page #table #combat-response button {width:100%}

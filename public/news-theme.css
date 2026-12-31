@@ -347,15 +347,15 @@
     position:relative;isolation:isolate;
     display:inline-flex;align-items:center;justify-content:center;gap:.625em;
     width:min(43vw,clamp(12rem,20.2vw,19rem));min-width:min(9.25rem,100%);
-    min-height:48px;padding:10px;white-space:nowrap;
+    min-height:48px;padding:10px;white-space:nowrap;border-radius:var(--action-radius);
     color:#fff;filter:drop-shadow(3px 3px 0 var(--news-red));
     font:900 1rem/1.25 "M PLUS 1 Heading",var(--font-ui),sans-serif;
     text-align:center;text-decoration:none;text-shadow:none;text-transform:none;
   }
-  /* Clip only the black face so the hit area and focus ring stay rectangular. */
+  /* Keep the red offset shadow on the rounded black button face. */
   .latest-all-news::before {
     content:"";position:absolute;inset:0;z-index:-1;background:#000;
-    clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+    border-radius:inherit;
   }
   .latest-all-news::after {
     content:"";flex:none;width:.5em;height:.75em;background:currentColor;
@@ -874,7 +874,7 @@
   .news-archive .latest-status:empty {display:none}
   html[data-site-variant=v3] .home-page .news-archive .latest-more:not([hidden]) {
     display:block;margin:clamp(20px,3vw,32px) auto 12px;width:min(70%,360px);min-height:46px;
-    background:#08090b80;box-shadow:none;border:1px solid white;border-radius:0;
+    background:#08090b80;box-shadow:none;border:1px solid white;border-radius:var(--action-radius);
     color:white;font:750 1rem/1.2 var(--font-ui),sans-serif;
   }
   html[data-site-variant=v3] .home-page .news-archive .latest-more:not([hidden]):hover {background:#050507}
