@@ -63,6 +63,32 @@ async function fitsScreen(page) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 }
 
+test('conversation actions share the row evenly and center each icon with its label',async({page})=>{
+  await mockMessenger(page);
+  await page.goto('/forums/#messages?member=peer');
+  const actions=page.locator('.pm-tools .pm-action');
+  await expect(actions).toHaveCount(2);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,390,800,1280]){
+    await page.setViewportSize({width,height:844});
+    const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
+      const box=el.getBoundingClientRect(),icon=el.querySelector('svg path').getBoundingClientRect();
+      const range=document.createRange();
+      range.selectNodeContents([...el.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()));
+      const label=range.getBoundingClientRect();
+      const center=(Math.min(icon.left,label.left)+Math.max(icon.right,label.right))/2;
+      return {width:box.width,height:box.height,offset:Math.abs(center-box.left-box.width/2),lines:range.getClientRects().length};
+    }));
+    expect(Math.abs(back.width-options.width)).toBeLessThan(1);
+    expect(back.height).toBe(options.height);
+    for(const action of [back,options]){
+      expect(action.offset).toBeLessThan(1);
+      expect(action.lines).toBe(1);
+    }
+    await fitsScreen(page);
+  }
+});
+
 test('Inbox opens without a focus box and shows an underline for keyboard navigation',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages');

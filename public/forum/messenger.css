@@ -25,7 +25,7 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 }
 #messenger .pm-action svg,#messenger .pm-dialog svg {flex:none;width:17px;height:17px}
 #messenger :disabled {cursor:not-allowed;opacity:.55}
-.pm-top,.pm-heading,.pm-tools,.pm-count,.pm-members,.pm-byline,.pm-pages,.pm-confirm {
+.pm-top,.pm-heading,.pm-count,.pm-members,.pm-byline,.pm-pages,.pm-confirm {
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 .pm-top {padding:14px var(--pm-pad)}
@@ -40,9 +40,10 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-pick:focus-within {outline:2px solid var(--site-nav-red);outline-offset:-2px}
 .pm-overview {margin-top:var(--pm-gap)}
 .pm-overview {padding:var(--pm-pad)}
-.pm-tools {gap:8px;margin-bottom:22px}
-#messenger .pm-back {flex:1.25}
-#messenger .pm-options {flex:1}
+.pm-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
+/* Trim each chevron's empty viewBox space so the visible arrow and label center together. */
+#messenger .pm-back svg {margin-inline-start:-6px}
+#messenger .pm-options svg {margin-inline-end:-4px}
 .pm-options[aria-expanded=true] svg {transform:rotate(180deg)}
 #messenger .pm-overview h2 {font-size:clamp(22px,3vw,26px)}
 #messenger .pm-overview h2 a {color:inherit;font:inherit;text-decoration:none}
@@ -282,7 +283,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
   .forum-layout .forum-page:has(#messenger) {padding:12px 0 24px}
   .pm-top {padding:12px 6%;gap:8px}
   #messenger .pm-folder,#messenger .pm-folder h2 {font-size:18px}
-  #messenger .pm-tools .pm-action {font-size:13px;padding-inline:10px;gap:6px}
+  #messenger .pm-tools .pm-action {font-size:13px;padding-inline:8px;gap:6px}
   #messenger .pm-top .pm-compose {flex:none;gap:6px}
   #messenger .issue-avatar {width:32px;height:32px;flex-basis:32px}
   .pm-toolbar {grid-template-columns:1fr 1fr 68px 64px}
