@@ -142,20 +142,19 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-activity svg {width:13px;height:13px}
 .pm-replies svg {fill:currentColor;stroke-width:1}
 #messenger .pm-row .pm-check {align-self:flex-end;width:46px;margin-bottom:3px}
-.pm-unread {box-shadow:inset 3px 0 var(--news-red);background:rgb(202 16 51 / 9%)}
 .pm-unread .pm-summary strong {font-weight:700}
-.pm-row:has(input:checked) {background:var(--news-red);color:white}
-.pm-row:has(input:checked) :is(.pm-preview,.pm-activity,.pm-replies,.pm-muted) {color:white}
-.pm-row:has(input:checked) b {background:#0004}
+.pm-unread .pm-activity b {outline:1px solid currentColor;outline-offset:-1px}
+.pm-row:is(.pm-unread,:has(input:checked)) {background:var(--news-red);color:white}
+.pm-row:is(.pm-unread,:has(input:checked)) :is(.pm-preview,.pm-activity,.pm-replies,.pm-muted) {color:white}
 #messenger .pm-row input:checked {accent-color:#25262b}
 @media (hover:hover) {
   #messenger .pm-tools .pm-action:hover:not(:disabled),#messenger .pm-confirm button[data-close]:hover {
     background:var(--surface-raised);border-color:var(--issue-muted);
   }
-  #messenger .pm-row:hover {background-image:var(--forum-row-gloss)}
+  #messenger .pm-row:not(.pm-unread):hover {background-image:var(--forum-row-gloss)}
   #messenger :is(.pm-pick,.pm-settings,.pm-search button):hover {color:white;background-color:#ffffff09}
 }
-#messenger .pm-entry:focus-visible {background-image:var(--forum-row-gloss)}
+#messenger .pm-row:not(.pm-unread) .pm-entry:focus-visible {background-image:var(--forum-row-gloss)}
 .pm-pages {justify-content:center;gap:24px;padding-block:12px}
 #messenger .pm-empty {margin:0;padding:var(--pm-pad);text-align:center;color:var(--issue-muted)}
 
