@@ -799,6 +799,84 @@ test('message pages apply folder and deletion filters before limiting results',a
  assert.deepEqual((await messages({member,before:ids[1]})).messages,[]);
 });
 
+test('message folder actions span pages and ignore filters while respecting ownership, folders and deleted history',async()=>{
+ const f=await fixture(),db=f.env.DB;await f.register('alice');await f.register('bob');
+ const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+ const list=async(folder='inbox',options={})=>(await f.forum('alice',null,{view:'messages',folder,...options})).data;
+ const act=(folder,operation,summary)=>f.forum('alice',{action:'messageFolder',expectedMemberId:a,folder,operation,...summary});
+ const update=(member,data)=>f.forum('alice',{action:'messageOptions',member,...data});
+ const send=(from,to)=>db.prepare("INSERT INTO forum_messages(sender_id,recipient_id,body,created_at) VALUES(?,?,'Hello','2026-12-24')").bind(from,to).run().meta.last_row_id;
+ const hidden=send(b,a);
+ await update(b,{deleteThrough:hidden});
+ send(b,a);send(b,a);send(a,b);
+ await update(b,{muted:true});
+ for(let i=0;i<51;i++){
+  const peer='peer-'+i;
+  db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES(?,?,?,'2026-12-24')").bind(peer,peer,peer).run();
+  send(peer,a);
+ }
+ await update('peer-50',{folder:'drafts'});
+ const {folderSummary:inbox,conversations}=await list('inbox',{q:'bob',filter:'muted'});
+ assert.equal(conversations.length,1);
+ assert.equal(inbox.count,51);
+ assert.equal(inbox.unread,52);
+ assert.deepEqual((await list('inbox',{page:2})).folderSummary,inbox);
+ assert.deepEqual((await list('inbox',{q:'absent'})).folderSummary,inbox);
+ assert.equal((await act('inbox','read',inbox)).status,200);
+ assert.equal((await list()).folderSummary.unread,0);
+ assert.equal((await list('drafts')).folderSummary.unread,1);
+ assert.equal(db.prepare('SELECT read_at FROM forum_messages WHERE id=?').bind(hidden).first('read_at'),null);
+ assert.equal((await act('inbox','empty',inbox)).status,200);
+ const empty=(await list()).folderSummary;
+ assert.deepEqual([empty.count,empty.unread,empty.through],[0,0,0]);
+ assert.equal((await list('drafts')).folderSummary.unread,1);
+ const theirs=(await f.forum('bob',null,{view:'messages',member:a})).data.messages;
+ assert.equal(theirs.length,4);
+ assert.deepEqual(theirs.map(m=>!!m.read_at),[false,true,true,false]);
+ const next=send(b,a);
+ const [fresh]=(await list()).conversations;
+ assert.deepEqual([fresh.id,fresh.unread,fresh.muted,fresh.reply_count],[next,1,false,0]);
+ const all=(await list('all')).folderSummary;
+ assert.equal(all.count,2);
+ assert.equal((await act('all','read',all)).status,200);
+ assert.equal((await list('all')).folderSummary.unread,0);
+ assert.equal((await act('all','empty',all)).status,200);
+ assert.equal((await list('all')).folderSummary.count,0);
+});
+
+test('message folder actions reject stale snapshots, swapped conversations and unauthorized requests',async()=>{
+ const f=await fixture();for(const name of ['alice','bob','carol','dave'])await f.register(name);
+ const [a,b,c]=await Promise.all(['alice','bob','carol'].map(async name=>(await f.auth(name,'session')).data.user.memberId));
+ const list=async()=>(await f.forum('alice',null,{view:'messages'})).data.folderSummary;
+ const move=(member,folder)=>f.forum('alice',{action:'messageOptions',member,folder});
+ const send=name=>f.forum(name,{action:'messageSend',member:a,body:'Hello'});
+ await send('bob');await send('carol');await send('dave');
+ await move(b,'new');
+ const original=await list();
+ const act=(data={},who='alice',origin)=>f.forum(who,{action:'messageFolder',operation:'empty',expectedMemberId:a,folder:'inbox',...original,...data},{},origin);
+ assert.equal((await act({},null)).status,401);
+ assert.equal((await act({},'alice','https://evil.test')).status,403);
+ assert.equal((await act({},'bob')).status,409);
+ assert.equal((await act({expectedMemberId:undefined})).status,409);
+ for(const change of [{folder:'other'},{folder:undefined},{operation:'move'},{through:0},{count:'2'},{snapshot:undefined}]){
+  assert.equal((await act(change)).status,400);
+ }
+ for(const change of [{folder:'all'},{through:original.through+1},{count:1}]){
+  assert.equal((await act(change)).status,409);
+ }
+ await move(c,'drafts');await move(b,'inbox');
+ const swapped=await list();
+ assert.deepEqual([swapped.count,swapped.through],[original.count,original.through]);
+ assert.equal((await act()).status,409);
+ await send('bob');
+ assert.equal((await act(swapped)).status,409);
+ assert.equal((await act({...swapped,operation:'read'})).status,409);
+ const latest=await list();
+ assert.deepEqual([latest.count,latest.unread],[2,3]);
+ f.env.DB.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(a).run();
+ assert.equal((await act(latest)).status,403);
+});
+
 test('message options require a same-origin active participant and a valid operation and cutoff',async()=>{
  const f=await fixture();for(const name of ['alice','bob','carol'])await f.register(name);
  const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;

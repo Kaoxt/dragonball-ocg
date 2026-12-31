@@ -33,7 +33,11 @@ body.community-page:has(#messenger) .forum-deck-promo {display:none}
 .pm-folder {position:relative;display:flex;align-items:center;gap:6px;min-height:44px}
 .pm-folder svg {color:var(--issue-muted);flex:none}
 #messenger :is(.pm-folder,.pm-pick) select {position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
-.pm-folder:focus-within,.pm-pick:focus-within {outline:2px solid var(--site-nav-red);outline-offset:-2px}
+/* A native select can match :focus-visible while its touch menu is open. */
+.pm-folder:has(select:focus-visible:not(:is(:active,:open))) :is(h2,[data-folder-label]) {
+  text-decoration:underline 2px;text-underline-offset:4px;
+}
+.pm-pick:focus-within {outline:2px solid var(--site-nav-red);outline-offset:-2px}
 .pm-overview {margin-top:var(--pm-gap)}
 .pm-overview {padding:var(--pm-pad)}
 .pm-tools {gap:8px;margin-bottom:22px}
@@ -174,6 +178,24 @@ body:has(.pm-dialog[open]) {overflow:hidden}
 #messenger #pm-options form>button:hover,#messenger .pm-heading button:hover {background:#ffffff0d}
 #pm-options hr {margin:6px 0;border:0;border-top:1px solid var(--issue-line)}
 #messenger #pm-options p {margin:8px 10px 18px;color:var(--content-copy)}
+#messenger .pm-settings[aria-expanded=true] {background:var(--news-red);color:white}
+#messenger #pm-options.pm-folder-menu {
+  width:min(340px,calc(100% - 24px));padding:4px 8px 12px;border-radius:8px;
+  background:#20252b;border-color:#ffffff26;
+}
+#messenger #pm-options.pm-folder-menu::backdrop {background:#0007;backdrop-filter:none}
+#messenger #pm-options.pm-folder-menu form>button {min-height:50px;font-size:15px}
+#messenger #pm-options.pm-folder-menu hr {margin:2px 0;border-color:#ffffff29}
+#messenger #pm-options .pm-scope {margin:0 12px 8px;color:var(--issue-muted);font-size:13px}
+@media(min-width:701px) and (min-height:520px) {
+  @supports (position-area:bottom) {
+    #messenger .pm-settings {anchor-name:--pm-gear}
+    #messenger #pm-options.pm-folder-menu {
+      position-anchor:--pm-gear;position-area:bottom span-left;position-try-fallbacks:flip-block;
+      inset:auto;margin:6px 0;justify-self:end;align-self:start;
+    }
+  }
+}
 #messenger .pm-confirm {padding:0 8px}
 #messenger .pm-confirm .pm-delete {background:var(--news-red);color:white;border-color:transparent}
 #messenger .pm-confirm .pm-delete:hover {filter:brightness(1.07)}
@@ -278,6 +300,21 @@ body:has(.pm-dialog[open]) {overflow:hidden}
   }
   #pm-options::before {display:block;content:"";width:44px;height:4px;background:var(--news-red);border-radius:8px;margin:4px auto 0}
   #messenger #pm-options form>button {padding-left:12px}
+  #messenger #pm-options.pm-folder-menu {
+    width:100%;padding:0;border:0;border-radius:0;
+    background:transparent;box-shadow:none;
+  }
+  #messenger #pm-options.pm-folder-menu::backdrop {background:#000b;backdrop-filter:blur(2px)}
+  #pm-options.pm-folder-menu::before {display:none}
+  #messenger .pm-folder-menu .pm-heading {
+    margin-top:34px;padding:17px 18px 8px;background:#20252b;border-radius:10px 10px 0 0;border-top:1px solid #ffffff29;
+  }
+  #messenger .pm-folder-menu .pm-heading button {
+    position:absolute;inset:0 0 auto;width:100%;min-height:34px;background:transparent;touch-action:none;
+  }
+  #messenger .pm-folder-menu .pm-heading button svg {display:none}
+  .pm-folder-menu .pm-heading button::before {content:"";width:46px;height:5px;background:#b8babe;border-radius:6px}
+  #messenger #pm-options.pm-folder-menu form {display:flow-root;background:#20252b;padding:0 8px max(36px,env(safe-area-inset-bottom))}
 }
 @media(max-width:359px) {
   #messenger .pm-folder,#messenger .pm-folder h2 {font-size:16px}

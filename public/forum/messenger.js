@@ -28,6 +28,7 @@ const paths={
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
   sliders:'M3 6h9m4 0h5M3 12h3m4 0h11M3 18h11m4 0h3M16 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM10 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
   check:'m4 12 5 5L20 6',
+  read:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3 6-6',
   close:'M6 6l12 12M18 6 6 18'
 };
 const icon=name=>`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
@@ -88,7 +89,7 @@ function inbox(data,folder,page,options){
     <div class="pm-toolbar">
       <div class="pm-pick" data-sort>${sort==='recent'?'Sort by':sorts[sort]}${icon('down')}${choices('Sort by',sorts,sort)}</div>
       <div class="pm-pick" data-filter>${filter==='all'?'Filter by':filters[filter]}${icon('down')}${choices('Filter by',filters,filter)}</div>
-      <button class="pm-settings" aria-label="Message list options" title="Message list options" aria-haspopup="dialog" aria-expanded="false" ${disabled?'disabled':''}>
+      <button class="pm-settings" aria-label="Message list options" title="Message list options" aria-haspopup="dialog" aria-controls="pm-options" aria-expanded="false">
         ${icon('settings')}${icon('down')}<span></span>
       </button>
       <div class="pm-select">
@@ -109,6 +110,49 @@ function inbox(data,folder,page,options){
       ${data.hasMore?`<a href="${esc(listLink(folder,page+1,options))}">Next</a>`:''}
     </div>`:''}
   </section>`;
+}
+
+function folderMenu(dialog,folder,summary,filtered,apply){
+  const label=folders[folder];
+  const {count,unread,through,snapshot}=summary||{};
+  dialog.innerHTML=`<div class="pm-heading"><h3 id="pm-folder-title">With '${label}'</h3>
+    <button type="button" data-close aria-label="Close">${icon('close')}</button></div>
+    <form>
+      ${!summary?'<p class="pm-scope">Reload your messages to use folder actions.</p>':
+        filtered&&count?'<p class="pm-scope">These actions include conversations outside the current results.</p>':''}
+      <button type="button" data-read ${unread?'':'disabled'}>${icon('read')}Mark all read</button>
+      <hr>
+      <button type="button" data-empty ${count?'':'disabled'}>${icon('trash')}Empty</button>
+      <p data-status role="alert" tabindex="-1"></p>
+    </form>`;
+  const form=dialog.querySelector('form');
+  const handle=dialog.querySelector('.pm-heading button');
+  handle.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||!matchMedia('(max-width:700px)').matches)return;
+    handle.setPointerCapture(e.pointerId);
+    handle.onpointermove=move=>{
+      if(handle.hasPointerCapture(move.pointerId))
+        dialog.style.translate='0 '+Math.max(0,move.clientY-e.clientY)+'px';
+    };
+    handle.onlostpointercapture=()=>{
+      dialog.style.translate='';
+      handle.onpointermove=null;
+    };
+  };
+  const run=operation=>apply(form,{action:'messageFolder',folder,operation,through,count,snapshot},
+    operation==='read'?'All messages marked as read.':label+' emptied.');
+  form.querySelector('[data-read]').onclick=()=>run('read');
+  form.querySelector('[data-empty]').onclick=()=>{
+    const scope=folder==='all'?'across all folders':'in '+label;
+    dialog.querySelector('h3').textContent='Empty '+label+'?';
+    form.innerHTML=`<p>Remove ${count===1?'the conversation':'all '+count+' conversations'} ${scope} from your account?
+      Other members keep their copies. This can’t be undone.</p>
+      <div class="pm-confirm"><button type="button" data-close>Cancel</button>
+      <button type="button" class="pm-delete">Empty ${label}</button></div>
+      <p data-status role="alert" tabindex="-1"></p>`;
+    form.querySelector('[data-close]').focus();
+    form.querySelector('.pm-delete').onclick=()=>run('empty');
+  };
 }
 
 function bindInbox(root,data,folder,options,current,refresh){
@@ -146,22 +190,41 @@ function bindInbox(root,data,folder,options,current,refresh){
   all.onchange=()=>select(all.checked?'all':'none');
   for(const box of checks)box.onchange=update;
   update();
+  const apply=(form,change,notice)=>submit(form,async()=>{
+    await api({},{...change,expectedMemberId:data.myMemberId});
+    window.dispatchEvent(new Event('dragon:alerts'));
+    if(!current())return;
+    await refresh();
+    if(!current())return;
+    root.querySelector('.pm-notice').textContent=notice;
+    root.querySelector('.pm-settings').focus({preventScroll:true});
+  });
+  dialog.oncancel=e=>{if(dialog.querySelector('form[data-busy]'))e.preventDefault();};
   dialog.onclose=()=>toggle.setAttribute('aria-expanded','false');
   toggle.onclick=()=>{
     const picked=selected();
-    dialog.innerHTML=`<div class="pm-heading"><h3>${picked.length?picked.length+' selected':'Message list options'}</h3>
+    dialog.classList.toggle('pm-folder-menu',!picked.length);
+    if(!picked.length){
+      dialog.setAttribute('aria-labelledby','pm-folder-title');
+      folderMenu(dialog,folder,data.folderSummary,options.q||options.filter!=='all',apply);
+    }else{
+      dialog.removeAttribute('aria-labelledby');
+      selectionMenu(picked);
+    }
+    toggle.setAttribute('aria-expanded','true');
+    dialog.showModal();
+  };
+  function selectionMenu(picked){
+    dialog.innerHTML=`<div class="pm-heading"><h3>${picked.length} selected</h3>
       <button type="button" data-close aria-label="Close">${icon('close')}</button></div>
       <form>
-        ${picked.length?`
           ${picked.some(c=>c.unread)?`<button type="button" data-op="read">${icon('check')}Mark as read</button>`:''}
           ${picked.some(c=>!c.muted)?`<button type="button" data-op="mute">${icon('mute')}Turn notifications off</button>`:''}
           ${picked.some(c=>c.muted)?`<button type="button" data-op="unmute">${icon('bell')}Turn notifications on</button>`:''}
           <hr>
           ${Object.entries(folders).filter(([key])=>key!=='all'&&picked.some(c=>c.folder!==key)).map(([key,label])=>
             `<button type="button" data-op="move" data-folder="${key}">${icon('folder')}Move to ${label}</button>`).join('')}
-          <hr><button type="button" data-pick="none">${icon('close')}Clear selection</button>`:`
-          <button type="button" data-pick="all">${icon('check')}Select all on this page</button>
-          ${rows.some(c=>c.unread)?`<button type="button" data-pick="unread">${icon('chat')}Select unread</button>`:''}`}
+          <hr><button type="button" data-pick="none">${icon('close')}Clear selection</button>
         <p data-status role="alert" tabindex="-1"></p>
       </form>`;
     const form=dialog.querySelector('form');
@@ -170,21 +233,12 @@ function bindInbox(root,data,folder,options,current,refresh){
       if(!button)return;
       const {op,pick,folder}=button.dataset;
       if(pick){select(pick);dialog.close();return;}
-      submit(form,async()=>{
-        const conversations=picked.map(c=>({member:c.member_id,through:c.id}));
-        await api({},{action:'messageBulk',expectedMemberId:data.myMemberId,operation:op,conversations,folder});
-        window.dispatchEvent(new Event('dragon:alerts'));
-        if(!current())return;
-        await refresh();
-        if(!current())return;
-        root.querySelector('.pm-notice').textContent=op==='move'?'Moved to '+folders[folder]+'.':
-          op==='read'?'Marked as read.':'Notifications turned '+(op==='mute'?'off.':'on.');
-        root.querySelector('.pm-settings').focus({preventScroll:true});
-      });
+      const conversations=picked.map(c=>({member:c.member_id,through:c.id}));
+      apply(form,{action:'messageBulk',operation:op,conversations,folder},
+        op==='move'?'Moved to '+folders[folder]+'.':
+        op==='read'?'Marked as read.':'Notifications turned '+(op==='mute'?'off.':'on.'));
     };
-    toggle.setAttribute('aria-expanded','true');
-    dialog.showModal();
-  };
+  }
 }
 
 function conversation(data,back){

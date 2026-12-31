@@ -17,9 +17,14 @@ async function mockMessenger(page) {
     const req=route.request(),query=new URL(req.url()).searchParams;
     if(req.method()==='POST'){
       const post=req.postDataJSON();
-      expect(post.member).toBe(member.member_id);
       expect(post.expectedMemberId).toBe(me.member_id);
       posts.push(post);
+      if(post.action==='messageFolder'){
+        if(post.operation==='read')messages[0].read_at=created_at;
+        else if(post.operation==='empty')messages.length=0;
+        return route.fulfill({json:{ok:true}});
+      }
+      expect(post.member).toBe(member.member_id);
       if(post.action==='messagesRead')messages[0].read_at=created_at;
       else if(post.action==='messageSend'){
         const id=messages.at(-1).id+1;
@@ -47,7 +52,9 @@ async function mockMessenger(page) {
     const folder=query.get('folder')||'inbox';
     const visible=messages.length&&(folder==='all'||folder===options.folder);
     const conversations=visible?[{...member,...options,created_at,id:messages.at(-1).id,body:messages.at(-1).body,unread:messages[0].read_at?0:1}]:[];
-    return route.fulfill({json:{...data,conversations}});
+    const folderSummary={count:conversations.length,unread:conversations[0]?.unread||0,
+      through:conversations[0]?.id||0,snapshot:'test-folder'};
+    return route.fulfill({json:{...data,folderSummary,conversations}});
   });
   return posts;
 }
@@ -55,6 +62,83 @@ async function mockMessenger(page) {
 async function fitsScreen(page) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 }
+
+test('Inbox opens without a focus box and shows an underline for keyboard navigation',async({page})=>{
+  await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  const folder=page.getByRole('combobox',{name:'Message folder'});
+  const heading=page.locator('.pm-folder h2');
+  await folder.click();
+  await expect(folder).toBeFocused();
+  await expect(page.locator('.pm-folder')).toHaveCSS('outline-style','none');
+  await expect(heading).toHaveCSS('text-decoration-line','none');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Compose New'}).press('Shift+Tab');
+  await expect(folder).toBeFocused();
+  await expect(heading).toHaveCSS('text-decoration-line','underline');
+  await folder.selectOption('drafts');
+  await expect(heading).toHaveText('Drafts');
+});
+
+test('Inbox gear opens folder actions and requires confirmation before emptying',async({page})=>{
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  const gear=page.getByRole('button',{name:'Message list options'});
+  const menu=page.getByRole('dialog');
+  const action=name=>menu.getByRole('button',{name,exact:true});
+  const request={action:'messageFolder',folder:'inbox',expectedMemberId:'reader',count:1,through:17,snapshot:'test-folder'};
+  await gear.click();
+  await expect(menu).toHaveAccessibleName("With 'Inbox'");
+  const bounds=await menu.boundingBox();
+  expect(bounds.width).toBe(390);
+  expect(bounds.y+bounds.height).toBeCloseTo(844,0);
+  await action('Mark all read').click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('.pm-unread')).toHaveCount(0);
+  expect(posts).toEqual([{...request,operation:'read'}]);
+  await gear.click();
+  await expect(action('Mark all read')).toBeDisabled();
+  await action('Empty').click();
+  await expect(menu).toContainText('Other members keep their copies');
+  await expect(action('Cancel')).toBeFocused();
+  await action('Cancel').click();
+  expect(posts).toHaveLength(1);
+  await expect(page.locator('.pm-row')).toHaveCount(1);
+  await gear.click();
+  await action('Empty').click();
+  await action('Empty Inbox').click();
+  await expect(page.getByText('No messages in this folder.')).toBeVisible();
+  expect(posts).toEqual([{...request,operation:'read'},{...request,operation:'empty'}]);
+  await gear.click();
+  await expect(action('Empty')).toBeDisabled();
+  await fitsScreen(page);
+});
+
+test('Inbox checkboxes keep separate actions for selected conversations',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  const gear=page.getByRole('button',{name:'Message list options'});
+  const all=page.getByRole('checkbox',{name:'Select all conversations on this page'});
+  const row=page.getByRole('checkbox',{name:'Select conversation with Shine'});
+  await all.check();
+  await expect(row).toBeChecked();
+  await gear.click();
+  const menu=page.getByRole('dialog');
+  await expect(menu.getByRole('button',{name:'Move to Drafts'})).toBeVisible();
+  await expect(menu.getByRole('button',{name:'Empty'})).toHaveCount(0);
+  await menu.getByRole('button',{name:'Clear selection'}).click();
+  await expect(all).not.toBeChecked();
+  await expect(row).not.toBeChecked();
+  await page.getByRole('combobox',{name:'Message folder'}).selectOption('all');
+  await expect(page.locator('.pm-folder h2')).toHaveText('All messages');
+  await gear.click();
+  await menu.getByRole('button',{name:'Empty'}).click();
+  await expect(menu).toContainText('across all folders');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  expect(posts).toHaveLength(0);
+});
 
 test('compose opens a private conversation with forum typography and supports quoting a reply',async({page})=>{
   const posts=await mockMessenger(page);

@@ -1,4 +1,4 @@
-import { renderMessenger } from './messenger.js?v=20261231-compose';
+import { renderMessenger } from './messenger.js?v=20261231-folder-menu';
 import { notificationLink, bindNotificationLinks } from './notification-links.js?v=20261231-follow';
 
 (() => {
