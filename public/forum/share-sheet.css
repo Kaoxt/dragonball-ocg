@@ -15,7 +15,7 @@ html:has(#forum-share-sheet[open]),body:has(#forum-share-sheet[open]) {overflow:
 }
 #forum-share-sheet :is(button,a) {
   display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
-  padding:0 12px;min-width:0;border:0;border-radius:8px;box-shadow:none;
+  padding:0 12px;min-width:0;border:0;border-radius:var(--action-radius);box-shadow:none;
   background:var(--surface-raised,#2b3238);color:inherit;cursor:pointer;
   font:inherit;text-transform:none;text-decoration:none;text-shadow:none;
 }

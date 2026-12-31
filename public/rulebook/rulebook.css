@@ -12,7 +12,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .manual .manual-hero .manual-intro{font-size:clamp(20px,2.2vw,29px);line-height:1.35;color:#faf7f5;margin:0 0 10px;max-width:640px;font-weight:600}
 .manual .manual-hero .manual-description{color:#b9afb1;font-size:15px;line-height:1.65;max-width:540px;margin:0}
 .hero-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:23px 0}
-.manual .hero-links a{display:inline-flex;align-items:center;justify-content:center;gap:16px;padding:11px 16px;border:1px solid #5d3c43;border-radius:6px;background:#251c20;color:#f4e9eb;font-size:13px;font-weight:600}
+.manual .hero-links a{display:inline-flex;align-items:center;justify-content:center;gap:16px;padding:11px 16px;border:1px solid #5d3c43;border-radius:var(--action-radius);background:#251c20;color:#f4e9eb;font-size:13px;font-weight:600}
 .manual .hero-links .primary-link{background:#8e2939;border-color:#b54253;color:white}
 .manual .hero-links a:hover{background:#41232b;border-color:#bd6575}
 .manual .hero-links .primary-link:hover{background:#a63246}
@@ -127,8 +127,8 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .manual .manual-hero h1 img{width:240px;max-height:75px}
 .manual .manual-hero .manual-intro{font-size:clamp(22px,2.4vw,31px);font-weight:600;max-width:570px}
 .manual .manual-hero .manual-description{color:#dfcbd1}
-.manual .hero-links a{background:#252326;border-color:#444046;border-radius:8px;padding:12px 17px;font-size:13px}
-body.rulebook-page .manual .hero-links .primary-link{background:#87253f;border-color:#ac3654;border-radius:8px}
+.manual .hero-links a{background:#252326;border-color:#444046;border-radius:var(--action-radius);padding:12px 17px;font-size:13px}
+body.rulebook-page .manual .hero-links .primary-link{background:#87253f;border-color:#ac3654;border-radius:var(--action-radius)}
 body.rulebook-page .manual .hero-links .primary-link:hover{background:#a52c4b;border-color:#c14965}
 .manual .manual-hero .hero-card{width:300px;height:300px;display:grid;place-items:center;transform:none;isolation:isolate}
 .manual .manual-hero .hero-card::before{content:'';position:absolute;inset:20px -10px 5px;border-radius:50%;background:radial-gradient(ellipse,#e7772233 0,#9d233e22 45%,transparent 70%);z-index:-1}
@@ -347,7 +347,7 @@ html[data-card-view=classic] #guide-allies .pin-y76{--pin-y:min(64%,calc(72% - 2
  }
  body.rulebook-page .manual :is(.browse-chapters,.guide-actions button){
   background:var(--surface-raised);border:1px solid var(--surface-border);
-  border-radius:8px;color:var(--content-copy);min-height:44px;
+  border-radius:var(--action-radius);color:var(--content-copy);min-height:44px;
  }
  body.rulebook-page .manual :is(.browse-chapters,.guide-actions button):hover{background:#2b2b2b}
  body.rulebook-page .manual :is(.card-pin,.field-number),
@@ -382,7 +382,7 @@ html[data-card-view=classic] #guide-allies .pin-y76{--pin-y:min(64%,calc(72% - 2
  body.rulebook-page .manual .chapter-top-link{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;
   min-height:44px;margin-left:auto;padding:9px 14px;
-  border:1px solid var(--surface-border);border-radius:999px;
+  border:1px solid var(--surface-border);border-radius:var(--action-radius);
   background:var(--surface-raised);color:var(--rules-muted);
   font-size:13px;font-weight:600;line-height:1.4;text-decoration:none;
  }

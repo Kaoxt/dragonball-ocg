@@ -52,14 +52,14 @@
   html[data-site-design=v2] body .site-header nav .account-nav-actions{border-left-color:#ffffff1a}
   html[data-site-design=v2] body .site-header nav .account-dropdown>summary,
   html[data-site-design=v2] body .site-header nav .account-nav-actions a.account-loading-preview{
-   min-height:44px;padding:7px 12px 7px 7px;gap:8px;border-radius:8px;
+   min-height:44px;padding:7px 12px 7px 7px;gap:8px;border-radius:var(--action-radius);
    background:transparent;color:#f5f6fa;transition:color .15s;
   }
   html[data-site-design=v2] body .site-header nav .account-dropdown>summary:hover,
   html[data-site-design=v2] body .site-header nav .account-nav-actions a.account-loading-preview:hover{background:transparent;color:var(--site-nav-red);box-shadow:none}
   html[data-site-design=v2] body .site-header nav .account-dropdown[open]>summary:not(:hover){background:transparent;color:#f5f6fa}
   html[data-site-design=v2] body .site-header nav .account-dropdown>summary:focus-visible,
-  html[data-site-design=v2] body .site-header nav .account-nav-actions a.account-loading-preview:focus-visible{border-radius:8px;outline-color:var(--site-nav-red)}
+  html[data-site-design=v2] body .site-header nav .account-nav-actions a.account-loading-preview:focus-visible{border-radius:var(--action-radius);outline-color:var(--site-nav-red)}
  }
  @media(min-width:900px) and (max-width:1200px) and (orientation:landscape){
   html[data-site-design=v2] body .site-header{gap:8px}

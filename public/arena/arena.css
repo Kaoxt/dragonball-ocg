@@ -244,7 +244,7 @@ body.arena-table-page #toast {background: #29292e; border: 1px solid #505058; co
 
 /* Match the compact corners on Decks actions, including controls added during play. */
 body.arena-table-page :is(main, dialog) button:not(.card, .pile-open, .site-close, #battle-log-toggle) {
-  border-radius: 6px;
+  border-radius: var(--action-radius);
 }
 
 /* Primary buttons reuse the News page's red fill and hover treatment. */
@@ -648,7 +648,7 @@ html[data-site-design=v2] body.arena-table-page #inspect button.arena-play-card:
 #combat-response-name {font-size: 1.03rem; margin: 2px 0}
 #combat-response-detail {color: #e0dce0; font-size: .81rem}
 #combat-defender-actions {display: flex; gap: 6px; flex-wrap: wrap}
-#combat-response button, #defense-picker button {min-height: 42px; font: 600 .9rem/1.2 var(--font-ui); border-radius: 5px}
+#combat-response button, #defense-picker button {min-height: 42px; font: 600 .9rem/1.2 var(--font-ui); border-radius: var(--action-radius)}
 #combat-response button {padding: 8px 12px; background: #31343b; border: 1px solid #5b5d62; color: white}
 #combat-response #choose-defense {background: #87253f; border-color: #ac3654}
 #combat-response button:focus-visible, #defense-picker button:focus-visible {outline: 2px solid #ffd09a; outline-offset: 2px}
@@ -764,7 +764,7 @@ body.arena-table-page #turn-bar{display:flex;gap:8px;align-items:center}
 body.arena-table-page .turn-bar h2{font-size:12px;line-height:1.3}
 body.arena-table-page .turn-bar p{font-size:10px}
 body.arena-table-page .turn-commands{justify-content:flex-end;flex-wrap:wrap;gap:4px}
-html[data-site-design=v2] body.arena-table-page main :is(#turn-bar,#setup-bar) button.arena-command{font:600 12px/1.2 var(--font-ui,sans-serif);color:#fff;letter-spacing:0;text-transform:none;background:#b50d1b;border:1px solid #d14a55;border-radius:7px;box-shadow:inset 0 1px #ffffff1a;padding:10px 14px;min-height:40px;text-shadow:none;white-space:nowrap;transition:transform .15s ease,background-color .15s ease;animation:arena-command-enter .18s ease-out}
+html[data-site-design=v2] body.arena-table-page main :is(#turn-bar,#setup-bar) button.arena-command{font:600 12px/1.2 var(--font-ui,sans-serif);color:#fff;letter-spacing:0;text-transform:none;background:#b50d1b;border:1px solid #d14a55;border-radius:var(--action-radius);box-shadow:inset 0 1px #ffffff1a;padding:10px 14px;min-height:40px;text-shadow:none;white-space:nowrap;transition:transform .15s ease,background-color .15s ease;animation:arena-command-enter .18s ease-out}
 body.arena-table-page .arena-command:focus-visible{outline:2px solid #f0bdc4;outline-offset:3px}
 body.arena-table-page .arena-command:disabled{opacity:.35}
 body.arena-table-page .setup-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:none;border:0;padding:4px 0;margin:0}

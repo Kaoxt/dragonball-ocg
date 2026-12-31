@@ -2,7 +2,7 @@
 body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category) {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   background:#2a3036;color:#f6f7fa;border:1px solid #424950;
-  font:650 14px/1.25 var(--font-ui);border-radius:7px;padding:8px 14px;min-height:40px;
+  font:650 14px/1.25 var(--font-ui);border-radius:var(--action-radius);padding:8px 14px;min-height:40px;
 }
 body.community-page #forum-content :is(.forum-topic-shortcuts button,.forum-bottom-actions button,#follow-category):hover:not(:disabled) {
   background:#394049;border-color:#5f6973;
@@ -92,7 +92,7 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
 #forum-follow-dialog :is(a,button,input):focus-visible {outline:2px solid white;outline-offset:3px}
 #forum-follow-dialog button {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:42px;border-radius:7px;border:1px solid #454c56;
+  min-height:42px;border-radius:var(--action-radius);border:1px solid #454c56;
   background:#2a3037;color:white;padding:8px 15px;font:650 14px var(--font-ui);
 }
 #forum-follow-dialog button[value=save] {background:#ca1033;border-color:#de2143}
@@ -140,7 +140,7 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
 body.community-page #forum-content .forum-create-link {
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;padding:6px 14px;box-sizing:border-box;
-  font:650 15px/1.3 var(--font-ui);color:#fff;text-decoration:none;border-radius:8px
+  font:650 15px/1.3 var(--font-ui);color:#fff;text-decoration:none;border-radius:var(--action-radius)
 }
 body.community-page #forum-content .forum-create-link:hover {background:#ffffff0d}
 /* Keep status icons beside the end of the title, including wrapped titles. */
@@ -242,7 +242,7 @@ body.community-page #forum-content .forum-topic-footer nav a:hover {color:var(--
 }
 body.community-page main #forum-content #new-topic-form .forum-submit-topic .issue-primary,
 body.community-page main #forum-content #reply-form .forum-reply-actions .forum-reply-submit:enabled {
-  min-height:44px;border:0;border-radius:8px;padding:10px 20px;background:var(--news-red,#ca1033);
+  min-height:44px;border:0;border-radius:var(--action-radius);padding:10px 20px;background:var(--news-red,#ca1033);
   color:#fff;font:650 15px/1.3 var(--font-ui);box-shadow:none
 }
 #new-topic-form .forum-submit-topic button:hover:not(:disabled),

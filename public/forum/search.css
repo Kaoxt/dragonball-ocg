@@ -20,7 +20,7 @@
 #community-search :is(input,select):focus-visible,
 #community-search .search-radio:has(:focus-visible) {outline:2px solid #ff6079;outline-offset:1px}
 #community-search select {background:url('/assets/icons/chevron-down.svg') no-repeat right 12px center/15px var(--field);padding-right:36px;cursor:pointer}
-#community-search button {font-weight:650;cursor:pointer}
+#community-search button {border-radius:var(--action-radius);font-weight:650;cursor:pointer}
 #community-search button:hover {background-color:#2a3039}
 #forum-content #community-search button[type=submit] {border:0;background:var(--news-red);padding-inline:20px}
 #forum-content #community-search button[type=submit]:hover {background:#e21239}

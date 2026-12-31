@@ -23,7 +23,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   }
   /* Reset the shared playmat button texture on secondary lobby actions. */
   & :is(.lobby-actions,#lobby-options,#public-tables,#lobby-chat) button {
-    background:none;border:none;box-shadow:none;border-radius:5px;
+    background:none;border:none;box-shadow:none;border-radius:var(--action-radius);
   }
   & button:disabled {opacity:.55;cursor:default}
   & :is(button,a,select,input):focus-visible {outline:2px solid #ffb1bf;outline-offset:2px}
@@ -32,13 +32,14 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
       linear-gradient(130deg,transparent,var(--news-red) 17% 83%,transparent),
       radial-gradient(#87061988 .75px,transparent 1px) 0 0/4px 4px var(--news-red);
     box-shadow:inset 0 1px 0 #ffffff13,0 2px 3px #0005;
-    border-radius:100px;
+    border-radius:var(--action-radius);
   }
   & button:is(.lobby-primary,.join):hover:not(:disabled) {filter:brightness(1.2)}
   & input, & select, & #tables-refresh {
     background-color:#161b20;color:#f3f4f6;border:1px solid #424951;border-radius:5px;
     width:100%;height:42px;min-height:0;font:400 13px/1.3 var(--font-ui);padding:0 12px;margin:0;
   }
+  & #tables-refresh {border-radius:var(--action-radius)}
   & select {appearance:none;cursor:pointer;padding-right:38px;text-overflow:ellipsis;
     background-image:url('/assets/icons/chevron-down.svg');background-repeat:no-repeat;background-position:right 11px center;background-size:16px}
   & [aria-invalid=true] {border-color:#ff4e6c}
@@ -207,7 +208,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & #lobby-chat #lobby-mention-list button[aria-selected=true] {background:#b614333f;box-shadow:inset 3px 0 var(--news-red)}
   & #lobby-mention-list .avatar {width:28px;height:28px}
   & #lobby-send {width:90px;height:42px;flex:none}
-  & #lobby-chat #lobby-send {border-radius:6px}
+  & #lobby-chat #lobby-send {border-radius:var(--action-radius)}
   & #lobby-send svg {width:16px}
   & :is(#lobby-messages,#lobby-members,#open-tables) {scrollbar-width:thin;scrollbar-color:#555960 transparent}
   @media(max-width:1080px) and (min-width:751px),(max-width:440px) {

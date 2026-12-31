@@ -18,7 +18,7 @@
 body.deck-builder #deck-workspace .action-menu .action-popover :is(button,a):not([hidden]) {
   display:flex;justify-content:flex-start;align-items:center;gap:12px;text-align:left;
   width:100%;min-height:44px;padding:10px 12px;
-  background:transparent;border:0;border-radius:5px;color:#f5f6fa;
+  background:transparent;border:0;border-radius:var(--action-radius);color:#f5f6fa;
   font:600 14px/1.35 var(--font-ui);text-decoration:none;box-shadow:none;
 }
 body.deck-builder #deck-workspace .action-menu .action-popover :is(button,a):is(:hover,:focus-visible):not(:disabled) {
@@ -77,7 +77,7 @@ body.deck-builder #deck-tool-dialog[data-tool=printer] {width:min(996px,100vw - 
 #deck-tool-dialog .tool-button:not([hidden]) {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:9px 16px;min-height:40px;cursor:pointer;
-  border-radius:999px;border:1px solid #484e5a;
+  border-radius:var(--action-radius);border:1px solid #484e5a;
   color:white;background:#292e36;text-decoration:none;font:650 14px/1.35 var(--font-ui);
 }
 #deck-tool-dialog .tool-button.primary:not([hidden]) {background:var(--tool-red);border-color:var(--tool-red)}

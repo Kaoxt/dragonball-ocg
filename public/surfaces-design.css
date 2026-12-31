@@ -1,5 +1,5 @@
 html[data-site-design=v2] {
- --action-radius:999px;
+ --action-radius:11px;
  --action-neutral-fill:#d8dee2;
  --action-neutral-ink:#151a1e;
 }
@@ -142,7 +142,7 @@ html[data-site-design=v2] :where(a,button,summary,[role=button]) {
  html[data-site-design=v2] body.home-page main button.news-load-more {
   display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;max-width:100%;box-sizing:border-box;padding:10px 16px;
-  border:1px solid #39434b;border-radius:8px;background:#1b2126;color:#dce2e7;
+  border:1px solid #39434b;border-radius:var(--action-radius);background:#1b2126;color:#dce2e7;
   font-size:14px;font-weight:600;line-height:1.3;text-align:center;
   box-shadow:none;text-decoration:none;transform:none;
   transition:background-color .15s ease,border-color .15s ease,color .15s ease;
@@ -418,7 +418,7 @@ html[data-site-design=v2] :where(a,button,summary,[role=button]) {
  html[data-site-design=v2] body.rulebook-page .manual .turn-track li:last-child {border-color:transparent}
  html[data-site-design=v2] body.rulebook-page .manual :is(.chapter-running,.chapter-running a,.chapter-nav>.eyebrow,.card-tip) {color:#b8c0c6}
  html[data-site-design=v2] body.rulebook-page .manual :is(.hero-links a:not(.primary-link),.chapter-top-link,#browse-chapters,#expand-rules,#print-rulebook) {
-  background:#252c31;border-color:#465058;color:#f5f6fa;box-shadow:none;border-radius:8px;
+  background:#252c31;border-color:#465058;color:#f5f6fa;box-shadow:none;border-radius:var(--action-radius);
  }
  html[data-site-design=v2] body.rulebook-page .manual :is(.hero-links a:not(.primary-link),.chapter-top-link,#browse-chapters,#expand-rules,#print-rulebook):hover {
   background:#303940;color:#fff;
