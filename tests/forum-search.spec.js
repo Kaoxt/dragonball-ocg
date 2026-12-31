@@ -34,6 +34,9 @@ for (const width of [360,800,1440])test('Forum Search menu, filters and results 
   await expect(area.locator('#search-options')).toBeHidden();
   const entry=area.getByRole('searchbox');
   await entry.fill('anger + drill');
+  await expect(entry).toHaveCSS('outline-style','none');
+  await expect(area.locator('.search-entry')).toHaveCSS('border-top-color','rgb(202, 16, 51)');
+  await expect(area.locator('.search-entry')).toHaveCSS('outline-offset','-2px');
   await entry.press('Enter');
   await expect(area.locator('#search-count')).toHaveText('Found 27 results');
   expect(queries[0]).toMatchObject({q:'anger + drill',view:'list',advanced:'1'});

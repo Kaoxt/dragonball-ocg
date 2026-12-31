@@ -60,9 +60,14 @@ for(const width of [390,1280])test(`new topic title uses the site red focus ring
   await expect(title).toHaveCSS('outline-color','rgb(202, 16, 51)');
   await expect(title).toHaveCSS('outline-style','solid');
   await expect(title).toHaveCSS('outline-width','2px');
-  await expect(title).toHaveCSS('outline-offset','-1px');
+  await expect(title).toHaveCSS('outline-offset','-2px');
   await expect(title).toHaveCSS('border-top-color','rgb(202, 16, 51)');
   await expect(title).toHaveCSS('box-shadow','none');
+  const editor=page.locator('#new-topic-form .forum-composer');
+  await editor.locator('textarea').focus();
+  await expect(editor).toHaveCSS('border-top-color','rgb(202, 16, 51)');
+  await expect(editor).toHaveCSS('outline-offset','-2px');
+  await expect(editor.locator('textarea')).toHaveCSS('outline-style','none');
 });
 
 test('desktop topics align the pin with the title and keep both action groups on the right',async({page})=>{

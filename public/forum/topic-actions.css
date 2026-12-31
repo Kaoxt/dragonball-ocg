@@ -233,9 +233,6 @@ body.community-page #forum-content .forum-topic-footer nav a:hover {color:var(--
 #new-topic-form .forum-message-label {flex-direction:row;margin:4px 0 -6px;border-top:1px solid var(--issue-line);padding-top:18px}
 #new-topic-form .forum-required {color:#ff778a;font:600 10px/1.4 var(--font-ui);letter-spacing:.035em;text-transform:uppercase}
 #forum-content #new-topic-form .forum-title-field input {min-height:48px;background:#252b32;border-color:#555e68}
-#forum-content #new-topic-form .forum-title-field input:focus {
-  border-color:var(--news-red);outline:2px solid var(--news-red);outline-offset:-1px;box-shadow:none
-}
 #new-topic-form .forum-create-follow,#new-topic-form .forum-submit-topic {
   display:flex;align-items:center;border-top:1px solid var(--issue-line);
   margin-inline:calc(-1 * var(--inset));padding:9px var(--inset)

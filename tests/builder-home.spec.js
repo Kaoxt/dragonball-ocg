@@ -19,6 +19,40 @@ async function signedIn(page, decks=[]){
  return state;
 }
 
+test('deck name and dropdowns show one red focus edge inside the field',async({page})=>{
+ await page.route('**/assets/cards/**',route=>route.fulfill({path:'public/apple-touch-icon.png'}));
+ await signedIn(page,[{...createDeck(),name:'Saiyan Goku Deck'}]);
+ await page.goto('/decks/?view=builder');
+ const name=page.locator('#deck-name');
+ await expect(name).toHaveValue('Saiyan Goku Deck');
+ await page.evaluate(()=>document.fonts.ready);
+ async function checkEdge(field,focus){
+  await field.scrollIntoViewIfNeeded();
+  await field.blur();
+  const idle=await field.evaluate(el=>getComputedStyle(el).borderTopColor);
+  const before=await field.boundingBox();
+  await focus();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveCSS('border-top-color','rgb(202, 16, 51)');
+  await expect(field).toHaveCSS('outline-color','rgb(202, 16, 51)');
+  await expect(field).toHaveCSS('outline-width','2px');
+  await expect(field).toHaveCSS('outline-offset','-2px');
+  await expect(field).toHaveCSS('box-shadow','none');
+  expect(await field.boundingBox()).toEqual(before);
+  await field.press('Tab');
+  await expect(field).not.toBeFocused();
+  await expect(field).toHaveCSS('border-top-color',idle);
+ }
+ for(const width of [390,800,1280]){
+  await page.setViewportSize({width,height:900});
+  await checkEdge(name,()=>name.click());
+ }
+ for(const id of ['set','style','type','destination']){
+  const dropdown=page.locator('#filters #'+id);
+  await checkEdge(dropdown,()=>dropdown.focus());
+ }
+});
+
 for(const width of [390,1280])test(`home and builder work at ${width}`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});
  const state=await signedIn(page);

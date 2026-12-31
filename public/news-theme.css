@@ -6,6 +6,23 @@
 /* Standard form choices share one appearance across page-specific field themes.
    Keep switches distinct and let the system draw high-contrast controls. */
 @media screen and (forced-colors:none) {
+  /* Paint both pixels inside the existing border box. Override the
+     per-page focus colors, including forms in dialogs and the deck builder. */
+  input:where(:not([type]),[type=text],[type=search],[type=email],[type=url],[type=tel],
+    [type=password],[type=number],[type=date],[type=time],[type=datetime-local]):focus,
+  select:not(:is(.pm-folder,.pm-pick,.forum-page-select,.forum-issue-status) select):focus,
+  :is(.forum-issue-status,.forum-page-select):has(> select:focus),
+  textarea:focus,
+  :is(.search-entry,.pm-search,.pm-recipient,.share-copy,.lobby-compose):has(> input:focus),
+  :is(.forum-reply-field,.pm-writing):has(textarea:focus),
+  .forum-editor:not(:is(.forum-reply-field,.pm-writing) .forum-editor):has(> textarea:focus) {
+    border-color:var(--news-red,#ca1033)!important;
+    outline:2px solid var(--news-red,#ca1033)!important;outline-offset:-2px!important;
+    box-shadow:none!important;
+
+    /* Compound fields draw their only focus edge around the full control. */
+    & > input:focus, & textarea:focus {outline:none!important;box-shadow:none!important}
+  }
   input:is([type=checkbox],[type=radio]):not([role=switch]) {
     appearance:none!important;display:inline-grid;place-items:center;vertical-align:middle;
     box-sizing:border-box;flex:none;width:18px;height:18px;min-height:0;padding:0;

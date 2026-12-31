@@ -245,6 +245,10 @@ test('admin status changes persist in topic lists and rejected changes roll back
   await page.getByRole('link',{name:'Combat paused unexpectedly'}).click();
   const status=page.getByRole('combobox',{name:'Issue status'});
   await expect(status).toHaveValue('open');
+  await status.focus();
+  const statusBox=page.locator('label.forum-issue-status');
+  await expect(statusBox).toHaveCSS('outline-offset','-2px');
+  await expect(statusBox).toHaveCSS('border-top-color','rgb(202, 16, 51)');
   expect((await page.locator('.forum-issue-controls').boundingBox()).height).toBeLessThanOrEqual(44);
   await page.setViewportSize({width:320,height:710});
   await status.selectOption('in_progress');
