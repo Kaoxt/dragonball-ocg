@@ -68,30 +68,33 @@
   }
 
   // Keep the reply editor switch and the header in sync, including on failure.
-  function connect({button,state,id,title,category=false,toggle,refresh,authenticated}) {
+  function connect({button,mirror,state,id,title,category=false,toggle,refresh,authenticated}) {
+    const controls=mirror?[button,mirror]:[button];
     if(!authenticated){
-      button.onclick=()=>location.assign('/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash));
+      for(const control of controls)control.onclick=()=>location.assign('/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash));
       return;
     }
     async function save(following,options) {
-      button.disabled=true;
+      for(const control of controls)control.disabled=true;
       if(toggle)toggle.disabled=true;
       try{
         const result=await window.DragonForum.api({},{action:category?'categoryFollow':'follow',id,following,...options});
         Object.assign(state,result);
-        button.setAttribute('aria-pressed',String(result.following));
-        button.querySelector('[data-follow-label]').textContent=result.following?'Following':'Follow';
-        button.querySelector('.forum-follow-count').textContent=result.follower_count||'';
+        for(const control of controls){
+          control.setAttribute('aria-pressed',String(result.following));
+          control.querySelector('[data-follow-label]').textContent=result.following?'Following':'Follow';
+          control.querySelector('.forum-follow-count').textContent=result.follower_count||'';
+        }
         if(button.isConnected)refresh?.();
       }finally{
-        button.disabled=false;
+        for(const control of controls)control.disabled=false;
         if(toggle){
           toggle.defaultChecked=toggle.checked=!!state.following;
           toggle.disabled=false;
         }
       }
     }
-    button.onclick=()=>preferences({button,state,title,category,save});
+    for(const control of controls)control.onclick=()=>preferences({button:control,state,title,category,save});
     if(toggle)toggle.onchange=()=>save(toggle.checked).catch(error=>{
       if(toggle.isConnected)document.getElementById('forum-error').textContent=error.message;
     });

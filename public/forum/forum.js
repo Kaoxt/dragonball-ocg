@@ -424,6 +424,12 @@
     if(steps.trim())sections.push('**Steps to reproduce**\n'+steps.trim());
     return {action:'topic',categoryId,title,body:sections.join('\n\n')};
   }
+  function createTopicData(fields,bug){
+    const {followTopic,...data}=fields;
+    const post=bug?bugReport(data):{...data,action:newsPage?'news':'topic'};
+    if(followTopic==='on')post.followTopic=true;
+    return post;
+  }
   function newTopic(d){
     if($('new-topic-form')||!canWrite(d))return;
     const categoryId=newsPage?d.announcementsCategoryId:d.selectedCategory;
@@ -440,22 +446,28 @@
     const section=document.createElement('section');
     section.className='issue-card';
     section.innerHTML=`<form id="new-topic-form" class="issue-form${bug?' forum-bug-form':''}">
-      <h2>${heading}</h2><input type="hidden" name="categoryId" value="${categoryId}">
-      <label class="forum-title-field">${bug?'Issue summary':'Title'}<input name="title" minlength="5" maxlength="160" required placeholder="${bug?'Summarize the issue in a few words':'What would you like to discuss?'}"></label>
+      <div class="forum-compose-heading"><h2>${heading}</h2>
+        <button type="button" id="cancel-topic" aria-label="Cancel" title="Cancel">${topicIcon('<path d="M6 6l12 12M18 6 6 18"/>')}</button>
+      </div><input type="hidden" name="categoryId" value="${categoryId}">
+      <label class="forum-title-field"><span>${bug?'Issue summary':'Title'}${requiredFlag}</span><input name="title" minlength="5" maxlength="160" required placeholder="${bug?'Summarize the issue in a few words':'What would you like to discuss?'}"></label>
       ${bug?`<label>What happened?<textarea name="body" minlength="2" maxlength="6000" rows="5" required placeholder="Include any cards, effects or game phases involved."></textarea></label>
         <label>What did you expect?<textarea name="expected" minlength="2" maxlength="1800" rows="3" required></textarea></label>
         <label>Steps to reproduce (optional)<textarea name="steps" maxlength="1800" rows="3" placeholder="What did you do just before the issue appeared?"></textarea></label>`
-        :'<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="6" required></textarea></label>'}
+        :`<label class="forum-message-label" for="topic-message">Message${requiredFlag}</label>
+          <textarea id="topic-message" name="body" minlength="2" maxlength="10000" rows="6" required></textarea>`}
       ${d.isAdmin&&Number(categoryId)===4?newsField()+releaseField():''}
-      <p class="issue-note">${bug?'This report will be public. Leave out private information, including in screenshots.':Number(categoryId)===4?'Announcements are visible to everyone. Only administrators can start topics here.':'Posts are public; keep passwords and API keys private.'}</p>
-      ${status}<div class="issue-form-actions"><button type="button" id="cancel-topic">Cancel</button><button class="issue-primary">${bug?'Submit report':'Submit Post'}</button></div>
+      ${bug?'<p class="issue-note">This report will be public. Leave out private information, including in screenshots.</p>':
+        Number(categoryId)===4?'<p class="issue-note">Announcements are visible to everyone. Only administrators can start topics here.</p>':''}
+      ${status}
+      ${newsPage?'':'<div class="forum-create-follow"><label class="forum-reply-follow"><input type="checkbox" role="switch" name="followTopic">Follow topic</label></div>'}
+      <div class="forum-submit-topic"><button type="submit" class="issue-primary">${bug?'Submit report':'Submit Topic'}</button></div>
     </form>`;
     const form=section.querySelector('form');
     $('forum-list').before(section);
     $('cancel-topic').onclick=()=>{section.remove();$('new-topic')?.focus();};
     openEditor(form);
     form.elements.title.focus();
-    bindPost(form,bug?bugReport:f=>({...f,action:newsPage?'news':'topic'}),r=>{location.hash='topic/'+r.id;});
+    bindPost(form,f=>createTopicData(f,bug),r=>{location.hash='topic/'+r.id;});
   }
   const topicSorts=[
     ['updated','Recently Updated','Last post date'],['title','Title','Title'],
@@ -667,15 +679,16 @@
       ${composer}`;
   }
   const topicIcon=path=>`<svg class="topic-action-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const requiredFlag='<small aria-hidden="true" class="forum-required">Required</small>';
   const composeIcon=topicIcon('<path d="M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18 3l3 3-10 10-4 1 1-4Z"/>');
   const deckIcon=topicIcon('<rect x="7" y="3" width="14" height="17" rx="2"/><path d="M3 7v12a3 3 0 0 0 3 3h10M11 11.5h6M14 8.5v6"/>');
   const alertIcon=topicIcon('<path stroke="#fff" d="M10.3 4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3ZM12 9v4m0 3.6v.1"/>');
   const replyIcon=topicIcon('<path fill="currentColor" stroke="none" d="M10.8 3a1 1 0 0 0-1.1.2l-8 7a1 1 0 0 0 0 1.6l8 7A1 1 0 0 0 11.4 18v-4c5.2 0 8.3 1.6 10.1 6.3.3.8 1.5.6 1.5-.3C23 12 19.8 7.5 11.4 7V4a1 1 0 0 0-.6-1Z"/>');
   const shareIcon=topicIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-3.8m-6 6.8 6 3.8"/>');
   const followIcon=topicIcon('<path d="M12 2v2m6 6a6 6 0 0 0-12 0c0 4-1 6-2 7h16c-1-1-2-3-2-7ZM10 20q2 3 4 0"/>');
-  function followButton(kind,d,state){
+  function followButton(kind,d,state,suffix=''){
     const disabled=state.hidden||d.authenticated&&!d.canPost;
-    return `<button type="button" id="follow-${kind}" class="forum-follow-control" aria-pressed="${!!state.following}"
+    return `<button type="button" id="follow-${kind}${suffix}" class="forum-follow-control" aria-pressed="${!!state.following}"
       ${d.authenticated?'aria-haspopup="dialog" aria-expanded="false"':'title="Sign in to follow"'} ${disabled?'disabled':''}>
       ${newsPage?'':followIcon}<span data-follow-label>${state.following?'Following':'Follow'}</span>
       <span class="forum-follow-count" title="Followers">${Number(state.follower_count)||''}</span>
@@ -702,6 +715,18 @@
       <span id="issue-status-feedback" role="status" class="forum-sr-only"></span>
     </div>`;
   }
+  function topicFooter(d,share){
+    const t=d.topic,next=d.nextUnreadTopicId;
+    const back=topicIcon('<path d="M20 12H4m7-7-7 7 7 7"/>');
+    const forward=topicIcon('<path d="M4 12h16m-7-7 7 7-7 7"/>');
+    return `<footer class="forum-topic-footer">
+      <div class="forum-bottom-actions">${share}${followButton('topic',d,t,'-bottom')}</div>
+      <nav aria-label="Topic navigation">
+        <a href="/forums/#list?category=${t.category_id}">${back}Go to topic listing</a>
+        ${Number.isSafeInteger(next)&&next>0&&next!==t.id?`<a href="/forums/topic/${next}">Next unread topic${forward}</a>`:''}
+      </nav>
+    </footer>`;
+  }
   function topicView(d,params){
     const t=d.topic;document.title=t.title+(newsPage?' | News':' | Forums')+' | Dragon Ball OCG';
     const category=!newsPage&&d.categories.find(c=>c.id===t.category_id);
@@ -716,7 +741,7 @@
         ${create}
         ${canReply(d)?`<button type="button" class="forum-reply-shortcut" id="jump-to-reply">${replyLabel}</button>`:guestReply?`<a href="${signIn}" class="forum-reply-shortcut mobile-topic-only">${replyIcon}Sign in to reply</a>`:''}
       </div></div>
-      ${postHtml(t,d,'topic')}${discussionHtml(d,params)}`;
+      ${postHtml(t,d,'topic')}${discussionHtml(d,params)}${newsPage?'':topicFooter(d,share)}`;
     if(t.deck&&!newsPage){
       // The formatted message and live deck have separate containers. An edit
       // must preserve the card list even if its module is still loading.
@@ -790,7 +815,7 @@
   function bindTopicFollow(topic,authenticated){
     const top=$('follow-topic'),toggle=$('reply-follow');
     if(top&&!newsPage)return window.DragonTopicActions.connect({
-      button:top,state:topic,id:topic.id,title:topic.title,toggle,authenticated
+      button:top,mirror:$('follow-topic-bottom'),state:topic,id:topic.id,title:topic.title,toggle,authenticated
     });
     async function setFollowing(following){
       if(top)top.disabled=true;

@@ -1,0 +1,41 @@
+/* Keep the title and reply editors consistent, including wrapped touch controls. */
+#new-topic-form .forum-composer {
+  padding:7px;overflow:visible;border:1px solid #535a63;border-radius:7px;
+  background:#161a20;
+}
+#new-topic-form .forum-composer:has(textarea:focus) {
+  border-color:var(--news-red,#ca1033);box-shadow:0 0 0 1px var(--news-red,#ca1033);
+}
+#forum-content .forum-composer .forum-editor-tools {
+  display:flex;align-items:center;flex-wrap:wrap;overflow:visible;gap:0;
+  padding:0 0 5px;margin:0;border:0;border-bottom:2px solid #292f36;
+}
+#forum-content .forum-composer .forum-editor-tools button {
+  flex:0 0 42px;width:42px;min-width:0;height:42px;min-height:42px;padding:8px;
+  color:#b9c1cb;font-size:19px;border:0;border-radius:5px;background:transparent;box-shadow:none;
+}
+#forum-content .forum-composer .forum-editor-tools button:is(:hover:not(:disabled),[aria-pressed=true],[aria-expanded=true]) {
+  background:#2a333d;color:white;
+}
+#forum-content .forum-composer .forum-editor-icon {width:19px;height:19px}
+#forum-content .forum-composer textarea {
+  display:block;box-sizing:border-box;width:100%;min-height:clamp(190px,30vw,320px);
+  margin:0;padding:12px 9px;border:0;border-radius:0;background:transparent;
+  font:400 16px/1.55 var(--font-ui),sans-serif!important;color:#f2f4f6;
+}
+#forum-content .forum-composer textarea:focus {outline:0;box-shadow:none}
+#forum-content .forum-composer .forum-reply-attach {
+  display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;
+  min-height:54px;margin:0;padding:10px 13px;text-align:left;
+  border:1px solid transparent;border-radius:5px;background:#202831;color:#f1f3f6;
+  font:600 14px/1.4 var(--font-ui),sans-serif;box-shadow:none;
+}
+#forum-content .forum-composer .forum-reply-attach svg {color:#95a2b1}
+#forum-content .forum-composer .forum-reply-attach svg:last-child {margin-inline-start:auto}
+#forum-content .forum-composer .forum-reply-attach:is(:hover:not(:disabled),.is-dragging) {background:#2a333d}
+#forum-content .forum-composer .forum-reply-attach.is-dragging {border-color:var(--news-red,#ca1033)}
+#forum-content .forum-composer button:focus-visible {outline:2px solid white;outline-offset:-3px}
+@media (max-width:360px) {
+  #forum-content .forum-composer .forum-editor-tools button {flex-basis:36px}
+  #forum-content .forum-composer .forum-reply-attach {gap:7px;padding-inline:8px;font-size:13px}
+}

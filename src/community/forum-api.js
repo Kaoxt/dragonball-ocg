@@ -301,9 +301,17 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
       author:session.display_name||me?.author||session.username,
       avatar_url:session.avatar_url||me?.avatar_url||''
     } : null;
+    // Use the indexed forum order and the list's unread predicate. Loading
+    // more replies should neither rescan the board nor mark a target read.
+    const nextUnreadTopicId=view==='topic'&&session&&!q.has('after')
+      ? db.prepare(`SELECT t.id FROM forum_topics t
+          WHERE t.category_id=? AND t.hidden=0 AND t.id<>? AND ${topicUnreadSql}
+          ORDER BY t.pinned DESC,t.updated_at DESC,t.id DESC LIMIT 1`)
+        .bind(topic.category_id,topic.id,session.id,me?.id||'').first('id')
+      : null;
     return reply({...common,isStaff:staff,replyAuthor,topic:{...reaction(topic,'topic'),...follow,can_edit:canEdit(topic,me,admin,staff,linked)},
       replies:visible.map(r=>({...reaction(r,'reply'),can_edit:canEdit(r,me,admin,staff,linked,topic)})),
-      hasMore:rows.length>20,categories:await categories(db)});
+      nextUnreadTopicId,hasMore:rows.length>20,categories:await categories(db)});
   }
   if(view==='admin'){
     requireAdmin(admin);
@@ -555,6 +563,8 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   }
   if(!['profile','topic','reply'].includes(action))throw new IssueError('Unknown action.');
   // Validate before creating a member or looking up profile data.
+  if(action==='topic'&&data.followTopic!==undefined&&typeof data.followTopic!=='boolean')
+    throw new IssueError('Invalid follow setting.');
   const {body,recipients,quoted}=action==='profile'?{body:textField(data.about??'','About me',0,1000)}:
     await preparePost(db,textField(data.body,'Message',2,10000));
   const title=action==='topic'?textField(data.title,'Title',5,160):'';
@@ -572,6 +582,11 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       const result=insert.run();
       if(!result.meta.changes)return result;
       const postId=result.meta.last_row_id;
+      if(kind==='topic'&&data.followTopic){
+        const {frequency,publicly}=followPreferences(db,member);
+        db.prepare('INSERT INTO forum_follows(topic_id,member_id,frequency,publicly) VALUES(?,?,?,?)')
+          .bind(postId,member.id,frequency,+publicly).run();
+      }
       mentionInsert(db,{kind,postId,actorId:member.id,recipients,quoted,createdAt:now})?.run();
       recordFollows(db,kind,postId,member.id,parentId || postId,now);
       after?.run();

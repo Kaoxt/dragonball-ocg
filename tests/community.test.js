@@ -84,6 +84,28 @@ test('topic views count visits, deduplicate refreshes, and ignore pagination and
  assert.equal((await f.forum(null,null,{view:'topic',id})).status,404);
  assert.equal((await f.forum('alice',null,{view:'topic',id})).data.topic.view_count,3);
 });
+test('next unread topic stays in the current forum and respects visibility and read positions',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  await f.register('alice');await f.register('bob');
+  const create=async (who,categoryId=1)=>(await f.forum(who,{...topic,categoryId})).data.id;
+  const id=await create('alice'),other=await create('alice');
+  const next=async (who,params={})=>(await f.forum(who,null,{view:'topic',id,...params})).data.nextUnreadTopicId;
+  await create('alice',3);
+  await create('bob');
+  const hidden=await create('alice');
+  db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(hidden).run();
+  assert.equal(await next(null),null);
+  assert.equal(await next('bob',{after:1}),null);
+  assert.equal(await next('bob'),other);
+  assert.equal(await next('bob'),other);
+  await f.forum('bob',null,{view:'topic',id:other});
+  assert.equal(await next('bob'),null);
+  await f.forum('alice',{action:'reply',id:other,body:'New reply'});
+  assert.equal(await next('bob'),other);
+  await f.forum('bob',{action:'markForumRead',id:1});
+  assert.equal(await next('bob'),null);
+});
+
 test('forum NEW badges follow member reads and the last seven days of visible posts for guests',async()=>{
  const f=await fixture(),db=f.env.DB;
  await f.register('alice');await f.register('bob');
@@ -2740,6 +2762,33 @@ test('Arena issues honor posting restrictions without losing private reports or 
   for(let i=0;i<14;i++) assert.equal((await request('guest',reports,payload)).status,201);
   arenaReportsSchema(db);
   assert.ok(topics().length<=10);
+});
+
+test('topic composer follows the new topic atomically using the author’s preferences',async t=>{
+  const f=await fixture(),db=f.env.DB;
+  await f.register('alice');await f.register('bob');
+  await f.forum('alice',{action:'followPreferences',frequency:'weekly',publicly:true});
+  for(const followTopic of ['on',1,null])assert.equal((await f.forum('alice',{...topic,followTopic})).status,400);
+  const news={...topic,action:'news',followTopic:true};
+  assert.equal((await f.forum('alice',news)).status,403);
+  assert.equal((await f.forum('alice',{...topic,categoryId:4,followTopic:true})).status,403);
+  for(const data of [topic,{...topic,followTopic:false}])assert.equal((await f.forum('alice',data)).status,201);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_follows').first('n'),0);
+  const {id}=(await f.forum('alice',{...topic,followTopic:true,frequency:'none',publicly:false})).data;
+  const row=(await f.forum('alice',null,{view:'topic',id})).data.topic;
+  assert.deepEqual([row.following,row.frequency,row.publicly,row.follower_count],[true,'weekly',true,1]);
+  assert.equal((await f.forum('bob',null,{view:'topic',id})).data.topic.following,false);
+  assert.equal((await f.forum('alice',null,{view:'notifications'})).data.unreadCount,0);
+  await f.auth('alice','claim-owner',{code:'test-owner-code'});
+  const posted=await f.forum('alice',news);
+  assert.equal(posted.status,201);
+  assert.equal((await f.forum('alice',null,{view:'topic',id:posted.data.id})).data.topic.following,true);
+  const count=()=>db.prepare('SELECT COUNT(*) AS n FROM forum_topics').first('n');
+  const before=count();
+  t.mock.method(console,'error',()=>{});
+  db.prepare("CREATE TRIGGER stop_follow BEFORE INSERT ON forum_follows BEGIN SELECT RAISE(ABORT,'unavailable'); END").run();
+  assert.equal((await f.forum('alice',{...topic,followTopic:true})).status,503);
+  assert.equal(count(),before);
 });
 
 test('follow settings respect account defaults, edit visibility privately and preserve read positions',async()=>{

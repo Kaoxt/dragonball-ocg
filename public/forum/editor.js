@@ -126,7 +126,7 @@
     return { encoded, masked, add(start, text, token) { changed(); remember(start, text, token); } };
   }
 
-  function attachImages(input, editor, bar) {
+  function attachImages(input, editor, bar, composer) {
     const button = document.createElement('button');
     button.type = 'button';
     button.innerHTML = icon('Image');
@@ -142,14 +142,15 @@
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     const reply = input.form?.id === 'reply-form';
     let drop, pending = false, appendFiles = false;
-    if (reply) {
+    if (reply || composer) {
       picker.multiple = true;
       picker.setAttribute('aria-label', 'Choose images');
       drop = document.createElement('button');
       drop.type = 'button';
       drop.className = 'forum-reply-attach';
       drop.title = 'Attach JPG, PNG, or WebP images';
-      drop.innerHTML = icon('Attachment') + '<span>Drag images here to attach, or <u>choose files…</u></span>' + icon('Folder');
+      const prompt = composer ? 'Select files to upload…' : 'Drag images here to attach, or <u>choose files…</u>';
+      drop.innerHTML = icon('Attachment') + '<span>' + prompt + '</span>' + icon('Folder');
       drop.onclick = () => { appendFiles = true; picker.click(); };
       editor.append(drop);
       editor.addEventListener('dragover', event => {
@@ -436,6 +437,8 @@
       const focused = document.activeElement === input;
       const selection = focused && [input.selectionStart, input.selectionEnd, input.selectionDirection];
       const privateMessage = input.closest('[data-private-message]');
+      const composer = !privateMessage && !input.closest('[data-news="true"]') &&
+        ['new-topic-form', 'reply-form'].includes(input.form?.id);
       const tags = privateMessage ? { encoded: () => input.value } : draftTags(input);
       input.dataset.editor = '1';
       input.id ||= 'message-' + Math.random().toString(36).slice(2);
@@ -451,7 +454,7 @@
         label.replaceWith(input);
       }
       const editor = document.createElement('div');
-      editor.className = 'forum-editor';
+      editor.className = composer ? 'forum-editor forum-composer' : 'forum-editor';
       input.before(editor);
       const quotes=input.form?.querySelector('.forum-quoted-posts');
       if(quotes)editor.append(quotes);
@@ -489,7 +492,7 @@
         // Public post mentions and uploads do not have private message permissions.
         if (privateMessage) return;
         if (name === 'Underline') attachMentions(input, editor, bar, tags);
-        if (name === 'Link') attachImages(input, editor, bar);
+        if (name === 'Link') attachImages(input, editor, bar, composer);
       });
       const toggle = document.createElement('button');
       toggle.type = 'button';
@@ -510,7 +513,7 @@
       input.addEventListener('input', () => { if (!preview.hidden) preview.innerHTML = render(tags.encoded()); });
       const hint = document.createElement('p');
       hint.id = input.id + '-hint';
-      hint.className = 'issue-note forum-editor-hint';
+      hint.className = composer ? 'forum-sr-only' : 'issue-note forum-editor-hint';
       hint.textContent = privateMessage ? 'Select text to format it.' : 'Type @name to notify a member when you post. Choose a suggestion for names with spaces or symbols. Tag up to 10 members per post. Select text to format it.';
       editor.append(hint);
       if (focused) {

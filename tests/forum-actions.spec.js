@@ -17,6 +17,7 @@ async function forums(page,{path='#list?category=1',notifications=[]}={}){
     if(request.method()==='POST'){
       const data=request.postDataJSON();
       actions.push(data);
+      if(data.action==='topic')return route.fulfill({status:201,json:{id:topic.id}});
       if(data.action==='notificationsRead'&&data.all===true){
         for(const notice of notifications)notice.readAt ||= new Date().toISOString();
         return route.fulfill({json:{unreadCount:unreadCount()}});
@@ -38,7 +39,7 @@ async function forums(page,{path='#list?category=1',notifications=[]}={}){
     if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
       sections:[{id:1,name:'Community'}],categories:[category],topics:[topic],replies:[],
-      topic:{...topic,...states.follow},categoryFollow:states.categoryFollow,
+      topic:{...topic,...states.follow},nextUnreadTopicId:17,categoryFollow:states.categoryFollow,
       authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic
     }});
   });
@@ -379,4 +380,50 @@ for(const width of [390,1280])test('Forum AdminCP grants only selected permissio
   await dialog.getByRole('button',{name:'Confirm removal'}).click();
   await expect(page.locator('.admin-directory')).toContainText('No moderators found');
   expect(writes.at(-1)).toEqual({action:'memberPermissions',id:'profile',permissions:[]});
+});
+
+for(const width of [320,390,1280])test(`topic and reply footers follow, submit and navigate at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  const actions=await forums(page);
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form');
+  await expect(form).not.toContainText('keep passwords');
+  await expect(form.locator('.forum-reply-attach')).toContainText('Select files to upload');
+  await form.getByRole('textbox',{name:'Title',exact:true}).fill('Visible attacks');
+  await form.getByRole('textbox',{name:'Message',exact:true}).fill('How can I defend?');
+  const toggle=form.getByRole('switch',{name:'Follow topic'});
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  const submit=form.getByRole('button',{name:'Submit Topic'});
+  const box=await submit.boundingBox(),center=await form.boundingBox();
+  expect(Math.abs(box.x+box.width/2-center.x-center.width/2)).toBeLessThan(2);
+  expect(box.y).toBeGreaterThan((await toggle.boundingBox()).y);
+  await submit.click();
+  await expect(page.locator('#jump-to-reply')).toBeVisible();
+  expect(actions[0]).toMatchObject({action:'topic',followTopic:true,title:'Visible attacks',body:'How can I defend?'});
+  await page.locator('#jump-to-reply').click();
+  const reply=page.locator('#reply-form'),send=reply.getByRole('button',{name:'Submit Reply'});
+  await expect(reply.locator('.forum-reply-attach')).toBeVisible();
+  await expect(send).toBeDisabled();
+  await reply.getByRole('textbox',{name:'Add a reply'}).fill('A useful answer');
+  await expect(send).toBeEnabled();
+  const follow=reply.getByRole('switch',{name:'Follow topic'});
+  // Measure both in one frame, even during the scroll to the editor.
+  const [a,b]=await reply.locator('#reply-follow,.forum-reply-submit').evaluateAll(controls=>
+    controls.map(c=>c.getBoundingClientRect().toJSON()));
+  expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThan(3);
+  expect(a.x+a.width).toBeLessThan(b.x);
+  await follow.check();
+  for(const selector of ['#follow-topic','#follow-topic-bottom'])await expect(page.locator(selector)).toHaveAttribute('aria-pressed','true');
+  await page.locator('#follow-topic-bottom').click();
+  await page.getByRole('dialog').getByRole('button',{name:'Unfollow'}).click();
+  await expect(follow).not.toBeChecked();
+  await expect(page.locator('#follow-topic')).toHaveAttribute('aria-pressed','false');
+  await expect(reply.getByRole('textbox',{name:'Add a reply'})).toHaveValue('A useful answer');
+  const footer=page.locator('.forum-topic-footer');
+  await expect(footer.getByRole('link',{name:'Next unread topic'})).toHaveAttribute('href','/forums/topic/17');
+  await expect(footer.getByRole('link',{name:'Go to topic listing'})).toHaveAttribute('href','/forums/#list?category=1');
+  await footer.getByRole('button',{name:'Share'}).click();
+  await expect(page.getByRole('dialog',{name:'Share'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
