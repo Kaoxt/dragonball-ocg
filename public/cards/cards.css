@@ -120,7 +120,7 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
 #card-search>svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);pointer-events:none}
 #card-search #query{
  display:block;box-sizing:border-box;appearance:none;-webkit-appearance:none;width:100%;min-width:0;
- min-height:48px;padding:10px 48px 10px 46px;margin:0;border:1px solid #404044;border-radius:999px;
+ min-height:48px;padding:10px 48px 10px 46px;margin:0;border:1px solid #404044;
  font:400 16px/1.5 var(--font-ui);background:#19191b;color:#fafafa;box-shadow:none;
 }
 #card-search #query::placeholder{color:#a4a4a8;opacity:1}
@@ -194,7 +194,7 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
  #filters .filter-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #search-options #filters select,#search-options #clear{
   box-sizing:border-box;min-width:0;height:48px;margin:0;padding:0 36px 0 16px;
-  background-color:#19191b;border:1px solid #404044;border-radius:999px;color:#e6e6e8;
+  background-color:#19191b;border:1px solid #404044;color:#e6e6e8;
   font:500 14px/1.4 var(--font-ui);cursor:pointer;text-overflow:ellipsis;
  }
  #search-options #filters select{width:100%;background-image:url('/assets/icons/chevron-down.svg');background-position:right 13px center;background-repeat:no-repeat;background-size:16px}
