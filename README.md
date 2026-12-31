@@ -25,6 +25,23 @@ Arena refresh restores the current solo practice game and selected seat from tab
 When a host creates a table, Match Chat shows a random six-character invite code. Choose **Copy Code** to share it or **Change Code** to set any available combination of six letters and digits. Codes ignore case and preserve leading zeros. Changing a code retires the old one immediately. Refreshing keeps the code, while **Back to Lobby** or an opponent joining releases it. Waiting codes expire after seven days. Players can paste a short code or an existing room link into the Arena invite field. Public tables still offer a direct **Join** button.
 
 
+### How the Arena computer learns
+
+Each new Playtest starts with estimates from completed matches in the same format. The computer uses attack frequency, preferences when both types are playable, and likely follow-ups after hits or blocks to decide which defenses to keep. It uses observed block rates to choose attacks against a hidden hand. How often players voluntarily spend a legal block can tip a close defensive decision by at most 0.4 life cards in the planner's scoring. The computer adapts to public outcomes during play. It cannot read the opponent's hand or their current game's private choices.
+
+After the game accepts a direct hand attack or defense, Arena checks the acting seat's legal options in the existing Undo snapshot. It counts a choice of attack type only when both physical and energy attacks were available. A voluntary defense means playing a legal hand block or taking a hit with one available. Forced plays, passive stops, damage reductions and manual rulings do not count as voluntary blocks. No extra hand snapshot is kept for learning.
+
+The computer learns three decisions for each of four visible boards (Drills only, Setups only, both or neither). The opponent's board informs which to play first in Planning and which power to activate first in Combat when both are legal. The player's own board informs close decisions about entering Combat. Forced declarations and skips are excluded. These preferences can reorder comparable plays without overriding restrictions or clear winning attacks.
+
+The match tracks the last 64 such choices per human seat for Undo. At the end, each seat's choices are averaged per situation. Winning choices count in favor and losing choices count one quarter as strongly against. When both seats contribute, their scores are averaged. The shared store receives only the resulting numbers. These are broad patterns by card type. The computer still relies on the rules and effects of individual cards to evaluate a specific play.
+
+The Community Durable Object stores up to 132 running totals in SQLite across Z Focused, GT Focused and Expanded. Each match has at most one vote per trend. Each trend updates after five more contributing games per source, with four neutral games of smoothing. Automatic battle logs contain only the last 128 public attack outcomes per game. Each digit encodes the attacking seat, physical or energy type, and hit or block. Each format retains the newest 200 multiplayer logs and 200 Playtest logs. Combined trends persist after the logs rotate out. No player identifiers, hands, card IDs, chat, free text or room IDs enter the learning tables.
+
+- Multiplayer rooms count both seats. Rooms submit once on an irreversible finish, when both players leave a finished game or when a finished room expires. Undo rolls back the counters and battle log until submission. Reopening a submitted game cannot revise its contribution.
+- Playtest requests the estimates and a random single-use ticket at setup. When the player returns to the lobby or leaves the page after a finished match, the browser sends only the ticket, anonymous counters and compact battle log. Manual control and the computer's own choices do not train the shared estimates. Practice tickets expire after 24 hours, require 15 seconds before use and are deleted on use or pruned at the next start after expiry. Browser reports can supply at most 25% of each shared estimate.
+
+The service uses the existing room rate limiter and Community storage. No extra requests run per move. If the service is unavailable, local computer play continues. Contributions are best effort and there is no historical backfill.
+
 ## Run locally
 
 Requires Node.js 22 or newer.
