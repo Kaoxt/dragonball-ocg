@@ -1500,111 +1500,111 @@
     {
       "id": "saiyan-001-orange-standing-fist-punch",
       "display": {
-        "sha256": "c46cdc94db71e5743342ad82363020483bcbeeb69b9ca941e8b2ad86cad57896",
-        "size": 693166
+        "size": 701092,
+        "sha256": "184410345a39bfa73d0135a679f749dbfb3369d1621b10883f4743d3c33edb74"
       },
       "download": {
-        "sha256": "0016b9d28c35c227f1d9d09a944249fa1644043ee979b4285974cb62675a116b",
-        "size": 2048174
+        "size": 2077568,
+        "sha256": "e8b439a4feb9555b168b0fabb91a34342be4b762de55da2ba60cdbc0e855fa5c"
       }
     },
     {
       "id": "saiyan-002-orange-one-knuckle-punch",
       "display": {
-        "sha256": "87e52d08691b82646998bb534c3055347de0aa0b0461a391d2f33dcb0310a27d",
-        "size": 506440
+        "size": 515526,
+        "sha256": "5d9d3e601b8f1b0d45b9b3c550eba5b660b6e095ab4499e111320e67a2bcb62e"
       },
       "download": {
-        "sha256": "496d5665dfab80c2a8f621fba9198fbc5a78c4cb035bc964d7df7e993e16a887",
-        "size": 1485982
+        "size": 1514956,
+        "sha256": "51f3729abfd8c1c046edc56bb34c86ab98e9a098e6caa943334a7574cc96158c"
       }
     },
     {
       "id": "saiyan-003-orange-two-knuckle-punch",
       "display": {
-        "sha256": "e4f081a647cfdc216f0861f22b26c5ed4d062d0e061552c2c5f204fbb93cf962",
-        "size": 585218
+        "size": 594008,
+        "sha256": "f39b13df61dc08734fb8db8e7b05f797e157049964483e854a49685458476dde"
       },
       "download": {
-        "sha256": "c8938b0b86d2254f0f4c8a2dc8237f73d08909acf4afe769f485042a3a24b683",
-        "size": 1827786
+        "size": 1856994,
+        "sha256": "e153880292e0d253db407ad3fcea40df6670cde9d6b8cac322d8abb8fb184bbd"
       }
     },
     {
       "id": "saiyan-004-orange-leg-sweep",
       "display": {
-        "sha256": "0d10ab11314b91c91d7b965c9355f1344e2112fa852bd2400e5140f9484fb262",
-        "size": 580366
+        "size": 589172,
+        "sha256": "f599faad88f71b2af7db34a2b8fb2e47222c041e10cb8bef07fc36c3cda3970c"
       },
       "download": {
-        "sha256": "534f7d6004bd3bc232ffc18ff72ddf4271ad75fe3cb1943eb50f1f4ea4523f94",
-        "size": 1882478
+        "size": 1912442,
+        "sha256": "50f86319347acd7db6f7439c0bc9942128fc71e72e9d3b68caec8cbde7a23860"
       }
     },
     {
       "id": "saiyan-005-orange-arm-bar",
       "display": {
-        "sha256": "4f9f07f13e96c8fd2d8e0d27f35814aab558736634c34504febdb58d09930429",
-        "size": 566604
+        "size": 574756,
+        "sha256": "817dc395ab9cb24067498d5c9a54f7b496b80608ade71a30d2310ba242dcdbea"
       },
       "download": {
-        "sha256": "64283e26d34fd0a2001df6b3fc60df2e3a1e366b073e04e486b1d58bf6add123",
-        "size": 1756830
+        "size": 1789494,
+        "sha256": "fb98dcadc62acc2e754e29732df2ae0048ab3f407823799f8f2f57c34d201d99"
       }
     },
     {
       "id": "saiyan-006-red-lunge-punch",
       "display": {
-        "sha256": "f72c1ec6713bd61fb8fb7acd98ce74dc150468e804f4555ed3a895ce2a31fc45",
-        "size": 521492
+        "size": 531208,
+        "sha256": "be961f3b56a15941a9e32af334b868985595164ba0419837641b49c5db436788"
       },
       "download": {
-        "sha256": "299f05df112152afa69dde7b4ab095989ff3de2a4e2f5dc9bc8297f62896939b",
-        "size": 1517530
+        "size": 1550282,
+        "sha256": "1149e9c1fd3f73e8e87d896cb7d1d46abf6991eae9656b8e181e0107d3befa58"
       }
     },
     {
       "id": "saiyan-007-red-reverse-punch",
       "display": {
-        "sha256": "014cde7e79612f666e3e91da5029b13bc96729e42a0e8a0a845b3eab6382d635",
-        "size": 551390
+        "size": 560248,
+        "sha256": "01f191c9a635f1479424cfbe9e0e1d09f2d258461a7d410135a4b8720b4c3903"
       },
       "download": {
-        "sha256": "a0f0ffa6a47b0db015b225492d564541a2c6717d3916fa1c0c1c05a252c50a10",
-        "size": 1677040
+        "size": 1708012,
+        "sha256": "be811cdd2b84b3d345aeb5d92af9cb4c82559fe88d1037c79ced5c9b98a08ec8"
       }
     },
     {
       "id": "saiyan-008-red-knife-hand",
       "display": {
-        "sha256": "cc73e55654d1fd4e01d5a03cd89995365710ddaf3125cbed76e51b5236e82a8e",
-        "size": 561374
+        "size": 571218,
+        "sha256": "31c20337adad5677df78fad03c20e3587b3d7dea1825dc1bd54e2b993fce8ea6"
       },
       "download": {
-        "sha256": "2bd1e90fb9a61a419991f3cf81c1a963ebf28c0ba534c66847b6235d10120eb3",
-        "size": 1726572
+        "size": 1756202,
+        "sha256": "502241e20cf4dc5778b8ce88508b245b7a0a8473d3a802bef633f19ed87f0cb9"
       }
     },
     {
       "id": "saiyan-009-red-palm-heel-strike",
       "display": {
-        "sha256": "fcb0d815e2f42f40e148cf7a176cf0639809b91395633f8051642a0c5938eaad",
-        "size": 518638
+        "size": 528168,
+        "sha256": "e05a4e2b6b1a196610187de6d57ce9e24a9fdd0b45eb2b8debc55900e4bd9d7d"
       },
       "download": {
-        "sha256": "63ed0f78b99722bc5e0329f7fe29203ca1331df5a4b574762c73799cd7ba3bac",
-        "size": 1576510
+        "size": 1606514,
+        "sha256": "a8f661c428f723b75269ea3491abf04d2ef8a5e2e9f035ff2f48e6ced44e37b0"
       }
     },
     {
       "id": "saiyan-010-red-elbow-strike",
       "display": {
-        "sha256": "a15b1d49e1ca6d5cdb1859230dbae80ba1bc49237bbbd340e32b0ff7348faa7f",
-        "size": 481266
+        "size": 490670,
+        "sha256": "76d24d1674b70b8023da664e46830b251e0ee843470071eb3cc944accea074a5"
       },
       "download": {
-        "sha256": "429c39ed866ca0d09edc19c6d8bfda2c2aba25cc358982b0f23c388d97eedbfd",
-        "size": 1493272
+        "size": 1527240,
+        "sha256": "8bdba507eeb8b3d7fcdc48aed0bc77675a1d8a152a3d107c5f09ef3bd0cd4008"
       }
     },
     {
