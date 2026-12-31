@@ -3,6 +3,9 @@ import {isLandscapeCard,needsLandscapeRotation} from '../public/cards/card-view.
 import {renderGatefoldDetail} from '../public/cards/gatefold-detail.js';
 import {scouterHTML, scouterPosition} from '../public/arena-scouter.js';
 import {gtBackers} from '../public/cards/gt-backers.js';
+import {catalog} from '../public/cards/catalog.js';
+import {cardRules,compileCard} from '../public/card-rules.js';
+import {formatError} from '../public/arena-formats.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -52,6 +55,53 @@ function arena() {
     tap(zone, card, owner = 0) {click('[data-card]', {card:`${owner}:${zone}:${card.uid}`});}
   };
 }
+
+test('every Original Template printing uses the same Arena rules as its V3 card ID', () => {
+  const registry=JSON.parse(readFileSync(new URL('../tools/deployment/original-template.json',import.meta.url)));
+  const byId=new Map(catalog.map(c=>[c.id,c]));
+  assert.ok(registry.cards.length);
+  for(const {id} of registry.cards){
+    const v3=byId.get(id);
+    assert.ok(v3,id);
+    // Simulate an imported snapshot whose printed wording differs from the catalog.
+    const original={id,image:'/assets/cards/restored/original-template-'+id+'.webp',rules:'Alternate printed wording.'};
+    assert.ok(cardRules(v3),id);
+    assert.equal(cardRules(original),cardRules(v3),id);
+    assert.deepEqual(compileCard(original),compileCard(v3),id);
+    assert.deepEqual(cardPlayPlan(original),cardPlayPlan(v3),id);
+    for(const zone of ['hand','mp','allies'])assert.deepEqual(attackPower(original,zone),attackPower(v3,zone),id);
+    for(const type of ['physical','energy'])assert.deepEqual(defensePower(original,'hand',{type}),defensePower(v3,'hand',{type}),id);
+    for(const format of ['expanded','z','gt'])assert.equal(formatError(original,format),formatError(v3,format),id);
+  }
+});
+
+test('different wording on the two sides of a match leaves costs, damage and defense timing unchanged',()=>{
+  const base=arena().game;
+  function play(classic,block){
+    const g=structuredClone(base),[p,q]=g.players;
+    g.turn=g.combatActor=0;g.phase='Combat';g.combatId=1;g.combatSequence=0;
+    p.mastery=q.mastery=p.sensei=q.sensei=null;
+    p.stages=7;q.anger=2;
+    q.zones.deck=Array.from({length:12},(_,i)=>({id:'saiyan-006-red-lunge-punch',uid:'life-'+i}));
+    const attack='frieza-005-red-energy-disk',defense='saiyan-100-vegetas-suprise-defense';
+    const printing=(id,original,wording)=>original
+      ? {id,image:'/assets/cards/restored/original-template-'+id+'.webp',rules:wording}
+      : catalog.find(c=>c.id===id);
+    p.zones.hand=[{...printing(attack,classic,'Energy attack. Costs 3 power stages. Does 6 life cards of damage.'),uid:'attack'}];
+    q.zones.hand=[{...printing(defense,!classic,'Stops a physical or energy attack. Remove from the game after use.'),uid:'defense'}];
+    act(g,0,{type:'play',uid:'attack'});
+    assert.equal(g.pendingAttack.type,'energy');
+    assert.equal(p.stages,4);
+    assert.equal(q.anger,1);
+    assert.equal(view(g,1).pendingAttack.damageEstimate.life,6);
+    const response=block?{choice:'card',from:'hand',uid:'defense'}:{choice:'take'};
+    act(g,1,{type:'respond',attackVersion:g.pendingAttack.version,...response});
+    assert.equal(g.lastDamage.life,block?0:6);
+    assert.equal(q.zones.removed.some(c=>c.id===defense),block);
+    return [p.stages,q.anger,q.zones.deck.length,p.zones.discard.at(-1)?.id,g.combatActor];
+  }
+  for(const block of [true,false])assert.deepEqual(play(true,block),play(false,block));
+});
 
 test('one tap immediately opens enlarged hand, Sensei, Mastery and current MP cards', () => {
   const a = arena(), p = a.game.players[0];

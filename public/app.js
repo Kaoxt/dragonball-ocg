@@ -1,3 +1,4 @@
+import {removedPileLabel} from './arena-pile-label.js';
 import {arenaCardBack} from './arena-card-back.js';
 import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261230-arena-reports';
 import {setupLobbyChat} from './arena-lobby-chat.js?v=20261230-post-actions';
@@ -368,7 +369,7 @@ async function practice() {
   resumeAttempt++; intentional = true; disconnect(); room = ''; location.hash = ''; seat = 0; pendingLobbyLoad = null;
   practiceGame = next; game = view(practiceGame, seat); selected = null; practiceStatus(); render(openingShuffle);
 }
-const labels = { deck: 'Life Deck', hand: 'Hand', combat: 'Combat cards', noncombat: 'Setups', drills: 'Drills', allies: 'Allies', dragonballs: 'Dragon Balls', location: 'Battleground / Location', discard: 'Discard', removed: 'Banished', senseiDeck: 'Sensei Deck', mp: 'Main Personality', mastery: 'Mastery', sensei: 'Sensei' };
+const labels = { deck: 'Life Deck', hand: 'Hand', combat: 'Combat cards', noncombat: 'Setups', drills: 'Drills', allies: 'Allies', dragonballs: 'Dragon Balls', location: 'Battleground / Location', discard: 'Discard', get removed() { return removedPileLabel(); }, senseiDeck: 'Sensei Deck', mp: 'Main Personality', mastery: 'Mastery', sensei: 'Sensei' };
 function startPracticeMatch() {
   if (!practiceGame || practiceGame.status !== 'setup') return;
   const next = structuredClone(practiceGame);

@@ -1,8 +1,9 @@
+import {removedPileLabel} from './arena-pile-label.js';
 import {isLandscapeCard} from './cards/card-view.js';
 let initialized = false, lastVersion = -1, currentGame, active = null;
 const queue = [];
 const $ = id => document.getElementById(id);
-const areas = {mp:'Main Personality', mastery:'Mastery', discard:'Discard pile', removed:'Banished pile', noncombat:'Setups', drills:'Drills', allies:'Allies', dragonballs:'Dragon Balls', location:'Battleground / Location', combat:'Combat cards'};
+const areas = {mp:'Main Personality', mastery:'Mastery', discard:'Discard pile', get removed() { return removedPileLabel()+' pile'; }, noncombat:'Setups', drills:'Drills', allies:'Allies', dragonballs:'Dragon Balls', location:'Battleground / Location', combat:'Combat cards'};
 const cardNode = (owner, zone, uid) => document.querySelector(`[data-card="${CSS.escape(`${owner}:${zone}:${uid}`)}"]`);
 const visible = r => r && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -145,7 +146,7 @@ function showNext() {
   $('arena-play-reveal-name').textContent = motion.name;
   $('arena-play-reveal-destination').textContent = cue
     ? (cue.kind === 'attack' && cue.detail ? 'Damage · ' : '') + cue.detail
-    : motion.play.to === 'discard' ? 'Discarded' : motion.play.to === 'removed' ? 'Banished' : `Next: ${areas[motion.play.to]}`;
+    : motion.play.to === 'discard' ? 'Discarded' : motion.play.to === 'removed' ? removedPileLabel() : `Next: ${areas[motion.play.to]}`;
   image.hidden = !motion.image;
   const hold = () => {
     if (active !== state || state.holding) return;

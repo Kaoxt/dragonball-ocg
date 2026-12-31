@@ -48,6 +48,14 @@ for (const width of [390, 1280]) {
     await expect(page.locator('#pile-dialog')).toBeHidden();
     const removed = page.locator('.player-field:not(.opponent) [data-zone="removed"]');
     const discard = page.locator('.player-field:not(.opponent) [data-zone="discard"]');
+    const switchView=cardView=>page.evaluate(view=>{
+      document.documentElement.dataset.cardView=view;
+      window.dispatchEvent(new Event('dragon:card-view-change'));
+    },cardView);
+    await expect(removed.locator('.pile-open')).toHaveAccessibleName(/Your Banished pile/);
+    await switchView('classic');
+    await expect(removed.locator('.pile-open')).toHaveAccessibleName(/Your Removed from Game pile/);
+    await expect(page.locator('.opponent [data-zone="removed"] .pile-open')).toHaveAccessibleName(/Opponent’s Removed from Game pile/);
     await discard.locator('[data-show-count]').click();
     await expect(discard.locator('[data-pile-count]')).toHaveText('0');
     await expect(discard.locator('[data-pile-count]')).toBeVisible();
@@ -63,6 +71,11 @@ for (const width of [390, 1280]) {
     await inspectPile(removed);
     await expect(page.locator('#pile-dialog')).toBeVisible();
     await expect(page.locator('#pile-cards .card')).toHaveCount(3);
+    await expect(page.locator('#pile-title')).toHaveText('Your Removed from Game · 3');
+    await switchView('v3');
+    await expect(page.locator('#pile-title')).toHaveText('Your Banished · 3');
+    await switchView('classic');
+    await expect(page.locator('#pile-title')).toHaveText('Your Removed from Game · 3');
     await page.locator('#pile-cards .card').first().click();
     await expect(page.locator('#pile-dialog')).toBeHidden();
     await page.locator('#destination').selectOption('discard');
@@ -75,6 +88,13 @@ for (const width of [390, 1280]) {
     await expect(page.locator('#pile-cards .card')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.locator('#pile-dialog')).toBeHidden();
+    await inspectPile(discard);
+    await page.locator('#pile-cards .card').first().click();
+    await expect(page.locator('#destination option[value=removed]')).toHaveText('Removed from Game');
+    await switchView('v3');
+    await expect(page.locator('#destination option[value=removed]')).toHaveText('Banished');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#card-zoom')).toBeHidden();
     await inspectPile(removed);
     await page.locator('#pile-cards .card').first().click();
     await page.getByRole('button', {name:'Flip',exact:true}).click();

@@ -1,3 +1,4 @@
+import {removedPileLabel} from '../public/arena-pile-label.js';
 import {isLandscapeCard} from '../public/cards/card-view.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,8 +7,10 @@ import vm from 'node:vm';
 import {newGame, addPlayer, act, view, cardImage} from '../public/game.js';
 import {practiceDeck} from '../public/practice-deck.js';
 import {catalog} from '../public/cards/catalog.js';
-const source=fs.readFileSync(new URL('../public/arena-play-motion.js',import.meta.url),'utf8').replace("import {isLandscapeCard} from './cards/card-view.js';", '').replaceAll('export function','function');
-function harness({reduced=false,hidden=false,offscreen=false,missing=false,loaded=true}={}) {
+const source=fs.readFileSync(new URL('../public/arena-play-motion.js',import.meta.url),'utf8')
+  .replace("import {removedPileLabel} from './arena-pile-label.js';", '')
+  .replace("import {isLandscapeCard} from './cards/card-view.js';", '').replaceAll('export function','function');
+function harness({cardView,reduced=false,hidden=false,offscreen=false,missing=false,loaded=true}={}) {
   const animations=[],ghosts=[],timers=new Map(),events={},classes=new Set();
   let now=0, nextTimer=0, scrolls=0;
   const rect={left:20,top:40,right:90,bottom:138,width:70,height:98};
@@ -28,7 +31,7 @@ function harness({reduced=false,hidden=false,offscreen=false,missing=false,loade
   const destination={...node(),getBoundingClientRect:()=>offscreen?{...rect,top:-200,bottom:-102}:rect,
     scrollIntoView(){scrolls++;offscreen=false;}};
   const document={hidden,addEventListener:(name,fn)=>{events[name]=fn;},getElementById:id=>elements[id],querySelector:()=>missing?null:destination,querySelectorAll:()=>[destination]};
-  const context=vm.createContext({document,isLandscapeCard,CSS:{escape:s=>s},matchMedia:()=>({matches:reduced}),innerHeight:900,innerWidth:390,
+  const context=vm.createContext({document,isLandscapeCard,removedPileLabel:()=>removedPileLabel(cardView),CSS:{escape:s=>s},matchMedia:()=>({matches:reduced}),innerHeight:900,innerWidth:390,
     setTimeout(fn,delay){const id=++nextTimer;timers.set(id,{fn,at:now+delay});return id;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(source,context);
   const present=(game,seat=0)=>context.animatePlayMotion(context.capturePlayMotion(game,seat,cardImage));
@@ -79,6 +82,17 @@ test('banishment and every persistent area are announced, including Setup use',(
       assert.equal(text(h,'player'),'Alice used');assert.equal(text(h,'destination'),'Banished');
     }
   }
+});
+
+test('two viewers see their own template label for the same removed card',()=>{
+  const g=table(['saiyan-043-senzu-bean']);
+  const classic=harness({cardView:'classic'}),v3=harness({cardView:'v3'});
+  classic.present(view(g,0));v3.present(view(g,1),1);
+  act(g,0,{type:'play',uid:g.players[0].zones.hand[0].uid});
+  classic.present(view(g,0));v3.present(view(g,1),1);
+  assert.equal(text(classic,'destination'),'Removed from Game');
+  assert.equal(text(v3,'destination'),'Banished');
+  assert.equal(g.players[0].zones.removed.length,1);
 });
 
 test('rapid consecutive plays are shown in order without interrupting the first reveal',()=>{
