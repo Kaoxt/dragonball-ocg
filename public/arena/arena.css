@@ -167,12 +167,47 @@ body.arena-table-page .hand-panel {padding: 18px; border-radius: 14px}
 .arena-table-page #hand:has(> .empty) {height: auto; min-height: 38px}
 @media (any-pointer: coarse), (prefers-reduced-motion: reduce) { .arena-table-page #hand .card {transition: none} }
 .arena-table-page #arena-sound {text-transform: capitalize}
-/* Locations and Battlegrounds fill a wide slot. Keep the hand's horizontal
-   spacing and center a shorter card inside it. The source selector also
-   responds to an artwork preference change while a card is on the table. */
+/* Battlegrounds and Locations use the same portrait slot as the rest of
+   the hand. Rotate just the artwork. Score prints are already sideways. */
+.arena-table-page #hand .card[data-orientation="sideways"] > img:not([src*="/assets/cards/restored/"]) {
+  position: absolute; left: 50%; top: calc(var(--hand-width) * .7);
+  width: 140%; height: var(--hand-width); max-width: none;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.arena-table-page #hand .card[data-orientation="sideways"] > img[src*="/assets/cards/restored/"] {
+  position: absolute; inset: 0 0 auto; width: 100%; height: auto; aspect-ratio: 5/7;
+}
+/* Other wide prints, such as the Movie 7 Drills, retain their reading orientation. */
 .arena-table-page #hand .hand-slot > .card[data-orientation="landscape"] {
   top: calc(var(--hand-width) * .19); height: calc(var(--hand-width) / 1.4);
 }
+.arena-table-page #hand .hand-slot > .card:has(.hand-type) {
+  --type-size: clamp(18px, calc(var(--hand-width) * .268), 33px);
+  --title-depth: calc(var(--hand-width) * .14);
+  --type-offset: calc(var(--title-depth) + clamp(1px, var(--hand-width) * .016, 2px));
+  /* Focus should reveal the visible part of the fan, not its cropped bottom. */
+  scroll-margin-block: 2px calc(var(--hand-width) * -.44);
+}
+.arena-table-page #hand .hand-slot > .card[data-orientation="landscape"]:has(.hand-type) {
+  --title-depth: calc(var(--hand-width) * .1);
+}
+.arena-table-page #hand .hand-type {
+  position: absolute; display: block; left: 2%; top: var(--type-offset);
+  width: calc(var(--type-size) * 88 / 120); height: var(--type-size);
+  z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 .6px .7px #1f0b00bc) drop-shadow(0 0 1px #27150088);
+}
+.arena-table-page #hand .hand-type:is([data-category="physical"],[data-category="energy"],[data-category="event"]) {
+  width: var(--type-size);
+}
+/* On sideways cards the title runs down the left edge. */
+.arena-table-page #hand .card[data-orientation="sideways"] > .hand-type {left: var(--type-offset)}
+.arena-table-page #hand .card:has(.hand-type) > .hand-defense-label {
+  left: 2%; top: calc(var(--type-offset) + var(--type-size) + 5px);
+  font-size: clamp(9px, calc(var(--hand-width) * .12), 11px);
+  line-height: 1.12; padding: 2px 3px;
+}
+.arena-table-page .drag-ghost .hand-type {display: none}
 :is(#pile-cards,#search-cards) .card[data-orientation="landscape"] {
   align-self: center; min-height: 0; height: auto; aspect-ratio: 7 / 5;
 }

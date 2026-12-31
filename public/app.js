@@ -31,8 +31,9 @@ import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20261228-regional-deck';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261229-score-back';
-import { setupArenaHand } from './arena-hand.js?v=20261226-wide-cards';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-hand-icons';
+import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
+import { handCardType } from './arena-hand-types.js?v=20261231-hand-icons';
 const $ = id => document.getElementById(id);
 const cardImage = card => cardViewImage(gameCardImage(card));
 const battleLog = setupBattleLog(catalog, cardImage);
@@ -420,10 +421,13 @@ function cardHTML(c, owner, zone, onMat = false) {
   const canAttack = available && zone === 'hand' && (game.combatActor ?? game.turn) === seat && game.attackPreviews?.[c.uid];
   const canPlace = available && zone === 'hand' && game.turn === seat && ['Planning','Non-Combat'].includes(game.phase);
   const hint = disabled ? ' · ' + disabled : response ? ' · Can ' + response.toLowerCase() + ' this attack' : repeat ? ' · Can attack again' : canAttack ? ' · Can attack' : canPlace ? ' · Can put into play' : '';
-  const orientation = landscape ? ' data-orientation="landscape"' : '';
+  const type = mine && zone === 'hand' && !hidden ? handCardType(c) : null;
+  const sideways = landscape && type?.category === 'field';
+  const orientation = landscape ? ` data-orientation="${sideways ? 'sideways' : 'landscape'}"` : '';
+  const description = [type?.label, canAttack && 'Press Shift+Enter to play this attack.'].filter(Boolean).join('. ');
   const scouter = !hidden && (zone === 'mp' && game?.players[owner]?.personalities[game.players[owner].level-1]?.uid === c.uid || zone === 'allies' && onMat) ? scouterHTML(c, zone === 'mp' ? game.players[owner].stages : c.stages) : '';
   const position = onMat && Number.isFinite(Number(c.position?.x)) && Number.isFinite(Number(c.position?.y)) ? ` data-x="${esc(c.position.x)}" data-y="${esc(c.position.y)}"` : '';
-  return `<button class="card ${available ? 'is-available' : ''} ${response ? 'can-defend' : canAttack ? 'can-attack' : canPlace ? 'can-place' : ''} ${c.rested ? 'rested' : ''} ${selected === key ? 'selected' : ''} ${hidden ? 'back' : ''} ${c.image && !hidden ? 'has-image' : ''}" data-card="${esc(key)}"${orientation}${position} ${mine && !['mp','mastery','sensei'].includes(zone) ? 'data-movable="true"' : ''} ${canAttack ? 'aria-keyshortcuts="Shift+Enter" aria-description="Press Shift+Enter to play this attack."' : ''} title="${esc(hidden ? 'Face-down card' : c.name + (disabled ? hint : ''))}" aria-label="${esc(hidden ? 'Face-down card' : c.name + hint)}">${disabled ? disabledMark : ''}${badge ? `<span class="hand-defense-label">${badge}</span>` : ''}${hidden ? '' : `${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer">` : ''}<strong>${esc(c.name)}</strong><small>${esc(c.id)}${c.faceDown ? ' · Face down' : ''}${c.rested ? ' · Used' : ''}${zone === 'allies' ? `<br>Stages: ${c.stages}` : ''}</small>${scouter}${zone === 'allies' && onMat ? `<span class="ally-stage-counter" aria-label="${c.stages} stages above zero">${powerIcon}<b>${c.stages}</b></span>` : ''}${c.image&&(c.faceDown||c.rested)?`<span class="card-state">${c.faceDown?'Face down':''}${c.rested?' · Used':''}</span>`:''}`}</button>`;
+  return `<button class="card ${available ? 'is-available' : ''} ${response ? 'can-defend' : canAttack ? 'can-attack' : canPlace ? 'can-place' : ''} ${c.rested ? 'rested' : ''} ${selected === key ? 'selected' : ''} ${hidden ? 'back' : ''} ${c.image && !hidden ? 'has-image' : ''}" data-card="${esc(key)}"${orientation}${position} ${mine && !['mp','mastery','sensei'].includes(zone) ? 'data-movable="true"' : ''} ${canAttack ? 'aria-keyshortcuts="Shift+Enter"' : ''}${description ? ` aria-description="${esc(description)}"` : ''} title="${esc(hidden ? 'Face-down card' : c.name + (disabled ? hint : ''))}" aria-label="${esc(hidden ? 'Face-down card' : c.name + hint)}">${disabled ? disabledMark : ''}${badge ? `<span class="hand-defense-label">${badge}</span>` : ''}${hidden ? '' : `${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer">` : ''}<strong>${esc(c.name)}</strong><small>${esc(c.id)}${c.faceDown ? ' · Face down' : ''}${c.rested ? ' · Used' : ''}${zone === 'allies' ? `<br>Stages: ${c.stages}` : ''}</small>${type?.markup || ''}${scouter}${zone === 'allies' && onMat ? `<span class="ally-stage-counter" aria-label="${c.stages} stages above zero">${powerIcon}<b>${c.stages}</b></span>` : ''}${c.image&&(c.faceDown||c.rested)?`<span class="card-state">${c.faceDown?'Face down':''}${c.rested?' · Used':''}</span>`:''}`}</button>`;
 }
 function zoneHTML(p, owner, zone) {
   const data = p.zones[zone], hidden = !Array.isArray(data), count = hidden ? data.count : data.length;
@@ -1177,6 +1181,8 @@ document.addEventListener('pointermove',e=>{
  if(!d.ghost){
   if(d.hand)arenaHand.clearPreview();
   d.ghost=d.card.cloneNode(true);d.ghost.classList.add('drag-ghost');d.ghost.removeAttribute('data-card');
+  // The floating copy shows the face as it will appear on the table.
+  if (d.ghost.dataset.orientation === 'sideways') d.ghost.dataset.orientation = 'landscape';
   // Replace the hand fan's inline transform before the floating copy is visible.
   d.ghost.style.transform=dragTransform(e.clientX,e.clientY);
   d.ghost.setAttribute('aria-hidden','true'); d.ghost.tabIndex=-1;

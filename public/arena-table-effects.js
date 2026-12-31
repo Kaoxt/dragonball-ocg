@@ -119,7 +119,7 @@ function drawArtwork(card) {
   if (!src) return null;
   const image = new Image();
   image.alt = ''; image.referrerPolicy = 'no-referrer';
-  if (card.dataset.orientation === 'landscape') image.className = 'landscape';
+  if (card.dataset.orientation === 'landscape' || card.dataset.orientation === 'sideways') image.className = 'landscape';
   return new Promise(resolve => {
     image.onload = async () => {
       try { await image.decode?.(); resolve(image); }
@@ -156,7 +156,10 @@ function flyCard(state, job) {
   const deckRect = deck?.getBoundingClientRect();
   const handCard = job.uid && ownHandCard(state.owner, job.uid);
   if (state.mine && !handCard) { finishCard(state, job); return; }
-  const angle = handCard?.dataset.orientation === 'landscape' ? 90 : 0;
+  // Show the face wide while reading it. A field card turns back into the portrait fan.
+  const sideways = handCard?.dataset.orientation === 'sideways';
+  const angle = sideways || handCard?.dataset.orientation === 'landscape' ? 90 : 0;
+  const landingAngle = sideways ? 0 : angle;
   const ghost = document.createElement('div'), turn = document.createElement('div');
   ghost.className = 'arena-draw-card'; turn.className = 'arena-draw-turn';
   const reverse = document.createElement('img');
@@ -185,15 +188,15 @@ function flyCard(state, job) {
     if (centerJob !== job) return;
     const target = state.mine ? ownHandCard(state.owner, job.uid) : byId('arena-hand-count-' + state.owner);
     const rect = target?.getBoundingClientRect();
-    const shortEdge = angle ? rect?.height : rect?.width;
+    const shortEdge = landingAngle ? rect?.height : rect?.width;
     const end = endpoint(rect, state.mine ? shortEdge || 56 : 21, true, state.mine, visibleViewport());
     // A large hand can scroll past this card. Land at the visible edge of its fan.
     if (state.mine && rect) {
       const fan = byId('hand').getBoundingClientRect();
-      const half = end.width * (angle ? .7 : .5);
+      const half = end.width * (landingAngle ? .7 : .5);
       end.x = Math.max(fan.left + half, Math.min(fan.right - half, end.x));
     }
-    const landing = transform(end, width, state.mine ? angle : -4);
+    const landing = transform(end, width, state.mine ? landingAngle : -4);
     ghost.style.transform = landing;
     ghost.animate([
       {transform:centered, opacity:1},
