@@ -983,6 +983,22 @@ test(`shared and builder thumbnails preserve portrait slots and previews stay re
  await expect(page.locator('#card-preview')).toHaveAttribute('data-layout',card.width>card.height?'landscape':'portrait');
 });
 
+async function expectAnchoredMenu(menu) {
+ const summary=menu.locator('summary'),panel=menu.locator('.action-popover');
+ await expect(panel).toBeVisible();
+ await expect(summary.locator('svg').first()).toHaveCSS('color','rgb(255, 255, 255)');
+ const metrics=await menu.evaluate(el=>{
+  const popover=el.querySelector('.action-popover');
+  const box=popover.getBoundingClientRect(),trigger=el.querySelector('summary').getBoundingClientRect();
+  const style=getComputedStyle(popover);
+  return {gap:box.top-trigger.bottom,aligned:box.left<=trigger.left+1&&box.right>=trigger.right-1,
+    visible:box.left>=0&&box.right<=innerWidth,uniform:style.borderTop===style.borderBottom};
+ });
+ expect(metrics.gap).toBeGreaterThanOrEqual(0);
+ expect(metrics.gap).toBeLessThanOrEqual(5);
+ expect(metrics).toMatchObject({aligned:true,visible:true,uniform:true});
+}
+
 for(const width of [360,1280])test('deck tools show quantities, odds and independent print copies at '+width,async({page})=>{
  await page.setViewportSize({width,height:820});
  const deck=sample().decks[0];
@@ -996,7 +1012,19 @@ for(const width of [360,1280])test('deck tools show quantities, odds and indepen
  await page.route('**/assets/cards/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="50" height="70"><rect width="50" height="70" fill="#c81232"/></svg>'}));
  await page.goto('/decks/?view=builder');
  const tools=page.locator('#tools-menu'),trigger=tools.locator('summary'),dialog=page.locator('#deck-tool-dialog');
+ const share=page.locator('#share-menu');
+ if(width===360)await page.setViewportSize({width:568,height:320});
+ await share.locator('summary').click();
+ await expectAnchoredMenu(share);
+ if(width===360){
+  await expect.poll(()=>share.evaluate(el=>{
+   const bottom=el.querySelector('.action-popover').getBoundingClientRect().bottom;
+   return el.querySelector('summary').getBoundingClientRect().top>=0&&bottom<=document.querySelector('.mobile-tabs').getBoundingClientRect().top;
+  })).toBe(true);
+  await page.setViewportSize({width,height:820});
+ }
  await trigger.click();
+ await expectAnchoredMenu(tools);
  await expect(trigger.locator('svg').first()).toBeVisible();
  await expect(tools.locator('button')).toHaveText(['Statistics','Deck Image','Proxy Printer','Import deck QR image','Duplicate deck']);
  await tools.getByText('Statistics').click();
@@ -1040,6 +1068,7 @@ for(const width of [360,1280])test('deck tools show quantities, odds and indepen
  expect(state.posts).toBe(0);
  await page.goto('/decks/shared.html?id=example');
  await trigger.click();
+ await expectAnchoredMenu(tools);
  await expect(tools.locator('button')).toHaveText(['Statistics','Deck Image','Proxy Printer']);
  await tools.getByText('Statistics').click();
  await expect(dialog.locator('.deck-stat-title')).toContainText('9 cards');
@@ -1052,7 +1081,9 @@ test('My Decks folders keep decks and their format when moved, renamed and remov
  const click=selector=>page.locator(selector).click();
  const submit=()=>click('#library-submit');
  await page.goto('/decks/?view=library');
- await click('#new-menu summary');await click('#new-folder');
+ await click('#new-menu summary');
+ await expectAnchoredMenu(page.locator('#new-menu'));
+ await click('#new-folder');
  await page.locator('#library-fields input').fill('Archived');
  await submit();
  await expect(page.locator('#deck-folders')).toContainText('Archived');

@@ -57,9 +57,14 @@ export function setupDeckTools(menu,getDeck,getAuthor,share) {
   menu.replaceChildren(summary,list);
   // Warm the small renderer when Tools opens, without requesting any cards.
   menu.addEventListener('toggle',()=>{if(menu.open)void loadPoster().catch(()=>{});});
-  const menus=[menu,share].filter(Boolean);
+  const menus=[menu,share,document.getElementById('new-menu')].filter(Boolean);
   for (const current of menus) {
-    current.ontoggle=()=>{if(current.open)for(const other of menus)if(other!==current)other.open=false;};
+    current.ontoggle=()=>{
+      if(!current.open)return;
+      for(const other of menus)if(other!==current)other.open=false;
+      // Reveal the menu above the mobile tab bar, keeping its trigger in view.
+      current.querySelector('.action-popover').scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    };
     current.addEventListener('click',event=>{if(event.target.closest('button,a'))current.open=false;});
     document.addEventListener('click',event=>{if(!current.contains(event.target))current.open=false;});
     document.addEventListener('keydown',event=>{
