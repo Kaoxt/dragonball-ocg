@@ -1013,6 +1013,9 @@ for(const width of [360,1280])test('deck tools show quantities, odds and indepen
  await page.goto('/decks/?view=builder');
  const tools=page.locator('#tools-menu'),trigger=tools.locator('summary'),dialog=page.locator('#deck-tool-dialog');
  const share=page.locator('#share-menu');
+ for (const selector of ['#share-menu summary','#native-share','#tile-share']) {
+  await expect(page.locator(selector+' svg g[fill="currentColor"] circle[r="4"]')).toHaveCount(3);
+ }
  if(width===360)await page.setViewportSize({width:568,height:320});
  await share.locator('summary').click();
  await expectAnchoredMenu(share);

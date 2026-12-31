@@ -69,6 +69,7 @@ test('filters, Reset and sharing fallback work with restricted browser storage a
  await page.locator('#query').fill('suspension');
  await expect(page.locator('.catalog-card h2')).toHaveText(['Red Energy Suspension']);
  await page.locator('.catalog-card').click();
+ await expect(page.locator('#share-card svg g[fill="currentColor"] circle[r="4"]')).toHaveCount(3);
  await page.locator('#share-card').click();
  await expect(page.locator('#share-status')).toHaveText('Copy this link: '+page.url());
  await page.keyboard.press('Escape');

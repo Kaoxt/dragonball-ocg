@@ -3,12 +3,12 @@ import {test, expect} from '@playwright/test';
 test.use({viewport:{width:390,height:844}});
 const forumRed='rgb(202, 16, 51)';
 
-async function mockMessenger(page,alerts={notifications:0,messages:0}) {
+async function mockMessenger(page,alerts={notifications:0,messages:0},subject) {
   let messengerDisabled=false;
   const me={member_id:'reader',author:'Reader',avatar_url:null};
   const member={member_id:'peer',author:'Shine',avatar_url:null};
   const created_at='2026-12-23T12:00:00Z';
-  const messages=[{id:17,sender_id:'peer',body:'Play a match tonight?',created_at,read_at:null}];
+  const messages=[{id:17,sender_id:'peer',subject,body:'Play a match tonight?',created_at,read_at:null}];
   const options={folder:'inbox',muted:false};
   const customFolders=[];
   const posts=[];
@@ -90,13 +90,13 @@ async function chooseFolder(page,name){
   await expect(folderButton(page)).toContainText(name);
 }
 
-test('single-pane conversation actions share the row evenly and center each icon with its label',async({page})=>{
+test('phone conversation actions share the row evenly and center each icon with its label',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages?member=peer');
   const actions=page.locator('.pm-tools .pm-action');
   await expect(actions).toHaveCount(2);
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [320,390,768,799]){
+  for(const width of [320,390,700]){
     await page.setViewportSize({width,height:844});
     await expect(page.locator('.pm-list')).toBeHidden();
     const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
@@ -115,6 +115,52 @@ test('single-pane conversation actions share the row evenly and center each icon
     }
     await fitsScreen(page);
   }
+});
+
+test('tablet conversations fill the inbox with Message List and Options above the subject',async({page})=>{
+  await page.setViewportSize({width:800,height:1100});
+  await mockMessenger(page,undefined,'Tournament plans');
+  const listRequests=[];
+  page.on('request',request=>{
+    const params=new URL(request.url()).searchParams;
+    if(params.get('view')==='messages'&&!params.has('member'))listRequests.push(request.url());
+  });
+  await page.goto('/forums/#messages?member=peer&sort=start');
+  const back=page.getByRole('link',{name:'Message List'});
+  const options=page.getByRole('button',{name:'Options',exact:true});
+  const subject=page.getByRole('heading',{name:'Tournament plans'});
+  await expect(subject).toBeVisible();
+  await expect(folderButton(page)).toHaveText('Inbox');
+  await expect(page.getByRole('button',{name:'Compose New'})).toBeVisible();
+  await expect(back).toHaveCSS('background-color',forumRed);
+  await expect(back.locator('svg')).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [768,800,959]){
+    await page.setViewportSize({width,height:1100});
+    await expect(page.locator('.pm-sidebar')).toBeHidden();
+    const top=await page.locator('.pm-top').boundingBox();
+    for(const card of ['.pm-overview','.pm-message']){
+      const box=await page.locator(card).boundingBox();
+      expect(box.x).toBeCloseTo(top.x,0);
+      expect(box.width).toBeCloseTo(top.width,0);
+    }
+    const left=await back.boundingBox(),right=await options.boundingBox(),title=await subject.boundingBox();
+    expect(left.x).toBeCloseTo(title.x,0);
+    expect(right.x+right.width).toBeCloseTo(title.x+title.width,0);
+    expect(left.y).toBeCloseTo(right.y,0);
+    expect(title.y).toBeGreaterThan(left.y+left.height);
+    await fitsScreen(page);
+  }
+  expect(listRequests).toHaveLength(0);
+  await page.setViewportSize({width:800,height:1100});
+  await page.screenshot({path:test.info().outputPath('tablet-conversation.png')});
+  await options.click();
+  await expect(page.locator('#pm-options')).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
+  await back.click();
+  await expect(page).toHaveURL(/#messages\?sort=start$/);
+  await expect(page.locator('.pm-reader')).toBeHidden();
+  await expect(page.locator('.pm-list .pm-entry')).toBeVisible();
 });
 
 test('Inbox opens without a focus box and shows an underline for keyboard navigation',async({page})=>{
@@ -182,7 +228,7 @@ test('the two-pane inbox waits for a selection and keeps the active conversation
   await expect(row).toHaveCSS('background-image','none');
   await expect(row.locator('.pm-preview')).toHaveCSS('color','rgb(255, 255, 255)');
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [1280,1024,800]){
+  for(const width of [1280,1024,960]){
     await page.setViewportSize({width,height:900});
     await expect(list).toBeVisible();
     await expect(reader.locator('.pm-back')).toBeHidden();
@@ -194,18 +240,18 @@ test('the two-pane inbox waits for a selection and keeps the active conversation
     expect(Math.max(subject.y,options.y)).toBeLessThan(Math.min(subject.y+subject.height,options.y+options.height));
     await fitsScreen(page);
   }
-  await page.setViewportSize({width:799,height:900});
+  await page.setViewportSize({width:959,height:900});
   await expect(list).toBeHidden();
   await expect(page.getByRole('link',{name:'Message List'})).toBeVisible();
-  await page.setViewportSize({width:800,height:900});
+  await page.setViewportSize({width:960,height:900});
   await expect(row).toBeVisible();
 });
 
-for(const width of [390,800]){
+for(const width of [390,800,1024]){
   test('Sort by and Filter by anchor to the toolbar and show the current choices at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:width===390?844:1024});
     await mockMessenger(page);
-    const split=width===800;
+    const split=width>=960;
     await page.goto('/forums/#messages'+(split?'?member=peer':''));
     const draft=page.getByRole('textbox',{name:'Reply to this conversation'});
     if(split)await draft.fill('Unsent reply');
@@ -278,10 +324,10 @@ test('desktop search and sorting update the sidebar without dropping a reply',as
   await expect(draft).toHaveValue('Still writing');
   await folderButton(page).click();
   const menu=page.locator('#pm-folders');
-  for(const [width,height] of [[844,390],[390,844],[800,390],[390,800]]){
+  for(const [width,height] of [[844,390],[390,844],[1024,768],[800,390],[390,800]]){
     await page.setViewportSize({width,height});
     await expect(menu).toBeInViewport({ratio:1});
-    await expect(page.locator('.pm-list')).toBeVisible({visible:width>=800});
+    await expect(page.locator('.pm-list')).toBeVisible({visible:width>=960});
     await fitsScreen(page);
   }
   await page.keyboard.press('Escape');
@@ -832,4 +878,33 @@ test('header alert counts use a compact badge and keep room for multiple digits'
       await expect(badge).toHaveCSS('font-variant-numeric','tabular-nums');
     }
   }
+});
+
+test('Compose New and conversation replies use the topic toolbar and render the same draft', async ({page})=>{
+  await page.setViewportSize({width:800,height:1024});
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  await page.getByRole('button',{name:'Compose New'}).click();
+  const dialog=page.getByRole('dialog'),box=dialog.locator('.forum-visual');
+  await dialog.getByRole('combobox',{name:'To'}).fill('Shi');
+  await dialog.getByRole('option',{name:/Shine/}).click();
+  await dialog.getByLabel('Subject').fill('Hello');
+  const press=name=>dialog.getByRole('button',{name,exact:true}).click();
+  await press('Insert');
+  await press('Ordered List');
+  await page.keyboard.type('One');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Two');
+  await expect(box.locator('li')).toHaveText(['One','Two']);
+  await expect(dialog.getByRole('button',{name:'Insert image'})).toHaveCount(0);
+  await press('Send');
+  await expect(page.locator('.pm-message ol li')).toHaveText(['One','Two']);
+  expect(posts.findLast(p=>p.action==='messageSend').body).toBe('1. One\n2. Two');
+  const reply=page.locator('#reply-form');
+  await reply.locator('textarea').focus();
+  await reply.getByRole('button',{name:'Text color'}).click();
+  await reply.getByRole('button',{name:'Red',exact:true}).click();
+  await page.keyboard.type('Hello');
+  await expect(reply.locator('.forum-visual .pm-color-red')).toContainText('Hello');
+  await expect(reply.locator('textarea')).toHaveValue('[color=red]Hello[/color]');
 });

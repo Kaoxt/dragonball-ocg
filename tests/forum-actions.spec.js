@@ -4,13 +4,13 @@ const category={id:1,name:'General Discussion',section_id:1};
 const topic={id:15,category_id:1,category_name:category.name,member_id:'player',author:'Player',
   title:'Card play & deck ideas',body:'Example body',created_at:'2026-12-30T12:00:00Z'};
 
-async function forums(page,{path='#list?category=1',notifications=[],pinned=false}={}){
+async function forums(page,{path='#list?category=1',notifications=[],pinned=false,followerCount=0,followers,guest=false}={}){
   const unreadCount=()=>notifications.filter(n=>!n.readAt).length;
   const defaults={frequency:'weekly',publicly:false};
-  const states={follow:{...defaults},categoryFollow:{...defaults}};
+  const states={follow:{...defaults,follower_count:followerCount},categoryFollow:{...defaults,follower_count:followerCount}};
   const actions=[];
   const user={id:'member',username:'reader',displayName:'Reader',memberId:'reader-profile',cardView:'v3'};
-  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:guest?null:user}}));
   await page.route('**/api/forum**',route=>{
     const request=route.request();
     const query=new URL(request.url()).searchParams;
@@ -30,17 +30,24 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
       if(data.frequency==='daily')return route.fulfill({status:403,json:{error:'Unable to save this choice.'}});
       const state=states[data.action];
       Object.assign(state,data.following?{frequency:data.frequency,publicly:data.publicly}:defaults,
-        {following:data.following,follower_count:Number(data.following),
+        {following:data.following,follower_count:followerCount+Number(data.following),
           publicFollowers:data.following&&data.publicly?[{author:'Reader',memberId:'reader-profile'}]:[]});
       return route.fulfill({json:state});
     }
     if(query.get('view')==='alerts')return route.fulfill({json:{notifications:unreadCount(),messages:0}});
+    if(query.get('view')==='followers'){
+      const categoryScope=query.get('scope')==='category',page=Number(query.get('page'));
+      expect(query.get('scope')).toBe(categoryScope?'category':'topic');
+      expect(query.get('id')).toBe(String(categoryScope?category.id:topic.id));
+      const all=[...(followers||[]),...((categoryScope?states.categoryFollow:states.follow).publicFollowers||[])];
+      return route.fulfill({json:{publicFollowers:all.slice((page-1)*20,page*20),page,total:all.length,totalPages:Math.ceil(all.length/20)}});
+    }
     if(query.get('view')==='followPreferences')return route.fulfill({json:defaults});
     if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
       sections:[{id:1,name:'Community'}],categories:[category],topics:[{...topic,pinned}],replies:[],
       topic:{...topic,pinned,...states.follow},nextUnreadTopicId:17,categoryFollow:states.categoryFollow,
-      authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic
+      authenticated:!guest,postingOpen:true,canPost:!guest,replyAuthor:topic
     }});
   });
   await page.goto('/forums/'+path);
@@ -115,6 +122,64 @@ test('desktop topics align the pin with the title and keep both action groups on
   }
 });
 
+test.describe('compact forum controls',()=>{
+  test.use({hasTouch:true});
+  test('Share and Follow match across both topic groups and the category heading',async({page})=>{
+    await page.setViewportSize({width:800,height:1100});
+    await forums(page,{path:'#topic/15',followerCount:5,pinned:true});
+    const top=page.locator('.forum-topic-shortcuts'),bottom=page.locator('.forum-bottom-actions');
+    await expect(top).toBeVisible();
+    await page.evaluate(()=>document.fonts.ready);
+    async function checkControl(button){
+      await expect(button).toHaveCSS('background-color','rgb(32, 41, 48)');
+      await expect(button).toHaveCSS('border-top-width','0px');
+      await expect(button).toHaveCSS('box-shadow','none');
+      await expect(button).toHaveCSS('border-top-left-radius','7px');
+      await expect(button).toHaveCSS('font-size','12px');
+      await expect(button).toHaveCSS('height','32px');
+      await expect(button.locator('svg')).toHaveCSS('width','12px');
+    }
+    async function checkFollow(group){
+      const button=group.locator('.forum-follow-control');
+      await checkControl(button);
+      const count=group.locator('.forum-follow-count');
+      await expect(count).toHaveText('5');
+      expect(await count.evaluate(el=>getComputedStyle(el,'::after').width)).toBe('1px');
+      await expect(count).toHaveCSS('background-color','rgb(32, 41, 48)');
+      const label=button.locator('[data-follow-label]');
+      expect(await label.evaluate(el=>getComputedStyle(el,'::after').borderTopWidth)).toBe('4px');
+      expect((await count.boundingBox()).x).toBeGreaterThan((await label.boundingBox()).x);
+      expect(Math.abs((await group.boundingBox()).width-128)).toBeLessThan(6);
+    }
+    for(const group of [top,bottom]){
+      const share=group.locator('.forum-share-control'),follow=group.locator('.forum-follow-group');
+      await checkControl(share);
+      await checkFollow(follow);
+      await expect(share.locator('circle')).toHaveCount(3);
+      await expect(share.locator('circle').first()).toHaveCSS('fill','rgb(185, 195, 205)');
+      const a=await share.boundingBox(),b=await follow.boundingBox();
+      expect(Math.abs(a.width-82)).toBeLessThan(3);
+      expect(b.x-a.x-a.width).toBeCloseTo(7,0);
+    }
+    await page.locator('.forum-topic-heading').screenshot({path:test.info().outputPath('compact-topic.png')});
+    await top.locator('.forum-share-control').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#follow-topic')).toBeFocused();
+    await expect(page.locator('#follow-topic')).toHaveCSS('outline-style','solid');
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:844});
+      for(const group of [top,bottom]){
+        const [share,follow]=await group.locator('.forum-share-control,.forum-follow-group').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect()));
+        expect(share.y).toBeCloseTo(follow.y,0);
+        expect(follow.right).toBeLessThanOrEqual(width);
+      }
+    }
+    await page.setViewportSize({width:800,height:1100});
+    await page.goto('/forums/#list?category=1');
+    await checkFollow(page.locator('.forum-list-title-row .forum-follow-group'));
+  });
+});
+
 test('Share opens beside the desktop shortcut with a copyable URL and social links',async({page})=>{
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'share',{value:undefined});
@@ -181,8 +246,14 @@ test('topic followers can update frequency, show their name and unfollow',async(
   await expect(button).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#reply-follow')).toBeChecked();
   expect(actions[0]).toEqual({action:'follow',id:15,following:true,frequency:'weekly',publicly:true});
+  const list=page.getByRole('dialog',{name:'Who follows this'});
+  for(const control of [button,page.locator('#follow-topic-bottom')]){
+    await expect(control).toHaveCSS('background-color','rgb(216, 222, 226)');
+    await expect(control.locator('svg')).toHaveCSS('fill','rgb(21, 26, 30)');
+  }
   await button.click();
-  await expect(dialog.getByRole('link',{name:'Reader'})).toHaveAttribute('href','/forums/#member/reader-profile');
+  await expect(list.getByRole('link',{name:'Reader'})).toHaveAttribute('href','/forums/#member/reader-profile');
+  await list.getByRole('button',{name:'Follow settings'}).click();
   await dialog.getByLabel('One notification per day').check();
   await dialog.getByText('Save changes').click();
   await expect(dialog.getByRole('alert')).toHaveText('Unable to save this choice.');
@@ -190,6 +261,7 @@ test('topic followers can update frequency, show their name and unfollow',async(
   await dialog.getByText('Save changes').click();
   await expect(dialog).toHaveCount(0);
   await button.click();
+  await list.getByRole('button',{name:'Follow settings'}).click();
   await expect(dialog.getByLabel('No notifications')).toBeChecked();
   await dialog.getByRole('button',{name:'Unfollow'}).click();
   await expect(button).toHaveAttribute('aria-pressed','false');
@@ -198,6 +270,59 @@ test('topic followers can update frequency, show their name and unfollow',async(
   await button.click();
   await expect(dialog.getByLabel('One notification per week')).toBeChecked();
   await expect(dialog.getByLabel('Let others see')).not.toBeChecked();
+});
+
+test('the follower count opens the public list for guests with dates, pages and no follow writes',async({page})=>{
+  await page.setViewportSize({width:800,height:1100});
+  const followers=Array.from({length:21},(_,i)=>({memberId:'public-'+i,author:'Player '+(i+1),
+    followed_at:i===0?new Date(Date.now()-65000).toISOString():i===1?'2016-12-17T12:00:00Z':null}));
+  followers[2].author='<b>Plain text</b>';
+  const writes=await forums(page,{path:'#topic/15',guest:true,followerCount:25,followers});
+  const count=page.locator('.forum-topic-shortcuts .forum-follow-count');
+  await count.press('Enter');
+  const list=page.getByRole('dialog',{name:'Who follows this'});
+  await expect(list.locator('li')).toHaveCount(20);
+  await expect(list.locator('time').first()).toHaveText('1 minute ago');
+  await expect(list.locator('time').nth(1)).toHaveText('December 17, 2016');
+  await expect(list.locator('time')).toHaveCount(2);
+  await expect(list.locator('li a > span:last-child').nth(2)).toHaveText('<b>Plain text</b>');
+  await expect(list.locator('li b')).toHaveCount(0);
+  await expect(list.locator('.issue-avatar').first()).toHaveCSS('width','30px');
+  await expect(list.getByRole('button',{name:'Unfollow'})).toHaveCount(0);
+  await list.getByRole('button',{name:'Next'}).click();
+  await expect(list.locator('li')).toHaveCount(1);
+  await expect(list.getByRole('link',{name:'Player 21'})).toHaveAttribute('href','/forums/#member/public-20');
+  await list.getByRole('button',{name:'Previous'}).click();
+  await expect(list.locator('li')).toHaveCount(20);
+  await list.getByRole('button',{name:'Close follower list'}).click();
+  await expect(count).toBeFocused();
+  expect(writes).toEqual([]);
+});
+
+test('Following shows the public list before settings and restores focus to the active button',async({page})=>{
+  await page.setViewportSize({width:800,height:1100});
+  const year=new Date().getFullYear();
+  const followers=['Rei','Shine','Morgan','Atlas'].map((author,i)=>({author,memberId:'user-'+i,
+    followed_at:i===0?new Date(Date.now()-65000).toISOString():`${year}-01-01T12:00:00Z`}));
+  await forums(page,{path:'#topic/15',followers,followerCount:4});
+  const button=page.locator('#follow-topic');
+  await button.click();
+  await page.getByRole('dialog').getByLabel('Let others see').check();
+  await page.getByRole('dialog').getByRole('button',{name:'Follow',exact:true}).click();
+  await expect(button).toHaveText('Following');
+  const group=page.locator('.forum-topic-shortcuts .forum-follow-group');
+  await expect(group.locator('.forum-follow-count')).toHaveText('5');
+  expect(Math.abs((await group.boundingBox()).width-145)).toBeLessThan(7);
+  await page.locator('.forum-topic-heading').screenshot({path:test.info().outputPath('following-topic.png')});
+  await button.click();
+  const list=page.getByRole('dialog',{name:'Who follows this'});
+  await expect(list.locator('li')).toHaveCount(5);
+  await expect(list).toHaveCSS('width','760px');
+  await page.screenshot({path:test.info().outputPath('who-follows.png')});
+  await page.setViewportSize({width:320,height:750});
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
 });
 
 test('mobile forum follow and global notification settings stay distinct',async({page})=>{
@@ -211,6 +336,10 @@ test('mobile forum follow and global notification settings stay distinct',async(
   await expect(button).toHaveAttribute('aria-pressed','true');
   expect(actions[0]).toEqual({action:'categoryFollow',id:1,following:true,frequency:'immediate',publicly:false});
   await button.click();
+  const list=page.getByRole('dialog',{name:'Who follows this'});
+  await expect(list).toContainText('No public followers yet.');
+  await expect(list.getByRole('link',{name:'Reader'})).toHaveCount(0);
+  await list.getByRole('button',{name:'Follow settings'}).click();
   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await dialog.getByRole('link',{name:'Notification Settings'}).click();
   await expect(page).toHaveURL(/\/account\/#notifications$/);
@@ -776,4 +905,109 @@ test('sign-in options respect setup and do not assume a provider succeeded after
   await page.getByRole('link',{name:'Sign In'}).click();
   await expect(page).toHaveURL(/#setup=example-setup$/);
   await expect(page.getByLabel('Username or email')).toBeVisible();
+});
+
+test('a shared toolbar edits a topic visually, posts safe source and keeps reply uploads below it', async ({page}) => {
+  await page.setViewportSize({width:800,height:1030});
+  const actions=await forums(page);
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form'), box=form.locator('.forum-visual'), input=form.locator('textarea');
+  const press=(name,target=form)=>target.getByRole('button',{name,exact:true}).click();
+  const tools=['Paragraph style','Insert','Bold','Italic','Underline','Font size','Text color','Link','Emoji','Clear formatting','More formatting'];
+  const labels=el=>el.locator('.forum-editor-tools button').evaluateAll(items=>items.map(b=>b.getAttribute('aria-label')));
+  await expect(form.locator('.forum-reply-attach')).toBeVisible();
+  expect(await labels(form)).toEqual(tools);
+  await form.getByLabel('Title').fill('Sample topic');
+  await input.fill('Welcome');
+  await input.selectText();
+  await press('Text color');
+  await press('Violet');
+  await expect(box.locator('.pm-color-violet')).toHaveText('Welcome');
+  await press('Bold');
+  await expect(box.locator('.pm-color-violet strong')).toHaveText('Welcome');
+  await press('Paragraph style');
+  await press('Heading 1');
+  await expect(box.locator('h1 strong')).toHaveText('Welcome');
+  await expect(input).toHaveValue('# [color=violet]**Welcome**[/color]');
+  await press('Submit Topic');
+  await page.locator('#jump-to-reply').click();
+  const reply=page.locator('#reply-form');
+  await expect(reply.locator('.forum-reply-attach')).toBeVisible();
+  expect(await labels(reply)).toEqual(tools);
+  expect(actions[0].body).toBe('# [color=violet]**Welcome**[/color]');
+  await press('Insert',reply);
+  await press('Bullet List',reply);
+  await page.keyboard.type('First');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second');
+  await expect(reply.locator('.forum-visual li')).toHaveText(['First','Second']);
+  await expect(reply.locator('textarea')).toHaveValue('- First\n- Second');
+});
+
+test('the mobile editor preserves selections, rejects unsafe links and supports More and symbol search',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await forums(page);
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form'),box=form.locator('.forum-visual'),input=form.locator('textarea');
+  const press=name=>form.getByRole('button',{name,exact:true}).click();
+  await input.fill('More news');
+  await input.selectText();
+  await press('Link');
+  await expect(form.getByLabel('Link text')).toHaveValue('More news');
+  const address=form.getByLabel('Web address');
+  await address.fill('javascript:void(0)');
+  await press('Insert link');
+  await expect(form.locator('.pm-link-panel [role=alert]')).toContainText('HTTP');
+  await address.fill('https://example.org/news');
+  await address.press('Enter');
+  await expect(box.locator('a')).toHaveAttribute('href','https://example.org/news');
+  await press('More formatting');
+  await press('Edit source');
+  await input.fill('Score');
+  await input.selectText();
+  await press('More formatting');
+  await press('Highlight Color');
+  await press('Orange');
+  await expect(box.locator('.pm-highlight-orange')).toHaveText('Score');
+  await press('Font size');
+  await press('150%');
+  await expect(box.locator('.pm-size-150')).toHaveCSS('font-size','24px');
+  await press('Emoji');
+  const search=form.getByRole('searchbox');
+  await search.fill('punch');
+  await search.press('Enter');
+  await expect(box).toContainText('👊');
+  await press('Emoji');
+  await form.getByRole('tab',{name:'Icons'}).click();
+  await expect(form.getByRole('tab',{name:'Icons'})).toHaveAttribute('aria-selected','true');
+  await page.keyboard.press('Escape');
+  await expect(form.locator('.pm-format-panel')).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('format buttons can toggle off while typing, and pasted content stays plain text',async({page})=>{
+  await page.setViewportSize({width:800,height:1050});
+  await forums(page);
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form'),surface=form.locator('.forum-visual');
+  const bold=form.getByRole('button',{name:'Bold',exact:true});
+  await bold.click();
+  await page.keyboard.type('Hello');
+  await expect(bold).toHaveAttribute('aria-pressed','true');
+  await bold.click();
+  await page.keyboard.type(' world');
+  await expect(form.locator('textarea')).toHaveValue('**Hello** world');
+  await expect(surface.locator('strong')).toHaveText('Hello');
+  const consumed=await surface.evaluate(el=>{
+    const data=new DataTransfer();
+    data.setData('text/html','<b onclick="notAllowed()">Pasted</b>');
+    data.setData('text/plain',' Pasted');
+    const paste=new Event('paste',{bubbles:true,cancelable:true});
+    Object.defineProperty(paste,'clipboardData',{value:data});
+    el.dispatchEvent(paste);
+    return paste.defaultPrevented;
+  });
+  expect(consumed).toBe(true);
+  await expect(form.locator('textarea')).toHaveValue('**Hello** world Pasted');
+  await expect(surface.locator('b,[onclick]')).toHaveCount(0);
 });

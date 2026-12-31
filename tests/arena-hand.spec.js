@@ -244,8 +244,10 @@ test('combat offers gray Pass and orange Final Physical Attack alongside hand at
   const cross=await close.boundingBox();
   expect(cross.width).toBeGreaterThan(44);
   expect(Math.abs(cross.x+cross.width-image.x-image.width)).toBeLessThan(1.5);
-  expect(await close.evaluate(el=>getComputedStyle(el,'::before').maskImage))
-    .toBe(await page.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--nav-close-shape').trim()));
+  expect(await close.evaluate(el=>{
+    const {width,height,maskImage,backgroundImage}=getComputedStyle(el,'::before');
+    return {width,height,maskImage,backgroundImage};
+  })).toEqual({width:'20px',height:'20px',maskImage:'none',backgroundImage:expect.stringContaining('linear-gradient(')});
   expect(damage.y).toBeGreaterThanOrEqual(image.y+image.height-1);
   expect(damage.y+damage.height).toBeLessThan(844);
   await page.locator('#close-card-zoom').click();

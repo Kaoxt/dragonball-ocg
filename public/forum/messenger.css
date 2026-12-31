@@ -432,17 +432,34 @@ body:has(.pm-dialog[open]) {overflow:hidden}
 #messenger .pm-actions [data-move],#messenger .pm-actions [data-folder],
 #messenger .pm-actions h3 {overflow-wrap:anywhere;white-space:normal;text-align:left}
 
-/* A desktop inbox is one document. Neither pane nor the subject scrolls independently. */
-@media(max-width:799px) {
+/* Show either the list or the conversation until both panes fit. */
+@media(width < 960px) {
   .pm-workspace:not(.pm-open) .pm-reader,.pm-open .pm-sidebar {display:none}
 }
-@media(min-width:800px) {
+@media(min-width:701px) {
   .forum-layout .forum-page:has(#messenger) {max-width:1350px;padding-inline:3%}
   #messenger {--pm-pad:20px}
   #messenger .pm-top {
     padding:15px 28px;background:#171c21;border-radius:8px 8px 0 0;
     border-color:var(--issue-line);
   }
+  #messenger .pm-overview,#messenger .pm-message,#messenger .pm-reader .pm-pages {
+    background:#171c21;border:1px solid #ffffff0e;border-radius:7px;
+  }
+  #messenger .pm-tools {display:flex;justify-content:space-between}
+  #messenger .pm-tools .pm-back {
+    background:var(--news-red);color:white;border-color:transparent;border-radius:6px;
+  }
+  #messenger .pm-tools .pm-back:hover:not(:disabled) {background:var(--news-red);filter:brightness(1.1)}
+  #messenger .pm-tools .pm-options {
+    border-radius:6px;min-height:38px;min-width:100px;background:#262d34;border-color:transparent;
+  }
+  #messenger .pm-members {display:flex;justify-content:flex-start;gap:24px;flex-wrap:wrap;max-width:none}
+  #messenger .pm-byline {padding-top:16px;background:transparent;border:0}
+  #messenger .pm-message>.forum-rich {margin:12px 0 20px}
+}
+/* The desktop inbox remains one document. Neither pane scrolls independently. */
+@media(min-width:960px) {
   #messenger .pm-workspace {
     display:grid;grid-template-columns:30% minmax(0,1fr);
     border:1px solid var(--issue-line);border-top:0;border-radius:0 0 8px 8px;
@@ -464,25 +481,16 @@ body:has(.pm-dialog[open]) {overflow:hidden}
     color:#a5adb8;font:600 18px/1.4 var(--font-ui);
   }
   .pm-placeholder svg {width:58px;height:58px;color:#535e69}
-  #messenger .pm-overview,#messenger .pm-message,#messenger .pm-reader .pm-pages {
-    background:#171c21;border:1px solid #ffffff0e;border-radius:7px;
-  }
   #messenger .pm-overview {
     display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;margin:0;
   }
   #messenger .pm-subject {grid-row:1;grid-column:1}
-  #messenger .pm-tools {grid-row:1;grid-column:2;display:flex;margin:0}
+  #messenger .pm-tools {grid-row:1;grid-column:2;margin:0}
   #messenger .pm-tools .pm-back {display:none}
-  #messenger .pm-tools .pm-options {
-    border-radius:6px;min-height:38px;min-width:100px;background:#262d34;border-color:transparent;
-  }
   #messenger .pm-overview :is(.pm-count,.pm-members,.pm-feedback) {grid-column:1 / -1}
-  #messenger .pm-members {display:flex;justify-content:flex-start;gap:24px;flex-wrap:wrap;max-width:none}
-  #messenger .pm-byline {padding-top:16px;background:transparent;border:0}
-  #messenger .pm-message>.forum-rich {margin:12px 0 20px}
   #messenger #reply-form {margin-top:24px}
 }
-@media(min-width:800px) and (max-width:1119px) {
+@media(min-width:960px) and (max-width:1119px) {
   #messenger {--pm-pad:16px}
   #messenger .pm-top {padding:13px 24px}
   #messenger .pm-toolbar {grid-template-columns:1fr 1fr;padding:2px 4px}
@@ -502,7 +510,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
 #messenger .pm-actions.pm-popover .pm-heading button {display:none}
 #messenger :is(#pm-list-options,#pm-options).pm-popover form>button {min-height:44px;font-size:14px}
 
-@media(min-width:800px) and (max-width:1119px) {
+@media(min-width:960px) and (max-width:1119px) {
   #messenger .pm-workspace.pm-no-mail {display:block;min-height:0}
   #messenger .pm-no-mail .pm-reader {display:none}
   #messenger .pm-no-mail .pm-toolbar {grid-template-columns:1fr 1fr 1fr 76px}

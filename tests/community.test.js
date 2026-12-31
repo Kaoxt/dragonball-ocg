@@ -2949,6 +2949,8 @@ test('topic composer follows the new topic atomically using the author’s prefe
   const {id}=(await f.forum('alice',{...topic,followTopic:true,frequency:'none',publicly:false})).data;
   const row=(await f.forum('alice',null,{view:'topic',id})).data.topic;
   assert.deepEqual([row.following,row.frequency,row.publicly,row.follower_count],[true,'weekly',true,1]);
+  const followers=(await f.forum(null,null,{view:'followers',scope:'topic',id})).data.publicFollowers;
+  assert.equal(followers[0].followed_at,row.created_at);
   assert.equal((await f.forum('bob',null,{view:'topic',id})).data.topic.following,false);
   assert.equal((await f.forum('alice',null,{view:'notifications'})).data.unreadCount,0);
   await f.auth('alice','claim-owner',{code:'test-owner-code'});
@@ -3003,6 +3005,89 @@ test('follow settings respect account defaults, edit visibility privately and pr
   assert.equal((await state('bob')).frequency,'weekly');
   assert.equal((await f.forum('bob',{...category,following:false})).data.following,false);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_follow_events').first().n,0);
+});
+
+test('follower dialogs show current public profiles and dates without revealing private subscriptions or marking topics read',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  await f.register('alice');await f.register('bob');
+  await f.auth('alice','claim-owner',{code:'test-owner-code'});
+  const id=(await f.forum('alice',topic)).data.id;
+  const bob=(await f.auth('bob','session')).data.user;
+  const query={view:'followers',scope:'topic',id};
+  const list=async(who,params={})=>(await f.forum(who,null,{...query,...params})).data;
+  const follow={action:'follow',id,following:true};
+  await f.forum('alice',{...follow,publicly:false});
+  await f.forum('bob',{...follow,publicly:true,frequency:'weekly',followed_at:'1999-01-01'});
+  await f.forum('alice',{action:'reply',id,body:'An unread reply'});
+  const avatarUrl='https://example.test/profile.jpg';
+  await f.auth('bob','profile',{displayName:'Bobby',avatarUrl});
+  const followedAt=db.prepare('SELECT followed_at FROM forum_follows WHERE member_id=?').bind(bob.memberId).first('followed_at');
+  assert.equal(new Date(followedAt).toISOString(),followedAt);
+  assert.notEqual(followedAt,'1999-01-01');
+  for(const who of [null,'alice','bob']){
+    const data=await list(who);
+    assert.equal(data.total,1);
+    assert.deepEqual(data.publicFollowers,[{memberId:bob.memberId,author:'Bobby',avatar_url:avatarUrl,avatar_color:'#842a40',followed_at:followedAt}]);
+  }
+  assert.equal(db.prepare('SELECT last_read_reply FROM forum_follows WHERE member_id=?').bind(bob.memberId).first('last_read_reply'),0);
+  assert.equal(db.prepare('SELECT view_count FROM forum_topics WHERE id=?').bind(id).first('view_count'),0);
+  const older='2020-01-01T00:00:00.000Z';
+  db.prepare('UPDATE forum_follows SET followed_at=? WHERE member_id=?').bind(older,bob.memberId).run();
+  await f.forum('bob',{...follow,frequency:'none'});
+  db.prepare("UPDATE account_avatars SET url='',id='new-upload' WHERE user_id=?").bind(bob.id).run();
+  const [updated]=(await list()).publicFollowers;
+  assert.equal(updated.followed_at,older);
+  assert.equal(updated.avatar_url,'/api/avatars/new-upload');
+  await f.forum('bob',{...follow,publicly:false});
+  assert.deepEqual((await list('alice')).publicFollowers,[]);
+  assert.equal((await list('bob')).total,0);
+  await f.forum('bob',{...follow,publicly:true});
+  assert.ok((await list()).publicFollowers[0].followed_at>older);
+  await f.forum('bob',{...follow,following:false});
+  assert.equal((await list()).total,0);
+  await f.forum('bob',{action:'categoryFollow',id:1,following:true,publicly:true});
+  const category=await list(null,{scope:'category',id:1});
+  assert.equal(category.total,1);
+  assert.ok(category.publicFollowers[0].followed_at);
+  assert.equal((await list()).total,0);
+  db.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(bob.memberId).run();
+  assert.equal((await list('alice',{scope:'category',id:1})).total,0);
+  assert.equal((await f.forum(null,null,{...query,scope:'bad'})).status,400);
+  assert.equal((await f.forum(null,null,{...query,scope:'category',id:9999})).status,404);
+  db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
+  assert.equal((await f.forum(null,null,query)).status,404);
+});
+
+test('follower pages preserve unknown legacy dates and paginate only visible followers beyond 50',async()=>{
+  const backing=storage(),db=database(backing);
+  authSchema(db);
+  for(const [table,key] of [['forum_follows','topic_id'],['forum_category_follows','category_id']]){
+    db.prepare(`CREATE TABLE ${table}(${key} INTEGER,member_id TEXT,frequency TEXT,publicly INTEGER,PRIMARY KEY(${key},member_id))`).run();
+    db.prepare(`INSERT INTO ${table} VALUES(1,'legacy','weekly',1)`).run();
+  }
+  await forumDb({DB:db});
+  await forumDb({DB:database(backing)});
+  assert.equal(db.prepare('SELECT followed_at FROM forum_follows').first('followed_at'),null);
+  const addMember=db.prepare('INSERT INTO forum_members(id,user_id,author,created_at) VALUES(?,?,?,?)');
+  addMember.bind('legacy','legacy','Original','2020-02-10').run();
+  for(let i=0;i<58;i++){
+    const member='member-'+String(i).padStart(2,'0');
+    addMember.bind(member,member,member,'2024-01-01').run();
+    db.prepare(`INSERT INTO forum_category_follows(category_id,member_id,frequency,publicly,followed_at) VALUES(1,?,'none',?,?)`)
+      .bind(member,i<50?1:0,i<25?'2025-01-01T00:00:00.000Z':'2026-01-01T00:00:00.000Z').run();
+  }
+  const rows=[];
+  for(const page of [1,2,3]){
+    const response=await onRequestGet({env:{DB:db},request:new Request('https://dragonball.test/api/forum?view=followers&scope=category&id=1&page='+page)});
+    assert.equal(response.headers.get('Cache-Control'),'no-store');
+    const data=await response.json();
+    assert.deepEqual([data.page,data.totalPages,data.total,data.publicFollowers.length],[page,3,51,page===3?11:20]);
+    rows.push(...data.publicFollowers);
+  }
+  assert.equal(new Set(rows.map(m=>m.memberId)).size,51);
+  assert.equal(rows[0].memberId,'member-25');
+  assert.equal(rows.at(-1).memberId,'legacy');
+  assert.equal(rows.at(-1).followed_at,null);
 });
 
 test('immediate topic follows survive mention edits once, silent bookmarks and unfollows produce no follow alerts',async()=>{

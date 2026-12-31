@@ -897,12 +897,6 @@ html[data-site-design=v2] body.arena-table-page .table-card-preview #close-card-
   width:50px!important;height:50px!important;padding:4px!important;margin:0 max(0px,calc((100% - var(--preview-card-width)) / 2)) 4px auto;
   color:#fff!important;filter:drop-shadow(0 1px 2px #130406);
 }
-.table-card-preview #close-card-zoom .site-close-icon{display:none!important}
-.table-card-preview #close-card-zoom::before{
-  content:"";display:block;width:42px;height:42px;background:currentColor;
-  -webkit-mask:var(--nav-close-shape) center/contain no-repeat;mask:var(--nav-close-shape) center/contain no-repeat;
-}
-
 html[data-site-design=v2] body.arena-table-page #inspect .inspect-actions button{background:#b50d1b;border:1px solid #d14a55;color:#fff;box-shadow:0 2px 8px #0006;opacity:1}
 html[data-site-design=v2] body.arena-table-page #inspect .inspect-actions button:hover:not(:disabled){background:#cd1828}
 html[data-site-design=v2] body.arena-table-page #inspect .inspect-actions button:disabled{background:#30343b;border-color:#62666e;color:#e0e2e7;opacity:1}

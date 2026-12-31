@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import vm from 'node:vm';
+import {createEditor} from '../public/forum/editor.js';
 import * as DragonForumFormat from '../public/forum/format.js';
 const {render, plainMentions} = DragonForumFormat;
 test('production image policy permits local upload decoding and attachment previews only as images',()=>{
@@ -80,10 +80,9 @@ function mockEditor(value='') {
     queries.push(q);
     return new Promise(resolve => { finish = resolve; });
   } } };
-  vm.runInNewContext(fs.readFileSync(new URL('../public/forum/editor.js',import.meta.url),'utf8'), {
-    document, window, Event, setTimeout(fn) { lookup = fn; }, clearTimeout() { lookup = null; },
-  });
-  window.DragonForumEditor.attach({querySelectorAll: () => [input]});
+  // Exercise the native draft and autocomplete independently of the visual toolbar.
+  createEditor({...window, document, Event, setTimeout(fn) { lookup = fn; }, clearTimeout() { lookup = null; }},
+    () => {}).attach({querySelectorAll: () => [input]});
   document.activeElement = input;
   const type = (value, caret = value.length) => {
     input.value = value;
@@ -255,16 +254,16 @@ test('image syntax stays literal in code, when escaped, or with untrusted URLs',
   }
 });
 
-test('private messages support headings, named formatting, blocks and tables without changing forum syntax',()=>{
+test('posts and private messages share headings, legacy named formatting, blocks and tables',()=>{
   const body=[
-    '## First','### Second','#### Third','##### Fourth','###### Fifth',
+    '# Title','## First','### Second','#### Third','##### Fourth','###### Fifth',
     '[size=large][color=red]**Ready**[/color][/size]','---',
     '[box]','Check the *rules*','[/box]','[spoiler]','The answer is 42.','[/spoiler]',
     '[table]','Card | Quantity','[Deck](https://example.com/) | ++2++','[/table]',
     '1. Start','2. Finish','- Then shuffle','> One more game?','~~~','## literal','[box]','~~~'
   ].join('\n');
   const html=DragonForumFormat.renderMessage(body);
-  for(let i=2;i<=6;i++)assert.ok(html.includes('<h'+i+'>'));
+  for(let i=1;i<=6;i++)assert.ok(html.includes('<h'+i+'>'));
   assert.ok(html.includes('<span class="pm-size-large"><span class="pm-color-red"><strong>Ready</strong></span></span>'));
   assert.ok(html.includes('<hr>'));
   assert.match(html,/<div class="pm-box"><div>Check the <em>rules<\/em>/);
@@ -274,10 +273,10 @@ test('private messages support headings, named formatting, blocks and tables wit
   assert.match(html,/<ol><li>Start<\/li><li>Finish<\/li><\/ol><ul><li>Then shuffle<\/li><\/ul>/);
   assert.ok(html.includes('<blockquote>One more game?</blockquote>'));
   assert.ok(html.includes('<pre><code>## literal\n[box]</code></pre>'));
-  assert.doesNotMatch(render(body),/<h[2-6]>|<details|<table|<hr>|class="pm-/);
+  assert.equal(render(body),html);
 });
 
-test('private formatting rejects untrusted attributes, styles, markup and unsafe links',()=>{
+test('shared formatting rejects untrusted attributes, styles, markup and unsafe links',()=>{
   const {renderMessage}=DragonForumFormat;
   const body=[
     '## <img src=x onerror=alert(1)>',
@@ -288,9 +287,97 @@ test('private formatting rejects untrusted attributes, styles, markup and unsafe
     '[color=blue]unclosed', '[box]', '<script>', '[spoiler]'
   ].join('\n');
   const html=renderMessage(body);
+  assert.equal(render(body),html);
   assert.doesNotMatch(html,/<(?:script|img|style)|<a |onclick="bad|class="pm-color|pm-size-(?:huge|constructor)|class="pm-box"/i);
   assert.ok(html.includes('<span class="pm-size-small">&lt;script&gt;alert(1)&lt;/script&gt;</span>'));
   assert.ok(html.includes('&lt;/th&gt;&lt;img src=x&gt;'));
   assert.ok(html.includes('[color=blue]unclosed'));
   assert.ok(renderMessage('\x60[size=large]text[/size]\x60').includes('<code>[size=large]text[/size]</code>'));
+});
+
+test('toolbar styles and old messages render only predefined class names',()=>{
+  const colors=['default','faint','prominent','red','orange','yellow','green','blue','indigo','violet'];
+  const styles={
+    size:['80','90','100','125','150','175','200'],color:colors,highlight:colors,
+    font:['arial','arial-black','baskerville','comic','courier','georgia','impact','times','trebuchet','verdana'],
+    align:['left','center','right','justify']
+  };
+  assert.deepEqual(DragonForumFormat.messageStyles,styles);
+  const legacy={size:['small','normal','large','larger'],color:['purple','pink','white']};
+  for(const [key,values] of Object.entries(styles)){
+    for(const value of values.concat(legacy[key]||[])){
+      const source='['+key+'='+value+']Text[/'+key+']';
+      const expected=key==='align'?'<div class="pm-align-'+value+'">Text</div>':
+        '<div><span class="pm-'+key+'-'+value+'">Text</span></div>';
+      assert.equal(render(source),expected);
+      assert.equal(DragonForumFormat.renderMessage(source),expected);
+    }
+  }
+});
+
+test('nested toolbar formatting is balanced across lines and follows block alignment',()=>{
+  const source=[
+    '# [align=center][size=175]***Title***[/size][/align]',
+    '[align=right][font=arial-black][highlight=yellow][color=indigo]**one *two ++three++***[/color][/highlight][/font]',
+    '[s]first','second[/s] H[sub]2[/sub]O and 2[sup]3[/sup][/align]',
+    '- [align=left]item[/align]',
+    '[table]','[align=center]a[/align] | b','[align=justify]c[/align] | [align=right]d[/align]','[/table]'
+  ].join('\n');
+  const html=render(source);
+  assert.equal(DragonForumFormat.renderMessage(source),html);
+  assert.ok(html.includes('<h1 class="pm-align-center"><span class="pm-size-175"><strong><em>Title</em></strong></span></h1>'));
+  assert.ok(html.includes('<div class="pm-align-right"><span class="pm-font-arial-black"><span class="pm-highlight-yellow"><span class="pm-color-indigo"><strong>one <em>two <u>three</u></em></strong></span></span></span></div>'));
+  assert.ok(html.includes('<div class="pm-align-right"><s>first</s></div><div class="pm-align-right"><s>second</s> H<sub>2</sub>O and 2<sup>3</sup></div>'));
+  assert.ok(html.includes('<ul><li class="pm-align-left">item</li></ul>'));
+  assert.ok(html.includes('<th class="pm-align-center">a</th><th>b</th>'));
+  assert.ok(html.includes('<td class="pm-align-justify">c</td><td class="pm-align-right">d</td>'));
+  assert.equal(render('[color=blue]**line one\nline two**[/color]'),
+    '<div><span class="pm-color-blue"><strong>line one</strong></span></div><div><span class="pm-color-blue"><strong>line two</strong></span></div>');
+  assert.equal(render('*italic **bold***'),'<div><em>italic <strong>bold</strong></em></div>');
+  assert.equal(render('***both** italic*'),'<div><em><strong>both</strong> italic</em></div>');
+  assert.equal(render('***both* bold**'),'<div><strong><em>both</em> bold</strong></div>');
+  assert.equal(render('**first ****second**'),'<div><strong>first </strong><strong>second</strong></div>');
+  assert.equal(render('**\nparagraph\n**'),'<div><strong>paragraph</strong></div>');
+});
+
+test('code, links, uploads and selected members are opaque to block and inline formatting',()=>{
+  const upload='![<b> alt](/api/forum/images/12345678-1234-4234-abcd-1234567890ab)';
+  const body=[
+    '[box]','~~~','[/box]','[s]'+token('Jamie')+'[/s] '+upload,'~~~','[/box]',
+    '`[color=red]code','[spoiler]',token('Jamie')+'[/color]`',
+    '[table]','Head | Another','`a|b` | '+token('a|b *text*'),'[/table]',
+    '[color=red]https://example.org/path[/color]',
+    '[font=georgia]'+upload+'[/font]'
+  ].join('\n');
+  const html=render(body);
+  assert.equal(DragonForumFormat.renderMessage(body),html);
+  assert.ok(html.includes('<div class="pm-box"><pre><code>[/box]\n[s]'+token('Jamie')+'[/s]'));
+  assert.ok(html.includes('<code>[color=red]code\n[spoiler]\n'+token('Jamie')+'[/color]</code>'));
+  assert.ok(html.includes('<td><code>a|b</code></td><td><a class="forum-mention"'));
+  assert.ok(html.includes('>@a|b *text*</a></td>'));
+  assert.ok(html.includes('<span class="pm-color-red"><a href="https://example.org/path"'));
+  assert.equal((html.match(/class="forum-mention"/g)||[]).length,1);
+  assert.equal((html.match(/<img /g)||[]).length,1);
+  assert.ok(html.includes('alt="&lt;b&gt; alt"'));
+});
+
+test('hostile and incomplete formatting stays inert, including comments and fake token references',()=>{
+  const input=[
+    '<!-- <img src=x onerror="bad"> -->','[size=81]x[/size] [size=999]x[/size]',
+    '[font=constructor]x[/font] [color=var(--x)]x[/color]',
+    '[align=center" style="background:url(javascript:bad)]x[/align]',
+    '[highlight=red;background:blue]x[/highlight] [highlight=pink]x[/highlight]',
+    '[font=arial-black]unclosed', '![bad](data:image/svg+xml,bad)',
+    '[sign in](https://safe.example@evil.example)',
+    '[s]one[color=red]two[/s]three[/color]', '\0'+'0\0 '+token('Jamie')
+  ].join('\n');
+  const html=render(input);
+  assert.equal(DragonForumFormat.renderMessage(input),html);
+  assert.ok(html.includes('&lt;!-- &lt;img src=x onerror=&quot;bad&quot;&gt; --&gt;'));
+  assert.doesNotMatch(html,/<!--|<img |<s>| style="|href="https:|class="pm-(?:highlight|size|font|align)-/);
+  assert.ok(html.includes('[font=arial-black]unclosed'));
+  assert.equal((html.match(/class="forum-mention"/g)||[]).length,1);
+  assert.equal((html.match(/<span /g)||[]).length,(html.match(/<\/span>/g)||[]).length);
+  const deep=render('[color=blue]'.repeat(100)+'text'+'[/color]'.repeat(100));
+  assert.ok((deep.match(/<span /g)||[]).length<=16);
 });

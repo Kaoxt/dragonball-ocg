@@ -1,0 +1,591 @@
+// Native characters only. The editor owns the draft, selection and menu lifetime.
+const tones = ['', '🏻', '🏼', '🏽', '🏾', '🏿'];
+const toneNames = ['Default', 'Light', 'Medium-light', 'Medium', 'Medium-dark', 'Dark'];
+let tone = 0;
+let sequence = 0;
+const aliases = {
+  '😀':'smile happy', '😄':'smile happy', '😁':'smile grin', '😂':'laugh lol crying',
+  '🤣':'lol', '🥰':'love', '😍':'love', '😎':'cool', '🥺':'please', '😭':'sad',
+  '😮':'surprised', '🤔':'think', '💀':'dead', '👋':'hello hi bye',
+  '👍':'like yes thumbs up', '👎':'dislike no thumbs down', '👏':'applause',
+  '🙏':'pray thanks', '👊':'punch fist bump', '💪':'muscle strong',
+  '🔥':'hot flame', '⚡':'lightning bolt', '💥':'explosion impact', '❤️':'love',
+  '🎉':'celebrate party', '🐉':'shenron', '🏆':'win winner prize', '🎮':'controller gaming'
+};
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-_]/g,' ');
+
+function catalogue(groups) {
+  return groups.map(([title,data]) => ({
+    title,
+    items: data.trim().split(/[|\n]/).map(entry => {
+      // The + marks only sequences with an actual Unicode skin-tone variant.
+      const supportsTone = entry.startsWith('+');
+      const space = entry.indexOf(' ');
+      const symbol = entry.slice(supportsTone ? 1 : 0,space);
+      const name = entry.slice(space+1);
+      return {symbol,name,supportsTone,search:normalize(name+' '+symbol+' '+(aliases[symbol] || ''))};
+    })
+  }));
+}
+
+function element(tag, parent, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  if (tag === 'button') el.type = 'button';
+  parent.append(el);
+  return el;
+}
+
+function applyTone(button, item) {
+  const toned = item.supportsTone && tone;
+  const label = item.name + (toned ? ', '+toneNames[tone].toLowerCase()+' skin tone' : '');
+  button.textContent = toned ? item.symbol.replace(/^(.)(?:\uFE0F)?/u,'$1'+tones[tone]) : item.symbol;
+  button.title = label;
+  button.setAttribute('aria-label',label);
+}
+
+const catalogues = {};
+export function symbolPicker(panel, insert) {
+  const id = 'pm-symbols-'+(++sequence);
+  const picker = element('div',panel,'pm-symbols');
+  const tabs = element('div',picker,'pm-symbol-tabs');
+  tabs.setAttribute('role','tablist');
+  tabs.setAttribute('aria-label','Symbol type');
+  const buttons = ['Emojis','Icons'].map((label,i) => {
+    const button = element('button',tabs,null,label);
+    button.id = id+'-tab-'+i;
+    button.setAttribute('role','tab');
+    button.setAttribute('aria-controls',id);
+    button.onclick = () => select(i);
+    return button;
+  });
+  const body = element('div',picker,'pm-symbol-body');
+  body.id = id;
+  body.setAttribute('role','tabpanel');
+  const filters = element('div',body,'pm-symbol-filters');
+  const search = element('input',filters);
+  search.type = 'search';
+  search.autocomplete = 'off';
+  search.placeholder = 'Search for an icon';
+  search.setAttribute('aria-label',search.placeholder);
+  const skin = element('select',filters);
+  skin.setAttribute('aria-label','Skin tone');
+  tones.forEach((value,i) => {
+    const option = element('option',skin,null,'✋'+value);
+    option.value = String(i);
+    option.setAttribute('aria-label',toneNames[i]);
+    option.title = toneNames[i];
+  });
+  skin.selectedIndex = tone;
+  const results = element('div',body,'pm-symbol-results');
+  const status = element('div',body,'pm-symbol-status');
+  status.setAttribute('role','status');
+  const toneButtons = new Map();
+  let selected, current;
+
+  function select(index) {
+    if (index === selected) return;
+    selected = index;
+    buttons.forEach((button,i) => {
+      button.tabIndex = i === index ? 0 : -1;
+      button.setAttribute('aria-selected',String(i === index));
+    });
+    body.setAttribute('aria-labelledby',buttons[index].id);
+    body.classList.toggle('pm-icons',index === 1);
+    skin.hidden = index === 1;
+    render();
+  }
+
+  function render() {
+    let groups = catalogues[selected] ??= catalogue(selected ? icons : emojis);
+    const query = normalize(search.value).trim();
+    if (query) {
+      const words = query.split(/\s+/);
+      const items = groups.flatMap(group => group.items.filter(item => words.every(word => item.search.includes(word))));
+      // The exact match should win on Enter ("Fire" ahead of "Heart on fire").
+      const rank = item => item.symbol === query || item.name.toLowerCase() === query ? 0 : item.search.startsWith(query) ? 1 : 2;
+      groups = [{title:'Search results',items:items.sort((a,b) => rank(a)-rank(b))}];
+    }
+    if (current) results.scrollTop = 0;
+    toneButtons.clear();
+    const list = document.createDocumentFragment();
+    let count = 0;
+    for (const {title,items} of groups) {
+      if (!items.length) continue;
+      const group = element('div',list,'pm-symbol-group');
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label',title);
+      element('div',group,'pm-symbol-heading',title+' ('+items.length+')');
+      const grid = element('div',group,'pm-symbol-grid');
+      for (const item of items) {
+        const button = element('button',grid);
+        button.tabIndex = -1;
+        applyTone(button,item);
+        if (item.supportsTone) toneButtons.set(button,item);
+      }
+      count += items.length;
+    }
+    results.replaceChildren(list);
+    current = results.querySelector('button');
+    if (current) current.tabIndex = 0;
+    status.textContent = count ? count+' '+(selected ? 'icon' : 'emoji')+(count===1?'':'s') : 'No results found.';
+  }
+
+  skin.onchange = () => {
+    tone = skin.selectedIndex;
+    toneButtons.forEach((item,button) => applyTone(button,item));
+  };
+  search.oninput = render;
+  results.onclick = event => {
+    if (event.target.tagName === 'BUTTON') insert(event.target.textContent);
+  };
+  results.onfocusin = event => {
+    if (event.target.tagName !== 'BUTTON') return;
+    current.tabIndex = -1;
+    current = event.target;
+    current.tabIndex = 0;
+  };
+  picker.onkeydown = event => {
+    const {target,key} = event;
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (target === search && key === 'Enter') {
+      event.preventDefault();
+      current?.click();
+      return;
+    }
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(key)) return;
+    if (target === search && key !== 'ArrowDown') return;
+    if (target === skin) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (tabs.contains(target)) {
+      if (key === 'ArrowDown') return search.focus();
+      if (key === 'ArrowUp') return;
+      select(key === 'Home' ? 0 : key === 'End' ? 1 : 1-selected);
+      buttons[selected].focus();
+    } else if (target === search) {
+      current?.focus();
+    } else if (results.contains(target)) {
+      const choices = [...results.querySelectorAll('button')];
+      const index = choices.indexOf(target);
+      const columns = getComputedStyle(target.parentElement).gridTemplateColumns.split(' ').length;
+      const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns};
+      const next = key === 'Home' ? 0 : key === 'End' ? choices.length-1 : index+step[key];
+      if (next < 0 && key === 'ArrowUp') return search.focus();
+      choices[Math.max(0,Math.min(next,choices.length-1))]?.focus();
+    }
+  };
+  select(0);
+}
+
+// Text presentation is intentional for the Icons tab, including when pasted.
+const icons = [
+  ['Actions',`
+✓ Check mark|✔︎ Heavy check mark|☑︎ Checked box|☐ Empty checkbox|☒ Crossed box|✗ Cross mark|✘ Heavy cross mark|× Close multiplication|⊗ Circled cross
+✚ Plus sign|− Minus|⊕ Add circle|⊖ Remove circle|⊙ Target|◎ Focus|◉ Selected radio|○ Empty radio|● Filled circle
+☰ Menu|⋮ Vertical menu|⋯ More options|… Ellipsis|⌂ Home|⚙︎ Settings gear|✉︎ Mail envelope|☎︎ Telephone|☏ Phone
+ℹ︎ Information|⚠︎ Warning alert|ⓘ Info|‼︎ Double exclamation|⁉︎ Question exclamation|⌕ Search|⌘ Command|⇧ Shift|⌫ Backspace
+⌦ Delete|⏎ Enter return|⌨︎ Keyboard|⎋ Escape|⏻ Power|✎ Pencil edit|✂︎ Scissors cut|✍︎ Writing hand|⚑ Flag
+`],
+  ['Arrows & media',`
+← Left arrow|↑ Up arrow|→ Right arrow|↓ Down arrow|↔︎ Left right arrow|↕︎ Up down arrow|↖︎ Up left arrow|↗︎ Up right arrow|↘︎ Down right arrow|↙︎ Down left arrow
+⇐ Double left arrow|⇑ Double up arrow|⇒ Double right arrow|⇓ Double down arrow|⇔ Double horizontal arrow|➜ Right arrow|➤ Forward arrow|➟ Dashed arrow|➢ Pointer arrow
+↩︎ Reply arrow|↪︎ Forward arrow|↻ Refresh clockwise|↺ Undo counterclockwise|⇄ Exchange arrows|⇆ Reverse arrows|⇡ Upload|⇣ Download|⇥ Tab
+▶︎ Play|◀︎ Back|⏸︎ Pause|⏹︎ Stop|⏺︎ Record|⏩︎ Fast forward|⏪︎ Rewind|⏭︎ Next track|⏮︎ Previous track|⏏︎ Eject
+♩ Quarter note|♪ Music note|♫ Music notes|♬ Beamed notes|♭ Flat|♯ Sharp|♮ Natural|©︎ Copyright|®︎ Registered|™︎ Trademark
+`],
+  ['Games & symbols',`
+♡ Outline heart|♥︎ Heart love|♠︎ Spade|♦︎ Diamond suit|♣︎ Club|★ Star|☆ Outline star|✪ Circled star|⚡︎ Lightning bolt
+♔ White king|♕ White queen|♖ White rook|♗ White bishop|♘ White knight|♙ White pawn|♚ Black king|♛ Black queen|♜ Black rook|♝ Black bishop|♞ Black knight|♟︎ Black pawn
+⚀ Die one|⚁ Die two|⚂ Die three|⚃ Die four|⚄ Die five|⚅ Die six|⚔︎ Crossed swords|⚖︎ Balance scales|⚓︎ Anchor
+☀︎ Sun|☁︎ Cloud|☂︎ Umbrella|☃︎ Snowman|☄︎ Comet|☾ Moon|❄︎ Snowflake|☘︎ Shamrock|❀ Flower|✿ Blossom
+☺︎ Smiley face|☹︎ Sad face|☻ Happy face|☠︎ Skull and crossbones|☮︎ Peace sign|☯︎ Yin yang|♻︎ Recycle|⚛︎ Atom|⚕︎ Medical symbol|♿︎ Wheelchair access
+`],
+  ['Shapes & notation',`
+◯ Large circle|◌ Dotted circle|◐ Left half circle|◑ Right half circle|□ Outline square|■ Square|▪︎ Small square|▫︎ Small outline square|▣ Square in square
+▲ Up triangle|△ Up outline triangle|▼ Down triangle|▽ Down outline triangle|◁ Left triangle|▷ Right triangle|◆ Diamond|◇ Outline diamond|◈ Double diamond
+✦ Four point star|✧ Outline four point star|✶ Six point star|✷ Eight point star|✸ Heavy star|✹ Burst|✳︎ Asterisk|❖ Diamonds|※ Reference mark
+∞ Infinity|≈ Approximately equal|≠ Not equal|≡ Equivalent|≤ Less than or equal|≥ Greater than or equal|± Plus minus|÷ Divide|√ Square root|∑ Sum|π Pi|∆ Delta|∅ Empty set|∫ Integral
+° Degree|‰ Per mille|µ Micro|§ Section|¶ Paragraph|† Dagger|‡ Double dagger|• Bullet|· Middle dot|« Left quote|» Right quote|“ Open quote|” Close quote|€ Euro|£ Pound|¥ Yen|₿ Bitcoin
+`]
+];
+
+/* Unicode 15.1 emoji-test.txt, modified to combine tone variants and group
+ * names with their fully qualified characters. No runtime download required.
+ *
+ * Copyright © 1991-2023 Unicode, Inc. All rights reserved.
+ * Distributed under the Terms of Use in http://www.unicode.org/copyright.html.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of the Unicode data files and any associated documentation (the "Data Files")
+ * or Unicode software and any associated documentation (the "Software") to deal
+ * in the Data Files or Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, and/or sell copies
+ *  of the Data Files or Software, and to permit persons to whom the Data Files
+ * or Software are furnished to do so, provided that (a) the above copyright notice(s)
+ * and this permission notice appear with all copies of the Data Files or Software,
+ * (b) both the above copyright notice(s) and this permission notice appear
+ * in associated documentation, and (c) there is clear notice in each modified
+ * Data File or in the Software as well as in the documentation associated with
+ * the Data File(s) or Software that the data or software has been modified.
+ *
+ * THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+ * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE BE LIABLE
+ *  FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+ * CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION
+ * WITH THE USE OR PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+ *
+ * Except as contained in this notice, the name of a copyright holder shall not be used
+ *  in advertising or otherwise to promote the sale, use or other dealings in these
+ * Data Files or Software without prior written authorization of the copyright holder.
+ *
+ * Unicode and the Unicode logo are trademarks of Unicode, Inc., and may be registered
+ *  in some jurisdictions. All other trademarks and registered trademarks mentioned
+ * herein are the property of their respective owners.
+ */
+const emojis = [
+  ['Smileys & Emotion',`
+😀 Grinning face|😃 Grinning face with big eyes|😄 Grinning face with smiling eyes
+😁 Beaming face with smiling eyes|😆 Grinning squinting face|😅 Grinning face with sweat
+🤣 Rolling on the floor laughing|😂 Face with tears of joy|🙂 Slightly smiling face|🙃 Upside-down face
+🫠 Melting face|😉 Winking face|😊 Smiling face with smiling eyes|😇 Smiling face with halo
+🥰 Smiling face with hearts|😍 Smiling face with heart-eyes|🤩 Star-struck|😘 Face blowing a kiss|😗 Kissing face
+☺️ Smiling face|😚 Kissing face with closed eyes|😙 Kissing face with smiling eyes|🥲 Smiling face with tear
+😋 Face savoring food|😛 Face with tongue|😜 Winking face with tongue|🤪 Zany face|😝 Squinting face with tongue
+🤑 Money-mouth face|🤗 Smiling face with open hands|🤭 Face with hand over mouth
+🫢 Face with open eyes and hand over mouth|🫣 Face with peeking eye|🤫 Shushing face|🤔 Thinking face
+🫡 Saluting face|🤐 Zipper-mouth face|🤨 Face with raised eyebrow|😐 Neutral face|😑 Expressionless face
+😶 Face without mouth|🫥 Dotted line face|😶‍🌫️ Face in clouds|😏 Smirking face|😒 Unamused face
+🙄 Face with rolling eyes|😬 Grimacing face|😮‍💨 Face exhaling|🤥 Lying face|🫨 Shaking face
+🙂‍↔️ Head shaking horizontally|🙂‍↕️ Head shaking vertically|😌 Relieved face|😔 Pensive face|😪 Sleepy face
+🤤 Drooling face|😴 Sleeping face|😷 Face with medical mask|🤒 Face with thermometer|🤕 Face with head-bandage
+🤢 Nauseated face|🤮 Face vomiting|🤧 Sneezing face|🥵 Hot face|🥶 Cold face|🥴 Woozy face
+😵 Face with crossed-out eyes|😵‍💫 Face with spiral eyes|🤯 Exploding head|🤠 Cowboy hat face|🥳 Partying face
+🥸 Disguised face|😎 Smiling face with sunglasses|🤓 Nerd face|🧐 Face with monocle|😕 Confused face
+🫤 Face with diagonal mouth|😟 Worried face|🙁 Slightly frowning face|☹️ Frowning face|😮 Face with open mouth
+😯 Hushed face|😲 Astonished face|😳 Flushed face|🥺 Pleading face|🥹 Face holding back tears
+😦 Frowning face with open mouth|😧 Anguished face|😨 Fearful face|😰 Anxious face with sweat
+😥 Sad but relieved face|😢 Crying face|😭 Loudly crying face|😱 Face screaming in fear|😖 Confounded face
+😣 Persevering face|😞 Disappointed face|😓 Downcast face with sweat|😩 Weary face|😫 Tired face|🥱 Yawning face
+😤 Face with steam from nose|😡 Enraged face|😠 Angry face|🤬 Face with symbols on mouth|😈 Smiling face with horns
+👿 Angry face with horns|💀 Skull|☠️ Skull and crossbones|💩 Pile of poo|🤡 Clown face|👹 Ogre|👺 Goblin|👻 Ghost
+👽 Alien|👾 Alien monster|🤖 Robot|😺 Grinning cat|😸 Grinning cat with smiling eyes|😹 Cat with tears of joy
+😻 Smiling cat with heart-eyes|😼 Cat with wry smile|😽 Kissing cat|🙀 Weary cat|😿 Crying cat|😾 Pouting cat
+🙈 See-no-evil monkey|🙉 Hear-no-evil monkey|🙊 Speak-no-evil monkey|💌 Love letter|💘 Heart with arrow
+💝 Heart with ribbon|💖 Sparkling heart|💗 Growing heart|💓 Beating heart|💞 Revolving hearts|💕 Two hearts
+💟 Heart decoration|❣️ Heart exclamation|💔 Broken heart|❤️‍🔥 Heart on fire|❤️‍🩹 Mending heart|❤️ Red heart
+🩷 Pink heart|🧡 Orange heart|💛 Yellow heart|💚 Green heart|💙 Blue heart|🩵 Light blue heart|💜 Purple heart
+🤎 Brown heart|🖤 Black heart|🩶 Grey heart|🤍 White heart|💋 Kiss mark|💯 Hundred points|💢 Anger symbol|💥 Collision
+💫 Dizzy|💦 Sweat droplets|💨 Dashing away|🕳️ Hole|💬 Speech balloon|👁️‍🗨️ Eye in speech bubble
+🗨️ Left speech bubble|🗯️ Right anger bubble|💭 Thought balloon|💤 ZZZ
+`],
+  ['People & Body',`
++👋 Waving hand|+🤚 Raised back of hand|+🖐️ Hand with fingers splayed|+✋ Raised hand|+🖖 Vulcan salute
++🫱 Rightwards hand|+🫲 Leftwards hand|+🫳 Palm down hand|+🫴 Palm up hand|+🫷 Leftwards pushing hand
++🫸 Rightwards pushing hand|+👌 OK hand|+🤌 Pinched fingers|+🤏 Pinching hand|+✌️ Victory hand|+🤞 Crossed fingers
++🫰 Hand with index finger and thumb crossed|+🤟 Love-you gesture|+🤘 Sign of the horns|+🤙 Call me hand
++👈 Backhand index pointing left|+👉 Backhand index pointing right|+👆 Backhand index pointing up
++🖕 Middle finger|+👇 Backhand index pointing down|+☝️ Index pointing up|+🫵 Index pointing at the viewer
++👍 Thumbs up|+👎 Thumbs down|+✊ Raised fist|+👊 Oncoming fist|+🤛 Left-facing fist|+🤜 Right-facing fist
++👏 Clapping hands|+🙌 Raising hands|+🫶 Heart hands|+👐 Open hands|+🤲 Palms up together|+🤝 Handshake
++🙏 Folded hands|+✍️ Writing hand|+💅 Nail polish|+🤳 Selfie|+💪 Flexed biceps|🦾 Mechanical arm|🦿 Mechanical leg
++🦵 Leg|+🦶 Foot|+👂 Ear|+🦻 Ear with hearing aid|+👃 Nose|🧠 Brain|🫀 Anatomical heart|🫁 Lungs|🦷 Tooth|🦴 Bone|👀 Eyes
+👁️ Eye|👅 Tongue|👄 Mouth|🫦 Biting lip|+👶 Baby|+🧒 Child|+👦 Boy|+👧 Girl|+🧑 Person|+👱 Person: blond hair|+👨 Man
++🧔 Person: beard|+🧔‍♂️ Man: beard|+🧔‍♀️ Woman: beard|+👨‍🦰 Man: red hair|+👨‍🦱 Man: curly hair
++👨‍🦳 Man: white hair|+👨‍🦲 Man: bald|+👩 Woman|+👩‍🦰 Woman: red hair|+🧑‍🦰 Person: red hair|+👩‍🦱 Woman: curly hair
++🧑‍🦱 Person: curly hair|+👩‍🦳 Woman: white hair|+🧑‍🦳 Person: white hair|+👩‍🦲 Woman: bald|+🧑‍🦲 Person: bald
++👱‍♀️ Woman: blond hair|+👱‍♂️ Man: blond hair|+🧓 Older person|+👴 Old man|+👵 Old woman|+🙍 Person frowning
++🙍‍♂️ Man frowning|+🙍‍♀️ Woman frowning|+🙎 Person pouting|+🙎‍♂️ Man pouting|+🙎‍♀️ Woman pouting
++🙅 Person gesturing NO|+🙅‍♂️ Man gesturing NO|+🙅‍♀️ Woman gesturing NO|+🙆 Person gesturing OK
++🙆‍♂️ Man gesturing OK|+🙆‍♀️ Woman gesturing OK|+💁 Person tipping hand|+💁‍♂️ Man tipping hand
++💁‍♀️ Woman tipping hand|+🙋 Person raising hand|+🙋‍♂️ Man raising hand|+🙋‍♀️ Woman raising hand|+🧏 Deaf person
++🧏‍♂️ Deaf man|+🧏‍♀️ Deaf woman|+🙇 Person bowing|+🙇‍♂️ Man bowing|+🙇‍♀️ Woman bowing|+🤦 Person facepalming
++🤦‍♂️ Man facepalming|+🤦‍♀️ Woman facepalming|+🤷 Person shrugging|+🤷‍♂️ Man shrugging|+🤷‍♀️ Woman shrugging
++🧑‍⚕️ Health worker|+👨‍⚕️ Man health worker|+👩‍⚕️ Woman health worker|+🧑‍🎓 Student|+👨‍🎓 Man student
++👩‍🎓 Woman student|+🧑‍🏫 Teacher|+👨‍🏫 Man teacher|+👩‍🏫 Woman teacher|+🧑‍⚖️ Judge|+👨‍⚖️ Man judge
++👩‍⚖️ Woman judge|+🧑‍🌾 Farmer|+👨‍🌾 Man farmer|+👩‍🌾 Woman farmer|+🧑‍🍳 Cook|+👨‍🍳 Man cook|+👩‍🍳 Woman cook
++🧑‍🔧 Mechanic|+👨‍🔧 Man mechanic|+👩‍🔧 Woman mechanic|+🧑‍🏭 Factory worker|+👨‍🏭 Man factory worker
++👩‍🏭 Woman factory worker|+🧑‍💼 Office worker|+👨‍💼 Man office worker|+👩‍💼 Woman office worker|+🧑‍🔬 Scientist
++👨‍🔬 Man scientist|+👩‍🔬 Woman scientist|+🧑‍💻 Technologist|+👨‍💻 Man technologist|+👩‍💻 Woman technologist
++🧑‍🎤 Singer|+👨‍🎤 Man singer|+👩‍🎤 Woman singer|+🧑‍🎨 Artist|+👨‍🎨 Man artist|+👩‍🎨 Woman artist|+🧑‍✈️ Pilot
++👨‍✈️ Man pilot|+👩‍✈️ Woman pilot|+🧑‍🚀 Astronaut|+👨‍🚀 Man astronaut|+👩‍🚀 Woman astronaut|+🧑‍🚒 Firefighter
++👨‍🚒 Man firefighter|+👩‍🚒 Woman firefighter|+👮 Police officer|+👮‍♂️ Man police officer
++👮‍♀️ Woman police officer|+🕵️ Detective|+🕵️‍♂️ Man detective|+🕵️‍♀️ Woman detective|+💂 Guard|+💂‍♂️ Man guard
++💂‍♀️ Woman guard|+🥷 Ninja|+👷 Construction worker|+👷‍♂️ Man construction worker
++👷‍♀️ Woman construction worker|+🫅 Person with crown|+🤴 Prince|+👸 Princess|+👳 Person wearing turban
++👳‍♂️ Man wearing turban|+👳‍♀️ Woman wearing turban|+👲 Person with skullcap|+🧕 Woman with headscarf
++🤵 Person in tuxedo|+🤵‍♂️ Man in tuxedo|+🤵‍♀️ Woman in tuxedo|+👰 Person with veil|+👰‍♂️ Man with veil
++👰‍♀️ Woman with veil|+🤰 Pregnant woman|+🫃 Pregnant man|+🫄 Pregnant person|+🤱 Breast-feeding
++👩‍🍼 Woman feeding baby|+👨‍🍼 Man feeding baby|+🧑‍🍼 Person feeding baby|+👼 Baby angel|+🎅 Santa Claus
++🤶 Mrs. Claus|+🧑‍🎄 Mx claus|+🦸 Superhero|+🦸‍♂️ Man superhero|+🦸‍♀️ Woman superhero|+🦹 Supervillain
++🦹‍♂️ Man supervillain|+🦹‍♀️ Woman supervillain|+🧙 Mage|+🧙‍♂️ Man mage|+🧙‍♀️ Woman mage|+🧚 Fairy
++🧚‍♂️ Man fairy|+🧚‍♀️ Woman fairy|+🧛 Vampire|+🧛‍♂️ Man vampire|+🧛‍♀️ Woman vampire|+🧜 Merperson|+🧜‍♂️ Merman
++🧜‍♀️ Mermaid|+🧝 Elf|+🧝‍♂️ Man elf|+🧝‍♀️ Woman elf|🧞 Genie|🧞‍♂️ Man genie|🧞‍♀️ Woman genie|🧟 Zombie
+🧟‍♂️ Man zombie|🧟‍♀️ Woman zombie|🧌 Troll|+💆 Person getting massage|+💆‍♂️ Man getting massage
++💆‍♀️ Woman getting massage|+💇 Person getting haircut|+💇‍♂️ Man getting haircut|+💇‍♀️ Woman getting haircut
++🚶 Person walking|+🚶‍♂️ Man walking|+🚶‍♀️ Woman walking|+🚶‍➡️ Person walking facing right
++🚶‍♀️‍➡️ Woman walking facing right|+🚶‍♂️‍➡️ Man walking facing right|+🧍 Person standing|+🧍‍♂️ Man standing
++🧍‍♀️ Woman standing|+🧎 Person kneeling|+🧎‍♂️ Man kneeling|+🧎‍♀️ Woman kneeling
++🧎‍➡️ Person kneeling facing right|+🧎‍♀️‍➡️ Woman kneeling facing right|+🧎‍♂️‍➡️ Man kneeling facing right
++🧑‍🦯 Person with white cane|+🧑‍🦯‍➡️ Person with white cane facing right|+👨‍🦯 Man with white cane
++👨‍🦯‍➡️ Man with white cane facing right|+👩‍🦯 Woman with white cane|+👩‍🦯‍➡️ Woman with white cane facing right
++🧑‍🦼 Person in motorized wheelchair|+🧑‍🦼‍➡️ Person in motorized wheelchair facing right
++👨‍🦼 Man in motorized wheelchair|+👨‍🦼‍➡️ Man in motorized wheelchair facing right
++👩‍🦼 Woman in motorized wheelchair|+👩‍🦼‍➡️ Woman in motorized wheelchair facing right
++🧑‍🦽 Person in manual wheelchair|+🧑‍🦽‍➡️ Person in manual wheelchair facing right
++👨‍🦽 Man in manual wheelchair|+👨‍🦽‍➡️ Man in manual wheelchair facing right|+👩‍🦽 Woman in manual wheelchair
++👩‍🦽‍➡️ Woman in manual wheelchair facing right|+🏃 Person running|+🏃‍♂️ Man running|+🏃‍♀️ Woman running
++🏃‍➡️ Person running facing right|+🏃‍♀️‍➡️ Woman running facing right|+🏃‍♂️‍➡️ Man running facing right
++💃 Woman dancing|+🕺 Man dancing|+🕴️ Person in suit levitating|👯 People with bunny ears
+👯‍♂️ Men with bunny ears|👯‍♀️ Women with bunny ears|+🧖 Person in steamy room|+🧖‍♂️ Man in steamy room
++🧖‍♀️ Woman in steamy room|+🧗 Person climbing|+🧗‍♂️ Man climbing|+🧗‍♀️ Woman climbing|🤺 Person fencing
++🏇 Horse racing|⛷️ Skier|+🏂 Snowboarder|+🏌️ Person golfing|+🏌️‍♂️ Man golfing|+🏌️‍♀️ Woman golfing
++🏄 Person surfing|+🏄‍♂️ Man surfing|+🏄‍♀️ Woman surfing|+🚣 Person rowing boat|+🚣‍♂️ Man rowing boat
++🚣‍♀️ Woman rowing boat|+🏊 Person swimming|+🏊‍♂️ Man swimming|+🏊‍♀️ Woman swimming|+⛹️ Person bouncing ball
++⛹️‍♂️ Man bouncing ball|+⛹️‍♀️ Woman bouncing ball|+🏋️ Person lifting weights|+🏋️‍♂️ Man lifting weights
++🏋️‍♀️ Woman lifting weights|+🚴 Person biking|+🚴‍♂️ Man biking|+🚴‍♀️ Woman biking|+🚵 Person mountain biking
++🚵‍♂️ Man mountain biking|+🚵‍♀️ Woman mountain biking|+🤸 Person cartwheeling|+🤸‍♂️ Man cartwheeling
++🤸‍♀️ Woman cartwheeling|🤼 People wrestling|🤼‍♂️ Men wrestling|🤼‍♀️ Women wrestling
++🤽 Person playing water polo|+🤽‍♂️ Man playing water polo|+🤽‍♀️ Woman playing water polo
++🤾 Person playing handball|+🤾‍♂️ Man playing handball|+🤾‍♀️ Woman playing handball|+🤹 Person juggling
++🤹‍♂️ Man juggling|+🤹‍♀️ Woman juggling|+🧘 Person in lotus position|+🧘‍♂️ Man in lotus position
++🧘‍♀️ Woman in lotus position|+🛀 Person taking bath|+🛌 Person in bed|🧑‍🤝‍🧑 People holding hands
++👭 Women holding hands|+👫 Woman and man holding hands|+👬 Men holding hands|+💏 Kiss|👩‍❤️‍💋‍👨 Kiss: woman, man
+👨‍❤️‍💋‍👨 Kiss: man, man|👩‍❤️‍💋‍👩 Kiss: woman, woman|+💑 Couple with heart|👩‍❤️‍👨 Couple with heart: woman, man
+👨‍❤️‍👨 Couple with heart: man, man|👩‍❤️‍👩 Couple with heart: woman, woman|👨‍👩‍👦 Family: man, woman, boy
+👨‍👩‍👧 Family: man, woman, girl|👨‍👩‍👧‍👦 Family: man, woman, girl, boy|👨‍👩‍👦‍👦 Family: man, woman, boy, boy
+👨‍👩‍👧‍👧 Family: man, woman, girl, girl|👨‍👨‍👦 Family: man, man, boy|👨‍👨‍👧 Family: man, man, girl
+👨‍👨‍👧‍👦 Family: man, man, girl, boy|👨‍👨‍👦‍👦 Family: man, man, boy, boy|👨‍👨‍👧‍👧 Family: man, man, girl, girl
+👩‍👩‍👦 Family: woman, woman, boy|👩‍👩‍👧 Family: woman, woman, girl|👩‍👩‍👧‍👦 Family: woman, woman, girl, boy
+👩‍👩‍👦‍👦 Family: woman, woman, boy, boy|👩‍👩‍👧‍👧 Family: woman, woman, girl, girl|👨‍👦 Family: man, boy
+👨‍👦‍👦 Family: man, boy, boy|👨‍👧 Family: man, girl|👨‍👧‍👦 Family: man, girl, boy|👨‍👧‍👧 Family: man, girl, girl
+👩‍👦 Family: woman, boy|👩‍👦‍👦 Family: woman, boy, boy|👩‍👧 Family: woman, girl|👩‍👧‍👦 Family: woman, girl, boy
+👩‍👧‍👧 Family: woman, girl, girl|🗣️ Speaking head|👤 Bust in silhouette|👥 Busts in silhouette|🫂 People hugging
+👪 Family|🧑‍🧑‍🧒 Family: adult, adult, child|🧑‍🧑‍🧒‍🧒 Family: adult, adult, child, child|🧑‍🧒 Family: adult, child
+🧑‍🧒‍🧒 Family: adult, child, child|👣 Footprints
+`],
+  ['Animals & Nature',`
+🐵 Monkey face|🐒 Monkey|🦍 Gorilla|🦧 Orangutan|🐶 Dog face|🐕 Dog|🦮 Guide dog|🐕‍🦺 Service dog|🐩 Poodle|🐺 Wolf
+🦊 Fox|🦝 Raccoon|🐱 Cat face|🐈 Cat|🐈‍⬛ Black cat|🦁 Lion|🐯 Tiger face|🐅 Tiger|🐆 Leopard|🐴 Horse face|🫎 Moose
+🫏 Donkey|🐎 Horse|🦄 Unicorn|🦓 Zebra|🦌 Deer|🦬 Bison|🐮 Cow face|🐂 Ox|🐃 Water buffalo|🐄 Cow|🐷 Pig face|🐖 Pig
+🐗 Boar|🐽 Pig nose|🐏 Ram|🐑 Ewe|🐐 Goat|🐪 Camel|🐫 Two-hump camel|🦙 Llama|🦒 Giraffe|🐘 Elephant|🦣 Mammoth
+🦏 Rhinoceros|🦛 Hippopotamus|🐭 Mouse face|🐁 Mouse|🐀 Rat|🐹 Hamster|🐰 Rabbit face|🐇 Rabbit|🐿️ Chipmunk|🦫 Beaver
+🦔 Hedgehog|🦇 Bat|🐻 Bear|🐻‍❄️ Polar bear|🐨 Koala|🐼 Panda|🦥 Sloth|🦦 Otter|🦨 Skunk|🦘 Kangaroo|🦡 Badger
+🐾 Paw prints|🦃 Turkey|🐔 Chicken|🐓 Rooster|🐣 Hatching chick|🐤 Baby chick|🐥 Front-facing baby chick|🐦 Bird
+🐧 Penguin|🕊️ Dove|🦅 Eagle|🦆 Duck|🦢 Swan|🦉 Owl|🦤 Dodo|🪶 Feather|🦩 Flamingo|🦚 Peacock|🦜 Parrot|🪽 Wing
+🐦‍⬛ Black bird|🪿 Goose|🐦‍🔥 Phoenix|🐸 Frog|🐊 Crocodile|🐢 Turtle|🦎 Lizard|🐍 Snake|🐲 Dragon face|🐉 Dragon
+🦕 Sauropod|🦖 T-Rex|🐳 Spouting whale|🐋 Whale|🐬 Dolphin|🦭 Seal|🐟 Fish|🐠 Tropical fish|🐡 Blowfish|🦈 Shark
+🐙 Octopus|🐚 Spiral shell|🪸 Coral|🪼 Jellyfish|🐌 Snail|🦋 Butterfly|🐛 Bug|🐜 Ant|🐝 Honeybee|🪲 Beetle|🐞 Lady beetle
+🦗 Cricket|🪳 Cockroach|🕷️ Spider|🕸️ Spider web|🦂 Scorpion|🦟 Mosquito|🪰 Fly|🪱 Worm|🦠 Microbe|💐 Bouquet
+🌸 Cherry blossom|💮 White flower|🪷 Lotus|🏵️ Rosette|🌹 Rose|🥀 Wilted flower|🌺 Hibiscus|🌻 Sunflower|🌼 Blossom
+🌷 Tulip|🪻 Hyacinth|🌱 Seedling|🪴 Potted plant|🌲 Evergreen tree|🌳 Deciduous tree|🌴 Palm tree|🌵 Cactus
+🌾 Sheaf of rice|🌿 Herb|☘️ Shamrock|🍀 Four leaf clover|🍁 Maple leaf|🍂 Fallen leaf|🍃 Leaf fluttering in wind
+🪹 Empty nest|🪺 Nest with eggs|🍄 Mushroom
+`],
+  ['Food & Drink',`
+🍇 Grapes|🍈 Melon|🍉 Watermelon|🍊 Tangerine|🍋 Lemon|🍋‍🟩 Lime|🍌 Banana|🍍 Pineapple|🥭 Mango|🍎 Red apple
+🍏 Green apple|🍐 Pear|🍑 Peach|🍒 Cherries|🍓 Strawberry|🫐 Blueberries|🥝 Kiwi fruit|🍅 Tomato|🫒 Olive|🥥 Coconut
+🥑 Avocado|🍆 Eggplant|🥔 Potato|🥕 Carrot|🌽 Ear of corn|🌶️ Hot pepper|🫑 Bell pepper|🥒 Cucumber|🥬 Leafy green
+🥦 Broccoli|🧄 Garlic|🧅 Onion|🥜 Peanuts|🫘 Beans|🌰 Chestnut|🫚 Ginger root|🫛 Pea pod|🍄‍🟫 Brown mushroom|🍞 Bread
+🥐 Croissant|🥖 Baguette bread|🫓 Flatbread|🥨 Pretzel|🥯 Bagel|🥞 Pancakes|🧇 Waffle|🧀 Cheese wedge|🍖 Meat on bone
+🍗 Poultry leg|🥩 Cut of meat|🥓 Bacon|🍔 Hamburger|🍟 French fries|🍕 Pizza|🌭 Hot dog|🥪 Sandwich|🌮 Taco|🌯 Burrito
+🫔 Tamale|🥙 Stuffed flatbread|🧆 Falafel|🥚 Egg|🍳 Cooking|🥘 Shallow pan of food|🍲 Pot of food|🫕 Fondue
+🥣 Bowl with spoon|🥗 Green salad|🍿 Popcorn|🧈 Butter|🧂 Salt|🥫 Canned food|🍱 Bento box|🍘 Rice cracker|🍙 Rice ball
+🍚 Cooked rice|🍛 Curry rice|🍜 Steaming bowl|🍝 Spaghetti|🍠 Roasted sweet potato|🍢 Oden|🍣 Sushi|🍤 Fried shrimp
+🍥 Fish cake with swirl|🥮 Moon cake|🍡 Dango|🥟 Dumpling|🥠 Fortune cookie|🥡 Takeout box|🦀 Crab|🦞 Lobster|🦐 Shrimp
+🦑 Squid|🦪 Oyster|🍦 Soft ice cream|🍧 Shaved ice|🍨 Ice cream|🍩 Doughnut|🍪 Cookie|🎂 Birthday cake|🍰 Shortcake
+🧁 Cupcake|🥧 Pie|🍫 Chocolate bar|🍬 Candy|🍭 Lollipop|🍮 Custard|🍯 Honey pot|🍼 Baby bottle|🥛 Glass of milk
+☕ Hot beverage|🫖 Teapot|🍵 Teacup without handle|🍶 Sake|🍾 Bottle with popping cork|🍷 Wine glass
+🍸 Cocktail glass|🍹 Tropical drink|🍺 Beer mug|🍻 Clinking beer mugs|🥂 Clinking glasses|🥃 Tumbler glass
+🫗 Pouring liquid|🥤 Cup with straw|🧋 Bubble tea|🧃 Beverage box|🧉 Mate|🧊 Ice|🥢 Chopsticks
+🍽️ Fork and knife with plate|🍴 Fork and knife|🥄 Spoon|🔪 Kitchen knife|🫙 Jar|🏺 Amphora
+`],
+  ['Travel & Places',`
+🌍 Globe showing Europe-Africa|🌎 Globe showing Americas|🌏 Globe showing Asia-Australia|🌐 Globe with meridians
+🗺️ World map|🗾 Map of Japan|🧭 Compass|🏔️ Snow-capped mountain|⛰️ Mountain|🌋 Volcano|🗻 Mount fuji|🏕️ Camping
+🏖️ Beach with umbrella|🏜️ Desert|🏝️ Desert island|🏞️ National park|🏟️ Stadium|🏛️ Classical building
+🏗️ Building construction|🧱 Brick|🪨 Rock|🪵 Wood|🛖 Hut|🏘️ Houses|🏚️ Derelict house|🏠 House|🏡 House with garden
+🏢 Office building|🏣 Japanese post office|🏤 Post office|🏥 Hospital|🏦 Bank|🏨 Hotel|🏩 Love hotel
+🏪 Convenience store|🏫 School|🏬 Department store|🏭 Factory|🏯 Japanese castle|🏰 Castle|💒 Wedding|🗼 Tokyo tower
+🗽 Statue of Liberty|⛪ Church|🕌 Mosque|🛕 Hindu temple|🕍 Synagogue|⛩️ Shinto shrine|🕋 Kaaba|⛲ Fountain|⛺ Tent
+🌁 Foggy|🌃 Night with stars|🏙️ Cityscape|🌄 Sunrise over mountains|🌅 Sunrise|🌆 Cityscape at dusk|🌇 Sunset
+🌉 Bridge at night|♨️ Hot springs|🎠 Carousel horse|🛝 Playground slide|🎡 Ferris wheel|🎢 Roller coaster
+💈 Barber pole|🎪 Circus tent|🚂 Locomotive|🚃 Railway car|🚄 High-speed train|🚅 Bullet train|🚆 Train|🚇 Metro
+🚈 Light rail|🚉 Station|🚊 Tram|🚝 Monorail|🚞 Mountain railway|🚋 Tram car|🚌 Bus|🚍 Oncoming bus|🚎 Trolleybus
+🚐 Minibus|🚑 Ambulance|🚒 Fire engine|🚓 Police car|🚔 Oncoming police car|🚕 Taxi|🚖 Oncoming taxi|🚗 Automobile
+🚘 Oncoming automobile|🚙 Sport utility vehicle|🛻 Pickup truck|🚚 Delivery truck|🚛 Articulated lorry|🚜 Tractor
+🏎️ Racing car|🏍️ Motorcycle|🛵 Motor scooter|🦽 Manual wheelchair|🦼 Motorized wheelchair|🛺 Auto rickshaw
+🚲 Bicycle|🛴 Kick scooter|🛹 Skateboard|🛼 Roller skate|🚏 Bus stop|🛣️ Motorway|🛤️ Railway track|🛢️ Oil drum
+⛽ Fuel pump|🛞 Wheel|🚨 Police car light|🚥 Horizontal traffic light|🚦 Vertical traffic light|🛑 Stop sign
+🚧 Construction|⚓ Anchor|🛟 Ring buoy|⛵ Sailboat|🛶 Canoe|🚤 Speedboat|🛳️ Passenger ship|⛴️ Ferry|🛥️ Motor boat
+🚢 Ship|✈️ Airplane|🛩️ Small airplane|🛫 Airplane departure|🛬 Airplane arrival|🪂 Parachute|💺 Seat|🚁 Helicopter
+🚟 Suspension railway|🚠 Mountain cableway|🚡 Aerial tramway|🛰️ Satellite|🚀 Rocket|🛸 Flying saucer
+🛎️ Bellhop bell|🧳 Luggage|⌛ Hourglass done|⏳ Hourglass not done|⌚ Watch|⏰ Alarm clock|⏱️ Stopwatch
+⏲️ Timer clock|🕰️ Mantelpiece clock|🕛 Twelve o’clock|🕧 Twelve-thirty|🕐 One o’clock|🕜 One-thirty|🕑 Two o’clock
+🕝 Two-thirty|🕒 Three o’clock|🕞 Three-thirty|🕓 Four o’clock|🕟 Four-thirty|🕔 Five o’clock|🕠 Five-thirty
+🕕 Six o’clock|🕡 Six-thirty|🕖 Seven o’clock|🕢 Seven-thirty|🕗 Eight o’clock|🕣 Eight-thirty|🕘 Nine o’clock
+🕤 Nine-thirty|🕙 Ten o’clock|🕥 Ten-thirty|🕚 Eleven o’clock|🕦 Eleven-thirty|🌑 New moon|🌒 Waxing crescent moon
+🌓 First quarter moon|🌔 Waxing gibbous moon|🌕 Full moon|🌖 Waning gibbous moon|🌗 Last quarter moon
+🌘 Waning crescent moon|🌙 Crescent moon|🌚 New moon face|🌛 First quarter moon face|🌜 Last quarter moon face
+🌡️ Thermometer|☀️ Sun|🌝 Full moon face|🌞 Sun with face|🪐 Ringed planet|⭐ Star|🌟 Glowing star|🌠 Shooting star
+🌌 Milky way|☁️ Cloud|⛅ Sun behind cloud|⛈️ Cloud with lightning and rain|🌤️ Sun behind small cloud
+🌥️ Sun behind large cloud|🌦️ Sun behind rain cloud|🌧️ Cloud with rain|🌨️ Cloud with snow
+🌩️ Cloud with lightning|🌪️ Tornado|🌫️ Fog|🌬️ Wind face|🌀 Cyclone|🌈 Rainbow|🌂 Closed umbrella|☂️ Umbrella
+☔ Umbrella with rain drops|⛱️ Umbrella on ground|⚡ High voltage|❄️ Snowflake|☃️ Snowman|⛄ Snowman without snow
+☄️ Comet|🔥 Fire|💧 Droplet|🌊 Water wave
+`],
+  ['Activities',`
+🎃 Jack-o-lantern|🎄 Christmas tree|🎆 Fireworks|🎇 Sparkler|🧨 Firecracker|✨ Sparkles|🎈 Balloon|🎉 Party popper
+🎊 Confetti ball|🎋 Tanabata tree|🎍 Pine decoration|🎎 Japanese dolls|🎏 Carp streamer|🎐 Wind chime
+🎑 Moon viewing ceremony|🧧 Red envelope|🎀 Ribbon|🎁 Wrapped gift|🎗️ Reminder ribbon|🎟️ Admission tickets
+🎫 Ticket|🎖️ Military medal|🏆 Trophy|🏅 Sports medal|🥇 1st place medal|🥈 2nd place medal|🥉 3rd place medal
+⚽ Soccer ball|⚾ Baseball|🥎 Softball|🏀 Basketball|🏐 Volleyball|🏈 American football|🏉 Rugby football|🎾 Tennis
+🥏 Flying disc|🎳 Bowling|🏏 Cricket game|🏑 Field hockey|🏒 Ice hockey|🥍 Lacrosse|🏓 Ping pong|🏸 Badminton
+🥊 Boxing glove|🥋 Martial arts uniform|🥅 Goal net|⛳ Flag in hole|⛸️ Ice skate|🎣 Fishing pole|🤿 Diving mask
+🎽 Running shirt|🎿 Skis|🛷 Sled|🥌 Curling stone|🎯 Bullseye|🪀 Yo-yo|🪁 Kite|🔫 Water pistol|🎱 Pool 8 ball
+🔮 Crystal ball|🪄 Magic wand|🎮 Video game|🕹️ Joystick|🎰 Slot machine|🎲 Game die|🧩 Puzzle piece|🧸 Teddy bear
+🪅 Piñata|🪩 Mirror ball|🪆 Nesting dolls|♠️ Spade suit|♥️ Heart suit|♦️ Diamond suit|♣️ Club suit|♟️ Chess pawn
+🃏 Joker|🀄 Mahjong red dragon|🎴 Flower playing cards|🎭 Performing arts|🖼️ Framed picture|🎨 Artist palette
+🧵 Thread|🪡 Sewing needle|🧶 Yarn|🪢 Knot
+`],
+  ['Objects',`
+👓 Glasses|🕶️ Sunglasses|🥽 Goggles|🥼 Lab coat|🦺 Safety vest|👔 Necktie|👕 T-shirt|👖 Jeans|🧣 Scarf|🧤 Gloves|🧥 Coat
+🧦 Socks|👗 Dress|👘 Kimono|🥻 Sari|🩱 One-piece swimsuit|🩲 Briefs|🩳 Shorts|👙 Bikini|👚 Woman’s clothes
+🪭 Folding hand fan|👛 Purse|👜 Handbag|👝 Clutch bag|🛍️ Shopping bags|🎒 Backpack|🩴 Thong sandal|👞 Man’s shoe
+👟 Running shoe|🥾 Hiking boot|🥿 Flat shoe|👠 High-heeled shoe|👡 Woman’s sandal|🩰 Ballet shoes|👢 Woman’s boot
+🪮 Hair pick|👑 Crown|👒 Woman’s hat|🎩 Top hat|🎓 Graduation cap|🧢 Billed cap|🪖 Military helmet
+⛑️ Rescue worker’s helmet|📿 Prayer beads|💄 Lipstick|💍 Ring|💎 Gem stone|🔇 Muted speaker|🔈 Speaker low volume
+🔉 Speaker medium volume|🔊 Speaker high volume|📢 Loudspeaker|📣 Megaphone|📯 Postal horn|🔔 Bell|🔕 Bell with slash
+🎼 Musical score|🎵 Musical note|🎶 Musical notes|🎙️ Studio microphone|🎚️ Level slider|🎛️ Control knobs
+🎤 Microphone|🎧 Headphone|📻 Radio|🎷 Saxophone|🪗 Accordion|🎸 Guitar|🎹 Musical keyboard|🎺 Trumpet|🎻 Violin
+🪕 Banjo|🥁 Drum|🪘 Long drum|🪇 Maracas|🪈 Flute|📱 Mobile phone|📲 Mobile phone with arrow|☎️ Telephone
+📞 Telephone receiver|📟 Pager|📠 Fax machine|🔋 Battery|🪫 Low battery|🔌 Electric plug|💻 Laptop
+🖥️ Desktop computer|🖨️ Printer|⌨️ Keyboard|🖱️ Computer mouse|🖲️ Trackball|💽 Computer disk|💾 Floppy disk
+💿 Optical disk|📀 Dvd|🧮 Abacus|🎥 Movie camera|🎞️ Film frames|📽️ Film projector|🎬 Clapper board|📺 Television
+📷 Camera|📸 Camera with flash|📹 Video camera|📼 Videocassette|🔍 Magnifying glass tilted left
+🔎 Magnifying glass tilted right|🕯️ Candle|💡 Light bulb|🔦 Flashlight|🏮 Red paper lantern|🪔 Diya lamp
+📔 Notebook with decorative cover|📕 Closed book|📖 Open book|📗 Green book|📘 Blue book|📙 Orange book|📚 Books
+📓 Notebook|📒 Ledger|📃 Page with curl|📜 Scroll|📄 Page facing up|📰 Newspaper|🗞️ Rolled-up newspaper
+📑 Bookmark tabs|🔖 Bookmark|🏷️ Label|💰 Money bag|🪙 Coin|💴 Yen banknote|💵 Dollar banknote|💶 Euro banknote
+💷 Pound banknote|💸 Money with wings|💳 Credit card|🧾 Receipt|💹 Chart increasing with yen|✉️ Envelope|📧 E-mail
+📨 Incoming envelope|📩 Envelope with arrow|📤 Outbox tray|📥 Inbox tray|📦 Package
+📫 Closed mailbox with raised flag|📪 Closed mailbox with lowered flag|📬 Open mailbox with raised flag
+📭 Open mailbox with lowered flag|📮 Postbox|🗳️ Ballot box with ballot|✏️ Pencil|✒️ Black nib|🖋️ Fountain pen
+🖊️ Pen|🖌️ Paintbrush|🖍️ Crayon|📝 Memo|💼 Briefcase|📁 File folder|📂 Open file folder|🗂️ Card index dividers
+📅 Calendar|📆 Tear-off calendar|🗒️ Spiral notepad|🗓️ Spiral calendar|📇 Card index|📈 Chart increasing
+📉 Chart decreasing|📊 Bar chart|📋 Clipboard|📌 Pushpin|📍 Round pushpin|📎 Paperclip|🖇️ Linked paperclips
+📏 Straight ruler|📐 Triangular ruler|✂️ Scissors|🗃️ Card file box|🗄️ File cabinet|🗑️ Wastebasket|🔒 Locked
+🔓 Unlocked|🔏 Locked with pen|🔐 Locked with key|🔑 Key|🗝️ Old key|🔨 Hammer|🪓 Axe|⛏️ Pick|⚒️ Hammer and pick
+🛠️ Hammer and wrench|🗡️ Dagger|⚔️ Crossed swords|💣 Bomb|🪃 Boomerang|🏹 Bow and arrow|🛡️ Shield|🪚 Carpentry saw
+🔧 Wrench|🪛 Screwdriver|🔩 Nut and bolt|⚙️ Gear|🗜️ Clamp|⚖️ Balance scale|🦯 White cane|🔗 Link|⛓️‍💥 Broken chain
+⛓️ Chains|🪝 Hook|🧰 Toolbox|🧲 Magnet|🪜 Ladder|⚗️ Alembic|🧪 Test tube|🧫 Petri dish|🧬 Dna|🔬 Microscope
+🔭 Telescope|📡 Satellite antenna|💉 Syringe|🩸 Drop of blood|💊 Pill|🩹 Adhesive bandage|🩼 Crutch|🩺 Stethoscope
+🩻 X-ray|🚪 Door|🛗 Elevator|🪞 Mirror|🪟 Window|🛏️ Bed|🛋️ Couch and lamp|🪑 Chair|🚽 Toilet|🪠 Plunger|🚿 Shower
+🛁 Bathtub|🪤 Mouse trap|🪒 Razor|🧴 Lotion bottle|🧷 Safety pin|🧹 Broom|🧺 Basket|🧻 Roll of paper|🪣 Bucket|🧼 Soap
+🫧 Bubbles|🪥 Toothbrush|🧽 Sponge|🧯 Fire extinguisher|🛒 Shopping cart|🚬 Cigarette|⚰️ Coffin|🪦 Headstone
+⚱️ Funeral urn|🧿 Nazar amulet|🪬 Hamsa|🗿 Moai|🪧 Placard|🪪 Identification card
+`],
+  ['Symbols',`
+🏧 ATM sign|🚮 Litter in bin sign|🚰 Potable water|♿ Wheelchair symbol|🚹 Men’s room|🚺 Women’s room|🚻 Restroom
+🚼 Baby symbol|🚾 Water closet|🛂 Passport control|🛃 Customs|🛄 Baggage claim|🛅 Left luggage|⚠️ Warning
+🚸 Children crossing|⛔ No entry|🚫 Prohibited|🚳 No bicycles|🚭 No smoking|🚯 No littering|🚱 Non-potable water
+🚷 No pedestrians|📵 No mobile phones|🔞 No one under eighteen|☢️ Radioactive|☣️ Biohazard|⬆️ Up arrow
+↗️ Up-right arrow|➡️ Right arrow|↘️ Down-right arrow|⬇️ Down arrow|↙️ Down-left arrow|⬅️ Left arrow
+↖️ Up-left arrow|↕️ Up-down arrow|↔️ Left-right arrow|↩️ Right arrow curving left|↪️ Left arrow curving right
+⤴️ Right arrow curving up|⤵️ Right arrow curving down|🔃 Clockwise vertical arrows
+🔄 Counterclockwise arrows button|🔙 BACK arrow|🔚 END arrow|🔛 ON! arrow|🔜 SOON arrow|🔝 TOP arrow
+🛐 Place of worship|⚛️ Atom symbol|🕉️ Om|✡️ Star of David|☸️ Wheel of dharma|☯️ Yin yang|✝️ Latin cross
+☦️ Orthodox cross|☪️ Star and crescent|☮️ Peace symbol|🕎 Menorah|🔯 Dotted six-pointed star|🪯 Khanda|♈ Aries
+♉ Taurus|♊ Gemini|♋ Cancer|♌ Leo|♍ Virgo|♎ Libra|♏ Scorpio|♐ Sagittarius|♑ Capricorn|♒ Aquarius|♓ Pisces
+⛎ Ophiuchus|🔀 Shuffle tracks button|🔁 Repeat button|🔂 Repeat single button|▶️ Play button
+⏩ Fast-forward button|⏭️ Next track button|⏯️ Play or pause button|◀️ Reverse button|⏪ Fast reverse button
+⏮️ Last track button|🔼 Upwards button|⏫ Fast up button|🔽 Downwards button|⏬ Fast down button|⏸️ Pause button
+⏹️ Stop button|⏺️ Record button|⏏️ Eject button|🎦 Cinema|🔅 Dim button|🔆 Bright button|📶 Antenna bars
+🛜 Wireless|📳 Vibration mode|📴 Mobile phone off|♀️ Female sign|♂️ Male sign|⚧️ Transgender symbol|✖️ Multiply
+➕ Plus|➖ Minus|➗ Divide|🟰 Heavy equals sign|♾️ Infinity|‼️ Double exclamation mark
+⁉️ Exclamation question mark|❓ Red question mark|❔ White question mark|❕ White exclamation mark
+❗ Red exclamation mark|〰️ Wavy dash|💱 Currency exchange|💲 Heavy dollar sign|⚕️ Medical symbol
+♻️ Recycling symbol|⚜️ Fleur-de-lis|🔱 Trident emblem|📛 Name badge|🔰 Japanese symbol for beginner
+⭕ Hollow red circle|✅ Check mark button|☑️ Check box with check|✔️ Check mark|❌ Cross mark|❎ Cross mark button
+➰ Curly loop|➿ Double curly loop|〽️ Part alternation mark|✳️ Eight-spoked asterisk|✴️ Eight-pointed star
+❇️ Sparkle|©️ Copyright|®️ Registered|™️ Trade mark|#️⃣ Keycap: #|*️⃣ Keycap: *|0️⃣ Keycap: 0|1️⃣ Keycap: 1
+2️⃣ Keycap: 2|3️⃣ Keycap: 3|4️⃣ Keycap: 4|5️⃣ Keycap: 5|6️⃣ Keycap: 6|7️⃣ Keycap: 7|8️⃣ Keycap: 8
+9️⃣ Keycap: 9|🔟 Keycap: 10|🔠 Input latin uppercase|🔡 Input latin lowercase|🔢 Input numbers|🔣 Input symbols
+🔤 Input latin letters|🅰️ A button (blood type)|🆎 AB button (blood type)|🅱️ B button (blood type)|🆑 CL button
+🆒 COOL button|🆓 FREE button|ℹ️ Information|🆔 ID button|Ⓜ️ Circled M|🆕 NEW button|🆖 NG button
+🅾️ O button (blood type)|🆗 OK button|🅿️ P button|🆘 SOS button|🆙 UP! button|🆚 VS button
+🈁 Japanese “here” button|🈂️ Japanese “service charge” button|🈷️ Japanese “monthly amount” button
+🈶 Japanese “not free of charge” button|🈯 Japanese “reserved” button|🉐 Japanese “bargain” button
+🈹 Japanese “discount” button|🈚 Japanese “free of charge” button|🈲 Japanese “prohibited” button
+🉑 Japanese “acceptable” button|🈸 Japanese “application” button|🈴 Japanese “passing grade” button
+🈳 Japanese “vacancy” button|㊗️ Japanese “congratulations” button|㊙️ Japanese “secret” button
+🈺 Japanese “open for business” button|🈵 Japanese “no vacancy” button|🔴 Red circle|🟠 Orange circle
+🟡 Yellow circle|🟢 Green circle|🔵 Blue circle|🟣 Purple circle|🟤 Brown circle|⚫ Black circle|⚪ White circle
+🟥 Red square|🟧 Orange square|🟨 Yellow square|🟩 Green square|🟦 Blue square|🟪 Purple square|🟫 Brown square
+⬛ Black large square|⬜ White large square|◼️ Black medium square|◻️ White medium square
+◾ Black medium-small square|◽ White medium-small square|▪️ Black small square|▫️ White small square
+🔶 Large orange diamond|🔷 Large blue diamond|🔸 Small orange diamond|🔹 Small blue diamond
+🔺 Red triangle pointed up|🔻 Red triangle pointed down|💠 Diamond with a dot|🔘 Radio button
+🔳 White square button|🔲 Black square button
+`],
+  ['Flags',`
+🏁 Chequered flag|🚩 Triangular flag|🎌 Crossed flags|🏴 Black flag|🏳️ White flag|🏳️‍🌈 Rainbow flag
+🏳️‍⚧️ Transgender flag|🏴‍☠️ Pirate flag|🇦🇨 Flag: Ascension Island|🇦🇩 Flag: Andorra
+🇦🇪 Flag: United Arab Emirates|🇦🇫 Flag: Afghanistan|🇦🇬 Flag: Antigua & Barbuda|🇦🇮 Flag: Anguilla
+🇦🇱 Flag: Albania|🇦🇲 Flag: Armenia|🇦🇴 Flag: Angola|🇦🇶 Flag: Antarctica|🇦🇷 Flag: Argentina
+🇦🇸 Flag: American Samoa|🇦🇹 Flag: Austria|🇦🇺 Flag: Australia|🇦🇼 Flag: Aruba|🇦🇽 Flag: Åland Islands
+🇦🇿 Flag: Azerbaijan|🇧🇦 Flag: Bosnia & Herzegovina|🇧🇧 Flag: Barbados|🇧🇩 Flag: Bangladesh|🇧🇪 Flag: Belgium
+🇧🇫 Flag: Burkina Faso|🇧🇬 Flag: Bulgaria|🇧🇭 Flag: Bahrain|🇧🇮 Flag: Burundi|🇧🇯 Flag: Benin
+🇧🇱 Flag: St. Barthélemy|🇧🇲 Flag: Bermuda|🇧🇳 Flag: Brunei|🇧🇴 Flag: Bolivia|🇧🇶 Flag: Caribbean Netherlands
+🇧🇷 Flag: Brazil|🇧🇸 Flag: Bahamas|🇧🇹 Flag: Bhutan|🇧🇻 Flag: Bouvet Island|🇧🇼 Flag: Botswana|🇧🇾 Flag: Belarus
+🇧🇿 Flag: Belize|🇨🇦 Flag: Canada|🇨🇨 Flag: Cocos (Keeling) Islands|🇨🇩 Flag: Congo - Kinshasa
+🇨🇫 Flag: Central African Republic|🇨🇬 Flag: Congo - Brazzaville|🇨🇭 Flag: Switzerland|🇨🇮 Flag: Côte d’Ivoire
+🇨🇰 Flag: Cook Islands|🇨🇱 Flag: Chile|🇨🇲 Flag: Cameroon|🇨🇳 Flag: China|🇨🇴 Flag: Colombia
+🇨🇵 Flag: Clipperton Island|🇨🇷 Flag: Costa Rica|🇨🇺 Flag: Cuba|🇨🇻 Flag: Cape Verde|🇨🇼 Flag: Curaçao
+🇨🇽 Flag: Christmas Island|🇨🇾 Flag: Cyprus|🇨🇿 Flag: Czechia|🇩🇪 Flag: Germany|🇩🇬 Flag: Diego Garcia
+🇩🇯 Flag: Djibouti|🇩🇰 Flag: Denmark|🇩🇲 Flag: Dominica|🇩🇴 Flag: Dominican Republic|🇩🇿 Flag: Algeria
+🇪🇦 Flag: Ceuta & Melilla|🇪🇨 Flag: Ecuador|🇪🇪 Flag: Estonia|🇪🇬 Flag: Egypt|🇪🇭 Flag: Western Sahara
+🇪🇷 Flag: Eritrea|🇪🇸 Flag: Spain|🇪🇹 Flag: Ethiopia|🇪🇺 Flag: European Union|🇫🇮 Flag: Finland|🇫🇯 Flag: Fiji
+🇫🇰 Flag: Falkland Islands|🇫🇲 Flag: Micronesia|🇫🇴 Flag: Faroe Islands|🇫🇷 Flag: France|🇬🇦 Flag: Gabon
+🇬🇧 Flag: United Kingdom|🇬🇩 Flag: Grenada|🇬🇪 Flag: Georgia|🇬🇫 Flag: French Guiana|🇬🇬 Flag: Guernsey
+🇬🇭 Flag: Ghana|🇬🇮 Flag: Gibraltar|🇬🇱 Flag: Greenland|🇬🇲 Flag: Gambia|🇬🇳 Flag: Guinea|🇬🇵 Flag: Guadeloupe
+🇬🇶 Flag: Equatorial Guinea|🇬🇷 Flag: Greece|🇬🇸 Flag: South Georgia & South Sandwich Islands|🇬🇹 Flag: Guatemala
+🇬🇺 Flag: Guam|🇬🇼 Flag: Guinea-Bissau|🇬🇾 Flag: Guyana|🇭🇰 Flag: Hong Kong SAR China
+🇭🇲 Flag: Heard & McDonald Islands|🇭🇳 Flag: Honduras|🇭🇷 Flag: Croatia|🇭🇹 Flag: Haiti|🇭🇺 Flag: Hungary
+🇮🇨 Flag: Canary Islands|🇮🇩 Flag: Indonesia|🇮🇪 Flag: Ireland|🇮🇱 Flag: Israel|🇮🇲 Flag: Isle of Man
+🇮🇳 Flag: India|🇮🇴 Flag: British Indian Ocean Territory|🇮🇶 Flag: Iraq|🇮🇷 Flag: Iran|🇮🇸 Flag: Iceland
+🇮🇹 Flag: Italy|🇯🇪 Flag: Jersey|🇯🇲 Flag: Jamaica|🇯🇴 Flag: Jordan|🇯🇵 Flag: Japan|🇰🇪 Flag: Kenya
+🇰🇬 Flag: Kyrgyzstan|🇰🇭 Flag: Cambodia|🇰🇮 Flag: Kiribati|🇰🇲 Flag: Comoros|🇰🇳 Flag: St. Kitts & Nevis
+🇰🇵 Flag: North Korea|🇰🇷 Flag: South Korea|🇰🇼 Flag: Kuwait|🇰🇾 Flag: Cayman Islands|🇰🇿 Flag: Kazakhstan
+🇱🇦 Flag: Laos|🇱🇧 Flag: Lebanon|🇱🇨 Flag: St. Lucia|🇱🇮 Flag: Liechtenstein|🇱🇰 Flag: Sri Lanka|🇱🇷 Flag: Liberia
+🇱🇸 Flag: Lesotho|🇱🇹 Flag: Lithuania|🇱🇺 Flag: Luxembourg|🇱🇻 Flag: Latvia|🇱🇾 Flag: Libya|🇲🇦 Flag: Morocco
+🇲🇨 Flag: Monaco|🇲🇩 Flag: Moldova|🇲🇪 Flag: Montenegro|🇲🇫 Flag: St. Martin|🇲🇬 Flag: Madagascar
+🇲🇭 Flag: Marshall Islands|🇲🇰 Flag: North Macedonia|🇲🇱 Flag: Mali|🇲🇲 Flag: Myanmar (Burma)|🇲🇳 Flag: Mongolia
+🇲🇴 Flag: Macao SAR China|🇲🇵 Flag: Northern Mariana Islands|🇲🇶 Flag: Martinique|🇲🇷 Flag: Mauritania
+🇲🇸 Flag: Montserrat|🇲🇹 Flag: Malta|🇲🇺 Flag: Mauritius|🇲🇻 Flag: Maldives|🇲🇼 Flag: Malawi|🇲🇽 Flag: Mexico
+🇲🇾 Flag: Malaysia|🇲🇿 Flag: Mozambique|🇳🇦 Flag: Namibia|🇳🇨 Flag: New Caledonia|🇳🇪 Flag: Niger
+🇳🇫 Flag: Norfolk Island|🇳🇬 Flag: Nigeria|🇳🇮 Flag: Nicaragua|🇳🇱 Flag: Netherlands|🇳🇴 Flag: Norway
+🇳🇵 Flag: Nepal|🇳🇷 Flag: Nauru|🇳🇺 Flag: Niue|🇳🇿 Flag: New Zealand|🇴🇲 Flag: Oman|🇵🇦 Flag: Panama|🇵🇪 Flag: Peru
+🇵🇫 Flag: French Polynesia|🇵🇬 Flag: Papua New Guinea|🇵🇭 Flag: Philippines|🇵🇰 Flag: Pakistan|🇵🇱 Flag: Poland
+🇵🇲 Flag: St. Pierre & Miquelon|🇵🇳 Flag: Pitcairn Islands|🇵🇷 Flag: Puerto Rico|🇵🇸 Flag: Palestinian Territories
+🇵🇹 Flag: Portugal|🇵🇼 Flag: Palau|🇵🇾 Flag: Paraguay|🇶🇦 Flag: Qatar|🇷🇪 Flag: Réunion|🇷🇴 Flag: Romania
+🇷🇸 Flag: Serbia|🇷🇺 Flag: Russia|🇷🇼 Flag: Rwanda|🇸🇦 Flag: Saudi Arabia|🇸🇧 Flag: Solomon Islands
+🇸🇨 Flag: Seychelles|🇸🇩 Flag: Sudan|🇸🇪 Flag: Sweden|🇸🇬 Flag: Singapore|🇸🇭 Flag: St. Helena|🇸🇮 Flag: Slovenia
+🇸🇯 Flag: Svalbard & Jan Mayen|🇸🇰 Flag: Slovakia|🇸🇱 Flag: Sierra Leone|🇸🇲 Flag: San Marino|🇸🇳 Flag: Senegal
+🇸🇴 Flag: Somalia|🇸🇷 Flag: Suriname|🇸🇸 Flag: South Sudan|🇸🇹 Flag: São Tomé & Príncipe|🇸🇻 Flag: El Salvador
+🇸🇽 Flag: Sint Maarten|🇸🇾 Flag: Syria|🇸🇿 Flag: Eswatini|🇹🇦 Flag: Tristan da Cunha
+🇹🇨 Flag: Turks & Caicos Islands|🇹🇩 Flag: Chad|🇹🇫 Flag: French Southern Territories|🇹🇬 Flag: Togo
+🇹🇭 Flag: Thailand|🇹🇯 Flag: Tajikistan|🇹🇰 Flag: Tokelau|🇹🇱 Flag: Timor-Leste|🇹🇲 Flag: Turkmenistan
+🇹🇳 Flag: Tunisia|🇹🇴 Flag: Tonga|🇹🇷 Flag: Türkiye|🇹🇹 Flag: Trinidad & Tobago|🇹🇻 Flag: Tuvalu|🇹🇼 Flag: Taiwan
+🇹🇿 Flag: Tanzania|🇺🇦 Flag: Ukraine|🇺🇬 Flag: Uganda|🇺🇲 Flag: U.S. Outlying Islands|🇺🇳 Flag: United Nations
+🇺🇸 Flag: United States|🇺🇾 Flag: Uruguay|🇺🇿 Flag: Uzbekistan|🇻🇦 Flag: Vatican City
+🇻🇨 Flag: St. Vincent & Grenadines|🇻🇪 Flag: Venezuela|🇻🇬 Flag: British Virgin Islands
+🇻🇮 Flag: U.S. Virgin Islands|🇻🇳 Flag: Vietnam|🇻🇺 Flag: Vanuatu|🇼🇫 Flag: Wallis & Futuna|🇼🇸 Flag: Samoa
+🇽🇰 Flag: Kosovo|🇾🇪 Flag: Yemen|🇾🇹 Flag: Mayotte|🇿🇦 Flag: South Africa|🇿🇲 Flag: Zambia|🇿🇼 Flag: Zimbabwe
+🏴󠁧󠁢󠁥󠁮󠁧󠁿 Flag: England|🏴󠁧󠁢󠁳󠁣󠁴󠁿 Flag: Scotland|🏴󠁧󠁢󠁷󠁬󠁳󠁿 Flag: Wales
+`],
+];

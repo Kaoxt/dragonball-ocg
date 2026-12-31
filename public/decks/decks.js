@@ -1,5 +1,5 @@
 import {setupLibrary} from './library.js?v=20261231-menu';
-import {setupDeckTools} from './deck-tools.js?v=20261231-menu';
+import {setupDeckTools} from './deck-tools.js?v=20261231-share';
 import {renderGatefoldDetail, renderPersonalityRules} from '../cards/gatefold-detail.js';
 import {gatefoldPair, gatefoldLabel, gatefoldStackError} from '../cards/gatefolds.js';
 import {cardViewImage,isLandscapeCard,thumbnailLayout} from '../cards/card-view.js';

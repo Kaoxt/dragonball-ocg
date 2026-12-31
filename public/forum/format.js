@@ -18,10 +18,13 @@ const webLink = (url, label) => '<a href="' + esc(url.href) + '" target="_blank"
 // Scan the remaining plain text only. A NUL delimits an existing rich-text
 // token, so code, mentions, uploads and explicit links stay intact.
 function linkWebAddresses(text, keep) {
-  const addresses = /(^|[\s([{"'<“‘])(\*{1,2}|\+\+)?((?:https?:\/\/|www\.)[^\s\0<>"`]+)/gi;
+  const addresses = /(^|[\s([{"'<“‘\]])(\*{1,2}|\+\+)?((?:https?:\/\/|www\.)[^\s\0<>"`]+)/gi;
   return text.replace(addresses, (match, before, marker = '', raw) => {
     // Leave sentence punctuation and unpaired closers outside the link,
     // preserving balanced parentheses in paths and brackets in IPv6 hosts.
+    const stop = raw.search(/\[\/(?:color|size|highlight|align|font|sup|sub|s)\]/);
+    const suffix = stop < 0 ? '' : raw.slice(stop);
+    if (stop >= 0) raw = raw.slice(0, stop);
     const balance = [0, 0, 0];
     for (const char of raw) {
       const open = '([{'.indexOf(char), close = ')]}'.indexOf(char);
@@ -42,16 +45,14 @@ function linkWebAddresses(text, keep) {
     try {
       const parsed = new URL(href);
       if (parsed.username || parsed.password) return match;
-      return before + marker + keep(webLink(parsed, label)) + raw.slice(end);
+      return before + marker + keep(webLink(parsed, label)) + raw.slice(end) + suffix;
     } catch { return match; }
   });
 }
 
 // Protect whole code spans, selected mentions and links before formatting.
 // The scan can cross lines and requires matching backtick-run lengths.
-function tokenizeInline(value) {
-  const original = String(value).replace(/\u0000/g, '');
-  const tokens = [];
+function tokenizeInline(original, tokens) {
   const keep = html => '\u0000' + (tokens.push(html) - 1) + '\u0000';
   const pattern = new RegExp('(`+)|!\\[([^\\]\\n]{0,160})\\]\\((' + IMAGE_PATH + ')\\)|' + MENTION + '|\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^\\s<>]+|\\/forums\\/#?topic\\/[1-9]\\d{0,14}(?:\\?reply=[1-9]\\d{0,14})?)\\)', 'gi');
   let text = '', cursor = 0, match;
@@ -80,144 +81,222 @@ function tokenizeInline(value) {
         if (url.startsWith('/')) {
           replacement = keep('<a href="' + esc(url.replace('/#topic/','/topic/')) + '">' + esc(linkLabel) + '</a>');
         } else {
-          replacement = keep(webLink(new URL(url), linkLabel));
+          const parsed = new URL(url);
+          if (!parsed.username && !parsed.password) replacement = keep(webLink(parsed, linkLabel));
         }
       } catch { replacement = linkLabel; }
     }
     text += replacement;
     cursor = pattern.lastIndex;
   }
-  return { text: linkWebAddresses(text + original.slice(cursor), keep), tokens };
+  return linkWebAddresses(text + original.slice(cursor), keep);
 }
 
-const formatInline = (text, tokens) => esc(text)
-  .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-  .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-  .replace(/\+\+([^+\n]+)\+\+/g, '<u>$1</u>')
-  .replace(/\u0000(\d+)\u0000/g, (_, n) => tokens[Number(n)] || '');
-
-// Private messages share the forum's escaped inline syntax. The extra controls
-// emit only named styles. Never turn message text into CSS or arbitrary HTML.
+// The toolbar and renderer share this closed vocabulary. Never put user
+// input into a style declaration, attribute name or HTML tag.
+const colors = Object.freeze(['default', 'faint', 'prominent', 'red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet']);
 export const messageStyles = Object.freeze({
-  size: Object.freeze(['small', 'normal', 'large', 'larger']),
-  color: Object.freeze(['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'white'])
+  size: Object.freeze(['80', '90', '100', '125', '150', '175', '200']),
+  color: colors,
+  highlight: colors,
+  font: Object.freeze(['arial', 'arial-black', 'baskerville', 'comic', 'courier', 'georgia', 'impact', 'times', 'trebuchet', 'verdana']),
+  align: Object.freeze(['left', 'center', 'right', 'justify'])
 });
+export const legacyStyles = Object.freeze({
+  size: Object.freeze(['small', 'normal', 'large', 'larger']),
+  color: Object.freeze(['purple', 'pink', 'white'])
+});
+const emphasis = {'**': 'strong', '*': 'em', '++': 'u'};
+const alignment = value => value ? ' class="pm-align-' + value + '"' : '';
+const restore = (value, tokens) => esc(value).replace(/\0(\d+)\0/g, (_, n) => tokens[n] || '');
 
-function messageInline(text, tokens) {
-  const parts = [];
-  const pattern = /\[(size|color)=([a-z]{3,8})\]|\[\/(size|color)\]/g;
-  // Mark matched pairs before adding tags. Unbalanced markup stays literal.
+// Match both kinds of toolbar delimiters together. A crossed or incomplete
+// pair never emits an orphaned HTML tag. Code, links, mentions and uploads
+// have already been replaced by opaque references.
+function formatLines(lines, tokens) {
   const stack = [];
-  for (const match of text.matchAll(pattern)) {
-    const [, kind, value, close] = match;
-    if (kind && messageStyles[kind].includes(value)) stack.push(match);
-    else if (close && stack.at(-1)?.[1] === close) {
-      const open = stack.pop();
-      parts.push([open, '<span class="pm-' + open[1] + '-' + open[2] + '">'], [match, '</span>']);
-    }
-  }
-  let cursor = 0, marked = '';
-  for (const [match, tag] of parts.sort((a,b) => a[0].index - b[0].index)) {
-    marked += text.slice(cursor, match.index) + '\u0000' + (tokens.push(tag)-1) + '\u0000';
-    cursor = match.index + match[0].length;
-  }
-  return formatInline(marked + text.slice(cursor), tokens);
-}
-
-function renderText(lines, message = false) {
-  const inline = message ? messageInline : formatInline;
-  let html = '', group = [], quote = false;
-  const flush = () => {
-    if (!group.length) return;
-    const { text, tokens } = tokenizeInline(group.join('\n'));
-    // Consecutive quoted lines form one quotation, including its attribution.
-    if (quote) {
-      html += '<blockquote>' + text.split('\n').map(line => inline(line, tokens)).join('<br>') + '</blockquote>';
-      group = [];
-      return;
-    }
-    let list = '';
-    const close = () => { if (list) { html += '</' + list + '>'; list = ''; } };
-    for (const line of text.split('\n')) {
-      const bullet = line.match(/^\s*[-*] (.*)$/), number = line.match(/^\s*\d+\. (.*)$/), kind = bullet ? 'ul' : number ? 'ol' : '';
+  const pattern = /\[(size|color|highlight|font|align)=([a-z0-9-]{1,12})\]|\[(s|sup|sub)\]|\[\/(size|color|highlight|font|align|s|sup|sub)\]|\*{1,6}|\+\+/g;
+  for (const line of lines) {
+    line.marks = [];
+    const open = (kind, value, start, end) => {
+      const tag = emphasis[kind] || kind;
+      const mark = {kind, value, start, end, opening: true,
+        html: kind === 'align' ? '' : value ? '<span class="pm-' + kind + '-' + value + '">' : '<' + tag + '>',
+        close: kind === 'align' ? '' : value ? '</span>' : '</' + tag + '>'};
+      stack.push(mark);
+      line.marks.push(mark);
+    };
+    const close = (kind, start, end) => {
+      if (stack.at(-1)?.kind !== kind) return;
+      const mark = stack.pop();
+      // Limit expansion when an entire multiline post has been wrapped
+      // many times. Keep excessive wrappers as literal text.
+      if (stack.length >= 16) return;
+      mark.matched = true;
+      line.marks.push({kind, start, end, matched: true, html: mark.close});
+    };
+    for (const match of line.text.matchAll(pattern)) {
+      const [raw, kind, value, simple, closing] = match;
+      let start = match.index;
+      const end = start + raw.length;
+      if (escapedAt(line.text, start)) continue;
       if (kind) {
-        if (list !== kind) { close(); list = kind; html += '<' + kind + '>'; }
-        html += '<li>' + inline((bullet || number)[1], tokens) + '</li>';
-      } else {
-        close();
-        const heading = message && line.match(/^(#{2,6}) (.+)$/);
-        if (heading) {
-          const tag = 'h' + heading[1].length;
-          html += '<' + tag + '>' + inline(heading[2], tokens) + '</' + tag + '>';
-        } else if (message && line === '---') html += '<hr>';
-        else html += line ? '<div>' + inline(line, tokens) + '</div>' : '<br>';
+        if (messageStyles[kind].includes(value) || legacyStyles[kind]?.includes(value)) open(kind, value, start, end);
+      } else if (simple) open(simple, '', start, end);
+      else if (closing) close(closing, start, end);
+      else {
+        // Preserve spaces selected along with words. A leading "* " is
+        // still a list bullet, and a standalone marker can wrap a paragraph.
+        const standalone = start === 0 && end === line.text.length;
+        const canClose = standalone || start > 0 && (!/\s/.test(line.text[start-1]) ||
+          raw.length > 3 || end === line.text.length || /\s|\[/.test(line.text[end]));
+        const canOpen = standalone || end < line.text.length && (raw !== '*' || !/\s/.test(line.text[end]));
+        while (start < end) {
+          const top = stack.at(-1)?.kind;
+          const rest = line.text.slice(start, end);
+          if (canClose && top && rest.startsWith(top)) {
+            close(top, start, start + top.length);
+            start += top.length;
+          } else if (canOpen) {
+            // "***both** italic*" and "***both* bold**" start identically.
+            const marker = rest === '***' && /^[^*]*\*\*(?!\*)/.test(line.text.slice(end)) ? '*' : rest.slice(0, 2);
+            open(marker, '', start, start + marker.length);
+            start += marker.length;
+          } else break;
+        }
       }
     }
-    close();
-    group = [];
-  };
-  for (const line of lines) {
-    const quoted = /^\s*>/.test(line);
-    if (quoted !== quote) { flush(); quote = quoted; }
-    group.push(quoted ? line.replace(/^\s*> ?/, '') : line);
   }
-  flush();
-  return html;
+  // Close and reopen styles at each block boundary. Never span two list
+  // items or headings with one inline element.
+  const active = [];
+  for (const row of lines) {
+    row.align = active.findLast(mark => mark.kind === 'align')?.value;
+    const prefix = active.map(mark => mark.html).join('');
+    let text = '', cursor = 0, content = false;
+    for (const mark of row.marks) {
+      if (!mark.matched) continue;
+      if (mark.start > cursor) content = true;
+      text += row.text.slice(cursor, mark.start);
+      cursor = mark.end;
+      if (mark.kind === 'align') {
+        if (mark.opening) row.align = mark.value;
+      } else text += '\0' + (tokens.push(mark.html) - 1) + '\0';
+      if (mark.opening) active.push(mark);
+      else active.pop();
+    }
+    if (cursor && !content && cursor === row.text.length) row.skip = true;
+    row.text = text + row.text.slice(cursor);
+    const suffix = active.slice().reverse().map(mark => mark.close).join('');
+    row.inline = value => prefix + restore(value, tokens) + suffix;
+  }
+  return lines;
 }
 
-function messageBlock(kind, lines) {
-  if (kind === 'table') {
-    const rows = lines.map(line => line.split('|'));
-    const row = (cells, tag) => '<tr>' + cells.map(cell => {
-      const {text,tokens} = tokenizeInline(cell.trim());
-      return '<' + tag + '>' + messageInline(text,tokens) + '</' + tag + '>';
-    }).join('') + '</tr>';
-    return '<div class="pm-table"><table><thead>' + row(rows[0] || [],'th') + '</thead><tbody>' +
-      rows.slice(1).map(cells => row(cells,'td')).join('') + '</tbody></table></div>';
+function renderText(lines, tokens) {
+  let html = '', list = '', quote = false;
+  const close = () => { if (list) { html += '</' + list + '>'; list = ''; } };
+  for (const {text, inline, quoted, code, align, skip} of formatLines(lines, tokens)) {
+    if (skip) continue;
+    const attrs = alignment(align);
+    if (quoted) {
+      close();
+      html += quote ? '<br>' : '<blockquote>';
+      html += align ? '<div' + attrs + '>' + inline(text) + '</div>' : inline(text);
+      quote = true;
+      continue;
+    }
+    if (quote) { html += '</blockquote>'; quote = false; }
+    const bullet = text.match(/^\s*[-*] (.*)$/), number = text.match(/^\s*\d+\. (.*)$/), kind = bullet ? 'ul' : number ? 'ol' : '';
+    if (kind) {
+      if (list !== kind) { close(); list = kind; html += '<' + kind + '>'; }
+      html += '<li' + attrs + '>' + inline((bullet || number)[1]) + '</li>';
+    } else {
+      close();
+      const heading = text.match(/^(#{1,6}) (.+)$/);
+      if (code) html += code;
+      else if (heading) {
+        const tag = 'h' + heading[1].length;
+        html += '<' + tag + attrs + '>' + inline(heading[2]) + '</' + tag + '>';
+      } else if (text === '---') html += '<hr>';
+      else html += text ? '<div' + attrs + '>' + inline(text) + '</div>' : '<br>';
+    }
   }
-  const content = renderText(lines, true);
+  close();
+  return html + (quote ? '</blockquote>' : '');
+}
+
+function messageBlock(kind, lines, tokens) {
+  if (kind === 'table') {
+    const row = (line, tag) => '<tr>' + line.text.split('|').map(text => {
+      const cell = formatLines([{text: text.trim()}], tokens)[0];
+      return '<' + tag + alignment(cell.align) + '>' + (line.code || cell.inline(cell.text)) + '</' + tag + '>';
+    }).join('') + '</tr>';
+    return '<div class="pm-table"><table><thead>' + (lines.length ? row(lines[0],'th') : '') + '</thead><tbody>' +
+      lines.slice(1).map(line => row(line,'td')).join('') + '</tbody></table></div>';
+  }
+  const content = renderText(lines, tokens);
   return kind === 'box' ? '<div class="pm-box">' + content + '</div>'
     : '<details class="pm-spoiler"><summary>Spoiler</summary>' + content + '</details>';
 }
 
-function renderContent(value, message) {
-  const lines = String(value ?? '').replace(/\r\n?/g, '\n').split('\n');
-  let html = '', pending = [], code = null, fence = '', fenceLength = 0;
-  let block = '';
-  for (const line of lines) {
-    if (block) {
-      if (line === '[/' + block + ']') {
-        html += messageBlock(block,pending);
-        pending = [];
-        block = '';
-      } else pending.push(line);
-      continue;
-    }
+// Protect literal content before looking for block markers. A table separator
+// or a line reading "[/box]" inside code must not split or close the block.
+function tokenizeLines(value, tokens) {
+  const lines = [], pending = [];
+  let quoted = false, code = null, fence = '', fenceLength = 0;
+  const flush = () => {
+    if (!pending.length) return;
+    const text = tokenizeInline(pending.join('\n'), tokens);
+    for (const part of text.split('\n')) lines.push({text: part, quoted});
+    pending.length = 0;
+  };
+  const endCode = () => {
+    lines.push({text:'',code:'<pre><code>' + esc(code.join('\n')) + '</code></pre>'});
+    code = null;
+  };
+  for (const line of String(value ?? '').replace(/\0/g, '\uFFFD').replace(/\r\n?/g, '\n').split('\n')) {
     const marker = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
     if (code !== null) {
-      if (marker && marker[1][0] === fence && marker[1].length >= fenceLength && !marker[2].trim()) {
-        html += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
-        code = null;
-      } else code.push(line);
+      if (marker && marker[1][0] === fence && marker[1].length >= fenceLength && !marker[2].trim()) endCode();
+      else code.push(line);
     } else if (marker) {
-      html += renderText(pending, message);
-      pending = [];
+      flush();
       code = [];
       fence = marker[1][0];
       fenceLength = marker[1].length;
-    } else if (message && /^\[(box|spoiler|table)\]$/.test(line)) {
-      html += renderText(pending, true);
-      pending = [];
-      block = line.slice(1,-1);
-    } else pending.push(line);
+    } else {
+      const quote = /^\s*>/.test(line);
+      if (quoted !== quote) { flush(); quoted = quote; }
+      pending.push(quoted ? line.replace(/^\s*> ?/, '') : line);
+    }
   }
-  if (code !== null) html += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
-  if (block) pending.unshift('[' + block + ']');
-  return html + renderText(pending, message);
+  if (code !== null) endCode();
+  flush();
+  return lines;
 }
 
-function render(value) { return renderContent(value, false); }
-export function renderMessage(value) { return renderContent(value, true); }
+function render(value) {
+  const tokens = [];
+  let html = '', pending = [], block = '';
+  for (const line of tokenizeLines(value, tokens)) {
+    if (block) {
+      if (!line.quoted && line.text === '[/' + block + ']') {
+        html += messageBlock(block, pending, tokens);
+        pending = [];
+        block = '';
+      } else pending.push(line);
+    } else if (!line.quoted && /^\[(box|spoiler|table)\]$/.test(line.text)) {
+      html += renderText(pending, tokens);
+      pending = [];
+      block = line.text.slice(1,-1);
+    } else pending.push(line);
+  }
+  if (block) pending.unshift({text:'[' + block + ']'});
+  return html + renderText(pending, tokens);
+}
+
+export { render as renderMessage };
 
 export { esc, render, plainMentions, memberIdPattern, IMAGE_PATH, MENTION, escapedAt };
 

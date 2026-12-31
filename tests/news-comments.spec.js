@@ -227,7 +227,9 @@ test('an article and its forum topic read and write the same replies',async({pag
   await firstPost.getByRole('button',{name:'Quote',exact:true}).click();
   await expect(quotes).toHaveCount(2);
   await expect(reply).toHaveValue('Quoted from Forums');
-  await expect(page.locator('.forum-editor-tools').getByRole('button',{name:'Quote',exact:true})).toBeVisible();
+  await page.locator('.forum-editor-tools').getByRole('button',{name:'Insert',exact:true}).click();
+  await expect(page.locator('.pm-format-panel').getByRole('button',{name:'Quote',exact:true})).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Submit Reply'}).click();
   const forumReply=page.locator('#reply-4');
   await expect(forumReply).toContainText('Quoted from Forums');

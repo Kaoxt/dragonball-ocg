@@ -84,13 +84,9 @@
     if (!form) return;
     if (window.DragonForumEditor) { window.DragonForumEditor.attach(form); return; }
     if (!editorLoading) {
-      editorLoading = new Promise((resolve,reject) => {
-        const script=document.createElement('script');
-        script.src='/forum/editor.js?v='+encodeURIComponent(new URL(forumURL).searchParams.get('v') || 'community');
-        script.onload=resolve;
-        script.onerror=()=>{ script.remove(); reject(new Error('Formatting tools could not load.')); };
-        document.head.append(script);
-      }).finally(()=>{ editorLoading=null; });
+      editorLoading = import('./editor.js?v=' + encodeURIComponent(pageKey || 'community'))
+        .then(({createEditor}) => { window.DragonForumEditor = createEditor(window); })
+        .finally(() => { editorLoading = null; });
     }
     return editorLoading.then(()=>{
       if (form.isConnected) window.DragonForumEditor.attach(form);
@@ -151,7 +147,7 @@
       manage+=deleteButton(post,d,kind);
     }
     return `<details class="forum-post-actions"><summary aria-label="Post actions" title="Post actions"><span class="forum-action-icon" aria-hidden="true"></span></summary>
-      <div class="forum-action-menu" role="group" aria-label="Post actions">${kind==='topic'?reportActions(d):''}${report}<button type="button" data-share="${kind}" data-id="${post.id}">Share this post</button>${edit}${manage}</div></details>`;
+      <div class="forum-action-menu" role="group" aria-label="Post actions">${kind==='topic'?reportActions(d):''}${report}<button type="button" data-share="${kind}" data-id="${post.id}">${shareIcon}Share this post</button>${edit}${manage}</div></details>`;
   };
   const menuSelector='.forum-post-actions, .forum-sort';
   function closeMenus(except=null){root.querySelectorAll(menuSelector).forEach(menu=>{if(menu.open&&menu!==except)menu.open=false;});}
@@ -657,15 +653,19 @@
   const deckIcon=topicIcon('<rect x="7" y="3" width="14" height="17" rx="2"/><path d="M3 7v12a3 3 0 0 0 3 3h10M11 11.5h6M14 8.5v6"/>');
   const alertIcon=topicIcon('<path stroke="#fff" d="M10.3 4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3ZM12 9v4m0 3.6v.1"/>');
   const replyIcon=topicIcon('<path fill="currentColor" stroke="none" d="M10.8 3a1 1 0 0 0-1.1.2l-8 7a1 1 0 0 0 0 1.6l8 7A1 1 0 0 0 11.4 18v-4c5.2 0 8.3 1.6 10.1 6.3.3.8 1.5.6 1.5-.3C23 12 19.8 7.5 11.4 7V4a1 1 0 0 0-.6-1Z"/>');
-  const shareIcon=topicIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-3.8m-6 6.8 6 3.8"/>');
+  const shareIcon=topicIcon('<g stroke="none" fill="currentColor"><circle cx="18" cy="5" r="4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="19" r="4"/></g><path d="M6 12 18 5M6 12l12 7" fill="none" stroke="currentColor" stroke-width="2.75"/>');
   const followIcon=topicIcon('<path d="M12 2v2m6 6a6 6 0 0 0-12 0c0 4-1 6-2 7h16c-1-1-2-3-2-7ZM10 20q2 3 4 0"/>');
   function followButton(kind,d,state,suffix=''){
     const disabled=state.hidden||d.authenticated&&!d.canPost;
-    return `<button type="button" id="follow-${kind}${suffix}" class="forum-follow-control" aria-pressed="${!!state.following}"
+    const count=Number(state.follower_count)||'';
+    const control=`<button type="button" id="follow-${kind}${suffix}" class="forum-follow-control" aria-pressed="${!!state.following}"
       ${d.authenticated?'aria-haspopup="dialog" aria-expanded="false"':'title="Sign in to follow"'} ${disabled?'disabled':''}>
       ${newsPage?'':followIcon}<span data-follow-label>${state.following?'Following':'Follow'}</span>
-      <span class="forum-follow-count" title="Followers">${Number(state.follower_count)||''}</span>
+      ${newsPage?`<span class="forum-follow-count" title="Followers">${count}</span>`:''}
     </button>`;
+    if(newsPage)return control;
+    return `<span class="forum-follow-group">${control}<button type="button" class="forum-follow-count"
+      aria-haspopup="dialog" aria-expanded="false" title="Who follows this" aria-label="Who follows this">${count}</button></span>`;
   }
   function topicDate(value,prefix=''){
     const full=date(value);

@@ -219,7 +219,9 @@ test('members can submit a public bug report with the usual editor on mobile',as
   await expect(report.locator('svg path')).toHaveCSS('stroke','rgb(255, 255, 255)');
   await report.click();
   const form=page.locator('#new-topic-form');
+  await form.getByRole('button',{name:'More formatting'}).click();
   await expect(form.getByRole('button',{name:'Preview'})).toBeVisible();
+  await page.keyboard.press('Escape');
   await form.getByLabel('Issue summary').fill('Draw animation repeats');
   await form.getByLabel('What happened?').fill('The hand appeared twice.');
   await form.getByRole('button',{name:'Submit report'}).click();

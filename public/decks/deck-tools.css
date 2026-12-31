@@ -1,4 +1,5 @@
 /* The builder and read-only deck view share a single Tools menu. */
+.deck-builder #tile-share svg {margin-inline-end:8px;vertical-align:middle}
 .deck-builder .shared-actions {display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
 .deck-builder .shared-actions .pd-back {margin:0}
 .deck-builder #deck-workspace .action-menu summary {

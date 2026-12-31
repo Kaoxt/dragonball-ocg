@@ -839,7 +839,7 @@ export async function renderMessenger(root,params,current,quotes){
     return loadList();
   }
   if(member){
-    // Phones only fetch the conversation. Populate the sidebar if the
+    // Single-pane layouts only fetch the conversation. Populate the sidebar if the
     // window subsequently expands, without replacing the active editor.
     if(sidebar.getClientRects().length)loadList();
     else{

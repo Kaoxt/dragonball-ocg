@@ -1,4 +1,4 @@
-import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
+import {followPreferences, followState, followerPage, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
 import {canReopenIssue, issueCategoryFlag, issueReportIds, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
 import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForumMember } from './forum-permissions.js';
@@ -201,6 +201,7 @@ function listQuery(q,session,me,admin,lastLogin){
 }
 export const onRequestGet = context => forumHandle(context,false,async({db,session,admin,reply})=>{
   const q=new URL(context.request.url).searchParams,view=q.get('view')||'list',current=page(q.get('page')),offset=(current-1)*20;
+  if(view==='followers')return reply(followerPage(db,q.get('scope'),id(q.get('id')),current,memberSelect,paginate));
   // Only the public news surfaces need to run the idempotent historical import.
   const isNews=['news','latestNews','newsTopic','newsLegacy'].includes(view);
   const legacyId=isNews?await importLegacyNews(db):null;
@@ -584,8 +585,8 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       const postId=result.meta.last_row_id;
       if(kind==='topic'&&data.followTopic){
         const {frequency,publicly}=followPreferences(db,member);
-        db.prepare('INSERT INTO forum_follows(topic_id,member_id,frequency,publicly) VALUES(?,?,?,?)')
-          .bind(postId,member.id,frequency,+publicly).run();
+        db.prepare('INSERT INTO forum_follows(topic_id,member_id,frequency,publicly,followed_at) VALUES(?,?,?,?,?)')
+          .bind(postId,member.id,frequency,+publicly,publicly?now:null).run();
       }
       mentionInsert(db,{kind,postId,actorId:member.id,recipients,quoted,createdAt:now})?.run();
       recordFollows(db,kind,postId,member.id,parentId || postId,now);

@@ -1,14 +1,15 @@
-(() => {
-  'use strict';
+import {formattingTools} from './editor-tools.js?v=20261231-shared-editor';
 
-  const { render, renderMessage, messageStyles, plainMentions, memberIdPattern, IMAGE_PATH, MENTION, escapedAt } = window.DragonForumFormat;
+export function createEditor(window, tools = formattingTools) {
+  const {document, setTimeout, clearTimeout} = window;
+  const {render, plainMentions, memberIdPattern, IMAGE_PATH, MENTION, escapedAt} = window.DragonForumFormat;
   const icons = {
     'Paragraph style': '<path d="M13 4v16m5-16v16M20 4H9a5 5 0 0 0 0 10h4" stroke-width="2.4"/><path d="M13 4H9a5 5 0 0 0 0 10h4Z" fill="currentColor"/>',
     Insert: '<path fill-rule="evenodd" fill="currentColor" stroke="none" d="M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22Zm-1 5v5H6v2h5v5h2v-5h5v-2h-5V6Z"/>',
     'Font size': '<path d="M2 7V4h12v3m-6-3v16m-3 0h6m8-16v16m-3-13 3-3 3 3m-6 10 3 3 3-3"/>',
-    'Text color': '<path d="M2 17 8 3l6 14M4 13h8M2 21h12"/><path fill="currentColor" d="M19 11q-6 8 0 8t0-8Z"/>',
+    'Text color': '<path d="M1 15 6 3l5 12m-8-4h6M1 19h10M12 10l5-5 5 5-5 5-5-5Zm2-8 5 5"/><path fill="currentColor" d="M21 15q-4 6 0 6t0-6Z"/>',
     Emoji: '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 9v1m7-1v1M8 14q4 5 8 0"/>',
-    'Clear formatting': '<path d="M4 7V4h14v3m-7-3-4 16m-3 0h6m5-6 6 6m0-6-6 6"/>',
+    'Clear formatting': '<path d="M4 7V4h14v3m-7-3-4 16m-3 0h6M2 2l20 20"/>',
     'More formatting': '<path stroke-width="4" d="M4 12h.1m7.9 0h.1m7.9 0h.1"/>',
     Box: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 14h7"/>',
     Spoiler: '<path d="m3 3 18 18M9 5Q17 3 22 12l-3 4M6 7l-4 5q6 9 14 6m-7-8q-2 5 5 5"/>',
@@ -18,13 +19,18 @@
     Italic: '<path d="M10 4h10M4 20h10M15 4 9 20"/>',
     Underline: '<path d="M6 3v7a6 6 0 0 0 12 0V3M4 21h16"/>',
     Link: '<path d="m10 13 4-4m-7 5-2 2a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6M9 12a4 4 0 0 1 0-6l4-4a4 4 0 0 1 6 6l-2 2" transform="translate(0 -1)"/>',
-    Image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/>',
     Attachment: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>',
     Folder: '<path d="M3 18V5h6l2 2h9v3M3 19l3-9h16l-3 9z"/>',
     Quote: '<rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><path d="M10 10v4a5 5 0 0 1-5 5m16-9v4a5 5 0 0 1-5 5"/>',
     'Bulleted list': '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="3" cy="6" r=".7"/><circle cx="3" cy="12" r=".7"/><circle cx="3" cy="18" r=".7"/>',
     'Numbered list': '<path d="M10 6h11M10 12h11M10 18h11M3 3h1v6M2 9h4M2 14a2 2 0 0 1 4 0c0 2-4 3-4 6h4"/>',
     Code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+    Strike: '<path d="M4 12h16M17 7c-1-6-12-5-10 1l2 2m6 4c7 6-7 10-9 3"/>',
+    Sub: '<path d="m3 5 9 11M12 5 3 16m12 0c1-4 7-3 5 0l-5 5h6"/>',
+    Sup: '<path d="m3 8 9 11M12 8 3 19m12-13c1-4 7-3 5 0l-5 5h6"/>',
+    Align: '<path d="M3 5h18M3 10h12M3 15h18M3 20h12"/>',
+    Highlight: '<path d="m16 3 5 5-9 9-5-5zM7 12l-3 5 3 3 5-3M2 21h9"/>',
+    Font: '<path d="M4 20 12 3l8 17M8 14h8"/>',
     Preview: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   };
   const icon = name => '<svg class="forum-editor-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + icons[name] + '</svg>';
@@ -110,7 +116,7 @@
         if (tag.start >= end) { tag.start += delta; tag.end += delta; }
         else if (wrap >= 0 && tag.start >= start && tag.end <= end) { tag.start += wrap; tag.end += wrap; }
         else if (tag.end > start) return false;
-        return (!tag.start || mentionBoundary.test(value[tag.start-1]) || /[*+]/.test(value[tag.start-1])) &&
+        return (!tag.start || mentionBoundary.test(value[tag.start-1]) || /[*+\]]/.test(value[tag.start-1])) &&
           !mentionContinuation.test(value.slice(tag.end));
       });
       previous = value;
@@ -138,13 +144,6 @@
   }
 
   function attachImages(input, editor, bar, composer) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.innerHTML = icon('Image');
-    button.title = 'Insert image';
-    button.setAttribute('aria-label', 'Insert image');
-    button.onmousedown = event => event.preventDefault();
-    bar.append(button);
     const picker = document.createElement('input');
     picker.type = 'file'; picker.accept = 'image/jpeg,image/png,image/webp'; picker.hidden = true;
     picker.setAttribute('aria-label', 'Choose an image');
@@ -152,54 +151,49 @@
     status.className = 'forum-editor-upload-status';
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     const reply = input.form?.id === 'reply-form';
-    let drop, pending = false, appendFiles = false;
-    if (reply || composer) {
-      picker.multiple = true;
-      picker.setAttribute('aria-label', 'Choose images');
-      drop = document.createElement('button');
-      drop.type = 'button';
-      drop.className = 'forum-reply-attach';
-      drop.title = 'Attach JPG, PNG, or WebP images';
-      const prompt = composer ? 'Select files to upload…' : 'Drag images here to attach, or <u>choose files…</u>';
-      drop.innerHTML = icon('Attachment') + '<span>' + prompt + '</span>' + icon('Folder');
-      drop.onclick = () => { appendFiles = true; picker.click(); };
-      editor.append(drop);
-      editor.addEventListener('dragover', event => {
-        if (!event.dataTransfer.types.includes('Files')) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = pending || input.form.dataset.busy ? 'none' : 'copy';
-        drop.classList.toggle('is-dragging', event.dataTransfer.dropEffect === 'copy');
-      });
-      editor.addEventListener('dragleave', event => {
-        if (!editor.contains(event.relatedTarget)) drop.classList.remove('is-dragging');
-      });
-      editor.addEventListener('drop', event => {
-        if (!event.dataTransfer.files.length) return;
-        event.preventDefault();
-        drop.classList.remove('is-dragging');
-        upload(Array.from(event.dataTransfer.files), true);
-      });
-    }
+    let pending = false;
+    picker.multiple = true;
+    picker.setAttribute('aria-label', 'Choose images');
+    const drop = document.createElement('button');
+    drop.type = 'button';
+    drop.className = 'forum-reply-attach';
+    drop.title = 'Attach JPG, PNG, or WebP images';
+    const prompt = composer ? 'Select files to upload…' : 'Drag images here to attach, or <u>choose files…</u>';
+    drop.innerHTML = icon('Attachment') + '<span>' + prompt + '</span>' + icon('Folder');
+    drop.onclick = () => picker.click();
+    editor.append(drop);
+    editor.addEventListener('dragover', event => {
+      if (!event.dataTransfer.types.includes('Files')) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = pending || input.form.dataset.busy ? 'none' : 'copy';
+      drop.classList.toggle('is-dragging', event.dataTransfer.dropEffect === 'copy');
+    });
+    editor.addEventListener('dragleave', event => {
+      if (!editor.contains(event.relatedTarget)) drop.classList.remove('is-dragging');
+    });
+    editor.addEventListener('drop', event => {
+      if (!event.dataTransfer.files.length) return;
+      event.preventDefault();
+      drop.classList.remove('is-dragging');
+      upload(Array.from(event.dataTransfer.files));
+    });
     editor.append(picker, status);
-    button.onclick = () => { appendFiles = false; picker.click(); };
     input.form?.addEventListener('submit', event => {
       if (pending) { event.preventDefault(); event.stopImmediatePropagation(); status.textContent = 'Please wait for your image to finish uploading.'; }
     }, true);
     picker.addEventListener('change', () => {
       const files = Array.from(picker.files);
       picker.value = '';
-      upload(files, appendFiles);
+      upload(files);
     });
-    async function upload(files, append) {
+    async function upload(files) {
       if (!files.length || pending || input.readOnly || input.disabled || input.form?.dataset.busy) return;
-      // Attachments belong after the draft. The toolbar inserts at the selected text.
-      let start = append ? input.value.length : input.selectionStart;
-      let end = append ? start : input.selectionEnd;
+      let start = input.value.length;
       pending = true;
       editor.setAttribute('aria-busy', 'true');
       input.readOnly = true;
       const buttons = Array.from(bar.querySelectorAll('button'));
-      if (drop) buttons.push(drop);
+      buttons.push(drop);
       const enabled = buttons.filter(control => !control.disabled);
       enabled.forEach(control => { control.disabled = true; });
       if (reply) input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -208,7 +202,7 @@
           if (!input.isConnected) return;
           const label = file.name.replace(/\.[^.]+$/, '').replace(/[\[\]\\\r\n]/g, ' ').trim().slice(0, 80) || 'Image';
           const template = '\n![' + label + '](/api/forum/images/' + '0'.repeat(36) + ')\n';
-          if (!fits(input, start, end, template)) throw new Error('There is not enough room for an image. Shorten your message first.');
+          if (!fits(input, start, start, template)) throw new Error('There is not enough room for an image. Shorten your message first.');
           status.textContent = 'Uploading image…';
           const encoded = await window.DragonIssueMedia.compress(file);
           const bytes = Uint8Array.from(atob(encoded.split(',')[1]), c => c.charCodeAt(0));
@@ -217,8 +211,8 @@
           if (!response.ok) throw new Error(result.error || 'Unable to upload this image. Please try again.');
           if (!new RegExp('^' + IMAGE_PATH + '$').test(result.url || '')) throw new Error('The image could not be inserted. Please try again.');
           if (!input.isConnected) return;
-          input.setRangeText('\n![' + label + '](' + result.url + ')\n', start, end, 'end');
-          start = end = input.selectionEnd;
+          input.setRangeText('\n![' + label + '](' + result.url + ')\n', start, start, 'end');
+          start = input.selectionEnd;
           input.dispatchEvent(new Event('input', { bubbles: true }));
         }
         status.textContent = files.length === 1 ? 'Image added. Use Preview to see it before posting.' : 'Images added. Use Preview to see them before posting.';
@@ -236,7 +230,7 @@
     input.form?.addEventListener('reset', () => { status.textContent = ''; });
   }
 
-  function attachMentions(input, editor, bar, tags) {
+  function attachMentions(input, editor, tags) {
     const picker = document.createElement('div');
     picker.className = 'forum-mention-picker';
     picker.hidden = true;
@@ -262,7 +256,7 @@
     button.setAttribute('aria-controls', list.id);
     button.setAttribute('aria-expanded', 'false');
     button.onmousedown = event => event.preventDefault();
-    bar.append(button);
+    const focused = () => document.activeElement === input || document.activeElement === editor.querySelector?.('.forum-visual');
 
     let current = null, generation = 0, timer = null, members = [], active = -1, composing = false;
     const clear = () => {
@@ -363,7 +357,7 @@
       setActive(members.length ? 0 : -1);
     };
     const update = () => {
-      if (composing || input.isConnected === false || document.activeElement !== input) { clear(); return; }
+      if (composing || input.isConnected === false || !focused()) { clear(); return; }
       const next = mentionQuery(input, tags.masked());
       if (!next) { clear(); return; }
       if (current && current.value === next.value && current.start === next.start && current.end === next.end) return;
@@ -373,14 +367,14 @@
       // Coalesce typing and discard in-flight results after caret, query or page changes.
       timer = setTimeout(async () => {
         timer = null;
-        if (!unchanged(next, version) || document.activeElement !== input) return;
+        if (!unchanged(next, version) || !focused()) return;
         showStatus('Searching members…');
         try {
           const result = await window.DragonForum.api({ view: 'mentionMembers', q: next.query });
-          if (!unchanged(next, version) || document.activeElement !== input) return;
+          if (!unchanged(next, version) || !focused()) return;
           showMembers(result.members);
         } catch (error) {
-          if (unchanged(next, version) && document.activeElement === input) showStatus(error?.message || 'Could not load members. Try typing again.');
+          if (unchanged(next, version) && focused()) showStatus(error?.message || 'Could not load members. Try typing again.');
         }
       }, 180);
     };
@@ -440,199 +434,7 @@
     });
     input.form?.addEventListener('reset', clear);
     input.form?.addEventListener('submit', clear);
-  }
-
-  // Keep the native textarea as the draft, selection and form value. Only
-  // the private preview and received messages interpret the additional syntax.
-  function messageTools(input, bar, preview) {
-    const panel = document.createElement('div');
-    panel.id = input.id + '-tools';
-    panel.className = 'pm-format-panel';
-    panel.hidden = true;
-    panel.setAttribute('role', 'group');
-    bar.after(panel);
-    const editor = bar.parentElement;
-    let active;
-    const close = () => {
-      active?.setAttribute('aria-expanded', 'false');
-      active = null;
-      panel.hidden = true;
-      panel.replaceChildren();
-    };
-    const replace = (text, start = input.selectionStart, end = input.selectionEnd, select = 'select') => {
-      close();
-      if (input.readOnly || input.disabled || input.form.dataset.busy) return;
-      if (!fits(input, start, end, text)) {
-        input.setCustomValidity('Shorten your message before adding more formatting.');
-        input.reportValidity();
-        input.setCustomValidity('');
-        return;
-      }
-      input.setRangeText(text, start, end, select);
-      input.focus();
-      input.dispatchEvent(new Event('input', {bubbles:true}));
-      return true;
-    };
-    const selected = () => input.value.slice(input.selectionStart, input.selectionEnd);
-    const wrap = (left, right = left) => {
-      const start = input.selectionStart, text = selected();
-      const added = replace((text || 'text').split('\n').map(line => line && left + line + right).join('\n'));
-      if (added && !text) input.setSelectionRange(start + left.length, start + left.length + 4);
-    };
-    const lineStart = () => input.value.slice(0,input.selectionStart).lastIndexOf('\n') + 1;
-    const lines = change => {
-      const start = lineStart();
-      const next = input.value.indexOf('\n',input.selectionEnd);
-      const end = next < 0 ? input.value.length : next;
-      replace(input.value.slice(start,end).split('\n').map(change).join('\n'),start,end,selected() ? 'select' : 'end');
-    };
-    const block = (text, placeholder) => {
-      const start = input.selectionStart, empty = !selected();
-      const before = input.selectionStart > lineStart() ? '\n' : '';
-      const after = input.value[input.selectionEnd] === '\n' ? '' : '\n';
-      if (replace(before + text + after, start, input.selectionEnd, 'end') && empty && placeholder) {
-        const first = start + before.length + text.indexOf(placeholder);
-        input.setSelectionRange(first, first + placeholder.length);
-      }
-    };
-    function control(parent, label, glyph, action) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.title = label;
-      button.setAttribute('aria-label',label);
-      if (glyph) button.innerHTML = icon(glyph);
-      if (parent === panel) button.append(label);
-      button.onclick = action;
-      parent.append(button);
-      return button;
-    }
-    const item = (label, action, glyph) => control(panel,label,glyph,action);
-    function dropdown(name, populate, style = '') {
-      const button = control(bar,name,name,() => {
-        const open = active !== button;
-        close();
-        if (!open) return;
-        active = button;
-        button.setAttribute('aria-expanded','true');
-        panel.hidden = false;
-        panel.className = 'pm-format-panel ' + style;
-        panel.setAttribute('aria-label',name);
-        populate();
-        panel.style.top = button.offsetTop + button.offsetHeight + 4 + 'px';
-        panel.style.left = Math.max(0,Math.min(button.offsetLeft,editor.clientWidth-panel.offsetWidth)) + 'px';
-        panel.querySelector('[aria-pressed=true],input,button')?.focus({preventScroll:true});
-        panel.scrollIntoView({block:'nearest'});
-      });
-      button.setAttribute('aria-expanded','false');
-      button.setAttribute('aria-controls',panel.id);
-    }
-    editor.addEventListener('focusout',event => {
-      if (active && !bar.contains(event.relatedTarget) && !panel.contains(event.relatedTarget)) close();
-    });
-    editor.addEventListener('keydown',event => {
-      if (!active) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        active.focus();
-        close();
-      } else if (/^Arrow(Up|Down)$/.test(event.key) && event.target.tagName==='BUTTON') {
-        const choices = [...panel.querySelectorAll('button')];
-        event.preventDefault();
-        const step = event.key === 'ArrowUp' ? -1 : 1;
-        choices[(choices.indexOf(event.target)+step+choices.length)%choices.length]?.focus();
-      }
-    });
-    input.form.addEventListener('reset',() => { close(); preview.hidden = true; preview.replaceChildren(); });
-    dropdown('Paragraph style',() => {
-      const current = input.value.slice(lineStart()).match(/^(#{2,6}) /)?.[1].length || 0;
-      for (const level of [0,2,3,4,5,6]) {
-        const prefix = level ? '#'.repeat(level) + ' ' : '';
-        const choice = item(level ? 'Heading ' + level : 'Paragraph',
-          () => lines(line => prefix + line.replace(/^#{2,6} /,'')));
-        choice.className = 'pm-heading-' + level;
-        choice.setAttribute('aria-pressed',String(level === current));
-      }
-    });
-    dropdown('Insert',() => {
-      item('Numbered list',() => lines((line,i) => (i+1) + '. ' + line),'Numbered list');
-      item('Bulleted list',() => lines(line => '- ' + line),'Bulleted list');
-      item('Code block',() => block('~~~\n' + (selected() || 'code') + '\n~~~','code'),'Code');
-      for (const label of ['Box','Spoiler']) {
-        const key = label.toLowerCase();
-        item(label,() => block('['+key+']\n' + (selected() || 'text') + '\n[/'+key+']','text'),label);
-      }
-      item('Quote',() => lines(line => '> ' + line),'Quote');
-      item('Horizontal rule',() => block('---'),'Horizontal rule');
-      item('Table',() => block('[table]\n' + (selected().replace(/\t/g,' | ') || 'Heading 1 | Heading 2\nCell 1 | Cell 2') + '\n[/table]','Heading 1'),'Table');
-    });
-    for (const [name,mark] of [['Bold','**'],['Italic','*'],['Underline','++']])
-      control(bar,name,name,() => wrap(mark));
-    for (const [name,kind] of [['Font size','size'],['Text color','color']]) {
-      dropdown(name,() => {
-        for (const value of messageStyles[kind]) {
-          const label = value[0].toUpperCase()+value.slice(1);
-          item(label,() => wrap('['+kind+'='+value+']','[/'+kind+']')).className = 'pm-'+kind+'-'+value;
-        }
-      });
-    }
-    dropdown('Link',() => {
-      const field = (name,value) => {
-        const el = document.createElement('input');
-        el.placeholder = name;
-        el.setAttribute('aria-label',name);
-        el.value = value;
-        panel.append(el);
-        return el;
-      };
-      const title = field('Link text',selected());
-      const url = field('Web address',/^https?:\/\//i.test(selected()) ? selected() : '');
-      url.inputMode = 'url';
-      const error = document.createElement('span');
-      error.setAttribute('role','alert');
-      panel.append(error);
-      const insert = item('Insert link',() => {
-        try {
-          const target = new URL(url.value.trim());
-          if (!['https:','http:'].includes(target.protocol) || target.username || target.password) throw Error();
-          const label = (title.value.trim() || target.href).replace(/[\]\r\n]/g,' ');
-          replace('[' + label + '](' + target.href + ')');
-        } catch {
-          error.textContent = 'Enter an HTTP or HTTPS web address.';
-          url.focus();
-        }
-      });
-      for (const el of [title,url]) el.onkeydown = e => {
-        if (e.key === 'Enter') { e.preventDefault(); insert.click(); }
-      };
-    },'pm-link-panel');
-    dropdown('Emoji',() => {
-      for (const symbol of ['🙂','😂','😍','😎','😅','😮','🙌','👍','👏','👊','🔥','❤️','💪','🏆','⭐','🎉'])
-        item(symbol,() => replace(symbol,input.selectionStart,input.selectionEnd,'end'));
-    },'pm-emoji-panel');
-    control(bar,'Clear formatting','Clear formatting',() => {
-      const plain = text => text.replace(/^(?:#{2,6} |>\s?|[-*] |\d+\. )/gm,'')
-        .replace(/^(?:~~~|---|\[\/?(?:table|box|spoiler)\])(?:\n|$)/gm,'')
-        .replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s<>]+\)/gi,'$1')
-        .replace(/\[\/?(?:size|color)(?:=[a-z]+)?\]/g,'')
-        .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/\*([^*\n]+)\*/g,'$1')
-        .replace(/\+\+([^+\n]+)\+\+/g,'$1').replace(/\x60([^\x60\n]+)\x60/g,'$1');
-      if (selected()) replace(plain(selected()));
-      else lines(plain);
-    });
-    dropdown('More formatting',() => {
-      item('Inline code',() => wrap('\x60'),'Code');
-      item(preview.hidden ? 'Preview' : 'Close preview',() => {
-        close();
-        preview.hidden = !preview.hidden;
-        preview.innerHTML = renderMessage(input.value) || '<p>Nothing to preview yet.</p>';
-        if (!preview.hidden) preview.scrollIntoView({block:'nearest'});
-        else input.focus();
-      },'Preview');
-    });
-    input.addEventListener('input',() => {
-      if (!preview.hidden) preview.innerHTML = renderMessage(input.value);
-    });
+    return button;
   }
 
   function attach(scope) {
@@ -658,7 +460,7 @@
         label.replaceWith(input);
       }
       const editor = document.createElement('div');
-      editor.className = privateMessage ? 'forum-editor pm-editor' : composer ? 'forum-editor forum-composer' : 'forum-editor';
+      editor.className = 'forum-editor ' + (privateMessage ? 'pm-editor' : 'forum-composer');
       input.before(editor);
       const quotes=input.form?.querySelector('.forum-quoted-posts');
       if(quotes)editor.append(quotes);
@@ -672,68 +474,23 @@
       preview.className = 'forum-rich forum-editor-preview';
       preview.hidden = true;
       editor.append(preview);
-      if (privateMessage) {
-        messageTools(input,bar,preview);
-        if (focused) {
-          input.focus({preventScroll:true});
-          input.setSelectionRange(...selection);
-        }
-        return;
+      let mention;
+      if (!privateMessage) {
+        mention = attachMentions(input, editor, tags);
+        attachImages(input, editor, bar, composer);
+        const hint = document.createElement('p');
+        hint.id = input.id + '-hint';
+        hint.className = 'forum-sr-only';
+        hint.textContent = 'Type @name to tag up to 10 members. Choose a suggestion for names with spaces or symbols.';
+        editor.append(hint);
+        input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), hint.id].filter(Boolean).join(' '));
       }
-      const items = [['Bold', '**', '**'], ['Italic', '*', '*'], ['Underline', '++', '++'], ['Link', '[', '](https://example.com)'], ['Quote', '> ', ''], ['Bulleted list', '- ', ''], ['Numbered list', '1. ', ''], ['Code', '`', '`']];
-      items.forEach(([name, before, after]) => {
-        if (name === 'Quote' && input.closest('[data-news="true"]')) return;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.innerHTML = icon(name);
-        button.title = name;
-        button.setAttribute('aria-label', name);
-        bar.append(button);
-        button.onmousedown = event => event.preventDefault();
-        button.onclick = () => {
-          const start = input.selectionStart, end = input.selectionEnd, selected = input.value.slice(start, end) || 'text';
-          let replacement = before + selected + after;
-          if (['Quote', 'Bulleted list', 'Numbered list'].includes(name)) {
-            replacement = (start && input.value[start - 1] !== '\n' ? '\n' : '') + selected.split('\n').map((line, i) => (name === 'Numbered list' ? (i + 1) + '. ' : before) + line).join('\n');
-          }
-          if (!fits(input, start, end, replacement)) return;
-          input.setRangeText(replacement, start, end, 'select');
-          input.focus();
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-        };
-        if (name === 'Underline') attachMentions(input, editor, bar, tags);
-        if (name === 'Link') attachImages(input, editor, bar, composer);
-      });
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.innerHTML = icon('Preview');
-      toggle.title = 'Preview';
-      toggle.setAttribute('aria-label', 'Preview');
-      toggle.setAttribute('aria-pressed', 'false');
-      bar.append(toggle);
-      toggle.onclick = () => {
-        const show = preview.hidden;
-        preview.hidden = !show;
-        preview.innerHTML = render(tags.encoded()) || '<p>Nothing to preview yet.</p>';
-        toggle.innerHTML = icon('Preview');
-        toggle.title = show ? 'Close preview' : 'Preview';
-        toggle.setAttribute('aria-label', show ? 'Close preview' : 'Preview');
-        toggle.setAttribute('aria-pressed', String(show));
-      };
-      input.addEventListener('input', () => { if (!preview.hidden) preview.innerHTML = render(tags.encoded()); });
-      const hint = document.createElement('p');
-      hint.id = input.id + '-hint';
-      hint.className = composer ? 'forum-sr-only' : 'issue-note forum-editor-hint';
-      hint.textContent = 'Type @name to notify a member when you post. Choose a suggestion for names with spaces or symbols. Tag up to 10 members per post. Select text to format it.';
-      editor.append(hint);
       if (focused) {
-        input.focus({ preventScroll: true });
+        input.focus({preventScroll:true});
         input.setSelectionRange(...selection);
       }
-      input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), hint.id].filter(Boolean).join(' '));
+      tools({input, editor, bar, preview, mention, icon, render, tags, fits, styles:window.DragonForumFormat.messageStyles});
     });
   }
-
-  window.DragonForumEditor = { attach };
-})();
-
+  return {attach};
+}

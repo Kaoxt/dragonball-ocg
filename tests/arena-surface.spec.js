@@ -1,5 +1,13 @@
 import {test,expect} from '@playwright/test';
 
+async function expectCloseIcon(control){
+  await expect(control).toBeVisible();
+  expect(await control.evaluate(el=>{
+    const {width,height,maskImage,backgroundImage}=getComputedStyle(el,'::before');
+    return {width,height,maskImage,backgroundImage};
+  })).toEqual({width:'20px',height:'20px',maskImage:'none',backgroundImage:expect.stringContaining('linear-gradient(')});
+}
+
 test.beforeEach(async({page})=>{
   await page.route('**/assets/cards/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1484"><rect width="1060" height="1484" rx="35" fill="#873445"/><path d="M790 160h230v680H790z" fill="#151a1e"/></svg>'}));
   await page.route('**/api/auth/session',r=>r.fulfill({json:{user:{displayName:'Kaoxt',avatarUrl:''}}}));
@@ -538,8 +546,7 @@ test(`deliberate play target, compact log and controls at ${viewport.width}px`,a
   expect(Math.abs(closeBox.x+closeBox.width-art.x-art.width)).toBeLessThan(1.5);
   await expect(close).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(preview).toHaveCSS('scrollbar-width','none');
-  const closeMask=await close.evaluate(el=>getComputedStyle(el,'::before').maskImage);
-  expect(closeMask).toBe(await page.locator('html').evaluate(el=>getComputedStyle(el).getPropertyValue('--nav-close-shape').trim()));
+  await expectCloseIcon(close);
   await preview.screenshot({path:testInfo.outputPath(`mastery-clean-${viewport.width}.png`)});
   await page.locator('#close-card-zoom').click();
   const full=page.locator('#table .arena-fullscreen-toggle'),f=await full.boundingBox(),icon=await full.locator('svg').boundingBox();
@@ -674,6 +681,7 @@ test('Z Focused deck respects an explicit Expanded override until leaving the ma
   await page.getByRole('button',{name:'Draw 3',exact:true}).click();
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
   await page.locator('#concede').click();
+  await expectCloseIcon(page.locator('#cancel-concede'));
   await page.locator('#confirm-concede').click();
   await page.locator('.results-proceed').click();
   await page.locator('[data-results=close]').click();
@@ -886,7 +894,8 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  }
  const menuStyle=()=>menu.evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,shadow:getComputedStyle(el).boxShadow,mask:getComputedStyle(el,'::before').maskImage,width:el.offsetWidth,height:el.offsetHeight}));
  const closed=await menuStyle();expect(closed.radius).toBe('50%');expect(closed.shadow).not.toBe('none');expect(closed.mask).toContain('data:image/svg+xml');expect(closed.width).toBe(closed.height);
- await page.locator('#battle-log-toggle').click();const opened=await menuStyle();expect(opened.radius).toBe('50%');expect(opened.shadow).toBe(closed.shadow);expect(opened.mask).not.toBe(closed.mask);
+ await page.locator('#battle-log-toggle').click();const opened=await menuStyle();expect(opened.radius).toBe('50%');expect(opened.shadow).toBe(closed.shadow);
+ await expectCloseIcon(menu);
  await page.locator('#battle-log-toggle').click();
  await page.screenshot({path:testInfo.outputPath('arena-polished-controls-'+viewport.width+'.png'),animations:'disabled'});
  await full.click();await expect(full).toHaveAttribute('aria-pressed','true');
