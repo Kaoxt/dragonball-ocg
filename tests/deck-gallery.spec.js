@@ -469,6 +469,7 @@ test('empty accounts create, save, duplicate and delete decks without phantom de
  const state=await account(page,{active:null,decks:[]});
  await page.goto('/decks/?view=library');await expect(page.locator('#empty-library')).toBeVisible();expect(state.posts).toBe(0);
  await page.locator('#empty-new-deck').click();
+ expect(await page.locator('#library-close').evaluate(el=>getComputedStyle(el,'::before').color)).toBe('rgb(255, 255, 255)');
  await page.locator('#library-dialog [value=expanded]').check();
  await page.locator('#library-submit').click();
  await page.locator('#deck-name').fill('My first deck');

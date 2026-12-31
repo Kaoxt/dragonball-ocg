@@ -3,9 +3,9 @@ import {test,expect} from '@playwright/test';
 async function expectCloseIcon(control){
   await expect(control).toBeVisible();
   expect(await control.evaluate(el=>{
-    const {width,height,maskImage,backgroundImage}=getComputedStyle(el,'::before');
-    return {width,height,maskImage,backgroundImage};
-  })).toEqual({width:'20px',height:'20px',maskImage:'none',backgroundImage:expect.stringContaining('linear-gradient(')});
+    const {width,height,color,maskImage,backgroundImage}=getComputedStyle(el,'::before');
+    return {width,height,color,maskImage,backgroundImage};
+  })).toEqual({width:'20px',height:'20px',color:'rgb(255, 255, 255)',maskImage:'none',backgroundImage:expect.stringContaining('linear-gradient(')});
 }
 
 test.beforeEach(async({page})=>{

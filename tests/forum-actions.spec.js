@@ -58,6 +58,7 @@ for(const width of [390,1280])test(`new topic title uses the site red focus ring
   await page.setViewportSize({width,height:844});
   await forums(page);
   await page.getByRole('button',{name:'Start new topic'}).click();
+  expect(await page.locator('#cancel-topic').evaluate(el=>getComputedStyle(el,'::before').color)).toBe('rgb(255, 255, 255)');
   const title=page.getByRole('textbox',{name:'Title',exact:true});
   await expect(title).toBeFocused();
   await title.press('Tab');
