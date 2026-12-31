@@ -20,6 +20,7 @@ body.deck-builder #deck-workspace {
   background: #1e2428;
 }
 .deck-builder #deck-workspace label { font-size: 12px; line-height: 1.4; }
+.deck-builder #filters :is(input, select), .deck-builder #deck-sort { border-radius: 7px; }
 .deck-builder #deck-workspace :is(input, select) {
   min-width: 0;
   min-height: 44px;
