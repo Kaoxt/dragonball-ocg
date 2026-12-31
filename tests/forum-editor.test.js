@@ -254,3 +254,43 @@ test('image syntax stays literal in code, when escaped, or with untrusted URLs',
     assert.ok(!render(value).includes('<img '), value);
   }
 });
+
+test('private messages support headings, named formatting, blocks and tables without changing forum syntax',()=>{
+  const body=[
+    '## First','### Second','#### Third','##### Fourth','###### Fifth',
+    '[size=large][color=red]**Ready**[/color][/size]','---',
+    '[box]','Check the *rules*','[/box]','[spoiler]','The answer is 42.','[/spoiler]',
+    '[table]','Card | Quantity','[Deck](https://example.com/) | ++2++','[/table]',
+    '1. Start','2. Finish','- Then shuffle','> One more game?','~~~','## literal','[box]','~~~'
+  ].join('\n');
+  const html=DragonForumFormat.renderMessage(body);
+  for(let i=2;i<=6;i++)assert.ok(html.includes('<h'+i+'>'));
+  assert.ok(html.includes('<span class="pm-size-large"><span class="pm-color-red"><strong>Ready</strong></span></span>'));
+  assert.ok(html.includes('<hr>'));
+  assert.match(html,/<div class="pm-box"><div>Check the <em>rules<\/em>/);
+  assert.match(html,/<details class="pm-spoiler"><summary>Spoiler<\/summary><div>The answer is 42\.<\/div><\/details>/);
+  assert.match(html,/<thead><tr><th>Card<\/th><th>Quantity<\/th><\/tr><\/thead>/);
+  assert.match(html,/<td><a href="https:\/\/example\.com\/".*?<\/a><\/td><td><u>2<\/u><\/td>/);
+  assert.match(html,/<ol><li>Start<\/li><li>Finish<\/li><\/ol><ul><li>Then shuffle<\/li><\/ul>/);
+  assert.ok(html.includes('<blockquote>One more game?</blockquote>'));
+  assert.ok(html.includes('<pre><code>## literal\n[box]</code></pre>'));
+  assert.doesNotMatch(render(body),/<h[2-6]>|<details|<table|<hr>|class="pm-/);
+});
+
+test('private formatting rejects untrusted attributes, styles, markup and unsafe links',()=>{
+  const {renderMessage}=DragonForumFormat;
+  const body=[
+    '## <img src=x onerror=alert(1)>',
+    '[color=red" onclick="bad]a[/color] [size=huge]b[/size] [size=constructor]c[/size]',
+    '[size=small]<script>alert(1)</script>[/size]',
+    '[spoiler]','[bad](javascript:alert(1))','[/spoiler]',
+    '[table]','</th><img src=x> | </td><style>','[/table]',
+    '[color=blue]unclosed', '[box]', '<script>', '[spoiler]'
+  ].join('\n');
+  const html=renderMessage(body);
+  assert.doesNotMatch(html,/<(?:script|img|style)|<a |onclick="bad|class="pm-color|pm-size-(?:huge|constructor)|class="pm-box"/i);
+  assert.ok(html.includes('<span class="pm-size-small">&lt;script&gt;alert(1)&lt;/script&gt;</span>'));
+  assert.ok(html.includes('&lt;/th&gt;&lt;img src=x&gt;'));
+  assert.ok(html.includes('[color=blue]unclosed'));
+  assert.ok(renderMessage('\x60[size=large]text[/size]\x60').includes('<code>[size=large]text[/size]</code>'));
+});

@@ -4,7 +4,7 @@ async function render(root,view,params,current,quotes){
     if(current())await renderNotifications(root,params,current);
     return;
   }
-  const {renderMessenger}=await import('./messenger.js?v=20261231-thread');
+  const {renderMessenger}=await import('./messenger.js?v=20261231-pm-editor');
   if(current())await renderMessenger(root,params,current,quotes);
 }
 

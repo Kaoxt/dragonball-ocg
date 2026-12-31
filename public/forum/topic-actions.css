@@ -159,9 +159,9 @@ body.community-page #forum-content .forum-create-link:hover {background:#ffffff0
 .forum-topic-page #forum-content #reply-form:not(.is-compact) {
   grid-template-columns:minmax(0,1fr);gap:12px;
 }
-#forum-content #reply-form:not(.is-compact) .forum-reply-avatar {display:none}
-#forum-content #reply-form:not(.is-compact) .forum-reply-field::before {display:none}
-#forum-content #reply-form:not(.is-compact) :is([data-status],.forum-reply-actions) {grid-column:1}
+.forum-topic-page #forum-content #reply-form:not(.is-compact) .forum-reply-avatar {display:none}
+.forum-topic-page #forum-content #reply-form:not(.is-compact) .forum-reply-field::before {display:none}
+.forum-topic-page #forum-content #reply-form:not(.is-compact) :is([data-status],.forum-reply-actions) {grid-column:1}
 #forum-content #reply-form .forum-reply-actions {gap:6px}
 #forum-content :is(#new-topic-form,#reply-form) .forum-reply-follow {flex-direction:row}
 #forum-content #reply-form .forum-reply-actions .forum-reply-submit:disabled {

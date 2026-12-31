@@ -236,7 +236,7 @@ export async function messageOptions(db,me,data) {
 }
 export async function sendMessage(db, me, data) {
  if(me.banned)throw new IssueError('Messaging is disabled for this account.',403);
- const peer=textField(data.member,'Member',1,128),body=textField(data.body,'Message',1,5000);
+ const peer=textField(data.member,'Member',1,128);
  if(peer===me.id)throw new IssueError('Choose another member.');
  // Existing reply forms omit subject. Explicit compose requests must provide
  // a nonempty, single-line subject, even when this pair already has a history.
@@ -246,6 +246,9 @@ export async function sendMessage(db, me, data) {
  if(!Array.isArray(images)||images.length>4||new Set(images).size!==images.length||
     images.some(id=>typeof id!=='string'||!id||id.length>128))
    throw new IssueError('Choose up to four distinct images.');
+ // Image-only messages are valid only if every draft binds successfully in
+ // the transaction below. An unavailable or foreign upload rolls back the post.
+ const body=textField(data.body,'Message',images.length?0:1,5000);
  return db.transaction(()=>{
    const recipient=db.prepare(`SELECT m.id FROM forum_members m JOIN auth_accounts a ON a.id=m.user_id
      WHERE m.id=? AND m.banned=0`).bind(peer).first();

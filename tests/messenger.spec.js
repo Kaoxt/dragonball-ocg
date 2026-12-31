@@ -206,7 +206,7 @@ test('compose opens a private conversation with forum typography and supports qu
   await expect(editor.locator('.forum-quoted-post')).toContainText('Play a match tonight?');
   await expect(editor.locator('.forum-quoted-post a')).toHaveCount(0);
   await expect(editor.getByRole('button',{name:'Bold'})).toBeVisible();
-  await expect(editor.locator('input[type=file]')).toHaveCount(0);
+  await expect(editor.getByLabel('Attach private images')).toHaveCount(1);
   await editor.locator('textarea').fill('See you at eight.');
   await fitsScreen(page);
   const send=editor.getByRole('button',{name:/send|submit reply/i});
@@ -395,4 +395,73 @@ test('a private draft survives new arrivals and is cleared when accounts change'
   });
   await expect(page.locator('#forum-error')).toHaveText('Sign in to view messages.');
   await expect(page.locator('#messenger')).toHaveCount(0);
+});
+
+
+test('private replies keep local images through a failed send, then clear them after success',async({page})=>{
+  const posts=await mockMessenger(page),uploads=[],sends=[];
+  const id='22222222-2222-4222-8222-222222222222';
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+  const file={name:'photo.png',mimeType:'image/png',buffer:png};
+  await page.route('**/api/forum/images**',()=>{throw new Error('Private uploads must never use a public image route');});
+  await page.route('**/api/forum/message-images**',route=>{
+    const req=route.request();
+    if(req.method()==='GET')return route.fulfill({body:png,contentType:'image/png'});
+    uploads.push(req.headers());
+    return route.fulfill({json:{id},status:201});
+  });
+  await page.route('**/api/forum?*',route=>{
+    const req=route.request();
+    if(req.method()==='POST'&&req.postDataJSON().action==='messageSend'){
+      sends.push(req.postDataJSON());
+      if(sends.length===1)return route.fulfill({status:503,json:{error:'Try again.'}});
+    }
+    return route.fallback();
+  });
+  await page.setViewportSize({width:800,height:900});
+  await page.goto('/forums/#messages?member=peer');
+  const form=page.getByRole('form',{name:'Private reply'});
+  const picker=form.getByLabel('Attach private images'),send=form.getByRole('button',{name:'Submit Reply'});
+  await expect(form.getByRole('button',{name:'Bold'})).toBeVisible();
+  await expect(form.locator('.forum-reply-avatar')).toBeVisible();
+  await expect(form.locator('.forum-reply-avatar .issue-avatar')).toHaveCSS('width','45px');
+  const editorBox=await form.locator('.pm-writing').boundingBox(),sendBox=await send.boundingBox();
+  expect(editorBox.width).toBeGreaterThan(500);
+  expect(sendBox.y).toBeGreaterThan(editorBox.y+editorBox.height);
+  expect(sendBox.x+sendBox.width).toBeCloseTo(editorBox.x+editorBox.width,0);
+  await expect(send).toBeDisabled();
+  await picker.setInputFiles(Array(5).fill(file));
+  await expect(form).toContainText('Attach up to four images.');
+  await expect(form.locator('.pm-images button')).toHaveCount(0);
+  await picker.setInputFiles(file);
+  await form.getByRole('button',{name:'Remove photo.png'}).click();
+  await expect(send).toBeDisabled();
+  await form.locator('.pm-attach').evaluate((target,bytes)=>{
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(bytes)],'screenshot.png',{type:'image/png'}));
+    target.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));
+  },[...png]);
+  await expect(form.getByRole('button',{name:'Remove screenshot.png'})).toBeVisible();
+  await expect(send).toHaveCSS('background-color',forumRed);
+  expect(uploads).toHaveLength(0);
+  await fitsScreen(page);
+  await form.screenshot({path:test.info().outputPath('private-reply.png')});
+  await page.setViewportSize({width:320,height:720});
+  await expect(form.locator('.forum-reply-avatar')).toBeHidden();
+  expect((await form.locator('.pm-writing').boundingBox()).width).toBeGreaterThan(230);
+  await fitsScreen(page);
+  await send.click();
+  await expect(form).toContainText('Try again.');
+  await expect(form.locator('.pm-images img')).toHaveCount(1);
+  await send.click();
+  await expect(page.locator('.pm-message .pm-images img')).toHaveAttribute('src','/api/forum/message-images/'+id);
+  await expect(form.locator('.pm-images img')).toHaveCount(0);
+  await expect(send).toBeDisabled();
+  expect(uploads).toEqual([expect.objectContaining({'content-type':'image/jpeg','x-forum-member':'reader'})]);
+  expect(sends).toHaveLength(2);
+  expect(posts.findLast(p=>p.action==='messageSend')).toEqual({action:'messageSend',member:'peer',expectedMemberId:'reader',body:'',attachments:[id]});
+  await form.locator('textarea').fill('Another reply');
+  await send.click();
+  await expect(page.locator('article').last()).toContainText('Another reply');
+  expect(sends.at(-1).attachments).toEqual([]);
 });

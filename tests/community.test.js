@@ -3028,6 +3028,19 @@ test('private attachments must be distinct, owned, ready, recent and atomically 
   }
   await f.forum('bob',{action:'messageOptions',member:a,deleteThrough:sent.data.id});
   assert.deepEqual((await f.forum('bob',null,{view:'messages',member:a})).data.messages,[]);
+  // Empty text is allowed only with a valid, fresh, private image. A failed
+  // attempt must not consume the valid draft or persist an empty message.
+  const reply=attachments=>f.forum('alice',{action:'messageSend',member:b,body:'   ',attachments});
+  const own=upload();
+  for(const invalid of [undefined,[],[good],[own,upload(b)],[own,upload(a,0)]]){
+    assert.equal((await reply(invalid)).status,400);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_messages').first().n,1);
+  }
+  assert.equal((await reply([own])).status,201);
+  const [image]=(await f.forum('bob',null,{view:'messages',member:a})).data.messages;
+  assert.equal(image.body,'');
+  assert.deepEqual(image.attachments,[own]);
+  assert.deepEqual((await f.forum('carol',null,{view:'messages',member:a})).data.messages,[]);
 });
 
 async function deckFolderFixture(){

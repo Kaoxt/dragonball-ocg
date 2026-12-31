@@ -1,8 +1,19 @@
 (() => {
   'use strict';
 
-  const { render, plainMentions, memberIdPattern, IMAGE_PATH, MENTION, escapedAt } = window.DragonForumFormat;
+  const { render, renderMessage, messageStyles, plainMentions, memberIdPattern, IMAGE_PATH, MENTION, escapedAt } = window.DragonForumFormat;
   const icons = {
+    'Paragraph style': '<path d="M13 4v16m5-16v16M20 4H9a5 5 0 0 0 0 10h4" stroke-width="2.4"/><path d="M13 4H9a5 5 0 0 0 0 10h4Z" fill="currentColor"/>',
+    Insert: '<path fill-rule="evenodd" fill="currentColor" stroke="none" d="M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22Zm-1 5v5H6v2h5v5h2v-5h5v-2h-5V6Z"/>',
+    'Font size': '<path d="M2 7V4h12v3m-6-3v16m-3 0h6m8-16v16m-3-13 3-3 3 3m-6 10 3 3 3-3"/>',
+    'Text color': '<path d="M2 17 8 3l6 14M4 13h8M2 21h12"/><path fill="currentColor" d="M19 11q-6 8 0 8t0-8Z"/>',
+    Emoji: '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 9v1m7-1v1M8 14q4 5 8 0"/>',
+    'Clear formatting': '<path d="M4 7V4h14v3m-7-3-4 16m-3 0h6m5-6 6 6m0-6-6 6"/>',
+    'More formatting': '<path stroke-width="4" d="M4 12h.1m7.9 0h.1m7.9 0h.1"/>',
+    Box: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 14h7"/>',
+    Spoiler: '<path d="m3 3 18 18M9 5Q17 3 22 12l-3 4M6 7l-4 5q6 9 14 6m-7-8q-2 5 5 5"/>',
+    'Horizontal rule': '<path d="M3 12h18"/>',
+    Table: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M2 14h20m-13-11v16"/>',
     Bold: '<path d="M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z"/>',
     Italic: '<path d="M10 4h10M4 20h10M15 4 9 20"/>',
     Underline: '<path d="M6 3v7a6 6 0 0 0 12 0V3M4 21h16"/>',
@@ -431,6 +442,199 @@
     input.form?.addEventListener('submit', clear);
   }
 
+  // Keep the native textarea as the draft, selection and form value. Only
+  // the private preview and received messages interpret the additional syntax.
+  function messageTools(input, bar, preview) {
+    const panel = document.createElement('div');
+    panel.id = input.id + '-tools';
+    panel.className = 'pm-format-panel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'group');
+    bar.after(panel);
+    const editor = bar.parentElement;
+    let active;
+    const close = () => {
+      active?.setAttribute('aria-expanded', 'false');
+      active = null;
+      panel.hidden = true;
+      panel.replaceChildren();
+    };
+    const replace = (text, start = input.selectionStart, end = input.selectionEnd, select = 'select') => {
+      close();
+      if (input.readOnly || input.disabled || input.form.dataset.busy) return;
+      if (!fits(input, start, end, text)) {
+        input.setCustomValidity('Shorten your message before adding more formatting.');
+        input.reportValidity();
+        input.setCustomValidity('');
+        return;
+      }
+      input.setRangeText(text, start, end, select);
+      input.focus();
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      return true;
+    };
+    const selected = () => input.value.slice(input.selectionStart, input.selectionEnd);
+    const wrap = (left, right = left) => {
+      const start = input.selectionStart, text = selected();
+      const added = replace((text || 'text').split('\n').map(line => line && left + line + right).join('\n'));
+      if (added && !text) input.setSelectionRange(start + left.length, start + left.length + 4);
+    };
+    const lineStart = () => input.value.slice(0,input.selectionStart).lastIndexOf('\n') + 1;
+    const lines = change => {
+      const start = lineStart();
+      const next = input.value.indexOf('\n',input.selectionEnd);
+      const end = next < 0 ? input.value.length : next;
+      replace(input.value.slice(start,end).split('\n').map(change).join('\n'),start,end,selected() ? 'select' : 'end');
+    };
+    const block = (text, placeholder) => {
+      const start = input.selectionStart, empty = !selected();
+      const before = input.selectionStart > lineStart() ? '\n' : '';
+      const after = input.value[input.selectionEnd] === '\n' ? '' : '\n';
+      if (replace(before + text + after, start, input.selectionEnd, 'end') && empty && placeholder) {
+        const first = start + before.length + text.indexOf(placeholder);
+        input.setSelectionRange(first, first + placeholder.length);
+      }
+    };
+    function control(parent, label, glyph, action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.title = label;
+      button.setAttribute('aria-label',label);
+      if (glyph) button.innerHTML = icon(glyph);
+      if (parent === panel) button.append(label);
+      button.onclick = action;
+      parent.append(button);
+      return button;
+    }
+    const item = (label, action, glyph) => control(panel,label,glyph,action);
+    function dropdown(name, populate, style = '') {
+      const button = control(bar,name,name,() => {
+        const open = active !== button;
+        close();
+        if (!open) return;
+        active = button;
+        button.setAttribute('aria-expanded','true');
+        panel.hidden = false;
+        panel.className = 'pm-format-panel ' + style;
+        panel.setAttribute('aria-label',name);
+        populate();
+        panel.style.top = button.offsetTop + button.offsetHeight + 4 + 'px';
+        panel.style.left = Math.max(0,Math.min(button.offsetLeft,editor.clientWidth-panel.offsetWidth)) + 'px';
+        panel.querySelector('[aria-pressed=true],input,button')?.focus({preventScroll:true});
+        panel.scrollIntoView({block:'nearest'});
+      });
+      button.setAttribute('aria-expanded','false');
+      button.setAttribute('aria-controls',panel.id);
+    }
+    editor.addEventListener('focusout',event => {
+      if (active && !bar.contains(event.relatedTarget) && !panel.contains(event.relatedTarget)) close();
+    });
+    editor.addEventListener('keydown',event => {
+      if (!active) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        active.focus();
+        close();
+      } else if (/^Arrow(Up|Down)$/.test(event.key) && event.target.tagName==='BUTTON') {
+        const choices = [...panel.querySelectorAll('button')];
+        event.preventDefault();
+        const step = event.key === 'ArrowUp' ? -1 : 1;
+        choices[(choices.indexOf(event.target)+step+choices.length)%choices.length]?.focus();
+      }
+    });
+    input.form.addEventListener('reset',() => { close(); preview.hidden = true; preview.replaceChildren(); });
+    dropdown('Paragraph style',() => {
+      const current = input.value.slice(lineStart()).match(/^(#{2,6}) /)?.[1].length || 0;
+      for (const level of [0,2,3,4,5,6]) {
+        const prefix = level ? '#'.repeat(level) + ' ' : '';
+        const choice = item(level ? 'Heading ' + level : 'Paragraph',
+          () => lines(line => prefix + line.replace(/^#{2,6} /,'')));
+        choice.className = 'pm-heading-' + level;
+        choice.setAttribute('aria-pressed',String(level === current));
+      }
+    });
+    dropdown('Insert',() => {
+      item('Numbered list',() => lines((line,i) => (i+1) + '. ' + line),'Numbered list');
+      item('Bulleted list',() => lines(line => '- ' + line),'Bulleted list');
+      item('Code block',() => block('~~~\n' + (selected() || 'code') + '\n~~~','code'),'Code');
+      for (const label of ['Box','Spoiler']) {
+        const key = label.toLowerCase();
+        item(label,() => block('['+key+']\n' + (selected() || 'text') + '\n[/'+key+']','text'),label);
+      }
+      item('Quote',() => lines(line => '> ' + line),'Quote');
+      item('Horizontal rule',() => block('---'),'Horizontal rule');
+      item('Table',() => block('[table]\n' + (selected().replace(/\t/g,' | ') || 'Heading 1 | Heading 2\nCell 1 | Cell 2') + '\n[/table]','Heading 1'),'Table');
+    });
+    for (const [name,mark] of [['Bold','**'],['Italic','*'],['Underline','++']])
+      control(bar,name,name,() => wrap(mark));
+    for (const [name,kind] of [['Font size','size'],['Text color','color']]) {
+      dropdown(name,() => {
+        for (const value of messageStyles[kind]) {
+          const label = value[0].toUpperCase()+value.slice(1);
+          item(label,() => wrap('['+kind+'='+value+']','[/'+kind+']')).className = 'pm-'+kind+'-'+value;
+        }
+      });
+    }
+    dropdown('Link',() => {
+      const field = (name,value) => {
+        const el = document.createElement('input');
+        el.placeholder = name;
+        el.setAttribute('aria-label',name);
+        el.value = value;
+        panel.append(el);
+        return el;
+      };
+      const title = field('Link text',selected());
+      const url = field('Web address',/^https?:\/\//i.test(selected()) ? selected() : '');
+      url.inputMode = 'url';
+      const error = document.createElement('span');
+      error.setAttribute('role','alert');
+      panel.append(error);
+      const insert = item('Insert link',() => {
+        try {
+          const target = new URL(url.value.trim());
+          if (!['https:','http:'].includes(target.protocol) || target.username || target.password) throw Error();
+          const label = (title.value.trim() || target.href).replace(/[\]\r\n]/g,' ');
+          replace('[' + label + '](' + target.href + ')');
+        } catch {
+          error.textContent = 'Enter an HTTP or HTTPS web address.';
+          url.focus();
+        }
+      });
+      for (const el of [title,url]) el.onkeydown = e => {
+        if (e.key === 'Enter') { e.preventDefault(); insert.click(); }
+      };
+    },'pm-link-panel');
+    dropdown('Emoji',() => {
+      for (const symbol of ['🙂','😂','😍','😎','😅','😮','🙌','👍','👏','👊','🔥','❤️','💪','🏆','⭐','🎉'])
+        item(symbol,() => replace(symbol,input.selectionStart,input.selectionEnd,'end'));
+    },'pm-emoji-panel');
+    control(bar,'Clear formatting','Clear formatting',() => {
+      const plain = text => text.replace(/^(?:#{2,6} |>\s?|[-*] |\d+\. )/gm,'')
+        .replace(/^(?:~~~|---|\[\/?(?:table|box|spoiler)\])(?:\n|$)/gm,'')
+        .replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s<>]+\)/gi,'$1')
+        .replace(/\[\/?(?:size|color)(?:=[a-z]+)?\]/g,'')
+        .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/\*([^*\n]+)\*/g,'$1')
+        .replace(/\+\+([^+\n]+)\+\+/g,'$1').replace(/\x60([^\x60\n]+)\x60/g,'$1');
+      if (selected()) replace(plain(selected()));
+      else lines(plain);
+    });
+    dropdown('More formatting',() => {
+      item('Inline code',() => wrap('\x60'),'Code');
+      item(preview.hidden ? 'Preview' : 'Close preview',() => {
+        close();
+        preview.hidden = !preview.hidden;
+        preview.innerHTML = renderMessage(input.value) || '<p>Nothing to preview yet.</p>';
+        if (!preview.hidden) preview.scrollIntoView({block:'nearest'});
+        else input.focus();
+      },'Preview');
+    });
+    input.addEventListener('input',() => {
+      if (!preview.hidden) preview.innerHTML = renderMessage(input.value);
+    });
+  }
+
   function attach(scope) {
     scope.querySelectorAll('textarea[name="body"]').forEach(input => {
       if (input.dataset.editor) return;
@@ -454,7 +658,7 @@
         label.replaceWith(input);
       }
       const editor = document.createElement('div');
-      editor.className = composer ? 'forum-editor forum-composer' : 'forum-editor';
+      editor.className = privateMessage ? 'forum-editor pm-editor' : composer ? 'forum-editor forum-composer' : 'forum-editor';
       input.before(editor);
       const quotes=input.form?.querySelector('.forum-quoted-posts');
       if(quotes)editor.append(quotes);
@@ -468,6 +672,14 @@
       preview.className = 'forum-rich forum-editor-preview';
       preview.hidden = true;
       editor.append(preview);
+      if (privateMessage) {
+        messageTools(input,bar,preview);
+        if (focused) {
+          input.focus({preventScroll:true});
+          input.setSelectionRange(...selection);
+        }
+        return;
+      }
       const items = [['Bold', '**', '**'], ['Italic', '*', '*'], ['Underline', '++', '++'], ['Link', '[', '](https://example.com)'], ['Quote', '> ', ''], ['Bulleted list', '- ', ''], ['Numbered list', '1. ', ''], ['Code', '`', '`']];
       items.forEach(([name, before, after]) => {
         if (name === 'Quote' && input.closest('[data-news="true"]')) return;
@@ -489,8 +701,6 @@
           input.focus();
           input.dispatchEvent(new Event('input', { bubbles: true }));
         };
-        // Public post mentions and uploads do not have private message permissions.
-        if (privateMessage) return;
         if (name === 'Underline') attachMentions(input, editor, bar, tags);
         if (name === 'Link') attachImages(input, editor, bar, composer);
       });
@@ -514,7 +724,7 @@
       const hint = document.createElement('p');
       hint.id = input.id + '-hint';
       hint.className = composer ? 'forum-sr-only' : 'issue-note forum-editor-hint';
-      hint.textContent = privateMessage ? 'Select text to format it.' : 'Type @name to notify a member when you post. Choose a suggestion for names with spaces or symbols. Tag up to 10 members per post. Select text to format it.';
+      hint.textContent = 'Type @name to notify a member when you post. Choose a suggestion for names with spaces or symbols. Tag up to 10 members per post. Select text to format it.';
       editor.append(hint);
       if (focused) {
         input.focus({ preventScroll: true });
