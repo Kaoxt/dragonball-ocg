@@ -155,7 +155,13 @@ export function directoryPage(db,params) {
   const key=params.get('format');
   const format=Object.hasOwn(deckFormatLabels,key)?deckFormatLabels[key]:'';
   const page=Math.max(1,Math.min(10000,parseInt(params.get('page'),10)||1));
-  const order=params.get('sort')==='comments'?'comments DESC,t.id DESC':params.get('sort')==='name'?directoryTitle+' COLLATE NOCASE,t.id DESC':'t.id DESC';
+  // Reverse the full filtered directory, including ties, before paging.
+  const reverse=params.get('order')==='reverse';
+  const direction=reverse?'ASC':'DESC';
+  const sort=params.get('sort');
+  const primary=sort==='comments'?'comments '+direction+','
+    :sort==='name'?directoryTitle+' COLLATE NOCASE '+(reverse?'DESC':'ASC')+',':'';
+  const order=primary+'t.id '+direction;
   let from=directory;
   const args=[];
   if(style){from+=' AND d.style=?';args.push(style);}

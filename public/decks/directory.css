@@ -1,0 +1,222 @@
+/* The deck switcher is shared by the directory, library, builder and shared decks. */
+@font-face {
+  font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;
+  src:url('/assets/fonts/barlow-condensed-semibold.woff2') format('woff2');
+}
+@font-face {
+  font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;
+  src:url('/assets/fonts/barlow-condensed-bold.woff2') format('woff2');
+}
+html[data-site-variant=v3] body.deck-builder #deck-workspace {
+  --deck-label:600 18px/1 "Barlow Condensed",sans-serif;
+  --deck-gap:clamp(18px,3.2vw,30px);
+  --deck-height:50px;
+}
+html[data-site-variant=v3] body.deck-builder #deck-workspace:has(#public-gallery:not([hidden])) {
+  width:min(94%,1296px);padding-inline:0;--section-top:clamp(30px,4.35vw,42px);
+  --heading-art-height:clamp(45px,6.5vw,68px);
+}
+html[data-site-variant=v3] body #deck-workspace .builder-heading {
+  display:flex;flex-direction:row;align-items:center;gap:18px;margin-bottom:var(--deck-gap);
+}
+html[data-site-variant=v3] body #deck-workspace .builder-heading .page-wordmark {align-self:center;margin:0 auto 0 0}
+html[data-site-variant=v3] body #deck-workspace .deck-view-nav {
+  display:grid;grid-template-columns:1.25fr 1.07fr .91fr;flex:0 1 420px;
+  gap:6px;padding-inline:6px;background:none;box-shadow:none;box-sizing:border-box;
+}
+html[data-site-variant=v3] body #deck-workspace .deck-view-nav a,
+html[data-site-variant=v3] body #deck-workspace .directory-action {
+  display:flex;justify-content:center;align-items:center;gap:10px;position:relative;isolation:isolate;
+  font:var(--deck-label);letter-spacing:.42px;text-transform:uppercase;white-space:nowrap;
+  box-sizing:border-box;min-width:0;min-height:var(--deck-height);padding:0;margin:0;
+  color:#e3e5eb;background:none;border:none;border-radius:0;box-shadow:none;cursor:pointer;text-decoration:none;
+}
+#deck-workspace .deck-view-nav a::before,
+#deck-workspace .directory-action::before,#deck-workspace .directory-action::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:1px;
+  transform:skewX(-13.5deg);background:linear-gradient(161deg,#2c2f37,#24262d 94%);border:1px solid #41444f;
+}
+html[data-site-variant=v3] body #deck-workspace .deck-view-nav a[aria-current=page],
+html[data-site-variant=v3] body #deck-workspace .deck-view-nav a:not([aria-current=page]):hover {
+  color:#fff;box-shadow:none;
+}
+#deck-workspace .deck-view-nav a[aria-current=page]::before {background:#555b64;border-color:#858b94}
+#deck-workspace .deck-view-nav a:not([aria-current=page]):hover::before {background:#373b43;border-color:#636872}
+html[data-site-variant=v3] body #deck-workspace .directory-action {padding-inline:23px;min-height:var(--control-height,44px)}
+#deck-workspace .directory-action::before,#deck-workspace .directory-action::after {inset-inline:5px;transform:skewX(-11.3deg);border-radius:2px}
+#deck-workspace .directory-action::after {content:none}
+html[data-site-variant=v3] body #deck-workspace :is(.directory-new,#directory-toggle) {color:white}
+#deck-workspace :is(.directory-new,#directory-toggle)::before {
+  border-color:#fa3556;box-shadow:0 4px 16px #d00c343b;
+  background:linear-gradient(134deg,#ff5f792e 0 18%,transparent 18.3% 72%,#5e001f36 72.4%),linear-gradient(#e2103b,#c70932);
+}
+#deck-workspace :is(.directory-new,#directory-toggle)::after {
+  content:"";border:0;margin:1px;
+  background:radial-gradient(circle,#78001e59 0 1.12px,transparent 1.45px) 0 0/4px 4px;
+  mask-image:radial-gradient(ellipse 37px 27px at 0 0,#000 10%,transparent 97%),radial-gradient(ellipse 40px 31px at right bottom,#000 8%,transparent 97%);
+}
+html[data-site-variant=v3] body #deck-workspace .directory-new {flex:none;min-height:var(--deck-height);width:149px;margin-left:7px;padding:0}
+#deck-workspace .directory-new svg {flex:none;width:21px;height:21px;stroke-width:2.4}
+#deck-workspace .directory-action:hover {filter:brightness(1.14)}
+#deck-workspace .directory-action:focus-visible,#deck-workspace .directory-tile:has(.pd-open:focus-visible) {outline:2px solid white;outline-offset:3px}
+html:root[data-site-variant=v3] body.deck-builder .site-header #site-navigation a#account-nav.account-nav-link {
+  font:600 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.2px;text-transform:uppercase;
+}
+
+/* Keep search and sort in the regular UI typeface, as on Cards. */
+#public-gallery {--control-height:52px}
+/* Deck builder buttons otherwise paint a square behind the angled faces. */
+#public-gallery button.directory-action {background:transparent!important}
+.directory-toolbar {
+  display:grid;grid-template-columns:minmax(0,1fr) 174px 62px 166px;
+  align-items:center;position:relative;padding:20px 21px 21px;
+  border:1px solid #383b3f;border-top:4px solid #d01036;
+  background:linear-gradient(90deg,#21252a24,transparent 28%,#14151990),repeating-linear-gradient(135deg,#ffffff04 0 2px,transparent 2px 6px),#17181b;
+  box-shadow:0 12px 22px #0002;
+}
+.directory-toolbar::after {
+  content:"";position:absolute;top:0;right:23px;height:5px;width:59px;background:#d01036;
+  clip-path:polygon(0 0,64% 0,59% 100%,9% 100%,0 0,70% 0,78% 0,74% 100%,66% 100%,70% 0,84% 0,100% 0,92% 100%,80% 100%,84% 0);
+}
+#deck-workspace #public-gallery :where(.directory-search,select) {
+  display:flex;align-items:center;box-sizing:border-box;min-width:0;width:100%;margin:0;
+  padding:0 15px;height:var(--control-height);min-height:0;
+  font:600 15px/1.3 var(--font-ui);color:#f8f9fd;background:#202228;
+  border:1px solid #42454c;border-radius:3px;box-shadow:0 2px 3px #0002 inset;
+}
+#deck-workspace #public-gallery select {
+  appearance:none;padding-right:33px;background:#24262b url('/assets/icons/chevron-down.svg') right 11px center/18px no-repeat;cursor:pointer;
+}
+#deck-workspace #public-gallery .directory-search {width:calc(100% - 12px);gap:12px;color:#a6adbb;cursor:text}
+.directory-search svg {width:22px;height:22px;flex:none}
+#deck-workspace #public-gallery .directory-search input {
+  width:100%;min-width:0;min-height:0;height:100%;padding:0;margin:0;box-shadow:none;outline:none;border:none;
+  font:400 16px/1.3 var(--font-ui);color:white;background:transparent;
+}
+#public-gallery .directory-search input::placeholder {color:#bcc1ca;opacity:1}
+.directory-search kbd {padding:3px 7px;border:1px solid #40434a;border-radius:3px;font:12px monospace;background:#191a1e}
+.directory-search:focus-within kbd,.directory-search:has(input:not(:placeholder-shown)) kbd {display:none}
+#deck-workspace #public-gallery :is(.directory-search:focus-within,select:focus-visible) {border-color:#ed153b;outline:none;box-shadow:0 0 0 1px #ed153b}
+#deck-workspace #public-gallery #directory-sort {width:calc(100% - 22px)}
+html[data-site-variant=v3] body #public-gallery #directory-order {padding:0}
+#directory-order svg {width:22px;height:22px}
+#directory-order[aria-pressed=true] svg {transform:scaleY(-1)}
+html[data-site-variant=v3] body #public-gallery #directory-toggle {padding:0;gap:12px}
+#directory-toggle svg:last-child {width:18px;stroke-width:2.5}
+#directory-toggle[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
+#directory-toggle span {background:white;color:#c4092c;border-radius:50%;font:700 13px/20px var(--font-ui);width:20px}
+#directory-filters {grid-column:1/-1;display:flex;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid #393c42}
+#deck-workspace #public-gallery #directory-filters select {max-width:300px;flex:1}
+#directory-filters button {margin-left:auto}
+
+/* The existing Arena art and Mastery emblems remain the source for each tile. */
+#public-gallery .pd-results:not(:empty) {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 2.8%;
+  margin:clamp(28px,3vw,40px) auto 0;max-width:1180px;
+}
+.directory-tile {position:relative;min-width:0;text-align:center;align-self:start}
+.directory-cover {position:relative;width:min(92%,225px);aspect-ratio:1.25;margin:0 auto 9px}
+#public-gallery .directory-cover .pd-face {
+  width:100%;height:100%;border-radius:0 0 7px 7px;overflow:hidden;
+  filter:drop-shadow(0 3px 2px #000b);
+}
+#public-gallery .directory-cover .pd-face::before,#public-gallery .directory-cover .pd-face::after {
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:39%;mask:none;
+  background:var(--character-color,#565e70);
+}
+#public-gallery .directory-cover .pd-face::before {
+  z-index:-1;mask:linear-gradient(transparent,#000 60%);
+}
+#public-gallery .directory-cover .pd-face::after {
+  z-index:-2;mask:radial-gradient(circle,#000 1.1px,transparent 1.3px) 0 0/6px 6px,radial-gradient(circle,#000 1px,transparent 1.2px) 3px 3px/6px 6px;
+}
+#public-gallery .directory-cover .pd-art {
+  inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 4px #0009);
+  mask:linear-gradient(#000 0 82%,transparent 96%);
+}
+#public-gallery .directory-cover .pd-art img {inset:0;margin:auto;width:auto;height:100%;object-fit:contain}
+#public-gallery .directory-cover .pd-placeholder {margin:0 auto;width:64%;height:87%;object-fit:contain}
+#public-gallery .directory-cover .pd-mastery {position:absolute;left:3%;bottom:4%;width:22%;display:block}
+#public-gallery .pd-mastery .pd-emblem {box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;border:2px solid #20232a;box-shadow:0 2px 5px #000b}
+#public-gallery .pd-mastery span:not(.pd-emblem),#public-gallery .pd-comments span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#deck-workspace #public-gallery .pd-open {
+  font:700 clamp(16px,1.8vw,19px)/1.15 "Barlow Condensed",var(--font-ui);
+  letter-spacing:0;text-decoration:none;text-shadow:0 2px 3px #0008;color:#fff;overflow-wrap:anywhere;
+}
+#public-gallery .pd-open::after {content:"";position:absolute;inset:0}
+#public-gallery .pd-open:focus-visible {outline:none}
+#public-gallery .directory-meta {display:block;margin-top:4px;color:#bfc3ce;font:400 clamp(12px,1.3vw,14px)/1.35 var(--font-ui)}
+#public-gallery .pd-by {
+  position:absolute;bottom:100%;width:100%;margin:0 0 2px;font-size:12px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:0;pointer-events:none;
+}
+#deck-workspace #public-gallery .pd-comments {
+  position:absolute;bottom:3%;right:2%;z-index:1;border-radius:5px;color:white;background:#0a0c11d9;box-shadow:0 1px 3px #0004;
+  font-size:13px;min-height:32px;min-width:40px;gap:4px;padding:0 6px;opacity:0;pointer-events:none;
+}
+#public-gallery .pd-comments svg {margin:0;width:16px}
+@media(hover:hover) {
+  #deck-workspace #public-gallery .directory-tile:hover .pd-comments {pointer-events:auto}
+}
+#public-gallery .directory-tile:is(:focus-within,:hover) .pd-face {filter:brightness(1.12) drop-shadow(0 3px 3px #000b)}
+#deck-workspace #public-gallery .directory-tile:is(:focus-within,:hover) :is(.pd-comments,.pd-by) {opacity:1}
+@media (any-hover:none) {
+  #deck-workspace #public-gallery .directory-tile .pd-comments.has-replies {opacity:1;pointer-events:auto}
+}
+#public-gallery .pd-pages:not(:empty) {margin-top:34px}
+#public-gallery .pd-pages:empty {display:none}
+#public-gallery .pd-pages button {min-width:162px}
+
+@media(max-width:1100px){
+  #public-gallery .pd-results:not(:empty) {column-gap:2%}
+  #deck-workspace #public-gallery .directory-cover {width:88%}
+  .directory-toolbar {grid-template-columns:minmax(0,1fr) 177px 62px 166px}
+  .directory-search kbd {display:none}
+}
+@media(max-width:820px){
+  html[data-site-variant=v3] body #deck-workspace .builder-heading {flex-wrap:wrap;gap:14px}
+  html[data-site-variant=v3] body #deck-workspace .deck-view-nav {flex:0 0 100%;order:1}
+  html[data-site-variant=v3] body #deck-workspace .directory-new {margin:0}
+  #public-gallery .pd-results:not(:empty) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .directory-toolbar {grid-template-columns:minmax(0,1fr) 168px 56px 142px;padding:15px 14px}
+  #public-gallery {--control-height:46px}
+  #directory-toggle:has(span:not([hidden])) svg:first-child {display:none}
+  #deck-workspace #public-gallery #directory-sort {font-size:14px;padding-left:10px;padding-right:28px}
+}
+@media(max-width:680px){
+  html[data-site-variant=v3] body.deck-builder #deck-workspace {
+    --deck-height:46px;--deck-label:600 17px/1 "Barlow Condensed",sans-serif;
+  }
+  html[data-site-variant=v3] body.deck-builder #deck-workspace:has(#public-gallery:not([hidden])) {
+    --section-top:20px;--heading-art-height:40px;width:calc(100% - 24px);
+  }
+  html[data-site-variant=v3] body #deck-workspace .builder-heading {gap:15px;margin-bottom:18px}
+  html[data-site-variant=v3] body #deck-workspace .deck-view-nav {gap:4.5px;padding-inline:5.5px}
+  html[data-site-variant=v3] body #deck-workspace .deck-view-nav a,
+  html[data-site-variant=v3] body #deck-workspace .directory-action {letter-spacing:.32px}
+  html[data-site-variant=v3] body #deck-workspace .directory-new {min-height:42px;width:123px;gap:7px}
+  #deck-workspace .directory-new svg {width:19px;height:19px}
+  #public-gallery {--control-height:44px}
+  .directory-toolbar {grid-template-columns:minmax(0,1fr) 55px 141px;row-gap:10px;padding:12px}
+  .directory-toolbar::after {width:48px;right:14px;height:4px}
+  #deck-workspace #public-gallery .directory-search {grid-column:1/-1;width:100%;gap:9px;padding-inline:11px}
+  .directory-search svg {width:19px;height:19px}
+  #deck-workspace #public-gallery #directory-sort {width:calc(100% - 15px)}
+  #deck-workspace #public-gallery select {font-size:13px;padding-left:10px;padding-right:26px;background-position:right 7px center;background-size:15px}
+  html[data-site-variant=v3] body #public-gallery #directory-toggle {gap:8px}
+  #directory-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2px;padding-top:12px;gap:10px}
+  #directory-filters button {grid-column:1/-1;justify-self:center}
+  #public-gallery .pd-results:not(:empty) {grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 2.4%;margin-top:24px}
+  #deck-workspace #public-gallery .directory-cover {width:min(95%,225px);margin-bottom:7px}
+  #deck-workspace #public-gallery .directory-tile .pd-open {font-size:clamp(15px,4.1vw,18px)}
+  #public-gallery .pd-by {font-size:11px}
+  #deck-workspace #public-gallery #directory-sort {font-size:13px;padding-inline:8px 22px;background-position:right 5px center}
+  #public-gallery .pd-pages button {min-width:0}
+}
+@media(max-width:374px){
+  html[data-site-variant=v3] body.deck-builder #deck-workspace {--deck-label:600 15px/1 "Barlow Condensed",sans-serif}
+  .directory-toolbar {grid-template-columns:minmax(0,1fr) 44px 108px;padding-inline:8px}
+  #deck-workspace #public-gallery #directory-sort {width:calc(100% - 5px);padding-inline:7px 21px;font-size:12px;background-position:right 4px center}
+  html[data-site-variant=v3] body #public-gallery #directory-toggle {gap:5px}
+  #public-gallery .directory-meta {font-size:11px}
+}

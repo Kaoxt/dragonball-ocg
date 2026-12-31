@@ -42,6 +42,6 @@ async function openWorkspace(){
 if(view==='library'||view==='builder'||(!view&&accountAction)){
   await openWorkspace();
 }else{
-  const {showDirectory}=await import('./directory.js?v=20261229-loading');
+  const {showDirectory}=await import('./directory.js?v=20261231-slate');
   showDirectory(params);
 }

@@ -66,7 +66,7 @@ for(const width of [390,1440])test(`public decks reload at ${width}px independen
  }finally{directory.resolve();session.resolve();}
 });
 
-test('deck filtering keeps the previous rows steady and recovers after a failed request',async({page})=>{
+test('deck filtering keeps the previous tiles steady and recovers after a failed request',async({page})=>{
  const response=Promise.withResolvers();
  let state='ready';
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
@@ -80,6 +80,7 @@ test('deck filtering keeps the previous rows steady and recovers after a failed 
  await page.goto('/decks/');
  const row=page.locator('.pd-open');
  await expect(row).toBeVisible();
+ await page.getByRole('button',{name:'Filters',exact:true}).click();
  const before=await row.boundingBox();
  state='offline';
  await page.getByRole('combobox',{name:'Filter by style'}).selectOption('Blue');
@@ -148,10 +149,11 @@ for(const signedIn of [false,true])test(`Decks opens the public directory first 
  const tabs=page.locator('.deck-view-nav'),current=tabs.locator('[aria-current=page]');
  await expect(current).toHaveText('Public Decks');
  await current.hover();
- await expect(tabs).toHaveCSS('background-color','rgb(0, 0, 0)');
- await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
- await expect(current).toHaveCSS('color','rgb(255, 75, 100)');
- await expect(current).toHaveCSS('box-shadow',/inset.*-4px|-4px.*inset/);
+ await expect(current).toHaveCSS('color','rgb(255, 255, 255)');
+ await expect(current).toHaveCSS('text-transform','uppercase');
+ await expect(current).toHaveCSS('font-family',/Barlow Condensed/);
+ expect(await current.evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(85, 91, 100)');
+ await expect(page.locator('.directory-new')).toHaveAttribute('href','/decks/?view=builder&new=1');
  await expect(page.locator('#public-gallery .pd-status')).toContainText('No public decks yet');
  await expect(page.locator('#deck-access')).toBeHidden();
  expect(privateLoads).toBe(0);
@@ -175,11 +177,13 @@ test('public deck format survives pagination and resets the page without clearin
   expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({...base,...extra});
  }
  await expect(filter.locator('option:checked')).toHaveText('Focused Z');
- await page.getByRole('button',{name:'Next',exact:true}).click();
- await expect(page.getByRole('button',{name:'Previous',exact:true})).toBeVisible();
- checkQuery({format:'z',page:'2'});
+ await page.getByRole('button',{name:/Load more/i}).click();
+ await expect(page.locator('.directory-tile')).toHaveCount(2);
+ expect(query).toEqual({list:'1',...base,format:'z',page:'2'});
+ expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({...base,format:'z'});
  await filter.selectOption({label:'Focused GT'});
- await expect(page.locator('.pd-row .pd-by')).toContainText('Focused GT');
+ await expect(page.locator('.directory-tile')).toHaveCount(1);
+ await expect(page.locator('.directory-meta')).toContainText('Focused GT');
  checkQuery({format:'gt'});
  await filter.selectOption({label:'Expanded'});
  await expect(page.locator('.pd-status')).toContainText('No matching decks');
@@ -211,11 +215,12 @@ for(const width of [390,1280])test(`public directory only shows a QR code after 
   return route.abort();
  });
  await page.goto('/decks/');
- const gallery=page.locator('#public-gallery'),list=gallery.locator('article.pd-row');
+ const gallery=page.locator('#public-gallery'),list=gallery.locator('article.directory-tile');
  await expect(list).toHaveCount(decks.length);
- await expect(gallery.locator('.pd-head span')).toHaveText(['Deck','Mastery','Cards','Discussion','Main Personality']);
+ await expect(list.first().locator('.pd-emblem img')).toHaveAttribute('src','/assets/deck-covers/red.webp');
+ await expect(list.first().locator('.pd-by')).toContainText('Dragon Ball OCG');
  await expect(gallery.getByRole('button',{name:/QR code/i})).toHaveCount(0);
- await expect(page.locator('.pd-row .pd-by').first()).toContainText(' · Focused Z');
+ await expect(list.first().locator('.directory-meta')).toHaveText('2 cards · Focused Z');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const index of [1,0]){
   const row=list.nth(index);
@@ -1228,4 +1233,49 @@ test('Deck Image previews before downloads finish and only reuses complete, unch
  await expect(link).toBeVisible();
  expect(await page.evaluate(()=>window.encodes)).toBe(1);
  expect(requests.some(p=>p.includes('/restored/')&&p.includes('red-lunge-punch'))).toBe(true);
+});
+
+for(const width of [320,390,960,1440])test(`public deck tiles, search and sort at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ const rows=Array.from({length:10},(_,i)=>({
+  title:'Public deck '+i,author:'Kai',style:'Saiyan',card_count:80,format:'Expanded',comments:i,
+  share_id:'deck-'+i,topic_id:i+1,created_at:'2026-12-23',
+  portrait:'/arena/portraits/goku.webp',hdPortrait:'/arena/portraits/hd/goku.webp',character:'goku',colors:['#30b477','#11633b']
+ }));
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks?list=1*',route=>{
+  const query=new URL(route.request().url()).searchParams;
+  const decks=rows.filter(row=>row.title.includes(query.get('q')||''));
+  if(query.get('order')==='reverse')decks.reverse();
+  return route.fulfill({json:{decks,page:1,hasMore:false}});
+ });
+ await page.goto('/decks/');
+ const tiles=page.locator('.directory-tile');
+ await expect(tiles).toHaveCount(8);
+ await expect(tiles.first().locator('.pd-art img')).toHaveAttribute('srcset',/goku.webp 512w/);
+ await expect(page.locator('#directory-filters')).toBeHidden();
+ await expect(page.locator('.directory-new')).toHaveCSS('text-transform','uppercase');
+ await page.evaluate(()=>document.fonts.ready);
+ expect(await page.evaluate(()=>document.fonts.check('600 17px "Barlow Condensed"'))).toBe(true);
+ const columns=await page.locator('.pd-results').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+ expect(columns).toBe(width<500?2:4);
+ await page.getByRole('button',{name:/load more \(2\)/i}).click();
+ await expect(tiles).toHaveCount(10);
+ await page.locator('#directory-order').click();
+ await expect(page.locator('.pd-open').first()).toHaveText('Public deck 9');
+ await expect(page.locator('#directory-order')).toHaveAttribute('aria-pressed','true');
+ await page.keyboard.press('/');
+ const field=page.getByRole('searchbox',{name:'Search decks or players'});
+ await expect(field).toBeFocused();
+ await field.fill('deck 4');
+ await expect(tiles).toHaveCount(1);
+ await expect(tiles.locator('.pd-open')).toHaveText('Public deck 4');
+ await page.locator('#directory-toggle').click();
+ await page.getByRole('combobox',{name:'Filter by style'}).selectOption('Saiyan');
+ await page.getByRole('combobox',{name:'Filter by format'}).selectOption('expanded');
+ await expect(page.locator('#directory-toggle span')).toHaveText('2');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('#directory-filters button').click();
+ await expect(page.locator('#directory-toggle span')).toBeHidden();
+ await expect(field).toHaveValue('deck 4');
 });

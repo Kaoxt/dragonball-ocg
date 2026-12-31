@@ -2099,6 +2099,12 @@ test('public deck format counts only matches when paging older listings',async()
  assert.equal(first.hasMore,true);
  assert.equal(last.hasMore,false);
  assert.deepEqual([...first.decks,...last.decks].map(d=>d.share_id),Array.from({length:25},(_,i)=>String(2*i+1).padStart(2,'0')));
+ for(const sort of ['name','comments','']){
+  const filtered='format=gt&style=Red&q=alice&sort='+sort;
+  const forwards=[...(await list(filtered)).decks,...(await list(filtered+'&page=2')).decks];
+  const backwards=[...(await list(filtered+'&order=reverse')).decks,...(await list(filtered+'&order=reverse&page=2')).decks];
+  assert.deepEqual(backwards,forwards.reverse());
+ }
  assert.ok(first.decks.every(d=>d.format==='Focused GT'&&!Object.hasOwn(d,'data')));
  assert.deepEqual((await list('format=expanded')).decks,[]);
  assert.deepEqual((await list('format=gt&style=Blue')).decks,[]);
