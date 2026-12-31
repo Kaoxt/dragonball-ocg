@@ -25,7 +25,7 @@ for (const width of [360,800,1440])test('Forum Search menu, filters and results 
   const queries=await forum(page);
   await page.goto('/forums/#list?category=8');
   await page.locator(width<900?'#nav-toggle':'summary#account-nav').click();
-  const search=page.locator('#community-nav-alerts a').nth(1);
+  const search=page.locator('#community-nav-alerts a[href="/forums/#search"]');
   await expect(search).toHaveAccessibleName('Forum Search');
   await search.click();
   await expect(search).toBeHidden();

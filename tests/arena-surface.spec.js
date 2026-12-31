@@ -34,6 +34,13 @@ for(const width of [390,1440])test(`only the current navigation link is underlin
   await expect.poll(underlines).toEqual(['Cards']);
 });
 
+async function expectRulesShortcut(menu){
+  const third=menu.locator('#community-nav-alerts a').nth(2);
+  await expect(third).toHaveAccessibleName('Rules');
+  await expect(third).toHaveAttribute('href','/rulebook/');
+  await expect(menu.getByRole('link',{name:'Mailbox',exact:true})).toHaveCount(0);
+}
+
 for(const width of [360,1440])test(`Arena account menu opens Settings with underlined tabs at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -48,14 +55,18 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await expect(profile).toHaveText('Reader');
   await expect(profile).toHaveAttribute('href','/forums/#member/reader-profile?preview=1');
   await expect(profile.locator('a,svg')).toHaveCount(0);
-  const links=page.locator('#community-nav-alerts a');
-  await expect(links.nth(1)).toHaveAttribute('href','/forums/#search');
-  await expect(links.nth(1)).toHaveAccessibleName('Forum Search');
-  await expect(links.nth(1).locator('svg')).toBeVisible();
-  await expect(links.nth(2)).toHaveAttribute('href','/forums/#messages');
-  await expect(links.nth(2).locator('.account-badge')).toHaveText('2');
-  const settings=links.first();
-  await expect(settings).toHaveAccessibleName('Settings');
+  const panel=page.locator('.account-dropdown-panel');
+  await expect(panel.locator('.account-menu-admin')).toHaveCount(0);
+  await expect(panel.locator('a[href="/mail/"]')).toHaveCount(0);
+  await expectRulesShortcut(panel);
+  const search=panel.getByRole('link',{name:'Forum Search',exact:true});
+  await expect(search).toHaveAttribute('href','/forums/#search');
+  await expect(search.locator('svg')).toBeVisible();
+  const messages=panel.getByRole('link',{name:/^Messages(?:\s*\d+)?$/});
+  await expect(messages).toHaveAttribute('href','/forums/#messages');
+  await expect(messages.locator('.account-badge')).toHaveText('2');
+  const settings=panel.getByRole('link',{name:'Settings',exact:true});
+  await expect(settings).toHaveAttribute('href','/account/');
   await expect(settings.locator('svg')).toBeVisible();
   await settings.click();
   await expect(page).toHaveURL(/\/account\/(?:#overview)?$/);
@@ -88,6 +99,61 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   const adminStyle=await admin.evaluate(tabStyle);
   await expect(admin.getByRole('link',{name:'Forum AdminCP'})).toHaveAttribute('href','/forums/admin/');
   expect(settingsStyle).toEqual(adminStyle);
+});
+
+for(const width of [390,800])test(`compact account menu before and after sign out at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:960});
+  let user={id:'admin',username:'Reader',isAdmin:true};
+  await page.route('**/api/auth/session',r=>r.fulfill({json:{user}}));
+  await page.route('**/api/forum?view=alerts',r=>r.fulfill({json:{messages:1}}));
+  await page.route('**/api/auth/logout',r=>{user=null;return r.fulfill({json:{}});});
+  await page.goto('/arena/');
+  await page.locator('#nav-toggle').click();
+  const menu=page.locator('#account-nav-actions');
+  const links=menu.locator('#community-nav-alerts a');
+  await expect(links).toHaveCount(4);
+  await expectRulesShortcut(menu);
+  await expect(links.locator('.account-badge')).toHaveText('1');
+  const rows=await links.evaluateAll(items=>items.map(el=>el.getBoundingClientRect().top));
+  expect(new Set(rows).size).toBe(width===390?2:1);
+  expect(rows[0]).toBe(rows[1]);
+  expect(rows[2]).toBe(rows[3]);
+  const profile=await menu.locator('.account-menu-profile').boundingBox();
+  const email=menu.getByRole('link',{name:'E-Mail',exact:true});
+  await expect(email).toHaveAttribute('href','/mail/');
+  await expect(menu.locator('a[href="/mail/"] + a')).toHaveAccessibleName('Settings');
+  const mail=await email.boundingBox();
+  const settings=await menu.getByRole('link',{name:'Settings',exact:true}).boundingBox();
+  expect(mail.x).toBeGreaterThan(profile.x);
+  expect(mail.x+mail.width).toBeLessThanOrEqual(settings.x);
+  expect(mail.y+mail.height/2).toBeCloseTo(settings.y+settings.height/2,0);
+  expect(settings.y+settings.height/2).toBeCloseTo(profile.y+profile.height/2,0);
+
+  const admin=menu.getByRole('link',{name:'Admin',exact:true});
+  const signOut=menu.getByRole('button',{name:'Sign Out',exact:true});
+  const shortcuts=await menu.locator('#community-nav-alerts').boundingBox();
+  const compact=async control=>{
+    await expect(control.locator('svg')).toBeVisible();
+    const box=await control.boundingBox();
+    expect(box.width).toBeLessThan(100);
+    expect(box.height).toBe(44);
+    const face=await control.evaluate(el=>getComputedStyle(el,'::before').height);
+    expect(face).toBe('34px');
+    return control.evaluate(el=>getComputedStyle(el).padding);
+  };
+  const padding=await compact(admin);
+  expect(await compact(signOut)).toBe(padding);
+  const adminButton=await admin.boundingBox();
+  expect(adminButton.y).toBeGreaterThanOrEqual(shortcuts.y+shortcuts.height);
+  expect((await signOut.boundingBox()).y).toBe(adminButton.y);
+  await signOut.click();
+  const signIn=menu.getByRole('link',{name:'Sign In',exact:true});
+  await expect(signIn).toHaveAttribute('href','/account/');
+  await expect(menu.locator('a[href="/mail/"]')).toHaveCount(0);
+  await expect(links).toHaveCount(0);
+  expect(await compact(signIn)).toBe(padding);
+  const button=await signIn.boundingBox(),footer=await menu.boundingBox();
+  expect(button.x+button.width).toBeCloseTo(footer.x+footer.width,0);
 });
 
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:440,height:858},{width:844,height:390},{width:1440,height:900}])
