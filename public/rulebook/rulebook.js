@@ -86,6 +86,11 @@ function filterRules() {
     }
   }
   searching = words.length > 0;
+  const crd = document.querySelector('#search-crd');
+  if (crd) {
+    crd.hidden = !searching;
+    crd.href = '/rulebook/expanded/?' + new URLSearchParams({q: search.value.trim()});
+  }
   document.querySelector('#search-status').textContent = searching ? `${count} matching chapter${count === 1 ? '' : 's'}` : '';
   document.querySelector('#no-results').hidden = count !== 0;
   syncExpandLabel();

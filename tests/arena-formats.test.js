@@ -329,3 +329,36 @@ test('three Saibaimen at one level can share the field',()=>{
   assert.equal(p.zones.allies.length,3);
   assert.throws(()=>act(g,s,{type:'play',uid:'3'}),/Three copies/);
 });
+
+import {addCard, createDeck} from '../public/decks/store.js';
+
+test('Expanded CRD applies normal combined copy limits to GT Judge J1 only in Expanded',()=>{
+  const card=catalog.find(c=>c.id==='gt-judge-j1-brolys-legendary-ki-explosion');
+  const broly=catalog.find(c=>c.id==='broly-movie-promos-br1-broly-the-calm');
+  const draft=createDeck('expanded');
+  addCard(draft,card,'cards');
+  addCard(draft,card,'cards');
+  addCard(draft,card,'senseiDeck');
+  assert.throws(()=>addCard(draft,card,'cards'),/limited to 3/);
+  draft.personalities[0]=broly;
+  addCard(draft,card,'cards');
+  assert.throws(()=>addCard(draft,card,'senseiDeck'),/limited to 4/);
+  const gt=createDeck('gt');
+  addCard(gt,card,'cards');
+  assert.throws(()=>addCard(gt,card,'cards'),/limited to one/);
+
+  const deck=gtPracticeDeck();
+  deck.cards[0]={id:card.id,qty:3};
+  const game=newGame('expanded');
+  addPlayer(game,'a','Host');
+  act(game,0,{type:'load',deck});
+  assert.equal(game.players[0].zones.deck.filter(c=>c.id===card.id).length,3);
+  const parsed=parseDeck(deck,{format:'expanded'});
+  const named={...parsed,personalities:[broly],senseiDeck:[card]};
+  assert.doesNotThrow(()=>validateFormat(named,'expanded'));
+  assert.throws(()=>validateFormat({...named,senseiDeck:[card,card]},'expanded'),/limited to 4/);
+  assert.throws(()=>validateFormat(parsed,'gt'),/limited to 1/);
+  const focused=newGame('gt');
+  addPlayer(focused,'a','Host');
+  assert.throws(()=>act(focused,0,{type:'load',deck:{...deck,format:'expanded'}}),/limited to one/);
+});

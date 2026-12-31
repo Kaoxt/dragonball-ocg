@@ -3,7 +3,7 @@ import {dragonBallKey} from './dragon-ball-effects.js';
 import {isPersonality} from './cards/card-types.js';
 import {cardRules, namedForPersonality} from './card-rules.js?v=20261230-arena-reports';
 import {personalityCharacter, personalityMetadata} from './cards/personality-identity.js';
-import {requiresFusion} from './decks/eligibility.js?v=20261228-regional-deck';
+import {expandedCopyLimit, requiresFusion} from './decks/eligibility.js?v=20261231-crd';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 export const formats = {
@@ -30,7 +30,9 @@ export function formatError(card, format) {
   return '';
 }
 
-function copyLimit(card, mp) {
+function copyLimit(card, mp, format) {
+  const override = expandedCopyLimit(card, mp, format);
+  if (override !== undefined) return override;
   if (card.type === 'Dragon Ball') return 1;
   if (isPersonality(card)) {
     const ally = personalityCharacter(card);
@@ -94,7 +96,7 @@ export function validateFormat(deck, format) {
     }
     const copies = counts.get(key) || {count:0, limit:Infinity};
     copies.count++;
-    copies.limit = Math.min(copies.limit, copyLimit(printed,mp));
+    copies.limit = Math.min(copies.limit, copyLimit(printed,mp,format));
     counts.set(key,copies);
     if (copies.count > copies.limit)
       throw new Error(printed.name + ' is limited to ' + copies.limit + ' across the Life Deck and Sensei Deck combined.');

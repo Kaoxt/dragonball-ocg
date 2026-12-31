@@ -1,5 +1,5 @@
 import {randomInt, shuffleLifeDeck} from './arena-shuffle.js?v=20261228-regional-deck';
-import {formats,gtRules,validateFormat} from './arena-formats.js?v=20261230-arena-reports';
+import {formats,gtRules,validateFormat} from './arena-formats.js?v=20261231-crd';
 import {availableCards, cardCostReason, combatDefense} from './arena-availability.js?v=20261230-arena-reports';
 import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?v=20261230-arena-reports';
 import {alignmentOptions, deckAlignment, prepareStartingPersonality, firstPlayerRule, publicFirstPlayer} from './arena-setup-rules.js?v=20261208-coin-flip';
@@ -11,7 +11,7 @@ import {replaceField, personalityPur, activateTablePower, powerPlan, choose, car
 import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20261230-arena-reports';
 import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261230-arena-reports';
 import {gtBackers} from './cards/gt-backers.js';
-import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20261228-regional-deck';
+import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20261231-crd';
 import { powerChart } from './personality-power.js';
 import {personalityMetadata, personalityCharacter, currentPersonalityStack} from './cards/personality-identity.js';
 const catalogById = new Map(arenaCatalog.map(c => [c.id, c]));
@@ -35,12 +35,12 @@ export function cardImage(v, backers = gtBackers) {
 }
 function card(v) { check(v && typeof v === 'object', 'Invalid card.'); const id = clean(v.id, 160); check(id, 'Every card needs an ID.'); const pur=personalityMetadata({...v,id}).pur; return { uid: crypto.randomUUID(), id, name: clean(v.name && v.name !== id ? v.name : catalogById.get(id)?.name || id), image: cardImage(v), rested: false, faceDown: false, stages: 0, pur: pur === 'X' ? 'X' : integer(pur, integer(v.pur, 1)), maxStages: powerChart(v)?.length-1 || integer(v.maxStages, 10), ...(powerChart(v)?{powerLevels:[...powerChart(v)]}:{}) }; }
 function expand(items, max = 90) { check(Array.isArray(items) && items.length <= max, 'Invalid card list.'); const result = []; for (const item of items) { const qty = Number(item.qty ?? 1); check(Number.isInteger(qty) && qty > 0 && qty <= max && result.length + qty <= max, 'Invalid quantity or too many cards.'); for (let i = 0; i < qty; i++) result.push(card(item)); } return result; }
-export function parseDeck(input, {backers = gtBackers} = {}) {
+export function parseDeck(input, {backers = gtBackers, format = input?.format} = {}) {
   check(input && Array.isArray(input.personalities), 'Supply 3–5 Main Personality cards in level order.');
   check(input.personalities.length >= 3 && input.personalities.length <= (backers.supportsSixthLevel(input)?6:5), 'Use consecutive Main Personality levels: at least three, up to five (six for GT).');
   const advancement = input.advancement ?? 'anger';
   check(['anger','discard'].includes(advancement), 'Choose anger or discard advancement.');
-  assertDeckEligible(input);
+  assertDeckEligible(input, format);
   assertPersonalityCharacters(input);
   const backing = backers.validateDeck(input,{required:true});
   const ordered=currentPersonalityStack(input.personalities);
@@ -729,7 +729,7 @@ function applyAction(g, seat, a) {
   if (a.type === 'chat') { const text = clean(a.text, 300); check(text, 'Enter a message.'); log(g, `${p.name} : ${text}`, seat); }
   else if (a.type === 'load') {
     check(g.status === 'waiting', 'Decks lock when setup begins.');
-    const d = parseDeck(a.deck);
+    const d = parseDeck(a.deck, {format:g.format});
     validateFormat(d,g.format);
     g.decklists ??= {};
     g.decklists[seat] = originalDecklist(d);
