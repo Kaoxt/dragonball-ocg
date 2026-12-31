@@ -6699,6 +6699,1106 @@
         "size": 2785920,
         "sha256": "c6e85550669afe233cb554b0fb154626c264fa395f53e77b479fff35f48ff78e"
       }
+    },
+    {
+      "id": "android-001-android-17s-neck-hold",
+      "display": {
+        "size": 600182,
+        "sha256": "4a1242d3b439e61575017dc1ac19966464bb9991ca4da29b196af2cd425c6621"
+      },
+      "download": {
+        "size": 1816426,
+        "sha256": "4b868ceab2e1dc4744fa9f9b2b60726507e5b3a827c112b71b3b37b479488721"
+      }
+    },
+    {
+      "id": "android-002-android-18s-low-blow",
+      "display": {
+        "size": 777950,
+        "sha256": "5d3bb5baa6ec974571b0b5df607ba88404a6a51e10d71ac10065779f70fd23ca"
+      },
+      "download": {
+        "size": 2534280,
+        "sha256": "31e52ed0b2b63ad333603377208142426a49c02a51455583183d57ef56e268fc"
+      }
+    },
+    {
+      "id": "android-003-android-19s-body-slam",
+      "display": {
+        "size": 748090,
+        "sha256": "79502bfa92224ed11cef7063e76e53c5d95d2b1f68681044f009ca4153efc9f9"
+      },
+      "download": {
+        "size": 2398864,
+        "sha256": "e24fe0a6371ba7ea0ac1156c7479f5996ea9d8b4850af2a183c7f1c0dec6a1ce"
+      }
+    },
+    {
+      "id": "android-004-android-19s-energy-burst",
+      "display": {
+        "size": 616620,
+        "sha256": "ec92d2a148d390de37d309dbecdc85453ddaa52a63455003396646d5e3845c74"
+      },
+      "download": {
+        "size": 1851414,
+        "sha256": "50cefcb8dc24b4a0b4a26eb6b1f5081ee7fdc65062cf3c5195cdbdf97bf2910c"
+      }
+    },
+    {
+      "id": "android-005-android-20-is-caught-off-guard",
+      "display": {
+        "size": 635664,
+        "sha256": "4e287e26e43959441af1a23c2dc5ba909d997996056c6623122b68a38b12dcc3"
+      },
+      "download": {
+        "size": 1982446,
+        "sha256": "13de5c7b5bb60443623c9b35eb95a14f175c16cfe5873f6c75eeb8f8b18930db"
+      }
+    },
+    {
+      "id": "android-006-android-20s-energy-burst",
+      "display": {
+        "size": 850772,
+        "sha256": "d42173b952433d42c14990afd66da3b6b67e31d160771b45d93187ff91ccb204"
+      },
+      "download": {
+        "size": 2727792,
+        "sha256": "6f2084fcf74e68ea71c9d4c589bb67944eebd4634c95fe8da5d5f77748867068"
+      }
+    },
+    {
+      "id": "android-007-blasted-land",
+      "display": {
+        "size": 975778,
+        "sha256": "948f74522196a984b4b090b63919333ccbc9027d26cef27ac4a258e0098d7c2b"
+      },
+      "download": {
+        "size": 3663872,
+        "sha256": "8c30e1251eae89095801314cab3f56f783b8d91aeb84d62fb099d87d893acd25"
+      }
+    },
+    {
+      "id": "android-008-gravity-chamber",
+      "display": {
+        "size": 544976,
+        "sha256": "9efb8d5c8bee77fc79b826b42c85442684ae8162f612c67d714e21059d7caeff"
+      },
+      "download": {
+        "size": 1778894,
+        "sha256": "edbaebf7faa72a7f1e0d1c6b277aa6ff84c515244e45b25c1b07ea391c348f5b"
+      }
+    },
+    {
+      "id": "android-009-black-confusion-drill",
+      "display": {
+        "size": 617028,
+        "sha256": "e9a29757c8fa95bd48e4d5462391327c2ad46aa89dba28cbefbeb410fd416571"
+      },
+      "download": {
+        "size": 1964440,
+        "sha256": "a83efb9203932465b07404cfdd01da2d1e3fa7f1176ddb0f723386e8d33da63e"
+      }
+    },
+    {
+      "id": "android-010-black-draining-aura",
+      "display": {
+        "size": 691960,
+        "sha256": "6075fe71c36069fc2fec081c8c56f126a82ea2058f7f89a7ac0c5d307010277c"
+      },
+      "download": {
+        "size": 2188540,
+        "sha256": "117e249288eee5f6c42c9607df3fde604cc468cd0c8d259809fe438433ff8285"
+      }
+    },
+    {
+      "id": "android-011-black-jump-kick",
+      "display": {
+        "size": 662858,
+        "sha256": "2766ae9a6ceac768952b570e840928a9a5ee5d14182999b3fc3afa9cb76b3cc6"
+      },
+      "download": {
+        "size": 2070156,
+        "sha256": "f54d39241225b5448950170e36f5badb542f9c273d79565429def1865de328d9"
+      }
+    },
+    {
+      "id": "android-012-black-taunting-attack",
+      "display": {
+        "size": 695434,
+        "sha256": "df85f520564a83c729302793d6a27945baf1899babdfe581933761bafc80c663"
+      },
+      "download": {
+        "size": 2193542,
+        "sha256": "927de09fee1c133a28588476b83b2f6405397fced8bdfe4e157227c154019e5b"
+      }
+    },
+    {
+      "id": "android-013-blue-defensive-flight",
+      "display": {
+        "size": 789564,
+        "sha256": "c5e8473d66a63927ed7a721d2bf8f0aeb52a01a5abb140d35dda2cef24219d43"
+      },
+      "download": {
+        "size": 2441660,
+        "sha256": "bf0cb16e99b9d3296a81754bd86935397972325370d8ba120b25ee8621ea14cd"
+      }
+    },
+    {
+      "id": "android-014-blue-foot-smash",
+      "display": {
+        "size": 757660,
+        "sha256": "4f70f3a0a4e93afadee7cbad962055970992ad2932c3d3c24072ecd6eaa1fd53"
+      },
+      "download": {
+        "size": 2387084,
+        "sha256": "ef1339e594028210a95942fbab78a911dc8be93b5b7090fbca98771404b232b0"
+      }
+    },
+    {
+      "id": "android-015-blue-glare-attack",
+      "display": {
+        "size": 704822,
+        "sha256": "7d9d9689930d1aebc1f92e07486279e468d8ec96ca885afec70e71e8b28efc53"
+      },
+      "download": {
+        "size": 2268772,
+        "sha256": "b0b021f2ae98b4022c9818cfd28ebb2eca96fafab2904a9ddfc45729319bd8e8"
+      }
+    },
+    {
+      "id": "android-016-blue-idea",
+      "display": {
+        "size": 561576,
+        "sha256": "a2eb98cdaaf3be0bddb8b60b3031acdb98a95eb695ea0c770a59da245456d8f4"
+      },
+      "download": {
+        "size": 1698428,
+        "sha256": "db589341d0476fbfb1c5b664e900912c08c79b55e1c426f7e7ce7f0bf3b7a911"
+      }
+    },
+    {
+      "id": "android-017-blue-sidestep",
+      "display": {
+        "size": 764766,
+        "sha256": "ba37f54780aeb4a3103c154f16e09166b35a55e2d17aa60afdee3a3386ccc1d9"
+      },
+      "download": {
+        "size": 2474874,
+        "sha256": "d5c26a50b23549feddf7f3ebd33ace33644a75b32cb45ea951a3f34e87a8b09a"
+      }
+    },
+    {
+      "id": "android-018-gohans-ready",
+      "display": {
+        "size": 878292,
+        "sha256": "796180dd49f8451748a8a2e9bddef5bd29416d53737f13d4e79b7b8f14304370"
+      },
+      "download": {
+        "size": 3010534,
+        "sha256": "87f52aea5cbb65de51a36be1a05715815200bc14f45ae47f6b5ad204c80b5f42"
+      }
+    },
+    {
+      "id": "android-019-gokus-conquering-stance",
+      "display": {
+        "size": 634332,
+        "sha256": "22cb6713082772c38aedd317afcb93e2dea1f7801e06be0256f2f084857163f2"
+      },
+      "download": {
+        "size": 1904878,
+        "sha256": "5dcfa1a2dd0d50d135d481b4d6926e42bd4a7f06b7fc5e5faf4592b4c7fd0978"
+      }
+    },
+    {
+      "id": "android-020-gokus-right-knee-smash",
+      "display": {
+        "size": 695704,
+        "sha256": "d909e566128c26330691a72eb8f90c5d03549a88d921251f64a781ea976f8f15"
+      },
+      "download": {
+        "size": 2195574,
+        "sha256": "3ba03a00093c83dfb97e02f622d1622c5924ac463403348303dc613020ca66de"
+      }
+    },
+    {
+      "id": "android-021-namekian-blocking-stance",
+      "display": {
+        "size": 663600,
+        "sha256": "84a5f7d6b3c1cdd39512d1d5e2095db4697052a843195b7868a8b15a91082e46"
+      },
+      "download": {
+        "size": 1979674,
+        "sha256": "f9435b8208fa27bd892116fa305c8ed1660aa8dac6baab9b58513368f8513542"
+      }
+    },
+    {
+      "id": "android-022-namekian-defensive-stance",
+      "display": {
+        "size": 640574,
+        "sha256": "4e3611c020345bcce924fe6d2e0140c514b99c3019705766b26e98582147cdb7"
+      },
+      "download": {
+        "size": 1927198,
+        "sha256": "bf96407b11197c926ced40f060dd0fc10d1585725f5d30defff1780d0977df53"
+      }
+    },
+    {
+      "id": "android-023-namekian-determination",
+      "display": {
+        "size": 722236,
+        "sha256": "9a6803fcf8eee96d3e80114ce3dcf5efc8e98b2c02ec8a43a0d0dc2d698363a2"
+      },
+      "download": {
+        "size": 2296006,
+        "sha256": "77c1002a2ca8310e58661ca73bf4924caed4b21c154082446ef23e649173fd7d"
+      }
+    },
+    {
+      "id": "android-024-namekian-dodging-technique",
+      "display": {
+        "size": 776116,
+        "sha256": "8e1073af273cde4646c512d1fc108a070478e6f3124abcec195c2dd95a85343a"
+      },
+      "download": {
+        "size": 2440606,
+        "sha256": "e9e1fc72d43ffbaa7ad4a5c73c98d5c83cde81b0029911305f6360f936328276"
+      }
+    },
+    {
+      "id": "android-025-namekian-energy-absorption",
+      "display": {
+        "size": 709812,
+        "sha256": "4ebc810c7602830ded41f1a8f43dd6d427152014716dbf5b3aa8f5b0687a07b4"
+      },
+      "download": {
+        "size": 2173134,
+        "sha256": "9e0a50e39d261d485b9dce0fe5d2e2970e5e4521476d34c684d6e55ad88406a9"
+      }
+    },
+    {
+      "id": "android-026-namekian-wrist-grab",
+      "display": {
+        "size": 765094,
+        "sha256": "99f76c3c2214fdea25716570a842571ad40ba886a65ef3a7c44b32b48b248fcd"
+      },
+      "download": {
+        "size": 2421458,
+        "sha256": "add3d4dc72e3f134b38fe9a78a9cade50bdae64190f413dadbb300f7c90a64d9"
+      }
+    },
+    {
+      "id": "android-027-orange-fist-catch",
+      "display": {
+        "size": 966092,
+        "sha256": "bb758655aea83f75e9116e24f0e401de162f2c11e18b324bc1f0ccadce6cbb61"
+      },
+      "download": {
+        "size": 3340360,
+        "sha256": "97f014659ddf5e4ea19b3c08ddead927362e31f7fb795629af77277b3eb3eceb"
+      }
+    },
+    {
+      "id": "android-028-orange-palm-blast",
+      "display": {
+        "size": 686788,
+        "sha256": "80a09b04fc7681e6553a4fb2b71a8a40da5af198683b1004ad2001e2790ac168"
+      },
+      "download": {
+        "size": 2176180,
+        "sha256": "42a88fd55baae0f7f04000bddc0a98f745bdbef8754892659754e4f1213ddeb2"
+      }
+    },
+    {
+      "id": "android-029-piccolos-stance",
+      "display": {
+        "size": 812474,
+        "sha256": "2f149e2dd9dd2b7967879655556f219a0fe00c4bffa7cf921ef82c97dedb060b"
+      },
+      "download": {
+        "size": 2716252,
+        "sha256": "ead765d2faf0f070e5b16b45fba0678ea0cbb8d8ffad9e4a98fb4cb495de62d6"
+      }
+    },
+    {
+      "id": "android-030-red-burning-stance",
+      "display": {
+        "size": 755178,
+        "sha256": "b47197dcd2be50262352917b32472bbac5de939f844be9896bb540afa12e4e11"
+      },
+      "download": {
+        "size": 2417832,
+        "sha256": "cbbd9c58294db19687b780c1e65a2588175c8c5b1dcee023bd19cd2da65ce051"
+      }
+    },
+    {
+      "id": "android-031-red-energy-charge",
+      "display": {
+        "size": 808416,
+        "sha256": "9ea672b892215230e599da34c72ffe0cd8aee9500015cfd1637e25c09eb6f83f"
+      },
+      "download": {
+        "size": 2693430,
+        "sha256": "c0f6a30704a9fb753c42627917be9094bb7b6d01bb6f079efcca9443fa7a4de4"
+      }
+    },
+    {
+      "id": "android-032-red-power-drain",
+      "display": {
+        "size": 573696,
+        "sha256": "31dfc62a6d155377a03b3d65cb5c0340a3a39af65de2a29775bf4e31f117a05d"
+      },
+      "download": {
+        "size": 1704678,
+        "sha256": "8337eca6f0eff0ac4d17623d01962ede6483009e1fc8810cb0e06e9c47099d14"
+      }
+    },
+    {
+      "id": "android-033-red-power-lift",
+      "display": {
+        "size": 908658,
+        "sha256": "ed52ca402e75e21761fc23fc74e5377897bf1f4a08c2363c2f9f049e921fedbb"
+      },
+      "download": {
+        "size": 2905326,
+        "sha256": "11f91d1ae119b2ddacad7b3c5289803c03a1fe49d6256afd1f23a889ec4a0b09"
+      }
+    },
+    {
+      "id": "android-034-blue-battle-readiness",
+      "display": {
+        "size": 826704,
+        "sha256": "d6e9ea9bef40e1007354d900b4c408f9385667cfad3d55f8d3a3198fc00acfb4"
+      },
+      "download": {
+        "size": 2593960,
+        "sha256": "33ad8cebf7cdc975c8fcdd625955856d4eb9168c71d58844c27452cf28d918c6"
+      }
+    },
+    {
+      "id": "android-035-saiyan-glare",
+      "display": {
+        "size": 635022,
+        "sha256": "c19c3abc0dd01840592ecc225a41b4f95c3eafc396130cbe05e7f911c3d13012"
+      },
+      "download": {
+        "size": 1915200,
+        "sha256": "516b57f2d0868ab7e10e91357ac9ce0d528a2a3e086e25e23b294934396f96b7"
+      }
+    },
+    {
+      "id": "android-036-saiyan-inspection",
+      "display": {
+        "size": 732398,
+        "sha256": "57e3b919c045abafe873b9e94484cdd4b322d62419afd32619037f832f219eea"
+      },
+      "download": {
+        "size": 2210392,
+        "sha256": "0bb66436e86563364311f619bd4112ebd1aa2753f87e664d036a2092cf8256f3"
+      }
+    },
+    {
+      "id": "android-037-android-17s-back-bash",
+      "display": {
+        "size": 886996,
+        "sha256": "918369c72baf4ae713c5054b95534920be53d00d7ea227430a0aa9a6e54eb867"
+      },
+      "download": {
+        "size": 2924756,
+        "sha256": "ea86b99235e9ae51bf2e51ff66cce3a1521b2b5b66e87299dfd6bb035d8340ef"
+      }
+    },
+    {
+      "id": "android-038-android-17s-haymaker",
+      "display": {
+        "size": 610426,
+        "sha256": "84972e34d0cc9f2d3d60b7fe1ece87620ad6b530f3b484912c1631ca6db60bf3"
+      },
+      "download": {
+        "size": 1828778,
+        "sha256": "a6822562b463b0cb4fb9ca32dd020f051165613f6e48c6c76a120a6bfcf49845"
+      }
+    },
+    {
+      "id": "android-039-android-20s-energy-dive",
+      "display": {
+        "size": 671774,
+        "sha256": "d816cbb82b25cad8600bde2377841c8b0cab9234982d362d8b1fe7950ca9c706"
+      },
+      "download": {
+        "size": 2095620,
+        "sha256": "82f22963a5ccf41063d2131d5c5626aa5fb00c02789a0c5d0612857006a5ea94"
+      }
+    },
+    {
+      "id": "android-040-android-20s-enraged",
+      "display": {
+        "size": 789242,
+        "sha256": "091f598ddacd848f64f5a4942cccaacd0f439a8ef76adca9b9f0cdc5660a082a"
+      },
+      "download": {
+        "size": 2543358,
+        "sha256": "ce265d149de651160aff97046cce59c4847473cd814afd616cf4d0b430532d5e"
+      }
+    },
+    {
+      "id": "android-041-android-20s-search-pattern",
+      "display": {
+        "size": 871382,
+        "sha256": "3d17e01fbf137b230660812f10bdb04c3d48420b3ba56b7503a79819927fa51c"
+      },
+      "download": {
+        "size": 2876788,
+        "sha256": "59bca12f37fbd908efe206c1f8efdbddebbfb80029d1e3eb1383d6f92c8a918b"
+      }
+    },
+    {
+      "id": "android-042-android-attack-drill",
+      "display": {
+        "size": 686678,
+        "sha256": "e148adcf3c4a2b91146800eb21442b0ca7c01ab52fc6e6830e848c3a7038d805"
+      },
+      "download": {
+        "size": 2066466,
+        "sha256": "cc71919903d7752e886032d49689ac3e06afee68ac77f2be25563108b06998f9"
+      }
+    },
+    {
+      "id": "android-043-hyperbolic-time-chamber",
+      "display": {
+        "size": 563718,
+        "sha256": "969e2411ebafe35cbcea6fc69ce7272f6662b5d40d8386431ed561f4cbfaef98"
+      },
+      "download": {
+        "size": 1769536,
+        "sha256": "a493c5d3935afddd099bee9b52e882180b2b742951ade9a3fd3764a2950114f6"
+      }
+    },
+    {
+      "id": "android-044-master-roshis-island",
+      "display": {
+        "size": 920170,
+        "sha256": "d9ec10c1b85dc7f8790f536702d79990ed3ff229a812a9aae2b42feb1e55d965"
+      },
+      "download": {
+        "size": 3245148,
+        "sha256": "483f4ef6cefa2bb68e5c7a9ea2e09c55485e2339fc926454ad98964912486a90"
+      }
+    },
+    {
+      "id": "android-045-black-anger-stance",
+      "display": {
+        "size": 587768,
+        "sha256": "c43d633bb871b4c23087d7d587e1523e13d564360dee61b43ce1b76da5810033"
+      },
+      "download": {
+        "size": 1775338,
+        "sha256": "9c851f29863cf588b60eeb0c035e0f1c7c73921f3761e6f9ab80bc0d17165786"
+      }
+    },
+    {
+      "id": "android-046-black-energy-assault",
+      "display": {
+        "size": 667418,
+        "sha256": "be79ecfa51ff61532264cdfeb9f2425f3ce2357691ad73b04cb11b13eb9075c9"
+      },
+      "download": {
+        "size": 2067378,
+        "sha256": "1880aa5b1bbf19bc554773283223c21cae42640878c97713766cc7745f037b9c"
+      }
+    },
+    {
+      "id": "android-047-black-gut-wrench",
+      "display": {
+        "size": 790652,
+        "sha256": "a6864b99f5253d495b36513f3003e53966091f8fb3edf4f34bd83a422ca75379"
+      },
+      "download": {
+        "size": 2655018,
+        "sha256": "02995e55e77e5b68553ecae9e88c2ae6d37c75d04659cd119a01f22f2d555897"
+      }
+    },
+    {
+      "id": "android-048-black-off-balancing-punch",
+      "display": {
+        "size": 671976,
+        "sha256": "9def50b815b88ced92e5c1a89b6b28fd74648cb3a8d54279918ed3a8c3ed1bb4"
+      },
+      "download": {
+        "size": 2233244,
+        "sha256": "912256dd93140badfceb69469a15131558b7ece3f1a57512d13ac5f891ef3112"
+      }
+    },
+    {
+      "id": "android-049-gohans-peaceful-stance",
+      "display": {
+        "size": 654728,
+        "sha256": "31a83289d5e4fde56d6ed68217442486e6432a65d280a0d919e2ed9006b13e8a"
+      },
+      "download": {
+        "size": 1955946,
+        "sha256": "46fe9f3a440be50fca3ab035927004865fcbea72d88c6dbc01f335344fd73d57"
+      }
+    },
+    {
+      "id": "android-050-black-power-up",
+      "display": {
+        "size": 647912,
+        "sha256": "8c8b9a357cd3956ddd88df7d896396b87c578ea405ec524f4ea026ac6eec697a"
+      },
+      "download": {
+        "size": 2034118,
+        "sha256": "7069c627a128ce479b8449e4c679bf9dfee4953b9377107e83492ef0e5e39925"
+      }
+    },
+    {
+      "id": "android-051-black-searching-technique",
+      "display": {
+        "size": 829246,
+        "sha256": "2829a8cd2e6ae400c1450b378ea8ad47b267f80012b668157e921014f0e61e60"
+      },
+      "download": {
+        "size": 2865850,
+        "sha256": "01421366112bd03046e2d2a24fb732434ccc9a7e085f12ca0ea60dbc44a5a44b"
+      }
+    },
+    {
+      "id": "android-052-black-side-thrust",
+      "display": {
+        "size": 909476,
+        "sha256": "76c2be15c1030316a0a382c2d4062ec58f24034fe72e6bd1ba2ae215fb9f6252"
+      },
+      "download": {
+        "size": 3132828,
+        "sha256": "b4aab8cf0f54084d4538fa5ae6a3016fe5be53777ddd463ae53569e0b5b20c7b"
+      }
+    },
+    {
+      "id": "android-053-black-studying-drill",
+      "display": {
+        "size": 587672,
+        "sha256": "6bbfe9a30cc1e82ae90741f6784f8acb5b4dfa13332c5516a19b03c81407f9d3"
+      },
+      "download": {
+        "size": 1856340,
+        "sha256": "a2c042c32dcfd1fafa72ac18d92c62cc8ca1b70439d9bd9c8764f81680d80632"
+      }
+    },
+    {
+      "id": "android-054-blue-betrayal",
+      "display": {
+        "size": 762706,
+        "sha256": "b57ec1e7e991b660b260d59fea45c3bb46c3f6254ca21d226a1433bfcae5a413"
+      },
+      "download": {
+        "size": 2480760,
+        "sha256": "fb1ad466f6cd3f08d108c7f1899044da24eb9643f14ef52be905f3862a525a53"
+      }
+    },
+    {
+      "id": "android-055-blue-holding-drill",
+      "display": {
+        "size": 821602,
+        "sha256": "6c84e0b921c26b36a34c83e533341e156b467ccb1ea8616a41fb118dd03f81c7"
+      },
+      "download": {
+        "size": 2878438,
+        "sha256": "f435a3328a9afcf4dfd600691e260cde23093bba72c6ab582a2a5508e3bfd51f"
+      }
+    },
+    {
+      "id": "android-056-blue-right-cross",
+      "display": {
+        "size": 691826,
+        "sha256": "c6572eb3f2ff78a02ffb1f1286331d93b82725890d5cddc547a829a9dabe3488"
+      },
+      "download": {
+        "size": 2108552,
+        "sha256": "fb376ce39b1e42a6ece696c601cb577d88a0a10144e55abc4c47e2b9f05239cc"
+      }
+    },
+    {
+      "id": "android-057-blue-rush",
+      "display": {
+        "size": 588446,
+        "sha256": "0160e203fd9aa5b08f6712d4ca7401a04382ad7b2da3bdb6b2a7e7b38817c1a1"
+      },
+      "download": {
+        "size": 1712662,
+        "sha256": "210842a7e30ca7371210302c0387a54860e16e7b552b5a526ca7b3b03e655aa8"
+      }
+    },
+    {
+      "id": "android-058-blue-smirk",
+      "display": {
+        "size": 762536,
+        "sha256": "cdc7cc90314bb60a94eaf510f4b62984860816e9c1c7d0ef709eebf9dc183c11"
+      },
+      "download": {
+        "size": 2440842,
+        "sha256": "81f57bfb7811de4a4385d217df3a52617399f16f18f6232f30a146d95f13ce71"
+      }
+    },
+    {
+      "id": "android-059-bulmas-looking-good",
+      "display": {
+        "size": 663022,
+        "sha256": "4ddf64ecef54314b5f5a3fec81c1cbfd806e33ea9d531f467030183443eba79d"
+      },
+      "download": {
+        "size": 2024784,
+        "sha256": "496410bba2b20cf1887e1beac5b7b8429e4c58e2de0bcc8f0a125c7cafbe5395"
+      }
+    },
+    {
+      "id": "android-060-gokus-training",
+      "display": {
+        "size": 651932,
+        "sha256": "b4c1226ef93cfce316f344ac817963af3358070eba48217877ae83d1683cd915"
+      },
+      "download": {
+        "size": 2005278,
+        "sha256": "a3a8d7e43bc2a18660b3bed8b6bc5e13ab4fbfd37bf020bb88f8cdc0675eba3a"
+      }
+    },
+    {
+      "id": "android-061-namekian-elbow-smash",
+      "display": {
+        "size": 690538,
+        "sha256": "44d3cdfe592339ef4461b4757762af6bede74e3530f08b9b3a3d87d84468d22e"
+      },
+      "download": {
+        "size": 2144564,
+        "sha256": "75b46e0d2ea4f2cc0c34d24c555a5a601ad1990980237f57294ac63367958bd1"
+      }
+    },
+    {
+      "id": "android-062-namekian-finishing-effort",
+      "display": {
+        "size": 727756,
+        "sha256": "48bd69229a67b57ccc0e703af2b615787d1e4bdfaf4904595f853e512c2967fa"
+      },
+      "download": {
+        "size": 2219734,
+        "sha256": "237244c3619c6bafe0be750417e68ec7685145cc4a3747373dd16a1ccf75d046"
+      }
+    },
+    {
+      "id": "android-063-namekian-focusing-effort",
+      "display": {
+        "size": 686480,
+        "sha256": "4e3061c1de56a4ecf49fae276f8a70a4123f6f0eff222e0582853fdf8033d636"
+      },
+      "download": {
+        "size": 2116760,
+        "sha256": "c40f096e46840a278261ca8bffba025e8a0843f98ce8c8c1700a4f97cb237798"
+      }
+    },
+    {
+      "id": "android-064-namekian-forearm-smash",
+      "display": {
+        "size": 722150,
+        "sha256": "1864abb4113d5537648dcf5cb5b926f2be1ed2ca3a5b90e4364f36c51f5628d4"
+      },
+      "download": {
+        "size": 2284390,
+        "sha256": "b1871be2ac155994bd23e61d7e6b392c28eb73849f5dc6217509021ba5f098f3"
+      }
+    },
+    {
+      "id": "android-065-orange-aura-drill",
+      "display": {
+        "size": 600460,
+        "sha256": "7ad877855d60f17b4428c4e6d79fa532947b4c9d35f65a6fb1220a6da1f428df"
+      },
+      "download": {
+        "size": 1789282,
+        "sha256": "a240ad32ff452eb977e37e83d4ca2ade38cb962342a9c87fba25158ab49a5f22"
+      }
+    },
+    {
+      "id": "android-066-orange-energy-glare",
+      "display": {
+        "size": 709544,
+        "sha256": "c7a8a7b0f5210ee079bfc8050f66c431b3a6b945e96ccd998515bfcf87a1dca7"
+      },
+      "download": {
+        "size": 2244912,
+        "sha256": "156ab1094a4d99be7fbcdf2db66872d18983ccf25153688a549f5fbc9d7b1889"
+      }
+    },
+    {
+      "id": "android-067-orange-energy-phasing-drill",
+      "display": {
+        "size": 795378,
+        "sha256": "fad93bf692bf474e8aa311d57e84712b627bf0a6b5049a511fe4c1f6756c7f23"
+      },
+      "download": {
+        "size": 2534182,
+        "sha256": "349f935b4c96f5615eeb12e34751fa20934cfc0ee9f18d195cf619132147cf30"
+      }
+    },
+    {
+      "id": "android-068-orange-power-ball",
+      "display": {
+        "size": 706878,
+        "sha256": "4cfbf5da12d1c8665c1db7f7a7456a6ac375291c604d6b1a1056de0bcc2af3d6"
+      },
+      "download": {
+        "size": 2157898,
+        "sha256": "a8bac00d550413275e8d92501f1a74789e85e41b82b03d78784b20c897005434"
+      }
+    },
+    {
+      "id": "android-069-orange-power-beam",
+      "display": {
+        "size": 682316,
+        "sha256": "ea05ac6dc6625842ccd58d611cdde27010fd4bbd113c080701f71951eb6864b1"
+      },
+      "download": {
+        "size": 2094808,
+        "sha256": "dd8b48e3b5d559c6e3ed026563d15902e661ed13a891297f2655c2a42b1a013e"
+      }
+    },
+    {
+      "id": "android-070-orange-stare-down",
+      "display": {
+        "size": 558646,
+        "sha256": "34347f62653335956f27515034821e3db6609bf83a1a7af015a790bc4c8e85ee"
+      },
+      "download": {
+        "size": 1581986,
+        "sha256": "450d7d39be01221fb85d55ffe2d03a4d48ee7de9234bddecccaf7fba9f4148cf"
+      }
+    },
+    {
+      "id": "android-071-orange-sword-slash",
+      "display": {
+        "size": 722944,
+        "sha256": "284353746bc2e05100fb22f441b1151b48dbcb9ce38413bd8f6913c896989f15"
+      },
+      "download": {
+        "size": 2288498,
+        "sha256": "5610000cbff8d4b8ad417845f94bd66a7f9d6447c50f8690bd80455615e203a4"
+      }
+    },
+    {
+      "id": "android-072-orange-uppercut",
+      "display": {
+        "size": 790664,
+        "sha256": "d45cea23fbbb709a197bf90321012b848457f933e944b490e147c127b27664a8"
+      },
+      "download": {
+        "size": 2476704,
+        "sha256": "c13421f2475ff5ca09ccc8897955fb4a4211fb6e9a7b22b9d1dd33747b3ec44c"
+      }
+    },
+    {
+      "id": "android-073-red-dueling-drill",
+      "display": {
+        "size": 774812,
+        "sha256": "a25df0c3063f2698e2f359b210791c747083193ba5cc882e90d14d3265883981"
+      },
+      "download": {
+        "size": 2628110,
+        "sha256": "5d5d9d3b4fe6b7fc244d01233150b9d00bb2d199bc42bc65b92f81aeb29d51a0"
+      }
+    },
+    {
+      "id": "android-074-red-hunting-drill",
+      "display": {
+        "size": 787890,
+        "sha256": "628c605b9d21a2babd92af4e6742d63db967d5b6e09e0cf15a38aedd59c8fc77"
+      },
+      "download": {
+        "size": 2612968,
+        "sha256": "59bd6fdb950d267f5284cb617062a40a8a790cb36e3be121ddc655075440413c"
+      }
+    },
+    {
+      "id": "android-075-red-knee-bash",
+      "display": {
+        "size": 781902,
+        "sha256": "3df9452a6a339a54a4c34c679903badcbec05aaca25709a386f0e6e70deaf6a1"
+      },
+      "download": {
+        "size": 2555000,
+        "sha256": "2b47bc0e3ec90ead95043803771b8e2dd9775f1c2e207552f7ab01708a4bac88"
+      }
+    },
+    {
+      "id": "android-076-saiyan-flying-tackle",
+      "display": {
+        "size": 830988,
+        "sha256": "28d1dfcca775025edae936f494f3c24c4962606dbd3ea010f62790e8ca760f12"
+      },
+      "download": {
+        "size": 2620004,
+        "sha256": "54b4f2889cbcf42d30f29ea96a858c27f039abb560a0eb34e8cf2214ef894d76"
+      }
+    },
+    {
+      "id": "android-077-saiyan-focus",
+      "display": {
+        "size": 710010,
+        "sha256": "82bd699a45bc3dc2194012d21280b1de0834bfdcca4249df649109fff0d0d6ec"
+      },
+      "download": {
+        "size": 2195266,
+        "sha256": "77d98f6321fc6f8fe4f4a8fbd86fd761d202502a85da108e1746eeec5b45075f"
+      }
+    },
+    {
+      "id": "android-078-saiyan-heads-up",
+      "display": {
+        "size": 770738,
+        "sha256": "2813f8bd72472ade47f570c516a7be305c37d56ed870ef00826fc92e454b5323"
+      },
+      "download": {
+        "size": 2503822,
+        "sha256": "1823cb75ef93897c3481de17d91bbac99c053a0f505f6956b5c65851ebb0ca16"
+      }
+    },
+    {
+      "id": "android-079-saiyan-left-kick",
+      "display": {
+        "size": 917902,
+        "sha256": "2171d14451a98172fb15ebc028c363d8a7d2a3dde712b9c7d821fa8fb065a72e"
+      },
+      "download": {
+        "size": 3180604,
+        "sha256": "2be713cae90b513f0a239e9f2c5561e864590744dac1148e8683e4516a169f26"
+      }
+    },
+    {
+      "id": "android-080-saiyan-wrist-block",
+      "display": {
+        "size": 838064,
+        "sha256": "5747ecbdfc5bdf65d546a9428699af27f42cdbfd6acc5e8d87c2fea75c9502f0"
+      },
+      "download": {
+        "size": 2735594,
+        "sha256": "cb5bf9027f428b965b2f7ce594ce341e2d90e9555e0776b97314587c1f466e83"
+      }
+    },
+    {
+      "id": "android-081-saiyan-destiny",
+      "display": {
+        "size": 674120,
+        "sha256": "12f03bc11777b7d24e2faa1a208491b32e79ac05de49f71a336334194e132499"
+      },
+      "download": {
+        "size": 1980254,
+        "sha256": "5b18a6b19f9d8d6084aded8cb6ff60e0416b0d4e755e6b7eeca8407c5b32f44a"
+      }
+    },
+    {
+      "id": "android-082-senzu-effect",
+      "display": {
+        "size": 714880,
+        "sha256": "d568e7b88642e5c510760f1b6cc7893c82983208d44f43b25d36afd399a8cbd9"
+      },
+      "download": {
+        "size": 2229318,
+        "sha256": "8a5ef86f37c0a5a9e9e0b1386e4124dbf23354c40d8c76550438e8a54a4fb09a"
+      }
+    },
+    {
+      "id": "android-083-straining-energy-blast-move",
+      "display": {
+        "size": 658224,
+        "sha256": "d71876971320b07fc0060fd2f7f28210f6344d25fcd276b9d659fc4a5445d314"
+      },
+      "download": {
+        "size": 2045884,
+        "sha256": "4ee8cc9f1cb717b31ca89fe96bfb5334396e81c6058f78efe01cc29ecc270b48"
+      }
+    },
+    {
+      "id": "android-084-straining-jump-kick-move",
+      "display": {
+        "size": 636702,
+        "sha256": "9de4779275abbe5922628d75f0b3691183f6bbb76021e9b788e3518d2303e8d3"
+      },
+      "download": {
+        "size": 1998426,
+        "sha256": "60038d1212bfdee0ea9b0f990851dee0747c09a5898422f9eea999fde38e35dd"
+      }
+    },
+    {
+      "id": "android-085-red-lifting-kick",
+      "display": {
+        "size": 861202,
+        "sha256": "8868f456b8540c2e00a235f550d3ca5160fbd697ea8a1927a334830280836c64"
+      },
+      "download": {
+        "size": 2958288,
+        "sha256": "aa39a51e5d4ec41d67041c84d31f4560dcacffb7ee5c59d2db5504f5d03c71b0"
+      }
+    },
+    {
+      "id": "android-086-tiens-mental-conditioning",
+      "display": {
+        "size": 738324,
+        "sha256": "e04950098d5e900acb50f8d052de72074c6df42ef42d813d90115b7f87e3df44"
+      },
+      "download": {
+        "size": 2275320,
+        "sha256": "c93b7335b109493bf05bd58e4433eb91086595667071a6e80937f047d3d24e79"
+      }
+    },
+    {
+      "id": "android-087-tiens-solar-flare",
+      "display": {
+        "size": 680544,
+        "sha256": "bec8bc2331a710e20c909667a3f156566018b2804f26b75059f4b6b563075476"
+      },
+      "download": {
+        "size": 2254198,
+        "sha256": "38348acd11be3fd8c4da8c2117e8a0e7175be376566dc9921f2d370b14e5842f"
+      }
+    },
+    {
+      "id": "android-088-unexpected-company",
+      "display": {
+        "size": 858256,
+        "sha256": "3234a4704ed2a3f262e2278bac45f57c317bd92bd3e8fc755666aafceb1c660e"
+      },
+      "download": {
+        "size": 2896302,
+        "sha256": "11053f6ddb12a0626b965cb2789457d0daa297a90407405463897a00ea7df925"
+      }
+    },
+    {
+      "id": "android-089-android-17-smirks",
+      "display": {
+        "size": 639074,
+        "sha256": "d53a5edcc7884c10440d7a616701e1ecafa70192fccd6708a3060ff459718be1"
+      },
+      "download": {
+        "size": 1896014,
+        "sha256": "1b1044a10d70fe367e588a733a67063cc6c6d5b340d1bdd792e165675c1a4f22"
+      }
+    },
+    {
+      "id": "android-090-android-18s-stare-down",
+      "display": {
+        "size": 692962,
+        "sha256": "2e29545581c247481d3134140832f402197591fa197fd543c60002b9a8bf974e"
+      },
+      "download": {
+        "size": 2190676,
+        "sha256": "4ac9c4379dd5bbbb0a7e043809e44d142bc79d49e6c7a2dde090d53eb45c8a6d"
+      }
+    },
+    {
+      "id": "android-091-android-19s-distress",
+      "display": {
+        "size": 701974,
+        "sha256": "fdedf8aa9229ecadcead2c0e5e192aa51cac43c9685695c7b9fd9770f93af35d"
+      },
+      "download": {
+        "size": 2194890,
+        "sha256": "687ba7f41fe3c59365bd68fea0e7b9142a12b0cde48bf8c96cdb0d100831ae7f"
+      }
+    },
+    {
+      "id": "android-092-city-in-turmoil",
+      "display": {
+        "size": 714644,
+        "sha256": "c4c8ed31ffe5370ad1d5d94b60702d971d1a1f858c2a03981a571da75f8fdd9c"
+      },
+      "download": {
+        "size": 2404954,
+        "sha256": "b197fdddf7b139004393420bddf68227fc8609e39c1ca4a35c1003f55b8a4003"
+      }
+    },
+    {
+      "id": "android-093-winter-countryside",
+      "display": {
+        "size": 893980,
+        "sha256": "411c1ea97821f188cb31cd67cb98da80ddfa84fad19674f1a5f823ff2106428c"
+      },
+      "download": {
+        "size": 3204656,
+        "sha256": "cab8b362182d45a38673ec78f9b06c1bc08c9ac57ea3b7ea9c0b6297420cdc65"
+      }
+    },
+    {
+      "id": "android-094-kamis-floating-island",
+      "display": {
+        "size": 601048,
+        "sha256": "3040c5d331c738a5a917ffb2c1477e25dbcb6b35ad65e5225a7613257d98b2fa"
+      },
+      "download": {
+        "size": 1980188,
+        "sha256": "fb5e304566c26079561bc07ee4f4500dc4ca949268b4196dbfb74f90e17ea146"
+      }
+    },
+    {
+      "id": "android-095-defenseless-beach",
+      "display": {
+        "size": 898634,
+        "sha256": "90465244cede98f56a910a96b13d045a348f8f5090987c990ac7ffcd21bdc764"
+      },
+      "download": {
+        "size": 3268710,
+        "sha256": "ac4e4c39f53cf2215bc39e30c7f0bbd5c683a753048f7cef948954518fc6728f"
+      }
+    },
+    {
+      "id": "android-096-dying-planet",
+      "display": {
+        "size": 810332,
+        "sha256": "ad42edcea8fc53bc5762631d6d0b310b9f6f0e81be205bbd5dee5f57a46556a7"
+      },
+      "download": {
+        "size": 2724520,
+        "sha256": "6e1f2c08d144aa97101eacedf14c30f0d44d63645f003ead4eb9572a0385c855"
+      }
+    },
+    {
+      "id": "android-097-black-mischievous-drill",
+      "display": {
+        "size": 612376,
+        "sha256": "c79b242421780f65fd5c2fca8adc89b9621aeebf4360a6932d621524cf6bdc67"
+      },
+      "download": {
+        "size": 1887768,
+        "sha256": "7481dad5eb76d4e92e88de51b65503a2cd0c30bb6533d41e818ad735a91fb280"
+      }
+    },
+    {
+      "id": "android-098-black-scout-maneuver",
+      "display": {
+        "size": 782266,
+        "sha256": "4904d1d9100cb8360cf4bebe3b5ce2f7c81a029dcf7c00bedd1730059ce144a6"
+      },
+      "download": {
+        "size": 2722842,
+        "sha256": "00aa8ab030f5c1e77e7e26d1a10c565e7a44d74c196f3406ec1509356a8dbbb0"
+      }
+    },
+    {
+      "id": "android-099-blue-terror",
+      "display": {
+        "size": 724528,
+        "sha256": "dddde6fe14d74db56e60442b9b7d5b0472826a8904f0b9d2db04a4687d223de7"
+      },
+      "download": {
+        "size": 2258862,
+        "sha256": "a8170337492814981afdecc598efd122597f3eca4b5e1dfdda6b0ba11fedbebc"
+      }
+    },
+    {
+      "id": "android-100-gokus-heart-disease",
+      "display": {
+        "size": 697092,
+        "sha256": "1d4298483addca762c006b890ab28f609a363b8f974e29230eb0c49c804960f2"
+      },
+      "download": {
+        "size": 2145232,
+        "sha256": "3872c746e2bbccb7d3eb301fcbefe84e51e49fa4af6d25bacee1062528cab855"
+      }
     }
   ]
 }
