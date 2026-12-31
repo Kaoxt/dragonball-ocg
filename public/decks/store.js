@@ -4,7 +4,7 @@ import {isPersonality} from '../cards/card-types.js';
 import {personalityMetadata, currentPersonalityStack, samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 import {deckAdditionError, startsInSenseiDeck} from './eligibility.js';
 import {validPortraitId} from '../arena-portraits.js?v=20261228-avatars';
-import {builderFormatError, isDeckFormat} from './format.js?v=20261231-folders';
+import {builderFormatError, isDeckFormat} from './format.js?v=20261231-expanded-rules';
 
 export const STORAGE_KEY = 'score-builder-v1';
 export function createDeck(format) {

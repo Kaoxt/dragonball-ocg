@@ -96,7 +96,7 @@ function matchDetails(report){
   return details;
 }
 
-export function openArenaReports({admin=false,ids=[],comments=[],action='details',trigger,topicId}){
+export function openArenaReports({admin=false,ids=[],action='details',trigger,topicId}){
   closeArenaReports();
   const exporting=action==='copy'||action==='download';
   if((exporting&&!admin)||!ids.every(validId)||(!ids.length&&(action!=='list'||topicId)))return;
@@ -152,11 +152,9 @@ export function openArenaReports({admin=false,ids=[],comments=[],action='details
     const list=node('ul',null,'arena-report-list');
     const heading=action==='copy'?'Choose a report to copy':action==='download'?'Choose a report to download':'Choose a report';
     for(const id of ids){
-      const preview=comments.find(row=>row.id===id)?.comment;
       const row=node('li'), select=button(null,null,()=>details(id,action));
       select.dataset.reportId=id;
       select.append(node('strong','Report #'+id));
-      if(preview)select.append(node('span',preview));
       row.append(select);
       list.append(row);
     }

@@ -59,15 +59,8 @@ body.rulebook-page .manual.crd-reader .chapter .crd-initial {font-size:28px;bord
 .crd-reader .crd-alpha:not([hidden]) {display:flex;flex-wrap:wrap;gap:4px}
 .crd-reader .crd-alpha a {text-align:center;background:#34363b;min-width:34px;padding:7px;color:#fff;border-radius:4px}
 .crd-reader .crd-alpha a:hover {background:var(--news-red)}
-.crd-reader .chapter article.crd-exception {margin:10px 0 20px;background:#202125;border-left:4px solid var(--news-red);padding:18px}
 .crd-reader .chapter .crd-cardlist:is(ul) {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:0}
 body.rulebook-page .manual.crd-reader .chapter ul.crd-cardlist li {margin:0;padding:8px 10px;border-bottom:1px solid #ffffff18}
-body.rulebook-page .manual.crd-reader .chapter article .crd-legend {font-size:14px}
-.crd-reader .crd-red {--annotation:#ff8da0}
-.crd-reader .crd-blue {--annotation:#89c3ff}
-body.rulebook-page .manual.crd-reader .chapter article :is(.crd-red,.crd-blue),
-body.rulebook-page .manual.crd-reader .chapter :is(.crd-blue,.crd-red) :is(h4,small,p,.crd-label) {color:var(--annotation)}
-.crd-label {font-size:13px;font-weight:bold;display:inline-block;margin:0 6px 5px 0}
 .crd-matrix {max-width:100%;overflow-x:auto;margin:20px 0}
 .crd-matrix table {width:100%;border-collapse:collapse;white-space:nowrap;color:#f5f5f5}
 .crd-matrix :is(th,td,caption) {padding:9px;text-align:center;border:1px solid #48494b}

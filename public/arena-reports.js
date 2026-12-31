@@ -41,7 +41,7 @@ export function setupArenaReports(currentGame) {
     get('public-fields').hidden = !publish;
     audience.classList.toggle('public', publish);
     audience.textContent = publish
-      ? 'Anyone can read your title, comment and username. Leave out personal details.'
+      ? 'We track bugs in the Game Bugs and Issues forum. Reports are public by default. Anyone can read your title, comment and username. Leave out personal details.'
       : 'Only admins can read your comment. An anonymous summary may appear in Game Bugs and Issues.'
         + (draft.author ? '' : ' Sign in to post your comment publicly.');
     send.textContent = publish ? 'Post Report' : 'Send Report';
@@ -108,15 +108,17 @@ export function setupArenaReports(currentGame) {
         return;
       }
       get('fields').hidden = send.hidden = true;
-      status.textContent = 'Report #' + result.id + ' sent to the admins. ' + (result.linked
-        ? 'You’ll get a notification when an admin replies.'
-        : 'Thank you!');
-      if (Number.isSafeInteger(result.topicId) && result.topicId>0) {
+      const hasTopic = Number.isSafeInteger(result.topicId) && result.topicId>0;
+      const posted = hasTopic && result.publicReport === true;
+      status.textContent = 'Report #' + result.id + (posted
+        ? ' posted in Game Bugs and Issues. Open the topic to check its status or reply.'
+        : ' sent to the admins. ' + (result.linked ? 'You’ll get a notification when an admin replies.' : 'Thank you!'));
+      if (hasTopic) {
         const link = document.createElement('a');
         link.href = '/forums/topic/' + result.topicId;
         link.target = '_blank';
         link.rel = 'noopener';
-        link.textContent = result.publicReport ? 'View your public bug report' : 'View anonymous issue in the forum';
+        link.textContent = posted ? 'View your public bug report' : 'View anonymous issue in the forum';
         status.append(link);
       } else if (publish) status.append(' No public topic was created.');
       close.textContent = 'Done';

@@ -175,29 +175,6 @@
     if(member_group!=='Administrator' && member_group!=='Moderator')return '';
     return `<span class="forum-role-badge">${member_group}</span>`;
   }
-  // Keep private notes outside the public body used by editing, quoting and previews.
-  function playerComments({isAdmin,topic}){
-    const rows=topic.admin_report_comments;
-    if(!isAdmin||newsPage||!topic.issue_status||!Array.isArray(rows))return '';
-    const comments=rows.filter(row=>Number.isSafeInteger(row?.id)&&row.id>0);
-    if(!comments.length)return '';
-    return `<aside id="forum-player-comments" aria-label="Private Arena reports" data-nosnippet>
-      <div class="forum-player-heading">
-        <strong>Player comment${comments.length>1?'s':''}</strong>
-        <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Admins only</span>
-      </div>
-      ${comments.map(({id,comment})=>`<div class="forum-player-comment">
-        <p>${typeof comment==='string'&&comment.trim()?esc(comment):'No comment provided'}</p>
-        ${topic.admin_report_ids?.includes(id)?`<button type="button" data-report-ref="${id}" aria-haspopup="dialog">Report #${id}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>`:''}
-      </div>`).join('')}
-      ${topic.can_edit?`<div class="forum-comment-publish">
-        <span id="forum-public-help">Summarize the issue for everyone in the description below. Leave out names and private details.</span>
-        <button type="button" data-edit="topic" data-id="${topic.id}" aria-describedby="forum-public-help">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m15 5 4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z"/></svg>Edit public description
-        </button>
-      </div>`:''}
-    </aside>`;
-  }
   function manageTopic(post,d){
     if(!d.isAdmin&&!post.can_manage_topics)return '';
     const controls=d.isAdmin?['pinned','locked','hidden']:['pinned','locked'];
@@ -209,7 +186,6 @@
       </form></section>`;
   }
   const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats" data-author-stats="${esc(post.member_id)}">${stat('posts',post.post_count,'posts')}<span data-author-likes>${stat('likes',post.likes_received,'likes received')}</span></div>${roleBadge(post)}</aside><div class="forum-post-main">${kind==='topic'?manageTopic(post,d):''}
-    ${kind==='topic'?playerComments(d):''}
     <div class="forum-rich">${rich(post.body)}</div>${kind==='topic'?`<div data-release-link>${releaseLink(post)}</div>`:''}<div data-edited-note>${editedNote(post,kind)}</div>${socialFooter(post,d,kind)}</div></article>`;
   const postUrl=(kind,id,topicId)=>location.origin+'/forums/topic/'+topicId+(kind==='reply'?'?reply='+id:'');
   const quoteControls=(post,kind)=>`<div class="forum-quote-controls">
@@ -282,17 +258,14 @@
     }
     panel.querySelector('[data-edit-saved]')?.remove();
     const body=panel.querySelector('.forum-rich');body.hidden=true;
-    const triggers=article.querySelectorAll('[data-edit]');
-    for(const trigger of triggers)trigger.hidden=true;
+    button.hidden=true;
     const form=document.createElement('form');form.className='issue-form forum-edit-form';
-    const publicDescription=panel.querySelector('#forum-public-help');
-    form.innerHTML=`${kind==='topic'?`<label class="forum-title-field">Title<input name="title" minlength="${post.deck?1:5}" maxlength="160" required value="${esc(post.title)}"></label>`:''}<label>${publicDescription?'Public description':'Message'}<textarea name="body" minlength="2" maxlength="10000" rows="8" required>${esc(post.body)}</textarea></label>${post.deck?'<p class="issue-note">This edits the forum post only. The linked deck and its cards will stay unchanged.</p>':''}${kind==='topic'&&d.isAdmin&&post.category_id===4?newsField(post.news_category ?? 'site-updates')+releaseField(post.github_release_url):''}${d.isStaff&&!(kind==='topic'&&post.category_id===4)?'<label class="forum-hide-edit"><input type="checkbox" name="hideEdit">Hide the “Edited” note for this change</label>':''}${status}<div class="issue-form-actions"><button type="button" data-cancel-edit>Cancel</button><button class="issue-primary">Save changes</button></div>`;
-    if(publicDescription)form.elements.body.setAttribute('aria-describedby',publicDescription.id);
+    form.innerHTML=`${kind==='topic'?`<label class="forum-title-field">Title<input name="title" minlength="${post.deck?1:5}" maxlength="160" required value="${esc(post.title)}"></label>`:''}<label>Message<textarea name="body" minlength="2" maxlength="10000" rows="8" required>${esc(post.body)}</textarea></label>${post.deck?'<p class="issue-note">This edits the forum post only. The linked deck and its cards will stay unchanged.</p>':''}${kind==='topic'&&d.isAdmin&&post.category_id===4?newsField(post.news_category ?? 'site-updates')+releaseField(post.github_release_url):''}${d.isStaff&&!(kind==='topic'&&post.category_id===4)?'<label class="forum-hide-edit"><input type="checkbox" name="hideEdit">Hide the “Edited” note for this change</label>':''}${status}<div class="issue-form-actions"><button type="button" data-cancel-edit>Cancel</button><button class="issue-primary">Save changes</button></div>`;
     body.after(form);openEditor(form);
-    form.elements[kind==='topic'&&!button.closest('#forum-player-comments')?'title':'body'].focus();
+    form.elements[kind==='topic'?'title':'body'].focus();
     function closeEditor(){
       form.remove();body.hidden=false;
-      for(const trigger of triggers)trigger.hidden=false;
+      button.hidden=false;
       (button.closest('.forum-post-actions')?.querySelector('summary')||button).focus();
     }
     form.querySelector('[data-cancel-edit]').onclick=closeEditor;
@@ -779,12 +752,10 @@
     if(t.issue_status&&!newsPage){
       const ids=reportIds(d);
       if(ids.length)reportTools().then(module=>{arenaReports=module;}).catch(()=>{});
-      root.querySelectorAll('[data-arena-action],[data-report-ref]').forEach(button=>{
+      root.querySelectorAll('[data-arena-action]').forEach(button=>{
         button.onclick=()=>{
-          const id=Number(button.dataset.reportRef);
           const trigger=button.closest('details')?.querySelector('summary')||button;
-          openReports({admin:d.isAdmin,ids:id?[id]:ids,comments:t.admin_report_comments,
-            action:button.dataset.arenaAction||'details',topicId:t.id,trigger});
+          openReports({admin:d.isAdmin,ids,action:button.dataset.arenaAction,topicId:t.id,trigger});
         };
       });
     }
@@ -950,7 +921,6 @@
       const after=d.replies.at(-1)?.id||0;
       const page=await api({view:newsPage?'newsTopic':'topic',id:t.id,after});
       if(route!==version)return;
-      if(!page.isAdmin)$('forum-player-comments')?.remove();
       if(page.replies.length){
         replies.querySelector('.discussion-empty')?.remove();
         replies.insertAdjacentHTML('beforeend',page.replies.map(r=>replyHtml(r,page)).join(''));
@@ -1224,7 +1194,6 @@
   window.addEventListener('pageshow',event=>{if(event.persisted)refreshDiscussion?.();});
   window.addEventListener('hashchange',locationChanged);window.addEventListener('popstate',locationChanged);
   function accountChanged(){
-    $('forum-player-comments')?.remove();
     root.querySelector('.forum-report-tools')?.remove();
     $('report-history')?.remove();
     $('messenger')?.remove();
@@ -1237,7 +1206,7 @@
     const accountId=window.DragonSession?.accountId;
     const inboxChanged=($('notification-center')||$('post-report-view'))&&accountId!==notificationOwner;
     const reportsChanged=notificationOwner&&accountId!==notificationOwner&&
-      ($('forum-player-comments')||$('arena-details-dialog')||$('report-history')||root.querySelector('.forum-report-tools'));
+      ($('arena-details-dialog')||$('report-history')||root.querySelector('.forum-report-tools'));
     notificationOwner=accountId;
     const messenger=$('messenger');
     const profile=$('member-profile');

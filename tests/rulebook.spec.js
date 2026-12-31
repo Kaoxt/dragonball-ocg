@@ -148,27 +148,29 @@ test('Expanded PDF toolbar centers page controls and keeps section and zoom cont
   }
 });
 
-test('Expanded CRD distinguishes OCG and tournament changes and supports rulebook searches',async({page})=>{
+test('Expanded CRD shows current deck limits and supports rulebook searches',async({page})=>{
   await page.goto('/rulebook/expanded/');
   await expect(page.locator('[data-section]')).toHaveCount(11);
-  await expect(page.locator('.crd-card')).toHaveCount(408);
+  await expect(page.locator('.crd-card')).toHaveCount(405);
   await expect(page.locator('#banned-list li')).toHaveCount(10);
-  await expect(page.locator('#restricted-list li')).toHaveCount(42);
+  await expect(page.locator('#restricted-list li')).toHaveCount(41);
   await expect(page.locator('#restricted-list')).not.toContainText('Legendary Ki Explosion');
-  await expect(page.locator('#restricted-list')).toContainText('Instant Teleportation Drill');
-  await expect(page.locator('#android-18-lv-1-cell-saga-182')).toContainText('Removed by TopTierGaming');
+  await expect(page.locator('#restricted-list')).not.toContainText('Instant Teleportation Drill');
+  await expect(page.locator('#android-18-lv-1-cell-saga-182')).toContainText('look at the top 6 cards');
+  await expect(page.locator('#banned-list')).toContainText('Super Dragon Fist');
+  await expect(page.locator('.crd-reader')).not.toContainText(/top *tier *gaming|\bscore\b/i);
   await page.goto('/rulebook/',{waitUntil:'domcontentloaded'});
   await page.locator('#rule-search').fill("Broly's Legendary Ki Explosion");
   await page.locator('#search-crd').click();
   await expect(page.locator('[data-entry]:visible')).toHaveCount(1);
-  await expect(page.locator('#brolys-legendary-ki-explosion')).toContainText('unrestricted in Expanded');
+  await expect(page.locator('#brolys-legendary-ki-explosion')).toContainText('3 copies of GT Judge J1, or 4 if Broly is your Main Personality');
   await page.locator('#crd-form button').click();
   await expect(page.locator('#physical-attack-table tbody tr')).toHaveCount(9);
 });
 
 test('a shared Expanded ruling stays in view after the document fonts load',async({page})=>{
   await page.setViewportSize({width:390,height:825});
-  const anchor='#farewell-drill-organized-play-op33';
+  const anchor='#android-18-lv-1-cell-saga-182';
   await page.goto('/rulebook/expanded/'+anchor);
   await page.reload();
   await page.evaluate(()=>document.fonts.ready);

@@ -6,16 +6,16 @@ import {cardViewImage,isLandscapeCard,thumbnailLayout} from '../cards/card-view.
 import {gtBackers} from '../cards/gt-backers.js';
 import {cardTypeLabel} from '../cards/card-types.js';
 import {personalityStackError, samePersonalityCharacter} from '../cards/personality-identity.js';
-import {deckAdditionError, hiTechAllies, isHiTechPersonality, startsInSenseiDeck, assertDeckEligible, assertTokuiRestrictions} from './eligibility.js';
+import {expandedRuling, deckAdditionError, hiTechAllies, isHiTechPersonality, startsInSenseiDeck, assertDeckEligible, assertTokuiRestrictions} from './eligibility.js';
 import {openCardPreview} from './card-preview.js?v=20261226-landscape';
 import {setupDeckImages} from './deck-image.js?v=20261231-folders';
 import {catalog} from '../cards/catalog.js';
 import {sortedDecks} from './gallery.js?v=20261228-avatars';
-import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from './format.js?v=20261231-folders';
+import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from './format.js?v=20261231-expanded-rules';
 import {deckAvatars} from './avatars.js?v=20261228-avatars';
 import {portrait} from './presentation.js?v=20261228-avatars';
-import {parseDeck} from '../game.js?v=20261228-avatars';
-import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20261231-folders';
+import {parseDeck} from '../game.js?v=20261231-expanded-rules';
+import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20261231-expanded-rules';
 import {backerOptions, moveToBacker} from './backer-options.js?v=20261231-folders';
 const catalogById = new Map(catalog.map(card => [card.id, card]));
 const $ = id => document.getElementById(id);
@@ -201,7 +201,7 @@ function updatePreviewEligibility(status=''){
  sensei.textContent=move?'Move to Sensei Deck':'Add to Sensei Deck';
  sensei.onclick=()=>add(previewCard,'senseiDeck',move);
  const reason=move?'Copy limit reached. You can move one copy from your Life Deck.':error||senseiError;
- $('preview-status').textContent=status||reason||(senseiOnly&&startingOnly?'This card cannot go in the Sensei Deck.':'');
+ $('preview-status').textContent=status||reason||(senseiOnly&&startingOnly?'This card cannot go in the Sensei Deck.':expandedRuling(previewCard,deck));
 }
 function totalFor(id){return [...deck.cards,...deck.senseiDeck,...deck.personalities.filter(Boolean),deck.mastery,deck.sensei].filter(c=>c?.id===id).reduce((n,c)=>n+(c.qty||1),0);}
 function removeFromBrowser(c){const target=removalTarget(deck,c,$('destination').value);if(!target)return;remove(target.zone,target.card,target.index);}

@@ -326,9 +326,13 @@ test('format restrictions cover direct adds, starting cards, Backers and both pi
  assert.doesNotThrow(()=>assertBuilderFormat(mixed));
 });
 
-test('Expanded can add every League and GT League printing to a deck',()=>{
+test('Expanded admits League and GT League printings except Feeding Frenzy',()=>{
  for(const card of catalog.filter(c=>['League Promos','GT League Promos'].includes(c.set))){
   const deck=store.createDeck('expanded');
+  if(card.id==='league-l2-5-feeding-frenzy'){
+   assert.throws(()=>store.addCard(deck,card),/banned/i);
+   continue;
+  }
   store.addCard(deck,card);
   assert.doesNotThrow(()=>assertBuilderFormat(deck),card.id);
  }

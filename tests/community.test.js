@@ -2645,7 +2645,7 @@ test('reopening honors explicit locks, visibility, forum settings, account restr
   assert.equal((await forum('player',reopen)).status,200);
 });
 
-test('only admins see the linked initial comments inside anonymous issue posts',async()=>{
+test('anonymous issue posts keep private comments in the separate report API, even for admins',async()=>{
   const {db,request,payload,reports,admin,forum}=await reportFixture();
   arenaReportsSchema(db);
   const comment='Private <image>\nCannot click OK in the picker.';
@@ -2657,13 +2657,14 @@ test('only admins see the linked initial comments inside anonymous issue posts',
   const extra=await request('guest',reports,{...payload,comment:''});
   db.prepare('UPDATE arena_report_topics SET topic_id=? WHERE report_id=?').bind(topicId,extra.id).run();
   const read=async who=>(await forum(who,null,view)).data.topic;
-  const expected=[{id,comment},{id:extra.id,comment:''}];
   const post=await read('staff');
-  assert.deepEqual(post.admin_report_comments,expected);
+  assert.equal(post.admin_report_comments,undefined);
   assert.deepEqual(post.admin_report_ids,[id,extra.id]);
   assert.equal(post.my_report_ids,undefined);
   assert.equal(post.body,original.body);
-  assert.doesNotMatch(JSON.stringify(post),/Secret follow-up|Private log|Private player|Private error|Private match|reporter_id/);
+  assert.doesNotMatch(JSON.stringify(post),/Secret|Private|reporter_id/);
+  assert.equal((await request('staff',admin+'?id='+id)).report.comment,comment);
+  assert.equal((await request('player',reports+'?id='+id)).report.comment,comment);
   assert.doesNotMatch(JSON.stringify(original),/Private|Secret/);
   for(const name of ['guest','player','other']){
     const data=await forum(name,null,{...view,admin:1});
@@ -2684,7 +2685,7 @@ test('only admins see the linked initial comments inside anonymous issue posts',
     }
   }
   assert.equal((await forum('staff',{action:'issueStatus',topicId,status:'closed'})).status,200);
-  assert.deepEqual((await read('staff')).admin_report_comments,expected);
+  assert.equal((await read('staff')).admin_report_comments,undefined);
   db.prepare('UPDATE forum_topics SET category_id=1 WHERE id=?').bind(topicId).run();
   assert.equal((await read('staff')).admin_report_comments,undefined);
   assert.equal((await read('staff')).admin_report_ids,undefined);
@@ -2699,7 +2700,7 @@ test('grouped issues link each signed-in reporter to just their own reports and 
   const ids=[id,other.id];
   const group=db.prepare('UPDATE arena_report_topics SET topic_id=? WHERE report_id=?');
   group.bind(topicId,other.id).run();
-  // The comment preview is capped, but all reports must be selectable.
+  // Every linked report is selectable without embedding a comment preview.
   for(let i=0;i<20;i++){
     const report=await request('guest',reports,payload);
     ids.push(report.id);
@@ -2707,7 +2708,7 @@ test('grouped issues link each signed-in reporter to just their own reports and 
   }
   const read=async who=>forum(who,null,{view:'topic',id:topicId,reports:'admin',report:other.id});
   const post=(await read('staff')).data.topic;
-  assert.equal(post.admin_report_comments.length,20);
+  assert.equal(post.admin_report_comments,undefined);
   assert.deepEqual(post.admin_report_ids,ids);
   assert.deepEqual((await read('player')).data.topic.my_report_ids,[id]);
   assert.deepEqual((await read('other')).data.topic.my_report_ids,[other.id]);
@@ -2752,7 +2753,7 @@ test('Everyone can read the upgraded issue descriptions without exposing private
   assert.equal((await forum('other',{action:'categoryFollow',id:board,following:true})).status,200);
   const saved=()=>db.prepare('SELECT * FROM forum_topics ORDER BY id').all().results;
   const before=saved();
-  db.prepare("DELETE FROM auth_settings WHERE key='arena-public-descriptions-2026-12-30'").run();
+  db.prepare("DELETE FROM auth_settings WHERE key='arena-public-descriptions-v2'").run();
   arenaReportsSchema(db);
   const migrated=saved();
   arenaReportsSchema(db);
@@ -2775,6 +2776,60 @@ test('Everyone can read the upgraded issue descriptions without exposing private
   arenaReportsSchema(db);
   const guest=await forum(null,null,{view:'topic',id:topics[0].id});
   assert.equal(guest.data.topic.body,'The OK button disappears on short screens.');
+});
+
+test('already imported Arena report #12 gets a public restart summary without disclosing the private report',async()=>{
+  const {db,request,payload,reports,admin,forum}=await reportFixture();
+  arenaReportsSchema(db);
+  const comment='Unable to reset new game after game ends. Contact alex@example.org with password invisible123.';
+  const stamp=Date.now()-86400000*30;
+  db.prepare(`INSERT INTO arena_reports(id,created_at,reporter,comment,mode,format,turn_number,phase,details)
+    VALUES(12,?,'Private Player',?,'practice','expanded',7,'Combat','{"matchId":"private-match"}')`).bind(stamp,comment).run();
+  arenaReportsSchema(db);
+  const linked=()=>db.prepare('SELECT topic_id FROM arena_report_topics WHERE report_id=12').first().topic_id;
+  const topicId=linked();
+  const oldTitle='Arena · Gameplay issue · Combat · Report #12';
+  const oldBody='The player sent the details to the Arena team privately. If you encountered this issue, please reply with the action you took and what happened next.\n\nPractice · Expanded · Turn 7 · Combat';
+  db.prepare('UPDATE forum_topics SET title=?,body=?,pinned=1 WHERE id=?').bind(oldTitle,oldBody,topicId).run();
+  assert.equal((await forum('staff',{action:'issueStatus',topicId,status:'fixed'})).status,200);
+  const custom=await request('guest',reports,{...payload,format:'expanded',turnNumber:7,comment});
+  db.prepare("UPDATE forum_topics SET title='Reviewed by staff',body=? WHERE id=?").bind(oldBody,custom.topicId).run();
+  const prior=()=>db.prepare('SELECT * FROM forum_topics WHERE id=?').bind(topicId).first();
+  const before=prior();
+  db.prepare("INSERT OR IGNORE INTO auth_settings(key,value) VALUES('arena-public-descriptions-2026-12-30','complete')").run();
+  db.prepare("DELETE FROM auth_settings WHERE key='arena-public-descriptions-v2'").run();
+  arenaReportsSchema(db);
+  const updated=prior();
+  assert.deepEqual({...updated},{...before,title:'Unable to start a new game after a match ends · Report #12',
+    body:'After a match ends, the player cannot reset the Arena to start a new game.\n\nPractice · Expanded · Turn 7 · Combat'});
+  assert.equal(linked(),topicId);
+  arenaReportsSchema(db);
+  assert.deepEqual(prior(),updated);
+  assert.equal(db.prepare('SELECT body FROM forum_topics WHERE id=?').bind(custom.topicId).first().body,oldBody);
+  for(const user of [null,'player','staff']){
+    const {data}=await forum(user,null,{view:'topic',id:topicId});
+    assert.equal(data.topic.title,updated.title);
+    assert.equal(data.topic.body,updated.body);
+    assert.equal(data.topic.issue_status,'fixed');
+    assert.doesNotMatch(JSON.stringify(data),/alex@|password|invisible123|Private Player|private-match|admin_report_comments/);
+  }
+  assert.equal((await request('staff',admin+'?id=12')).report.comment,comment);
+  const guest=await request('guest',reports,{...payload,publicReport:true,issueTitle:'Private',comment});
+  const live=(await forum(null,null,{view:'topic',id:guest.topicId})).data.topic;
+  assert.equal(live.title,'Unable to start a new game after a match ends');
+  assert.match(live.body,/cannot reset the Arena/);
+  assert.doesNotMatch(JSON.stringify(live),/Private|alex@|invisible123|password/);
+  for (const [text,summary] of [
+    ["Computer won't pass",/Play stops on the opponent’s turn/],
+    ["I can't end my turn",/cannot advance to the next step/],
+    ['Unable to join the room',/could not enter the Arena table/],
+    ['Something odd happened',/during the Combat step/]
+  ]) {
+    const {topicId}=await request('player',reports,{...payload,comment:text+' — Private credential invisible123.'});
+    const {data}=await forum(null,null,{view:'topic',id:topicId});
+    assert.match(data.topic.body,summary);
+    assert.doesNotMatch(JSON.stringify(data),/Private|invisible123|credential|privately/);
+  }
 });
 
 test('Historical Arena issues are anonymized, transactionally imported once and respect moderation',async()=>{
@@ -2811,7 +2866,9 @@ test('Historical Arena issues are anonymized, transactionally imported once and 
   assert.doesNotMatch(JSON.stringify(topics()),/Private|player@|Original reporter|Cannot select|Unexpected/);
   assert.equal((await forum(null,null,{view:'topic',id:first.id})).data.topic.author,'Arena Reports');
   const imported=await forum('staff',null,{view:'topic',id:first.id});
-  assert.deepEqual(imported.data.topic.admin_report_comments,[{id:1,comment:'Cannot select a card Private player@example.org'}]);
+  assert.equal(imported.data.topic.admin_report_comments,undefined);
+  assert.deepEqual(imported.data.topic.admin_report_ids,[1]);
+  assert.doesNotMatch(JSON.stringify(imported.data),/player@|Original reporter|Cannot select/);
   assert.equal(imported.data.topic.body,first.body);
   db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(first.id).run();
   assert.equal((await forum('staff',{action:'topicDelete',id:second.id})).status,200);
@@ -3372,6 +3429,27 @@ test('account folder validation rejects malformed or duplicate folders and dangl
  assert.equal(saved.version,1);
  assert.deepEqual(saved.data.folders,[folder]);
  assert.equal(saved.data.decks[0].folderId,folder.id);
+});
+
+test('Expanded account saves enforce the CRD and allow older decks to be repaired in stages',async()=>{
+ const {save,call,deck,env}=await deckFolderFixture();
+ const {userId}=await call();
+ const fist={id:'super-17-op31-super-dragon-fist',name:'Old printing'};
+ const drill={id:'lost-episodes-p6-instant-teleportation-drill',name:'Old printing'};
+ const banned={...deck,format:'expanded',cards:[fist]};
+ assert.match((await save([banned],[])).error,/Super Dragon Fist.*banned/);
+ const allowed={...deck,id:'new',format:'expanded',cards:[{...drill,qty:2}],senseiDeck:[drill]};
+ assert.equal((await save([allowed],[])).status,200);
+ assert.match((await save([{...allowed,senseiDeck:[drill,drill]}],[])).error,/limited to 3/);
+ const old={...banned,senseiDeck:[{id:'baby-202-epic-battle-of-saiyans',name:'Old printing',qty:2}]};
+ env.DB.prepare('UPDATE account_decks SET data=? WHERE user_id=?').bind(JSON.stringify({decks:[old],active:old.id}),userId).run();
+ assert.equal((await save([old,allowed],[])).status,200);
+ assert.equal((await save([{...old,visibility:'public'}],[])).status,400);
+ assert.equal((await save([{...old,cards:[fist,fist]}],[])).status,400);
+ const partial={...old,cards:[]};
+ assert.equal((await save([partial,allowed],[])).status,200);
+ assert.equal((await save([old,allowed],[])).status,400);
+ assert.equal((await save([{...partial,senseiDeck:[],visibility:'public'},allowed],[])).status,200);
 });
 
 test('explicit deck formats validate canonical printings in every zone before publishing, while legacy drafts still load',async()=>{

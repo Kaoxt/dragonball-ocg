@@ -1,12 +1,12 @@
 import {randomInt} from './arena-shuffle.js?v=20261228-regional-deck';
 import {runEventEffect, returnTrainedCards} from './arena-event-effects.js?v=20261230-arena-reports';
-import {gtRules} from './arena-formats.js?v=20261230-arena-reports';
-import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality } from './card-rules.js?v=20261230-arena-reports';
+import {gtRules} from './arena-formats.js?v=20261231-expanded-rules';
+import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20261231-expanded-rules';
 import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20261230-arena-reports';
-import { endsCombat } from './decks/eligibility.js?v=20261228-regional-deck';
+import { endsCombat } from './decks/eligibility.js?v=20261231-expanded-rules';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261230-arena-reports';
+import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261231-expanded-rules';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -35,6 +35,7 @@ export function isNamedByGuard(g,c) {
 const guardReason = c => 'Caught Off Guard Drill prevents playing or using '+cardName(c)+'.';
 const faceUp = (g,c) => !c.faceDown && c.blankTurn!==g.turnNumber && !isNamedByGuard(g,c);
 const activeDrills = (g,seat,id) => g.players[seat].zones.drills.filter(c=>c.id===id&&faceUp(g,c));
+const farewellActive = (g,seat) => g.format==='expanded' && activeDrills(g,seat,farewellDrill).length>0;
 const swordTitle = c => /\bSword\b/i.test(cardName(c));
 function swordAttack(g,attack,c){
   return swordTitle(c) || (attack.from==='hand' && cardData(c).style==='Red' &&
@@ -371,6 +372,7 @@ export function activateCardPower(g,seat,a) {
   queueCardEffects(g,seat,c,a.from,'immediate',{cleanup:a.from==='noncombat',consume:g.phase==='Combat',insteadOfAttack:action.insteadOfAttack});drainPowers(g);
 }
 export function queueCardEffects(g,owner,c,zone,phase='immediate',context={}) {
+  if(c.id===farewellDrill && g.format!=='expanded')return;
   const program=compileCard(c);
   // Raising anger can level the MP and end an Ally's control before cleanup.
   if(context.cleanup && program.afterUse?.checkOnUse)
@@ -939,6 +941,13 @@ export function runCardEffectJob(g,job) {
         text:'Shuffle 3 discards into your Life Deck for '+cardName(ball)+'?',
         ops:[{op:'move',target:'self',from:'discard',to:'deck',amount:3,choose:true,shuffle:true}]}));
       job.ops.splice(job.pc+1,0,...powers);
+    } else if(op.op==='placeStartingDrill'){
+      // An earlier setup search may have shuffled the Life Deck and renewed its private IDs.
+      const card=p.zones.deck.find(c=>c.id===job.source.id);
+      if(card && searchPlayZone(g,job.owner,card)==='drills' && moveForPower(g,job,job.owner,'deck','drills',card)){
+        queuePassiveTriggers(g,job.owner,'onPlay',{playedCard:card});
+        shuffle(g,job.owner);
+      }
     } else if(op.op==='placeInvitation'){
       const card=find(g,job.owner,'senseiDeck',job.source.uid);
       if(card && searchPlayZone(g,job.owner,card)==='noncombat'){
@@ -1436,6 +1445,7 @@ export function cardDamageModifiers(g,attack,card={id:attack.cardId}) {
 }
 export function cardPurBonus(g,seat,personality=mp(g.players[seat])) {
   const p=g.players[seat];let value=0;
+  if(personality.uid===mp(p).uid&&farewellActive(g,seat))value+=3;
   if(personalityCharacter(personality)==='trunks')value+=activeDrills(g,seat,trunksSwordplay).length;
   if(p.zones.allies.some(c=>c.uid===personality.uid))value+=2*activeDrills(g,seat,'shadow-dragon-138-orange-waiting-drill').length;
   for(const c of [...p.zones.drills,...p.zones.dragonballs].filter(c=>faceUp(g,c)&&c.ballPowerActive!==false))for(const x of compileCard(c).constants){const m=x.text.match(/^(?:Your PUR|Your Main Personality's PUR) is \+(\d+)$/i);if(m&&(!/Main Personality/i.test(x.text)||personality.uid===mp(p).uid))value+=Number(m[1]);}
@@ -1497,6 +1507,7 @@ export function cardEndTurnPowers(g) {
 // Printed increases apply to the format's hand limit while the source is active.
 export function cardHandLimit(g, seat) {
   const p=g.players[seat]; let limit=gtRules(g.format)?2:1;
+  if(farewellActive(g,seat))limit++;
   for(const c of [mp(p),...p.zones.drills,...p.zones.noncombat,...p.zones.dragonballs]) {
     if(!c||!faceUp(g,c)||c.ballPowerActive===false)continue;
     for(const sentence of cardRules(c).split(/\.\s*/)) {

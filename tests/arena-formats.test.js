@@ -218,11 +218,16 @@ test('Tuff Enuff printings and restricted promos are legal in Expanded only',()=
   assert.match(formatError({id:'invented',game:'Dragon Ball Z'},'expanded'),/Unrecognized/);
 });
 
-test('Expanded admits both League series with Tuff Enuff and enforces printed limits across piles',()=>{
+test('Expanded admits both League series except Feeding Frenzy and enforces limits across piles',()=>{
   const promos=catalog.filter(c=>['League Promos','GT League Promos'].includes(c.set));
   assert.equal(promos.length,90);
   const base=parseDeck(playtestDeck());
   for(const card of promos){
+    if(card.id==='league-l2-5-feeding-frenzy'){
+      assert.match(formatError(card,'expanded'),/banned/i);
+      assert.throws(()=>validateFormat({...base,senseiDeck:[card]},'expanded'),/banned/i);
+      continue;
+    }
     assert.equal(formatError(card,'expanded'),'',card.id);
     assert.doesNotThrow(()=>validateFormat({...base,senseiDeck:[card]},'expanded'),card.id);
   }

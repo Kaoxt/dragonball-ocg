@@ -39,7 +39,7 @@ function checkFormat(deck, prior) {
   if (deck.format===undefined && isDeckFormat(prior?.format)) deck.format=prior.format;
   if (deck.format===undefined) return;
   if (!isDeckFormat(deck.format)) throw new Error('Choose Expanded, Focused Z or Focused GT.');
-  assertBuilderFormat(deck);
+  assertBuilderFormat(deck,prior);
 }
 
 export async function decksRequest(request,env,{backers=gtBackers}={}){

@@ -1,9 +1,11 @@
 import {gatefoldStackError} from '../cards/gatefolds.js';
-import {cardRules, namedForPersonality} from '../card-rules.js';
+import {cardRules} from '../card-rules.js';
+import {expandedCopyLimit, expandedDeckError} from './expanded-rules.js';
 import {catalog} from '../cards/catalog.js';
 import {isPersonality} from '../cards/card-types.js';
 import {samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 
+export {expandedCopyLimit};
 const byId = new Map(catalog.map(card => [card.id, card]));
 const allyZones = ['cards', 'senseiDeck'];
 export const HI_TECH_ALLY_ERROR = 'Hi-Tech Personality cards cannot be used as Allies. Add them to the Main Personality stack instead.';
@@ -134,15 +136,28 @@ function westKaiError(deck, addition, destination) {
   return conflict ? currentCard(conflict).name + ' can end Combat and cannot be in a Supreme West Kai deck.' : '';
 }
 
-// Expanded CRD §8 overrides the J1 artwork only in Dragon Ball OCG Expanded.
-// Use catalog identities for both the card and the Named-card allowance.
-export function expandedCopyLimit(card, mp, format) {
-  if (format !== 'expanded' || card?.id !== 'gt-judge-j1-brolys-legendary-ki-explosion') return;
-  const personality = currentCard(mp);
-  return personality && namedForPersonality(personality, currentCard(card)) ? 4 : 3;
+// Some artwork still shows the superseded tournament wording.
+export function expandedRuling(card, deck) {
+  if (deck.format !== 'expanded') return '';
+  switch (card.id) {
+    case 'gt-judge-j1-brolys-legendary-ki-explosion':
+      return 'Expanded allows 3 copies, or 4 with Broly as your Main Personality.';
+    case 'lost-episodes-p6-instant-teleportation-drill':
+      return 'Expanded allows 3 copies across your Life Deck and Sensei Deck.';
+    case 'super-17-op33-farewell-drill':
+      return 'In Expanded, you may start the game with Farewell Drill in play.';
+    case 'super-17-op35-the-almighty-light-cage':
+      return 'Any player may use this card in Expanded. Limit 1 per deck.';
+    case 'android-090-android-18s-stare-down':
+    case 'baby-212-meanacing-evil':
+      return 'Expanded allows 3 copies total of Android 18’s Stare Down and Meanacing Evil, including with Android 18.';
+    default: return '';
+  }
 }
 
 function printedLimitError(deck, addition, format = deck.format) {
+  const expanded = expandedDeckError(deck,format,addition);
+  if (expanded) return expanded;
   const adding = byId.get(addition?.id)?.name;
   if (addition && !printedLimits.has(adding)) return '';
   const counts = new Map();
@@ -151,11 +166,10 @@ function printedLimitError(deck, addition, format = deck.format) {
       const name = byId.get(card?.id)?.name;
       if (!printedLimits.has(name) || (addition && adding !== name)) continue;
       const count = (counts.get(name) ?? (addition ? 1 : 0)) + Number(card.qty ?? 1);
-      const override = expandedCopyLimit(card, deck.personalities?.find(Boolean), format);
-      const limit = override ?? printedLimits.get(name);
+      if (expandedCopyLimit(card, deck.personalities?.find(Boolean), format) !== undefined) continue;
+      const limit = printedLimits.get(name);
       if (count > limit) {
-        const extra = override === 3 ? ' (4 with Broly as your Main Personality)' : '';
-        return name + ' is limited to ' + (limit === 1 ? 'one' : limit) + ' per deck' + extra + '.';
+        return name + ' is limited to ' + (limit === 1 ? 'one' : limit) + ' per deck.';
       }
       counts.set(name, count);
     }

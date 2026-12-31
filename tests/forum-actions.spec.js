@@ -38,7 +38,7 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
     if(query.get('view')==='followPreferences')return route.fulfill({json:defaults});
     if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
-      sections:[{id:1,name:'Community'}],categories:[category],topics:[topic],replies:[],
+      sections:[{id:1,name:'Community'}],categories:[category],topics:[{...topic,pinned}],replies:[],
       topic:{...topic,pinned,...states.follow},nextUnreadTopicId:17,categoryFollow:states.categoryFollow,
       authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic
     }});
@@ -68,6 +68,23 @@ for(const width of [390,1280])test(`new topic title uses the site red focus ring
   await expect(editor).toHaveCSS('border-top-color','rgb(202, 16, 51)');
   await expect(editor).toHaveCSS('outline-offset','-2px');
   await expect(editor.locator('textarea')).toHaveCSS('outline-style','none');
+});
+
+test('pinned topics show a solid red badge immediately after the list title',async({page})=>{
+  await forums(page,{pinned:true});
+  const row=page.locator('.forum-topic-row h3');
+  const pin=row.getByRole('img',{name:'Pinned'});
+  await expect(pin).toHaveCSS('background-color','rgb(202, 16, 51)');
+  await expect(pin).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(pin.locator('path')).toHaveAttribute('fill','currentColor');
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [390,800,1280]){
+    await page.setViewportSize({width,height:960});
+    const [title,flag]=await Promise.all([row.locator('a').first().boundingBox(),pin.boundingBox()]);
+    expect(flag.x-title.x-title.width).toBeGreaterThan(0);
+    expect(flag.x-title.x-title.width).toBeLessThan(12);
+    expect(Math.abs((flag.y+flag.height/2)-(title.y+title.height/2))).toBeLessThan(3);
+  }
 });
 
 test('desktop topics align the pin with the title and keep both action groups on the right',async({page})=>{

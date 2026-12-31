@@ -559,6 +559,7 @@ test('Report Error previews battle events and preserves comments on retry withou
   await expect(comment).toHaveValue('The stage counter did not move.');
   await send.click();
   await expect(dialog.getByRole('status')).toContainText('Report #42 sent');
+  await expect(dialog.getByRole('link')).toHaveCount(0);
   expect(requests).toHaveLength(2);
   expect(requests[0]).toEqual(requests[1]);
   expect(requests[0]).not.toHaveProperty('publicReport');
@@ -616,7 +617,8 @@ test('Arena report defaults to an explained public topic and keeps private edits
   const comment=page.locator('#arena-report-comment'),dialog=page.locator('#arena-report-dialog');
   await expect(toggle).toBeChecked();
   await expect(toggle).toHaveAccessibleName('Post publicly in Game Bugs and Issues');
-  await expect(comment).toHaveAccessibleDescription(/Anyone can read your title, comment and username/);
+  await expect(comment).toHaveAccessibleDescription(/Game Bugs and Issues forum.*public by default.*Anyone can read your title, comment and username/);
+  await expect(dialog).toContainText('Only admins receive the battle log, private match details and last error.');
   await expect(title).toBeVisible();
   await expect(page.locator('#arena-report-audience')).toBeInViewport();
   expect(await title.evaluate(el=>el.getBoundingClientRect().top>=document.getElementById('arena-report-audience').getBoundingClientRect().bottom)).toBe(true);
@@ -624,7 +626,14 @@ test('Arena report defaults to an explained public topic and keeps private edits
   await title.fill('Cannot confirm selection');
   await comment.fill('The confirmation button is out of reach.');
   await dialog.getByRole('button',{name:'Post Report'}).click();
-  await expect(page.locator('#arena-report-status a')).toHaveAttribute('href','/forums/topic/38');
+  const status=dialog.getByRole('status');
+  await expect(status).toContainText('Report #5 posted in Game Bugs and Issues');
+  const link=status.getByRole('link',{name:'View your public bug report'});
+  await expect(link).toHaveAttribute('href','/forums/topic/38');
+  await expect(link).toHaveCSS('background-color','rgb(202, 16, 51)');
+  await expect(link).toHaveCSS('border-radius','11px');
+  await expect(link).toBeInViewport();
+  await dialog.screenshot({path:testInfo.outputPath('arena-report-posted.png')});
   expect(sent[0]).toMatchObject({publicReport:true,issueTitle:'Cannot confirm selection',comment:'The confirmation button is out of reach.'});
   await page.locator('#arena-report-close').click();
   await page.locator('#report-error').click();
@@ -641,7 +650,9 @@ test('Arena report defaults to an explained public topic and keeps private edits
   await toggle.uncheck();
   await expect(comment).toHaveValue('Private notes');
   await dialog.getByRole('button',{name:'Send Report'}).click();
-  await expect(page.locator('#arena-report-status a')).toHaveText('View anonymous issue in the forum');
+  await expect(status).toContainText('Report #5 sent to the admins');
+  await expect(status).not.toContainText(/Private notes|Unpublished title/);
+  await expect(status.getByRole('link')).toHaveText('View anonymous issue in the forum');
   expect(sent[1].comment).toBe('Private notes');
   expect(sent[1]).not.toHaveProperty('publicReport');
   expect(sent[1]).not.toHaveProperty('issueTitle');
@@ -657,4 +668,13 @@ test('Arena report defaults to an explained public topic and keeps private edits
   await page.locator('#report-error').click();
   await expect(comment).toHaveValue('');
   expect(sent).toHaveLength(2);
+
+  // A report can be saved for admins even when the forum cannot create a topic.
+  await page.route('**/api/arena-reports',route=>route.fulfill({status:201,json:{
+    id:6,linked:true,topicId:null,publicReport:false
+  }}));
+  await dialog.getByRole('button',{name:'Post Report'}).click();
+  await expect(status).toContainText('Report #6 sent to the admins');
+  await expect(status).toContainText('No public topic was created.');
+  await expect(status.getByRole('link')).toHaveCount(0);
 });

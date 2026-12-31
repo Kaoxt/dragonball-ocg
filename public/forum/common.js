@@ -69,7 +69,9 @@
       <select id="issue-status" aria-label="Issue status">${options}</select>
     </label>`;
   }
-  const flags=t=>`${t.pinned?flagIcon('Pinned','<path d="M9 3h6l-1 6 4 4v2H6v-2l4-4-1-6ZM12 15v6"/>'):''}${t.locked?flagIcon('Locked','<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'):''}${t.hidden?'<span class="issue-badge">Hidden</span>':''}`;
+  const pinned=t=>t.pinned?flagIcon('Pinned','<path fill="currentColor" stroke="none" d="M7 2h10a1.5 1.5 0 0 1 0 3h-.5l.7 6.2c1.7.9 2.8 2.3 2.8 4.3h-7l-.5 6a.5.5 0 0 1-1 0l-.5-6H4c0-2 1.1-3.4 2.8-4.3L7.5 5H7a1.5 1.5 0 0 1 0-3Z"/>'):'';
+  const otherFlags=t=>`${t.locked?flagIcon('Locked','<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'):''}${t.hidden?'<span class="issue-badge">Hidden</span>':''}`;
+  const flags=t=>pinned(t)+otherFlags(t);
   const icons={
     posts:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
     views:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
@@ -86,7 +88,7 @@
   const rows=(topics,{search=false}={})=>topics.length?topics.map(t=>{
     const reply=search?t.matched_reply_id:t.first_unread;
     const forum=search?`<span>·</span><a href="/forums/#list?category=${t.category_id}">${esc(t.category_name)}</a>${reply?'<span class="search-reply">Matching reply</span>':''}`:'';
-    return `<article class="issue-row forum-topic-row"><a class="forum-topic-avatar" href="/forums/#member/${encodeURIComponent(t.member_id)}" aria-label="${esc(t.author)}">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}</a><div class="issue-row-main"><h3>${flags(t)}<a href="/forums/topic/${t.id}${reply?'?reply='+reply:''}">${t.unread?'<span class="forum-unread" role="img" aria-label="Unread" title="Unread"></span>':''}${esc(listTitle(t))}</a>${issueBadge(t.issue_status)}${t.unread_count?`<span class="issue-badge">${t.unread_count} new</span>`:''}</h3><div class="issue-meta forum-topic-started"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a><span>·</span><time datetime="${esc(t.created_at)}">${date(t.created_at)}</time>${forum}</div></div><div class="forum-topic-counts">${stat('views',t.view_count,'views')}${stat('posts',t.reply_count,'replies')}</div></article>`;
+    return `<article class="issue-row forum-topic-row"><a class="forum-topic-avatar" href="/forums/#member/${encodeURIComponent(t.member_id)}" aria-label="${esc(t.author)}">${window.DragonIssueMedia.avatar(t.author,t.avatar_url,t.avatar_color)}</a><div class="issue-row-main"><h3>${otherFlags(t)}<a href="/forums/topic/${t.id}${reply?'?reply='+reply:''}">${t.unread?'<span class="forum-unread" role="img" aria-label="Unread" title="Unread"></span>':''}${esc(listTitle(t))}</a>${pinned(t)}${issueBadge(t.issue_status)}${t.unread_count?`<span class="issue-badge">${t.unread_count} new</span>`:''}</h3><div class="issue-meta forum-topic-started"><a href="/forums/#member/${encodeURIComponent(t.member_id)}">${esc(t.author)}</a><span>·</span><time datetime="${esc(t.created_at)}">${date(t.created_at)}</time>${forum}</div></div><div class="forum-topic-counts">${stat('views',t.view_count,'views')}${stat('posts',t.reply_count,'replies')}</div></article>`;
   }).join(''):'<div class="issue-empty">No discussions yet.</div>';
   async function submit(form,fn){
     if(form.dataset.busy)return;form.dataset.busy='1';const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);

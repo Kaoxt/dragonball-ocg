@@ -4,13 +4,14 @@ import {readFileSync} from 'node:fs';
 const general = {id:1, section_id:1, name:'Feedback and Suggestions'};
 const bugs = {id:13, section_id:1, parent_id:1, name:'Game Bugs and Issues', is_issue_forum:1};
 
-async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false, comments,
+async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false,
+  adminReportIds, myReportIds, legacyComments, replies=[],
   body='The game paused.',canEdit=admin,canManageTopics=false,canManageIssues=false,issueCount=0}={}) {
   const author = {author:'Player', member_id:'player', created_at:'2026-12-30T12:00:00Z'};
   const topic = {...author, id:32, title:'Combat paused unexpectedly', body,
     category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:canEdit,
     can_manage_topics:canManageTopics,can_manage_issues:canManageIssues,
-    admin_report_comments:comments,admin_report_ids:comments?.map(row=>row.id),
+    admin_report_ids:adminReportIds,my_report_ids:myReportIds,admin_report_comments:legacyComments,
     can_reply:signedIn&&!locked,can_reopen:signedIn&&!locked&&['closed','fixed'].includes(status)};
   const actions=[];
   await page.route('**/forums/topic/*',route=>route.fulfill({contentType:'text/html',body:readFileSync(new URL('../public/forums/index.html',import.meta.url))}));
@@ -59,7 +60,7 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
     }
     const topics=normal?[{...topic,title:'A regular topic',issue_status:null}]:
       [topic].filter(t=>!query.get('issue')||query.get('issue')===t.issue_status);
-    return route.fulfill({json:query.get('view')==='topic'?{...common,topic,replies:[]}:{...common,topics}});
+    return route.fulfill({json:query.get('view')==='topic'?{...common,topic,replies}:{...common,topics}});
   });
   return actions;
 }
@@ -121,35 +122,28 @@ for(const width of [320,1280])test('issue lists page by 25 and preserve filters 
   await expect(rows.locator('[data-issue-status="fixed"]')).toHaveCount(25);
 });
 
-test('Arena comments stay private when an admin edits, shares or quotes the public issue',async({page})=>{
+test('only the public issue is displayed, quoted and shared even with a legacy admin response',async({page})=>{
   const comment='PrivateDetail <img src="x"> & **literal**\nhttps://example.org/'+'a'.repeat(100);
-  const actions=await forum(page,{admin:true,comments:[{id:42,comment},{id:43,comment:'  '}]});
+  const actions=await forum(page,{admin:true,adminReportIds:[42,43],legacyComments:[{id:42,comment},{id:43,comment:'  '}]});
   await page.goto('/forums/#topic/32');
   const post=page.locator('#topic-32');
-  const panel=post.getByRole('complementary',{name:'Private Arena reports'});
-  await expect(panel.getByText('Admins only')).toBeVisible();
-  await expect(panel.locator('strong')).toHaveText('Player comments');
-  await expect(panel.locator('p')).toHaveText([comment,'No comment provided']);
-  expect(await panel.locator('p').first().innerText()).toBe(comment);
-  await expect(panel.locator('p :is(img,strong,a)')).toHaveCount(0);
-  for(const id of [42,43])await expect(panel.getByRole('button',{name:'Report #'+id})).toHaveAttribute('data-report-ref',String(id));
-  await expect(post.locator('#forum-player-comments + .forum-rich')).toHaveText('The game paused.');
+  await expect(post.locator('.forum-rich')).toHaveText('The game paused.');
+  await expect(post.locator('#forum-player-comments,[data-report-ref],#forum-public-help')).toHaveCount(0);
+  await expect(post).not.toContainText(/PrivateDetail|Admins only|Player comment|Edit public description/);
+  await expect(post.locator('[data-edit]')).toHaveCount(1);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content','The game paused.');
   await page.setViewportSize({width:320,height:700});
-  expect((await panel.locator('p').first().boundingBox()).width).toBeGreaterThan(200);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 
   await post.locator('.forum-post-actions summary').click();
   await post.getByRole('button',{name:'Edit post'}).click();
   await expect(post.locator('.forum-edit-form [name=body]')).toHaveValue('The game paused.');
   await post.getByRole('button',{name:'Cancel'}).click();
-  await page.locator('.forum-share-control').click();
+  await page.locator('.forum-topic-shortcuts .forum-share-control').click();
   await expect(page.getByLabel('Share link')).toHaveValue(/\/forums\/topic\/32$/);
   expect(await page.locator('#forum-share-sheet').innerHTML()).not.toContain('PrivateDetail');
   await page.keyboard.press('Escape');
 
-  // Even a selection spanning both the private note and the public summary
-  // must only quote the public post body.
   await post.locator('.forum-post-main').evaluate(el=>window.getSelection().selectAllChildren(el));
   await post.locator('[data-quote]').click();
   await expect(page.locator('.forum-quoted-post')).toContainText('The game paused.');
@@ -160,32 +154,27 @@ test('Arena comments stay private when an admin edits, shares or quotes the publ
   expect(JSON.stringify(actions)).not.toContain('PrivateDetail');
 });
 
-test('admins can edit the public description without publishing the private comments',async({page})=>{
+test('admins edit a linked issue through the usual post actions',async({page})=>{
   await page.setViewportSize({width:320,height:740});
-  const comments=[{id:42,comment:'PrivateDetail'}];
-  const actions=await forum(page,{admin:true,comments});
+  const actions=await forum(page,{admin:true,adminReportIds:[42],legacyComments:[{id:42,comment:'PrivateDetail'}]});
   await page.goto('/forums/#topic/32');
   const post=page.locator('#topic-32');
-  const edit=post.getByRole('button',{name:'Edit public description'});
-  await expect(edit).toHaveAccessibleDescription(/Leave out names and private details/);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await edit.click();
+  const menu=post.locator('.forum-post-actions summary');
+  await menu.click();
+  await post.getByRole('button',{name:'Edit post'}).click();
   const editor=post.locator('.forum-edit-form');
   const body=editor.locator('[name=body]');
-  await expect(body).toBeFocused();
   await expect(body).toHaveValue('The game paused.');
   await expect(editor.locator('[name=title]')).toHaveValue('Combat paused unexpectedly');
+  await expect(editor.locator('[name=title]')).toBeFocused();
   await expect(editor).not.toContainText('PrivateDetail');
-  await editor.getByRole('button',{name:'Cancel'}).click();
-  await expect(edit).toBeFocused();
-  await edit.click();
   const description='Combat pauses after selecting a card from the Life Deck.';
   await body.fill(description);
   await editor.getByRole('button',{name:'Save changes'}).click();
   await expect(post.locator('[data-edit-saved]')).toHaveText('Changes saved.');
   await expect(post.locator('.forum-rich')).toHaveText(description);
-  await expect(post.locator('#forum-player-comments')).toContainText('PrivateDetail');
-  await expect(edit).toBeFocused();
+  await expect(post).not.toContainText('PrivateDetail');
+  await expect(menu).toBeFocused();
   expect(actions).toHaveLength(1);
   expect(actions[0]).toMatchObject({action:'topicEdit',id:32,title:'Combat paused unexpectedly',body:description});
   expect(JSON.stringify(actions)).not.toContain('PrivateDetail');
@@ -195,22 +184,29 @@ test('admins can edit the public description without publishing the private comm
     await expect(post.locator('.forum-rich')).toHaveText(description);
     await expect(post.getByText(description,{exact:true})).toHaveCount(1);
     await expect(post).not.toContainText('PrivateDetail');
-    await expect(edit).toHaveCount(0);
+    await expect(post.locator('[data-edit]')).toHaveCount(0);
   }
 });
 
-test('only admins viewing a linked issue see player comments',async({page})=>{
-  const comments=[{id:3,comment:'PrivateDetail'}];
-  await forum(page,{admin:true,comments,canEdit:false});
-  await page.goto('/forums/#topic/32');
-  await expect(page.locator('#forum-player-comments strong')).toHaveText('Player comment');
-  await expect(page.getByRole('button',{name:'Edit public description'})).toHaveCount(0);
-  for(const settings of [{comments},{admin:true,comments,status:null},{admin:true,comments:[]},{admin:true}]){
-    await forum(page,settings);
-    await page.reload();
-    await expect(page.locator('#topic-32 .forum-rich')).toHaveText('The game paused.');
-    await expect(page.locator('#forum-player-comments, [data-arena-action]')).toHaveCount(0);
-    await expect(page.locator('#forum-content')).not.toContainText('PrivateDetail');
+test('everyone sees the same issue, match context, public replies and status without private report data',async({page})=>{
+  const summary='I could not select a card from my deck.';
+  const context='Practice · Z Focused · Turn 15 · Combat';
+  const replies=[{id:33,member_id:'other',author:'Other',created_at:'2026-12-31T00:00:00Z',body:'I see this on mobile too.'}];
+  const requests=[];
+  await page.route(/\/api\/(?:admin\/)?arena-reports\b/,route=>{requests.push(route.request().url());return route.abort();});
+  for(const settings of [{admin:true,adminReportIds:[42]},{myReportIds:[42]},{},{signedIn:false}]){
+    await forum(page,{...settings,body:summary+'\n\n'+context,replies,canEdit:false});
+    await page.goto('/forums/topic/32');
+    const post=page.locator('#topic-32');
+    await expect(post.locator('.forum-rich')).toContainText(summary);
+    await expect(post.locator('.forum-rich')).toContainText(context);
+    await expect(post.getByText(summary,{exact:true})).toHaveCount(1);
+    await expect(page.locator('#reply-33 .forum-rich')).toHaveText(replies[0].body);
+    await expect(page.locator('[data-issue-label]')).toHaveText('Open');
+    await expect(post.locator('#forum-player-comments,[data-edit]')).toHaveCount(0);
+    await expect(post.locator('[data-arena-action]')).toHaveText(settings.admin
+      ? ['Match details','Copy report','Download JSON'] : settings.myReportIds ? ['My report'] : []);
+    expect(requests).toEqual([]);
   }
 });
 
@@ -287,7 +283,12 @@ for(const status of ['fixed','closed'])test('members can reply to a '+status+' i
   await expect(create.locator('svg')).toBeVisible();
   await expect(replyButton.locator('svg')).toBeVisible();
   const upper=await create.boundingBox(),lower=await replyButton.boundingBox();
-  expect(upper.y+upper.height).toBeLessThanOrEqual(lower.y);
+  if(page.viewportSize().width<=700){
+    expect(upper.y+upper.height).toBeLessThanOrEqual(lower.y);
+  }else{
+    expect(upper.x+upper.width).toBeLessThanOrEqual(lower.x);
+    expect(Math.abs(upper.y+upper.height/2-lower.y-lower.height/2)).toBeLessThan(2);
+  }
   await replyButton.click();
   const reply=page.locator('#reply-body');
   await reply.fill('I can still reproduce this on my phone.');
@@ -338,13 +339,11 @@ test('the bug form is restricted to the designated category and signed-in poster
 
 for(const grouped of [false,true])test('opening post exports only the selected Arena report '+(grouped?'from grouped matches':'directly'),async({page})=>{
   await page.setViewportSize({width:grouped?1280:390,height:800});
-  const comments=[{id:42,comment:'Test issue'}];
-  if(grouped)comments.unshift({id:41,comment:'Different match'});
-  const report={...comments.at(-1),topicId:32,createdAt:Date.UTC(2026,11,30),mode:'practice',format:'z',
+  const report={id:42,comment:'Test issue',topicId:32,createdAt:Date.UTC(2026,11,30),mode:'practice',format:'z',
     matchId:'selected',turnNumber:15,phase:'Combat',version:269,status:'playing',seat:0,
     players:[],log:[{at:Date.UTC(2026,11,30),text:'A battle event'}]};
   const thread={comments:[{createdAt:report.createdAt,author:'Admin',body:'Private conversation text'}]};
-  await forum(page,{admin:true,comments});
+  await forum(page,{admin:true,adminReportIds:grouped?[41,42]:[42]});
   const requests=[];
   await page.route('**/api/admin/arena-reports*',route=>{
     requests.push(new URL(route.request().url()).searchParams.get('id'));
@@ -357,7 +356,7 @@ for(const grouped of [false,true])test('opening post exports only the selected A
     await menu.locator('summary').click();
     await menu.getByRole('button',{name,exact:true}).click();
     if(grouped){
-      await expect(page.locator('#arena-report-list button')).toHaveCount(2);
+      await expect(page.locator('#arena-report-list button')).toHaveText(['Report #41','Report #42']);
       await page.locator('[data-report-id="42"]').click();
     }
   };

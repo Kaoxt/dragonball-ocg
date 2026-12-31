@@ -1,8 +1,8 @@
 import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=20261228-regional-deck';
-import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20261231-expanded-rules';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects} from './card-effects.js?v=20261230-arena-reports';
+import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20261231-expanded-rules';
 import {
   personalityCharacter,
   personalityMetadata,
@@ -1518,6 +1518,8 @@ export function beginGamePowers(g) {
     if(invitation)queueCardEffects(g,seat,invitation,'senseiDeck','beforeGame');
     const victorious=player.zones.deck.find(c=>c.id==='scoring-zone-sz5-victorious-drill');
     if(victorious)queueCardEffects(g,seat,victorious,'deck','beforeGame');
+    const farewell=g.format==='expanded'&&player.zones.deck.find(c=>c.id===farewellDrill);
+    if(farewell&&searchPlayZone(g,seat,farewell)==='drills')queueCardEffects(g,seat,farewell,'deck','beforeGame');
     if (activeSensei(g, seat) === 'lost-episodes-151-bulma-sensei' &&
         ['bulma','chi-chi','pan','bulla','mai','android 18','videl'].includes(personalityCharacter(mp(player)))) {
       enqueuePower(g, {key:'bulma-sensei-start', owner:seat, source:source(g, seat, 'sensei')});
