@@ -3,11 +3,11 @@ import {dragonBallKey} from './dragon-ball-effects.js';
 import {isPersonality} from './cards/card-types.js';
 import {cardRules, namedForPersonality} from './card-rules.js?v=20261230-arena-reports';
 import {personalityCharacter, personalityMetadata} from './cards/personality-identity.js';
-import {requiresFusion} from './decks/eligibility.js?v=20261228-regional-deck';
+import {expandedCopyLimit, requiresFusion} from './decks/eligibility.js?v=20261231-crd';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 export const formats = {
-  expanded: {name:'Expanded', detail:'Z and GT cards, including Tuff Enuff. Reorder the top 6, draw 3 and keep 2.'},
+  expanded: {name:'Expanded', detail:'Z and GT cards, including Tuff Enuff and League promos. Reorder the top 6, draw 3 and keep 2.'},
   z: {name:'Z Focused', detail:'Z cards only. Draw 3 and keep 1 at the end of the turn. Tuff Enuff cards are excluded.'},
   gt: {name:'GT Focused', detail:'GT cards only. Reorder the top 6, draw 3 and keep 2. Tuff Enuff cards are excluded.'}
 };
@@ -25,12 +25,16 @@ export function formatError(card, format) {
   if (format !== 'expanded' && ((printed.game === 'Dragon Ball GT') !== (format === 'gt') ||
       /\bExpanded(?: format)? only\b/i.test(rules + ' ' + restriction)))
     return printed.name + ' is not eligible for ' + formats[format].name + '. Choose a matching deck or play Expanded.';
-  if (format === 'expanded' && /\bFocused format only\b/i.test(rules + ' ' + restriction))
+  // Our Expanded pool includes both League series, even Giru's Broken Drill.
+  const league = printed.set === 'League Promos' || printed.set === 'GT League Promos';
+  if (format === 'expanded' && !league && /\bFocused format only\b/i.test(rules + ' ' + restriction))
     return printed.name + ' is only eligible for ' + (printed.game === 'Dragon Ball GT' ? 'GT' : 'Z') + ' Focused.';
   return '';
 }
 
-function copyLimit(card, mp) {
+function copyLimit(card, mp, format) {
+  const override = expandedCopyLimit(card, mp, format);
+  if (override !== undefined) return override;
   if (card.type === 'Dragon Ball') return 1;
   if (isPersonality(card)) {
     const ally = personalityCharacter(card);
@@ -94,7 +98,7 @@ export function validateFormat(deck, format) {
     }
     const copies = counts.get(key) || {count:0, limit:Infinity};
     copies.count++;
-    copies.limit = Math.min(copies.limit, copyLimit(printed,mp));
+    copies.limit = Math.min(copies.limit, copyLimit(printed,mp,format));
     counts.set(key,copies);
     if (copies.count > copies.limit)
       throw new Error(printed.name + ' is limited to ' + copies.limit + ' across the Life Deck and Sensei Deck combined.');

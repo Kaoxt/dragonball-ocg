@@ -360,7 +360,7 @@ body.deck-builder #cover-dialog #cover-options .cover-choice[aria-pressed=true] 
   .deck-builder #deck-workspace .mobile-tabs :is(#cards-tab,#deck-tab)[aria-pressed=true] { box-shadow:inset 0 -4px var(--news-red,#ca1033); }
   body.deck-builder:has(#deck-workspace:not([hidden]) #builder-view:not([hidden])) > .site-footer { display: none; }
   .deck-builder #deck-workspace .mobile-tabs button:focus-visible { outline-offset: -3px; }
-  .deck-builder #builder-message { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .deck-builder #builder-message { pointer-events: none; bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 600px) {
   body.deck-builder #deck-workspace { padding: 18px 12px 24px; }
