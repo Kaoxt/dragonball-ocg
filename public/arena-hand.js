@@ -18,7 +18,7 @@ export function setupArenaHand(hand) {
     reader.hidden = !button;
     if (opening) fitReaderToViewport();
     const src = button?.querySelector('img')?.getAttribute('src');
-    reader.toggleAttribute('data-landscape', button?.dataset.orientation === 'landscape');
+    reader.toggleAttribute('data-landscape', button?.dataset.orientation === 'landscape' || button?.dataset.orientation === 'sideways');
     art.hidden = !src;
     if (src) art.src = src;
     else art.removeAttribute('src');

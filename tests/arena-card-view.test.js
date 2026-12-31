@@ -1,4 +1,5 @@
 import {arenaCardBack} from '../public/arena-card-back.js';
+import {handCardType} from '../public/arena-hand-types.js';
 import {isLandscapeCard,needsLandscapeRotation} from '../public/cards/card-view.js';
 import {renderGatefoldDetail} from '../public/cards/gatefold-detail.js';
 import {scouterHTML, scouterPosition} from '../public/arena-scouter.js';
@@ -40,7 +41,7 @@ function arena() {
   elements['pile-dialog'].querySelector = () => elements['pile-help'];
   const document = {documentElement:{dataset:{}},createElement:node,addEventListener:(type, handler) => {events[type] = handler;},querySelectorAll:() => [],body:{append(){}},elementFromPoint:() => null};
   const context = vm.createContext({arenaCardBack:()=>arenaCardBack(document.documentElement.dataset.cardView),isLandscapeCard,renderGatefoldDetail,selected:null, openPile:null, seat:0, game:view(game,0), labels, scouterHTML, cardImage, cardPlayPlan, attackPower, defensePower, handAttackRestriction, needsSenseiChoice,
-    isHandDefense, ResizeObserver: class {observe() {}}, powerChoices:{discardId:()=>null},
+    isHandDefense, handCardType, ResizeObserver: class {observe() {}}, powerChoices:{discardId:()=>null},
     $:id => elements[id], esc:value => String(value ?? '').replaceAll('<','&lt;'), document,
     innerWidth:900, innerHeight:900, setTimeout:fn => timers.push(fn), requestAnimationFrame(){}, window:{scrollBy(){},addEventListener:(type,handler)=>{events['window:'+type]=handler;}},
     send(action) {act(game, context.seat, action);context.game = view(game,context.seat);vm.runInContext('renderInspector()',context);}
@@ -413,14 +414,42 @@ test('scouter tracks the printed row, including repeated values and longer GT ch
 });
 
 
-test('Arena presents wide faces upright on the table, in hand and in visible piles', () => {
+test('both seats see type icons only on their own hand, including saved cards with just an ID', () => {
+  const a = arena();
+  const types = new Map([
+    ['Physical Combat','physical'], ['Energy Combat','energy'], ['Event','event'],
+    ['Setup','setup'], ['Drill','drill'], ['Dragon Ball','dragonball'],
+    ['Main Personality','ally'], ['Location','field'], ['Battleground','field']
+  ]);
+  for (const {id,type} of catalog) {
+    assert.equal(handCardType({id})?.category, types.get(type), id);
+  }
+  for (const seat of [0,1]) {
+    a.context.seat = seat;
+    for (const [type,category] of types) {
+      const {id,name} = catalog.find(c => c.type === type);
+      a.context.c = {id,name,uid:'sample'};
+      const markup = vm.runInContext("cardHTML(c,seat,'hand')",a.context);
+      assert.equal(markup.match(/class="hand-type"/g)?.length,1);
+      assert.ok(markup.includes('data-category="' + category + '"'));
+      assert.ok(markup.includes('aria-description="' + (category === 'ally' ? 'Ally' : type) + '"'));
+      assert.doesNotMatch(vm.runInContext("cardHTML(c,1-seat,'hand')",a.context),/hand-type/);
+      assert.doesNotMatch(vm.runInContext("cardHTML(c,seat,'discard')",a.context),/hand-type/);
+    }
+  }
+});
+
+test('Battlegrounds and Locations turn sideways only in hand and stay wide on the table and in piles', () => {
   const a = arena();
   for (const id of ['android-008-gravity-chamber', 'cell-pr2-cells-arena', 'fusion-061-majin-buus-stomach']) {
     a.context.c = {uid:'wide',id,name:'Wide card'};
-    for (const [zone,onMat] of [['location',true],['hand',false],['discard',false],['senseiDeck',false],['deck',false]]) {
+    const hand = vm.runInContext("cardHTML(c,0,'hand')",a.context);
+    assert.match(hand,/data-orientation="sideways"/);
+    assert.match(hand,/data-category="field"/);
+    for (const [zone,onMat] of [['location',true],['discard',false],['senseiDeck',false],['deck',false]]) {
       const markup = vm.runInContext(`cardHTML(c,0,'${zone}',${onMat})`,a.context);
       assert.match(markup,/data-orientation="landscape"/);
-      assert.doesNotMatch(markup,/sideways/);
+      assert.doesNotMatch(markup,/sideways|hand-type/);
     }
     a.context.c.faceDown = true;
     const hidden = vm.runInContext("cardHTML(c,1,'discard')",a.context);

@@ -205,6 +205,35 @@ async function expectCleanHandPreview(page, card) {
   await expect(zoom.locator('#inspect :is(button,select,label,h2,.inspect-meta)')).toHaveCount(0);
 }
 
+test('type markers stay upright below the titles and field cards fill portrait hand slots', async ({page}) => {
+  await resumeHand(page, ['android-007-blasted-land','saiyan-149-meditation-drill','android-008-gravity-chamber']);
+  const cards=page.locator('#hand .hand-slot > .card');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(1)).toHaveAccessibleDescription('Drill');
+  await expect(page.locator('#hand .hand-type[data-category="field"]')).toHaveCount(2);
+  await expect(page.locator('.player-field .hand-type')).toHaveCount(0);
+  for(const [width,height] of [[390,844],[844,390],[1280,800]]){
+    await page.setViewportSize({width,height});
+    await expect.poll(()=>cards.evaluateAll(nodes=>nodes.every((card,i)=>{
+      const icon=card.querySelector('.hand-type'), image=card.querySelector('img');
+      if(!icon || !image) return false;
+      const marker=getComputedStyle(icon), face=getComputedStyle(image);
+      const field=i!==1;
+      return card.clientHeight>card.clientWidth*1.3 &&
+        (card.dataset.orientation==='sideways')===field &&
+        (field ? new DOMMatrix(face.transform).b===-1 : face.transform==='none') &&
+        marker.transform==='none' && marker.pointerEvents==='none' &&
+        parseFloat(marker.top)>card.clientWidth*.14 && parseFloat(marker.top)<card.clientWidth*.19 &&
+        (!field || parseFloat(marker.left)>card.clientWidth*.14);
+    }))).toBe(true);
+  }
+  // Restored images already have portrait dimensions and must not turn twice.
+  const field=cards.first();
+  await field.locator('img').evaluate(img=>{img.src='/assets/cards/restored/original-template-android-007-blasted-land.webp'});
+  await expect(field.locator('img')).toHaveCSS('transform','none');
+  await expect(field.locator('.hand-type')).toBeVisible();
+});
+
 test('clicking Red Blocking Hand without an incoming attack only enlarges the card', async ({page}) => {
   await resumeHand(page, ['frieza-p9-red-blocking-hand']);
   const block = page.locator('#hand .card');
