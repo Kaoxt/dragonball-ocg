@@ -165,18 +165,24 @@ test('a Setup in the discard step is read-only even if it normally has Play and 
   assert.equal(a.elements.inspect.innerHTML,'');
 });
 
-test('hand attacks distinguish printed damage from a live forecast and never offer manual moves', () => {
+test('hand attacks only show damage while a live forecast is available', () => {
   const a = arena(), card = a.game.players[0].zones.hand[0];
   card.id = 'frieza-005-red-energy-disk';
   a.refresh(); a.tap('hand', card);
   assert.equal(a.elements['card-zoom'].classList['table-card-preview'], true);
-  assert.match(a.elements.inspect.innerHTML, /Printed damage · 6 life cards/);
+  assert.equal(a.elements.inspect.hidden, true);
+  assert.equal(a.elements.inspect.innerHTML, '');
   a.game.phase = 'Combat';
   a.game.turn = a.game.combatActor = 0;
   a.refresh();
+  assert.equal(a.elements.inspect.hidden, false);
   assert.match(a.elements.inspect.innerHTML, /If unblocked · 7 life cards/);
   assert.doesNotMatch(a.elements.inspect.innerHTML, /button|select|inspect-meta|inspect-name/);
   assert.ok(!a.game.pendingAttack);
+  a.game.combatActor = 1;
+  a.refresh();
+  assert.equal(a.elements.inspect.hidden, true);
+  assert.equal(a.elements.inspect.innerHTML, '');
 });
 
 test('automatic Mastery and passive Sensei previews offer only relevant controls', () => {

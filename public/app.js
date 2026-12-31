@@ -936,12 +936,9 @@ function renderInspector() {
     renderTableCardActions(owner, zone, c);
     return;
   }
-  if (handAttack) {
-    // Legal attacks have a board-adjusted forecast. Outside that window,
-    // distinguish the printed amount from a prediction of actual damage.
-    const damage = combat?.preview || (handAttack.damage ? 'Printed damage · ' + handAttack.damage : 'Damage depends on card effects');
+  if (handAttack && combat?.preview) {
     $('inspect').hidden = false;
-    $('inspect').innerHTML = `<p class="attack-damage-preview" role="status">${esc(damage)}</p>`;
+    $('inspect').innerHTML = `<p class="attack-damage-preview" role="status">${esc(combat.preview)}</p>`;
     return;
   }
   if (handPreview) {

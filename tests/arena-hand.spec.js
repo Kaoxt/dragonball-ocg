@@ -238,6 +238,16 @@ test('type markers stay upright below the titles and field cards fill portrait h
   await expect(field.locator('.hand-type')).toBeVisible();
 });
 
+test('tapping Red Reverse Punch during Power Up shows the card without a damage caption', async ({page}) => {
+  await resumeHand(page, ['saiyan-007-red-reverse-punch'], {phase:'Power Up'});
+  const card = page.locator('#hand .card');
+  await expect(card).toHaveAccessibleName('Red Reverse Punch');
+  await card.tap();
+  await expectCleanHandPreview(page, card);
+  await expect(page.locator('#inspect')).toBeHidden();
+  await expect(page.locator('#inspect')).toBeEmpty();
+});
+
 test('clicking Red Blocking Hand without an incoming attack only enlarges the card', async ({page}) => {
   await resumeHand(page, ['frieza-p9-red-blocking-hand']);
   const block = page.locator('#hand .card');
