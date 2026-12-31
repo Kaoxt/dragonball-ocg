@@ -1133,7 +1133,13 @@
       if(!newsPage&&['messages','notifications'].includes(view)){
         await import('./inbox.js?v='+encodeURIComponent(pageKey || 'community'));
         if(current!==version)return;
-        applyLayout();await window.DragonInbox.render(root,view,params,()=>current===version,{bindQuoting,quoteControls,openEditor});return;
+        // A sidebar change can update the link without reloading an open draft.
+        const replaceRoute=hash=>{
+          if(current!==version)return;
+          history.replaceState(history.state,'',hash);
+          lastRoute=location.href;
+        };
+        applyLayout();await window.DragonInbox.render(root,view,params,()=>current===version,{bindQuoting,quoteControls,openEditor,replaceRoute});return;
       }
       // The public feed already contains the complete article. Show it while
       // the topic request checks for edits, deletion or a visibility change.

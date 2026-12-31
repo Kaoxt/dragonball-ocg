@@ -111,21 +111,31 @@ body.rulebook-page .manual.crd-reader .chapter :is(.crd-blue,.crd-red) :is(h4,sm
 /* PDF controls stay outside the independently scrollable pages. */
 .manual.crd-viewer {padding-bottom:28px}
 .pdf-toolbar:not([hidden]) {
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;
   background:var(--striped-panel);padding:10px 14px;border:1px solid var(--surface-border);
 }
 .pdf-toolbar :is(select,button,input) {
-  background:#2b2d32;color:white;border:1px solid #ffffff24;border-radius:6px;
-  font:600 14px/1.2 var(--font-ui);min-height:40px;padding:8px;
+  background:#2b2d32;color:white;border:1px solid #ffffff24;border-radius:7px;
+  font:600 14px/1.2 var(--font-ui);height:40px;margin:0;padding:0 8px;
 }
 .pdf-toolbar button {display:grid;place-items:center;min-width:40px;font-size:17px}
 .pdf-toolbar button:not(:disabled):hover {background:var(--news-red)}
 .pdf-toolbar button:disabled {opacity:.42;cursor:default}
 .pdf-toolbar :is(button,select):focus-visible,.pdf-sheet a:focus-visible {outline:2px solid #ff506c}
-.pdf-toolbar select {width:min(25vw,280px)}
+#pdf-section {
+  width:min(100%,280px);min-width:0;appearance:none;cursor:pointer;
+  padding:0 38px 0 12px;text-overflow:ellipsis;
+  background-image:url('/assets/icons/chevron-down.svg');background-repeat:no-repeat;
+  background-size:18px 18px;background-position:right 12px center;
+}
+@media(forced-colors:active) {#pdf-section {appearance:auto;background-image:none;padding-right:8px}}
 .pdf-toolbar :is(.pdf-turn,.pdf-zoom) {display:flex;align-items:center;justify-content:center;gap:6px}
-.pdf-turn label {display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:white;margin:0 6px}
-.pdf-turn #pdf-page {text-align:center;width:51px;appearance:textfield;font-size:16px}
+.pdf-zoom {justify-self:end}
+.pdf-turn label {
+  display:flex;align-items:center;gap:6px;margin:0 6px;color:white;
+  font:600 16px/1.2 var(--font-ui);font-variant-numeric:tabular-nums;
+}
+.pdf-turn #pdf-page {width:46px;padding:0 3px;appearance:textfield;text-align:center;font:inherit}
 #pdf-page::-webkit-inner-spin-button,#pdf-page::-webkit-outer-spin-button {appearance:none;margin:0}
 .pdf-zoom #zoom-fit {font-size:14px}
 .crd-viewer #pdf-pages {
@@ -141,18 +151,20 @@ body.rulebook-page .manual.crd-reader .chapter :is(.crd-blue,.crd-red) :is(h4,sm
 .pdf-sheet a[aria-label]:hover {background:#2e7afd24}
 .pdf-sheet a:not([aria-label]) {padding:18px;color:#193a82;display:block}
 @media(max-width:740px) {
-  .crd-viewer .pdf-toolbar:not([hidden]) {display:grid;grid-template-columns:1fr auto;gap:7px;padding:8px}
-  .crd-viewer .pdf-toolbar select {width:100%;min-width:0;grid-column:1 / -1}
-  .crd-viewer .pdf-turn label {gap:4px;margin:0 2px}
-  .pdf-turn label span:first-child {display:none}
-  .crd-viewer .pdf-toolbar button {min-width:35px;padding:6px}
+  .crd-viewer .pdf-toolbar:not([hidden]) {grid-template-columns:1fr auto;gap:7px;padding:8px}
+  .pdf-toolbar #pdf-section {width:100%;grid-column:1 / -1}
+  .pdf-turn {justify-self:start}
+  .crd-viewer .pdf-turn label {gap:4px;margin:0 2px;font-size:14px}
+  .pdf-turn #pdf-page {width:42px;font-size:16px}
+  .crd-viewer .pdf-toolbar button {min-width:35px;padding:0 6px}
   .crd-viewer .pdf-toolbar :is(.pdf-turn,.pdf-zoom) {gap:4px}
   .crd-viewer #pdf-pages {height:calc(100dvh - 135px)}
 }
-@media(max-width:375px) {
+@media(max-width:389px) {
   .crd-viewer .pdf-toolbar:not([hidden]) {gap:4px;padding:5px}
-  .pdf-zoom #zoom-fit {display:none}
-  .pdf-turn #pdf-page {width:43px}
+  .crd-viewer .pdf-toolbar button {min-width:34px;padding:0 4px}
+  .pdf-turn label span:first-child {display:none}
+  .pdf-turn #pdf-page {width:36px}
 }
 .crd-heading>div:first-child {min-width:0}
 .manual .crd-heading h1 {font-size:clamp(21px,min(6.65vw,3.6vw + 11px),50px)}
