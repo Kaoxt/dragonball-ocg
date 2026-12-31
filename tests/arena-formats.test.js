@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act,addPlayer,newGame,view} from '../public/game.js';
+import {isDragonBall} from '../public/attack-damage.js';
 import {gtPracticeDeck,playtestDeck} from '../public/practice-deck.js';
 import {computerActions} from '../public/arena-computer.js';
 import {canAdvanceWithDiscard,cannotWinByAnger} from '../public/table-powers.js';
@@ -75,7 +76,9 @@ for(const format of ['expanded','gt']){
     turn(resumed);
     for(const i of [seat,1-seat]){
       assert.equal(resumed.pendingPower.min,1);
-      answer(resumed,[resumed.pendingPower.options[0].value],i);
+      // A discarded Dragon Ball goes to the bottom of the Life Deck instead.
+      const discard=resumed.pendingPower.options.find(option=>!isDragonBall(option.card));
+      answer(resumed,[discard.value],i);
     }
     assert.equal(resumed.turnNumber,2);
     assert.deepEqual(resumed.players.map(p=>p.zones.hand.length),[2,2]);
