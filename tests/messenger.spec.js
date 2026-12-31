@@ -106,6 +106,27 @@ test('Inbox opens without a focus box and shows an underline for keyboard naviga
   await expect(heading).toHaveText('Drafts');
 });
 
+test('unread conversations use solid forum red across the whole row until marked read',async({page})=>{
+  await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  const row=page.locator('.pm-row');
+  for(const width of [390,800,1280]){
+    await page.setViewportSize({width,height:900});
+    await row.hover();
+    await expect(row).toHaveCSS('background-color',forumRed);
+    await expect(row).toHaveCSS('background-image','none');
+    await expect(row).toHaveCSS('box-shadow','none');
+    await expect(row).toHaveCSS('border-left-width','0px');
+    for(const selector of ['strong','.pm-preview','.pm-activity','.pm-replies']){
+      await expect(row.locator(selector)).toHaveCSS('color','rgb(255, 255, 255)');
+    }
+  }
+  await page.getByRole('button',{name:'Message list options'}).click();
+  await page.getByRole('button',{name:'Mark all read'}).click();
+  await expect(row).not.toHaveCSS('background-color',forumRed);
+  await expect(row.locator('.pm-activity b')).toHaveCount(0);
+});
+
 test('Inbox gear opens folder actions and requires confirmation before emptying',async({page})=>{
   const posts=await mockMessenger(page);
   await page.goto('/forums/#messages');
