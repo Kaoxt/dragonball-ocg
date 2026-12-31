@@ -344,6 +344,7 @@ for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before ei
   await expect(art).toBeVisible();
   await expect(art).toHaveAttribute('src',/red-energy-disk/);
   await expect(block).toHaveCSS('background-color','rgb(243, 102, 43)');
+  await expect(block).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(hit).toHaveCSS('background-color','rgb(213, 214, 216)');
   const mat=await defender.locator('.shared-playmat').boundingBox(),left=await art.boundingBox(),right=await hit.boundingBox();
   expect(left.x+left.width).toBeLessThan(right.x);

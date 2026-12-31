@@ -927,7 +927,7 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  await expect(start).toBeVisible();
  await expect(start).toHaveCSS('font-family',/Arena Headline/);
  await expect(start).toHaveCSS('font-style','italic');
- await expect(start).toHaveCSS('color','rgb(21, 21, 24)');
+ await expect(start).toHaveCSS('color','rgb(255, 255, 255)');
  const command=await start.evaluate(el=>{
    const c=getComputedStyle(el);return {color:c.backgroundColor,shadow:c.boxShadow,border:c.borderTopColor};
  });
@@ -979,6 +979,9 @@ test('Expanded draw on a phone lets the player inspect and swap cards before dra
   await page.locator('#start-practice-match').click();
   const tiles=page.locator('.draw-order button');
   await expect(tiles).toHaveCount(6,{timeout:10000});
+  const draw=page.getByRole('button',{name:'Draw 3',exact:true});
+  await expect(draw).toHaveCSS('background-color','rgb(243, 102, 43)');
+  await expect(draw).toHaveCSS('color','rgb(255, 255, 255)');
   const state=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.players[0].zones);
   const zones=await state();
   expect(zones.hand).toHaveLength(0);
@@ -990,7 +993,8 @@ test('Expanded draw on a phone lets the player inspect and swap cards before dra
   await expect(page.locator('.draw-card-preview')).toBeVisible();
   await page.keyboard.press('Escape');
   await tiles.nth(4).click();
-  await page.getByRole('button',{name:'Draw 3',exact:true}).click();
+  await expect(page.locator('.draw-order-actions').getByRole('button',{name:'Reset'})).toHaveCSS('background-color','rgb(98, 99, 104)');
+  await draw.click();
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
   const after=await state();
   [deck[0],deck[4]]=[deck[4],deck[0]];

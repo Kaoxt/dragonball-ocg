@@ -780,9 +780,11 @@ html:root[data-site-design=v2] body.arena-table-page #table .mat-controls :is(#s
   --command-shadow:none;min-width:75px;max-width:100%;text-wrap:balance;
 }
 html:root[data-site-design=v2] body.arena-table-page #table .mat-controls :is(#setup-bar,#turn-bar) button.arena-command:not([data-action="passAttack"],[data-combat="false"]),
+html:root[data-site-design=v2] body.arena-table-page #table #power-response .draw-order-actions button[type="submit"],
 html:root[data-site-design=v2] body.arena-table-page #arena-results button:is(.results-proceed,[data-results="close"]),
 html:root[data-site-design=v2] body.arena-table-page #table #combat-response :is(#choose-defense,#use-endurance) {
-  --command-paper:#f3662b;--command-dots:#ba491a;
+  --command-paper:#f3662b;--command-dots:#ba491a;--command-ink:#fff;
+  &:enabled {text-shadow:0 1px 1px #822b0c,0 0 2px #822b0c}
 }
 .shared-playmat:has(#combat-response:not([hidden])) .mat-controls .turn-commands {visibility:hidden}
 
