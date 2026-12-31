@@ -101,21 +101,22 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   expect(settingsStyle).toEqual(adminStyle);
 });
 
-for(const width of [390,800])test(`compact account menu before and after sign out at ${width}px`,async({page})=>{
+for(const width of [390,800,1280])test(`compact account menu before and after sign out at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:960});
   let user={id:'admin',username:'Reader',isAdmin:true};
   await page.route('**/api/auth/session',r=>r.fulfill({json:{user}}));
-  await page.route('**/api/forum?view=alerts',r=>r.fulfill({json:{messages:1}}));
+  await page.route('**/api/forum?view=alerts',r=>r.fulfill({json:{messages:1,notifications:123}}));
   await page.route('**/api/auth/logout',r=>{user=null;return r.fulfill({json:{}});});
   await page.goto('/arena/');
-  await page.locator('#nav-toggle').click();
+  await page.locator(width===1280?'summary#account-nav':'#nav-toggle').click();
   const menu=page.locator('#account-nav-actions');
   const links=menu.locator('#community-nav-alerts a');
   await expect(links).toHaveCount(4);
   await expectRulesShortcut(menu);
-  await expect(links.locator('.account-badge')).toHaveText('1');
+  await expect(links.locator('.account-badge')).toHaveText(['1','123']);
   const rows=await links.evaluateAll(items=>items.map(el=>el.getBoundingClientRect().top));
-  expect(new Set(rows).size).toBe(width===390?2:1);
+  expect(new Set(rows).size).toBe(width===800?1:2);
+  expect(await links.evaluateAll(items=>items.every(el=>el.clientHeight>=44 && el.scrollWidth<=el.clientWidth))).toBe(true);
   expect(rows[0]).toBe(rows[1]);
   expect(rows[2]).toBe(rows[3]);
   const profile=await menu.locator('.account-menu-profile').boundingBox();
@@ -132,6 +133,8 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   const admin=menu.getByRole('link',{name:'Admin',exact:true});
   const signOut=menu.getByRole('button',{name:'Sign Out',exact:true});
   const shortcuts=await menu.locator('#community-nav-alerts').boundingBox();
+  if(width===800)expect(shortcuts.height).toBeLessThanOrEqual(64);
+  if(width===1280)expect(shortcuts.height).toBeLessThanOrEqual(100);
   const compact=async control=>{
     await expect(control.locator('svg')).toBeVisible();
     const box=await control.boundingBox();
