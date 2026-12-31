@@ -180,9 +180,9 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
 #card-tools summary::marker{content:""}
 #card-tools summary::-webkit-details-marker{display:none}
 #card-tools :is(button,summary)::before,#card-tools :is(button,summary)::after{content:none}
-#card-tools :is(button,summary,select):focus-visible,#card-tools #card-search:focus-within{outline:2px solid #fff;outline-offset:3px}
+#card-tools :is(button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
 #card-tools .quick{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 170px max-content;column-gap:var(--field-gap)}
-#card-tools #card-search,#card-tools select{display:flex;align-items:center;border:1px solid #42454c;background:#24262b;box-shadow:0 2px 3px #0002 inset;width:100%;height:var(--ctl);padding:0 16px;font:600 16px/1.3 var(--ui);color:#f8f9fd;border-radius:3px;white-space:nowrap}
+#card-tools #card-search,#card-tools select{display:flex;align-items:center;border:1px solid #42454c;background:#24262b;box-shadow:0 2px 3px #0002 inset;width:100%;height:var(--ctl);padding:0 16px;font:600 16px/1.3 var(--ui);color:#f8f9fd;border-radius:7px;white-space:nowrap}
 #card-tools select{appearance:none;background:#24262b url('/assets/icons/chevron-down.svg') no-repeat right 14px center / 18px;padding-right:37px;text-overflow:ellipsis;color-scheme:dark}
 #card-tools #card-search{background:#202227;gap:12px}
 #card-search>svg{color:#abb0bc;flex-shrink:0;width:23px;height:23px}
@@ -377,5 +377,6 @@ body.database-page #cards-page{width:min(91%,1296px);max-width:none;margin:0 aut
 }
 @media(forced-colors:active){
  #card-tools :is(button,summary,select){outline:1px solid ButtonText}
+ #card-tools #card-search:has(>input:focus),#card-tools select:focus{outline:2px solid Highlight;outline-offset:-2px}
  #card-tools .choices [aria-pressed=true]{outline:3px solid Highlight}
 }
