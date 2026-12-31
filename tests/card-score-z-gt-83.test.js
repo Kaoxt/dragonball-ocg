@@ -128,11 +128,7 @@ test('Score registration preserves printed restrictions, personality charts and 
     addCard(deck, card, 'cards');
     if (/^\(?Limit 1 per deck\./.test(card.rules)) {
       assert.equal(card.limitPerDeck, 1);
-      if (card.id === 'gt-judge-j1-brolys-legendary-ki-explosion') {
-        addCard(deck, card, 'senseiDeck');
-        addCard(deck, card, 'senseiDeck');
-        assert.throws(() => addCard(deck, card, 'cards'), /3 per deck/);
-      } else assert.throws(() => addCard(deck, card, 'senseiDeck'), /one per deck/);
+      assert.throws(() => addCard(deck, card, 'senseiDeck'), /one per deck/);
     }
     if (card.type === 'Main Personality') {
       assert.deepEqual(powerChart(card), card.powerLevels);

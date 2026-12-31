@@ -97,3 +97,45 @@ test('illustrated guide supports tabs, search and mobile navigation',async({page
   await expect(page.locator('[data-card-panel]:visible')).toHaveCount(9);
 });
 
+
+test('Expanded CRD opens all 89 PDF pages in the browser and also offers the same download',async({page})=>{
+  await page.route('**/assets/cards/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
+  await page.goto('/rulebook/',{waitUntil:'domcontentloaded'});
+  const feature=page.locator('#expanded-crd');
+  const file='/rulebook/expanded/Expanded-Format-CRD.pdf';
+  await expect(feature.getByText('Download PDF')).toHaveAttribute('href',file);
+  await feature.getByText('View PDF').click();
+  await expect(page.locator('.pdf-sheet')).toHaveCount(89);
+  await expect(page.locator('[data-page="1"] canvas')).toBeVisible();
+  await expect(page.locator('.crd-download')).toHaveAttribute('href',file);
+  await expect(page.locator('.crd-download')).toHaveAttribute('download','Expanded-Format-CRD.pdf');
+  const field=page.getByLabel('Page number');
+  await field.fill('20');
+  await field.press('Enter');
+  await page.getByLabel('Next page').click();
+  await expect(page.locator('[data-page="21"] canvas')).toBeVisible();
+  await page.setViewportSize({width:360,height:800});
+  await page.getByLabel('Jump to section').selectOption('89');
+  await expect(field).toHaveValue('89');
+  await expect(page.locator('[data-page="89"] canvas')).toBeVisible();
+  await expect(page.getByLabel('Next page')).toBeDisabled();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('Expanded CRD distinguishes OCG and tournament changes and supports rulebook searches',async({page})=>{
+  await page.goto('/rulebook/expanded/');
+  await expect(page.locator('[data-section]')).toHaveCount(11);
+  await expect(page.locator('.crd-card')).toHaveCount(408);
+  await expect(page.locator('#banned-list li')).toHaveCount(10);
+  await expect(page.locator('#restricted-list li')).toHaveCount(42);
+  await expect(page.locator('#restricted-list')).not.toContainText('Legendary Ki Explosion');
+  await expect(page.locator('#restricted-list')).toContainText('Instant Teleportation Drill');
+  await expect(page.locator('#android-18-lv-1-cell-saga-182')).toContainText('Removed by TopTierGaming');
+  await page.goto('/rulebook/',{waitUntil:'domcontentloaded'});
+  await page.locator('#rule-search').fill("Broly's Legendary Ki Explosion");
+  await page.locator('#search-crd').click();
+  await expect(page.locator('[data-entry]:visible')).toHaveCount(1);
+  await expect(page.locator('#brolys-legendary-ki-explosion')).toContainText('unrestricted in Expanded');
+  await page.locator('#crd-form button').click();
+  await expect(page.locator('#physical-attack-table tbody tr')).toHaveCount(9);
+});

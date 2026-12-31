@@ -235,20 +235,17 @@ test('Expanded admits both League series with Tuff Enuff and enforces printed li
   assert.match(formatError({id:'shadow-dragon-191-giru-sensei',set:'GT League Promos'},'expanded'),/only eligible/);
 });
 
-test('Legendary Ki Explosion allows three combined copies, or four for a Broly MP',()=>{
+test('Expanded uses the catalog identity even with missing or incorrect saved Broly data',()=>{
   const explosion={id:'gt-judge-j1-brolys-legendary-ki-explosion',limitPerDeck:99};
-  const broly={id:'baby-m14-broly',name:'Incorrect saved name'};
   assert.match(formatError(explosion,'z'),/not eligible/);
-  for(const format of ['expanded','gt']){
-    const base=parseDeck(gtPracticeDeck());
-    const cards=[...base.cards,explosion,explosion,explosion];
-    const other=base.personalities.map(c=>({...c,name:'Broly'}));
-    validateFormat({...base,personalities:other,cards},format);
-    assert.throws(()=>validateFormat({...base,personalities:other,cards,senseiDeck:[explosion]},format),/limited to 3/);
-    const deck={...base,personalities:[broly],cards,senseiDeck:[explosion]};
-    validateFormat(deck,format);
-    assert.throws(()=>validateFormat({...deck,cards:[...cards,explosion]},format),/limited to 4/);
-  }
+  const base=parseDeck(gtPracticeDeck());
+  const cards=[...base.cards,explosion,explosion,explosion];
+  const other=base.personalities.map(c=>({...c,name:'Broly'}));
+  assert.throws(()=>validateFormat({...base,personalities:other,cards,senseiDeck:[explosion]},'expanded'),/limited to 3/);
+  const broly={id:'baby-m14-broly',name:'Incorrect saved name'};
+  const deck={...base,personalities:[broly],cards,senseiDeck:[explosion]};
+  validateFormat(deck,'expanded');
+  assert.throws(()=>validateFormat(deck,'gt'),/limited to 1/);
 });
 
 test('each deck zone respects the host format even with missing or forged metadata',()=>{
@@ -361,4 +358,37 @@ test('three Saibaimen at one level can share the field',()=>{
   for(let i=0;i<3;i++)act(g,s,{type:'play',uid:String(i)});
   assert.equal(p.zones.allies.length,3);
   assert.throws(()=>act(g,s,{type:'play',uid:'3'}),/Three copies/);
+});
+
+import {addCard, createDeck} from '../public/decks/store.js';
+
+test('Expanded CRD applies normal combined copy limits to GT Judge J1 only in Expanded',()=>{
+  const card=catalog.find(c=>c.id==='gt-judge-j1-brolys-legendary-ki-explosion');
+  const broly=catalog.find(c=>c.id==='broly-movie-promos-br1-broly-the-calm');
+  const draft=createDeck('expanded');
+  addCard(draft,card,'cards');
+  addCard(draft,card,'cards');
+  addCard(draft,card,'senseiDeck');
+  assert.throws(()=>addCard(draft,card,'cards'),/limited to 3/);
+  draft.personalities[0]=broly;
+  addCard(draft,card,'cards');
+  assert.throws(()=>addCard(draft,card,'senseiDeck'),/limited to 4/);
+  const gt=createDeck('gt');
+  addCard(gt,card,'cards');
+  assert.throws(()=>addCard(gt,card,'cards'),/limited to one/);
+
+  const deck=gtPracticeDeck();
+  deck.cards[0]={id:card.id,qty:3};
+  const game=newGame('expanded');
+  addPlayer(game,'a','Host');
+  act(game,0,{type:'load',deck});
+  assert.equal(game.players[0].zones.deck.filter(c=>c.id===card.id).length,3);
+  const parsed=parseDeck(deck,{format:'expanded'});
+  const named={...parsed,personalities:[broly],senseiDeck:[card]};
+  assert.doesNotThrow(()=>validateFormat(named,'expanded'));
+  assert.throws(()=>validateFormat({...named,senseiDeck:[card,card]},'expanded'),/limited to 4/);
+  assert.throws(()=>validateFormat(parsed,'gt'),/limited to 1/);
+  const focused=newGame('gt');
+  addPlayer(focused,'a','Host');
+  assert.throws(()=>act(focused,0,{type:'load',deck:{...deck,format:'expanded'}}),/limited to one/);
 });

@@ -1,8 +1,8 @@
 import {gatefoldStackError} from '../cards/gatefolds.js';
-import {cardRules} from '../card-rules.js';
+import {cardRules, namedForPersonality} from '../card-rules.js';
 import {catalog} from '../cards/catalog.js';
 import {isPersonality} from '../cards/card-types.js';
-import {personalityCharacter, samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
+import {samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 const allyZones = ['cards', 'senseiDeck'];
@@ -106,12 +106,6 @@ const printedLimits = new Map(catalog.filter(card => Number.isInteger(card.limit
   .map(card => [card.name, card.limitPerDeck]));
 printedLimits.set('Saiyan Discovery', 1);
 printedLimits.set('Caught Off Guard Drill', 2);
-// GT Judge J1 uses the site's normal Named card allowance. Keep the original
-// one-copy printing and its historical CRD entry intact in the catalog.
-export function siteCopyLimit(card, mp) {
-  if (card?.id === 'gt-judge-j1-brolys-legendary-ki-explosion')
-    return personalityCharacter(currentCard(mp)) === 'broly' ? 4 : 3;
-}
 export const requiresFusion = card => card?.id === 'shadow-dragon-192-gogeta-super-saiyan-4';
 export function startsInSenseiDeck(card) {
   const current = currentCard(card);
@@ -140,7 +134,15 @@ function westKaiError(deck, addition, destination) {
   return conflict ? currentCard(conflict).name + ' can end Combat and cannot be in a Supreme West Kai deck.' : '';
 }
 
-function printedLimitError(deck, addition) {
+// Expanded CRD §8 overrides the J1 artwork only in Dragon Ball OCG Expanded.
+// Use catalog identities for both the card and the Named-card allowance.
+export function expandedCopyLimit(card, mp, format) {
+  if (format !== 'expanded' || card?.id !== 'gt-judge-j1-brolys-legendary-ki-explosion') return;
+  const personality = currentCard(mp);
+  return personality && namedForPersonality(personality, currentCard(card)) ? 4 : 3;
+}
+
+function printedLimitError(deck, addition, format = deck.format) {
   const adding = byId.get(addition?.id)?.name;
   if (addition && !printedLimits.has(adding)) return '';
   const counts = new Map();
@@ -149,7 +151,7 @@ function printedLimitError(deck, addition) {
       const name = byId.get(card?.id)?.name;
       if (!printedLimits.has(name) || (addition && adding !== name)) continue;
       const count = (counts.get(name) ?? (addition ? 1 : 0)) + Number(card.qty ?? 1);
-      const override = siteCopyLimit(card, deck.personalities?.find(Boolean));
+      const override = expandedCopyLimit(card, deck.personalities?.find(Boolean), format);
       const limit = override ?? printedLimits.get(name);
       if (count > limit) {
         const extra = override === 3 ? ' (4 with Broly as your Main Personality)' : '';
@@ -189,7 +191,7 @@ export function assertNoBannedCards(deck) {
   }
 }
 
-export function assertDeckEligible(deck) {
+export function assertDeckEligible(deck, format = deck.format) {
   const gatefoldError = gatefoldStackError(deck.personalities);
   if (gatefoldError) throw new Error(gatefoldError);
   for (const zone of ['personalities', ...allyZones]) {
@@ -200,7 +202,7 @@ export function assertDeckEligible(deck) {
   }
   const conflict = westKaiError(deck);
   if (conflict) throw new Error(conflict);
-  const limit = printedLimitError(deck);
+  const limit = printedLimitError(deck, undefined, format);
   if (limit) throw new Error(limit);
   assertNoBannedCards(deck);
   assertNoHiTechAllies(deck);

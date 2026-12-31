@@ -42,7 +42,7 @@ test('Broly as MP unlocks the fourth Legendary Ki Explosion across both deck zon
   assert.equal(restored.senseiDeck[0].qty,1);
   eligibility.assertDeckEligible(restored);
   const stack=catalog.filter(c=>c.id.startsWith('broly-movie-promos-br')).sort((a,b)=>a.level-b.level);
-  const loaded=parseDeck({personalities:stack,cards:[{id:card.id,qty:4}]});
+  const loaded=parseDeck({format:'expanded',personalities:stack,cards:[{id:card.id,qty:4}]});
   assert.ok(!loaded.warnings.some(w=>w.includes(card.id)));
   store.removePersonality(deck,broly.level-1);
   assert.throws(()=>eligibility.assertDeckEligible(deck),/3 per deck/);
