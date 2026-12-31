@@ -3,9 +3,14 @@ import { catalog } from './cards/catalog.js';
 import {personalityCharacter} from './cards/personality-identity.js';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { legacyPlayRules,legacyAlignments } from './cards/legacy-play-rules.js';
+export const farewellDrill = 'super-17-op33-farewell-drill';
 // Expanded CRD, Freestyle Drills. The Trunks #42 artwork uses the blue
 // template, but Breakthrough Drill has no Style in play or during searches.
 export const arenaCatalog = catalog.map(c => {
+  // Score OP33 allowed starting with this Drill in play. The later tournament text omitted that choice.
+  if (c.id === farewellDrill) return {...c, rules:c.rules+' You may start the game with Farewell Drill in play.'};
+  if (c.id === 'super-17-op35-the-almighty-light-cage') return {...c, rules:c.rules.replace(' Phil McGrath only.', '')};
+  if (c.id === 'baby-212-meanacing-evil') return {...c, rules:c.rules.replace(', or 4 if your MP is Android 18', '')};
   if (c.id === 'trunks-042-breakthrough-drill') return {...c, style:'Freestyle'};
   // Frieza #023's V3 relabel is presentation only. Retain its existing
   // search eligibility and counter timing for both printed versions.
@@ -606,6 +611,14 @@ export function compileCard(card) {
     case 'super-17-054-android-17-empowered':
       result.entry=result.entry.slice(0,1);
       result.onNamedUse='Android 17 Named card';
+      break;
+    case farewellDrill:
+      // The PUR and hand bonuses are continuous. Neither costs a Combat action.
+      result.unique=true;
+      result.constants=[];
+      result.immediate=[];
+      result.beforeGame=[{op:'optional',text:'Start the game with Farewell Drill in play?',ops:[{op:'placeStartingDrill'}]}];
+      result.endTurn=[{op:'move',target:'self',from:'discard',edge:'bottom',to:'deck',bottom:true,amount:1,ownTurn:true}];
       break;
     case 'scoring-zone-sz5-victorious-drill':
       result.constants=[];

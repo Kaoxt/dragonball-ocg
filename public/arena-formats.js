@@ -1,9 +1,10 @@
 import {catalog} from './cards/catalog.js';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {isPersonality} from './cards/card-types.js';
-import {cardRules, namedForPersonality} from './card-rules.js?v=20261230-arena-reports';
+import {cardRules, namedForPersonality} from './card-rules.js?v=20261231-expanded-rules';
 import {personalityCharacter, personalityMetadata} from './cards/personality-identity.js';
-import {expandedCopyLimit, requiresFusion} from './decks/eligibility.js?v=20261231-crd';
+import {expandedCopyLimit, expandedDeckError, expandedBanReason} from './decks/expanded-rules.js';
+import {requiresFusion} from './decks/eligibility.js?v=20261231-expanded-rules';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 export const formats = {
@@ -16,6 +17,10 @@ export const gtRules = format => format === 'expanded' || format === 'gt';
 // Classify the published printing. A saved deck cannot override its set, rules or game.
 // Expanded includes both the Tuff Enuff series and Tuff Enuff promos from other sets.
 export function formatError(card, format) {
+  return formatPoolError(card, format) || (format === 'expanded' ? expandedBanReason(card) : '');
+}
+
+export function formatPoolError(card, format) {
   const printed = byId.get(card.id);
   if (!printed) return 'Unrecognized card in ' + formats[format].name + ': ' + (card.name || card.id);
   const rules = cardRules(printed), restriction = printed.formatRestriction || '';
@@ -73,6 +78,8 @@ export function validateFormat(deck, format) {
     if (printed.senseiDeckOnly || /\bSensei Deck only\b/i.test(cardRules(printed)))
       throw new Error(printed.name + ' must start in the Sensei Deck.');
   }
+  const expanded = expandedDeckError(deck,format);
+  if (expanded) throw new Error(expanded);
   const count = deck.cards.length + deck.personalities.length + Number(!!deck.mastery) + Number(!!deck.sensei);
   const mp = deck.personalities[0];
   const namekian = deck.tokui?.toLowerCase() === 'namekian';

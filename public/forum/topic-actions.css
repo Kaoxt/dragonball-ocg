@@ -150,7 +150,7 @@ body.community-page #forum-content .forum-create-link:hover {background:#ffffff0
   display:inline-flex;vertical-align:middle;margin-inline-start:12px;gap:6px
 }
 .forum-topic-page #forum-content .forum-topic-title .forum-status-icon[aria-label=Pinned] {
-  width:25px;height:25px;border-radius:5px;background:#652c38;color:white
+  width:25px;height:25px;border-radius:5px
 }
 @media(min-width:701px) {
   .forum-topic-page #forum-content .topic-header-wrap .forum-topic-heading {

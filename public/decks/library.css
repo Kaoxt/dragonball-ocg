@@ -23,7 +23,7 @@ body.deck-builder #deck-workspace #new-menu[open] summary svg {color:white}
 .library-folder small {font-size:12px;color:#b8c0c6}
 body.deck-builder #deck-workspace .library-folder button {
   width:44px;flex:none;align-self:center;background:transparent;padding:0;border:0;
-  border-radius:6px;color:white;box-shadow:none;font-size:24px;
+  border-radius:var(--action-radius);color:white;box-shadow:none;font-size:24px;
 }
 body.deck-builder #deck-workspace .library-folder button:hover {background:#ffffff12}
 #builder-format:not(:empty) {color:white;font:650 12px/1.5 var(--font-ui)}

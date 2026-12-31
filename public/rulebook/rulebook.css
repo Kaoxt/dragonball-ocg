@@ -198,7 +198,7 @@ body.rulebook-page .manual .manual-hero h1 img{width:auto;max-width:100%;height:
 .card-guide-group+.card-guide-group{margin-top:34px;padding-top:28px;border-top:1px solid var(--rules-line)}
 .manual .card-group-label{margin:0 0 10px;font-size:16px;line-height:1.5;font-weight:600;color:#f2e6ec}
 .manual .card-type-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 28px;padding:6px;border:1px solid #444046;border-radius:18px;background:#252326;box-shadow:0 5px 12px #0003;overflow:visible}
-.manual .card-type-tabs a{display:flex;min-width:0;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px solid transparent;border-radius:12px;background:transparent;color:#bdb8bd;font-family:var(--font-ui);font-size:13px;line-height:1.4;text-decoration:none;font-weight:600;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.manual .card-type-tabs a{display:flex;min-width:0;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px solid transparent;border-radius:var(--action-radius);background:transparent;color:#bdb8bd;font-family:var(--font-ui);font-size:13px;line-height:1.4;text-decoration:none;font-weight:600;white-space:normal;text-align:center;overflow-wrap:anywhere}
 .manual .card-type-tabs a:hover{background:#353137;border-color:#65515b;color:#f5f5f5}
 .manual .card-type-tabs a[aria-selected=true]{background:#87253f;border-color:#ac3654;color:#f5f5f5;box-shadow:none}
 .manual .card-type-tabs a[aria-selected=true]:hover{background:#a52c4b;border-color:#c14965}
@@ -332,7 +332,7 @@ html[data-card-view=classic] #guide-allies .pin-y76{--pin-y:min(64%,calc(72% - 2
  body.rulebook-page .manual .chapter summary::after{color:var(--rules-muted)}
  body.rulebook-page .manual .chapter-links{scrollbar-color:#555 transparent}
  body.rulebook-page .manual .chapter-links>a{
-  padding:10px 12px;border:1px solid transparent;border-radius:8px;
+  padding:10px 12px;border:1px solid transparent;border-radius:var(--action-radius);
   color:var(--rules-muted);background:transparent;
  }
  body.rulebook-page .manual .chapter-links :is(.visual-nav-link,.format-nav-link){

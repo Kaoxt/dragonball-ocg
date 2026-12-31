@@ -58,7 +58,7 @@ export const alignmentName = value => ['hero','villain'].includes(String(value |
 export function printedAlignment(card) {
   return alignmentName(byId.get(card?.id)?.alignment || saiyanAlignment[card?.id] || card?.alignment);
 }
-const rogues = new Set(['vegeta','piccolo','android 16','android 18','nova shenron','nuova shenron','majin vegeta','majin dabura']);
+const rogues = new Set(['vegeta','piccolo','android 16','android 18','majin vegeta','majin dabura']);
 export function alignmentOptions(player) {
   const stack=player.personalities || [], first=stack[0], character=personalityCharacter(first);
   const fatBuu=character==='majin buu' && stack.every(c=>['Majin Buu Saga','Baby Saga'].includes(byId.get(c.id)?.set));

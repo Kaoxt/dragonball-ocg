@@ -82,7 +82,7 @@ body.deck-builder #deck-workspace {
   padding-bottom: 12px; font-size: 16px; font-variant-numeric: tabular-nums;
 }
 .deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid) {
-  min-height: 40px; width: 40px; border-radius: 7px; border: 1px solid transparent;
+  min-height: 40px; width: 40px; border-radius: var(--action-radius); border: 1px solid transparent;
   color: #c4cbd0; background: transparent;
 }
 .deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid):hover { background: #303940; }
@@ -118,10 +118,10 @@ body.deck-builder #deck-workspace {
   display: flex; align-items: center; min-height: 38px; padding: 4px 8px;
   font-size: 14px; border-radius: 3px; line-height: 1.35;
 }
-.deck-builder #deck-panel .empty-slot { gap: 6px; color: #bdc6ce; font-size: 13px; }
+.deck-builder #deck-panel .empty-slot { gap: 6px; border-radius: var(--action-radius); color: #bdc6ce; font-size: 13px; }
 .deck-builder .empty-slot::before { content: '+'; font-size: 18px; line-height: 1; }
 .deck-builder #deck-panel .small-control {
-  width: 36px; height: 38px; border: 0; border-radius: 4px; font-size: 18px; color: #c5cdd4;
+  width: 36px; height: 38px; border: 0; border-radius: var(--action-radius); font-size: 18px; color: #c5cdd4;
 }
 .deck-builder #deck-panel .small-control:hover { background: #384148; color: #fff; }
 .deck-builder .quantity { gap: 0; }
@@ -179,7 +179,7 @@ body.deck-builder #deck-workspace {
 .deck-builder #deck-panel[data-layout=grid] .level-number::before { content: 'Lv. '; white-space: pre; }
 .deck-builder #deck-panel[data-layout=grid] .mp-slot:has(.empty-slot) .level-number { display: none; }
 .deck-builder #deck-panel[data-layout=grid] .empty-slot {
-  max-width: none; aspect-ratio: auto; border: 1px dashed #59646d; border-radius: 6px; padding: 4px;
+  max-width: none; aspect-ratio: auto; border: 1px dashed #59646d; border-radius: var(--action-radius); padding: 4px;
 }
 
 .deck-builder #gt-backer-panel { padding: 10px 0 0; border-top: 0; }
@@ -287,7 +287,7 @@ body.deck-builder #deck-workspace #deck-gallery :is(#gallery-grid,#gallery-list)
   .deck-builder #deck-panel { grid-area: deck; }
 }
 .deck-builder .builder-identity { display: flex; flex: 1 1 216px; min-width: 0; gap: 12px; align-items: flex-start; }
-.deck-builder #deck-workspace .cover-button { display: block; flex: 0 0 72px; overflow: hidden; padding: 0; border: 1px solid #65717a; border-radius: 8px; }
+.deck-builder #deck-workspace .cover-button { display: block; flex: 0 0 72px; overflow: hidden; padding: 0; border: 1px solid #65717a; border-radius: var(--action-radius); }
 .deck-builder #builder-cover { display: block; }
 .deck-builder #builder-cover .deck-cover { aspect-ratio: 7/5; }
 .deck-builder #builder-cover .pd-face { width: 61%; }
