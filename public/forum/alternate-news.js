@@ -3,7 +3,7 @@ const art = '/assets/news/alternate/';
 const feedArticles = new WeakMap();
 
 export function articleInFeed(root, id) {
-  const link = [...root.querySelectorAll('a.latest-story')].find(item => item.pathname === '/news/' + id);
+  const link = [...root.querySelectorAll('a.latest-story, a.latest-learn')].find(item => item.pathname === '/news/' + id);
   return link && {article:feedArticles.get(link), thumbnail:link.closest('.latest-feature')?.querySelector('img')};
 }
 
@@ -45,9 +45,8 @@ function storyCard(article, {rich, date}, layout, lead = false, eager = lead) {
   const upload = parsed.content.querySelector('.forum-post-image img');
   const sizes = layout === 'row' ? 'auto, min(232px, 30vw)' : layout === 'spotlight'
     ? 'min(700px, 80vw)'
-    : '(max-width: 840px) 100vw, min(720px, 40vw)';
+    : '(max-width: 700px) min(92vw, 440px), min(40vw, 558px)';
   const link = document.createElement('a');
-  link.className = 'latest-story';
   link.href = '/news/' + article.id;
   const heading = document.createElement('h3');
   heading.textContent = article.title;
@@ -56,14 +55,14 @@ function storyCard(article, {rich, date}, layout, lead = false, eager = lead) {
   const card = document.createElement('article');
   card.className = 'latest-feature';
   if (layout === 'home') {
-    // The banner, headline and call to action are one keyboard and touch target.
-    const learn = document.createElement('span');
-    learn.className = 'latest-learn';
-    learn.textContent = 'Learn more';
-    link.append(image, heading, learn);
-    card.append(link);
+    card.classList.add('latest-story');
+    link.className = 'latest-learn';
+    link.textContent = 'Learn more';
+    link.setAttribute('aria-label', 'Learn more about ' + article.title);
+    card.append(image, heading, link);
     return card;
   }
+  link.className = 'latest-story';
   let copy = card;
   if (layout === 'row') {
     card.classList.add('archive-row');
@@ -204,7 +203,7 @@ function bindCarousel(carousel, signal) {
 
 export function fillLatestStories(track, feed, helpers) {
   const articles = feed.slice(0, 5);
-  const previous = [...track.querySelectorAll('a.latest-story')].map(link=>feedArticles.get(link));
+  const previous = [...track.querySelectorAll('a.latest-learn')].map(link=>feedArticles.get(link));
   if (articles.length && articles.length === previous.length && articles.every((article,index) =>
     previous[index] && ['id','body','title','created_at','news_category','reply_count'].every(key=>article[key] === previous[index][key]))) return;
   track.replaceChildren(...articles.map((article,index)=>storyCard(article, helpers, 'home', index === 0, index < 2)));

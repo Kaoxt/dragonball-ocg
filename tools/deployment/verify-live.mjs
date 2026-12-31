@@ -108,7 +108,9 @@ async function newsInBrowser(root) {
       const heading = route === '/' ? 'Latest News' : 'All News';
       await page.getByRole('heading', {name:heading, exact:true}).waitFor({state:'visible'});
       if (!articles.length) continue;
-      const stories = page.locator('a.latest-story[href^="/news/"] img, a.latest-story[href^="#topic/"] img');
+      const stories = page.locator(
+        '#latest-track .latest-feature:has(a.latest-learn[href^="/news/"]) img, a.latest-story[href^="/news/"] img, a.latest-story[href^="#topic/"] img'
+      );
       await stories.first().waitFor({state:'visible'});
       for (const story of await stories.all()) {
         await story.scrollIntoViewIfNeeded();

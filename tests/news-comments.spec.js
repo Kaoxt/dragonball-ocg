@@ -11,7 +11,7 @@ async function serveForumTopic(route, topic) {
 
 test.describe('mobile news images',()=>{
   test.use({hasTouch:true,viewport:{width:390,height:844}});
-  test('tapping a feed image opens the story, while article images stay on the page',async({page,context})=>{
+  test('only Learn more opens a home story and article images stay on the page',async({page,context})=>{
     const cover='/api/forum/images/7bb505ce-46ce-4aae-a031-31e7e7767310';
     const detail='/api/forum/images/c1b18480-1471-45aa-9a3b-d53df48d8a9c';
     const topic={id:7,title:'Arena update',author:'Editor',member_id:'editor',category_id:4,
@@ -26,7 +26,16 @@ test.describe('mobile news images',()=>{
       return route.fulfill({json:view==='news'?{articles:[topic]}:{topic,replies:[],sections:[],categories:[]}});
     });
     await page.goto('/');
-    await page.locator(`a.latest-story[href="/news/7"] img[src="${cover}"]`).tap();
+    const card=page.locator('#latest-track > article.latest-story.latest-feature');
+    const learn=card.getByRole('link',{name:'Learn more about '+topic.title,exact:true});
+    await expect(card.locator('a')).toHaveCount(1);
+    await expect(card.locator('a img,a h3')).toHaveCount(0);
+    await expect(learn).toHaveAttribute('href','/news/7');
+    await card.locator(`img[src="${cover}"]`).tap();
+    await expect(page).toHaveURL('/');
+    await card.getByRole('heading',{name:topic.title}).tap();
+    await expect(page).toHaveURL('/');
+    await learn.tap();
     const article=page.locator('.story-detail');
     const discussion=article.getByRole('link',{name:'Discussion'});
     for(const reload of [false,true]){
@@ -111,7 +120,9 @@ test('an article and its forum topic read and write the same replies',async({pag
   await page.getByRole('dialog').press('Escape');
   await expect(original.locator('summary')).toBeFocused();
   await page.goto('/');
-  await page.locator('a.latest-story[href="/news/4"]').click();
+  const learn=page.getByRole('link',{name:'Learn more about '+topic.title,exact:true});
+  await learn.focus();
+  await learn.press('Enter');
   const follow=page.getByRole('switch',{name:'Follow topic'});
   const body=comments.getByRole('textbox',{name:'Add a comment'});
   const field=comments.locator('.forum-reply-field');
@@ -202,7 +213,7 @@ test('an article and its forum topic read and write the same replies',async({pag
   await expect(quoteTools).toHaveCount(0);
   await page.goBack();
   await page.getByRole('link',{name:'Back to Latest News'}).click();
-  await expect(page.locator('a.latest-story[href="/news/4"] img')).toBeVisible();
+  await expect(page.locator('#latest-track article').filter({has:learn}).locator('img')).toBeVisible();
   expect(replies).toHaveLength(3);
 
   await page.goto('/forums/topic/4');
@@ -237,25 +248,46 @@ test('an article and its forum topic read and write the same replies',async({pag
   await expect(quotes).toHaveCount(0);
 });
 
-test('the home carousel scrolls through only the five newest stories and More News keeps older stories',async({page})=>{
-  const articles=Array.from({length:6},(_,i)=>({id:10-i,title:'Story '+(10-i),author:'Editor',body:'New post'}));
-  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
-  await page.route('**/api/forum?*',route=>route.fulfill({json:{articles,page:1,hasMore:false}}));
-  for(const width of [390,1280]){
+for(const width of [390,800,1280]){
+  test(`the home carousel shows only the five newest stories and More News keeps older stories at ${width}px`,async({page})=>{
+    const articles=Array.from({length:6},(_,i)=>({id:10-i,title:'Story '+(10-i),author:'Editor',body:'New post'}));
+    await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+    await page.route('**/api/forum?*',route=>route.fulfill({json:{articles,page:1,hasMore:false}}));
     await page.setViewportSize({width,height:844});
     await page.goto('/');
-    const track=page.locator('.latest-track');
-    await expect(track.locator('a.latest-story h3')).toHaveText(articles.slice(0,5).map(t=>t.title));
-    await expect(page.locator('#news-home .latest-divider, #news-home .latest-top')).toHaveCount(0);
+    const track=page.locator('#latest-track');
+    const cards=track.locator(':scope > article.latest-story.latest-feature');
+    const latest=articles.slice(0,5);
+    await expect(cards.locator('h3')).toHaveText(latest.map(t=>t.title));
+    await expect(cards.locator('a.latest-learn')).toHaveCount(5);
+    expect(await cards.locator('a').evaluateAll(links=>links.map(a=>[a.pathname,a.getAttribute('aria-label')]))).toEqual(
+      latest.map(t=>['/news/'+t.id,'Learn more about '+t.title]));
+    await expect(page.locator('#news-home .latest-divider')).toHaveCount(0);
+    const heading=page.getByRole('heading',{name:'Latest News',exact:true});
+    const more=page.getByRole('link',{name:'See More News'});
+    await expect(heading).toHaveCSS('border-bottom-width','0px');
+    await page.evaluate(()=>document.fonts.ready);
+    const titleBox=await heading.locator('img').boundingBox(), moreBox=await more.boundingBox();
+    if(width===1280){
+      expect(titleBox.x+titleBox.width).toBeLessThan(width/2);
+      expect(moreBox.x).toBeGreaterThan(width/2);
+      expect(Math.abs(titleBox.y+titleBox.height/2-moreBox.y-moreBox.height/2)).toBeLessThan(8);
+    }else{
+      expect(titleBox.x+titleBox.width/2).toBeCloseTo(width/2,0);
+      expect(moreBox.y).toBeGreaterThanOrEqual(titleBox.y+titleBox.height);
+    }
     await expect(page.locator('#news-home .latest-panel + .latest-arena')).toBeVisible();
     const dots=page.locator('.latest-dots button');
-    const pages=width===390?5:3;
+    const perPage=width<701?1:2;
+    const pages=Math.ceil(latest.length/perPage);
     await expect(dots).toHaveCount(pages);
     await expect(dots.first()).toHaveAttribute('aria-current','true');
-    await expect(track.locator('.latest-learn')).toHaveCount(5);
-    const [first,second]=await track.locator('.latest-feature').evaluateAll(cards=>cards.map(c=>c.getBoundingClientRect().right));
-    expect(first).toBeLessThanOrEqual(width);
-    expect(second<=width).toBe(width>840);
+    const trackBox=await track.boundingBox();
+    const visible=await cards.evaluateAll((cards,{x,width})=>cards.filter(card=>{
+      const rect=card.getBoundingClientRect();
+      return rect.left>=x-1 && rect.right<=x+width+1;
+    }).length,trackBox);
+    expect(visible).toBe(perPage);
     const next=page.getByRole('button',{name:'Next story'});
     await expect(next).toBeEnabled();
     await expect(page.getByRole('button',{name:'Previous story'})).toBeDisabled();
@@ -269,16 +301,16 @@ test('the home carousel scrolls through only the five newest stories and More Ne
     await expect(track.locator('.latest-feature').last()).toBeInViewport({ratio:0.95});
     await dots.first().click();
     await expect(track.locator('.latest-feature').first()).toBeInViewport({ratio:0.95});
-    await page.getByRole('link',{name:'See More News'}).click();
-    await expect(page.locator('.latest-archive-grid h3')).toHaveText(articles.map(t=>t.title));
+    await more.click();
+    await expect(page.locator('.latest-archive-grid a.latest-story h3')).toHaveText(articles.map(t=>t.title));
     const tabs=page.locator('.archive-tabs'),active=tabs.locator('[aria-selected=true]');
     await active.hover();
     await expect(tabs).toHaveCSS('background-color','rgb(0, 0, 0)');
     await expect(active).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(active).toHaveCSS('color','rgb(255, 75, 100)');
     await expect(active).toHaveCSS('box-shadow',/inset.*-4px|-4px.*inset/);
-  }
-});
+  });
+}
 
 test('forum and account notifications distinguish new topics from mentions and mark the opened topic read',async({page})=>{
   const user={id:'user',memberId:'reader',username:'reader',displayName:'Reader'};

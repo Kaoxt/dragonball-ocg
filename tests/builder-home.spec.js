@@ -27,12 +27,13 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
  await page.goto('/');
  await expect(page.locator('h1')).toHaveText('News');
- await expect(page.locator('#latest-track a.latest-story h3')).toHaveText(story.title);
+ const homeStory=page.locator('#latest-track > article.latest-story');
+ await expect(homeStory.locator('h3')).toHaveText(story.title);
  await page.getByRole('link',{name:'More News'}).click();
  await expect(page.locator('.latest-archive-grid h3')).toHaveText(story.title);
  await page.getByRole('link',{name:'Back to Latest News'}).click();
  await expect(page.locator('.news-archive')).toBeHidden();
- await expect(page.locator('#latest-track a.latest-story h3')).toBeVisible();
+ await expect(homeStory.locator('h3')).toBeVisible();
  if(width<760)await page.locator('#nav-toggle').click();
  await expect(page.locator('#site-navigation')).toBeVisible();
  await page.locator('#site-navigation').getByRole('link',{name:'Decks',exact:true}).click();
@@ -83,7 +84,7 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await page.screenshot({path:testInfo.outputPath(`builder-${width}.png`),fullPage:true});
  await page.goto('/');
- await expect(page.locator('#latest-track a.latest-story h3')).toHaveText(story.title);
+ await expect(homeStory.locator('h3')).toHaveText(story.title);
  await page.screenshot({path:testInfo.outputPath(`home-${width}.png`),fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });

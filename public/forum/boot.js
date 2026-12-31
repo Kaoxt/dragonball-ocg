@@ -31,7 +31,7 @@
         Promise.all([data, import('/forum/alternate-news.js?v='+forumKey), import('/forum/format.js')])
           .then(([feed, news, format])=>{
             const track=document.querySelector('#news-home .latest-track');
-            if (track && location.pathname==='/' && !location.hash && !track.querySelector('a.latest-story')) {
+            if (track && location.pathname==='/' && !location.hash && !track.querySelector('a.latest-learn')) {
               news.fillLatestStories(track,feed.articles,{rich:format.render,date:window.DragonForum.date});
             }
           }).catch(()=>{}); // The full page loader owns retry and error reporting.
