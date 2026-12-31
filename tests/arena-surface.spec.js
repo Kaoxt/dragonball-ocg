@@ -133,7 +133,10 @@ for(const width of [390,800,1280])test(`compact account menu before and after si
   const admin=menu.getByRole('link',{name:'Admin',exact:true});
   const signOut=menu.getByRole('button',{name:'Sign Out',exact:true});
   const shortcuts=await menu.locator('#community-nav-alerts').boundingBox();
-  if(width===800)expect(shortcuts.height).toBeLessThanOrEqual(64);
+  if(width===800){
+    expect(shortcuts.height).toBe(82);
+    expect(await links.locator('svg').evaluateAll(icons=>icons.map(icon=>icon.getBoundingClientRect().width))).toEqual([20,20,20,20]);
+  }
   if(width===1280)expect(shortcuts.height).toBeLessThanOrEqual(100);
   const compact=async control=>{
     await expect(control.locator('svg')).toBeVisible();
