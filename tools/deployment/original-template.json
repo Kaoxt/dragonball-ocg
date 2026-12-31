@@ -6127,6 +6127,578 @@
         "size": 1943848,
         "sha256": "0b829e236fc8cd7a9998a97fda75c3760e08bf6f7e3179759308dec226d27750"
       }
+    },
+    {
+      "id": "trunks-165-goku-the-defender",
+      "display": {
+        "size": 656766,
+        "sha256": "16890306f46a53479a28f8cd8570dd49a53b186ba0c0c4151ab8cc03b8806861"
+      },
+      "download": {
+        "size": 1901096,
+        "sha256": "c76585fd9563efe2030db181a70c97a5bf790953ada1637545d549a336f4e837"
+      }
+    },
+    {
+      "id": "trunks-166-goku-the-protector",
+      "display": {
+        "size": 575840,
+        "sha256": "1d0a74f34c1e1b941fb9512d4f0fd3ca6f2346e6ec7b7be6f3d45c2e411baf7f"
+      },
+      "download": {
+        "size": 1573154,
+        "sha256": "c27bc05e3a8ae446e640d4fc5b61e5950d19444304249525920da3c7d74d3ecc"
+      }
+    },
+    {
+      "id": "trunks-167-piccolo-the-avenger",
+      "display": {
+        "size": 720750,
+        "sha256": "8c4513fcf13c7bdf0abc8d2cac7ff777642888a3011b28637ce3edf851bd6c14"
+      },
+      "download": {
+        "size": 2186026,
+        "sha256": "c8f22fd012c02acdb97d4620e07add5e4a7417507758c5b6a8b2dc49c31f33fa"
+      }
+    },
+    {
+      "id": "trunks-168-piccolo-revived",
+      "display": {
+        "size": 676870,
+        "sha256": "d1a8226460bc508a04dc126f648dbf7cacb2db6dd785a1bd9ebadf14d598473d"
+      },
+      "download": {
+        "size": 2011624,
+        "sha256": "7c6e9f4a5a3e2fe36779932aacd3738b825ee70efe877ee32796fb45447acfcf"
+      }
+    },
+    {
+      "id": "trunks-169-piccolo-the-hero",
+      "display": {
+        "size": 751094,
+        "sha256": "d7447d1b3167d35f8d6fbc5d1882afa087892e1b9b1cf49685b5ac39335310c7"
+      },
+      "download": {
+        "size": 2205970,
+        "sha256": "8080d8b52de2863c58edf76c4d4d251fd5b7c975f8a5c3b68088efdfe3c4d2b0"
+      }
+    },
+    {
+      "id": "trunks-170-gohan-the-furious",
+      "display": {
+        "size": 718128,
+        "sha256": "82fa60847c5c55d38faa8798af674ccd1e1d312ec08f17de8499a6ee6322f28c"
+      },
+      "download": {
+        "size": 2109684,
+        "sha256": "9201384457d8ae710271188e9399950a75fdc32ed744d2d0a76198685548acae"
+      }
+    },
+    {
+      "id": "trunks-171-gohan-the-fighter",
+      "display": {
+        "size": 665098,
+        "sha256": "749ffbdea0e55e1b241794ba014f3b1e9ae9bb58133aa50ac9282cde57f6928c"
+      },
+      "download": {
+        "size": 1980446,
+        "sha256": "b1e29ba199041be4068b82b9f068526ab1e67f1321c4aa3318bd8c91ebc2b8a2"
+      }
+    },
+    {
+      "id": "trunks-172-gohan-the-warrior",
+      "display": {
+        "size": 742184,
+        "sha256": "23a05bd8da7155fed20340102812a38518100ec7cd112fec0b1b0fa7abc8db93"
+      },
+      "download": {
+        "size": 2178460,
+        "sha256": "a7c2e0e2bb6e74c34966479cf3ce85faa666d986c510268c50a876c57de89df9"
+      }
+    },
+    {
+      "id": "trunks-173-vegeta-the-determined",
+      "display": {
+        "size": 732974,
+        "sha256": "49ba7206512cd0106f47a0c0d0247b226a3963d5394cef17432e29af8d1c2d36"
+      },
+      "download": {
+        "size": 2137730,
+        "sha256": "ff4b373f6cc5c753fe1293e2eff76f35c72b9c3743e17cfa2bb5f27b2c45dbb6"
+      }
+    },
+    {
+      "id": "trunks-174-vegeta-the-powerful",
+      "display": {
+        "size": 585440,
+        "sha256": "c421fbf2489e5d59733c1cbbddb7b402a3b9caa4386d189dbb067a2690d0c556"
+      },
+      "download": {
+        "size": 1657142,
+        "sha256": "4ea21ec3fa03a89d7fc0c647a9f8c2fcb060f68c97431a09257b5c8819dd1e6d"
+      }
+    },
+    {
+      "id": "trunks-175-vegeta-in-training",
+      "display": {
+        "size": 576356,
+        "sha256": "9d810cdd0a1fd73d6d73d4bbb4abbc979bb42888a20a1e7cafeb3d089d110fdb"
+      },
+      "download": {
+        "size": 1590078,
+        "sha256": "ff60637345810362128f81f66b2bbdb072c7e0f0f1aa88d12328a2018b8c48ea"
+      }
+    },
+    {
+      "id": "trunks-176-garlic-jr",
+      "display": {
+        "size": 592946,
+        "sha256": "8b8d878ce76ef8762f42e1cf1de4857ec2bb6dcf9be5585e1b5a0772ab9a5442"
+      },
+      "download": {
+        "size": 1669838,
+        "sha256": "37950a6dc65a0a6ae307eca77b5b2aa91fd3d76259ea459fac390f45e6ba98a2"
+      }
+    },
+    {
+      "id": "trunks-177-garlic-jr-the-master",
+      "display": {
+        "size": 665706,
+        "sha256": "6f1797b073fcd6cadbaf833274d718d8852b17c5218942e66bde946e2688a26c"
+      },
+      "download": {
+        "size": 1948678,
+        "sha256": "9712cf266763e741259919d0a59a240da0ad796b8e6ff42066a93b2d9dfa721f"
+      }
+    },
+    {
+      "id": "trunks-178-garlic-jr-the-monster",
+      "display": {
+        "size": 589296,
+        "sha256": "b311c7abcf38ae6d4c669d87c2898f92f6fe3a09946903d2e82fa51f51417b2e"
+      },
+      "download": {
+        "size": 1641882,
+        "sha256": "4a0d8ba815b2abd07af4f5e5e5049902612966761632465ca45909097ce2f65f"
+      }
+    },
+    {
+      "id": "trunks-179-spice",
+      "display": {
+        "size": 624402,
+        "sha256": "751f5c875ba49c0bc1df4459a0e66945003301a2dc71c201ce3cf3933cafdf85"
+      },
+      "download": {
+        "size": 1789724,
+        "sha256": "7f1ebb627e954316b3a03c3256e92234e62a9e305db98e4bdd8003565544c0bf"
+      }
+    },
+    {
+      "id": "trunks-180-spice-the-leader",
+      "display": {
+        "size": 617032,
+        "sha256": "e3bb603fbc4e99d63eee9fbe3e1655406c217c57ee6408cc63462c86bb284be7"
+      },
+      "download": {
+        "size": 1776756,
+        "sha256": "55a46a25e5834fa198378be49f6c5688d49ab884059700763252b9dc0c4ae380"
+      }
+    },
+    {
+      "id": "trunks-181-spice-the-warrior",
+      "display": {
+        "size": 564946,
+        "sha256": "9d346c0f9086a648c59eaab1d22b2819caf787915901d4178adcf0e0d65b9286"
+      },
+      "download": {
+        "size": 1634402,
+        "sha256": "ed365680fdbf3725f9242b90a99abab660181617e702d025dfd057b7cc51ae3d"
+      }
+    },
+    {
+      "id": "trunks-182-vinegar",
+      "display": {
+        "size": 614780,
+        "sha256": "227d2e722098ff777020f970c07c35ff7833730c78654eb022cd61860ad6b9ff"
+      },
+      "download": {
+        "size": 1812314,
+        "sha256": "00802b310d7ce48066a2a5ca3f7af2f357408fe3f10bbba617cc9d57b064c91b"
+      }
+    },
+    {
+      "id": "trunks-183-vinegar-the-fighter",
+      "display": {
+        "size": 619908,
+        "sha256": "6fc6b241b4082a1c30e6d8fb40f1e3ce06d7162bc154a809295fdf386c3a673c"
+      },
+      "download": {
+        "size": 1770830,
+        "sha256": "e47032fcb6e4ca2d4bc0e6ea286b8f487b15e225d4e6385cf60d169af4e3d2e6"
+      }
+    },
+    {
+      "id": "trunks-184-vinegar-the-henchman",
+      "display": {
+        "size": 558884,
+        "sha256": "afa2216df664e3c7fb796d7a8f6a6dc374726e27530a78fa881d4ae9e4fa3efa"
+      },
+      "download": {
+        "size": 1558430,
+        "sha256": "c8ce2e0e59439774b9f014c5ec308a7b74e5dd263ce21c4e61c1f6dbdf574b16"
+      }
+    },
+    {
+      "id": "trunks-185-trunks",
+      "display": {
+        "size": 677098,
+        "sha256": "775b94c3aa94b317de1c2f4348194ccdbd7ce6f5d3a42ff6b7d408e2644cf59e"
+      },
+      "download": {
+        "size": 1979246,
+        "sha256": "6a1b09129d747c9b25f70a150ea34c907813380a0c2e69998857dab8b173b97a"
+      }
+    },
+    {
+      "id": "trunks-186-trunks-the-swordsman",
+      "display": {
+        "size": 734998,
+        "sha256": "547ccfa4b29e4cb00fdafc1c76b0f4b65f448a0035bbf285e7bab3263596081a"
+      },
+      "download": {
+        "size": 2184320,
+        "sha256": "8b2530ffc31b87656eec34a59a353805e2c08d02b678de7ab0e9b0c8a4087abe"
+      }
+    },
+    {
+      "id": "trunks-187-super-saiyan-trunks",
+      "display": {
+        "size": 678724,
+        "sha256": "7cf1c725ca7d1680a2c517f6d5e6af6183cb07b85a759d2249424590d14c0323"
+      },
+      "download": {
+        "size": 1974616,
+        "sha256": "8f2e41b91b12f1afbecd2cf4f90fbc4b484bf2be00a1f3a27f2718f5e7e3835a"
+      }
+    },
+    {
+      "id": "trunks-188-king-cold",
+      "display": {
+        "size": 650290,
+        "sha256": "6543213a4e462c1a4af304409a7fe5b881a3f0c5b319adab11bf76081afdb0d8"
+      },
+      "download": {
+        "size": 1906360,
+        "sha256": "fa0ddf63fc979c2214fae1202db2e050bbe25fddff9266c75cb653c3df642cb2"
+      }
+    },
+    {
+      "id": "trunks-189-king-cold-the-destroyer",
+      "display": {
+        "size": 690558,
+        "sha256": "771d1a98983345f4d3ae7c4122402ea6f3531e0ab1d86ba7f84b415d1ae15782"
+      },
+      "download": {
+        "size": 2011782,
+        "sha256": "55d6f3d3db3d2223ed5810703d888c1acbe8fc29351c7a597d18242d7d36bff3"
+      }
+    },
+    {
+      "id": "trunks-190-king-cold-the-ruler",
+      "display": {
+        "size": 703784,
+        "sha256": "7fde53fad9139f6c31bf1950bf2a1c3e5882e797bf78f78f0412081d6bd3e1aa"
+      },
+      "download": {
+        "size": 2052530,
+        "sha256": "100ec5b01a8ba42465517232892a7f645d0e0d274423b4d80e92f14717e9834b"
+      }
+    },
+    {
+      "id": "trunks-191-frieza-the-master",
+      "display": {
+        "size": 977430,
+        "sha256": "f93263db4e210d154149a0eae5fb92591fa58a0c9d196e7c52251ffcbb3365a8"
+      },
+      "download": {
+        "size": 3358810,
+        "sha256": "800b972936e2e5e4f82cb8b36b92bec79197751f8e60dbb27b8d87f86e58c7d7"
+      }
+    },
+    {
+      "id": "trunks-192-goku",
+      "display": {
+        "size": 983006,
+        "sha256": "f35a489ce5f6fd542f357b5ccd41666cf23eafbb7e539f3a575444454fbb4ee7"
+      },
+      "download": {
+        "size": 3338788,
+        "sha256": "2a62b248cd8bf136009df43cb4371d825d0b13dfe44d17ec4a2c9c6fc02ff2d8"
+      }
+    },
+    {
+      "id": "trunks-193-piccolo",
+      "display": {
+        "size": 914830,
+        "sha256": "4b1c1fc46d98ea7cf4ea589ecb0ba90e83679275f80e15920adcb72c7bd312b9"
+      },
+      "download": {
+        "size": 3257566,
+        "sha256": "ad30586079de23b1775f1da0fee0b04692d1d5e7241a1981f560b15db00209bd"
+      }
+    },
+    {
+      "id": "trunks-194-gohan",
+      "display": {
+        "size": 893152,
+        "sha256": "92297caf5c5e465ac26062925533b97726a1da91e77420cd27690033ccb4835f"
+      },
+      "download": {
+        "size": 3049210,
+        "sha256": "f1c7f95e38c3ce64cafb0a68a99031e341d60aa269c624576b3a4b1cec126de1"
+      }
+    },
+    {
+      "id": "trunks-195-vegeta",
+      "display": {
+        "size": 882140,
+        "sha256": "e4087c96c7995aebfa814ac2e4c5d24026e56333fa253799785150090d89bd84"
+      },
+      "download": {
+        "size": 3064750,
+        "sha256": "7e658b1010c81042abd204b094c412970abd098ac8ef4e6b865a334c2d949698"
+      }
+    },
+    {
+      "id": "trunks-196-garlic-jr-the-merciless",
+      "display": {
+        "size": 895940,
+        "sha256": "cbf7dfcf327ae3a69503e294cc6f808c8140bd9f113eb2701bed2e135b8e0e98"
+      },
+      "download": {
+        "size": 3117236,
+        "sha256": "e95085b9472df7f6923143c331fdd54170263812d18799b47462f2377d350ed4"
+      }
+    },
+    {
+      "id": "trunks-197-spice-the-enchanter",
+      "display": {
+        "size": 936388,
+        "sha256": "a31f5e5fdb917b3c0d206a5ea79fdf07b0e4e76ee913ae7cb923883c2b4a3002"
+      },
+      "download": {
+        "size": 3200150,
+        "sha256": "93ccdfd43f4275bf5cb0df834dd551405afaa73ad7f2d3cab4c0223a902ab583"
+      }
+    },
+    {
+      "id": "trunks-198-vinegar-the-battler",
+      "display": {
+        "size": 903634,
+        "sha256": "0e99da9a1bcf4aaf2ebe6b822b32d9e139eda6d682b08c64ea392c1aef0a16d9"
+      },
+      "download": {
+        "size": 3098306,
+        "sha256": "27673a96505aac4e18ac642a2fec4529a3549b16fea61ec62f6ec2d55b12981c"
+      }
+    },
+    {
+      "id": "trunks-199-trunks-the-saiyan",
+      "display": {
+        "size": 974514,
+        "sha256": "65d60e2015208d573e41aa04e2e405210600d1b34de75f4feeb343d395ce020b"
+      },
+      "download": {
+        "size": 3341128,
+        "sha256": "5e2833a1c29436aae385de7ae1804f478dfd1f3d669a6a14334d163a2f66111c"
+      }
+    },
+    {
+      "id": "trunks-200-king-cold-galactic-ruler",
+      "display": {
+        "size": 866136,
+        "sha256": "2f392adc097b73d6745e56f55d054e32e40e592dba9d38b09b9e73b79e78ea22"
+      },
+      "download": {
+        "size": 2965052,
+        "sha256": "321a7526f1e7dc4b33fbe47561f46a289bb7e037deca2e0bdfd13458b6a0d3af"
+      }
+    },
+    {
+      "id": "trunks-p01-trunks-defensive-crouch",
+      "display": {
+        "size": 806106,
+        "sha256": "7626605d7f9b6c1d07e125d241a524e55200c49d585622f68b5ebd51f4b403fc"
+      },
+      "download": {
+        "size": 2685152,
+        "sha256": "41972f0ab473012c60de94db9e093159ae2d58764cd13560820b3018ff821a9f"
+      }
+    },
+    {
+      "id": "trunks-p02-confrontation",
+      "display": {
+        "size": 717754,
+        "sha256": "6bb9932a8cb6d0a1d9349533f51d1a7345d8656f2f1c256d8124043b800ac67c"
+      },
+      "download": {
+        "size": 2265862,
+        "sha256": "5e24a3a29704a5fac77b797e1f37d94a5394172d978fd830b2f48a64c1e0f217"
+      }
+    },
+    {
+      "id": "trunks-p03-concentration-drill",
+      "display": {
+        "size": 738518,
+        "sha256": "edd60b3d641ffedb296032bcbd7f57b335b556510dcf334484097172680ec88d"
+      },
+      "download": {
+        "size": 2290112,
+        "sha256": "bcb5950e9445580f70a0e90971b7f73c0448cadff66ba6b7618c0c6a33a79db6"
+      }
+    },
+    {
+      "id": "trunks-p04-blue-battle-drill",
+      "display": {
+        "size": 649360,
+        "sha256": "3c3229326864cab1254fb91ab2c1a339d7ab1796d435ba992bd12f896929f9c2"
+      },
+      "download": {
+        "size": 1995832,
+        "sha256": "bcda4fd5459438af51c34714fc3b5d4c12ce2ef1a20db6622da9247fbed3635b"
+      }
+    },
+    {
+      "id": "trunks-p05-tien-stands-ready",
+      "display": {
+        "size": 713158,
+        "sha256": "b7aaeed6620a2064ee222cdb1e7f94a77a84db9bdf61f6ff4cab8b8629b41582"
+      },
+      "download": {
+        "size": 2238406,
+        "sha256": "b2e4059c81681a7f4b92871d4a1e1b9a60853f7507a6712b1725a0953dac25d2"
+      }
+    },
+    {
+      "id": "trunks-p06-king-colds-sword-trick",
+      "display": {
+        "size": 628214,
+        "sha256": "a19963310d143842c0b2d76e515b5bdb97db0b194cd0145359d5430e5b956bbe"
+      },
+      "download": {
+        "size": 1929194,
+        "sha256": "74baeb78e97c2715baaa44101c72be1bcb4ba712b7cb4ce0be5283c8084ea66f"
+      }
+    },
+    {
+      "id": "trunks-p07-garlic-jrs-revenge",
+      "display": {
+        "size": 570886,
+        "sha256": "dcbbdf673128654a1d55bc6ae7a6d243d930c0eabbc128a6b6b4d9c76d56a11f"
+      },
+      "download": {
+        "size": 1734428,
+        "sha256": "a0881b00c1a6aea935c69b0ba94b74db975944edcd79c90abef4ae8a8eedf395"
+      }
+    },
+    {
+      "id": "trunks-p08-trunks-power-strike",
+      "display": {
+        "size": 873116,
+        "sha256": "e29178c98918ad25f6dd0ea17c166492b3ccecf03301fc8c11a29287a1c50b63"
+      },
+      "download": {
+        "size": 2820020,
+        "sha256": "3352567ba70dce696179bcff8163ed20f6bab05b1b1b98eea6049ec4947ed210"
+      }
+    },
+    {
+      "id": "trunks-p09-surprise",
+      "display": {
+        "size": 595956,
+        "sha256": "17c1609b58829161ffd69818bcf78b41b39f163782df0997881d5ae82ed87322"
+      },
+      "download": {
+        "size": 1812292,
+        "sha256": "2001388260d1832a1f1923b46d631359f5a1efc5a52806e7cff8a175dcea21c9"
+      }
+    },
+    {
+      "id": "trunks-p10-showdown",
+      "display": {
+        "size": 730506,
+        "sha256": "6a6387ae9b48afc7f51ec043703fb6a0ec8e8ad824ec06b120e2009e86d70d4a"
+      },
+      "download": {
+        "size": 2426182,
+        "sha256": "864f0f1a4b10e45980a13231df02b774b1d2e3ec9110131e67a3dbc0586e20c0"
+      }
+    },
+    {
+      "id": "androids-saga-previews-01-android-20-absorbing-drill",
+      "display": {
+        "size": 653402,
+        "sha256": "5b690a79315fed29231b1bf605b49812d98774baa9f77c9b1a445a4a98f72575"
+      },
+      "download": {
+        "size": 2272530,
+        "sha256": "16cfd1516ea2c832bbe10b6240b82f09e19dc9e12b20561dab07353a39e942fa"
+      }
+    },
+    {
+      "id": "androids-saga-previews-02-android-20-powers-up",
+      "display": {
+        "size": 753998,
+        "sha256": "41759e004a4aea4a9599fe6efe96acabdfe3098d1c110b87fa790b4e6ca50191"
+      },
+      "download": {
+        "size": 2550354,
+        "sha256": "2d57b55e7f6c52517e8d72c698244371edf5f5ce37ab941ff0f7cc283b9ce74b"
+      }
+    },
+    {
+      "id": "androids-saga-previews-03-android-effect",
+      "display": {
+        "size": 716726,
+        "sha256": "cd70da0ff43fecad65d13fedc4aabaad675f417524fd65e2bd55ec3d4143b9ad"
+      },
+      "download": {
+        "size": 2454084,
+        "sha256": "cb507d0727c73156701df19d88691f6ecbf832d208341b5171bbd8837f87f07a"
+      }
+    },
+    {
+      "id": "androids-saga-previews-04-super-saiyan-effect",
+      "display": {
+        "size": 739290,
+        "sha256": "37637a9bf56443d0789621eb473845fb3bb2a8ef6a123ff10ce9eac4f9e65ca4"
+      },
+      "download": {
+        "size": 2497510,
+        "sha256": "65f7bb6a6ba2989a8a9eb521413636d418bc2d4bbe6e106fe4191be27703103e"
+      }
+    },
+    {
+      "id": "androids-saga-previews-05-too-late",
+      "display": {
+        "size": 688136,
+        "sha256": "b244b2ccf27a02e9e163a7c5a3c864bc5cecb5b422ff2f321731e6864ad7229c"
+      },
+      "download": {
+        "size": 2280972,
+        "sha256": "a4a6911e86f5301cd3bc0d47f2e2a0f8d3cbcf87b5246e9a01bc8f4009dd5c7b"
+      }
+    },
+    {
+      "id": "androids-saga-previews-06-trunks-finds-the-answer",
+      "display": {
+        "size": 809784,
+        "sha256": "1f86edcf711cb9251bfdf737c3ef07b7bf82bb36b83e774da73b41db1d419996"
+      },
+      "download": {
+        "size": 2785920,
+        "sha256": "c6e85550669afe233cb554b0fb154626c264fa395f53e77b479fff35f48ff78e"
+      }
     }
   ]
 }
