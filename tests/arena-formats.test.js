@@ -195,15 +195,16 @@ import {formatError,validateFormat} from '../public/arena-formats.js';
 import {parseDeck} from '../public/game.js';
 import {regionalDeck} from './arena-regional-fixture.js';
 
-test('Focused pools and Tuff Enuff exclusions apply to the whole published catalog, including restricted promos',()=>{
-  const excluded=catalog.filter(c=>c.set==='Tuff Enuff'||/Tuff Enuff.*only/i.test(c.formatRestriction||'')||
+test('Tuff Enuff printings and restricted promos are legal in Expanded only',()=>{
+  const tuff=catalog.filter(c=>c.set==='Tuff Enuff'||/Tuff Enuff.*only/i.test(c.formatRestriction||'')||
     /Tuff Enuff only/i.test(c.rules||''));
-  assert.ok(excluded.length>22);
+  assert.ok(tuff.length>22);
   for(const c of catalog) {
     const gt=c.game==='Dragon Ball GT';
     assert.ok(formatError(c,gt?'z':'gt'),c.id);
-    if(excluded.includes(c)){
-      for(const f of ['z','gt','expanded']) assert.match(formatError(c,f),/Tuff Enuff/,c.id);
+    if(tuff.includes(c)){
+      assert.equal(formatError(c,'expanded'),'',c.id);
+      for(const f of ['z','gt'])assert.match(formatError(c,f),/Tuff Enuff.*Expanded/,c.id);
     }
   }
   const find=id=>catalog.find(c=>c.id===id);
@@ -219,16 +220,44 @@ test('each deck zone respects the host format even with missing or forged metada
     const legal=parseDeck(format==='gt'?gtPracticeDeck():playtestDeck());
     const wrong=format==='gt'?playtestDeck():gtPracticeDeck();
     for(const zone of ['personalities','mastery','sensei','backer','cards','senseiDeck']){
-      const forged={id:format==='expanded'?'tuff-enuff-tf1-black-smackdown':wrong.cards[0].id,game:'Dragon Ball Z',set:'Saiyan Saga'};
+      const forged={id:format==='expanded'?'baby-172-sugoro-shapeshifter':wrong.cards[0].id,game:'Dragon Ball Z',set:'Saiyan Saga'};
       const d={...legal,[zone]:Array.isArray(legal[zone])?[forged]:forged};
-      assert.throws(()=>validateFormat(d,format),/eligible|Tuff Enuff/,format+' '+zone);
+      assert.throws(()=>validateFormat(d,format),/eligible/,format+' '+zone);
     }
     const g=newGame(format);addPlayer(g,'a','Host');
     const bad=format==='gt'?gtPracticeDeck():playtestDeck();
-    bad.cards[0]={id:'capsule-corp-power-pack-2-ccpp11-tuff-enuff-crush'};
-    assert.throws(()=>act(g,0,{type:'load',deck:bad}),/Tuff Enuff/);
+    bad.cards[0]={id:format==='expanded'?'baby-172-sugoro-shapeshifter':'capsule-corp-power-pack-2-ccpp11-tuff-enuff-crush'};
+    assert.throws(()=>act(g,0,{type:'load',deck:bad}),format==='expanded'?/only eligible/:/Tuff Enuff/);
     assert.equal(g.players[0].loaded,false);
   }
+});
+
+test('Expanded loads a Tuff Enuff promo in the Sensei Deck and plays TF16 without a manual format prompt',()=>{
+  const game=newGame('expanded');
+  const strike='tuff-enuff-tf16-straining-double-strike-move',promo='capsule-corp-power-pack-2-ccpp11-tuff-enuff-crush';
+  for(const seat of [0,1]){
+    addPlayer(game,String(seat),'Player '+seat);
+    const deck=playtestDeck(!!seat);
+    deck.cards.push({id:strike});
+    deck.senseiDeck=[{id:promo}];
+    act(game,seat,{type:'load',deck});
+    assert.equal(game.players[seat].zones.senseiDeck[0].id,promo);
+  }
+  act(game,0,{type:'start'});
+  for(const seat of [0,1])act(game,seat,{type:'ready'});
+  const seat=game.turn,z=game.players[seat].zones;
+  const index=z.deck.findIndex(c=>c.id===strike);
+  assert.notEqual(index,-1);
+  z.deck.unshift(...z.deck.splice(index,1));
+  turn(game);
+  answer(game,game.pendingPower.options.map(o=>o.value));
+  turn(game);turn(game);turn(game,true);
+  answer(game,game.pendingPower.options.map(o=>o.value));
+  act(game,seat,{type:'play',uid:z.hand[0].uid});
+  assert.equal(game.pendingPower,undefined);
+  assert.equal(game.pendingAttack.cardId,strike);
+  assert.equal(game.pendingAttack.damage,'5 stages');
+  assert.equal(game.players[1-seat].anger,1);
 });
 
 test('Expanded regional list uses 80 Life Deck cards, five starting cards and six separate Sensei cards',()=>{

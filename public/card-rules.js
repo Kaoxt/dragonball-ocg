@@ -292,6 +292,11 @@ export function compileCard(card) {
   const sentences=rules.replace(/\(Limit ([^)]*)\)/gi,'Limit $1.').split(/\.\s+(?=[A-Z(])|\n/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean);
   for(let index=0;index<sentences.length;index++) {
     let text=sentences[index],m;
+    // The format check runs when the deck loads. Only the character part
+    // of a combined restriction still needs to be checked during play.
+    if (/^(?:League and )?Tuff Enuff only$/i.test(text)) continue;
+    if ((m=text.match(/^(Majin Buu|Vegeta) and Tuff Enuff only$/i))) text=m[1]+' only';
+    if (/^League, Tuff Enuff, and Goku only$/i.test(text)) text='Goku only';
     if((m=text.match(/^If (.+?), this (?:(?:card|attack) stays|remains) in play to be used \d+ more times? this Combat$/i))&&playerCondition(m[1])) {
       result.remainCondition=m[1];
       continue;

@@ -3119,7 +3119,8 @@ test('explicit deck formats validate canonical printings in every zone before pu
  const gt={id:'baby-015-black-combat-defense',name:'Wrong name',game:'Dragon Ball Z'};
  const zDraft={...deck,format:'z',visibility:'public',personalities:[z,null,null,null,null]};
  const gtDraft={...deck,id:'two',format:'gt',visibility:'public',cards:[gt]};
- const mixed={...zDraft,id:'three',format:'expanded',cards:[gt]};
+ const tuff=['tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move'];
+ const mixed={...zDraft,id:'three',format:'expanded',cards:[gt,...tuff.map(id=>({id,name:'Test card'}))]};
  const legacy={...deck,id:'legacy',cards:[{id:'old-save',name:'Unknown historical card'}]};
  const saved=await save([zDraft,gtDraft,mixed,legacy],[]);
  assert.equal(saved.status,200,JSON.stringify(saved));
@@ -3138,8 +3139,8 @@ test('explicit deck formats validate canonical printings in every zone before pu
  await reject({format:'gt'});
  await reject({advancement:'discard'});
  await reject({cards:legacy.cards});
- for(const format of ['z','gt','expanded']){
-  for(const id of ['tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move']){
+ for(const format of ['z','gt']){
+  for(const id of tuff){
    const invalid=await save([{...deck,format,cards:[{id,name:'Fake',game:'Dragon Ball GT'}]}],[]);
    assert.equal(invalid.status,400);
    assert.match(invalid.error,/Tuff Enuff/);
@@ -3148,5 +3149,6 @@ test('explicit deck formats validate canonical printings in every zone before pu
  const owner=await call();
  assert.equal(owner.version,1);
  assert.deepEqual(owner.data.decks.map(d=>d.format),['z','gt','expanded',undefined]);
+ assert.deepEqual(owner.data.decks.find(d=>d.id===mixed.id).cards.map(c=>c.id),[gt.id,...tuff]);
  assert.deepEqual(owner.shares,saved.shares);
 });

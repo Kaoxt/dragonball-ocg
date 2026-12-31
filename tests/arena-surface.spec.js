@@ -1206,7 +1206,7 @@ test('regional deck changes eligibility with the format and reaches the Expanded
   test.setTimeout(60000);
   const {regionalDeck}=await import('./arena-regional-fixture.js');
   const deck={...regionalDeck(),id:'regional'};
-  const tuff={...regionalDeck(),id:'tf',name:'Restricted promo',cards:[{id:'tuff-enuff-tf1-black-smackdown'},...deck.cards.slice(1)]};
+  const tuff={...deck,id:'tf',name:'Tuff Enuff',cards:[{id:'tuff-enuff-tf4-orange-smackdown',qty:3},...deck.cards.slice(1)]};
   await page.route('**/api/decks',r=>r.fulfill({json:{data:{active:deck.id,decks:[deck,tuff]}}}));
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -1215,7 +1215,12 @@ test('regional deck changes eligibility with the format and reaches the Expanded
   const own=page.locator('#lobby-deck'),format=page.locator('#arena-format');
   const status=page.locator('#lobby-deck-status');
   await own.selectOption('tf');
+  await expect(format).toHaveValue('expanded');
+  await expect(page.locator('#format-description')).toContainText('including Tuff Enuff');
+  await expect(status).toBeHidden();
+  await format.selectOption('z');
   await expect(status).toContainText('Tuff Enuff');
+  await format.selectOption('expanded');
   await own.selectOption('regional');
   await expect(status).toBeHidden();
   for(const [value,wrong] of [['gt','Supreme West Kai'],['z',"Trunks' Reconstruction"]]){
@@ -1224,11 +1229,13 @@ test('regional deck changes eligibility with the format and reaches the Expanded
     await expect(own).toHaveAttribute('aria-invalid','true');
   }
   await format.selectOption('expanded');
+  await own.selectOption('tf');
   await expect(own).not.toHaveAttribute('aria-invalid','true');
   await page.locator('#practice').click();
   await page.getByRole('button',{name:'Choose Sensei Cards'}).click();
   await expect(page.locator('#sensei-setup-cards input')).toHaveCount(6);
   await expect(page.locator('#sensei-outgoing-cards input')).toHaveCount(80);
+  await expect(page.locator('#sensei-outgoing-cards label').filter({hasText:'Orange Smackdown'})).toHaveCount(3);
   await page.getByRole('button',{name:'Skip Swaps & Start'}).click();
   const panel=page.locator('#power-response');
   await expect(panel.locator('h3')).toHaveText("You're Invited",{timeout:12000});

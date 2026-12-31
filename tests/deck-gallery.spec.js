@@ -1115,8 +1115,20 @@ test('format chooser filters searches on direct creation and cancels without add
   const sets=await page.locator('#set option').allTextContents();
   expect(sets.includes('Saiyan Saga')).toBe(format==='expanded');
   expect(sets).toContain('Shadow Dragon Saga');
-  expect(sets).not.toContain('Tuff Enuff');
+  expect(sets.includes('Tuff Enuff')).toBe(format==='expanded');
   await expect.poll(()=>state.data.decks.at(-1)?.format).toBe(format);
+  for(const [name,id] of [['Black Smackdown','tuff-enuff-tf1-black-smackdown'],['Flashy Move','cell-games-redemptions-02-flashy-move']]){
+   await page.locator('#query').fill(name);
+   const add=page.locator('.add-card[data-id="'+id+'"]');
+   await expect(add).toHaveCount(format==='expanded'?1:0);
+   if(format==='expanded')await add.click();
+  }
+  if(format==='expanded'){
+   await page.locator('#save-deck').click();
+   await expect.poll(()=>state.data.decks.at(-1)?.cards.map(card=>card.id)).toEqual([
+    'tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move'
+   ]);
+  }
  }
 });
 

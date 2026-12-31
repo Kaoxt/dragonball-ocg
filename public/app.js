@@ -1329,7 +1329,7 @@ function refreshComputerDecks(previous) {
 }
 function refreshFormat() {
   const format=lobbyFormat();
-  $('format-description').textContent=formats[format].detail+' Tuff Enuff cards are excluded.';
+  $('format-description').textContent=formats[format].detail;
   const sample=$('lobby-deck').querySelector('option[value="@practice"]');
   if(sample)sample.textContent=format==='gt'?'Trunks · GT Practice Deck':'Practice Deck';
   refreshComputerDecks($('computer-deck').value);

@@ -21,6 +21,22 @@ function take(g){act(g,1-g.pendingAttack.owner,{type:'respond',choice:'take',att
 function use(g,c,from='noncombat',seat=0){act(g,seat,{type:'usePower',key:'card',from,uid:c.uid,previousUse:c.lastPowerVersion||0});}
 
 test('one-player lobby and empty table serialize without exposing tokens',()=>{const g=newGame();addPlayer(g,'secret','Alice');assert.ok(!JSON.stringify(view(g,0)).includes('secret'));});
+test('Tuff Enuff format labels do not trigger effects or cancel printed character requirements',()=>{
+  for(const c of catalog.filter(c=>/Tuff Enuff/i.test(cardRules(c)))){
+    const program=compileCard(c);
+    for(const op of [...program.immediate,...program.constants]){
+      assert.doesNotMatch(op.text||'',/^(?:League and )?Tuff Enuff only$/i,c.id);
+    }
+  }
+  for(const [id,character] of [
+    ['league-l4-3-goku-s-jump-kick','Goku'],['league-l5-3-tooth-maintenance','Majin Buu'],['league-l6-3-air-raid','Vegeta']
+  ]){
+    const {immediate}=compileCard(data(id));
+    assert.ok(immediate.some(op=>op.op==='require'&&op.condition==='named:'+character),id);
+  }
+  const bubbles=compileCard(data('capsule-corp-power-pack-2-cp18-bubbles'));
+  assert.ok(bubbles.immediate.some(op=>op.text?.includes('Shuffle up to 3 Tuff Enuff only cards')));
+});
 test('all published Dragon Balls have reviewed explicit effect programs',()=>{const balls=catalog.filter(c=>c.type==='Dragon Ball');assert.equal(balls.length,52);for(const c of balls){assert.ok(dragonBallEffects[c.id],c.id);assert.equal(compileCard(c).warnings.length,0);}});
 test('an attack applies immediate anger, waits for a block, and discards only after resolving',()=>{const g=game(),c=play(g,red);assert.equal(g.players[0].anger,1);assert.equal(g.players[0].zones.combat[0].uid,c.uid);assert.equal(g.players[1].zones.deck.length,40);const block=add(g,'frieza-p9-red-blocking-hand','hand',1);act(g,1,{type:'respond',choice:'card',from:'hand',uid:block.uid,attackVersion:g.pendingAttack.version});assert.equal(g.lastDamage.life,0);assert.equal(g.players[0].zones.discard.at(-1).id,red);assert.equal(g.players[1].anger,2,'block secondary anger');});
 test('HIT anger resolves only after an unblocked attack and survives response undo',()=>{for(const blocked of [false,true]){const g=game();play(g,'cell-games-003-black-preparation');assert.equal(g.players[0].anger,0);const response={type:'respond',attackVersion:g.pendingAttack.version,choice:'take'};if(blocked){const c=add(g,'cell-001-blue-sliding-dodge','hand',1);Object.assign(response,{choice:'card',from:'hand',uid:c.uid});}act(g,1,response);assert.equal(g.players[0].anger,blocked?0:1);act(g,1,{type:'undo'});assert.equal(g.players[0].anger,0);assert.ok(g.pendingAttack);}});

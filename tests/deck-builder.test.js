@@ -252,9 +252,8 @@ test('deck format uses printed IDs in every zone, including older decks without 
  assert.equal(deckFormatLabel(deck),'Focused GT');
  deck.cards.push(z);
  assert.equal(deckFormatLabel(deck),'','Focused-only card in a mixed list');
- for(const id of ['unknown','tuff-enuff-tf1-black-smackdown']){
-  assert.equal(deckFormatLabel({...deck,cards:[z,{id}]}),'');
- }
+ assert.equal(deckFormatLabel({...deck,cards:[z,{id:'unknown'}]}),'');
+ assert.equal(deckFormatLabel({...deck,cards:[z,{id:'tuff-enuff-tf1-black-smackdown'}]}),'Expanded');
 });
 
 test('each selected format limits search, filter options and advancement using Arena printings',async()=>{
@@ -294,7 +293,6 @@ test('format restrictions cover direct adds, starting cards, Backers and both pi
    const value=Array.isArray(deck[slot])?[card]:card;
    assert.throws(()=>assertBuilderFormat({...deck,[slot]:value}),/eligible/,slot);
   }
-  assert.throws(()=>store.addCard(deck,get('league-l6-8-scientific-repatching')),/Tuff Enuff/);
   assert.equal(store.deckSize(deck),0);
  }
  assert.throws(()=>store.selectBacker(z,gtCard),/eligible/);
@@ -304,6 +302,19 @@ test('format restrictions cover direct adds, starting cards, Backers and both pi
  store.addCard(mixed,zCard);
  assert.equal(store.deckSize(mixed),2);
  assert.doesNotThrow(()=>assertBuilderFormat(mixed));
+});
+
+test('Expanded accepts the Tuff Enuff set and restricted promos in either pile',()=>{
+ const expanded=store.createDeck('expanded');
+ for(const [id,pile] of [['tuff-enuff-tf1-black-smackdown','cards'],['league-l6-8-scientific-repatching','senseiDeck']]){
+  const card=catalog.find(c=>c.id===id);
+  for(const format of ['z','gt']){
+   assert.throws(()=>store.addCard(store.createDeck(format),card,pile),/Tuff Enuff/);
+  }
+  store.addCard(expanded,card,pile);
+  assert.equal(expanded[pile][0].id,id);
+ }
+ assert.doesNotThrow(()=>assertBuilderFormat(expanded));
 });
 
 test('QR and JSON keep the selected format without exposing private folders or locking old lists',async()=>{
