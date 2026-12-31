@@ -131,6 +131,10 @@ test('browsing the hand lifts a card without inspecting or playing it', async ({
   await page.locator('#start-practice-match').click();
   await expect(page.locator('#arena-matchup')).toBeHidden();
   const hand = page.locator('#hand'), cards = hand.locator('button');
+  // The turn announcement finishes after the matchup closes. Let Arena deal
+  // the opening hand before adding the extra cards for the scroll test.
+  await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
+  await expect(cards).toHaveCount(3);
   const height = await hand.evaluate(el => el.clientHeight);
   await page.evaluate(async()=>{const {act}=await import('/game.js');const key='score-arena-session-v1';const saved=JSON.parse(sessionStorage.getItem(key));for(let i=0;i<10;i++)act(saved.game,0,{type:'draw',count:3});sessionStorage.setItem(key,JSON.stringify(saved));});
   await page.reload();
