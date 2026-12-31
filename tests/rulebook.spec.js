@@ -139,3 +139,12 @@ test('Expanded CRD distinguishes OCG and tournament changes and supports ruleboo
   await page.locator('#crd-form button').click();
   await expect(page.locator('#physical-attack-table tbody tr')).toHaveCount(9);
 });
+
+test('a shared Expanded ruling stays in view after the document fonts load',async({page})=>{
+  await page.setViewportSize({width:390,height:825});
+  const anchor='#farewell-drill-organized-play-op33';
+  await page.goto('/rulebook/expanded/'+anchor);
+  await page.reload();
+  await page.evaluate(()=>document.fonts.ready);
+  await expect(page.locator(anchor)).toBeInViewport();
+});
