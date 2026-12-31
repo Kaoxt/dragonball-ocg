@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import scoreGuidance from './score-imprint-revisions.json' with {type:'json'};
 import event from './frieza-023-revisions.json' with {type:'json'};
 import {revisionReader} from './read-card-revision.js';
 import history from '../../tools/card-corrections/artwork-qc/integration-files.json' with {type:'json'};
@@ -11,13 +12,14 @@ import originalTemplate from './original-template-revisions.json' with {type:'js
 import formats from './deck-format-revisions.json' with {type:'json'};
 import avatars from './deck-avatar-revisions.json' with {type:'json'};
 
-// Reverse just the approved text edits, without copying the entire catalog.
+// Verify current instructions and the catalog before restoring their earlier text.
+const textRevisions = {...event, ...scoreGuidance};
 const root = fileURLToPath(new URL('../../',import.meta.url));
-function beforeEvent(absolute) {
+function beforeTextEdits(absolute) {
   const current = readFileSync(absolute);
   const name = path.relative(root,absolute);
-  if (!Object.hasOwn(event,name)) return current;
-  const revision = event[name];
+  if (!Object.hasOwn(textRevisions,name)) return current;
+  const revision = textRevisions[name];
   const digest = bytes => createHash('sha256').update(bytes).digest('hex');
   assert.equal(digest(current), revision.after_sha256, name);
   let previous = current.toString('utf8');
@@ -30,7 +32,7 @@ function beforeEvent(absolute) {
 }
 
 // Verify the current hash before exposing the original pre-QC snapshot.
-export const beforeArtworkQC = revisionReader(history, revisionReader(avatars, revisionReader(formats, revisionReader(originalTemplate, beforeEvent))));
+export const beforeArtworkQC = revisionReader(history, revisionReader(avatars, revisionReader(formats, revisionReader(originalTemplate, beforeTextEdits))));
 export function preQCCatalog() {
   const source = beforeArtworkQC('public/cards/catalog.js').toString();
   return JSON.parse(source.slice(source.indexOf('['), source.lastIndexOf(']') + 1));

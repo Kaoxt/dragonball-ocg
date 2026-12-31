@@ -1,0 +1,12 @@
+{
+  "AGENTS.md": {
+    "before_sha256": "35d3c16b1f307242946d8dee325fc049ee05295c5c4b67ee922ebd1584008d1b",
+    "after_sha256": "b80d437b8b7f417369d3c999f69d357b6ee7b738e2414b252aefbd26b5bc8cc0",
+    "edits": [
+      {
+        "before": "",
+        "after": "- Wherever an Original Template carries a Score imprint, use the existing plain green and gold vector logo with its white outline, including on rare and Hi-Tech cards. Match the set’s approved non-foil placement. Keep the separate corner symbol, footer fade and lettering intact. Reject any foil stamp, repeated Score pattern or holographic treatment on the imprint. For corrections, verify zero changed pixels outside the logo in each lossless export.\n"
+      }
+    ]
+  }
+}
