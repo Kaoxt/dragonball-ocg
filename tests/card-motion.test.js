@@ -116,6 +116,21 @@ test('closing, cancellation, focus loss and changing cards clear pending movemen
   }
 });
 
+test('pointer focus stays quiet after release until keyboard use or blur', t => {
+  const p = preview(t);
+  for (const pointerType of ['touch', 'mouse', 'pen']) {
+    p.stage.fire('pointerdown', {pointerType});
+    assert.ok(p.classes.has('is-pointer-focused'));
+    p.stage.fire('pointerup', {pointerType});
+    assert.ok(p.classes.has('is-pointer-focused'));
+    p.stage.fire('keydown', {key: 'ArrowRight'});
+    assert.ok(!p.classes.has('is-pointer-focused'));
+    p.stage.fire('pointerdown', {pointerType});
+    p.stage.fire('blur');
+    assert.ok(!p.classes.has('is-pointer-focused'));
+  }
+});
+
 test('keyboard tilt is bounded, Home resets it, and Escape remains available to the dialog', t => {
   const p = preview(t);
   for (let i = 0; i < 10; i++) assert.equal(p.stage.fire('keydown', {key: 'ArrowRight'}).defaultPrevented, true);

@@ -1,7 +1,8 @@
 .card-motion-view{min-width:0;align-self:start}
-.card-motion-stage{display:grid;place-items:center;position:relative;min-width:0;padding:26px 24px;perspective:clamp(500px,80vw,1100px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;isolation:isolate}
+.card-motion-stage{display:grid;place-items:center;position:relative;min-width:0;padding:26px 24px;perspective:clamp(500px,80vw,1100px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;isolation:isolate}
 .card-motion-stage.is-interacting:active{cursor:grabbing}
 .card-motion-stage:focus-visible{outline:2px solid #b8b8c0;outline-offset:2px;border-radius:8px}
+.card-motion-stage.is-pointer-focused:focus{outline:none}
 .card-motion-hint{margin:3px 0 0;text-align:center;font-size:11px;line-height:1.5;color:#b9b9c0}
 #card-detail .card-motion-view{--card-motion-height:72vh}
 #card-preview .card-motion-view{--card-motion-height:64vh}
