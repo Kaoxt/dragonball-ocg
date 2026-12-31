@@ -26,6 +26,25 @@ import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, 
 import {formatError} from '../public/arena-formats.js';
 import {deckAvatars} from '../public/decks/avatars.js';
 
+test('Broly as MP unlocks the fourth Legendary Ki Explosion across both deck zones',async()=>{
+  const card=catalog.find(c=>c.id==='gt-judge-j1-brolys-legendary-ki-explosion');
+  const broly=catalog.find(c=>c.id==='broly-movie-promos-br2-broly-super-saiyan');
+  const deck=store.createDeck('expanded');
+  for(let i=0;i<3;i++)store.addCard(deck,card);
+  store.addCard(deck,broly,'cards');
+  assert.throws(()=>store.addCard(deck,card,'senseiDeck'),/3 per deck/);
+  deck.cards=deck.cards.filter(c=>c.id!==broly.id);
+  store.addCard(deck,broly);
+  store.addCard(deck,card,'senseiDeck');
+  assert.throws(()=>store.addCard(deck,card),/4 per deck/);
+  const restored=await decodeDeck(await encodeDeck(deck),catalog);
+  assert.equal(restored.cards[0].qty,3);
+  assert.equal(restored.senseiDeck[0].qty,1);
+  eligibility.assertDeckEligible(restored);
+  store.removePersonality(deck,broly.level-1);
+  assert.throws(()=>eligibility.assertDeckEligible(deck),/3 per deck/);
+});
+
 const source=readFileSync(new URL('../public/decks/decks.js',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace('export async function initialize','async function initialize');
 const html=readFileSync(new URL('../public/decks/index.html',import.meta.url),'utf8');
 

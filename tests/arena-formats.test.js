@@ -235,6 +235,22 @@ test('Expanded admits both League series with Tuff Enuff and enforces printed li
   assert.match(formatError({id:'shadow-dragon-191-giru-sensei',set:'GT League Promos'},'expanded'),/only eligible/);
 });
 
+test('Legendary Ki Explosion allows three combined copies, or four for a Broly MP',()=>{
+  const explosion={id:'gt-judge-j1-brolys-legendary-ki-explosion',limitPerDeck:99};
+  const broly={id:'baby-m14-broly',name:'Incorrect saved name'};
+  assert.match(formatError(explosion,'z'),/not eligible/);
+  for(const format of ['expanded','gt']){
+    const base=parseDeck(gtPracticeDeck());
+    const cards=[...base.cards,explosion,explosion,explosion];
+    const other=base.personalities.map(c=>({...c,name:'Broly'}));
+    validateFormat({...base,personalities:other,cards},format);
+    assert.throws(()=>validateFormat({...base,personalities:other,cards,senseiDeck:[explosion]},format),/limited to 3/);
+    const deck={...base,personalities:[broly],cards,senseiDeck:[explosion]};
+    validateFormat(deck,format);
+    assert.throws(()=>validateFormat({...deck,cards:[...cards,explosion]},format),/limited to 4/);
+  }
+});
+
 test('each deck zone respects the host format even with missing or forged metadata',()=>{
   for(const format of ['gt','z','expanded']){
     const legal=parseDeck(format==='gt'?gtPracticeDeck():playtestDeck());

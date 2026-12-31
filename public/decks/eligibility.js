@@ -2,7 +2,7 @@ import {gatefoldStackError} from '../cards/gatefolds.js';
 import {cardRules} from '../card-rules.js';
 import {catalog} from '../cards/catalog.js';
 import {isPersonality} from '../cards/card-types.js';
-import {samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
+import {personalityCharacter, samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 const allyZones = ['cards', 'senseiDeck'];
@@ -106,6 +106,12 @@ const printedLimits = new Map(catalog.filter(card => Number.isInteger(card.limit
   .map(card => [card.name, card.limitPerDeck]));
 printedLimits.set('Saiyan Discovery', 1);
 printedLimits.set('Caught Off Guard Drill', 2);
+// GT Judge J1 uses the site's normal Named card allowance. Keep the original
+// one-copy printing and its historical CRD entry intact in the catalog.
+export function siteCopyLimit(card, mp) {
+  if (card?.id === 'gt-judge-j1-brolys-legendary-ki-explosion')
+    return personalityCharacter(currentCard(mp)) === 'broly' ? 4 : 3;
+}
 export const requiresFusion = card => card?.id === 'shadow-dragon-192-gogeta-super-saiyan-4';
 export function startsInSenseiDeck(card) {
   const current = currentCard(card);
@@ -143,8 +149,12 @@ function printedLimitError(deck, addition) {
       const name = byId.get(card?.id)?.name;
       if (!printedLimits.has(name) || (addition && adding !== name)) continue;
       const count = (counts.get(name) ?? (addition ? 1 : 0)) + Number(card.qty ?? 1);
-      const limit = printedLimits.get(name);
-      if (count > limit) return name + ' is limited to ' + (limit === 1 ? 'one' : limit) + ' per deck.';
+      const override = siteCopyLimit(card, deck.personalities?.find(Boolean));
+      const limit = override ?? printedLimits.get(name);
+      if (count > limit) {
+        const extra = override === 3 ? ' (4 with Broly as your Main Personality)' : '';
+        return name + ' is limited to ' + (limit === 1 ? 'one' : limit) + ' per deck' + extra + '.';
+      }
       counts.set(name, count);
     }
   }

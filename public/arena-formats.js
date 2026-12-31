@@ -3,7 +3,7 @@ import {dragonBallKey} from './dragon-ball-effects.js';
 import {isPersonality} from './cards/card-types.js';
 import {cardRules, namedForPersonality} from './card-rules.js?v=20261230-arena-reports';
 import {personalityCharacter, personalityMetadata} from './cards/personality-identity.js';
-import {requiresFusion} from './decks/eligibility.js?v=20261228-regional-deck';
+import {requiresFusion, siteCopyLimit} from './decks/eligibility.js?v=20261231-deck-limits';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 export const formats = {
@@ -40,6 +40,8 @@ function copyLimit(card, mp) {
       throw new Error('Cell Jr. can only be an Ally when Cell is your Main Personality.');
     return ally === 'saibaimen' || ally.startsWith('cell jr.') ? 3 : 1;
   }
+  const override = siteCopyLimit(card, mp);
+  if (override !== undefined) return override;
   const printed = cardRules(card).match(/(?:^|[.!?]\s*)\(?limit (\d+) per deck\b(?: unless ([^.]+))?/i);
   const standard = namedForPersonality(mp, card) ? 4 : 3;
   if (!printed) return standard;
