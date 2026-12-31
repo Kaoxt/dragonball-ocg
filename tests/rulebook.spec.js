@@ -122,6 +122,32 @@ test('Expanded CRD opens all 89 PDF pages in the browser and also offers the sam
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('Expanded PDF toolbar centers page controls and keeps section and zoom controls visible',async({page})=>{
+  await page.goto('/rulebook/expanded/pdf/');
+  const tools=page.locator('#pdf-tools');
+  await expect(tools).toBeVisible();
+  await expect(page.getByLabel('Jump to section')).toHaveCSS('background-image',/chevron-down\.svg/);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,360,390,740,741,800,1280]){
+    await page.setViewportSize({width,height:860});
+    const layout=await tools.evaluate(toolbar=>{
+      const rect=selector=>toolbar.querySelector(selector).getBoundingClientRect();
+      const midY=selector=>{const r=rect(selector);return r.y+r.height/2;};
+      const all=['#pdf-prev','#pdf-page','#pdf-total','#pdf-next','#zoom-out','#zoom-fit','#zoom-in'];
+      if(innerWidth>740)all.push('#pdf-section');
+      const centers=all.map(midY);
+      const turn=rect('.pdf-turn'),zoom=rect('.pdf-zoom'),bar=toolbar.getBoundingClientRect();
+      return {deviation:Math.max(...centers)-Math.min(...centers),overflow:toolbar.scrollWidth-toolbar.clientWidth,
+        space:zoom.left-turn.right,center:turn.x+turn.width/2-(bar.x+bar.width/2),fit:rect('#zoom-fit').width};
+    });
+    expect(layout.deviation,'control alignment at '+width).toBeLessThan(1);
+    expect(layout.space).toBeGreaterThan(0);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    expect(layout.fit).toBeGreaterThan(0);
+    if(width>740)expect(Math.abs(layout.center)).toBeLessThan(1);
+  }
+});
+
 test('Expanded CRD distinguishes OCG and tournament changes and supports rulebook searches',async({page})=>{
   await page.goto('/rulebook/expanded/');
   await expect(page.locator('[data-section]')).toHaveCount(11);
