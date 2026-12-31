@@ -1,14 +1,10 @@
 // Only the comment thread is shared between the two views. Match details
-// stay in the admin dialog and out of the conversation and its notifications.
+// stay in the admin view and out of the conversation and its notifications.
 const date = new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'});
 function node(tag, text) {
   const element = document.createElement(tag);
   if (text !== undefined) element.textContent = text;
   return element;
-}
-function issueLabel(report) {
-  const label={open:'Open',in_progress:'In progress',fixed:'Fixed',closed:'Closed'}[report.issueStatus];
-  return report.topicId && label ? ' · '+label : '';
 }
 function timestamp(ms) {
   const time = node('time', date.format(ms));
@@ -110,72 +106,4 @@ export function showThread(host, id, thread, request, admin = false) {
       update();
     }
   };
-}
-
-async function myReports(query, options) {
-  const request = window.DragonNetwork?.fetch || fetch;
-  const response = await request('/api/arena-reports' + (query ? '?' + new URLSearchParams(query) : ''), {
-    credentials:'same-origin', cache:'no-store', ...options
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(result.error || 'Could not load your Arena reports.');
-  return result;
-}
-
-export async function showMyReports(host, id) {
-  const status = node('p','Loading…');
-  status.setAttribute('role','status');
-  host.replaceChildren(status);
-  if (id) {
-    const back = node('a','All Arena reports');
-    back.href = '#arena-reports';
-    host.prepend(back);
-    let detail;
-    try { detail = await myReports({id}); }
-    catch (error) { status.textContent = error.message; return; }
-    const {report, thread} = detail;
-    const comment = node('p', report.comment || 'No comment provided');
-    comment.dir = 'auto';
-    comment.className = 'report-original';
-    const conversation = node('div');
-    status.replaceWith(node('h3','Report #' + report.id + issueLabel(report)), timestamp(report.createdAt), comment, conversation);
-    if (report.topicId) {
-      const link=node('a','View public issue in Game Bugs and Issues');
-      link.href='/forums/topic/'+report.topicId;
-      conversation.before(link);
-    }
-    showThread(conversation, id, thread, myReports);
-    return;
-  }
-  const list = node('ul'), more = node('button','Load older reports');
-  more.type = 'button';
-  more.hidden = true;
-  host.prepend(list);
-  host.append(more);
-  let before;
-  async function loadPage() {
-    more.disabled = true;
-    status.textContent = 'Loading reports…';
-    try {
-      const {reports, nextBefore} = await myReports(before ? {before} : null);
-      for (const report of reports) {
-        const row = node('li'), link = node('a');
-        link.href = '#arena-reports/' + report.id;
-        link.append(node('b', 'Report #' + report.id + issueLabel(report)), timestamp(report.createdAt),
-          node('strong', report.comment || 'No comment provided'));
-        row.append(link);
-        list.append(row);
-      }
-      before = nextBefore;
-      more.textContent = 'Load older reports';
-      more.hidden = !before;
-      status.textContent = list.childElementCount ? '' : 'Reports you send while signed in will appear here.';
-    } catch (error) {
-      status.textContent = error.message;
-      more.hidden = false;
-      more.textContent = 'Try again';
-    } finally { more.disabled = false; }
-  }
-  more.onclick = loadPage;
-  await loadPage();
 }

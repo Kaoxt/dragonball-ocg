@@ -164,6 +164,21 @@ function refreshSummaries(db, board) {
   db.prepare("INSERT INTO auth_settings(key,value) VALUES(?,'complete')").bind(key).run();
 }
 
+// A shared issue may refer to reports from different players. Use authenticated
+// membership, never the topic author or a display name, to find a player's own
+// links. The reports API checks access again before returning any details.
+export function issueReportIds(db, topic, admin, memberId) {
+  if (topic.hidden || (!admin && !memberId)) return [];
+  // A forum-only issue can predate the first Arena report on this database.
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='arena_report_topics'").first()) return [];
+  const rows = db.prepare(`SELECT link.report_id FROM arena_report_topics link
+    JOIN arena_reports r ON r.id=link.report_id
+    WHERE link.topic_id=? AND ?=${visibleIssueForum} ${admin ? '' : 'AND r.reporter_id=?'}
+    ORDER BY link.report_id`)
+    .bind(topic.id,topic.category_id,...(admin ? [] : [memberId])).all().results;
+  return rows.map(row => row.report_id);
+}
+
 // The publisher can group duplicate reports. Only administrators get original
 // submissions in the opening post. Never join the private conversation, player
 // identity or match details, or copy the comment into the editable public body.

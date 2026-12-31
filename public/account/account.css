@@ -172,10 +172,12 @@ body .account-page #logout { flex:none;width:auto;min-height:40px;margin:0;paddi
 .settings-nav a {
  display:grid;place-items:center;flex:1 1 auto;min-width:0;text-align:center;text-decoration:none;
 }
-@media (max-width:700px) {
- .settings-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:799px) {
+ .settings-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .settings-nav a {grid-column:span 2}
+ .settings-nav a:nth-child(-n+2) {grid-column:span 3}
  html[data-site-variant=v3] body #account-content .settings-nav a { font-size:clamp(15px,3.72vw,1.15rem); }
- html[data-site-variant=v3] body #account-content .settings-nav a:nth-child(n+4) {
+ html[data-site-variant=v3] body #account-content .settings-nav a:nth-child(n+3) {
   font-size:clamp(12px,3.45vw,16px);min-height:44px;white-space:normal;
   background:#121316;padding:4px 2px;
  }
@@ -209,11 +211,11 @@ body .account-page .settings-identity p {margin:4px 0 0;color:#bcc4ca;font-size:
 }
 #account-content .settings-public:hover {background:#e1173f}
 .settings-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.settings-shortcuts:has(a:last-child:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.settings-shortcuts a:last-child:nth-child(odd) {grid-column:1/-1}
 #account-content .settings-shortcuts a {padding:18px var(--inset);min-height:64px}
 #account-content .settings-shortcuts a:hover {background:#ffffff0b}
-.settings-shortcuts a:nth-child(even), .settings-shortcuts a:last-child:nth-child(3) {border-left:var(--line)}
-.settings-shortcuts:has(a:nth-child(4)) a:nth-child(n+3) {border-top:var(--line)}
+.settings-shortcuts a:nth-child(even) {border-left:var(--line)}
+.settings-shortcuts a:nth-child(n+3) {border-top:var(--line)}
 .settings-shortcuts svg {flex:none;color:#d5d8e0}
 .settings-shortcuts svg:last-child {margin-left:auto;width:16px;color:#ff5573}
 #account-content .settings-cover {display:inline-block;margin-bottom:18px;color:white;font-size:14px;text-underline-offset:4px}

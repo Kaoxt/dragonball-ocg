@@ -2267,7 +2267,7 @@ test('private Arena report replies notify both sides, keep logs admin-only and s
   assert.equal((await inbox('other')).unreadCount,0);
   const first=await inbox('player'),alert=first.notifications[0];
   assert.equal(first.unreadCount,1);
-  assert.equal(alert.url,'/account/#arena-reports/'+id);
+  assert.equal(alert.url,'/forums/#game-issues?reports=mine&report='+id);
   assert.equal(alert.reason,'report-update');
   assert.doesNotMatch(JSON.stringify(first),/Fixed|Opponent stayed|Private/);
   assert.equal((await forum('player',null,{view:'alerts'})).data.notifications,1);
@@ -2281,7 +2281,7 @@ test('private Arena report replies notify both sides, keep logs admin-only and s
   assert.equal(response.thread.comments[1].author,'Changed name');
   assert.equal(response.thread.comments[1].isAdmin,false);
   const reply=(await inbox('staff')).notifications[0];
-  assert.equal(reply.url,'/admin/#arena-reports/'+id);
+  assert.equal(reply.url,'/forums/#game-issues?reports=admin&report='+id);
   assert.equal(reply.reason,'report-reply');
   assert.equal((await inbox('other')).unreadCount,0);
   assert.equal((await request('staff',manage)).thread.comments.length,2);
@@ -2365,10 +2365,12 @@ test('Arena reports publish only the consented issue and link forum status to pr
   for (const viewer of ['player','other','staff']) {
     const topic=(await forum(viewer,null,{view:'topic',id:topicId})).data.topic;
     assert.equal(topic.body,initial.body);
+    assert.deepEqual(topic.my_report_ids,viewer==='player'?[created.id]:undefined);
+    assert.deepEqual(topic.admin_report_ids,viewer==='staff'?[created.id]:undefined);
     assert.doesNotMatch(JSON.stringify(topic),/Private|Do not publish|reporter_id/);
   }
   assert.equal((await forum('staff',null,{view:'topic',id:topicId})).data.topic.admin_report_comments,undefined);
-  assert.doesNotMatch(JSON.stringify(initial),/Private|Do not publish|reporter_id/);
+  assert.doesNotMatch(JSON.stringify(initial),/Private|Do not publish|reporter_id|report_ids/);
   assert.equal(initial.issue_status,'open');
   assert.equal((await list()).topics.find(t=>t.id===topicId).issue_status,'open');
   const command={action:'issueStatus',topicId,status:'in_progress'};
@@ -2393,6 +2395,11 @@ test('Arena reports publish only the consented issue and link forum status to pr
 
   const manual=(await forum('player',{...topic,categoryId:board.id})).data.id;
   assert.equal((await list()).topics.find(t=>t.id===manual).issue_status,'open');
+  for(const viewer of ['staff','player']){
+    const manualTopic=await forum(viewer,null,{view:'topic',id:manual});
+    assert.equal(manualTopic.status,200);
+    assert.doesNotMatch(JSON.stringify(manualTopic.data),/report_ids|admin_report_comments/);
+  }
   for(const status of ['fixed','closed','open']) {
     assert.equal((await forum('staff',{...command,topicId:manual,status})).status,200);
     assert.equal((await forum(null,null,{view:'topic',id:manual})).data.topic.issue_status,status);
@@ -2516,27 +2523,70 @@ test('only admins see the linked initial comments inside anonymous issue posts',
   const expected=[{id,comment},{id:extra.id,comment:''}];
   const post=await read('staff');
   assert.deepEqual(post.admin_report_comments,expected);
+  assert.deepEqual(post.admin_report_ids,[id,extra.id]);
+  assert.equal(post.my_report_ids,undefined);
   assert.equal(post.body,original.body);
   assert.doesNotMatch(JSON.stringify(post),/Secret follow-up|Private log|Private player|Private error|Private match|reporter_id/);
   assert.doesNotMatch(JSON.stringify(original),/Private|Secret/);
   for(const name of ['guest','player','other']){
     const data=await forum(name,null,{...view,admin:1});
     assert.equal(data.status,200);
-    assert.doesNotMatch(JSON.stringify(data.data),/admin_report_comments|Private|Secret/);
+    assert.deepEqual(data.data.topic.my_report_ids,name==='player'?[id]:undefined);
+    assert.doesNotMatch(JSON.stringify(data.data),/admin_report_ids|admin_report_comments|Private|Secret/);
   }
   db.prepare("UPDATE auth_accounts SET role='moderator' WHERE username='other'").run();
   const moderator=await forum('other',null,view);
   assert.equal(moderator.data.isStaff,true);
-  assert.doesNotMatch(JSON.stringify(moderator.data),/admin_report_comments|Private|Secret/);
+  assert.doesNotMatch(JSON.stringify(moderator.data),/report_ids|admin_report_comments|Private|Secret/);
+  assert.equal((await request('other',admin+'?id='+id)).status,403);
   for(const params of [{...view,after:0},{view:'list',category:original.category_id},{view:'categories'}]){
-    const data=await forum('staff',null,params);
-    assert.equal(data.status,200);
-    assert.doesNotMatch(JSON.stringify(data.data),/admin_report_comments|Private|Secret/);
+    for(const viewer of ['staff','player']){
+      const data=await forum(viewer,null,params);
+      assert.equal(data.status,200);
+      assert.doesNotMatch(JSON.stringify(data.data),/report_ids|admin_report_comments|Private|Secret/);
+    }
   }
   assert.equal((await forum('staff',{action:'issueStatus',topicId,status:'closed'})).status,200);
   assert.deepEqual((await read('staff')).admin_report_comments,expected);
   db.prepare('UPDATE forum_topics SET category_id=1 WHERE id=?').bind(topicId).run();
   assert.equal((await read('staff')).admin_report_comments,undefined);
+  assert.equal((await read('staff')).admin_report_ids,undefined);
+  assert.equal((await read('player')).my_report_ids,undefined);
+});
+
+test('grouped issues link each signed-in reporter to just their own reports and honor topic visibility',async()=>{
+  const {db,request,payload,reports,admin,forum}=await reportFixture();
+  arenaReportsSchema(db);
+  const {id,topicId}=await request('player',reports,payload);
+  const other=await request('other',reports,payload);
+  const ids=[id,other.id];
+  const group=db.prepare('UPDATE arena_report_topics SET topic_id=? WHERE report_id=?');
+  group.bind(topicId,other.id).run();
+  // The comment preview is capped, but all reports must be selectable.
+  for(let i=0;i<20;i++){
+    const report=await request('guest',reports,payload);
+    ids.push(report.id);
+    group.bind(topicId,report.id).run();
+  }
+  const read=async who=>forum(who,null,{view:'topic',id:topicId,reports:'admin',report:other.id});
+  const post=(await read('staff')).data.topic;
+  assert.equal(post.admin_report_comments.length,20);
+  assert.deepEqual(post.admin_report_ids,ids);
+  assert.deepEqual((await read('player')).data.topic.my_report_ids,[id]);
+  assert.deepEqual((await read('other')).data.topic.my_report_ids,[other.id]);
+  assert.equal((await request('player',reports+'?id='+other.id)).status,404);
+  assert.equal((await request('player',admin+'?id='+id)).status,403);
+  const board=db.prepare('SELECT id,parent_id FROM forum_categories WHERE id=?').bind(post.category_id).first();
+  for(const category of [board.id,board.parent_id]){
+    db.prepare('UPDATE forum_categories SET archived=1 WHERE id=?').bind(category).run();
+    assert.equal((await read('staff')).data.topic.admin_report_ids,undefined);
+    assert.equal((await read('player')).data.topic.my_report_ids,undefined);
+    db.prepare('UPDATE forum_categories SET archived=0 WHERE id=?').bind(category).run();
+  }
+  db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(topicId).run();
+  assert.equal((await read('staff')).data.topic.admin_report_ids,undefined);
+  assert.equal((await read('player')).status,404);
+  assert.equal((await request('staff',admin+'?id='+id)).report.topicId,null);
 });
 
 test('Everyone can read the upgraded issue descriptions without exposing private reports or overwriting moderation',async()=>{

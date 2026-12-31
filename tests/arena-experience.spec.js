@@ -214,6 +214,17 @@ for(const win of [true,false])test(`match ${win?'victory':'defeat'} opens celebr
  await page.reload();await expect(result.locator('.results-details')).toBeVisible();
 });
 
+async function issueBoard(page,admin=true){
+ const categories=[{id:5,section_id:1,name:'Feedback and Suggestions'},
+  {id:17,section_id:1,parent_id:5,is_issue_forum:1,name:'Game Bugs and Issues'}];
+ const board={categories,sections:[{id:1,name:'Community'}],authenticated:true,isAdmin:admin,canPost:true,postingOpen:true,
+  topics:[],total:0,page:1,pageSize:25,totalPages:1};
+ await page.route('**/api/forum?*',route=>{
+  const view=new URL(route.request().url()).searchParams.get('view');
+  return ['categories','list'].includes(view)?route.fulfill({json:board}):route.fallback();
+ });
+}
+
 test('Arena reports are admin-only and export the selected match with comments and its battle log',async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -229,11 +240,7 @@ test('Arena reports are admin-only and export the selected match with comments a
    log:[{at:timestamp-2000,text:'Player one entered Combat.'},{at:timestamp-1000,text:'Player one used Red Energy Disk.'}],
    lastError:'The attack changed.'};
  const requests=[];
- await page.route('**/api/forum',route=>{
-   expect(route.request().postDataJSON()).toEqual({action:'issueStatus',topicId:86,status:'fixed'});
-   report.issueStatus=summary.issueStatus='fixed';
-   return route.fulfill({json:{ok:true,topicId:86,issueStatus:'fixed'}});
- });
+ await issueBoard(page);
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'test-account',displayName:'Administrator',isAdmin}}}));
  await page.route('**/api/admin/uploads',route=>route.fulfill({json:{storageReady:true,files:[]}}));
  await page.route('**/api/admin/arena-reports*',route=>{
@@ -246,17 +253,30 @@ test('Arena reports are admin-only and export the selected match with comments a
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedReport=text;}}}));
  await page.goto('/admin/#arena-reports');
  await expect(page.locator('#admin-account')).toBeVisible();
- await expect(page.locator('#arena-reports')).toBeHidden();
+ await expect(page.locator('#arena-reports')).toHaveCount(0);
  expect(requests).toHaveLength(0);
  isAdmin=true;
- await page.reload();
+ await page.goto('/admin/');
+ const current=page.locator('.admin-tabs [aria-current=page]');
+ for(const width of [390,320,800]){
+  await page.setViewportSize({width,height:844});
+  await expect(current).toHaveId('uploads-tab');
+  await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
+  await expect(page.locator('.admin-tabs a')).toHaveCount(5);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('.admin-tabs a[href="/forums/#game-issues"]').click();
+ await page.getByRole('button',{name:'Report history'}).click();
+ await expect(page).toHaveURL(/#list\?category=17$/);
  const list=page.locator('#arena-report-list button[data-report-id]');
  await expect(list).toHaveCount(1);
  await page.locator('#more-reports').click();
  await expect(list).toHaveCount(2);
  await expect(page.locator('#more-reports')).toBeHidden();
  await page.locator('#arena-report-list button[data-report-id="42"]').click();
- const dialog=page.locator('#report-dialog');
+ const dialog=page.locator('#arena-details-dialog');
  await expect(dialog).toBeVisible();
  await expect(dialog.locator('#report-comment')).toContainText(summary.comment);
  await expect(page.locator('[data-test-markup]')).toHaveCount(0);
@@ -266,30 +286,15 @@ test('Arena reports are admin-only and export the selected match with comments a
  await expect(dialog.locator('#report-log li').last()).toContainText(report.log[1].text);
  await dialog.screenshot({path:testInfo.outputPath('arena-report-mobile.png'),animations:'disabled'});
  await expect(dialog.locator('#report-issue-link')).toHaveAttribute('href','/forums/topic/86');
- await expect(dialog.locator('#report-issue-save')).toBeDisabled();
- await dialog.locator('#report-issue-status').selectOption('fixed');
- await dialog.locator('#report-issue-save').click();
- await expect(dialog.locator('#report-issue-notice')).toContainText('Status updated');
- await expect(list.first().locator('.report-issue-label')).toHaveText('Fixed');
  await page.locator('#copy-report').click();
  await expect.poll(()=>page.evaluate(()=>JSON.parse(window.copiedReport||'null'))).toEqual(report);
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download-report').click()]);
  expect(JSON.parse(readFileSync(await download.path(),'utf8'))).toEqual(report);
  await page.locator('#close-report').click();
  await expect(dialog).toBeHidden();
- await page.locator('#refresh-reports').click();
+ await page.goto('/admin/#arena-reports');
  await expect(list).toHaveCount(1);
- const current=page.locator('.admin-tabs [aria-current=page]');
- for(const [width,tab] of [[390,'arena-reports-tab'],[320,'uploads-tab'],[800,'arena-reports-tab']]){
-  await page.setViewportSize({width,height:844});
-  await page.locator('#'+tab).click();
-  await expect(current).toHaveId(tab);
-  await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
-  await expect(page.locator('.admin-tabs a')).toHaveCount(5);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- }
- await expect(list).toHaveCount(1);
+ await expect(page).toHaveURL(/#list\?category=17$/);
 });
 
 test('admin can confirm a legacy Arena reporter, reply privately and keep the diagnostic export separate',async({page},testInfo)=>{
@@ -310,8 +315,9 @@ test('admin can confirm a legacy Arena reporter, reply privately and keep the di
   }
   return route.fulfill({json:{report,thread}});
  });
+ await issueBoard(page);
  await page.goto('/admin/#arena-reports/3');
- const dialog=page.locator('#report-dialog');
+ const dialog=page.locator('#arena-details-dialog');
  const send=dialog.getByRole('button',{name:'Send reply'});
  await dialog.getByLabel('Your reply').fill('  Fixed! Please try again.  ');
  await expect(send).toBeDisabled();
@@ -326,7 +332,7 @@ test('admin can confirm a legacy Arena reporter, reply privately and keep the di
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download-report').click()]);
  expect(JSON.parse(readFileSync(await download.path(),'utf8'))).toEqual(report);
  await page.locator('#close-report').click();
- await expect(page).toHaveURL(/#arena-reports$/);
+ await expect(page).toHaveURL(/#list\?category=17$/);
  await expect(page.locator('.report-thread')).toHaveCount(0);
 });
 
@@ -335,7 +341,7 @@ test('reporter follows a notification, replies to admins and can return from the
  const createdAt=Date.UTC(2026,11,29),report={id:3,comment:'Opponent stayed at level 3.',createdAt,topicId:44,issueStatus:'in_progress'};
  const thread={comments:[{id:1,author:'Admin',isAdmin:true,body:'Fixed <b data-untrusted>today</b>.',createdAt}],
    nextBefore:null,canReply:true,recipient:'Tester',candidate:null};
- const notification={id:11,reason:'report-update',actor:{author:'Admin'},url:'/account/#arena-reports/3',topicTitle:'Arena report #3'};
+ const notification={id:11,reason:'report-update',actor:{author:'Admin'},url:'/forums/#game-issues?reports=mine&report=3',topicTitle:'Arena report #3'};
  const sent=[],reads=[];
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'player',username:'tester',displayName:'Tester'}}}));
  await page.route('**/api/forum*',route=>{
@@ -352,11 +358,12 @@ test('reporter follows a notification, replies to admins and can return from the
   }
   return route.fulfill({json:{report,thread}});
  });
+ await issueBoard(page,false);
  await page.goto('/account/#notifications');
  await page.getByRole('link',{name:'Admin replied to Arena report #3'}).click();
- await expect(page).toHaveURL(/#arena-reports\/3$/);
+ await expect(page).toHaveURL(/#list\?category=17$/);
  expect(reads).toEqual([{action:'notificationsRead',ids:[11]}]);
- const reports=page.locator('#my-reports'),reply=reports.getByLabel('Your reply'),send=reports.getByRole('button',{name:'Send reply'});
+ const reports=page.locator('#arena-details-dialog'),reply=reports.getByLabel('Your reply'),send=reports.getByRole('button',{name:'Send reply'});
  await expect(reports.getByRole('link',{name:/View public issue/})).toHaveAttribute('href','/forums/topic/44');
  await expect(reports).toContainText('In progress');
  await expect(reports.locator('.report-thread li')).toContainText(thread.comments[0].body);
@@ -371,11 +378,11 @@ test('reporter follows a notification, replies to admins and can return from the
  await expect(reply).toHaveValue('');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:testInfo.outputPath('player-arena-reply.png'),fullPage:true,animations:'disabled'});
- await reports.getByRole('link',{name:'All Arena reports'}).click();
- await reports.getByRole('link',{name:/Report #3/}).click();
+ await reports.getByRole('button',{name:'All reports'}).click();
+ await reports.locator('button[data-report-id="3"]').click();
  await expect(reports).toContainText('Working now.');
  await page.evaluate(()=>window.dispatchEvent(new Event('dragon:auth-signed-out')));
- await expect(page.locator('#my-reports')).toHaveCount(0);
+ await expect(page.locator('#arena-details-dialog')).toHaveCount(0);
 });
 
 test('report conversations page older comments and cannot leak late replies into a guest report',async({page})=>{
@@ -397,6 +404,7 @@ test('report conversations page older comments and cannot leak late replies into
   if(request.method()==='POST'){pending=route;return;}
   return route.fulfill({json:{report,thread}});
  });
+ await issueBoard(page);
  await page.goto('/admin/#arena-reports/3');
  await page.getByRole('button',{name:'Load earlier comments'}).click();
  await expect(page.locator('.report-thread li p')).toHaveText(['First','Second']);
@@ -404,9 +412,10 @@ test('report conversations page older comments and cannot leak late replies into
  await page.getByRole('button',{name:'Send reply'}).click();
  await expect.poll(()=>!!pending).toBe(true);
  await page.locator('#close-report').click();
+ await page.locator('#report-history').click();
  await page.locator('[data-report-id="2"]').click();
  await expect(page.locator('.thread-audience')).toContainText('Replies are unavailable');
  await pending.fulfill({json:{thread:{comments:[{author:'Staff',body:'Private reply',createdAt}],canReply:true,recipient:'Tester'}}});
  await expect(page.locator('.report-thread textarea')).toBeHidden();
- await expect(page.locator('#report-dialog')).not.toContainText('Private reply');
+ await expect(page.locator('#arena-details-dialog')).not.toContainText('Private reply');
 });

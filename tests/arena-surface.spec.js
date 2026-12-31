@@ -52,9 +52,9 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await settings.click();
   await expect(page).toHaveURL(/\/account\/(?:#overview)?$/);
   const nav=page.getByRole('navigation',{name:'Account settings'});
-  await page.route('**/api/arena-reports',route=>route.fulfill({json:{reports:[],nextBefore:null}}));
-  await expect(nav.getByRole('link')).toHaveCount(6);
-  for(const [id,label] of [['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],['password','Password'],['arena-reports','Arena reports'],['notifications','Notifications']]){
+  await expect(nav.getByRole('link')).toHaveCount(5);
+  await expect(page.getByRole('link',{name:'Game Bugs and Issues'})).toHaveAttribute('href','/forums/#game-issues');
+  for(const [id,label] of [['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],['password','Password'],['notifications','Notifications']]){
     if(id!=='overview')await nav.getByRole('link',{name:label,exact:true}).click();
     const current=nav.locator('[aria-current=page]');
     await expect(current).toHaveText(label);
@@ -78,8 +78,8 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   const admin=page.getByRole('navigation',{name:'Admin tools'});
   await expect(admin).toBeVisible();
   const adminStyle=await admin.evaluate(tabStyle);
-  // Settings has three tabs in its first mobile row, Admin has two.
-  expect(settingsStyle).toEqual({...adminStyle,sizes:[adminStyle.sizes[0],...adminStyle.sizes]});
+  await expect(admin.getByRole('link',{name:'Game Bugs and Issues'})).toHaveAttribute('href','/forums/#game-issues');
+  expect(settingsStyle).toEqual(adminStyle);
 });
 
 for(const viewport of [{width:320,height:740},{width:390,height:844},{width:440,height:858},{width:844,height:390},{width:1440,height:900}])
@@ -1603,7 +1603,7 @@ for(const width of [390,1440])test(`account menu username opens a public preview
   await page.route('**/api/forum?**',r=>r.fulfill({json:{authenticated:true,myMemberId:user.memberId,member,activity:[]}}));
   await page.goto('/account/');
   await expect(page.locator('#overview .settings-public')).toHaveAttribute('href','/forums/#member/member-id?preview=1');
-  await expect(page.locator('#overview .settings-shortcuts a')).toHaveCount(4);
+  await expect(page.locator('#overview .settings-shortcuts a')).toHaveCount(5);
   await page.locator(width===390?'#nav-toggle':'summary#account-nav').click();
   await page.locator('.account-menu-profile').click();
   await expect(page.locator('.profile-name h1')).toHaveText('Player');

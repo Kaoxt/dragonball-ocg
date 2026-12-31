@@ -115,6 +115,31 @@
   });
   const removable=(post,d)=>d.isAdmin;
   const deleteButton=(post,d,kind)=>removable(post,d)?`<button type="button" class="forum-delete" data-delete="${kind}" data-id="${post.id}">Delete</button>`:'';
+  let arenaReports;
+  const reportTools=()=>import('./arena-reports.js?v='+encodeURIComponent(pageKey||'issues'));
+  function openReports(options){
+    // Use the original click's user activation for clipboard and downloads.
+    if(arenaReports)return arenaReports.openArenaReports(options);
+    const current=version;
+    reportTools().then(module=>{
+      if(current!==version)return;
+      arenaReports=module;
+      module.openArenaReports(options);
+    }).catch(()=>{if(current===version)$('forum-error').textContent='Unable to load report tools. Please try again.';});
+  }
+  function reportIds(d){
+    if(!d.authenticated||newsPage||!d.topic?.issue_status)return [];
+    const ids=d.isAdmin?d.topic.admin_report_ids:d.topic.my_report_ids;
+    return Array.isArray(ids)?ids.filter(id=>Number.isSafeInteger(id)&&id>0):[];
+  }
+  function reportActions(d){
+    if(!reportIds(d).length)return '';
+    return `<div class="forum-report-tools" data-nosnippet>
+      <button type="button" data-arena-action="details" aria-haspopup="dialog">${d.isAdmin?'Match details':'My report'}</button>
+      ${d.isAdmin?`<button type="button" data-arena-action="copy">Copy report</button>
+      <button type="button" data-arena-action="download">Download JSON</button>`:''}
+    </div>`;
+  }
   const postActions=(post,d,kind)=>{
     if(newsPage && kind==='topic')return '';
     const report=d.canPost&&!d.topic.hidden&&!post.hidden?`<button type="button" data-report="${kind}" data-id="${post.id}">Report</button>`:'';
@@ -126,13 +151,18 @@
       manage+=deleteButton(post,d,kind);
     }
     return `<details class="forum-post-actions"><summary aria-label="Post actions" title="Post actions"><span class="forum-action-icon" aria-hidden="true"></span></summary>
-      <div class="forum-action-menu" role="group" aria-label="Post actions">${report}<button type="button" data-share="${kind}" data-id="${post.id}">Share this post</button>${edit}${manage}</div></details>`;
+      <div class="forum-action-menu" role="group" aria-label="Post actions">${kind==='topic'?reportActions(d):''}${report}<button type="button" data-share="${kind}" data-id="${post.id}">Share this post</button>${edit}${manage}</div></details>`;
   };
   const menuSelector='.forum-post-actions, .forum-sort';
   function closeMenus(except=null){root.querySelectorAll(menuSelector).forEach(menu=>{if(menu.open&&menu!==except)menu.open=false;});}
   document.addEventListener('click',event=>{
     const menu=event.target.closest(menuSelector);
     closeMenus(menu);
+    if(menu&&event.target.closest('summary')&&menu.querySelector('.forum-report-tools')){
+      requestAnimationFrame(()=>{
+        if(menu.open)menu.querySelector('.forum-action-menu').scrollIntoView({block:'nearest'});
+      });
+    }
     if(menu&&event.target.closest('button')){menu.open=false;if(menu.contains(document.activeElement))menu.querySelector('summary').focus();}
   });
   root.addEventListener('keydown',event=>{
@@ -158,7 +188,7 @@
       </div>
       ${comments.map(({id,comment})=>`<div class="forum-player-comment">
         <p>${typeof comment==='string'&&comment.trim()?esc(comment):'No comment provided'}</p>
-        <a href="/admin/#arena-reports/${id}">Report #${id}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+        ${topic.admin_report_ids?.includes(id)?`<button type="button" data-report-ref="${id}" aria-haspopup="dialog">Report #${id}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>`:''}
       </div>`).join('')}
       ${topic.can_edit?`<div class="forum-comment-publish">
         <span id="forum-public-help">Summarize the issue for everyone in the description below. Leave out names and private details.</span>
@@ -313,7 +343,9 @@
     const statusFilter=category?.is_issue_forum
       ? '<select id="issue-filter" aria-label="Filter by issue status"><option value="">All statuses</option>'+
         Object.entries(issueStatuses).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')+'</select>' : '';
-    const newTopic=statusFilter+(statusFilter?issueCount(d):'')+newTopicButton(d,category);
+    const historyButton=statusFilter&&d.authenticated
+      ? `<button type="button" id="report-history" aria-haspopup="dialog">${d.isAdmin?'Report history':'My reports'}</button>`:'';
+    const newTopic=statusFilter+(statusFilter?issueCount(d):'')+historyButton+newTopicButton(d,category);
     const followCategory=category?followButton('category',d,d.categoryFollow||{}):'';
     return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row"><h2>${esc(title)}</h2>${category?followCategory:newTopic}</div>${description?`<p>${esc(description)}</p>`:''}${category?`${subforums(d.categories,category.id)}<div class="forum-category-follow-row">${newTopic}</div>`:''}</header>`;
   }
@@ -527,6 +559,8 @@
     root.innerHTML=`${forumNavigation(d,category,category?'':title)}${forumHeader(d,category,title,d.followingView?'Topics you follow, including topics in followed forums.':category?.description||'The latest conversations from every category.')}${d.authenticated&&note(d)?`<p class="issue-note">${note(d)}</p>`:''}${params.get('q')?`<p class="issue-note">Search results for “${esc(params.get('q'))}”</p>`:''}
       <div id="forum-list" class="issue-results forum-topic-list">${toolbar}${topics}</div>${pages}`;
     if(category?.is_issue_forum){
+      const historyButton=$('report-history');
+      if(historyButton)historyButton.onclick=()=>openReports({admin:d.isAdmin,action:'list',trigger:historyButton});
       const filter=$('issue-filter');
       filter.value=params.get('issue')||'';
       filter.onchange=()=>{
@@ -669,6 +703,18 @@
       }).catch(()=>{}); // The plain link still works if the enhanced list cannot load.
     }
     if(t.issue_status&&($('issue-status')||$('issue-reopen')))bindIssueStatus(t);
+    if(t.issue_status&&!newsPage){
+      const ids=reportIds(d);
+      if(ids.length)reportTools().then(module=>{arenaReports=module;}).catch(()=>{});
+      root.querySelectorAll('[data-arena-action],[data-report-ref]').forEach(button=>{
+        button.onclick=()=>{
+          const id=Number(button.dataset.reportRef);
+          const trigger=button.closest('details')?.querySelector('summary')||button;
+          openReports({admin:d.isAdmin,ids:id?[id]:ids,comments:t.admin_report_comments,
+            action:button.dataset.arenaAction||'details',topicId:t.id,trigger});
+        };
+      });
+    }
     if($('manage-topic-toggle'))$('manage-topic-toggle').onclick=()=>{const panel=$('topic-management');panel.hidden=!panel.hidden;$('manage-topic-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
     if($('jump-to-reply'))$('jump-to-reply').onclick=e=>{e.preventDefault();$('reply-form').scrollIntoView({block:'center',behavior:'smooth'});$('reply-form').querySelector('textarea').focus();};
     bindPost($('moderate-topic'),f=>({action:'topicModerate',id:t.id,categoryId:f.categoryId,pinned:f.pinned==='on',locked:f.locked==='on',hidden:f.hidden==='on'}),load);
@@ -947,6 +993,7 @@
     });
   }
   async function load(){
+    arenaReports?.closeArenaReports();
     document.getElementById('profile-avatar-dialog')?.close?.();
     document.getElementById('profile-edit-dialog')?.close?.();
     document.getElementById('profile-cover-dialog')?.close?.();
@@ -957,7 +1004,7 @@
     const current=++version;
     if(!newsPage)document.querySelectorAll?.('#forum-share-sheet[open],#forum-follow-dialog[open],#deck-card-lightbox[open]').forEach(dialog=>dialog.close());
     $('forum-error').textContent='';
-    const {view,key,params}=readRoute(location);
+    let {view,key,params}=readRoute(location);
     if(view!=='topic' && view!=='archive')updatePreview(null);
     const busyRegion=newsHome && !view && newsHome.isConnected ? newsHome.querySelector('.latest-track') : root;
     root.removeAttribute('aria-busy');
@@ -968,6 +1015,39 @@
       if(newsPage)document.body.classList.toggle('news-detail-page',view==='topic'||view==='archive');
     };
     try{
+      // Resolve the seeded board even if renamed. Private threads can outlive their public topic.
+      if(!newsPage&&view==='game-issues'){
+        const overview=await api({view:'categories'});
+        if(current!==version)return;
+        const board=overview.categories.find(c=>c.is_issue_forum&&!c.archived&&
+          !overview.categories.some(parent=>parent.id===c.parent_id&&parent.archived));
+        const scope=params.get('reports'),report=params.get('report');
+        const admin=scope==='admin',requested=admin||scope==='mine';
+        if(requested&&!overview.authenticated){
+          location.replace('/account/?next='+encodeURIComponent(location.pathname+location.hash));
+          return;
+        }
+        let data=overview;
+        if(board){
+          view='list';
+          params=new URLSearchParams({category:board.id});
+          data=await api({view,category:board.id});
+          if(current!==version)return;
+          applyLayout();listView(data,params);
+          document.title=board.name+' | Forums | Dragon Ball OCG';
+        }else{
+          applyLayout();categoriesView(data);
+          $('forum-error').textContent='The Game Bugs and Issues forum is currently unavailable.';
+        }
+        history.replaceState(null,'',board?'#list?'+params:pagePath);
+        lastRoute=location.href;
+        if(requested){
+          if(admin&&!data.isAdmin){$('forum-error').textContent='Administrator access required.';return;}
+          const ids=/^[1-9]\d{0,14}$/.test(report)?[Number(report)]:[];
+          openReports({admin,ids,action:ids.length?'details':'list',trigger:$('report-history')});
+        }
+        return;
+      }
       if(!newsPage&&view==='search'){
         const search=await import('./search.js?v='+encodeURIComponent(pageKey || 'community'));
         if(current!==version)return;
@@ -1066,6 +1146,8 @@
   window.addEventListener('hashchange',locationChanged);window.addEventListener('popstate',locationChanged);
   function accountChanged(){
     $('forum-player-comments')?.remove();
+    root.querySelector('.forum-report-tools')?.remove();
+    $('report-history')?.remove();
     $('messenger')?.remove();
     $('notification-center')?.remove();
     load();

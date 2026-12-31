@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 
 const general = {id:1, section_id:1, name:'Feedback and Suggestions'};
 const bugs = {id:13, section_id:1, parent_id:1, name:'Game Bugs and Issues', is_issue_forum:1};
@@ -8,9 +9,10 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
   const author = {author:'Player', member_id:'player', created_at:'2026-12-30T12:00:00Z'};
   const topic = {...author, id:32, title:'Combat paused unexpectedly', body,
     category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:canEdit,
-    admin_report_comments:comments,
+    admin_report_comments:comments,admin_report_ids:comments?.map(row=>row.id),
     can_reply:signedIn&&!locked,can_reopen:signedIn&&!locked&&['closed','fixed'].includes(status)};
   const actions=[];
+  await page.route('**/forums/topic/*',route=>route.fulfill({contentType:'text/html',body:readFileSync(new URL('../public/forums/index.html',import.meta.url))}));
   await page.route('**/api/auth/session', route=>route.fulfill({json:{user:null}}));
   await page.route('**/api/forum?*', route=>{
     const req=route.request();
@@ -128,7 +130,7 @@ test('Arena comments stay private when an admin edits, shares or quotes the publ
   await expect(panel.locator('p')).toHaveText([comment,'No comment provided']);
   expect(await panel.locator('p').first().innerText()).toBe(comment);
   await expect(panel.locator('p :is(img,strong,a)')).toHaveCount(0);
-  for(const id of [42,43])await expect(panel.getByRole('link',{name:'Report #'+id})).toHaveAttribute('href','/admin/#arena-reports/'+id);
+  for(const id of [42,43])await expect(panel.getByRole('button',{name:'Report #'+id})).toHaveAttribute('data-report-ref',String(id));
   await expect(post.locator('#forum-player-comments + .forum-rich')).toHaveText('The game paused.');
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content','The game paused.');
   await page.setViewportSize({width:320,height:700});
@@ -205,7 +207,7 @@ test('only admins viewing a linked issue see player comments',async({page})=>{
     await forum(page,settings);
     await page.reload();
     await expect(page.locator('#topic-32 .forum-rich')).toHaveText('The game paused.');
-    await expect(page.locator('#forum-player-comments')).toHaveCount(0);
+    await expect(page.locator('#forum-player-comments, [data-arena-action]')).toHaveCount(0);
     await expect(page.locator('#forum-content')).not.toContainText('PrivateDetail');
   }
 });
@@ -318,4 +320,50 @@ test('the bug form is restricted to the designated category and signed-in poster
   await page.reload();
   await expect(page.getByRole('link',{name:'Sign in to report a bug'})).toHaveAttribute('href',/next=.*category%3D13/);
   await expect(page.locator('#new-topic-form')).toHaveCount(0);
+});
+
+for(const grouped of [false,true])test('opening post exports only the selected Arena report '+(grouped?'from grouped matches':'directly'),async({page})=>{
+  await page.setViewportSize({width:grouped?1280:390,height:800});
+  const comments=[{id:42,comment:'Test issue'}];
+  if(grouped)comments.unshift({id:41,comment:'Different match'});
+  const report={...comments.at(-1),topicId:32,createdAt:Date.UTC(2026,11,30),mode:'practice',format:'z',
+    matchId:'selected',turnNumber:15,phase:'Combat',version:269,status:'playing',seat:0,
+    players:[],log:[{at:Date.UTC(2026,11,30),text:'A battle event'}]};
+  const thread={comments:[{createdAt:report.createdAt,author:'Admin',body:'Private conversation text'}]};
+  await forum(page,{admin:true,comments});
+  const requests=[];
+  await page.route('**/api/admin/arena-reports*',route=>{
+    requests.push(new URL(route.request().url()).searchParams.get('id'));
+    return route.fulfill({json:{report,thread}});
+  });
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.reportCopy=text;}}}));
+  await page.goto('/forums/#topic/32');
+  const menu=page.locator('#topic-32 .forum-post-actions');
+  const open=async name=>{
+    await menu.locator('summary').click();
+    await menu.getByRole('button',{name,exact:true}).click();
+    if(grouped){
+      await expect(page.locator('#arena-report-list button')).toHaveCount(2);
+      await page.locator('[data-report-id="42"]').click();
+    }
+  };
+  await expect(menu).toBeVisible();
+  expect(requests).toEqual([]);
+  await open('Copy report');
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(window.reportCopy||'null'))).toEqual(report);
+  const download=page.waitForEvent('download');
+  await open('Download JSON');
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('arena-report-42.json');
+  expect(JSON.parse(readFileSync(await file.path(),'utf8'))).toEqual(report);
+  await open('Match details');
+  const dialog=page.locator('#arena-details-dialog');
+  await expect(dialog.locator('#report-match')).toContainText('selected');
+  await expect(dialog.locator('#report-log')).toContainText('A battle event');
+  await expect(dialog.locator('.report-thread')).toContainText('Private conversation text');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(requests).toEqual(['42','42','42']);
+  await expect(page.locator('#topic-32 .forum-rich')).not.toContainText('Private conversation text');
+  await expect(page).toHaveURL(/\/forums\/topic\/32$/);
 });

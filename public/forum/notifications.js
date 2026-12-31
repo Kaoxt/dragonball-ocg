@@ -122,7 +122,7 @@ async function settings(root,params,current){
       <a href="#notifications">View notifications</a>`)}
     ${preference('Arena Reports','Notification List',`
       <p>Replies and updates to your Arena reports appear in your notification list.</p>
-      <a href="/account/#arena-reports">View my Arena reports</a>`)}
+      <a href="/forums/#game-issues?reports=mine">View my Arena reports</a>`)}
   </section>
   <section class="notice-panel">
     <h2 class="notice-bar">Notification Types Available</h2>
