@@ -1,3 +1,5 @@
+import {resolvedAttack} from './arena-learning.js?v=20261231-table';
+
 // Recent public results only. Each tendency is a decaying average in [-1,1].
 // Never retain cards, hands, names, match identifiers or a history of plays.
 const bounded = n => Number.isFinite(n) ? Math.max(-1, Math.min(1,n)) : 0;
@@ -13,8 +15,7 @@ export function tendencies(memory) {
 // the attack class even for a Masked attack. A damage prompt may take several
 // actions, so only the action completing the attack contributes a sample.
 export function observeCombat(memory, attack, result, version) {
-  if (!attack || !result || result.version!==version || result.owner!==1-attack.owner ||
-      !['physical','energy'].includes(attack.type) || typeof result.blocked!=='boolean') return memory;
+  if (!resolvedAttack(attack,result,version)) return memory;
   const next=tendencies(memory);
   if (attack.owner===0) {
     next.physicalBias=.75*next.physicalBias + (attack.type==='physical' ? .25 : -.25);

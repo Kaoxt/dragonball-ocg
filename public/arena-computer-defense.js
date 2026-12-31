@@ -37,7 +37,7 @@ function hitRisk(game,attack) {
   return hit.length ? assess(game,attack.owner).effectValue(hit) : 0;
 }
 
-export function defenseActions(game,seat,options,{requiresManualEffect,tablePowers,keepValue,angerValue,effectValue}) {
+export function defenseActions(game,seat,options,{requiresManualEffect,tablePowers,keepValue,angerValue,effectValue,handBlockPreference}) {
   const attack = game.pendingAttack, player = game.players[seat], enemy = game.players[1-seat];
   const respond = (choice, extra) => ({type:'respond',attackVersion:attack.version,choice,...extra});
   // Even a Final Physical Attack leaves the revealed Endurance choice legal.
@@ -82,6 +82,11 @@ export function defenseActions(game,seat,options,{requiresManualEffect,tablePowe
       const otherType = attack.type === 'energy' ? 'physical' : 'energy';
       const universal = defensePower(card,from,{type:otherType})?.outcome === 'blocked';
       cost = (future ? .85 : .25) + .08 * keepValue(card) + (universal ? (future ? 1 : .3) : 0);
+      // A voluntary block trend can break a close call about spending a card.
+      // Keep it below half a life card and out of forced or hidden decisions.
+      if (defense.outcome === 'blocked' && take.length && !attack.masked && blockValue > 0 &&
+          Number.isFinite(handBlockPreference))
+        cost -= .4 * Math.max(-1,Math.min(1,handBlockPreference));
     }
     const effects = compileCard(card).immediate;
     cost -= effectValue(effects);

@@ -3,6 +3,7 @@ import { uploadSchema, uploadRequest } from './uploads.js';
 import { arenaReportsSchema, arenaReportsRequest } from './arena-reports.js';
 import { arenaChatSchema, arenaChatRequest, presenceWindow } from './arena-chat.js';
 import { arenaLobbySchema, setArenaTable, listArenaTables, setArenaInvite, resolveArenaInvite, clearArenaInvite } from './arena-lobby.js';
+import { arenaLearningSchema, startPractice, finishPractice, recordMultiplayer } from './arena-learning.js';
 import { decksRequest } from './decks-api.js';
 import { publishOfficialDecks } from './official-decks.js';
 import { coverRequest } from './profile-cover.js';
@@ -25,6 +26,7 @@ export class Community extends DurableObject{
   try { publishOfficialDecks(this.db); } catch (error) { console.error('Official deck publication rolled back', error); }
   arenaReportsSchema(this.db);
   arenaLobbySchema(this.db);
+  arenaLearningSchema(this.db);
   arenaChatSchema(this.db);
   mailSchema(this.db);});}
  getPublicTopic(id, news){return publicTopic(this.db,id,news);}
@@ -33,6 +35,9 @@ export class Community extends DurableObject{
  setArenaInvite(id, code = null){return setArenaInvite(this.db,id,code);}
  resolveArenaInvite(code){return resolveArenaInvite(this.db,code);}
  clearArenaInvite(id){clearArenaInvite(this.db,id);}
+ startArenaPractice(format){return startPractice(this.db,format);}
+ finishArenaPractice(ticket,counts){return finishPractice(this.db,ticket,counts);}
+ recordArenaMatch(counts,format){return recordMultiplayer(this.db,counts,format);}
  async fetch(request){
   const u=new URL(request.url);
   if(u.pathname==='/api/arena-lobby'){

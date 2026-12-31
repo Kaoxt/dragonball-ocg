@@ -21,7 +21,8 @@ import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261230-arena-reports';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261226-power-reveal';
 import { newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261231-expanded-rules';
-import { observeCombat, practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-practice';
+import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
+import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
@@ -62,7 +63,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let room = '', seat = 0, game, practiceGame, socket, selected, openPile, connected = false, reconnectTimer, intentional = false;
 const reports = setupArenaReports(() => ({game, seat, mode:practiceGame ? 'practice' : 'multiplayer'}));
 let lobbyDeck = null, pendingLobbyLoad = null, editingLobbyDeck = false;
-let computerTimer, computerPausedAt = null;
+let computerTimer, computerPausedAt = null, learningReady;
 const computerMatch = () => practiceGame?.computerSeat === 1;
 const computerPlaying = () => computerMatch() && seat === 0;
 function practiceStatus() {
@@ -115,6 +116,7 @@ function disconnect() {
 }
 function returnToLobby() {
   finishPractice(practiceGame);
+  void sharePractice(practiceGame);
   arenaFullscreen.close();
   battleLog.close(); renderCombat(null, seat, false);powerChoices.render(null,seat,false);
   resumeAttempt++; intentional = true; disconnect(); clearArenaSession();
@@ -169,9 +171,19 @@ async function restoreTable() {
   if (saved?.kind === 'practice') {
     try {
       practiceGame = saved.game; seat = saved.seat; game = view(practiceGame, seat);
+      learningReady = preparePracticeLearning(practiceGame);
       intentional = true; practiceStatus(); render();
     } catch { returnToLobby(); toast('The saved practice game could not be restored.'); }
   }
+}
+async function preparePracticeLearning({computerSeat, status, format, matchId, practiceLearning}) {
+  if (computerSeat !== 1 || status === 'finished' || practiceLearning) return;
+  const learning = await startPracticeLearning(format);
+  if (!learning || !practiceGame || practiceGame.matchId !== matchId) return;
+  practiceGame.practiceLearning = learning;
+  // A setup action can predate the response. Its Undo keeps the same ticket.
+  if (practiceGame.undo?.state) practiceGame.undo.state.practiceLearning = learning;
+  rememberTable();
 }
 // The computer plays the saved main deck as built, without optional pregame swaps.
 // A human controlling either seat still gets the normal Sensei dialog.
@@ -182,8 +194,8 @@ function canAutoReady(table, index) {
 // same game state. Manual control of the computer does not train it.
 function practiceAction(next,owner,action,perspective) {
   act(next,owner,action);
-  if (computerPlaying() && action.type!=='undo' && next.version!==perspective.version)
-    next.computerMemory=observeCombat(next.computerMemory,perspective.pendingAttack,next.lastDamage,next.version);
+  if (computerMatch() && action.type!=='undo' && next.version!==perspective.version)
+    observePractice(next,perspective.pendingAttack,computerPlaying(),owner,action);
 }
 function send(action, owner = seat) {
   if (practiceGame) {
@@ -218,7 +230,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20261231-practice').catch(() => null);
+  const ready = import('./arena-computer.js?v=20261231-table').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -226,7 +238,7 @@ function requestComputerMove(snapshot) {
       requestComputerMove(snapshot);
       return;
     }
-    const computer = await ready;
+    const [computer] = await Promise.all([ready, learningReady]);
     if (!computer) {
       if (computerPlaying() && game === snapshot) {
         reports.recordError('Computer could not load.');
@@ -237,7 +249,7 @@ function requestComputerMove(snapshot) {
     if (document.hidden || !computerPlaying() || practiceGame !== source || game !== snapshot) return;
     const perspective = view(source, 1);
     const next = structuredClone(source);
-    for (const action of computer.computerActions(perspective, 1, source.computerMemory)) {
+    for (const action of computer.computerActions(perspective, 1, decisionMemory(source))) {
       try { practiceAction(next,1,action,perspective); } catch { continue; }
       practiceGame = next; game = view(next, seat); render(); return;
     }
@@ -246,6 +258,8 @@ function requestComputerMove(snapshot) {
     render();
   }, 650);
 }
+// A finished table can also be closed without using the lobby button.
+window.addEventListener('pagehide', () => { void sharePractice(practiceGame); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearTimeout(computerTimer); return; }
   const snapshot = game;
@@ -377,7 +391,9 @@ async function practice() {
     }
   } catch (e) { return toast(e.message); }
   resumeAttempt++; intentional = true; disconnect(); room = ''; location.hash = ''; seat = 0; pendingLobbyLoad = null;
-  practiceGame = next; game = view(practiceGame, seat); selected = null; practiceStatus(); render(openingShuffle);
+  practiceGame = next;
+  learningReady = preparePracticeLearning(next);
+  game = view(practiceGame, seat); selected = null; practiceStatus(); render(openingShuffle);
 }
 const labels = { deck: 'Life Deck', hand: 'Hand', combat: 'Combat cards', noncombat: 'Setups', drills: 'Drills', allies: 'Allies', dragonballs: 'Dragon Balls', location: 'Battleground / Location', discard: 'Discard', get removed() { return removedPileLabel(); }, senseiDeck: 'Sensei Deck', mp: 'Main Personality', mastery: 'Mastery', sensei: 'Sensei' };
 function startPracticeMatch() {

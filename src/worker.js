@@ -3,6 +3,9 @@ import { API_SECURITY_HEADERS } from './community/security.js';
 import { inviteCode, inviteLifetime } from './community/arena-lobby.js';
 import { DurableObject } from 'cloudflare:workers';
 import { newGame, addPlayer, act, view } from '../public/game.js';
+import { recordBattle, tableVotes } from '../public/arena-learning.js';
+import { observeHandChoice } from '../public/arena-hand-learning.js';
+import { observeTableChoice } from '../public/arena-table-learning.js';
 import {gtCompositeRequest} from './gt-composite.js';
 import { cardPage } from './card-pages.js';
 import { topicPage } from './community/topic-page.js';
@@ -15,6 +18,48 @@ function cookie(req) { return /(?:^|;\s*)score_session=([a-f0-9]{64})(?:;|$)/.ex
 const invalidCode = () => json({error:'Enter exactly 6 letters or numbers.'},400);
 const missingCode = () => json({error:'This code is no longer available. Check with the host and try again.'},404);
 const invitesOffline = () => json({error:'Invite codes are temporarily unavailable. Please try again.'},503);
+
+// Browsers may contribute a single practice summary with a server-issued
+// ticket. Only GameRoom can submit a multiplayer sample, via internal RPC.
+async function practiceLearning(req, env, start) {
+  if (req.method !== 'POST') return json({error:'POST required.'},405);
+  if (req.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
+    return json({error:'Send JSON.'},415);
+  const ip = req.headers.get('CF-Connecting-IP') || 'local';
+  const key = (start ? 'arena-start:' : 'arena-finish:') + ip;
+  if (env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({key})).success)
+    return json({error:'Too many requests.'},429,{'Retry-After':'60'});
+  const invalid = () => json({error:'Invalid practice request.'},400);
+  let body;
+  try {
+    const reader = req.body?.getReader();
+    if (!reader) return invalid();
+    const buffer = new Uint8Array(512);
+    let size = 0;
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (size + value.length > buffer.length) {
+        await reader.cancel();
+        return json({error:'Request too large.'},413);
+      }
+      buffer.set(value,size);
+      size += value.length;
+    }
+    body = JSON.parse(new TextDecoder().decode(buffer.subarray(0,size)));
+  } catch { return invalid(); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return invalid();
+  try {
+    const community = env.COMMUNITY.getByName('dragonball-community-v1');
+    if (start) {
+      if (Object.keys(body).length !== 1 || !['z','gt','expanded'].includes(body.format)) return invalid();
+      return json(await community.startArenaPractice(body.format));
+    }
+    if (Object.keys(body).length !== 2 || typeof body.ticket !== 'string' || !body.counts) return invalid();
+    return await community.finishArenaPractice(body.ticket,body.counts) ? json({ok:true}) : invalid();
+  } catch { return json({error:'Practice learning is temporarily unavailable.'},503); }
+}
+
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
@@ -84,6 +129,8 @@ export default {
       }
     }
     if (req.headers.get('Origin') !== u.origin) return json({ error: 'Same-origin requests only.' }, 403);
+    if (u.pathname === '/api/arena-learning/start' || u.pathname === '/api/arena-learning/finish')
+      return practiceLearning(req,env,u.pathname.endsWith('/start'));
     if (u.pathname === '/api/rooms' && req.method === 'POST') {
       const ip = req.headers.get('CF-Connecting-IP') || 'local';
       if (env.ROOM_LIMITER && !(await env.ROOM_LIMITER.limit({ key: ip })).success) return json({ error: 'Too many room requests. Try again in a minute.' }, 429);
@@ -266,9 +313,17 @@ export class GameRoom extends DurableObject {
         }
         return;
       }
-      const next = structuredClone(this.game); act(next, info.seat, JSON.parse(message));
+      const next = structuredClone(this.game), action = JSON.parse(message);
+      act(next, info.seat, action);
+      // The reducer snapshots these counters for Undo. Never trust a player's
+      // description of the attack, its result, or the identity of either seat.
+      const handCounts = observeHandChoice(next.learningCounts,next,info.seat,action);
+      const counts = observeTableChoice(handCounts,next,info.seat,action);
+      if (counts || this.game.pendingAttack && next.lastDamage?.version === next.version)
+        next.learningCounts = recordBattle(counts,this.game.pendingAttack,next.lastDamage,next.version);
       const hostLoaded = info.seat === 0 && !this.game.players[0].loaded && next.players[0].loaded;
       this.game = next; await this.save(); this.broadcast();
+      if (next.status === 'finished' && !next.undo) await this.shareResult();
       if (hostLoaded && this.publicSeatAvailable()) await this.syncListing();
     } catch (e) { ws.send(JSON.stringify({ type: 'error', error: e.message || 'Action failed.' })); }
   }
@@ -277,8 +332,27 @@ export class GameRoom extends DurableObject {
       try { const seat = ws.deserializeAttachment().seat; ws.send(JSON.stringify({ type: 'state', seat, game: this.snapshot(seat) })); } catch { /* closed connection */ }
     }
   }
+  async shareResult() {
+    const game = this.game;
+    if (game?.status !== 'finished' || !game.learningCounts || this.learningSent) return;
+    // Claim once across simultaneous closes, reconnects and room hibernation.
+    // A separate flag survives Undo without writing a second copy of the game.
+    this.learningSent = true;
+    try {
+      if (await this.ctx.storage.get('learningSent')) return;
+      await this.ctx.storage.put('learningSent',true);
+      const {table,...counts} = game.learningCounts;
+      const votes = tableVotes(table,game.winner);
+      if (votes) counts.table = votes;
+      await this.arenaEnv.COMMUNITY.getByName('dragonball-community-v1')
+        .recordArenaMatch(counts,game.format);
+    } catch { /* Best effort. Never replay an ambiguous submission. */ }
+  }
   async webSocketClose(ws, code) {
     ws.close(code === 1005 || code === 1006 ? 1000 : code);
+    // An ending blow can still be undone. Wait until both players have left.
+    if (!this.ctx.getWebSockets().some(other => other !== ws && other.readyState === 1))
+      await this.shareResult();
     if (ws.deserializeAttachment()?.seat === 0 && this.game?.players.length === 1) {
       // Only an explicit Back to Lobby releases a waiting host's code.
       // Refreshes, tab replacements and lost connections keep it reserved.
@@ -299,6 +373,7 @@ export class GameRoom extends DurableObject {
     if (ws.deserializeAttachment()?.seat === 0 && this.game?.players.length === 1) await this.syncListing(ws);
   }
   async alarm() {
+    await this.shareResult();
     const id = this.game?.publicRoomId;
     const inviteId = this.game?.invite?.id;
     for (const ws of this.ctx.getWebSockets()) ws.close(4000, 'Room expired');

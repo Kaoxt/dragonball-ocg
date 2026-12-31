@@ -4,18 +4,35 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {newGame, addPlayer, act, view, log, cardImage} from '../public/game.js';
-import {gtPracticeDeck, practiceDeck} from '../public/practice-deck.js';
+import {gtPracticeDeck, practiceDeck, playtestDeck} from '../public/practice-deck.js';
+import {catalog} from '../public/cards/catalog.js';
+import {observeMatch,recordBattle,tableVotes,tableContexts} from '../public/arena-learning.js';
+import {observeTableChoice} from '../public/arena-table-learning.js';
+import {observeHandChoice} from '../public/arena-hand-learning.js';
+import {decisionMemory,sharePractice,startPracticeLearning} from '../public/arena-practice-learning.js';
+import {computerActions} from '../public/arena-computer.js';
+import {arenaLearningSchema, startPractice, finishPractice, recordMultiplayer, readMemory} from '../src/community/arena-learning.js';
 import {database} from '../src/community/database.js';
 import {arenaLobbySchema, setArenaTable, listArenaTables, setArenaInvite, resolveArenaInvite, clearArenaInvite, inviteCode, inviteLifetime} from '../src/community/arena-lobby.js';
 import {API_SECURITY_HEADERS} from '../src/community/security.js';
 
-function lobby() {
-  const sql = new DatabaseSync(':memory:');
-  const db = database({sql:{exec(query,...args) {
-    const rows = sql.prepare(query).all(...args);
-    return {toArray:() => rows};
-  }}});
+function lobby(sql = new DatabaseSync(':memory:')) {
+  const db = database({
+    sql:{exec(query,...args) { return {toArray:() => sql.prepare(query).all(...args)}; }},
+    transactionSync(fn) {
+      sql.exec('BEGIN');
+      try {
+        const value = fn();
+        sql.exec('COMMIT');
+        return value;
+      } catch (error) {
+        sql.exec('ROLLBACK');
+        throw error;
+      }
+    }
+  });
   arenaLobbySchema(db);
+  arenaLearningSchema(db);
   return db;
 }
 
@@ -51,7 +68,7 @@ const source = readFileSync(new URL('../src/worker.js',import.meta.url),'utf8')
   .replace(/^export \{ Community \}[^\n]*\n/m,'').replace(/^import [^\n]*\n/gm,'')
   .replace('export default {','const worker = {').replace('export class GameRoom','class GameRoom');
 const context=vm.createContext({
-  crypto,TextEncoder,Request,URL,structuredClone,newGame,addPlayer,act,view,API_SECURITY_HEADERS,inviteCode,inviteLifetime,
+  crypto,TextEncoder,TextDecoder,Request,URL,structuredClone,newGame,addPlayer,act,view,API_SECURITY_HEADERS,inviteCode,inviteLifetime,recordBattle,observeHandChoice,observeTableChoice,tableVotes,
   Response:class extends Response {
     constructor(body,init) {if(init?.status===101)return init;super(body,init);}
   },
@@ -63,11 +80,18 @@ vm.runInContext(source+'\nglobalThis.handlers={worker,GameRoom};',context);
 const {worker,GameRoom}=context.handlers;
 const origin='https://arena.test';
 const load=JSON.stringify({type:'load',deck:practiceDeck()});
+const empty = {physical:0, energy:0, physicalFaced:0, physicalBlocked:0, energyFaced:0, energyBlocked:0};
+const physical = {...empty, physical:1};
+const mixed = {physical:3, energy:1, physicalFaced:2, physicalBlocked:2, energyFaced:1, energyBlocked:0};
+const neutral = {physicalBias:0, physicalStops:0, energyStops:0};
 
 async function fixture(options={}) {
   const db=lobby(), sockets=[], updates=[];
   const community={
     fetch:async()=>Response.json({user:null}),
+    startArenaPractice:format=>startPractice(db,format,0),
+    finishArenaPractice:(ticket,counts)=>finishPractice(db,ticket,counts,15_000),
+    recordArenaMatch:(counts,format)=>recordMultiplayer(db,counts,format),
     setArenaInvite:(id,code)=>setArenaInvite(db,id,code),
     resolveArenaInvite:code=>resolveArenaInvite(db,code),
     clearArenaInvite:id=>clearArenaInvite(db,id),
@@ -108,6 +132,86 @@ async function fixture(options={}) {
     list:(headers={})=>worker.fetch(new Request(origin+'/api/rooms',{headers}),env)
   };
 }
+
+test('practice learning accepts only small same-origin requests and exposes no multiplayer write route',async()=>{
+  const {post,env,community}=await fixture();
+  const start='/api/arena-learning/start', finish='/api/arena-learning/finish';
+  const headers={'Content-Type':'application/json'};
+  const format={format:'gt'};
+  assert.equal((await post(start,format,{...headers,Origin:'https://other.test'})).status,403);
+  assert.equal((await post(start,format)).status,415);
+  assert.equal((await post(start,{format:'gt',player:'test'},headers)).status,400);
+  assert.equal((await post(start,{format:'other'},headers)).status,400);
+  const response=await post(start,format,headers);
+  assert.equal(response.headers.get('Cache-Control'),'no-store');
+  assert.equal(response.headers.get('Set-Cookie'),null);
+  const {ticket,memory}=await response.json();
+  assert.deepEqual(memory,neutral);
+  const sample={ticket,counts:mixed};
+  assert.equal((await post(finish,{ticket,counts:{...mixed,deck:'private'}},headers)).status,400);
+  assert.equal((await post(finish,{ticket,counts:'x'.repeat(512)},headers)).status,413);
+  assert.equal((await post(finish,{...sample,source:'multiplayer'},headers)).status,400);
+  assert.equal((await post('/api/arena-learning/multiplayer',sample,headers)).status,404);
+  assert.equal((await post(finish,sample,headers)).status,200);
+  assert.equal((await post(finish,sample,headers)).status,400); // Replay
+  community.startArenaPractice=()=>{throw Error('unavailable');};
+  assert.equal((await post(start,format,headers)).status,503);
+  env.ROOM_LIMITER={limit:async()=>({success:false})};
+  for (const path of [start,finish]) assert.equal((await post(path,format,headers)).status,429);
+});
+
+test('multiplayer learning follows the accepted outcome, Undo and both seats, once per finished room',async()=>{
+  const {room,community,connect,join}=await fixture({format:'z'});
+  const reports=[];
+  community.recordArenaMatch=(counts,format)=>reports.push(structuredClone({counts,format}));
+  const host=await connect();
+  const guest=await connect((await join()).headers.get('Set-Cookie').split(';')[0]);
+  const send=async (ws,action)=>{
+    await room.webSocketMessage(ws,JSON.stringify(action));
+    assert.equal(ws.messages.at(-1).type,'state',ws.messages.at(-1).error);
+  };
+  for(const ws of [host,guest]) await send(ws,{type:'load',deck:practiceDeck()});
+  await send(host,{type:'start'});
+  for(const ws of [host,guest]) await send(ws,{type:'ready'});
+  const card=id=>({...catalog.find(c=>c.id===id),uid:crypto.randomUUID()});
+  const punch=card('saiyan-006-red-lunge-punch'), block=card('frieza-p9-red-blocking-hand');
+  const energy=card('frieza-005-red-energy-disk');
+  Object.assign(room.game,{turn:0,combatActor:0,phase:'Combat'});
+  room.game.players[0].zones.hand=[punch];
+  room.game.players[0].zones.deck=[card(punch.id)];
+  room.game.players[1].zones.hand=[block,energy];
+  room.game.players[1].stages=10;
+  const attack=uid=>({type:'attack',from:'hand',uid});
+  const take=()=>({type:'respond',choice:'take',attackVersion:room.game.pendingAttack.version});
+  await send(host,attack(punch.uid));
+  await room.webSocketMessage(guest,JSON.stringify({...take(),attackVersion:-1}));
+  assert.equal(guest.messages.at(-1).type,'error');
+  assert.equal(room.game.learningCounts,undefined);
+  await send(guest,{...take(),choice:'card',from:'hand',uid:block.uid});
+  assert.equal(room.game.learningCounts.physicalBlocked,1);
+  assert.equal(room.game.learningCounts.choices.physicalBlocked,1);
+  assert.equal(room.game.learningCounts.battle,'1');
+  await send(guest,{type:'undo'});
+  assert.equal(room.game.learningCounts,undefined);
+  await send(guest,take());
+  await send(guest,attack(energy.uid));
+  await send(host,{...take(),learningCounts:{energy:128}});
+  assert.equal(room.game.status,'finished');
+  assert.equal(room.game.learningCounts.energy,1);
+  assert.deepEqual(reports,[]);
+  await send(host,{type:'undo'});
+  assert.equal(room.game.learningCounts.energy,0);
+  await send(host,take());
+  for(const ws of [host,guest]) assert.doesNotMatch(JSON.stringify(ws.messages),/learningCounts|learningSent/);
+  await room.webSocketClose(guest,1000);
+  assert.deepEqual(reports,[]);
+  await room.webSocketClose(host,1000);
+  await room.alarm();
+  assert.deepEqual(reports,[{format:'z',counts:{
+    physical:1,energy:1,physicalFaced:1,physicalBlocked:0,energyFaced:1,energyBlocked:0,
+    choices:{...empty,physicalFaced:1},battle:'06'
+  }}]);
+});
 
 test('only the waiting host sees and changes the code, and a filled table releases it',async()=>{
   const f=await fixture();
@@ -363,4 +467,335 @@ test('lobby outages do not block seats or game actions, and list reads have a se
   assert.equal((await f.list({Origin:'https://other.test'})).status,403);
   f.env.ROOM_LIMITER={limit:async({key})=>({success:key!=='arena-lobby:local'})};
   assert.equal((await f.list()).status,429);
+});
+
+test('shared counters skip stale prompts, hidden restrictions and computer decisions',()=>{
+  const attack={type:'physical',owner:1}, result={version:10,blocked:true,owner:0};
+  assert.equal(observeMatch(undefined,attack,null,10),undefined);
+  assert.equal(observeMatch(undefined,attack,result,11),undefined);
+  assert.equal(observeMatch(undefined,attack,{...result,owner:1},10),undefined);
+  for (const restriction of ['masked','focused','unstoppable']) {
+    const restricted={...attack,[restriction]:true};
+    assert.deepEqual(observeMatch(undefined,restricted,result,10),physical);
+    assert.equal(observeMatch(undefined,restricted,result,10,true),undefined);
+  }
+  assert.deepEqual(observeMatch(undefined,attack,result,10,true),{...empty,physicalFaced:1,physicalBlocked:1});
+  assert.deepEqual(observeMatch(undefined,{...attack,owner:0},{...result,owner:1},10,true),physical);
+  const full={...empty,physical:128,physicalFaced:128,physicalBlocked:42};
+  assert.deepEqual(observeMatch(full,attack,result,10),full);
+});
+
+test('anonymous tendencies survive reinitialization and publish by format in batches of five', () => {
+  const sql = new DatabaseSync(':memory:');
+  const db = lobby(sql);
+  for (let i=0; i<4; i++) assert.equal(recordMultiplayer(db,mixed,'expanded'),true);
+  assert.deepEqual(readMemory(db,'expanded'),neutral);
+  recordMultiplayer(db,mixed,'expanded');
+  const expected = {physicalBias:.28, physicalStops:.56, energyStops:-.22};
+  assert.deepEqual(readMemory(db,'expanded'),expected);
+  // One short game and one very long game have the same weight.
+  for (let i=0; i<4; i++) recordMultiplayer(db,{...empty,energy:128},'expanded');
+  const reopened = lobby(sql);
+  assert.deepEqual(startPractice(reopened,'expanded').memory,expected);
+  assert.deepEqual(readMemory(reopened,'z'),neutral);
+  assert.deepEqual(readMemory(reopened,'gt'),neutral);
+  recordMultiplayer(reopened,{...empty,energy:1},'expanded');
+  // Only the attack tendency had five more samples.
+  assert.deepEqual(readMemory(reopened,'expanded'),{...expected,physicalBias:-.18});
+  assert.equal(reopened.prepare('SELECT count(*) AS n FROM arena_learning').first('n'),3);
+});
+
+test('tickets are one-use, format-bound and valid from 15 seconds until 24 hours', () => {
+  const db = lobby();
+  const {ticket,memory} = startPractice(db,'gt',0);
+  assert.deepEqual(memory,neutral);
+  const abandoned = startPractice(db,'z',0).ticket;
+  assert.notEqual(ticket,abandoned);
+  assert.equal(finishPractice(db,crypto.randomUUID(),physical,15_000),false);
+  assert.equal(finishPractice(db,ticket,physical,14_999),false);
+  assert.equal(finishPractice(db,ticket,physical,15_000),true);
+  assert.equal(finishPractice(db,ticket,physical,15_001),false);
+  assert.equal(finishPractice(db,abandoned,physical,86_400_000),false);
+  for (let i=0; i<4; i++) {
+    const next = startPractice(db,'gt',86_400_000);
+    assert.deepEqual(next.memory,neutral);
+    assert.equal(finishPractice(db,next.ticket,physical,172_799_999),true);
+  }
+  assert.equal(db.prepare('SELECT count(*) AS n FROM arena_practice_tickets').first('n'),0);
+  assert.deepEqual(readMemory(db,'gt'),{...neutral,physicalBias:.14});
+  assert.deepEqual(readMemory(db,'z'),neutral);
+});
+
+test('practice has limited influence even with many more reports than multiplayer', () => {
+  const db = lobby();
+  for (let i=0; i<5; i++) recordMultiplayer(db,physical,'z');
+  const opposing = {...empty,energy:128,physicalFaced:1,physicalBlocked:1};
+  for (let i=0; i<100; i++) {
+    const {ticket} = startPractice(db,'z',0);
+    assert.equal(finishPractice(db,ticket,opposing,20_000),true);
+  }
+  assert.deepEqual(readMemory(db,'z'),{physicalBias:.18,physicalStops:.24,energyStops:0});
+  // A single defense sample remains private even with a hundred attack samples.
+  const {ticket} = startPractice(db,'z',0);
+  assert.equal(finishPractice(db,ticket,{...empty,energyFaced:1,energyBlocked:1},20_000),true);
+  assert.equal(readMemory(db,'z').energyStops,0);
+});
+
+test('malformed, empty and inconsistent reports never train or consume a ticket', () => {
+  const db = lobby();
+  assert.throws(() => startPractice(db,'other'),RangeError);
+  assert.equal(recordMultiplayer(db,physical,'other'),false);
+  assert.equal(recordMultiplayer(db,{...physical,energyFaced:1},'z'),false);
+  const {ticket} = startPractice(db,'z',0);
+  for (const counts of [
+    null, [], empty, {physical:1}, {...physical,deck:'private'}, {...physical,source:'multiplayer'},
+    {...physical,physicalBlocked:1}, {...mixed,energyBlocked:2}, {...physical,energy:-1},
+    {...physical,energy:2.5}, {...physical,physical:129}, {...physical,physical:'1'},
+    {...physical,physical:Infinity}, {...physical,physical:NaN}
+  ]) {
+    assert.equal(finishPractice(db,ticket,counts,20_000),false);
+    assert.equal(recordMultiplayer(db,counts,'z'),false);
+  }
+  assert.equal(db.prepare('SELECT count(*) AS n FROM arena_learning').first('n'),0);
+  assert.equal(finishPractice(db,ticket,mixed,20_000),true);
+});
+
+test('a failed write rolls back the whole match and ticket consumption together', () => {
+  const db = lobby();
+  const {ticket} = startPractice(db,'z',0);
+  db.prepare(`CREATE TRIGGER fail_write BEFORE INSERT ON arena_learning
+    WHEN NEW.tendency='physicalStops' BEGIN SELECT RAISE(ABORT,'write failure'); END`).run();
+  assert.throws(() => finishPractice(db,ticket,mixed,20_000),/write failure/);
+  assert.throws(() => recordMultiplayer(db,mixed,'z'),/write failure/);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM arena_learning').first('n'),0);
+  db.prepare('DROP TRIGGER fail_write').run();
+  assert.equal(finishPractice(db,ticket,mixed,20_000),true);
+});
+
+test('voluntary choices publish independently of outcomes and each other', () => {
+  const db = lobby();
+  for (let i=0; i<5; i++) recordMultiplayer(db,physical,'gt'); // Earlier clients
+  const prior = {...neutral,physicalBias:.56};
+  for (let i=0; i<4; i++) assert.equal(recordMultiplayer(db,{...empty,choices:mixed},'gt'),true);
+  assert.deepEqual(readMemory(db,'gt'),prior);
+  recordMultiplayer(db,{...empty,choices:{...empty,physical:3,energy:1}},'gt');
+  assert.deepEqual(readMemory(db,'gt'),{...prior,physicalChoice:.28});
+  recordMultiplayer(db,{...empty,choices:{...mixed,physical:0,energy:0}},'gt');
+  assert.deepEqual(readMemory(db,'gt'),{
+    ...prior,physicalChoice:.28,physicalBlockChoice:.56,energyBlockChoice:-.56
+  });
+  assert.deepEqual(readMemory(db,'z'),neutral);
+});
+
+test('practice choices have limited weight and a published even split is explicitly neutral', () => {
+  const db = lobby();
+  const choices = {...empty,energy:1,physicalFaced:2,physicalBlocked:1};
+  for (let i=0; i<5; i++) {
+    const {ticket} = startPractice(db,'z',0);
+    assert.equal(finishPractice(db,ticket,{...empty,choices},15_000),true);
+  }
+  assert.deepEqual(startPractice(db,'z').memory,{...neutral,physicalChoice:-.14,physicalBlockChoice:0});
+});
+
+test('choice reports allow exactly one optional set of six bounded counters', () => {
+  const db = lobby(), {ticket} = startPractice(db,'z',0);
+  for (const choices of [
+    null, [], {physical:1}, {...mixed,choices:physical}, {...mixed,hand:['private']},
+    {...mixed,energy:-1}, {...mixed,physical:129}, {...mixed,energy:1.5}, {...mixed,energyBlocked:2}
+  ]) {
+    const counts = {...physical,choices};
+    assert.equal(finishPractice(db,ticket,counts,15_000),false);
+    assert.equal(recordMultiplayer(db,counts,'z'),false);
+  }
+  assert.equal(finishPractice(db,ticket,{...empty,choices:empty},15_000),false);
+  assert.equal(finishPractice(db,ticket,{...physical,choices:physical,extra:0},15_000),false);
+  assert.equal(finishPractice(db,ticket,{...physical,choices:mixed},15_000),true);
+});
+
+test('follow-up tendencies use each attacker’s own prior result and publish in independent batches', () => {
+  const db = lobby();
+  // Alternating seats. Seat 0 plays 01230, seat 1 plays 67456.
+  const counts = {physical:5,energy:5,physicalFaced:5,physicalBlocked:2,energyFaced:5,energyBlocked:2,
+    battle:'0617243506'};
+  for (let i=0; i<4; i++) assert.equal(recordMultiplayer(db,counts,'z'),true);
+  assert.deepEqual(readMemory(db,'z'),neutral);
+  recordMultiplayer(db,counts,'z');
+  assert.deepEqual(startPractice(db,'z').memory,{
+    physicalBias:0,physicalStops:.09,energyStops:.09,
+    afterPhysicalHit:.56,afterPhysicalBlock:-.56,afterEnergyHit:-.56,afterEnergyBlock:.56
+  });
+  assert.deepEqual(readMemory(db,'gt'),neutral);
+});
+
+test('practice learns the human sequence without copying the computer’s attacks', () => {
+  const db = lobby();
+  for (let i=0; i<5; i++) {
+    const {ticket} = startPractice(db,'gt',0);
+    // Human 021, computer 774. Only the computer followed a blocked energy attack.
+    assert.equal(finishPractice(db,ticket,{...empty,physical:2,energy:1,
+      physicalFaced:1,energyFaced:2,energyBlocked:2,battle:'072714'},15_000),true);
+  }
+  const memory = readMemory(db,'gt');
+  assert.equal(memory.afterPhysicalHit,-.14);
+  assert.equal(memory.afterEnergyHit,.14);
+  assert.equal(Object.hasOwn(memory,'afterEnergyBlock'),false);
+  assert.equal(Object.hasOwn(memory,'battle'),false);
+});
+
+test('past follow-ups change which block the computer saves after the same public attack',()=>{
+  const db=lobby(), g=newGame('z');
+  for(const seat of [0,1]) {
+    addPlayer(g,String(seat),'Player '+seat);
+    act(g,seat,{type:'load',deck:practiceDeck(!!seat)});
+  }
+  act(g,0,{type:'start'});
+  for(const seat of [0,1]) act(g,seat,{type:'ready'});
+  Object.assign(g,{computerSeat:1,phase:'Discard',turn:1,combatActor:1,
+    computerMemory:{physicalBias:.25},practiceCounts:{...physical,battle:'16'}});
+  g.players[0].level=3;
+  const card=id=>({...catalog.find(c=>c.id===id),uid:crypto.randomUUID()});
+  const punch=card('saiyan-054-red-knee-strike'), energy=card('saiyan-072-black-axe-heel-kick');
+  g.players[1].zones.hand=[punch,energy];
+  act(g,1,{type:'turnAction',expectedVersion:g.version});
+  const saved=()=>{
+    const match=structuredClone(g);
+    match.practiceLearning=startPractice(db,'z');
+    act(match,1,computerActions(view(match,1),1,decisionMemory(match))[0]);
+    return match.players[1].zones.hand[0].uid;
+  };
+  assert.equal(saved(),punch.uid);
+  // Equal numbers of both types. Seat 0 switches to energy after a physical
+  // block, with an opposing energy attack in between. Seat 1 does the reverse.
+  for(let i=0;i<500;i++) recordMultiplayer(db,{
+    physical:2,energy:2,physicalFaced:2,physicalBlocked:1,energyFaced:2,energyBlocked:0,battle:'1624'
+  },'z');
+  assert.equal(readMemory(db,'z').physicalBias,0);
+  assert.equal(readMemory(db,'z').afterPhysicalBlock,-.99);
+  assert.equal(saved(),energy.uid);
+  // Changes to the current player's private alternatives cannot change the play.
+  g.practiceCounts.choices={...empty,physical:128};
+  assert.equal(saved(),energy.uid);
+});
+
+test('only the latest 200 short logs per source and format survive, while totals persist', () => {
+  const db = lobby();
+  recordMultiplayer(db,{...physical,battle:'0'},'gt');
+  for (let i=0; i<201; i++) {
+    const counts = {...physical,battle:i === 0 ? '1' : '0'};
+    recordMultiplayer(db,counts,'z');
+    const {ticket} = startPractice(db,'z',0);
+    finishPractice(db,ticket,counts,15_000);
+  }
+  const rows = db.prepare(`SELECT format,source,count(*) AS n, max(battle) AS maxBattle
+    FROM arena_battle_memory GROUP BY format,source ORDER BY format,source`).all().results;
+  assert.deepEqual(rows.map(row=>({...row})),[
+    {format:'gt',source:'multiplayer',n:1,maxBattle:'0'},
+    {format:'z',source:'multiplayer',n:200,maxBattle:'0'},
+    {format:'z',source:'practice',n:200,maxBattle:'0'}
+  ]);
+  assert.equal(db.prepare("SELECT sum(matches) AS n FROM arena_learning WHERE format='z'").first('n'),402);
+});
+
+test('battle logs require counters and strictly bounded digits, and save atomically with the ticket', () => {
+  const db = lobby(), {ticket} = startPractice(db,'z',0);
+  for (const battle of [null,1,[],{},'','8','01\n','Player 1','１','0'.repeat(129)]) {
+    assert.equal(finishPractice(db,ticket,{...physical,battle},15_000),false);
+    assert.equal(recordMultiplayer(db,{...physical,battle},'z'),false);
+  }
+  assert.equal(finishPractice(db,ticket,{...empty,battle:'0'},15_000),false);
+  assert.equal(finishPractice(db,ticket,{...physical,choices:{...mixed,battle:'0'}},15_000),false);
+  assert.equal(finishPractice(db,ticket,{...physical,battle:'0',name:'Player'},15_000),false);
+  const valid = {...physical,physical:128,choices:physical,battle:'0'.repeat(128)};
+  db.prepare(`CREATE TRIGGER fail_transition BEFORE INSERT ON arena_learning
+    WHEN NEW.tendency='afterPhysicalHit' BEGIN SELECT RAISE(ABORT,'transition failure'); END`).run();
+  assert.throws(()=>finishPractice(db,ticket,valid,15_000),/transition failure/);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM arena_battle_memory').first('n'),0);
+  db.prepare('DROP TRIGGER fail_transition').run();
+  assert.equal(finishPractice(db,ticket,valid,15_000),true);
+  assert.equal(finishPractice(db,ticket,valid,15_000),false);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM arena_battle_memory').first('n'),1);
+});
+
+test('a fresh session uses winning Setup choices after the database reopens and old logs expire', async () => {
+  const sql = new DatabaseSync(':memory:'), db = lobby(sql);
+  const card = id => ({...catalog.find(c=>c.id===id),uid:crypto.randomUUID()});
+  const drill = card('cell-100-speaking-with-the-king-drill'), setup = card('frieza-p4-dragon-s-glare');
+  const fresh = newGame('z');
+  for (const seat of [0,1]) {
+    addPlayer(fresh,String(seat),'Seat '+seat);
+    act(fresh,seat,{type:'load',deck:playtestDeck(!!seat)});
+  }
+  act(fresh,0,{type:'start'});
+  for (const seat of [0,1]) act(fresh,seat,{type:'ready'});
+  Object.assign(fresh,{turn:1,phase:'Planning',computerSeat:1});
+  fresh.players[1].zones.hand = [drill,setup];
+  const first = () => computerActions(view(fresh,1),1,decisionMemory(fresh))[0].uid;
+  assert.equal(first(),drill.uid);
+  for (let i=0;i<5;i++) {
+    const {room,community,connect,join} = await fixture({format:'z'});
+    community.recordArenaMatch = (counts,format) => recordMultiplayer(db,counts,format);
+    const host = await connect(), guest = await connect((await join()).headers.get('Set-Cookie').split(';')[0]);
+    const send = async (ws,action) => {
+      await room.webSocketMessage(ws,JSON.stringify(action));
+      assert.equal(ws.messages.at(-1).type,'state',ws.messages.at(-1).error);
+    };
+    for (const [seat,ws] of [host,guest].entries()) await send(ws,{type:'load',deck:playtestDeck(!!seat)});
+    await send(host,{type:'start'});
+    for (const ws of [host,guest]) await send(ws,{type:'ready'});
+    Object.assign(room.game,{turn:1,phase:'Planning'});
+    room.game.players[1].zones.hand = structuredClone([drill,setup]);
+    await send(guest,{type:'play',uid:setup.uid});
+    assert.deepEqual(room.game.learningCounts.table,['','1']);
+    await send(host,{type:'concede'});
+    assert.equal(room.game.winner,1);
+    assert.equal(readMemory(db,'z').table?.[0],i===4 ? -.56 : undefined);
+  }
+  for (let i=0;i<205;i++) recordMultiplayer(db,{...physical,battle:'0'},'z');
+  const reopened = lobby(sql);
+  fresh.practiceLearning = startPractice(reopened,'z');
+  assert.equal(first(),setup.uid);
+  fresh.practiceCounts = {...empty,table:['0'.repeat(64),'']};
+  assert.equal(first(),setup.uid); // The current player's private alternatives are ignored.
+  fresh.players[0].zones.drills.push(card(drill.id));
+  assert.equal(first(),drill.uid); // No evidence for this board yet.
+  assert.equal(readMemory(reopened,'gt').table,undefined);
+  sql.close();
+});
+
+test('table decisions publish only normalized outcome votes, with a smaller penalty for defeats', async t => {
+  const {post} = await fixture();
+  const request = t.mock.method(globalThis,'fetch',(url,init) =>
+    post(url,JSON.parse(init.body),init.headers));
+  const learning = await startPracticeLearning('gt');
+  const max = Object.fromEntries(Object.keys(empty).map(k => [k,128]));
+  const table = ['13579bdfhjln'.repeat(5),'0'.repeat(64)];
+  const match = {computerSeat:1,status:'finished',winner:0,practiceLearning:learning,
+    practiceCounts:{...max,choices:max,battle:'0'.repeat(128),table}};
+  await sharePractice(match);
+  const body = request.mock.calls[1].arguments[1].body;
+  assert.ok(Buffer.byteLength(body)<=512);
+  assert.deepEqual(JSON.parse(body).counts.table,Array(tableContexts).fill(-100));
+  assert.equal((await request.mock.calls[1].result).status,200);
+  for (let i=1;i<5;i++) {
+    match.practiceLearning = await startPracticeLearning('gt');
+    await sharePractice(match);
+  }
+  const next = await startPracticeLearning('gt');
+  assert.deepEqual(next.memory.table,Array(tableContexts).fill(-.14));
+  assert.equal(tableVotes(['0'.repeat(64),'1'],1)[0],-62);
+  assert.equal(tableVotes(['0',''],1)[0],-25);
+  assert.equal(tableVotes(['','1'],1,true),undefined);
+  assert.equal(tableVotes(['0',''],null),undefined);
+  assert.equal(tableVotes(['x',''],0),undefined);
+});
+
+test('table votes reject malformed inputs and do not train from empty contexts',()=>{
+  const db = lobby(), {ticket} = startPractice(db,'z',0);
+  const missing = Array(tableContexts).fill(null);
+  for (const table of [missing,[],{},'1',null,Array(13).fill(0),...[101,-101,1.5,'0',false].map(n=>missing.with(0,n))]) {
+    assert.equal(finishPractice(db,ticket,{...empty,table},15000),false);
+    assert.equal(recordMultiplayer(db,{...empty,table},'z'),false);
+  }
+  assert.equal(finishPractice(db,ticket,{...empty,table:missing.with(7,100)},15000),true);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM arena_learning').first('n'),1);
 });

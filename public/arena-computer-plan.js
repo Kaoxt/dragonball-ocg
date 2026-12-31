@@ -1,4 +1,4 @@
-import {tendencies} from './arena-computer-memory.js?v=20261231-practice';
+import {tendencies} from './arena-computer-memory.js?v=20261231-table';
 import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261230-arena-reports';
 import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261230-arena-reports';
 import {attackTable, sameDragonBall} from './attack-damage.js?v=20261230-arena-reports';

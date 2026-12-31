@@ -1,4 +1,8 @@
 import {test,expect} from '@playwright/test';
+import {DatabaseSync} from 'node:sqlite';
+import {database} from '../src/community/database.js';
+import {arenaLearningSchema, recordMultiplayer, startPractice, finishPractice} from '../src/community/arena-learning.js';
+
 import {existsSync,readFileSync} from 'node:fs';
 import {catalog} from '../public/cards/catalog.js';
 import {isPersonality} from '../public/cards/card-types.js';
@@ -447,3 +451,82 @@ test('report conversations page older comments and cannot leak late replies into
  await expect(page.locator('.report-thread textarea')).toBeHidden();
  await expect(page.locator('#arena-details-dialog')).not.toContainText('Private reply');
 });
+
+// Both attacks would win if unblocked. The computer cannot see the energy block.
+// Keep the real Playtest ticket and memory across the reload.
+async function restoreFinalTurn(page) {
+  const opposingHand = await page.evaluate(async () => {
+    const {act,view} = await import('/game.js');
+    const {catalog} = await import('/cards/catalog.js');
+    const key = 'score-arena-session-v1', saved = JSON.parse(sessionStorage.getItem(key));
+    const game = saved.game, [player, computer] = game.players;
+    for (const seat of [0,1]) act(game,seat,{type:'ready'});
+    Object.assign(game,{phase:'Combat', turn:1, combatActor:1});
+    const card = id => ({...catalog.find(c=>c.id===id), uid:crypto.randomUUID()});
+    player.stages = 0;
+    player.zones.hand = [card('saiyan-120-nappas-energy-aura')];
+    player.zones.deck = [card('saiyan-006-red-lunge-punch')];
+    computer.stages = 10;
+    computer.zones.hand = [card('saiyan-027-tiens-physical-attack'), card('saiyan-248-gokus-plan')];
+    sessionStorage.setItem(key,JSON.stringify(saved));
+    return view(game,1).players[0].zones.hand;
+  });
+  expect(opposingHand).toEqual({count:1});
+  await page.reload();
+}
+
+for (const online of [true,false]) {
+  test(online ? 'a new Playtest uses shared block rates after refresh and reports a declined legal block'
+              : 'Playtest still plays locally when the shared history is unavailable', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
+    // Exercise the real store without seeding a developer's Worker or waiting for ticket age.
+    const sql = new DatabaseSync(':memory:');
+    const db = database({sql:{exec:(q,...args)=>({toArray:()=>sql.prepare(q).all(...args)})},transactionSync:fn=>fn()});
+    arenaLearningSchema(db);
+    for (let i=0; i<500; i++) recordMultiplayer(db,{
+      physical:1, energy:0, physicalFaced:1, physicalBlocked:1, energyFaced:0, energyBlocked:0
+    },'z');
+    const starts = [], reports = [];
+    let ticket;
+    await page.route('**/api/arena-learning/start', route => {
+      const body = route.request().postDataJSON();
+      starts.push(body);
+      if (!online) return route.abort();
+      const json = startPractice(db,body.format,0);
+      ticket = json.ticket;
+      return route.fulfill({json});
+    });
+    await page.route('**/api/arena-learning/finish', route => {
+      reports.push(route.request().postDataJSON());
+      return route.fulfill({status:204});
+    });
+    await page.goto('/arena/');
+    await page.locator('#open-practice').click();
+    await expect(page.locator('#learn-hand-choices, #arena-learning-note')).toHaveCount(0);
+    await page.selectOption('#arena-format','z');
+    await page.locator('#practice').click();
+    await expect(page.locator('#start-practice-match')).toBeVisible();
+    await expect.poll(()=>starts).toEqual([{format:'z'}]);
+    if (online) await page.waitForFunction(() => JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.practiceLearning?.ticket);
+    await restoreFinalTurn(page);
+    await expect(page.locator('#combat-response-name')).toHaveText(online ? "Goku's Plan" : 'Tien’s Physical Attack');
+    if (online) {
+      expect(starts).toEqual([{format:'z'}]);
+      await page.locator('#choose-defense').click();
+      await expect(page.getByRole('button',{name:"Block with Nappa's Energy Aura from Hand",exact:true})).toBeEnabled();
+      await page.locator('#defense-close').click();
+    }
+    await page.locator('#take-hit').click();
+    await page.locator('.results-proceed').click();
+    await page.locator('[data-results=close]').click();
+    expect(reports).toEqual([]);
+    await page.locator('[data-return-lobby]').click();
+    await expect(page.locator('#lobby')).toBeVisible();
+    if (online) {
+      const taken = {physical:0, energy:0, physicalFaced:0, physicalBlocked:0, energyFaced:1, energyBlocked:0};
+      await expect.poll(()=>reports).toEqual([{ticket,counts:{...taken,battle:'6',choices:taken}}]);
+      expect(finishPractice(db,ticket,reports[0].counts,15_000)).toBe(true);
+    } else expect(reports).toEqual([]);
+    sql.close();
+  });
+}

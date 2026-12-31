@@ -890,3 +890,84 @@ test('computer keeps a zero damage card instead of wasting it against an existin
   assert.equal(v.attackPreviews[card.uid],'If unblocked · 0 damage');
   assert.ok(!computerActions(v,1).some(a=>a.uid===card.uid));
 });
+
+function tableMemory(index,value) {
+  const table=Array(12).fill(0);
+  table[index]=value;
+  return {table};
+}
+
+test('computer orders legal Drill and Setup plays by the opposing board, leaving other cards in place',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Planning',turn:1});
+  const drill=give(g,1,'cell-100-speaking-with-the-king-drill');
+  const setup=give(g,1,'frieza-p4-dragon-s-glare');
+  const ball=give(g,1,'trunks-025-namek-dragon-ball-1');
+  const opposing=give(g,0,'frieza-065-red-energy-defense-drill','drills');
+  const choose=memory=>computerActions(view(g,1),1,memory);
+  assert.equal(choose()[0].uid,drill.uid);
+  assert.equal(choose(tableMemory(0,-1))[0].uid,drill.uid);
+  const plays=choose(tableMemory(1,-1));
+  assert.deepEqual(plays.slice(0,3).map(a=>a.uid),[setup.uid,drill.uid,ball.uid]);
+  opposing.faceDown=true;
+  assert.equal(choose(tableMemory(1,-1))[0].uid,drill.uid);
+  act(g,1,plays[0]);
+  assert.equal(g.players[1].zones.noncombat[0].uid,setup.uid);
+  assert.equal(choose(tableMemory(0,-1))[0].uid,drill.uid);
+});
+
+test('a close Combat decision uses our own table in both Planning and Declare, with firm limits',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Planning',turn:1,turnNumber:2});
+  g.players[1].stages=9;
+  give(g,1,'frieza-065-red-energy-defense-drill','drills');
+  give(g,1,'saiyan-216-krillins-energy-disk');
+  give(g,1,'saiyan-054-red-knee-strike');
+  give(g,0,'saiyan-006-red-lunge-punch');
+  const choose=memory=>computerActions(view(g,1),1,memory)[0];
+  const enter=tableMemory(5,1), skip=tableMemory(5,-1);
+  assert.equal(choose().type,'turnAction');
+  assert.equal(choose(enter).key,'north-kai');
+  g.phase='Declare';
+  assert.equal(choose().combat,false);
+  assert.equal(choose(tableMemory(6,1)).combat,false);
+  assert.equal(choose(enter).combat,true);
+  g.players[1].stages=0;
+  assert.equal(choose(enter).combat,false);
+  g.forcedDeclarationTurn=g.turnNumber;
+  assert.equal(choose(skip).combat,true);
+  delete g.forcedDeclarationTurn;
+  g.players[1].stages=9;
+  g.players[1].zones.hand=[];
+  g.players[0].zones.hand=[];
+  give(g,1,'frieza-004-red-energy-suspension');
+  assert.equal(choose().combat,true);
+  assert.equal(choose(skip).combat,false);
+  assert.equal(choose(tableMemory(5,NaN)).combat,true);
+  g.players[0].zones.deck.length=7;
+  assert.equal(choose(skip).combat,true);
+});
+
+test('combat power preferences resolve close Drill and Setup choices without displacing a winning attack',()=>{
+  const g=computerTable();
+  Object.assign(g,{phase:'Combat',turn:1,combatActor:1});
+  const drill=give(g,1,'cell-100-speaking-with-the-king-drill','drills');
+  const setup=give(g,1,'frieza-p4-dragon-s-glare','noncombat');
+  give(g,0,'frieza-p4-dragon-s-glare','noncombat');
+  const choose=memory=>computerActions(view(g,1),1,memory)[0];
+  const preferDrill=tableMemory(10,1);
+  assert.equal(choose().uid,setup.uid);
+  assert.equal(choose(tableMemory(8,1)).uid,setup.uid);
+  assert.equal(choose(tableMemory(10,-1)).uid,setup.uid);
+  const use=choose(preferDrill);
+  assert.equal(use.type,'usePower');
+  assert.equal(use.uid,drill.uid);
+  act(structuredClone(g),1,use);
+  drill.faceDown=true;
+  assert.equal(choose(preferDrill).uid,setup.uid);
+  drill.faceDown=false;
+  g.players[1].stages=9;
+  g.players[0].zones.deck.length=4;
+  const winning=give(g,1,'frieza-005-red-energy-disk');
+  assert.equal(choose(preferDrill).uid,winning.uid);
+});
