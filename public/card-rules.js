@@ -5,8 +5,13 @@ import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { legacyPlayRules,legacyAlignments } from './cards/legacy-play-rules.js';
 // Expanded CRD, Freestyle Drills. The Trunks #42 artwork uses the blue
 // template, but Breakthrough Drill has no Style in play or during searches.
-export const arenaCatalog = catalog.map(c => c.id === 'trunks-042-breakthrough-drill'
-  ? {...c, style:'Freestyle'} : c);
+export const arenaCatalog = catalog.map(c => {
+  if (c.id === 'trunks-042-breakthrough-drill') return {...c, style:'Freestyle'};
+  // Frieza #023's V3 relabel is presentation only. Retain its existing
+  // search eligibility and counter timing for both printed versions.
+  if (c.id === 'frieza-023-straining-defense-move') return {...c, type:'Energy Combat'};
+  return c;
+});
 const cards = new Map(arenaCatalog.map(c => [c.id, c]));
 export const cardData = c => {const data=cards.get(c?.id)||c||{};return !data.alignment&&legacyAlignments[data.id]?{...data,alignment:legacyAlignments[data.id]}:data;};
 export const cardRules = c => c?.gtPower?.rules || cardData(c).rules || legacyPlayRules[c?.id] || saiyanPlayRules[c?.id] || '';

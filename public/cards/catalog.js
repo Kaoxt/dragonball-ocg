@@ -4333,7 +4333,7 @@ export const catalog = [
     "id": "frieza-023-straining-defense-move",
     "name": "Straining Defense Move",
     "number": "23",
-    "type": "Energy Combat",
+    "type": "Event",
     "style": "Freestyle",
     "set": "Frieza Saga",
     "status": "Ready",

@@ -740,3 +740,17 @@ test('Fusion, Kid Buu and their companion promos switch both image sizes togethe
   }
  }
 });
+
+test('Straining Defense Move shows the selected printing’s category without changing the catalog',()=>{
+ const card=catalog.find(c=>c.id==='frieza-023-straining-defense-move');
+ const b=browser(cardPath(card));
+ const type=()=>b.elements['detail-meta'].children[3].textContent;
+ assert.equal(type(),'Event');
+ b.document.documentElement={dataset:{cardView:'classic'}};
+ b.events['dragon:card-view-change']();
+ assert.equal(type(),'Combat');
+ b.document.documentElement.dataset.cardView='v3';
+ b.events['dragon:card-view-change']();
+ assert.equal(type(),'Event');
+ assert.equal(card.type,'Event');
+});

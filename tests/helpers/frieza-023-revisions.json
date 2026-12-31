@@ -1,0 +1,52 @@
+{
+  "public/cards/catalog.js": {
+    "before_sha256": "5735c516ce2650beaf7323a7b04d8a25068dac48479091f0132c738ccfce888f",
+    "after_sha256": "b418201403cd4a5df98a9f47c4e8b91af76137328734688be2f8719ef90f762d",
+    "edits": [
+      {
+        "before": "\"id\": \"frieza-023-straining-defense-move\",\n    \"name\": \"Straining Defense Move\",\n    \"number\": \"23\",\n    \"type\": \"Energy Combat\"",
+        "after": "\"id\": \"frieza-023-straining-defense-move\",\n    \"name\": \"Straining Defense Move\",\n    \"number\": \"23\",\n    \"type\": \"Event\""
+      }
+    ]
+  },
+  "tools/card-corrections/artwork-qc/verify.py": {
+    "before_sha256": "558cb471e6e8677500dde821da47baa497915d29fcbad5146ae72fd90174a2fc",
+    "after_sha256": "4efdb79384edf7aac2c4daedbeb5b71271019a89a8eb52f84dbfbfb38ccb7faa",
+    "edits": [
+      {
+        "before": "from PIL import Image, ImageChops",
+        "after": "from PIL import Image, ImageChops\nfrom runpy import run_path"
+      },
+      {
+        "before": "CAT = 'public/cards/catalog.js'",
+        "after": "CAT = 'public/cards/catalog.js'\nbefore_event = run_path(str(ROOT / 'tools/deployment/catalog_history.py'))['before_event']"
+      },
+      {
+        "before": "check(sha((ROOT/name).read_bytes())==row['after_sha256'],name)",
+        "after": "check(sha(before_event(ROOT,name))==row['after_sha256'],name)"
+      },
+      {
+        "before": "if path in current else (ROOT/path).read_bytes()",
+        "after": "if path in current else before_event(ROOT,path)"
+      },
+      {
+        "before": "check(sha((ROOT/path).read_bytes())==row['after_sha256'],path)",
+        "after": "check(sha(before_event(ROOT,path))==row['after_sha256'],path)"
+      }
+    ]
+  },
+  "tools/test_card_type_references.py": {
+    "before_sha256": "99b2014bb1541fc2bfc498c4b698cc416103e12e5e8944fe6ae0f5f72c674755",
+    "after_sha256": "f4a5860492219e7a261cc0d95542103f685363be98abdb89b5014fb7ebda8884",
+    "edits": [
+      {
+        "before": "from pathlib import Path",
+        "after": "from pathlib import Path\nfrom runpy import run_path"
+      },
+      {
+        "before": "        def before_portrait(name):\n            current = (ROOT / name).read_bytes()",
+        "after": "        before_event = run_path(str(ROOT / 'tools/deployment/catalog_history.py'))['before_event']\n\n        def before_portrait(name):\n            current = before_event(ROOT, name)"
+      }
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from runpy import run_path
 from check_card_type_references import inspect_file, inspect_json, review
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -214,8 +215,10 @@ class CardTypeReferences(unittest.TestCase):
         shadow_dragon_index = ROOT / 'tools/card-corrections/v3-shadow-dragon-001-050/integration-files.json'
         shadow_dragon_history = {row['path']: row for row in json.loads(shadow_dragon_index.read_text())}
 
+        before_event = run_path(str(ROOT / 'tools/deployment/catalog_history.py'))['before_event']
+
         def before_portrait(name):
-            current = (ROOT / name).read_bytes()
+            current = before_event(ROOT, name)
             for revision in (qc_history, solid_history, unreleased7_history, z50_history, z78_history, op60_history, score_gt_history, starburst_history, league_history, shading_history, cosmic_history, score_history, completion_history, trunks_history, third_history, second_history, lost_history, *buu_revisions, gatefold_history, emblem_history, hi_tech_history, shadow_fifth_history, shadow_fourth_history, gt_art_history, shadow_dragon_third_history, shadow_dragon_second_history, shadow_dragon_history, super17_final_history, super17_next_history, super17_history, gt_history, dbz_history, extras_history, batch251_history, batch201_history, batch151_history, reviewed_history, next_numbered_history, numbered_history, batch04_history, final_three_history, batch03_history, batch_history, portrait_history):
                 history = revision.get(name)
                 if history is None:

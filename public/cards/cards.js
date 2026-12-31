@@ -25,6 +25,18 @@ const numberOrder=new Intl.Collator(undefined,{numeric:true});
 let activeSet='';
 let currentPage=1;
 let currentCard=null;
+// The printed Score category on #023 differs from the V3 catalog label.
+const defenseMove='frieza-023-straining-defense-move';
+function printedType(card){
+ return card.id===defenseMove&&document.documentElement?.dataset.cardView==='classic'?'Combat':cardTypeLabel(card.type);
+}
+window.addEventListener('dragon:card-view-change',()=>{
+ const card=catalog.find(c=>c.id===defenseMove);
+ if(!card)return;
+ const caption=document.querySelector?.('[data-defense-move-type]');
+ if(caption)caption.textContent=`#${card.number} · ${printedType(card)}`;
+ if(currentCard===card)renderMetadata(card);
+});
 function resetFilters(){
  $('query').value='';
  $('filters').reset();$('set').value=activeSet&&![...$('set').options].some(option=>option.value===activeSet)?promos.parentOf(activeSet):activeSet;$('subset').value='';$('sort').value=DEFAULT_SORT;
@@ -110,7 +122,8 @@ function render(){
   const img=document.createElement('img');img.src=cardViewImage(c.image);img.alt=c.name;img.loading='lazy';img.width=c.width||1070;img.height=c.height||1470;
   const art=document.createElement('span');art.className='catalog-card-art';art.dataset.layout=thumbnailLayout(c);art.append(img);
   const title=document.createElement(promotional?'h3':'h2');title.textContent=c.name;
-  const meta=document.createElement('p');meta.textContent=`#${c.number} · ${cardTypeLabel(c.type)}`;
+  const meta=document.createElement('p');meta.textContent=`#${c.number} · ${printedType(c)}`;
+  if(c.id===defenseMove)meta.dataset.defenseMoveType='';
   button.append(art,title,meta);
   if(c.status==='Preview'){const badge=document.createElement('span');badge.className='preview-tag';badge.textContent='SAIYAN SAGA PREVIEW';button.append(badge);}
   button.onclick=e=>{
@@ -119,6 +132,9 @@ function render(){
   };return [...children,button];
  }));
 }
+function renderMetadata(c){
+ $('detail-meta').replaceChildren(...[['Number',c.number],['Type',printedType(c)],['Style',c.style],['Set',c.set]].flatMap(([name,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;return[dt,dd];}));
+}
 function openCard(c){
  currentCard=c;
  $('card-detail').dataset.layout=isLandscapeCard(c)?'landscape':'portrait';
@@ -126,7 +142,7 @@ function openCard(c){
  document.title=`${c.name} · ${c.set} #${c.number} | Dragon Ball OCG`;
  $('detail-image').src=cardViewImage(c.image);$('detail-image').alt=c.name;$('detail-name').textContent=c.name;$('detail-status').textContent=[c.status==='Preview'?'DESIGN PREVIEW':'',c.banned?'BANNED FROM DECKS':''].filter(Boolean).join(' · ');
  $('detail-status').hidden=!$('detail-status').textContent;
- $('detail-meta').replaceChildren(...[['Number',c.number],['Type',cardTypeLabel(c.type)],['Style',c.style],['Set',c.set]].flatMap(([name,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;return[dt,dd];}));
+ renderMetadata(c);
  $('download').href=cardViewImage(c.downloadImage||c.image);$('download').download=c.id+'.webp';
  $('share-status').textContent='';
  $('preview-note').hidden=c.status!=='Preview';if(!$('card-detail').open)$('card-detail').showModal();

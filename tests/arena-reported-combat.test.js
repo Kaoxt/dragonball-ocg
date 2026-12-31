@@ -522,3 +522,24 @@ test('the computer considers Buu’s recovery at low life and when it cannot per
     assert.ok(!g.pendingAttack && !g.pendingPower);
   }
 });
+
+test('Straining Defense Move retains search and counter timing across the V3 Event relabel',()=>{
+  const id='frieza-023-straining-defense-move';
+  assert.equal(card(id).type,'Event');
+  for(const owner of [0,1])for(const original of [false,true]){
+    const target=card(id);
+    if(original)Object.assign(target,{type:'Combat',rules:'Original printed wording.'});
+    const g=table(owner),q=g.players[1-owner];
+    g.players[owner].zones.hand.push(target);
+    q.zones.hand.push(card(sphere));
+    q.zones.drills.push(card(drill));
+    act(g,owner,{type:'play',uid:target.uid});
+    assert.match(g.pendingPower.prompt,/banish 1 opposing Drill/);
+    const search=table(owner),p=search.players[owner];
+    p.tokui='Orange';
+    p.zones.deck=[target,card(energy),card(physical)];
+    play(search,'lost-episodes-072-orange-uppercut');
+    answer(search,'yes');
+    assert.ok(search.pendingPower.options.some(option=>option.value===target.uid));
+  }
+});

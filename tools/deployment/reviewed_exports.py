@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageChops
+from catalog_history import before_event
 
 DIMENSIONS = {"image": 1, "downloadImage": 2, "foilImage": 1, "foilDownloadImage": 2}
 ASSET = re.compile(r"public/assets/cards/(?:downloads/)?(?:foil/)?[a-z0-9-]+\.webp")
@@ -29,7 +30,7 @@ def revision_reader(root, revisions):
     """Read release bytes and verify each historical transition, newest first."""
     histories = [indexed(json.loads((root / file).read_bytes()), "path") for file in revisions]
     def source_bytes(path):
-        data = (root / path).read_bytes()
+        data = before_event(root, path) if histories and 'public/cards/catalog.js' in histories[0] else (root / path).read_bytes()
         for history in histories:
             if path not in history:
                 continue

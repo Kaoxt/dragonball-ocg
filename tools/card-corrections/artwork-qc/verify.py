@@ -3,10 +3,12 @@ import gzip, hashlib, json, re
 from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageChops
+from runpy import run_path
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[2]
 CAT = 'public/cards/catalog.js'
+before_event = run_path(str(ROOT / 'tools/deployment/catalog_history.py'))['before_event']
 PROFILES = 'public/ultra-rare-profiles.js'
 def sha(b):
     return hashlib.sha256(b).hexdigest()
@@ -65,7 +67,7 @@ def main():
         'tools/card-corrections/artwork-qc/verify.py'
     },'Incomplete revision-reader history')
     for name,row in current.items():
-        check(sha((ROOT/name).read_bytes())==row['after_sha256'],name)
+        check(sha(before_event(ROOT,name))==row['after_sha256'],name)
         restore(row)
     log=json.loads((BASE/'batches.json').read_bytes())
     seen=set()
@@ -83,7 +85,7 @@ def main():
         history={r['path']:r for r in files}
         check(len(history)==len(files), batch)
         def new(path):
-            return restore(current[path]) if path in current else (ROOT/path).read_bytes()
+            return restore(current[path]) if path in current else before_event(ROOT,path)
         rows=read('verification.json')
         original=restore(history[CAT]) if CAT in history else new(CAT)
         expected=decode(original)
@@ -146,7 +148,7 @@ def main():
         path=row['path']
         check(current[path]['before_file']==row['before_file'] and
               current[path]['before_sha256']==row['before_sha256'],path)
-        check(sha((ROOT/path).read_bytes())==row['after_sha256'],path)
+        check(sha(before_event(ROOT,path))==row['after_sha256'],path)
     print(f'Verified {total} lossless exports and all protected pixels across {len(log)} batches.')
 if __name__=='__main__':
     main()

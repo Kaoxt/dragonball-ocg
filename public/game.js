@@ -5,7 +5,7 @@ import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?
 import {alignmentOptions, deckAlignment, prepareStartingPersonality, firstPlayerRule, publicFirstPlayer} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {arenaAvatar} from './arena-identity.js';
 import {validPortraitId} from './arena-portraits.js?v=20261228-avatars';
-import {cardRules,compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {cardRules,compileCard,arenaCatalog} from './card-rules.js?v=20261230-arena-reports';
 import {nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20261230-arena-reports';
 import {replaceField, personalityPur, activateTablePower, powerPlan, choose, cardOptions, takePowerChoice, resolvePowerChoice, publicPowerChoice, drainPowers, activeMastery, activeSensei, discardDestination, discardDrillsOnLevelChange, protectedDrills, beginGamePowers, phasePowerTriggers, endTurnPowers, prepareAttackPowers, afterAttackPowers, afterDefensePowers, recordBanishedDamage, controlledPersonality, tableAttackRestrictions, advanceAttackPhase, afterRejuvenation, advanceWithDiscard, canAdvanceWithDiscard, validateTablePlay, moveEffectOptions, afterManualMovement, enqueuePower, moveForPower, note} from './table-powers.js?v=20261230-arena-reports';
 import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20261230-arena-reports';
@@ -13,9 +13,8 @@ import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEnduran
 import {gtBackers} from './cards/gt-backers.js';
 import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20261228-regional-deck';
 import { powerChart } from './personality-power.js';
-import { catalog } from './cards/catalog.js';
 import {personalityMetadata, personalityCharacter, currentPersonalityStack} from './cards/personality-identity.js';
-const catalogById = new Map(catalog.map(c => [c.id, c]));
+const catalogById = new Map(arenaCatalog.map(c => [c.id, c]));
 export const ZONES = ['deck', 'hand', 'combat', 'noncombat', 'drills', 'allies', 'dragonballs', 'location', 'discard', 'removed', 'senseiDeck'];
 export const PHASES = ['Draw', 'Planning', 'Power Up', 'Declare', 'Combat', 'Discard', 'Rejuvenation'];
 const PUBLIC = ZONES.filter(z => !['deck', 'hand', 'senseiDeck'].includes(z));
