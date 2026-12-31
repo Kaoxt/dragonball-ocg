@@ -60,6 +60,8 @@ export function setupCardMotion(stage) {
     if (!event.isPrimary || event.button !== 0 || pointerId !== null) return;
     pointerId = event.pointerId;
     stage.setPointerCapture(pointerId);
+    // Touch can leave :focus-visible set even after the drag ends.
+    stage.classList.add('is-pointer-focused');
     stage.focus({preventScroll: true});
     point(event);
   });
@@ -78,6 +80,7 @@ export function setupCardMotion(stage) {
   // duplicate, blocking touch listeners on the same pointer-driven gesture.
   stage.addEventListener('dragstart', event => event.preventDefault());
   stage.addEventListener('keydown', event => {
+    stage.classList.remove('is-pointer-focused');
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (['Home', 'Enter', ' '].includes(event.key)) { event.preventDefault(); reset(); return; }
     const directions = {ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2]};
@@ -87,7 +90,10 @@ export function setupCardMotion(stage) {
     pendingPoint = null;
     x = clamp(x + direction[0]); y = clamp(y + direction[1]); update();
   });
-  stage.addEventListener('blur', reset);
+  stage.addEventListener('blur', () => {
+    stage.classList.remove('is-pointer-focused');
+    reset();
+  });
   window.addEventListener('blur', reset);
   window.addEventListener('pagehide', reset);
   window.addEventListener('resize', reset);

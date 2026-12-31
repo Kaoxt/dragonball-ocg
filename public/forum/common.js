@@ -27,7 +27,7 @@
       try{
         const response=await (window.DragonNetwork?.fetch || fetch)('/api/forum?'+key,{credentials:'same-origin',cache:'no-store',...(!data?{signal:AbortSignal.timeout(15000)}:{}),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
         const result=await response.json().catch(()=>{throw Error('Unable to load the response. Please try again.');});
-        if(!response.ok)throw Error(result.error||'Unable to connect. Please try again.');
+        if(!response.ok)throw Object.assign(Error(result.error||'Unable to connect. Please try again.'),{status:response.status});
         // Opening a topic also advances the reader's position. Back must
         // refresh both forum badges and unread topic lists.
         if(data)clearReadCache();

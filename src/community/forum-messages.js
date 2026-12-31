@@ -1,4 +1,6 @@
 import { IssueError, textField } from './issues.js';
+import { memberGroup } from './forum-permissions.js';
+import { hash } from './session.js';
 export const messageSchema = [
  `CREATE TABLE IF NOT EXISTS forum_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id TEXT NOT NULL REFERENCES forum_members(id), recipient_id TEXT NOT NULL REFERENCES forum_members(id), body TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT)`,
  'CREATE INDEX IF NOT EXISTS forum_messages_recipient ON forum_messages(recipient_id,read_at,id)',
@@ -30,6 +32,28 @@ const cutoff='COALESCE((SELECT deleted_through FROM forum_message_options WHERE 
 const visiblePair=`((sender_id=? AND recipient_id=?) OR (recipient_id=? AND sender_id=?)) AND id>${cutoff}`;
 const pairParams=(owner,peer)=>[owner,peer,owner,peer,owner,peer];
 
+// The list, its unfiltered totals and folder actions share the same visibility rules.
+const folderMessages=`WITH mine AS (
+   SELECT recipient_id AS peer_id,id,subject,0 AS unread FROM forum_messages WHERE sender_id=?
+   UNION ALL SELECT sender_id,id,subject,read_at IS NULL FROM forum_messages WHERE recipient_id=?
+ ), visible AS (
+   SELECT x.*,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted
+   FROM mine x LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=x.peer_id
+   WHERE x.id>COALESCE(o.deleted_through,0) AND (?='all' OR COALESCE(o.folder,'inbox')=?)
+ )`;
+const folderParams=(owner,folder)=>[owner,owner,owner,folder,folder];
+
+function folderSummary(db,owner,folder){
+ const {ids,count,through,unread}=db.prepare(`${folderMessages}
+   SELECT COUNT(*) AS count,COALESCE(MAX(id),0) AS through,COALESCE(SUM(unread),0) AS unread,
+     group_concat(id) AS ids
+   FROM (SELECT MAX(id) AS id,SUM(unread) AS unread FROM visible GROUP BY peer_id ORDER BY id)`)
+   .bind(...folderParams(owner,folder)).first();
+ // Latest IDs uniquely identify conversations. A swap between folders can leave
+ // both count and through unchanged, so check the entire set at confirmation.
+ return {count,through,unread,snapshot:hash(JSON.stringify([owner,folder,ids]))};
+}
+
 export function messageMembers(db,me,query) {
  if(!me || me.banned)throw new IssueError('Messaging is disabled for this account.',403);
  const term=(query||'').trim().slice(0,80);
@@ -37,8 +61,7 @@ export function messageMembers(db,me,query) {
  // A registration creates a forum member before their first post. Restrict
  // results to actual accounts, and search only their current public names.
  const members=db.prepare(`SELECT * FROM (
-   SELECT ${profileFields},CASE account.role WHEN 'admin' THEN 'Administrator'
-     WHEN 'moderator' THEN 'Moderator' ELSE 'Member' END AS member_group
+   SELECT ${profileFields},${memberGroup}
    FROM forum_members m JOIN auth_accounts account ON account.id=m.user_id ${profileJoins}
    WHERE m.banned=0 AND m.id!=?
  ) WHERE instr(lower(author),lower(?))>0
@@ -93,17 +116,13 @@ export async function messageView(db, me, q) {
  const offset=Math.min(100000,Math.max(0,Math.floor(Number(q.get('page'))-1)||0))*50;
  // Search within visible history without shrinking reply or unread counts.
  // A matching older message changes the preview, never the latest ID used for actions.
- const rows=(await db.prepare(`WITH mine AS (
-   SELECT recipient_id AS peer_id,id,subject,0 AS unread FROM forum_messages WHERE sender_id=?
-   UNION ALL SELECT sender_id,id,subject,read_at IS NULL FROM forum_messages WHERE recipient_id=?
- ), latest AS (
+ const page=db.prepare(`${folderMessages}, latest AS (
    SELECT x.peer_id,MIN(x.id) AS first_id,MAX(x.id) AS id,COUNT(*)-1 AS reply_count,
      MAX(CASE WHEN x.subject!='' THEN x.id END) AS subject_id,
-     SUM(x.unread) AS unread,COALESCE(o.folder,'inbox') AS folder,COALESCE(o.muted,0) AS muted,
+     SUM(x.unread) AS unread,x.folder,x.muted,
      ${inBodies?'MAX(CASE WHEN instr(lower(msg.body),lower(?))>0 OR instr(lower(x.subject),lower(?))>0 THEN x.id END)':'NULL'} AS match_id
-   FROM mine x LEFT JOIN forum_message_options o ON o.member_id=? AND o.peer_id=x.peer_id
+   FROM visible x
    ${inBodies?'JOIN forum_messages msg ON msg.id=x.id':''}
-   WHERE x.id>COALESCE(o.deleted_through,0) AND (?='all' OR COALESCE(o.folder,'inbox')=?)
    GROUP BY x.peer_id
  )
  SELECT ${profileFields},l.folder,l.muted,l.unread,l.reply_count,substr(first.body,1,160) AS first_body,
@@ -115,8 +134,33 @@ export async function messageView(db, me, q) {
  JOIN forum_members m ON m.id=l.peer_id ${profileJoins}
  WHERE ${filters[filter]}${matches.length?' AND ('+matches.join(' OR ')+')':''}
  ORDER BY ${sorts[sort]} LIMIT 51 OFFSET ?`)
-   .bind(me.id,me.id,...(inBodies?[query,query]:[]),me.id,folder,folder,...(inNames?[query]:[]),offset).all()).results;
- return {myMemberId:me.id,conversations:rows.slice(0,50).map(row=>({...row,muted:!!row.muted})),hasMore:rows.length>50};
+   .bind(...folderParams(me.id,folder),...(inBodies?[query,query]:[]),...(inNames?[query]:[]),offset);
+ const [rows,summary]=db.transaction(()=>[page.all().results,folderSummary(db,me.id,folder)]);
+ return {myMemberId:me.id,folderSummary:summary,conversations:rows.slice(0,50).map(row=>({...row,muted:!!row.muted})),hasMore:rows.length>50};
+}
+
+export function messageFolder(db,me,{operation,folder,through,count,snapshot}){
+ if(folder!=='all'&&!folders.includes(folder))throw new IssueError('Invalid message folder.');
+ if(!['read','empty'].includes(operation))throw new IssueError('Invalid folder action.');
+ if(!Number.isSafeInteger(through)||through<1||!Number.isSafeInteger(count)||count<1||
+    typeof snapshot!=='string'||!/^[a-f0-9]{64}$/.test(snapshot))throw new IssueError('Invalid folder snapshot.');
+ db.transaction(()=>{
+  const current=folderSummary(db,me.id,folder);
+  if(current.snapshot!==snapshot||current.count!==count||current.through!==through)
+   throw new IssueError('This folder has changed. Reload your messages and try again.',409);
+  const params=folderParams(me.id,folder);
+  if(operation==='read'){
+   db.prepare(`${folderMessages} UPDATE forum_messages SET read_at=?
+     WHERE id IN (SELECT id FROM visible WHERE unread=1)`).bind(...params,new Date().toISOString()).run();
+  }else{
+   // As for a single deletion, advance only this member's cutoffs. Future
+   // replies start fresh in Inbox and the other participants retain their copies.
+   db.prepare(`${folderMessages} INSERT INTO forum_message_options(member_id,peer_id,deleted_through)
+     SELECT ?,peer_id,MAX(id) FROM visible GROUP BY peer_id
+     ON CONFLICT(member_id,peer_id) DO UPDATE SET deleted_through=excluded.deleted_through,folder='inbox',muted=0`)
+     .bind(...params,me.id).run();
+  }
+ });
 }
 
 export async function markMessagesRead(db,me,peer,through) {

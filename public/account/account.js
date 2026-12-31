@@ -6,8 +6,11 @@
  root.addEventListener('error',event=>{const image=event.target;if(image.matches?.('.account-avatar-preview,.settings-identity img')&&image.getAttribute('src')!==defaultAvatar())image.setAttribute('src',defaultAvatar());},true);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let mode=new URLSearchParams(location.search).get('mode')==='register'?'register':'login',ownerCode=new URLSearchParams(location.hash.slice(1)).get('setup')||'',user=null;
- const reportPath=/^#arena-reports(?:\/([1-9]\d{0,14}))?$/;
- const next=(()=>{try{const u=new URL(new URLSearchParams(location.search).get('next')||(reportPath.test(location.hash)?'/account/'+location.hash:'/forums/'),location.origin);return u.origin===location.origin?u.pathname+u.search+u.hash:'/forums/';}catch{return '/forums/';}})();
+ function legacyReportURL(){
+  const report=/^#arena-reports(?:\/([1-9]\d{0,14}))?$/.exec(location.hash);
+  return report?'/forums/#game-issues?reports=mine'+(report[1]?'&report='+report[1]:''):'';
+ }
+ const next=(()=>{try{const u=new URL(new URLSearchParams(location.search).get('next')||legacyReportURL()||'/forums/',location.origin);return u.origin===location.origin?u.pathname+u.search+u.hash:'/forums/';}catch{return '/forums/';}})();
  async function api(action,data){const r=await (window.DragonNetwork?.fetch || fetch)('/api/auth/'+action,{credentials:'same-origin',cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});const result=await r.json();if(!r.ok)throw Error(result.error||'Please try again.');return result;}
  const status='<p class="account-status" role="status" tabindex="-1"></p>';
  function bind(id,action,after){const form=document.getElementById(id);form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button[type=submit]'),out=form.querySelector('.account-status');button.disabled=true;out.textContent='';try{const data=Object.fromEntries(new FormData(form));if(data.confirmPassword!==undefined&&data.confirmPassword!==data.password)throw Error('Passwords do not match.');if(['register','login','recover'].includes(action))window.DragonSecurity.validate();const r=await api(action,data);await after(r,out,data);}catch(e){out.textContent=e.message;out.focus();if(['register','login','recover'].includes(action))window.DragonSecurity.reset();}finally{button.disabled=['register','login','recover'].includes(action)&&!window.DragonSecurity.canSubmit();}};}
@@ -65,19 +68,21 @@
   forum:'M4 4h12v10H8l-5 4V5zm6 14h6l5 3V9h-1',
   messages:'M3 5h18v14H3zM3 6l9 7 9-7',
   followed:'M6 3h12v18l-6-4-6 4z',
+  issues:'M12 3 2 21h20L12 3Zm0 6v5m0 3v.5',
   manage:'M12 2 3 6v5c0 5 5 9 9 11 4-2 9-6 9-11V6ZM8 12l3 3 5-6',
   next:'m9 6 6 6-6 6'
  };
  const icon=key=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
  const settingsSections=[
   ['overview','Overview'],['community-profile','Profile'],['card-view','Card view'],
-  ['password','Password'],['notifications','Notifications'],['arena-reports','Arena reports']
+  ['password','Password'],['notifications','Notifications']
  ];
  function showSetting(){
   const layout=root.querySelector('.settings-layout');
   if(!layout)return;
-  const report=reportPath.exec(location.hash);
-  const section=report?'arena-reports':settingsSections.find(([id])=>'#'+id===location.hash)?.[0]||'overview';
+  const report=legacyReportURL();
+  if(report){location.replace(report);return;}
+  const section=settingsSections.find(([id])=>'#'+id===location.hash)?.[0]||'overview';
   for(const link of layout.querySelectorAll('.settings-nav a')){
    const active=link.hash==='#'+section;
    if(active)link.setAttribute('aria-current','page');
@@ -89,20 +94,9 @@
    notifications();
    followPreferences();
   }
-  const reports=document.getElementById('my-reports');
-  reports.replaceChildren();
-  if(report){
-   // A new mount for each URL keeps late responses out of other conversations.
-   const mount=document.createElement('div');
-   reports.append(mount);
-   import('/arena-report-thread.js?v=20261231-issues')
-    .then(({showMyReports})=>mount.isConnected && showMyReports(mount,Number(report[1])))
-    .catch(error=>{mount.textContent=error.message;});
-  }
  }
  window.addEventListener('hashchange',showSetting);
- window.addEventListener('pagehide',()=>document.getElementById('my-reports')?.replaceChildren());
- window.addEventListener('pageshow',event=>{if(event.persisted && reportPath.test(location.hash))load();});
+ window.addEventListener('pageshow',event=>{if(event.persisted && legacyReportURL())load();});
  window.addEventListener('dragon:auth-signed-out',()=>{if(user){user=null;credentials();}});
  async function account(){
   clearAvatarEditor();
@@ -111,6 +105,7 @@
   const shortcuts=[
    ['/forums/','forum','Forums'],['/forums/#messages','messages','Messages'],
    ['/forums/#followed','followed','Followed topics'],
+   ['/forums/#game-issues','issues','Game Bugs and Issues'],
    ...(user.isAdmin?[['/forums/admin/','manage','Manage forums']]:[])
   ];
   const navigation=settingsSections.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('');
@@ -150,7 +145,6 @@
      <div><button type="submit" disabled>Save settings</button>${status}</div>
     </form>
     <h3>Recent notifications</h3><div id="account-notifications" data-unloaded><div class="page-loader" role="status" aria-label="Loading notifications"></div></div></section>
-   <section class="account-card" id="arena-reports" hidden><h2>Arena reports</h2><div id="my-reports"></div></section>
    </div></div>`;
   document.title='Settings | Dragon Ball OCG';
   showSetting();

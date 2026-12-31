@@ -5,8 +5,13 @@ import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { legacyPlayRules,legacyAlignments } from './cards/legacy-play-rules.js';
 // Expanded CRD, Freestyle Drills. The Trunks #42 artwork uses the blue
 // template, but Breakthrough Drill has no Style in play or during searches.
-export const arenaCatalog = catalog.map(c => c.id === 'trunks-042-breakthrough-drill'
-  ? {...c, style:'Freestyle'} : c);
+export const arenaCatalog = catalog.map(c => {
+  if (c.id === 'trunks-042-breakthrough-drill') return {...c, style:'Freestyle'};
+  // Frieza #023's V3 relabel is presentation only. Retain its existing
+  // search eligibility and counter timing for both printed versions.
+  if (c.id === 'frieza-023-straining-defense-move') return {...c, type:'Energy Combat'};
+  return c;
+});
 const cards = new Map(arenaCatalog.map(c => [c.id, c]));
 export const cardData = c => {const data=cards.get(c?.id)||c||{};return !data.alignment&&legacyAlignments[data.id]?{...data,alignment:legacyAlignments[data.id]}:data;};
 export const cardRules = c => c?.gtPower?.rules || cardData(c).rules || legacyPlayRules[c?.id] || saiyanPlayRules[c?.id] || '';
@@ -292,6 +297,11 @@ export function compileCard(card) {
   const sentences=rules.replace(/\(Limit ([^)]*)\)/gi,'Limit $1.').split(/\.\s+(?=[A-Z(])|\n/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean);
   for(let index=0;index<sentences.length;index++) {
     let text=sentences[index],m;
+    // The format check runs when the deck loads. Only the character part
+    // of a combined restriction still needs to be checked during play.
+    if (/^(?:League and )?Tuff Enuff only$/i.test(text)) continue;
+    if ((m=text.match(/^(Majin Buu|Vegeta) and Tuff Enuff only$/i))) text=m[1]+' only';
+    if (/^League, Tuff Enuff, and Goku only$/i.test(text)) text='Goku only';
     if((m=text.match(/^If (.+?), this (?:(?:card|attack) stays|remains) in play to be used \d+ more times? this Combat$/i))&&playerCondition(m[1])) {
       result.remainCondition=m[1];
       continue;

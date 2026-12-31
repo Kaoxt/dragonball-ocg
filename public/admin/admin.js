@@ -172,232 +172,25 @@
   for (const name of ['dragenter','dragover']) drop.addEventListener(name, event => { event.preventDefault(); if (!active) drop.classList.add('dragging'); });
   for (const name of ['dragleave','drop']) drop.addEventListener(name, event => { event.preventDefault(); drop.classList.remove('dragging'); });
   drop.addEventListener('drop', event => { resumeId = null; selectFile(event.dataTransfer.files[0]); });
-  async function reportApi(query, options) {
-    try {
-      return await request('/api/admin/arena-reports' + (query ? '?' + new URLSearchParams(query) : ''), options);
-    } catch (error) {
-      if (error.status === 401 || error.status === 403) lockAdmin();
-      throw error;
-    }
-  }
-  const dialog = $('report-dialog');
-  const reportList = $('arena-report-list');
-  let listVersion = 0, detailVersion = 0, nextBefore = null, selectedReport = null;
-  function label(report) {
-    const format = {z:'Z Focused', gt:'GT Focused', expanded:'Expanded', legacy:'Legacy'}[report.format] || 'Arena';
-    return [report.mode === 'practice' ? 'Practice' : 'Multiplayer', format, 'Turn ' + report.turnNumber, report.phase].join(' · ');
-  }
-  function textNode(tag, content) {
-    const node = document.createElement(tag);
-    node.textContent = content;
-    return node;
-  }
-  const reportDate = new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'});
-  function reportRow(report) {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.reportId = report.id;
-    button.setAttribute('aria-haspopup', 'dialog');
-    const meta = document.createElement('span');
-    meta.className = 'report-byline';
-    const created = new Date(report.createdAt);
-    const time = textNode('time', reportDate.format(created));
-    time.dateTime = created.toISOString();
-    time.title = created.toLocaleString();
-    meta.append(textNode('b', '#' + report.id), textNode('span', report.reporter), time);
-    if (report.topicId) {
-      const badge=textNode('span', issueLabel(report.issueStatus));
-      badge.className='report-issue-label';
-      badge.dataset.status=report.issueStatus;
-      meta.append(badge);
-    }
-    button.append(
-      meta,
-      textNode('strong', report.comment || 'No comment provided'),
-      textNode('span', label(report))
-    );
-    button.onclick = () => {
-      history.replaceState(null, '', '#arena-reports/' + report.id);
-      openReport(report.id);
-    };
-    item.append(button);
-    return item;
-  }
-  async function loadReports(before = null) {
-    const version = ++listVersion;
-    const status = $('reports-status');
-    $('refresh-reports').disabled = $('more-reports').disabled = true;
-    status.textContent = 'Loading reports…';
-    try {
-      const page = await reportApi(before ? {before} : null);
-      if (version !== listVersion) return;
-      const rows = page.reports.map(reportRow);
-      if (!before) reportList.replaceChildren();
-      reportList.append(...rows);
-      nextBefore = page.nextBefore;
-      $('more-reports').hidden = !nextBefore;
-      const count = reportList.childElementCount;
-      status.textContent = count ? count + (count === 1 ? ' report' : ' reports') + (nextBefore ? ' shown' : '') + ' · Newest first' : 'No Arena reports yet.';
-      if (before) rows[0]?.firstElementChild.focus();
-    } catch (error) {
-      if (version === listVersion) status.textContent = error.message;
-    } finally {
-      if (version === listVersion) $('refresh-reports').disabled = $('more-reports').disabled = false;
-    }
-  }
-  const issueStatus = $('report-issue-status'), issueSave = $('report-issue-save');
-  const issueLabel = value => [...issueStatus.options].find(option=>option.value===value)?.text || 'Open';
-  issueStatus.onchange = () => {
-    issueSave.disabled = issueStatus.value === selectedReport?.issueStatus;
-    $('report-issue-notice').textContent = '';
-  };
-  issueSave.onclick = async () => {
-    const report=selectedReport, status=issueStatus.value;
-    if (!report?.topicId || !status || issueSave.disabled) return;
-    const notice=$('report-issue-notice');
-    issueSave.disabled=issueStatus.disabled=true;
-    notice.textContent='Saving…';
-    try {
-      await request('/api/forum', {method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'issueStatus', topicId:report.topicId, status})});
-      report.issueStatus=status;
-      const badge=reportList.querySelector('[data-report-id="'+report.id+'"] .report-issue-label');
-      if (badge) {
-        badge.textContent=issueLabel(status);
-        badge.dataset.status=status;
-      }
-      if (selectedReport===report) notice.textContent='Status updated in Game Bugs and Issues.';
-    } catch (error) {
-      if (selectedReport===report) notice.textContent=error.message;
-    } finally {
-      if (selectedReport===report) {
-        issueStatus.disabled=false;
-        issueSave.disabled=report.issueStatus===status;
-      }
-    }
-  };
-  function renderReport(report) {
-    $('report-issue').hidden=!report.topicId;
-    if (report.topicId) {
-      $('report-issue-link').href='/forums/topic/'+report.topicId;
-      issueStatus.value=report.issueStatus || 'open';
-      issueStatus.disabled=false;
-      issueSave.disabled=true;
-      $('report-issue-notice').textContent='';
-    }
-    $('report-meta').textContent = report.reporter + ' · ' + new Date(report.createdAt).toLocaleString() + '\n' + label(report);
-    $('report-comment').textContent = report.comment || 'No comment provided';
-    $('report-error').hidden = !report.lastError;
-    $('report-error-text').textContent = report.lastError || '';
-    $('report-match').textContent = [report.matchId, 'Version ' + report.version, report.status].join(' · ');
-    $('report-players').replaceChildren(...report.players.map((player, seat) => {
-      const row = document.createElement('li');
-      const name = player.name + (seat === report.seat ? ' (reporter)' : '');
-      row.append(textNode('strong', name), textNode('span', [
-        player.personality, 'Level ' + player.level, player.anger + ' anger', player.stages + ' stages',
-        player.handCount + ' in hand', player.deckCount + ' in deck'
-      ].join(' · ')));
-      return row;
-    }));
-    const entries = report.log.map(entry => {
-      const row = document.createElement('li');
-      row.append(textNode('time', new Date(entry.at).toLocaleTimeString()), textNode('span', entry.text));
-      return row;
-    });
-    $('report-log').replaceChildren(...(entries.length ? entries : [textNode('li', 'No game log entries.')]));
-    selectedReport = report;
-    $('report-status').textContent = '';
-    $('report-detail').hidden = false;
-  }
-  async function openReport(id) {
-    clearDetail();
-    const version = detailVersion;
-    $('report-title').textContent = 'Arena report #' + id;
-    $('report-status').textContent = 'Loading report…';
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    try {
-      const {report, thread} = await reportApi({id});
-      if (version !== detailVersion || !dialog.open) return;
-      renderReport(report);
-      if (thread) {
-        const {showThread} = await import('/arena-report-thread.js?v=20261231-issues');
-        if (version === detailVersion && dialog.open) showThread($('report-thread'), id, thread, reportApi, true);
-      }
-    } catch (error) {
-      if (version === detailVersion && dialog.open) $('report-status').textContent = error.message;
-    }
-  }
-  function clearDetail() {
-    detailVersion++;
-    selectedReport = null;
-    $('report-issue-link').removeAttribute('href');
-    $('report-detail').hidden = true;
-    for (const id of ['report-title','report-status','report-meta','report-comment','report-thread','report-error-text','report-match','report-players','report-log'])
-      $(id).replaceChildren();
-  }
-  function clearReports() {
-    listVersion++;
-    if (dialog.open) dialog.close();
-    clearDetail();
-    reportList.replaceChildren();
-    $('reports-status').textContent = '';
-    $('more-reports').hidden = true;
-    nextBefore = null;
-  }
-  $('close-report').onclick = () => dialog.close();
-  dialog.onclose = () => {
-    if (dialog.open) return;
-    clearDetail();
-    if (location.hash.startsWith('#arena-reports/')) history.replaceState(null, '', '#arena-reports');
-  };
-  $('more-reports').onclick = () => loadReports(nextBefore);
-  $('refresh-reports').onclick = () => loadReports();
-  $('copy-report').onclick = async () => {
-    const report = selectedReport;
-    if (!report) return;
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
-      if (selectedReport === report) $('report-status').textContent = 'Report copied.';
-    } catch {
-      if (selectedReport === report) $('report-status').textContent = 'Clipboard unavailable. Use Download JSON to save this report.';
-    }
-  };
-  $('download-report').onclick = () => {
-    if (!selectedReport) return;
-    const data = new Blob([JSON.stringify(selectedReport, null, 2)], {type:'application/json'});
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(data);
-    link.download = 'arena-report-' + selectedReport.id + '.json';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-  };
-
+  // Notification links and bookmarks from before reports moved to the forum.
   function showAdminTool() {
     if ($('admin-tools').hidden) return;
     const path = /^#arena-reports(?:\/([1-9]\d{0,14}))?$/.exec(location.hash);
-    const reports = !!path;
-    $('uploads').hidden = reports;
-    $('arena-reports').hidden = !reports;
-    $(reports ? 'uploads-tab' : 'arena-reports-tab').removeAttribute('aria-current');
-    $(reports ? 'arena-reports-tab' : 'uploads-tab').setAttribute('aria-current', 'page');
-    if (reports) {
-      loadReports();
-      if (path[1]) openReport(Number(path[1]));
-      else if (dialog.open) dialog.close();
-    } else {
-      clearReports();
-      if (!config) refresh().catch(error => notice(error.message, true));
+    if (path) {
+      location.replace('/forums/#game-issues?reports=admin' + (path[1] ? '&report=' + path[1] : ''));
+      return;
     }
+    const uploads = location.hash === '#uploads';
+    $('dashboard').hidden = uploads;
+    $('uploads').hidden = !uploads;
+    $(uploads ? 'dashboard-tab' : 'uploads-tab').removeAttribute('aria-current');
+    $(uploads ? 'uploads-tab' : 'dashboard-tab').setAttribute('aria-current', 'page');
+    if (uploads && !config) refresh().catch(error => notice(error.message, true));
   }
   window.addEventListener('hashchange', showAdminTool);
   let signedOut = false;
   function lockAdmin() {
     signedOut = true;
-    clearReports();
     pause();
     $('admin-tools').hidden = true;
     $('auth-shell').hidden = false;
@@ -405,10 +198,9 @@
     $('admin-login').hidden = false;
   }
   window.addEventListener('dragon:auth-signed-out', lockAdmin);
-  window.addEventListener('pagehide', clearReports);
   window.addEventListener('pageshow', event => { if (event.persisted) showAdminTool(); });
   async function init() {
-    if (location.hash.startsWith('#arena-reports')) $('admin-login').href = '/account/?next=' + encodeURIComponent('/admin/' + location.hash);
+    if (location.hash === '#uploads' || location.hash.startsWith('#arena-reports')) $('admin-login').href = '/account/?next=' + encodeURIComponent('/admin/' + location.hash);
     try {
       const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw Error('Unable to check your session. Reload to try again.');

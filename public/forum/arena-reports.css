@@ -1,0 +1,75 @@
+@import url('/arena-report-thread.css?v=20261231-forum-reports');
+
+#arena-details-dialog {
+  --report-pad:clamp(14px,3vw,22px);
+  width:min(720px,calc(100% - 24px));max-width:none;max-height:90vh;max-height:90dvh;
+  margin:auto;padding:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+  overflow-wrap:anywhere;background:#191b20;border:1px solid #3a3d43;border-radius:12px;
+  color:#f6f6f8;box-shadow:0 18px 60px #000a;font:400 14px/1.55 var(--font-ui);
+}
+#arena-details-dialog::backdrop {background:#08090cd9;backdrop-filter:blur(2px)}
+#arena-details-dialog header {
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px var(--report-pad);background:#25272d;border-bottom:1px solid var(--surface-border);
+}
+#arena-details-dialog :is(h2,h3) {color:white;font:700 18px/1.35 var(--font-ui);letter-spacing:normal;text-transform:none;margin:0}
+#arena-details-dialog h3 {font-size:15px;margin:22px 0 8px}
+#arena-details-dialog p {white-space:pre-wrap;font:inherit;margin:0}
+#arena-details-dialog :is(ul,ol) {list-style:none;margin:0;padding:0}
+#arena-details-dialog button {
+  min-height:44px;padding:8px 15px;color:#fff;background:#2a2c32;border:1px solid #ffffff29;
+  border-radius:var(--action-radius,24px);font:600 14px/1.35 var(--font-ui);
+}
+#arena-details-dialog button:hover:not(:disabled){background:#373940}
+#arena-details-dialog a {color:#ff97a9;text-underline-offset:3px}
+#arena-details-dialog #report-status {margin:var(--report-pad) var(--report-pad) 0;color:#ffcc99}
+#arena-details-dialog :is([hidden],#report-status:empty,#report-detail:empty){display:none!important}
+#report-detail {padding:var(--report-pad);min-width:0}
+#report-detail small {display:block;font-size:12px;color:#bbbfc9}
+#report-meta {display:grid;gap:5px}
+#report-meta strong {font-size:16px}
+#report-meta span,#report-match,#report-players span,#report-log time {color:#c1c6ce}
+#report-tools {display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 8px}
+#arena-details-dialog #copy-report {background:var(--news-red,#ca1033);border-color:transparent}
+#arena-details-dialog #copy-report:hover {background:#e11940}
+#arena-details-dialog #back-to-reports {padding:0;margin:-6px 0 6px;background:none;color:#ff97a9;border:0}
+#back-to-reports::before {content:'‹';font-size:20px;margin-right:6px;vertical-align:-1px}
+#arena-details-dialog :is(#report-comment,#report-error-text){
+  padding:12px;background:var(--surface-inset,#121319);border-left:3px solid var(--news-red,#ca1033);
+}
+#report-players {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:10px}
+#arena-details-dialog #report-players {margin-top:12px}
+#report-players li {padding:12px;border:1px solid var(--surface-border);border-radius:8px;background:#1f2228}
+#report-players strong {display:block;margin-bottom:4px}
+#report-log {max-height:min(38dvh,330px);overflow:auto;scrollbar-gutter:stable}
+#report-log li {display:flex;gap:12px;border-top:1px solid var(--surface-border);padding:9px 0;font-size:13px;white-space:pre-wrap}
+#report-log time {flex:none;font-variant-numeric:tabular-nums}
+#arena-details-dialog :is(a,textarea,button,input,#report-log):focus-visible {outline:2px solid white;outline-offset:2px}
+#arena-report-list li+li {border-top:1px solid var(--surface-border)}
+#arena-details-dialog #arena-report-list button {
+  display:grid;grid-template-columns:minmax(0,1fr) 10px;align-items:center;gap:5px 12px;
+  width:100%;padding:14px 8px;text-align:left;overflow-wrap:anywhere;
+  background:transparent;border:0;border-radius:6px;
+}
+#arena-details-dialog #arena-report-list button:hover {background:#ffffff0d}
+#arena-report-list button>* {grid-column:1}
+#arena-report-list button::after {
+  content:'';grid-area:1/2/4/3;width:8px;height:8px;transform:rotate(45deg);
+  border:solid #ff5672;border-width:2px 2px 0 0;
+}
+#arena-report-list :is(strong,span){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#arena-report-list strong {font-size:15px}
+#arena-report-list span {color:#c1c6ce;font-weight:400}
+#more-reports {margin-top:14px}
+#report-feedback {
+  position:fixed;z-index:2000;bottom:max(30px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  box-sizing:border-box;width:max-content;max-width:90vw;padding:12px 18px;border-radius:9px;
+  background:#282a30;color:#fff;border:1px solid #ffffff30;box-shadow:0 6px 20px #0007;
+  font:600 14px/1.5 var(--font-ui);pointer-events:none;
+}
+@media(max-width:510px){
+  #arena-details-dialog #report-tools button {flex:1;padding-inline:8px;font-size:13px}
+  #report-log li {display:grid;gap:2px}
+  #report-log time {font-size:12px}
+  #report-thread time {width:100%}
+}

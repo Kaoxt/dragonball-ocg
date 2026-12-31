@@ -1,9 +1,10 @@
+import {removedPileLabel} from './arena-pile-label.js';
 import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
 import {damageLabel} from './attack-damage.js?v=20261230-arena-reports';
 
 const byId = id => document.getElementById(id);
-const names = {discard:'Discarded', removed:'Banished'};
+const names = {discard:'Discarded', get removed() { return removedPileLabel(); }};
 const pending = [];
 let current, viewer, lastVersion, timer, active;
 
@@ -131,7 +132,7 @@ function present(batch, imageFor) {
     summary.push(current.players[first.owner].name + ' · ' + label);
     if (reduced) {
       const badge = document.createElement('span'), rect = anchor(first.owner, first.to)?.getBoundingClientRect();
-      const p = point(rect, first.owner, 78);
+      const p = point(rect, first.owner, first.to==='removed' ? 170 : 78);
       badge.className = 'arena-pile-notice'; badge.textContent = label;
       badge.style.left = p.x + 'px'; badge.style.top = p.y + 'px';
       layer.append(badge); state.cards.push({node:badge,move:first}); duration = 1200;

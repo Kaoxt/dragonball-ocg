@@ -7,20 +7,21 @@ import {requiresFusion} from './decks/eligibility.js?v=20261228-regional-deck';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 export const formats = {
-  expanded: {name:'Expanded', detail:'Z and GT cards. Reorder the top 6, draw 3 and keep 2.'},
-  z: {name:'Z Focused', detail:'Z cards only. Draw 3 and keep 1 at the end of the turn.'},
-  gt: {name:'GT Focused', detail:'GT cards only. Reorder the top 6, draw 3 and keep 2.'}
+  expanded: {name:'Expanded', detail:'Z and GT cards, including Tuff Enuff. Reorder the top 6, draw 3 and keep 2.'},
+  z: {name:'Z Focused', detail:'Z cards only. Draw 3 and keep 1 at the end of the turn. Tuff Enuff cards are excluded.'},
+  gt: {name:'GT Focused', detail:'GT cards only. Reorder the top 6, draw 3 and keep 2. Tuff Enuff cards are excluded.'}
 };
 export const gtRules = format => format === 'expanded' || format === 'gt';
 
 // Classify the published printing. A saved deck cannot override its set, rules or game.
-// The Tuff Enuff series and restricted promos from other sets are both excluded.
+// Expanded includes both the Tuff Enuff series and Tuff Enuff promos from other sets.
 export function formatError(card, format) {
   const printed = byId.get(card.id);
   if (!printed) return 'Unrecognized card in ' + formats[format].name + ': ' + (card.name || card.id);
   const rules = cardRules(printed), restriction = printed.formatRestriction || '';
-  if (printed.set === 'Tuff Enuff' || /Tuff Enuff/i.test(restriction) || /\bTuff Enuff(?:, and Goku)? only\b/i.test(rules))
-    return printed.name + ' is a Tuff Enuff card and cannot be used in Arena.';
+  if (format !== 'expanded' && (printed.set === 'Tuff Enuff' || /Tuff Enuff/i.test(restriction) ||
+      /\bTuff Enuff(?:, and Goku)? only\b/i.test(rules)))
+    return printed.name + ' is a Tuff Enuff card. Choose Expanded to play it.';
   if (format !== 'expanded' && ((printed.game === 'Dragon Ball GT') !== (format === 'gt') ||
       /\bExpanded(?: format)? only\b/i.test(rules + ' ' + restriction)))
     return printed.name + ' is not eligible for ' + formats[format].name + '. Choose a matching deck or play Expanded.';

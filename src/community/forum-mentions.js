@@ -133,8 +133,8 @@ function notificationTarget(row) {
       url:row.followed_category_id ? '/forums/#list?category='+row.followed_category_id : '/forums/topic/'+row.topic_id+'?reply='+row.reply_id};
   }
   if (row.kind === 'arena-report') {
-    const page = row.reason === 'report-update' ? 'account' : 'admin';
-    return {topicTitle:`Arena report #${row.post_id}`, url:`/${page}/#arena-reports/${row.post_id}`};
+    const reports = row.reason === 'report-update' ? 'mine' : 'admin';
+    return {topicTitle:`Arena report #${row.post_id}`, url:`/forums/#game-issues?reports=${reports}&report=${row.post_id}`};
   }
   if (row.kind === 'arena') return {topicTitle:'Arena Lobby Chat', url:`/arena/?lobbyMessage=${row.post_id}`};
   return {topicTitle:row.topic_title, url:`/forums/topic/${row.topic_id}${row.reply_id ? '?reply=' + row.reply_id : ''}`};

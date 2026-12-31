@@ -21,17 +21,31 @@ for(const key of ['type','style']) for(const value of [...new Set(catalog.map(c=
 try{localStorage.removeItem('dbocg:cards:filters:v1');}catch{}
 const PAGE_SIZE=52;
 const DEFAULT_SORT='number';
+const numberOrder=new Intl.Collator(undefined,{numeric:true});
 let activeSet='';
 let currentPage=1;
 let currentCard=null;
+// The printed Score category on #023 differs from the V3 catalog label.
+const defenseMove='frieza-023-straining-defense-move';
+function printedType(card){
+ return card.id===defenseMove&&document.documentElement?.dataset.cardView==='classic'?'Combat':cardTypeLabel(card.type);
+}
+window.addEventListener('dragon:card-view-change',()=>{
+ const card=catalog.find(c=>c.id===defenseMove);
+ if(!card)return;
+ const caption=document.querySelector?.('[data-defense-move-type]');
+ if(caption)caption.textContent=`#${card.number} · ${printedType(card)}`;
+ if(currentCard===card)renderMetadata(card);
+});
 function resetFilters(){
+ $('query').value='';
  $('filters').reset();$('set').value=activeSet&&![...$('set').options].some(option=>option.value===activeSet)?promos.parentOf(activeSet):activeSet;$('subset').value='';$('sort').value=DEFAULT_SORT;
  currentPage=1;
 }
-function browserURL(page=currentPage){
- const url=new URL(activeSet?setPath(activeSet):'/cards/all/',location.origin);
+function browserURL(page=currentPage,set=activeSet){
+ const url=new URL(set?setPath(set):'/cards/all/',location.origin);
  for(const key of ['query','type','style'])if($(key).value)url.searchParams.set(key,$(key).value);
- if(promos.categories.has(activeSet)&&$('subset').value)url.searchParams.set('subset',$('subset').value);
+ if(set===activeSet&&promos.categories.has(set)&&$('subset').value)url.searchParams.set('subset',$('subset').value);
  if($('sort').value!==DEFAULT_SORT)url.searchParams.set('sort',$('sort').value);
  if(page>1)url.searchParams.set('page',page);
  return url.pathname+url.search;
@@ -46,7 +60,7 @@ function renderPagination(pageCount){
    if(page===currentPage)link.setAttribute('aria-current','page');
    link.onclick=e=>{
     if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    e.preventDefault();history.pushState(null,'',link.href);syncRoute();
+    e.preventDefault();history.pushState(history.state,'',link.href);syncRoute();
     $('card-browser').scrollIntoView({block:'start'});$('results-count').focus({preventScroll:true});
    };
    nav.append(link);
@@ -88,7 +102,7 @@ function render(){
   normalize(card.name).includes(query)&&
   ['type','style'].every(key=>!$(key).value||card[key]===$(key).value)
  );
- cards.sort((a,b)=>(promotional?comparePromoCategories(a,b):0)||($('sort').value==='number'?a.number.localeCompare(b.number,undefined,{numeric:true}):a.name.localeCompare(b.name)));
+ cards.sort((a,b)=>(promotional?comparePromoCategories(a,b):0)||($('sort').value==='number'?numberOrder.compare(a.number,b.number):a.name.localeCompare(b.name)));
  const pageCount=Math.max(1,Math.ceil(cards.length/PAGE_SIZE));
  currentPage=Math.min(currentPage,pageCount);
  const start=(currentPage-1)*PAGE_SIZE;
@@ -108,7 +122,8 @@ function render(){
   const img=document.createElement('img');img.src=cardViewImage(c.image);img.alt=c.name;img.loading='lazy';img.width=c.width||1070;img.height=c.height||1470;
   const art=document.createElement('span');art.className='catalog-card-art';art.dataset.layout=thumbnailLayout(c);art.append(img);
   const title=document.createElement(promotional?'h3':'h2');title.textContent=c.name;
-  const meta=document.createElement('p');meta.textContent=`#${c.number} · ${cardTypeLabel(c.type)}`;
+  const meta=document.createElement('p');meta.textContent=`#${c.number} · ${printedType(c)}`;
+  if(c.id===defenseMove)meta.dataset.defenseMoveType='';
   button.append(art,title,meta);
   if(c.status==='Preview'){const badge=document.createElement('span');badge.className='preview-tag';badge.textContent='SAIYAN SAGA PREVIEW';button.append(badge);}
   button.onclick=e=>{
@@ -117,6 +132,9 @@ function render(){
   };return [...children,button];
  }));
 }
+function renderMetadata(c){
+ $('detail-meta').replaceChildren(...[['Number',c.number],['Type',printedType(c)],['Style',c.style],['Set',c.set]].flatMap(([name,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;return[dt,dd];}));
+}
 function openCard(c){
  currentCard=c;
  $('card-detail').dataset.layout=isLandscapeCard(c)?'landscape':'portrait';
@@ -124,10 +142,21 @@ function openCard(c){
  document.title=`${c.name} · ${c.set} #${c.number} | Dragon Ball OCG`;
  $('detail-image').src=cardViewImage(c.image);$('detail-image').alt=c.name;$('detail-name').textContent=c.name;$('detail-status').textContent=[c.status==='Preview'?'DESIGN PREVIEW':'',c.banned?'BANNED FROM DECKS':''].filter(Boolean).join(' · ');
  $('detail-status').hidden=!$('detail-status').textContent;
- $('detail-meta').replaceChildren(...[['Number',c.number],['Type',cardTypeLabel(c.type)],['Style',c.style],['Set',c.set]].flatMap(([name,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;return[dt,dd];}));
+ renderMetadata(c);
  $('download').href=cardViewImage(c.downloadImage||c.image);$('download').download=c.id+'.webp';
  $('share-status').textContent='';
  $('preview-note').hidden=c.status!=='Preview';if(!$('card-detail').open)$('card-detail').showModal();
+}
+function showDirectory(directory){
+ $('set-directory').hidden=!directory;
+ $('card-browser').hidden=directory;
+ $('cards-breadcrumbs').hidden=directory;
+ $('breadcrumb-current').textContent=activeSet||'All cards';
+ if(directory){
+  $('filters').setAttribute('data-promotional','false');
+  $('subset-field').hidden=$('subset').disabled=true;
+ }
+ document.title=directory?'Card sets | Dragon Ball OCG':`${activeSet||'All cards'} | Dragon Ball OCG`;
 }
 function syncRoute(){
  const route=promos.route(location.pathname,location.search)||{kind:'missing'};
@@ -153,23 +182,19 @@ function syncRoute(){
  currentPage=Number.isSafeInteger(page)&&page>0?page:1;
  $('card-link-error').hidden=route.kind!=='missing';
  const directory=route.kind==='directory';
- $('set-directory').hidden=!directory;
- $('card-browser').hidden=directory;
- $('cards-breadcrumbs').hidden=directory;
- $('breadcrumb-current').textContent=activeSet||'All cards';
+ showDirectory(directory);
+ $('clear-query').hidden=!$('query').value;
  if(directory){
   $('set-grid').innerHTML=setDirectoryHTML(collections);
   $('card-grid').replaceChildren();
   renderCollectionBrand();
   if($('card-detail').open)$('card-detail').close();
-  document.title='Card sets | Dragon Ball OCG';
   return;
  }
  render();
  if(route.kind==='card'){openCard(route.card);return;}
  if($('card-detail').open)$('card-detail').close();
- if(route.kind!=='missing')history.replaceState(null,'',browserURL());
- document.title=`${activeSet||'All cards'} | Dragon Ball OCG`;
+ if(route.kind!=='missing')history.replaceState(history.state,'',browserURL());
 }
 function closeCard(){
  if(history.state?.dbocgCard){history.back();return;}
@@ -177,10 +202,31 @@ function closeCard(){
  history.replaceState(null,'',route?.set?setPath(route.set):'/cards/');syncRoute();
 }
 function changeFilters(){
- currentPage=1;render();history.replaceState(null,'',browserURL());
+ // Switch the content below the field, keeping the caret and mobile keyboard in place.
+ const directory=!$('set-directory').hidden;
+ const fromDirectory=directory||history.state?.directorySearch;
+ currentPage=1;
+ $('clear-query').hidden=!$('query').value;
+ const path=browserURL();
+ if(fromDirectory&&path==='/cards/all/'){
+  history.replaceState(null,'','/cards/');
+  syncRoute();
+  return;
+ }
+ if(directory)showDirectory(false);
+ render();
+ history.replaceState(fromDirectory?{directorySearch:true}:null,'',path);
 }
-$('filters').onsubmit=e=>e.preventDefault();$('query').oninput=changeFilters;
-$('set').onchange=()=>location.assign($('set').value?setPath($('set').value):'/cards/all/');
+$('filters').onsubmit=e=>e.preventDefault();
+$('card-search').onsubmit=e=>{e.preventDefault();$('query').blur();};
+$('query').oninput=changeFilters;
+$('clear-query').onclick=()=>{
+ $('query').value='';changeFilters();$('query').focus();
+};
+$('set').onchange=()=>{
+ history.pushState(null,'',browserURL(1,$('set').value));
+ syncRoute();
+};
 for(const key of ['subset','type','style','sort'])$(key).onchange=changeFilters;
 $('clear').onclick=()=>{
  resetFilters();changeFilters();$('query').focus();
@@ -203,9 +249,18 @@ $('card-detail').addEventListener('click',e=>{if(e.target===$('card-detail')){co
 window.addEventListener('popstate',()=>syncRoute());
 // The initial route is rendered below. Only rebuild when restoring a page.
 window.addEventListener('pageshow',event=>{if(event.persisted)syncRoute();});
-if(new URLSearchParams(location.search).has('query'))$('search-options').open=true;
+// Show the same controls beside the field on desktop and in a disclosure on mobile.
+const desktop=window.matchMedia('(min-width: 1024px)');
+const options=$('search-options');
+let mobileOptionsOpen=new URLSearchParams(location.search).has('query');
+options.open=desktop.matches||mobileOptionsOpen;
+desktop.addEventListener('change',()=>{
+ if(desktop.matches)mobileOptionsOpen=options.open;
+ options.open=desktop.matches||mobileOptionsOpen;
+});
+// The directory form is usable while the session and catalog are loading.
+const earlyQuery=$('query').value;
 syncRoute();
-
-
-
-
+if(earlyQuery&&!$('card-detail').open){
+ $('query').value=earlyQuery;changeFilters();
+}

@@ -1,47 +1,32 @@
-/* The player and admin views share the same private conversation. */
-#my-reports, .report-thread {overflow-wrap:anywhere;min-width:0}
-#my-reports h3 {font:700 17px/1.4 var(--font-ui);margin:18px 0 6px;text-transform:none}
-#my-reports time,.report-thread time {font-size:13px;color:#bbc3cb;font-variant-numeric:tabular-nums}
-#my-reports ul,.report-thread ol {list-style:none;padding:0;margin:0}
-#my-reports ul a {
-  display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:baseline;
-  padding:16px 8px;border-bottom:1px solid var(--surface-border);text-decoration:none;color:white;
-}
-#my-reports ul a:hover {background:var(--surface-raised)}
-#my-reports ul b {font-size:14px;color:#ff637b}
-#my-reports ul strong {grid-column:1/-1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#my-reports a,.report-thread a {color:#ff94a4;text-decoration:underline;text-underline-offset:3px}
-#my-reports .report-original {
-  padding:12px;white-space:pre-wrap;color:#fff;background:var(--surface-inset);
-  border-left:3px solid var(--news-red);margin:12px 0;
-}
-#my-reports ul + p:empty {margin:8px}
+/* Private replies stay separate from the public discussion. */
+.report-thread {overflow-wrap:anywhere;min-width:0}
+.report-thread time {font-size:13px;color:#bbc3cb;font-variant-numeric:tabular-nums}
+.report-thread ol {list-style:none;padding:0;margin:0}
+.report-thread a {color:#ff94a4;text-decoration:underline;text-underline-offset:3px}
 .report-thread .report-byline {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px}
 .report-thread .report-byline b {color:#ff7385;font-size:13px}
 .report-thread time {margin-left:auto}
-#my-reports .report-thread li,#report-dialog .report-thread li {padding:12px 0;border-top:1px solid var(--surface-border)}
-:is(#my-reports,#report-dialog) .report-thread li p {
+#arena-details-dialog .report-thread li {padding:12px 0;border-top:1px solid var(--surface-border)}
+#arena-details-dialog .report-thread li p {
   font:400 15px/1.5 var(--font-ui);margin:6px 0 0;white-space:pre-wrap;color:#f5f6fa;
 }
-:is(#my-reports,#report-dialog) .report-thread .thread-audience {margin:8px 0 12px;color:#c2cad2;font-size:14px}
-:is(#my-reports,#report-dialog) .report-thread [role=status] {font-size:14px;color:#ffcc98;margin:8px 0}
-.report-thread [role=status]:empty,.report-thread [hidden],#my-reports [hidden] {display:none!important}
-:is(#my-reports,#report-dialog) .report-thread form:not([hidden]) {display:grid;gap:8px;justify-content:stretch;margin:0}
+#arena-details-dialog .report-thread .thread-audience {margin:8px 0 12px;color:#c2cad2;font-size:14px}
+#arena-details-dialog .report-thread [role=status] {font-size:14px;color:#ffcc98;margin:8px 0}
+.report-thread [role=status]:empty,.report-thread [hidden] {display:none!important}
+#arena-details-dialog .report-thread form:not([hidden]) {display:grid;gap:8px;justify-content:stretch;margin:0}
 .report-thread form label {font-size:14px;margin:0}
 .report-thread .confirm-reporter {display:flex;align-items:start;gap:10px;line-height:1.6;background:var(--surface-inset);padding:12px;border:1px solid var(--surface-border)}
 .report-thread .confirm-reporter span {color:#d2d8df}
 .report-thread .confirm-reporter input {flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--news-red)}
-:is(#my-reports,#report-dialog) .report-thread textarea {
+#arena-details-dialog .report-thread textarea {
   resize:vertical;min-height:84px;box-sizing:border-box;width:100%;padding:10px 12px;
   border:1px solid #69717c;border-radius:6px;background:var(--surface-inset);color:white;
   font:400 16px/1.4 var(--font-ui);letter-spacing:normal;
 }
-:is(#my-reports,#report-dialog) .report-thread button {min-height:44px;justify-self:end;font-size:14px}
-:is(#my-reports,#report-dialog) .report-thread button.primary {background:var(--news-red);color:white}
+#arena-details-dialog .report-thread button {min-height:44px;justify-self:end;font-size:14px}
+#arena-details-dialog .report-thread button.primary {background:var(--news-red);color:white}
 .report-thread button:disabled {opacity:.5;cursor:not-allowed}
-:is(#my-reports,#report-dialog) :is(a,textarea,button,input):focus-visible {outline:2px solid white;outline-offset:2px}
+#arena-details-dialog :is(a,textarea,button,input):focus-visible {outline:2px solid white;outline-offset:2px}
 @media (max-width:420px) {
-  #my-reports ul a {grid-template-columns:auto;gap:4px}
-  #my-reports .report-thread time {width:100%}
-  body .account-page .settings-nav a {text-align:center;padding-inline:2px;overflow-wrap:anywhere}
+  .report-thread time {width:100%}
 }

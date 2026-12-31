@@ -11,9 +11,6 @@ export const reportSchema = [
     user_id TEXT NOT NULL, PRIMARY KEY(report_id,user_id))`,
 ];
 
-export const isForumStaff = (session, member) =>
-  !!session && !member?.banned && (session.role === 'admin' || session.role === 'moderator');
-
 export async function reportPost(db, member, postId, data) {
   if (member.banned) throw new IssueError('Reporting is disabled for this account.', 403);
   if (!['topic','reply'].includes(data.kind)) throw new IssueError('Choose a post to report.');

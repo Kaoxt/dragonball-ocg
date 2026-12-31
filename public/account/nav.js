@@ -16,10 +16,11 @@
  const safeAvatar=(value,name)=>{if(/^\/api\/avatars\/[0-9a-f-]{36}$/.test(value||''))return value;try{const url=new URL(value);if(url.protocol==='https:')return url.href;}catch{}return defaultAvatar(name);};
  // Share the first account check with card pages. A superseded request must
  // never unblock them with the previous account's artwork.
- let ready,profile=null;
+ let ready,profile=null,accountId=null,lastAlerts=null;
  window.DragonSession={
   ready:new Promise(resolve=>{ready=resolve;}),
-  get profile(){return profile;}
+  get profile(){return profile;},
+  get accountId(){return accountId;}
  };
  function preview(){
   try{return JSON.parse(sessionStorage.getItem(cacheKey));}catch{return null;}
@@ -59,6 +60,7 @@
    const response=await (window.DragonNetwork?.fetch || fetch)('/api/auth/session',{credentials:'same-origin',cache:'no-store'});if(version!==authVersion)return;if(!response.ok)return;
    const {user}=await response.json();if(version!==authVersion)return;
    sessionKnown=true;
+   accountId=user?.id??null;
    profile=user?{username:user.username,displayName:user.displayName,avatarUrl:user.avatarUrl}:null;
    window.dispatchEvent(new CustomEvent('dragon:session-member',{detail:user?.memberId??null}));
    showCardView(user?.cardView);
@@ -71,6 +73,7 @@
    const key=JSON.stringify([user.id,user.memberId,user.username,user.displayName,user.avatarUrl,user.isAdmin]);
    if(identity!==key){
     identity=key;
+    lastAlerts=null;
     const publicProfile=user.memberId?'/forums/#member/'+encodeURIComponent(user.memberId)+'?preview=1':'/account/#community-profile';
     actions.innerHTML='<details class="account-dropdown"><summary id="account-nav" aria-label="Account: '+esc(name)+'"><img class="account-trigger-avatar" src="'+esc(avatar)+'" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">'+esc(name)+'</span>'+chevron+'</summary><div class="account-dropdown-panel"><a class="account-menu-profile" href="'+esc(publicProfile)+'"><img src="'+esc(avatar)+'" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>'+esc(name)+'</strong></span></a><div id="community-nav-alerts"></div><div class="account-menu-footer">'+(user.isAdmin?'<a class="account-menu-admin" href="/admin/">Admin</a>':'')+'<button type="button" id="nav-logout">Log Out</button></div><p id="account-menu-error" role="alert" hidden></p></div></details>';
     syncAccountMode();
@@ -112,7 +115,16 @@
    if(response.status===401){refreshSession();return;}
    if(!response.ok)return;
    const counts=await response.json();
-   if(version===authVersion && owner===identity)renderAlerts(counts);
+   if(version!==authVersion || owner!==identity)return;
+   renderAlerts(counts);
+   // The first successful poll for each account establishes a baseline.
+   const before=lastAlerts;
+   lastAlerts=counts;
+   if(before && (counts.notifications>before.notifications || counts.messages>before.messages)
+      && window.Notification?.permission==='granted'){
+    const {showBrowserAlert}=await import('./browser-alerts.js');
+    if(version===authVersion && owner===identity)await showBrowserAlert(accountId,counts.notifications>before.notifications);
+   }
   }catch{/* Keep the last known counts on a temporary error. */}
   finally{
    alertsPending=false;
@@ -122,6 +134,7 @@
  function showSignedOut(actions){
   identity='';
   profile=null;
+  accountId=lastAlerts=null;
   cachePreview(null);
   showCardView('v3');
   if(actions){

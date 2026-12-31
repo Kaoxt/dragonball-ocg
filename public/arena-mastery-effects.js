@@ -1,3 +1,4 @@
+import {removedPileLabel} from './arena-pile-label.js';
 import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
 // Animate public movement metadata. Unrevealed draws always use the card back.
@@ -158,7 +159,7 @@ export function animateMasteryEffect(event, player, cardImage) {
       id: move.id
     }) || arenaCardBack();
     if (isLandscapeCard(img.src)) img.classList.add('arena-landscape-thumb');
-    label.textContent = move.to === 'removed' ? 'Banished' : move.to === 'hand' ? 'Drawn' : move.to ===
+    label.textContent = move.to === 'removed' ? removedPileLabel() : move.to === 'hand' ? 'Drawn' : move.to ===
       'discard' ? 'Discarded' : move.to === 'deck' ? 'Rejuvenated' : 'In play';
     ghost.append(img, label);
     layer.append(ghost);

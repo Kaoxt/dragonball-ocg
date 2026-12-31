@@ -12,11 +12,11 @@ export const issueStatus = `CASE WHEN t.category_id=${issueForum}
   THEN COALESCE((SELECT status FROM forum_issue_status WHERE topic_id=t.id),'open') END`;
 
 export const validIssueStatus = status => ['open','in_progress','fixed','closed'].includes(status);
-export function setIssueStatus(db, topicId, status) {
+export function setIssueStatus(db, topicId, status, admin) {
   if (!validIssueStatus(status))
     throw new IssueError('Choose a valid issue status.');
   const result = db.prepare(`INSERT INTO forum_issue_status(topic_id,status)
-    SELECT id,? FROM forum_topics WHERE id=? AND category_id=${issueForum}
+    SELECT id,? FROM forum_topics WHERE id=? AND category_id=${issueForum} ${admin ? '' : 'AND hidden=0'}
     ON CONFLICT(topic_id) DO UPDATE SET status=excluded.status`).bind(status,topicId).run();
   if (!result.meta.changes) throw new IssueError('Issue not found.',404);
   return {ok:true, topicId, issueStatus:status};
@@ -162,6 +162,21 @@ function refreshSummaries(db, board) {
       db.prepare('UPDATE forum_topics SET body=? WHERE id=?').bind(issue.body,report.topic_id).run();
   }
   db.prepare("INSERT INTO auth_settings(key,value) VALUES(?,'complete')").bind(key).run();
+}
+
+// A shared issue may refer to reports from different players. Use authenticated
+// membership, never the topic author or a display name, to find a player's own
+// links. The reports API checks access again before returning any details.
+export function issueReportIds(db, topic, admin, memberId) {
+  if (topic.hidden || (!admin && !memberId)) return [];
+  // A forum-only issue can predate the first Arena report on this database.
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='arena_report_topics'").first()) return [];
+  const rows = db.prepare(`SELECT link.report_id FROM arena_report_topics link
+    JOIN arena_reports r ON r.id=link.report_id
+    WHERE link.topic_id=? AND ?=${visibleIssueForum} ${admin ? '' : 'AND r.reporter_id=?'}
+    ORDER BY link.report_id`)
+    .bind(topic.id,topic.category_id,...(admin ? [] : [memberId])).all().results;
+  return rows.map(row => row.report_id);
 }
 
 // The publisher can group duplicate reports. Only administrators get original
