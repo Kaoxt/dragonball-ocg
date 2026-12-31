@@ -134,7 +134,7 @@ for(const width of [390,800,1280])test(`compact account menu before and after si
   const signOut=menu.getByRole('button',{name:'Sign Out',exact:true});
   const shortcuts=await menu.locator('#community-nav-alerts').boundingBox();
   if(width===800){
-    expect(shortcuts.height).toBe(82);
+    expect(shortcuts.height).toBe(75);
     expect(await links.locator('svg').evaluateAll(icons=>icons.map(icon=>icon.getBoundingClientRect().width))).toEqual([20,20,20,20]);
   }
   if(width===1280)expect(shortcuts.height).toBeLessThanOrEqual(100);

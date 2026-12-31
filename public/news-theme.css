@@ -995,8 +995,8 @@
     & .account-menu-tools a {padding-inline:14px}
     & #community-nav-alerts {
      grid-template-columns:repeat(4,minmax(0,1fr));
-     & a {flex-direction:column;justify-content:center;gap:4px;min-height:80px;padding:6px 5px}
-     & a::before {inset-block:19px}
+     & a {flex-direction:column;justify-content:center;gap:4px;min-height:73px;padding:6px 5px}
+     & a::before {inset-block:16px}
      & a:nth-child(n+3) {border-top:0}
      & a:nth-child(3)::before {content:""}
      & .account-badge {position:absolute;top:calc(50% - 25px);left:calc(50% + 6px);box-shadow:0 0 0 2px #131417}
