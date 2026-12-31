@@ -12,11 +12,11 @@ export const issueStatus = `CASE WHEN t.category_id=${issueForum}
   THEN COALESCE((SELECT status FROM forum_issue_status WHERE topic_id=t.id),'open') END`;
 
 export const validIssueStatus = status => ['open','in_progress','fixed','closed'].includes(status);
-export function setIssueStatus(db, topicId, status) {
+export function setIssueStatus(db, topicId, status, admin) {
   if (!validIssueStatus(status))
     throw new IssueError('Choose a valid issue status.');
   const result = db.prepare(`INSERT INTO forum_issue_status(topic_id,status)
-    SELECT id,? FROM forum_topics WHERE id=? AND category_id=${issueForum}
+    SELECT id,? FROM forum_topics WHERE id=? AND category_id=${issueForum} ${admin ? '' : 'AND hidden=0'}
     ON CONFLICT(topic_id) DO UPDATE SET status=excluded.status`).bind(status,topicId).run();
   if (!result.meta.changes) throw new IssueError('Issue not found.',404);
   return {ok:true, topicId, issueStatus:status};

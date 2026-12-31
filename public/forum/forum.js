@@ -145,7 +145,7 @@
     const report=d.canPost&&!d.topic.hidden&&!post.hidden?`<button type="button" data-report="${kind}" data-id="${post.id}">Report</button>`:'';
     const edit=post.can_edit?`<button type="button" data-edit="${kind}" data-id="${post.id}">Edit post</button>`:'';
     let manage='';
-    if(d.isAdmin){
+    if(d.isAdmin||(kind==='topic'&&post.can_manage_topics)){
       manage=kind==='topic'?'<button type="button" id="manage-topic-toggle" aria-expanded="false" aria-controls="topic-management">Manage</button>':
         `<button type="button" data-reply="${post.id}" data-hidden="${post.hidden?0:1}">${post.hidden?'Restore':'Hide'}</button>`;
       manage+=deleteButton(post,d,kind);
@@ -198,7 +198,17 @@
       </div>`:''}
     </aside>`;
   }
-  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats" data-author-stats="${esc(post.member_id)}">${stat('posts',post.post_count,'posts')}<span data-author-likes>${stat('likes',post.likes_received,'likes received')}</span></div>${roleBadge(post)}</aside><div class="forum-post-main">${kind==='topic'?`${d.isAdmin?`<section id="topic-management" class="forum-management" hidden><h3>Manage discussion</h3><form id="moderate-topic" class="issue-form"><label>Category<select name="categoryId">${options(d.categories,post.category_id)}</select></label><div class="forum-controls">${['pinned','locked','hidden'].map(k=>`<label><input type="checkbox" name="${k}" ${post[k]?'checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>${status}<button class="forum-management-save">Save changes</button></form></section>`:''}`:''}
+  function manageTopic(post,d){
+    if(!d.isAdmin&&!post.can_manage_topics)return '';
+    const controls=d.isAdmin?['pinned','locked','hidden']:['pinned','locked'];
+    return `<section id="topic-management" class="forum-management" hidden><h3>Manage discussion</h3>
+      <form id="moderate-topic" class="issue-form">
+        ${d.isAdmin?`<label>Category<select name="categoryId">${options(d.categories,post.category_id)}</select></label>`:''}
+        <div class="forum-controls">${controls.map(k=>`<label><input type="checkbox" name="${k}" ${post[k]?'checked':''}>${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div>
+        ${status}<button class="forum-management-save">Save changes</button>
+      </form></section>`;
+  }
+  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats" data-author-stats="${esc(post.member_id)}">${stat('posts',post.post_count,'posts')}<span data-author-likes>${stat('likes',post.likes_received,'likes received')}</span></div>${roleBadge(post)}</aside><div class="forum-post-main">${kind==='topic'?manageTopic(post,d):''}
     ${kind==='topic'?playerComments(d):''}
     <div class="forum-rich">${rich(post.body)}</div>${kind==='topic'?`<div data-release-link>${releaseLink(post)}</div>`:''}<div data-edited-note>${editedNote(post,kind)}</div>${socialFooter(post,d,kind)}</div></article>`;
   const postUrl=(kind,id,topicId)=>location.origin+'/forums/topic/'+topicId+(kind==='reply'?'?reply='+id:'');
@@ -661,9 +671,10 @@
   }
   function issueControls(d){
     const t=d.topic;
-    const badge=issueBadge(t.issue_status,d.isAdmin);
+    const canManage=d.isAdmin||t.can_manage_issues;
+    const badge=issueBadge(t.issue_status,canManage);
     if(!badge)return '';
-    const reopen=!d.isAdmin&&d.authenticated&&canReply(d)&&t.can_reopen&&['fixed','closed'].includes(t.issue_status);
+    const reopen=!canManage&&d.authenticated&&canReply(d)&&t.can_reopen&&['fixed','closed'].includes(t.issue_status);
     return `<div class="forum-issue-controls">
       <span class="forum-issue-caption">Status</span>${badge}
       ${reopen?`<button type="button" id="issue-reopen">
@@ -717,7 +728,7 @@
     }
     if($('manage-topic-toggle'))$('manage-topic-toggle').onclick=()=>{const panel=$('topic-management');panel.hidden=!panel.hidden;$('manage-topic-toggle').setAttribute('aria-expanded',String(!panel.hidden));};
     if($('jump-to-reply'))$('jump-to-reply').onclick=e=>{e.preventDefault();$('reply-form').scrollIntoView({block:'center',behavior:'smooth'});$('reply-form').querySelector('textarea').focus();};
-    bindPost($('moderate-topic'),f=>({action:'topicModerate',id:t.id,categoryId:f.categoryId,pinned:f.pinned==='on',locked:f.locked==='on',hidden:f.hidden==='on'}),load);
+    bindPost($('moderate-topic'),f=>({action:'topicModerate',id:t.id,pinned:f.pinned==='on',locked:f.locked==='on',...(d.isAdmin?{categoryId:f.categoryId,hidden:f.hidden==='on'}:{})}),load);
     bindDiscussion(d,params);
   }
   function bindIssueStatus(topic){
@@ -1156,10 +1167,12 @@
   window.addEventListener('dragon:session-member',event=>{
     const accountId=window.DragonSession?.accountId;
     const inboxChanged=$('notification-center')&&accountId!==notificationOwner;
+    const reportsChanged=notificationOwner&&accountId!==notificationOwner&&
+      ($('forum-player-comments')||$('arena-details-dialog')||$('report-history')||root.querySelector('.forum-report-tools'));
     notificationOwner=accountId;
     const messenger=$('messenger');
     const profile=$('member-profile');
-    if(inboxChanged||(messenger&&messenger.dataset.owner!==event.detail)||(profile&&profile.dataset.viewer!==(event.detail||'')))accountChanged();
+    if(inboxChanged||reportsChanged||(messenger&&messenger.dataset.owner!==event.detail)||(profile&&profile.dataset.viewer!==(event.detail||'')))accountChanged();
   });
   window.addEventListener('dragon:auth-signed-out',accountChanged);window.addEventListener('dragon:auth-signed-in',accountChanged);locationChanged();
 })();

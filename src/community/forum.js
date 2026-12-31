@@ -79,6 +79,7 @@ export async function forumDb(env) {
     db.prepare("UPDATE forum_categories SET name='Rules & Rulings' WHERE id=3 AND name COLLATE BINARY='Rules & rulings'"),
   ])).then(async()=>{
     // Existing forums retain their IDs, discussions and order in the original section.
+    await addColumns(db,'forum_members',{moderator_permissions:"INTEGER NOT NULL DEFAULT 0 CHECK (moderator_permissions BETWEEN 0 AND 15)"});
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
     await migrateSubforums(db);
     await addColumns(db,'forum_messages',{subject:"TEXT NOT NULL DEFAULT ''"});

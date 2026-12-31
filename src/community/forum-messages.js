@@ -1,4 +1,5 @@
 import { IssueError, textField } from './issues.js';
+import { memberGroup } from './forum-permissions.js';
 import { hash } from './session.js';
 export const messageSchema = [
  `CREATE TABLE IF NOT EXISTS forum_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id TEXT NOT NULL REFERENCES forum_members(id), recipient_id TEXT NOT NULL REFERENCES forum_members(id), body TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT)`,
@@ -60,8 +61,7 @@ export function messageMembers(db,me,query) {
  // A registration creates a forum member before their first post. Restrict
  // results to actual accounts, and search only their current public names.
  const members=db.prepare(`SELECT * FROM (
-   SELECT ${profileFields},CASE account.role WHEN 'admin' THEN 'Administrator'
-     WHEN 'moderator' THEN 'Moderator' ELSE 'Member' END AS member_group
+   SELECT ${profileFields},${memberGroup}
    FROM forum_members m JOIN auth_accounts account ON account.id=m.user_id ${profileJoins}
    WHERE m.banned=0 AND m.id!=?
  ) WHERE instr(lower(author),lower(?))>0

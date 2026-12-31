@@ -333,3 +333,50 @@ for(const [width,admin] of [[390,false],[1280,true]])test('staff can edit a link
   await expect(page.locator('.forum-topic-name')).toHaveText('Buu Regeneration');
   expect(calls).toHaveLength(1);
 });
+
+for(const width of [390,1280])test('Forum AdminCP grants only selected permissions and confirms removal at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});
+  const user={id:'admin',memberId:'owner',username:'Admin',isAdmin:true};
+  const member={member_id:'profile',author:'Kai',username:'kai-user',member_group:'Member',permissions:[],
+    created_at:'2026-12-30T12:00:00Z',topic_count:1,reply_count:3,can_assign_moderator:true};
+  const writes=[];
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum**',route=>{
+    const req=route.request(),q=new URL(req.url()).searchParams;
+    if(req.method()==='POST'){
+      const data=req.postDataJSON();
+      writes.push(data);
+      member.permissions=data.permissions;
+      member.member_group=data.permissions.length?'Moderator':'Member';
+      return route.fulfill({json:{ok:true}});
+    }
+    if(q.get('view')!=='admin')return route.fulfill({json:{messages:0,notifications:0}});
+    const found=q.get('group')==='moderators'?member.permissions.length:q.get('q')===member.username;
+    return route.fulfill({json:{members:found?[member]:[],stats:{members:1},isAdmin:true,postingOpen:true}});
+  });
+  await page.goto('/forums/admin/');
+  const header=page.locator('main h1');
+  await expect(header).toHaveText('Manage Forums');
+  await expect(header).toHaveCSS('text-transform','none');
+  await page.getByLabel('Find a member').fill(member.username);
+  await page.getByRole('button',{name:'Search',exact:true}).click();
+  await page.getByRole('button',{name:'Make moderator'}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByRole('button',{name:'Save permissions'}).click();
+  await expect(dialog.getByRole('alert')).toContainText('Select at least one permission');
+  expect(writes).toHaveLength(0);
+  await dialog.getByRole('checkbox',{name:/Manage issues/}).check();
+  await dialog.getByRole('button',{name:'Save permissions'}).click();
+  await expect(page.getByRole('button',{name:'Edit permissions'})).toBeVisible();
+  expect(writes).toEqual([{action:'memberPermissions',id:'profile',permissions:['issues']}]);
+  if(width<940)await page.locator('#admin-menu').click();
+  await page.locator('#admin-links').getByRole('link',{name:'Moderators'}).click();
+  await expect(page.locator('#admin-links [href="#moderators"]')).toHaveAttribute('aria-current','page');
+  await page.getByRole('button',{name:'Edit permissions'}).click();
+  await expect(dialog.getByRole('checkbox',{name:/Manage issues/})).toBeChecked();
+  await dialog.getByRole('button',{name:'Remove moderator'}).click();
+  expect(writes).toHaveLength(1);
+  await dialog.getByRole('button',{name:'Confirm removal'}).click();
+  await expect(page.locator('.admin-directory')).toContainText('No moderators found');
+  expect(writes.at(-1)).toEqual({action:'memberPermissions',id:'profile',permissions:[]});
+});

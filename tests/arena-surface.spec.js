@@ -78,7 +78,7 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   const admin=page.getByRole('navigation',{name:'Admin tools'});
   await expect(admin).toBeVisible();
   const adminStyle=await admin.evaluate(tabStyle);
-  await expect(admin.getByRole('link',{name:'Game Bugs and Issues'})).toHaveAttribute('href','/forums/#game-issues');
+  await expect(admin.getByRole('link',{name:'Forum AdminCP'})).toHaveAttribute('href','/forums/admin/');
   expect(settingsStyle).toEqual(adminStyle);
 });
 

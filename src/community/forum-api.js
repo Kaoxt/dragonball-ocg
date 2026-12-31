@@ -1,7 +1,8 @@
 import {followPreferences, followState, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
 import {adminReportComments, canReopenIssue, issueCategoryFlag, issueReportIds, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
-import { isForumStaff, reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
+import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForumMember } from './forum-permissions.js';
+import { reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
@@ -13,6 +14,9 @@ import { advancedSearch } from './forum-search.js';
 import { previousLogin } from './session.js';
 import { memberOnline } from './arena-chat.js';
 const deckLink=(db,topicId)=>db.prepare('SELECT listed,body_override FROM deck_discussions WHERE topic_id=?').bind(topicId).first();
+function canPinLock(topic, linked) {
+  return !!topic && !topic.hidden && topic.category_id!==ANNOUNCEMENTS_ID && (!linked || !!linked.listed && topic.category_id===2);
+}
 function canEdit(post,member,admin,staff,deck,parent=null) {
   if(member?.banned || (deck && !deck.listed))return false;
   if(admin)return true;
@@ -47,10 +51,6 @@ const latestFields = `lm.id AS latest_member_id,COALESCE(NULLIF(lp.display_name,
 const lastReplyJoin = `LEFT JOIN forum_replies last_reply ON last_reply.id=${latestReply}`;
 const latestJoins = `${lastReplyJoin} JOIN forum_members lm ON lm.id=COALESCE(last_reply.member_id,t.member_id) LEFT JOIN account_preferences lp ON lp.user_id=lm.user_id LEFT JOIN account_avatars la ON la.user_id=lm.user_id`;
 const memberLikes = counts.slice(counts.indexOf('(SELECT COUNT(*) FROM forum_likes'));
-const memberGroup = `CASE (SELECT role FROM auth_accounts WHERE id=m.user_id)
-  WHEN 'admin' THEN 'Administrator'
-  WHEN 'moderator' THEN 'Moderator'
-  ELSE 'Member' END AS member_group`;
 const topicFieldsFrom = `t.*,${issueStatus} AS issue_status,${memberLikes},${latestFields},c.name AS category_name,${memberSelect},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count,${replyCount} AS reply_count FROM forum_topics t JOIN forum_categories c ON c.id=t.category_id ${memberJoin} ${latestJoins}`;
 const topicSelect = `SELECT ${topicFieldsFrom}`;
 // Use the same read positions as the topic list. Guests get the News
@@ -214,12 +214,12 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     return reply(messageMembers(db,me,q.get('q')));
   }
   if(view==='messages'){if(!session)throw new IssueError('Sign in to view messages.',401);return reply(await messageView(db,me,q));}
-  const staff=isForumStaff(session,me);
+  const permissions=forumPermissions(session,me),canReview=permissions.includes('reports');
   if(view==='reports'){
-    if(!staff)throw new IssueError('Staff access required.',403);
+    if(!canReview)throw new IssueError('Staff access required.',403);
     return reply(await reportPage(db,session.id,q.has('before')?id(q.get('before')):null));
   }
-  if(view==='alerts'){if(!session)throw new IssueError('Sign in to view alerts.',401);return reply({messages:await unreadMessages(db,me),notifications:(await unreadNotifications(db,me))+(staff?await unreadReports(db,session.id):0)});}
+  if(view==='alerts'){if(!session)throw new IssueError('Sign in to view alerts.',401);return reply({messages:await unreadMessages(db,me),notifications:(await unreadNotifications(db,me))+(canReview?await unreadReports(db,session.id):0)});}
   if(view==='mentionMembers'){
     if(!session)throw new IssueError('Sign in to mention a member.',401);
     const query=(q.get('q')||'').trim().slice(0,80);
@@ -233,9 +233,9 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   }
   if(view==='notifications'){
     if(!session)throw new IssueError('Sign in to view your notifications.',401);
-    if(q.get('summary')==='1')return reply({unreadCount:(await unreadNotifications(db,me))+(staff?await unreadReports(db,session.id):0)});
+    if(q.get('summary')==='1')return reply({unreadCount:(await unreadNotifications(db,me))+(canReview?await unreadReports(db,session.id):0)});
     const inbox=await notifications(db,me,q.has('cursor')?id(q.get('cursor')):null);
-    if(staff){
+    if(canReview){
       inbox.unreadReports=await unreadReports(db,session.id);
       inbox.unreadCount+=inbox.unreadReports;
     }
@@ -280,6 +280,9 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
       }
     }
     const linked=deckLink(db,topic.id);
+    const staff=permissions.includes('edit');
+    topic.can_manage_topics=admin || (permissions.includes('topics') && canPinLock(topic,linked));
+    topic.can_manage_issues=!!topic.issue_status && (admin || permissions.includes('issues'));
     if(linked)topic.deck_body_override=linked.body_override;
     if(linked&&!q.has('after'))topic.deck=discussion(db,{topic:topic.id});
     if(!topic.hidden&&!q.has('after'))topic.view_count=recordTopicView(db,context.request,session,topic.id);
@@ -304,8 +307,10 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   }
   if(view==='admin'){
     requireAdmin(admin);
-    const members=(await db.prepare(`SELECT ${memberSelect},m.about,m.banned,m.created_at,${counts} FROM forum_members m LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id WHERE instr(lower(COALESCE(NULLIF(p.display_name,''),m.author)),lower(?))>0 ORDER BY m.created_at DESC LIMIT 21 OFFSET ?`).bind((q.get('q')||'').slice(0,80),offset).all()).results;
-    const stats=await db.prepare(`SELECT (SELECT COUNT(*) FROM forum_topics WHERE hidden=0) AS topics,(SELECT COUNT(*) FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id WHERE r.hidden=0 AND t.hidden=0) AS replies,(SELECT COUNT(*) FROM forum_members) AS members`).first();
+    const members=adminMembers(db,q,offset,memberSelect,counts);
+    const stats=await db.prepare(`SELECT (SELECT COUNT(*) FROM forum_topics WHERE hidden=0) AS topics,
+      (SELECT COUNT(*) FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id WHERE r.hidden=0 AND t.hidden=0) AS replies,
+      (SELECT COUNT(*) FROM forum_members) AS members,${moderatorCount} AS moderators`).first();
     return reply({...common,stats,categories:await categories(db),members:members.slice(0,20),hasMore:members.length>20,page:current});
   }
   if(view==='followed'){
@@ -349,9 +354,27 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     await limitForumWrites(db,session.id,'writes',120,60);
     if(action==='topicEdit'||action==='replyEdit')await limitForumWrites(db,session.id,'edits',20,600);
   }
-  if(action==='issueStatus'){
+  if(action==='memberPermissions'||action==='memberModerate'){
     requireAdmin(admin);
-    return reply(setIssueStatus(db,id(data.topicId),data.status));
+    updateForumMember(db,session,data);
+    return reply({ok:true});
+  }
+  if(action==='issueStatus'){
+    if(!admin&&!forumPermissions(session,await selfMember(db,session)).includes('issues'))
+      throw new IssueError('Issue management permission required.',403);
+    return reply(setIssueStatus(db,id(data.topicId),data.status,admin));
+  }
+  if(action==='topicModerate'&&!admin){
+    if(!forumPermissions(session,await selfMember(db,session)).includes('topics'))
+      throw new IssueError('Topic management permission required.',403);
+    if(Object.keys(data).some(key=>!['action','id','pinned','locked'].includes(key)))
+      throw new IssueError('Only administrators can change other topic settings.',403);
+    if(typeof data.pinned!=='boolean'||typeof data.locked!=='boolean')throw new IssueError('Invalid topic settings.');
+    const topicId=id(data.id);
+    const topic=db.prepare('SELECT category_id,hidden FROM forum_topics WHERE id=?').bind(topicId).first();
+    if(!canPinLock(topic,deckLink(db,topicId)))throw new IssueError('Discussion unavailable.',404);
+    db.prepare('UPDATE forum_topics SET pinned=?,locked=? WHERE id=?').bind(+data.pinned,+data.locked,topicId).run();
+    return reply({ok:true});
   }
   if(action==='issueReopen'){
     const topicId=id(data.topicId);
@@ -366,7 +389,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     return reply({ok:true});
   }
   if(action==='reportRead'){
-    if(!isForumStaff(session,await selfMember(db,session)))throw new IssueError('Staff access required.',403);
+    if(!forumPermissions(session,await selfMember(db,session)).includes('reports'))throw new IssueError('Staff access required.',403);
     await readReport(db,session.id,id(data.id));
     return reply({ok:true});
   }
@@ -393,11 +416,12 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       // D1 permits 100 bound parameters per statement, including timestamp/owner.
       for(const chunk of chunks)writes.push(db.prepare(`UPDATE forum_notifications SET read_at=? WHERE recipient_id=? AND read_at IS NULL ${all?'':`AND id IN (${chunk.map(()=>'?').join(',')})`}`).bind(now,member.id,...chunk));
     }
-    if(all&&isForumStaff(session,member)){
+    const canReview=forumPermissions(session,member).includes('reports');
+    if(all&&canReview){
       writes.push(db.prepare('INSERT OR IGNORE INTO forum_report_reads(report_id,user_id) SELECT id,? FROM forum_reports').bind(session.id));
     }
     if(writes.length)await db.batch(writes);
-    return reply({unreadCount:(await unreadNotifications(db,member))+(isForumStaff(session,member)?await unreadReports(db,session.id):0)});
+    return reply({unreadCount:(await unreadNotifications(db,member))+(canReview?await unreadReports(db,session.id):0)});
   }
 
   if(action==='markForumRead'){
@@ -429,7 +453,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     if(!target)throw new IssueError(isTopic?'Discussion not found.':'Reply not found.',404);
     const member=await selfMember(db,session);
     if(data.hideEdit!==undefined&&typeof data.hideEdit!=='boolean')throw new IssueError('Invalid edit note setting.');
-    const staff=isForumStaff(session,member);
+    const staff=forumPermissions(session,member).includes('edit');
     if(data.hideEdit&&!staff)throw new IssueError('Staff access required.',403);
     const parent=isTopic?null:db.prepare('SELECT hidden FROM forum_topics WHERE id=?').bind(target.topic_id).first();
     if(!isTopic&&(!parent||(!admin&&parent.hidden)))throw new IssueError('Discussion not found.',404);
@@ -479,7 +503,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     }
     return reply({ok:true});
   }
-  if(['section','category','topicModerate','replyModerate','memberModerate','settings'].includes(action)){
+  if(['section','category','topicModerate','replyModerate','settings'].includes(action)){
     requireAdmin(admin);
     if(action==='settings'){
       if(typeof data.postingOpen!=='boolean')throw new IssueError('Choose a valid posting setting.');
@@ -526,12 +550,6 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     } else if(action==='replyModerate'){
       if(typeof data.hidden!=='boolean')throw new IssueError('Invalid visibility.');
       const r=await db.prepare('UPDATE forum_replies SET hidden=? WHERE id=?').bind(+data.hidden,id(data.id)).run();if(!r.meta.changes)throw new IssueError('Reply not found.',404);
-    } else {
-      if(typeof data.banned!=='boolean'||typeof data.clearAbout!=='boolean')throw new IssueError('Invalid member settings.');
-      const target=await db.prepare('SELECT user_id FROM forum_members WHERE id=?').bind(String(data.id||'')).first();
-      if(!target)throw new IssueError('Member not found.',404);
-      if(target.user_id===session.id&&data.banned)throw new IssueError('You cannot restrict your own account.');
-      await db.prepare("UPDATE forum_members SET banned=?,about=CASE WHEN ?=1 THEN '' ELSE about END WHERE id=?").bind(+data.banned,+data.clearAbout,data.id).run();
     }
     return reply({ok:true});
   }

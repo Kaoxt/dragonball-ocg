@@ -5,10 +5,11 @@ const general = {id:1, section_id:1, name:'Feedback and Suggestions'};
 const bugs = {id:13, section_id:1, parent_id:1, name:'Game Bugs and Issues', is_issue_forum:1};
 
 async function forum(page, {admin=false, signedIn=true, status='open', locked=false, reject=false, comments,
-  body='The game paused.',canEdit=admin,issueCount=0}={}) {
+  body='The game paused.',canEdit=admin,canManageTopics=false,canManageIssues=false,issueCount=0}={}) {
   const author = {author:'Player', member_id:'player', created_at:'2026-12-30T12:00:00Z'};
   const topic = {...author, id:32, title:'Combat paused unexpectedly', body,
     category_id:bugs.id, category_name:bugs.name, issue_status:status, locked, can_edit:canEdit,
+    can_manage_topics:canManageTopics,can_manage_issues:canManageIssues,
     admin_report_comments:comments,admin_report_ids:comments?.map(row=>row.id),
     can_reply:signedIn&&!locked,can_reopen:signedIn&&!locked&&['closed','fixed'].includes(status)};
   const actions=[];
@@ -30,6 +31,7 @@ async function forum(page, {admin=false, signedIn=true, status='open', locked=fa
         topic.can_reopen=false;
         return route.fulfill({json:{ok:true,topicId:topic.id,issueStatus:'open'}});
       }
+      if(data.action==='topicModerate'&&canManageTopics)return route.fulfill({json:{ok:true}});
       if(data.action==='issueStatus'){
         if(data.status==='closed')return route.fulfill({status:403,json:{error:'Status update refused.'}});
         topic.issue_status=data.status;
@@ -366,4 +368,22 @@ for(const grouped of [false,true])test('opening post exports only the selected A
   expect(requests).toEqual(['42','42','42']);
   await expect(page.locator('#topic-32 .forum-rich')).not.toContainText('Private conversation text');
   await expect(page).toHaveURL(/\/forums\/topic\/32$/);
+});
+
+test('limited moderators can update statuses and pin topics without administrator controls',async({page})=>{
+  const actions=await forum(page,{canManageTopics:true,canManageIssues:true,status:'fixed'});
+  await page.goto('/forums/#topic/32');
+  await expect(page.locator('#issue-reopen')).toHaveCount(0);
+  await page.locator('#issue-status').selectOption('in_progress');
+  await expect(page.locator('[data-issue-label]')).toHaveText(/in progress/i);
+  const menu=page.locator('#topic-32 .forum-post-actions');
+  await menu.locator('summary').click();
+  await expect(menu.locator('[data-edit],[data-delete],[data-arena-action]')).toHaveCount(0);
+  await menu.getByRole('button',{name:'Manage',exact:true}).click();
+  const panel=page.locator('#moderate-topic');
+  await expect(panel.locator('select,input[name="hidden"]')).toHaveCount(0);
+  await panel.getByLabel('Pinned').check();
+  await panel.getByRole('button',{name:'Save changes'}).click();
+  await expect.poll(()=>actions.filter(a=>a.action==='topicModerate')).toEqual([{action:'topicModerate',id:32,pinned:true,locked:false}]);
+  expect(actions.find(a=>a.action==='issueStatus')).toEqual({action:'issueStatus',topicId:32,status:'in_progress'});
 });

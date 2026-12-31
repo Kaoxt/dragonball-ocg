@@ -225,6 +225,44 @@ async function issueBoard(page,admin=true){
  });
 }
 
+test('Admin dashboard links to Forum AdminCP and keeps upload drafts across tabs',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'test-account',displayName:'Administrator',isAdmin:true}}}));
+ let requests=0;
+ await page.route('**/api/admin/uploads',route=>{requests++;return route.fulfill({json:{storageReady:true,files:[]}});});
+ await page.goto('/admin/');
+ const current=page.locator('.admin-tabs [aria-current=page]');
+ for(const width of [390,320,800]){
+  await page.setViewportSize({width,height:844});
+  await expect(current).toHaveId('dashboard-tab');
+  await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
+  await expect(page.locator('.admin-tabs a')).toHaveCount(5);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await page.setViewportSize({width:390,height:844});
+ const heading=page.locator('.admin-intro h1');
+ await expect(heading).toHaveText('Admin');
+ await expect(heading).toHaveCSS('text-transform','none');
+ await expect(heading).toHaveCSS('transform','none');
+ const dashboard=page.locator('#dashboard');
+ await expect(dashboard.getByRole('link',{name:'Manage forums'})).toHaveAttribute('href','/forums/admin/');
+ await expect(dashboard.getByRole('link',{name:/Find a member/})).toHaveAttribute('href','/forums/admin/#members');
+ await expect(dashboard.getByRole('link',{name:/Moderators/})).toHaveAttribute('href','/forums/admin/#moderators');
+ expect(requests).toBe(0);
+ await page.locator('#uploads-tab').click();
+ await expect(page.locator('#upload-form')).toBeVisible();
+ await expect(current).toHaveId('uploads-tab');
+ await expect(dashboard).toBeHidden();
+ await page.locator('#batch-label').fill('Test cards');
+ await page.locator('#dashboard-tab').click();
+ await expect(page.locator('#upload-form')).toBeHidden();
+ await page.goBack();
+ await expect(page.locator('#batch-label')).toHaveValue('Test cards');
+ await expect(page.locator('#storage-status')).toHaveText('Storage connected');
+ expect(requests).toBe(1);
+});
+
 test('Arena reports are admin-only and export the selected match with comments and its battle log',async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -257,17 +295,7 @@ test('Arena reports are admin-only and export the selected match with comments a
  expect(requests).toHaveLength(0);
  isAdmin=true;
  await page.goto('/admin/');
- const current=page.locator('.admin-tabs [aria-current=page]');
- for(const width of [390,320,800]){
-  await page.setViewportSize({width,height:844});
-  await expect(current).toHaveId('uploads-tab');
-  await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
-  await expect(page.locator('.admin-tabs a')).toHaveCount(5);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- }
- await page.setViewportSize({width:390,height:844});
- await page.locator('.admin-tabs a[href="/forums/#game-issues"]').click();
+ await page.locator('#dashboard').getByRole('link',{name:'Game Bugs and Issues'}).click();
  await page.getByRole('button',{name:'Report history'}).click();
  await expect(page).toHaveURL(/#list\?category=17$/);
  const list=page.locator('#arena-report-list button[data-report-id]');

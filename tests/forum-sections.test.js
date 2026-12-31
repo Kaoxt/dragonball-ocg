@@ -263,3 +263,18 @@ test('forum deck rows display one correct format without relabeling regular disc
  assert.match(html,/forum-unread[^>]*><\/span>Buu Regeneration - Expanded<\/a>/);
  assert.equal(topics[4].title,'Buu Regeneration');
 });
+
+test('Forum AdminCP provides account lookup and limits moderator actions to eligible members',async()=>{
+ const dashboard=await render('#overview',{},true);
+ assert.match(dashboard.html,/Find a member/);
+ assert.match(dashboard.html,/href="#moderators"/);
+ const member={author:'A & B',username:'a-b',member_id:'ab',topic_count:1,reply_count:0,can_assign_moderator:true};
+ const people=await render('#members?q=a-b',{members:[member,{...member,member_id:'admin',member_group:'Administrator',can_assign_moderator:false}]},true);
+ assert.equal(people.requests[0].q,'a-b');
+ assert.match(people.html,/data-permissions="ab"[^>]*>.*Make moderator/);
+ assert.doesNotMatch(people.html,/data-(permissions|member)="admin"/);
+ const mods=await render('#moderators?group=all',{members:[{...member,member_group:'Moderator',permissions:['issues','reports']}]},true);
+ assert.equal(mods.requests[0].group,'moderators');
+ assert.match(mods.html,/Review reports · Manage issues/);
+ assert.match(mods.html,/Edit permissions/);
+});

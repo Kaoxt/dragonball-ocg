@@ -180,7 +180,12 @@
       location.replace('/forums/#game-issues?reports=admin' + (path[1] ? '&report=' + path[1] : ''));
       return;
     }
-    if (!config) refresh().catch(error => notice(error.message, true));
+    const uploads = location.hash === '#uploads';
+    $('dashboard').hidden = uploads;
+    $('uploads').hidden = !uploads;
+    $(uploads ? 'dashboard-tab' : 'uploads-tab').removeAttribute('aria-current');
+    $(uploads ? 'uploads-tab' : 'dashboard-tab').setAttribute('aria-current', 'page');
+    if (uploads && !config) refresh().catch(error => notice(error.message, true));
   }
   window.addEventListener('hashchange', showAdminTool);
   let signedOut = false;
@@ -195,7 +200,7 @@
   window.addEventListener('dragon:auth-signed-out', lockAdmin);
   window.addEventListener('pageshow', event => { if (event.persisted) showAdminTool(); });
   async function init() {
-    if (location.hash.startsWith('#arena-reports')) $('admin-login').href = '/account/?next=' + encodeURIComponent('/admin/' + location.hash);
+    if (location.hash === '#uploads' || location.hash.startsWith('#arena-reports')) $('admin-login').href = '/account/?next=' + encodeURIComponent('/admin/' + location.hash);
     try {
       const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw Error('Unable to check your session. Reload to try again.');
