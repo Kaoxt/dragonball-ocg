@@ -1,4 +1,6 @@
 {
   "schema": 1,
-  "cards": []
+  "cards": [
+    {"id":"capsule-corp-power-pack-2-ccpp8-s-guard-crush","variant":"regular","approved":true,"display":{"base":"a10d797cf16d617bb7aa51ee01191072716ab38398643b42c80c873663d44e87","sha256":"5854a075b57db440cb1f421e84cf81343a41e8906a0e5ac0e4f377f667418094","size":1361074},"download":{"base":"7f535742c377324c3e39e4ea10cc1c621cdd3463342c69dac17bba6efda4ceb0","sha256":"d730cc584cba341fb27b8806345f769f3d10ec32a97b2038f42a7ca33d03acfc","size":4264374}}
+  ]
 }
