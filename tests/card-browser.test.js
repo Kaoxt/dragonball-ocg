@@ -28,11 +28,11 @@ function browser(path='/cards/',navigatorOverrides={}) {
   const elements=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(match=>[match[1],new Element()]));
   for(const key of ['set','subset','type','style']){elements[key].tagName='select';elements[key].options=[{value:''}];}
   elements.sort.options=[{value:'number'},{value:'name'}];elements.sort.value='number';
-  elements.filters.reset=()=>{for(const key of ['query','set','subset','type','style'])elements[key].value='';};
+  elements.filters.reset=()=>{for(const key of ['set','subset','type','style'])elements[key].value='';};
   const events={},location={origin:'https://dragonballocg.com',assign(value){this.assigned=value;}};
   const setLocation=path=>{const url=new URL(path,location.origin);location.pathname=url.pathname;location.search=url.search;};
   setLocation(path);
-  const window={addEventListener:(name,fn)=>events[name]=fn};
+  const window={addEventListener:(name,fn)=>events[name]=fn,matchMedia:()=>({matches:false,addEventListener(){}})};
   const entries=[{path,state:null}];let position=0,removed=0,copied='';
   const move=()=>{setLocation(entries[position].path);events.popstate?.();};
   const history={get state(){return entries[position].state;},
@@ -136,7 +136,7 @@ test('Promotional Cards replaces the top promo panel and individual subset optio
  assert.ok(!root.elements.set.options.some(o=>o.value==='Movie 7: Super Android 13'));
  assert.ok(!grid(root).some(el=>el.className==='promo-category-heading'));
  root.elements.set.value='Promotional Cards';root.elements.set.onchange();
- assert.equal(root.location.assigned,'/cards/promotional-cards/');
+ assert.equal(root.location.pathname,'/cards/promotional-cards/');
 });
 
 test('promos render in named categories across 52-card pages without duplicates or omissions',()=>{
@@ -420,6 +420,45 @@ test('Find a card matches text anywhere in the displayed name only',()=>{
  assert.equal(grid(promos).filter(c=>c.className==='catalog-card').length,0);
 });
 
+test('typing in the directory searches all sets and clearing an unfiltered search restores the covers',()=>{
+ const b=browser('/cards/'),el=b.elements;
+ assert.equal(el['clear-query'].hidden,true);
+ el.query.value='Goku';el.query.oninput();
+ assert.equal(b.location.pathname,'/cards/all/');
+ assert.equal(b.location.search,'?query=Goku');
+ assert.equal(el['set-directory'].hidden,true);
+ assert.equal(el['clear-query'].hidden,false);
+ assert.ok(grid(b).length);
+ b.click(grid(b)[0]);b.history.back();
+ assert.equal(el.query.value,'Goku');
+ b.click(el['clear-query']);
+ assert.equal(el.query.value,'');
+ assert.equal(el.query.focused,true);
+ assert.equal(el['clear-query'].hidden,true);
+ assert.equal(b.location.pathname,'/cards/');
+ assert.equal(el['set-directory'].hidden,false);
+ assert.equal(grid(b).length,0);
+});
+
+test('choosing a set narrows an existing search, and the X preserves the other filters',()=>{
+ const b=browser('/cards/'),el=b.elements;
+ el.query.value='suspension';el.query.oninput();
+ el.type.value='Energy Combat';el.type.onchange();
+ el.sort.value='name';el.sort.onchange();
+ el.set.value='Frieza Saga';el.set.onchange();
+ assert.equal(b.location.pathname,'/cards/frieza-saga/');
+ assert.equal(b.location.search,'?query=suspension&type=Energy+Combat&sort=name');
+ assert.equal(grid(b).length,1);
+ b.click(el['clear-query']);
+ assert.equal(b.location.search,'?type=Energy+Combat&sort=name');
+ assert.equal(el.set.value,'Frieza Saga');
+ assert.equal(grid(b).length,catalog.filter(c=>c.set==='Frieza Saga'&&c.type==='Energy Combat').length);
+ b.history.back();
+ assert.equal(el.query.value,'suspension');
+ assert.equal(el['clear-query'].hidden,false);
+ assert.equal(el.set.value,'');
+});
+
 test('global card search finds matches across every set and keeps the search on refresh',()=>{
  const b=browser('/cards/all/?query=goku'),el=b.elements;
  assert.equal(el['set-directory'].hidden,true);
@@ -493,8 +532,8 @@ test('set pages and Reset stay within their set; small sets hide pagination',()=
  b.events.pageshow({persisted:true});assert.equal(el.sort.value,'name');
  b.click(el.clear);assert.equal(el.set.value,'Frieza Saga');assert.equal(el.sort.value,'number');
  assert.equal(b.location.search,'');assert.deepEqual(grid(b).map(c=>c.href),expected);
- el.set.value='Saiyan Saga';el.set.onchange();assert.equal(b.location.assigned,'/cards/saiyan-saga/');
- el.set.value='';el.set.onchange();assert.equal(b.location.assigned,'/cards/all/');
+ el.set.value='Saiyan Saga';el.set.onchange();assert.equal(b.location.pathname,'/cards/saiyan-saga/');
+ el.set.value='';el.set.onchange();assert.equal(b.location.pathname,'/cards/all/');
 });
 
 test('card modal preserves page, set and filters through Close, Back and Forward',async()=>{

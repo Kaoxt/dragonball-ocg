@@ -99,7 +99,7 @@ test('Cards defaults to server-rendered set banners and an all-set search form',
   assert.match(body, /<h2 id="set-series-z"><img [^>]*src="\/assets\/sets\/dragon-ball-z\.svg" alt="Dragon Ball Z"[^>]*><\/h2>/);
   assert.ok(body.includes('id="card-browser" hidden'));
   assert.ok(body.includes('action="/cards/all/" method="get"'));
-  assert.ok(body.includes('id="set-search-query" name="query"'));
+  assert.ok(body.includes('id="query" name="query"'));
   for(const set of browserSets(catalog).filter(set=>set.directoryReady!==false))assert.ok(body.includes(`class="set-tile" href="${set.path}"`));
   const illustratedSets = [
     'saiyan-saga', 'frieza-saga', 'trunks-saga', 'androids-saga',

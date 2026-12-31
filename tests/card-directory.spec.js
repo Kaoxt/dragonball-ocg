@@ -13,12 +13,33 @@ for(const width of [320,390,768,1280])test(`set banners and global search at ${w
  for(const slug of ['saiyan-saga','frieza-saga','trunks-saga']){
   const tile=page.locator(`.set-tile[href="/cards/${slug}/"]`);
   await expect(tile).toBeVisible();
-  await expect.poll(()=>tile.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(()=>tile.locator('img').evaluateAll(images=>images.length>0&&images.every(img=>img.naturalWidth>0))).toBe(true);
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await page.screenshot({path:`/tmp/card-sets-${width}.png`,fullPage:true});
- await page.getByRole('searchbox',{name:'Search cards',exact:true}).fill('Goku');
- await page.getByRole('button',{name:'Search cards',exact:true}).click();
+ const search=page.getByRole('searchbox',{name:'Search cards',exact:true});
+ const clear=page.getByRole('button',{name:'Clear search'});
+ await expect(search).toHaveAttribute('placeholder','Search for cards...');
+ await expect(page.getByRole('button',{name:'Search cards',exact:true})).toHaveCount(0);
+ await expect(clear).toBeHidden();
+ if(width>=1024){
+  for(const id of ['set','type','style','sort']){
+   const dropdown=page.locator('#'+id);
+   await expect(dropdown).toBeVisible();
+   const field=await search.boundingBox(),box=await dropdown.boundingBox();
+   expect(box.x).toBeGreaterThan(field.x+field.width);
+   expect(Math.abs(box.y-field.y)).toBeLessThan(2);
+  }
+ }
+ await search.pressSequentially('Goku');
+ await expect(search).toBeFocused();
+ await expect(clear).toBeVisible();
+ await clear.click();
+ await expect(page.locator('#set-directory')).toBeVisible();
+ await expect(search).toHaveValue('');
+ await expect(search).toBeFocused();
+ await expect(clear).toBeHidden();
+ await search.fill('Goku');
  await expect(page).toHaveURL(/\/cards\/all\/\?query=Goku$/);
  await expect(page.locator('#set-directory')).toBeHidden();
  await expect(page.locator('#query')).toHaveValue('Goku');
@@ -55,7 +76,7 @@ test('set links and global search remain available before JavaScript loads',asyn
  await page.goto('/cards/');
  await expect(page.locator('.set-tile')).toHaveCount(promoDirectory(catalog).sets.length);
  await page.getByRole('searchbox',{name:'Search cards',exact:true}).fill('Vegeta');
- await page.getByRole('button',{name:'Search cards',exact:true}).click();
+ await page.getByRole('searchbox',{name:'Search cards',exact:true}).press('Enter');
  await expect(page).toHaveURL(/\/cards\/all\/\?query=Vegeta$/);
  await context.close();
 });
