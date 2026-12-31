@@ -1124,7 +1124,7 @@
       // The public feed already contains the complete article. Show it while
       // the topic request checks for edits, deletion or a visibility change.
       let displayedArticle;
-      if(newsHome && view==='topic' && !params.has('reply') && root.querySelector('a.latest-story, a.latest-learn')){
+      if(newsHome && view==='topic' && !params.has('reply') && root.querySelector('a.latest-story')){
         const {articleInFeed,renderNewsArticle}=await import(newsModule);
         if(current!==version)return;
         const cached=articleInFeed(root,key);
