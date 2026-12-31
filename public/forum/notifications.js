@@ -163,22 +163,21 @@ async function settings(root,params,current){
 }
 
 async function reports(root,params,current){
-  const data=await api({view:'reports',...(params.get('before')?{before:params.get('before')}:{})});
+  const {reportList,bindReportLinks}=await import('./post-reports.js?v=20261231-admin-reports');
   if(!current())return;
-  const rows=data.reports.map(r=>`<li class="notice-report">
-    <a data-report-read="${r.id}" href="/forums/topic/${r.topic_id}${r.reply_id?'?reply='+r.reply_id:''}"><strong>${esc(r.title)}</strong></a>
-    <div class="notice-when">Reported by ${esc(r.reporter)} · ${timestamp(r.created_at)}${r.unread?'<span>New</span>':''}</div>
-    ${r.message?`<p class="forum-report-reason">${esc(r.message)}</p>`:''}</li>`).join('');
-  page(root,`<section class="notice-panel"><h1 class="notice-title notice-bar">Reported posts</h1>
-    ${rows?`<ul>${rows}</ul>`:'<p class="notice-empty">No reported posts.</p>'}
-    ${data.next?`<a class="notice-reports" href="#notifications?reports=1&amp;before=${data.next}">Older reports</a>`:''}</section>`,'Reported posts');
-  root.querySelectorAll('[data-report-read]').forEach(a=>a.onclick=async event=>{
-    event.preventDefault();
-    try{
-      await api({},{action:'reportRead',id:Number(a.dataset.reportRead)});
-      if(current())location.href=a.href;
-    }catch(error){if(current())errorMessage(error);}
-  });
+  const panel=await reportList(params);
+  if(!current())return;
+  document.title='Reported posts | Dragon Ball OCG';
+  root.innerHTML=`<div id="post-report-view">
+    <div class="forum-navigation-row"><nav class="forum-breadcrumbs" aria-label="Forum breadcrumb">
+      <a href="/forums/">Home</a><span aria-hidden="true">&gt;</span>
+      <a href="#notifications">Notifications</a><span aria-hidden="true">&gt;</span>
+      <span aria-current="page">Reported posts</span>
+    </nav></div>
+    ${panel}
+  </div>`;
+  bindReportLinks(root,current);
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 export async function renderNotifications(root,params,current){

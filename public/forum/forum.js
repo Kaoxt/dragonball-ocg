@@ -1209,12 +1209,13 @@
     $('report-history')?.remove();
     $('messenger')?.remove();
     $('notification-center')?.remove();
+    $('post-report-view')?.remove();
     load();
   }
   let notificationOwner=window.DragonSession?.accountId;
   window.addEventListener('dragon:session-member',event=>{
     const accountId=window.DragonSession?.accountId;
-    const inboxChanged=$('notification-center')&&accountId!==notificationOwner;
+    const inboxChanged=($('notification-center')||$('post-report-view'))&&accountId!==notificationOwner;
     const reportsChanged=notificationOwner&&accountId!==notificationOwner&&
       ($('forum-player-comments')||$('arena-details-dialog')||$('report-history')||root.querySelector('.forum-report-tools'));
     notificationOwner=accountId;

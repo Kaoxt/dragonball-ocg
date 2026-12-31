@@ -382,6 +382,41 @@ for(const width of [390,1280])test('Forum AdminCP grants only selected permissio
   expect(writes.at(-1)).toEqual({action:'memberPermissions',id:'profile',permissions:[]});
 });
 
+test('Forum AdminCP keeps reported posts and pagination in the forum layout',async({page})=>{
+  await page.setViewportSize({width:800,height:1140});
+  const user={id:'admin',memberId:'owner',username:'Admin',isAdmin:true};
+  const report={id:17,topic_id:4,reply_id:9,reporter:'Reader',title:'Game rules',message:'Check <b>this</b> reply.',created_at:'2026-12-30T12:00:00Z',unread:1};
+  const writes=[];
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum**',route=>{
+    const req=route.request(),params=new URL(req.url()).searchParams;
+    if(req.method()==='POST'){
+      writes.push(req.postDataJSON());
+      return route.fulfill({json:{ok:true}});
+    }
+    if(params.get('view')==='admin')return route.fulfill({json:{members:[],stats:{members:1},isAdmin:true,postingOpen:true}});
+    if(params.get('view')==='reports')return route.fulfill({json:params.get('before')==='17'?{reports:[],next:null}:{reports:[report],next:17}});
+    return route.fulfill({json:{messages:0,notifications:0}});
+  });
+  await page.route('**/forums/topic/4?reply=9',route=>route.fulfill({body:'Reported reply',contentType:'text/html'}));
+  await page.goto('/forums/admin/');
+  await page.locator('.admin-actions').getByRole('link',{name:/Reported posts/}).click();
+  await expect(page).toHaveURL(/\/forums\/admin\/#reports$/);
+  await expect(page.locator('#admin-current')).toHaveText('Reported posts');
+  await expect(page.locator('#admin-links [href="#reports"]')).toHaveAttribute('aria-current','page');
+  const list=page.getByRole('region',{name:'Reported posts'});
+  await expect(list).toContainText(report.message);
+  await expect(list.getByText('New',{exact:true})).toBeVisible();
+  await list.getByRole('link',{name:'Older reports'}).click();
+  await expect(list).toContainText('No older reports.');
+  await list.getByRole('link',{name:'Latest reports'}).click();
+  await expect(list.getByRole('link',{name:report.title})).toBeVisible();
+  expect(writes).toEqual([]);
+  await list.getByRole('link',{name:report.title}).click();
+  await expect(page).toHaveURL(/\/forums\/topic\/4\?reply=9$/);
+  expect(writes).toEqual([{action:'reportRead',id:report.id}]);
+});
+
 for(const width of [320,390,1280])test(`topic and reply footers follow, submit and navigate at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   const actions=await forums(page);
