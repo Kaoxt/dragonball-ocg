@@ -246,6 +246,8 @@ test('the home carousel scrolls through only the five newest stories and More Ne
     await page.goto('/');
     const track=page.locator('.latest-track');
     await expect(track.locator('a.latest-story h3')).toHaveText(articles.slice(0,5).map(t=>t.title));
+    await expect(page.locator('#news-home .latest-divider, #news-home .latest-top')).toHaveCount(0);
+    await expect(page.locator('#news-home .latest-panel + .latest-arena')).toBeVisible();
     const dots=page.locator('.latest-dots button');
     const pages=width===390?5:3;
     await expect(dots).toHaveCount(pages);

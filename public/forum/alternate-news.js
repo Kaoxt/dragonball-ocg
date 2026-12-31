@@ -221,10 +221,6 @@ export function renderAlternateNews(root, data, {home, archive, rich, date, api,
     fillLatestStories(track,data.articles,{rich,date});
     track.removeAttribute('aria-busy');
     bindCarousel(root.querySelector('.latest-carousel'), signal);
-    root.querySelector('.latest-top').onclick = () => {
-      document.querySelector('.site-header .brand').focus({preventScroll:true});
-      window.scrollTo(0, 0);
-    };
     return;
   }
 
