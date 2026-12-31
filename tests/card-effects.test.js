@@ -21,14 +21,15 @@ function take(g){act(g,1-g.pendingAttack.owner,{type:'respond',choice:'take',att
 function use(g,c,from='noncombat',seat=0){act(g,seat,{type:'usePower',key:'card',from,uid:c.uid,previousUse:c.lastPowerVersion||0});}
 
 test('one-player lobby and empty table serialize without exposing tokens',()=>{const g=newGame();addPlayer(g,'secret','Alice');assert.ok(!JSON.stringify(view(g,0)).includes('secret'));});
-test('Tuff Enuff format labels do not trigger effects or cancel printed character requirements',()=>{
-  for(const c of catalog.filter(c=>/Tuff Enuff/i.test(cardRules(c)))){
+test('League and Tuff Enuff format labels do not trigger effects or cancel printed character requirements',()=>{
+  for(const c of catalog.filter(c=>/Tuff Enuff|League/i.test(cardRules(c))||c.set==='GT League Promos')){
     const program=compileCard(c);
     for(const op of [...program.immediate,...program.constants]){
-      assert.doesNotMatch(op.text||'',/^(?:League and )?Tuff Enuff only$/i,c.id);
+      assert.doesNotMatch(op.text||'',/^(?:League|Tuff Enuff|Focused format).*only$/i,c.id);
     }
   }
   for(const [id,character] of [
+    ['league-l1-7-gohan-s-defense-drill','Gohan'],['league-l2-2-below-the-belt','Krillin'],
     ['league-l4-3-goku-s-jump-kick','Goku'],['league-l5-3-tooth-maintenance','Majin Buu'],['league-l6-3-air-raid','Vegeta']
   ]){
     const {immediate}=compileCard(data(id));

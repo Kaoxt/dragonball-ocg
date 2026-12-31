@@ -1148,16 +1148,21 @@ test('format chooser filters searches on direct creation and cancels without add
   expect(sets).toContain('Shadow Dragon Saga');
   expect(sets.includes('Tuff Enuff')).toBe(format==='expanded');
   await expect.poll(()=>state.data.decks.at(-1)?.format).toBe(format);
-  for(const [name,id] of [['Black Smackdown','tuff-enuff-tf1-black-smackdown'],['Flashy Move','cell-games-redemptions-02-flashy-move']]){
+  for(const [name,id] of [['Black Smackdown','tuff-enuff-tf1-black-smackdown'],['Flashy Move','cell-games-redemptions-02-flashy-move'],['Energy Explosion','league-l1-5-energy-explosion']]){
    await page.locator('#query').fill(name);
    const add=page.locator('.add-card[data-id="'+id+'"]');
    await expect(add).toHaveCount(format==='expanded'?1:0);
    if(format==='expanded')await add.click();
   }
+  await page.locator('#query').fill('Broken Drill');
+  const drill=page.locator('.add-card[data-id="gt-league-l4-8-giru-s-broken-drill"]');
+  await expect(drill).toBeVisible();
   if(format==='expanded'){
+   await drill.click();
    await page.locator('#save-deck').click();
    await expect.poll(()=>state.data.decks.at(-1)?.cards.map(card=>card.id)).toEqual([
-    'tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move'
+    'tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move',
+    'league-l1-5-energy-explosion','gt-league-l4-8-giru-s-broken-drill'
    ]);
   }
  }

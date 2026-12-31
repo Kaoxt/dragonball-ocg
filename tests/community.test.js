@@ -3266,7 +3266,8 @@ test('explicit deck formats validate canonical printings in every zone before pu
  const zDraft={...deck,format:'z',visibility:'public',personalities:[z,null,null,null,null]};
  const gtDraft={...deck,id:'two',format:'gt',visibility:'public',cards:[gt]};
  const tuff=['tuff-enuff-tf1-black-smackdown','cell-games-redemptions-02-flashy-move'];
- const mixed={...zDraft,id:'three',format:'expanded',cards:[gt,...tuff.map(id=>({id,name:'Test card'}))]};
+ const promos=[...tuff,'league-l1-5-energy-explosion','gt-league-l4-8-giru-s-broken-drill'];
+ const mixed={...zDraft,id:'three',format:'expanded',cards:[gt,...promos.map(id=>({id,name:'Test card'}))]};
  const legacy={...deck,id:'legacy',cards:[{id:'old-save',name:'Unknown historical card'}]};
  const saved=await save([zDraft,gtDraft,mixed,legacy],[]);
  assert.equal(saved.status,200,JSON.stringify(saved));
@@ -3295,7 +3296,7 @@ test('explicit deck formats validate canonical printings in every zone before pu
  const owner=await call();
  assert.equal(owner.version,1);
  assert.deepEqual(owner.data.decks.map(d=>d.format),['z','gt','expanded',undefined]);
- assert.deepEqual(owner.data.decks.find(d=>d.id===mixed.id).cards.map(c=>c.id),[gt.id,...tuff]);
+ assert.deepEqual(owner.data.decks.find(d=>d.id===mixed.id).cards.map(c=>c.id),[gt.id,...promos]);
  assert.deepEqual(owner.shares,saved.shares);
 });
 

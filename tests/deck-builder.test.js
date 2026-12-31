@@ -304,6 +304,14 @@ test('format restrictions cover direct adds, starting cards, Backers and both pi
  assert.doesNotThrow(()=>assertBuilderFormat(mixed));
 });
 
+test('Expanded can add every League and GT League printing to a deck',()=>{
+ for(const card of catalog.filter(c=>['League Promos','GT League Promos'].includes(c.set))){
+  const deck=store.createDeck('expanded');
+  store.addCard(deck,card);
+  assert.doesNotThrow(()=>assertBuilderFormat(deck),card.id);
+ }
+});
+
 test('Expanded accepts the Tuff Enuff set and restricted promos in either pile',()=>{
  const expanded=store.createDeck('expanded');
  for(const [id,pile] of [['tuff-enuff-tf1-black-smackdown','cards'],['league-l6-8-scientific-repatching','senseiDeck']]){

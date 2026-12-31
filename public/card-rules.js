@@ -299,7 +299,13 @@ export function compileCard(card) {
     let text=sentences[index],m;
     // The format check runs when the deck loads. Only the character part
     // of a combined restriction still needs to be checked during play.
-    if (/^(?:League and )?Tuff Enuff only$/i.test(text)) continue;
+    if (/^(?:League|Tuff Enuff|League and Tuff Enuff) only$/i.test(text)) continue;
+    if (d.set==='GT League Promos' && /^Focused format only$/i.test(text)) continue;
+    if ((m=text.match(/^League and (Gohan|Krillin) only$/i))) {
+      // Character requirements apply before play, including on Gohan's Defense Drill.
+      result.immediate.push(...compileClause(m[1]+' only'));
+      continue;
+    }
     if ((m=text.match(/^(Majin Buu|Vegeta) and Tuff Enuff only$/i))) text=m[1]+' only';
     if (/^League, Tuff Enuff, and Goku only$/i.test(text)) text='Goku only';
     if((m=text.match(/^If (.+?), this (?:(?:card|attack) stays|remains) in play to be used \d+ more times? this Combat$/i))&&playerCondition(m[1])) {

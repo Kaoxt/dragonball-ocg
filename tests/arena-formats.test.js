@@ -218,6 +218,23 @@ test('Tuff Enuff printings and restricted promos are legal in Expanded only',()=
   assert.match(formatError({id:'invented',game:'Dragon Ball Z'},'expanded'),/Unrecognized/);
 });
 
+test('Expanded admits both League series with Tuff Enuff and enforces printed limits across piles',()=>{
+  const promos=catalog.filter(c=>['League Promos','GT League Promos'].includes(c.set));
+  assert.equal(promos.length,90);
+  const base=parseDeck(playtestDeck());
+  for(const card of promos){
+    assert.equal(formatError(card,'expanded'),'',card.id);
+    assert.doesNotThrow(()=>validateFormat({...base,senseiDeck:[card]},'expanded'),card.id);
+  }
+  const drill={id:'gt-league-l4-8-giru-s-broken-drill'};
+  assert.equal(formatError(drill,'gt'),'');
+  assert.match(formatError(drill,'z'),/not eligible/);
+  const cards=[...base.cards,drill,{id:'league-l1-5-energy-explosion'},{id:'tuff-enuff-tf4-orange-smackdown'}];
+  validateFormat({...base,cards},'expanded');
+  assert.throws(()=>validateFormat({...base,cards,senseiDeck:[drill]},'expanded'),/limited to 1/);
+  assert.match(formatError({id:'shadow-dragon-191-giru-sensei',set:'GT League Promos'},'expanded'),/only eligible/);
+});
+
 test('each deck zone respects the host format even with missing or forged metadata',()=>{
   for(const format of ['gt','z','expanded']){
     const legal=parseDeck(format==='gt'?gtPracticeDeck():playtestDeck());
