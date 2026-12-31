@@ -11,7 +11,7 @@ import {replaceField, personalityPur, activateTablePower, powerPlan, choose, car
 import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20261230-arena-reports';
 import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261230-arena-reports';
 import {gtBackers} from './cards/gt-backers.js';
-import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20261228-regional-deck';
+import { assertDeckEligible, assertPersonalityCharacters, requiresFusion, siteCopyLimit } from './decks/eligibility.js?v=20261231-deck-limits';
 import { powerChart } from './personality-power.js';
 import {personalityMetadata, personalityCharacter, currentPersonalityStack} from './cards/personality-identity.js';
 const catalogById = new Map(arenaCatalog.map(c => [c.id, c]));
@@ -68,7 +68,7 @@ export function parseDeck(input, {backers = gtBackers} = {}) {
   const warnings = [];
   if (total < 50 || total > max) warnings.push(`Deck size ${total}: Score generally uses 50–${max} including starting cards; verify your format.`);
   const counts = Object.create(null); for (const c of cards) counts[c.id] = (counts[c.id] || 0) + 1;
-  for (const [id,n] of Object.entries(counts)) if (n > 3) warnings.push(`${id}: ${n} copies; check Named-card and card-text exceptions.`);
+  for (const [id,n] of Object.entries(counts)) if (n > (siteCopyLimit(catalogById.get(id), personalities[0]) ?? 3)) warnings.push(`${id}: ${n} copies; check Named-card and card-text exceptions.`);
   const avatarId = validPortraitId(personalities[0], input.avatarId);
   return { advancement, avatarId, alignment:deckAlignment({personalities},input.alignment), personalities, cards, mastery, sensei, senseiDeck, tokui, warnings, backer:backing?{id:backing.id,name:backing.name,image:backing.image}:null };
 }
