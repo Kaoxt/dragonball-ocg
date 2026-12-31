@@ -168,7 +168,7 @@ export function catalogRoute(pathname, catalog, search = '') {
   if (/^\/cards\/?$/.test(pathname) || pathname === '/cards/index.html') {
     // Retain bookmarked searches from before the set directory was introduced.
     const params = new URLSearchParams(search);
-    if (['query','type','style','rarity','series','sort','order','page'].some(key => params.has(key))) return {kind:'all', path:'/cards/all/', set:''};
+    if (['query','type','style','sort','page'].some(key => params.has(key))) return {kind:'all', path:'/cards/all/', set:''};
     return {kind:'directory', path:'/cards/', set:''};
   }
   if (/^\/cards\/all\/?$/i.test(pathname)) return {kind:'all', path:'/cards/all/', set:''};
