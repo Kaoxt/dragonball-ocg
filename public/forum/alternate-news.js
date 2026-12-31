@@ -45,7 +45,7 @@ function storyCard(article, {rich, date}, layout, lead = false, eager = lead) {
   const upload = parsed.content.querySelector('.forum-post-image img');
   const sizes = layout === 'row' ? 'auto, min(232px, 30vw)' : layout === 'spotlight'
     ? 'min(700px, 80vw)'
-    : '(min-width: 1001px) min(405px, 27vw), (min-width: 900px) and (orientation: landscape) 27vw, min(640px, 85vw)';
+    : '(max-width: 840px) 100vw, min(720px, 40vw)';
   const link = document.createElement('a');
   link.className = 'latest-story';
   link.href = '/news/' + article.id;
@@ -55,6 +55,15 @@ function storyCard(article, {rich, date}, layout, lead = false, eager = lead) {
   const image = storyImage(article, upload, {sizes, lead, eager, fallback:true});
   const card = document.createElement('article');
   card.className = 'latest-feature';
+  if (layout === 'home') {
+    // The banner, headline and call to action are one keyboard and touch target.
+    const learn = document.createElement('span');
+    learn.className = 'latest-learn';
+    learn.textContent = 'Learn more';
+    link.append(image, heading, learn);
+    card.append(link);
+    return card;
+  }
   let copy = card;
   if (layout === 'row') {
     card.classList.add('archive-row');
@@ -86,13 +95,9 @@ function storyCard(article, {rich, date}, layout, lead = false, eager = lead) {
   comments.className = 'latest-comment-link';
   comments.href = link.pathname + '?comments=1';
   const label = count === 1 ? 'Comment' : 'Comments';
-  if (layout === 'home') {
-    comments.innerHTML = window.DragonForum.stat('posts', count, label);
-  } else {
-    const suffix = document.createElement('span');
-    suffix.textContent = ' ' + label;
-    comments.append(String(count), suffix);
-  }
+  const suffix = document.createElement('span');
+  suffix.textContent = ' ' + label;
+  comments.append(String(count), suffix);
   comments.setAttribute('aria-label', `${count} ${label} on ${article.title}`);
   meta.append(category, comments);
   copy.append(link, meta);
@@ -149,16 +154,8 @@ function bindCarousel(carousel, signal) {
   const previous = carousel.querySelector('.latest-prev');
   const next = carousel.querySelector('.latest-next');
   const cards = [...track.children];
-  const dots = carousel.querySelector('.archive-dots');
-  if (dots && cards.length > 1) {
-    cards.forEach((card, index) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', 'Show featured story ' + (index + 1));
-      dot.onclick = () => track.scrollTo({left:stops[index]});
-      dots.append(dot);
-    });
-  }
+  const dots = carousel.querySelector('.archive-dots, .latest-dots');
+  dots.replaceChildren();
   let stops = [];
   let active = 0;
 
@@ -167,14 +164,29 @@ function bindCarousel(carousel, signal) {
       Math.abs(stop - track.scrollLeft) < Math.abs(stops[nearest] - track.scrollLeft) ? i : nearest, 0);
     previous.disabled = active === 0;
     next.disabled = active >= stops.length - 1;
-    if (dots) [...dots.children].forEach((dot,i) => dot.setAttribute('aria-current', String(i === active)));
+    [...dots.children].forEach((dot,i) => dot.setAttribute('aria-current', String(i === active)));
   }
   function measure() {
     const end = track.scrollWidth - track.clientWidth;
     const first = cards[0]?.offsetLeft || 0;
-    const positions = cards.map(card => Math.min(end, card.offsetLeft - first));
+    // Follow the CSS snap points for both swipes and buttons. Clamp the last
+    // page to the right edge so an odd number of stories leaves no empty slot.
+    const positions = cards.filter(card => getComputedStyle(card).scrollSnapAlign !== 'none')
+      .map(card => Math.min(end, card.offsetLeft - first));
     stops = [...new Set(positions)];
     previous.hidden = next.hidden = stops.length < 2;
+    const count = stops.length < 2 ? 0 : stops.length;
+    if (dots.childElementCount !== count) {
+      const label = dots.classList.contains('latest-dots') ? 'Show news page ' : 'Show featured story ';
+      dots.replaceChildren(...Array.from({length:count}, (_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', label + (index + 1));
+        dot.setAttribute('aria-controls', track.id);
+        dot.onclick = () => track.scrollTo({left:stops[index]});
+        return dot;
+      }));
+    }
     update();
   }
   function step(direction) {
@@ -195,8 +207,7 @@ export function fillLatestStories(track, feed, helpers) {
   const previous = [...track.querySelectorAll('a.latest-story')].map(link=>feedArticles.get(link));
   if (articles.length && articles.length === previous.length && articles.every((article,index) =>
     previous[index] && ['id','body','title','created_at','news_category','reply_count'].every(key=>article[key] === previous[index][key]))) return;
-  const wide = matchMedia('(min-width: 1001px), (min-width: 900px) and (orientation: landscape)').matches;
-  track.replaceChildren(...articles.map((article,index)=>storyCard(article, helpers, 'home', index === 0, index < (wide ? 3 : 2))));
+  track.replaceChildren(...articles.map((article,index)=>storyCard(article, helpers, 'home', index === 0, index < 2)));
   if (!articles.length) track.textContent = 'No news posts yet.';
 }
 
@@ -210,6 +221,10 @@ export function renderAlternateNews(root, data, {home, archive, rich, date, api,
     fillLatestStories(track,data.articles,{rich,date});
     track.removeAttribute('aria-busy');
     bindCarousel(root.querySelector('.latest-carousel'), signal);
+    root.querySelector('.latest-top').onclick = () => {
+      document.querySelector('.site-header .brand').focus({preventScroll:true});
+      window.scrollTo(0, 0);
+    };
     return;
   }
 

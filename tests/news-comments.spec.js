@@ -175,10 +175,10 @@ test('an article and its forum topic read and write the same replies',async({pag
   await expect(comments.locator('.news-comment').last()).toContainText('Posted from Forums');
   await expect(comments.locator('#discussion-heading .issue-badge')).toHaveText('2');
   await page.goto('/');
-  const countLink=page.getByRole('link',{name:'2 Comments on Saiyan Saga'});
-  const heading=page.locator('.latest-feature h3'), date=page.locator('.latest-story-meta time');
-  expect(Math.abs((await heading.boundingBox()).x - (await date.boundingBox()).x)).toBeLessThan(1);
-  await countLink.click();
+  await expect(page.locator('#latest-track .latest-learn')).toHaveText('Learn more');
+  await expect(page.locator('#latest-track .latest-story-meta')).toHaveCount(0);
+  await page.getByRole('link',{name:'See More News'}).click();
+  await page.locator('.latest-archive-grid').getByRole('link',{name:'2 Comments on Saiyan Saga'}).click();
   await expect(page).toHaveURL(/\/news\/4\?comments=1$/);
   await expect(page.locator('#discussion-heading')).toBeFocused();
   expect(await comments.evaluate(el=>getComputedStyle(el).backgroundImage)).toBe(await page.locator('.story-detail').evaluate(el=>getComputedStyle(el).backgroundImage));
@@ -201,6 +201,7 @@ test('an article and its forum topic read and write the same replies',async({pag
   await expect(sent.locator('blockquote')).toHaveCount(0);
   await expect(quoteTools).toHaveCount(0);
   await page.goBack();
+  await page.getByRole('link',{name:'Back to Latest News'}).click();
   await expect(page.locator('a.latest-story[href="/news/4"] img')).toBeVisible();
   expect(replies).toHaveLength(3);
 
@@ -245,17 +246,28 @@ test('the home carousel scrolls through only the five newest stories and More Ne
     await page.goto('/');
     const track=page.locator('.latest-track');
     await expect(track.locator('a.latest-story h3')).toHaveText(articles.slice(0,5).map(t=>t.title));
+    const dots=page.locator('.latest-dots button');
+    const pages=width===390?5:3;
+    await expect(dots).toHaveCount(pages);
+    await expect(dots.first()).toHaveAttribute('aria-current','true');
+    await expect(track.locator('.latest-learn')).toHaveCount(5);
+    const [first,second]=await track.locator('.latest-feature').evaluateAll(cards=>cards.map(c=>c.getBoundingClientRect().right));
+    expect(first).toBeLessThanOrEqual(width);
+    expect(second<=width).toBe(width>840);
     const next=page.getByRole('button',{name:'Next story'});
     await expect(next).toBeEnabled();
     await expect(page.getByRole('button',{name:'Previous story'})).toBeDisabled();
-    for(let i=0;i<(width===390?4:2);i++){
+    for(let i=0;i<pages-1;i++){
       const left=await track.evaluate(el=>el.scrollLeft);
       await next.click();
       await expect.poll(()=>track.evaluate(el=>el.scrollLeft)).toBeGreaterThan(left);
+      await expect(dots.nth(i+1)).toHaveAttribute('aria-current','true');
     }
     await expect(next).toBeDisabled();
     await expect(track.locator('.latest-feature').last()).toBeInViewport({ratio:0.95});
-    await page.getByRole('link',{name:'More News'}).click();
+    await dots.first().click();
+    await expect(track.locator('.latest-feature').first()).toBeInViewport({ratio:0.95});
+    await page.getByRole('link',{name:'See More News'}).click();
     await expect(page.locator('.latest-archive-grid h3')).toHaveText(articles.map(t=>t.title));
     const tabs=page.locator('.archive-tabs'),active=tabs.locator('[aria-selected=true]');
     await active.hover();
