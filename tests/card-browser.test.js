@@ -8,7 +8,8 @@ import {renderGatefoldDetail} from '../public/cards/gatefold-detail.js';
 import {cardViewImage,isLandscapeCard,thumbnailLayout} from '../public/cards/card-view.js';
 import {cardTypeLabel} from '../public/cards/card-types.js';
 import {catalog} from '../public/cards/catalog.js';
-import {cardPath,setPath,catalogRoute,catalogSets,browserSets,PROMOTIONAL_SET,promoCategory,cardInSet,comparePromoCategories} from '../public/cards/card-links.js';
+import {createCardFilters,cardRarity} from '../public/cards/card-filters.js';
+import {cardPath,setPath,numberSlug,catalogRoute,catalogSets,browserSets,PROMOTIONAL_SET,promoCategory,cardInSet,comparePromoCategories} from '../public/cards/card-links.js';
 
 // Run the real browser module against a small DOM/history adapter, without a browser process.
 const source=readFileSync(new URL('../public/cards/cards.js',import.meta.url),'utf8').replace(/^import .*\n/gm,'');
@@ -26,9 +27,9 @@ function browser(path='/cards/',navigatorOverrides={}) {
     focus(){this.focused=true;} select(){this.selected=true;} scrollIntoView(){}
   }
   const elements=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(match=>[match[1],new Element()]));
-  for(const key of ['set','subset','type','style']){elements[key].tagName='select';elements[key].options=[{value:''}];}
+  for(const key of ['set','subset','type','style','series','rarity']){elements[key].tagName='select';elements[key].options=[{value:''}];}
   elements.sort.options=[{value:'number'},{value:'name'}];elements.sort.value='number';
-  elements.filters.reset=()=>{for(const key of ['set','subset','type','style'])elements[key].value='';};
+  elements.filters.reset=()=>{for(const key of ['set','subset','type','style','series','rarity'])elements[key].value='';};
   const events={},location={origin:'https://dragonballocg.com',assign(value){this.assigned=value;}};
   const setLocation=path=>{const url=new URL(path,location.origin);location.pathname=url.pathname;location.search=url.search;};
   setLocation(path);
@@ -39,8 +40,8 @@ function browser(path='/cards/',navigatorOverrides={}) {
     pushState(state,unused,path){entries.splice(position+1);entries.push({path,state});position++;setLocation(path);},
     replaceState(state,unused,path){entries[position]={path,state};setLocation(path);},
     back(){if(position){position--;move();}},forward(){if(position<entries.length-1){position++;move();}}};
-  const document={getElementById:id=>elements[id],createElement:tag=>new Element(tag),title:''};
-  const context=vm.createContext({promoDirectory,renderGatefoldDetail,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,catalog,cardPath,setPath,catalogRoute,catalogSets,browserSets,PROMOTIONAL_SET,promoCategory,cardInSet,comparePromoCategories,document,window,location,history,URL,URLSearchParams,setDirectoryHTML,setHeader,
+  const document={getElementById:id=>elements[id],createElement:tag=>new Element(tag),createElementNS:(ns,tag)=>new Element(tag),title:''};
+  const context=vm.createContext({createCardFilters,cardRarity,numberSlug,promoDirectory,renderGatefoldDetail,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,catalog,cardPath,setPath,catalogRoute,catalogSets,browserSets,PROMOTIONAL_SET,promoCategory,cardInSet,comparePromoCategories,document,window,location,history,URL,URLSearchParams,setDirectoryHTML,setHeader,
     Option:class{constructor(text,value){this.text=text;this.value=value;}},
     localStorage:{removeItem(){removed++;}},navigator:{clipboard:{writeText:async value=>{copied=value;}},...navigatorOverrides}});
   vm.runInContext(source,context);
@@ -258,7 +259,7 @@ test('existing Movie 7 set, card, and download links remain usable',()=>{
 
 test('Personality labels appear in filters, result cards and details while legacy filter URLs work',()=>{
  const b=browser('/cards/?type=Main+Personality');
- assert.equal(b.elements.type.options.find(o=>o.value==='Main Personality').text,'Personality');
+ assert.equal(b.elements.type.options.find(o=>o.value==='Main Personality').textContent,'Personality');
  assert.ok(grid(b).length>0);
  assert.ok(grid(b).every(c=>c.children[2].textContent.endsWith(' · Personality')));
  b.click(grid(b)[0]);
@@ -404,7 +405,7 @@ test('Cards opens the set directory without fetching a card results grid',()=>{
  b.events.pageshow({persisted:true});assert.equal(grid(b).length,0);
 });
 
-test('Find a card matches text anywhere in the displayed name only',()=>{
+test('Find a card matches displayed names and exact card numbers, excluding internal IDs',()=>{
  const b=browser('/cards/majin-buu-saga/?type=Main+Personality');
  const query=b.elements.query;
  query.value='  bUu  ';query.oninput();
@@ -412,7 +413,11 @@ test('Find a card matches text anywhere in the displayed name only',()=>{
  const expected=personalities.filter(c=>c.name.toLowerCase().includes('buu'));
  assert.ok(expected.some(c=>c.name==='Majin Buu, the Rotund'));
  assert.deepEqual(grid(b).map(c=>c.href).sort(),expected.map(cardPath).sort());
- for(const term of ['114','majin-buu-041-bee']){
+ for(const term of ['114','#114']){
+  query.value=term;query.oninput();
+  assert.deepEqual(grid(b).map(c=>c.href),['/cards/majin-buu-saga/114']);
+ }
+ for(const term of ['majin-buu-041-bee']){
   query.value=term;query.oninput();
   assert.equal(grid(b).length,0);
  }
@@ -753,4 +758,69 @@ test('Straining Defense Move shows the selected printing’s category without ch
  b.events['dragon:card-view-change']();
  assert.equal(type(),'Event');
  assert.equal(card.type,'Event');
+});
+
+test('Rarity, type and direction survive pagination, card details and removal from the summary',()=>{
+ const b=browser('/cards/trunks-saga/'),el=b.elements;
+ const choose=(key,value)=>b.click(el[key+'-choices'].children.find(button=>button.value===value));
+ choose('rarity','Rare');
+ choose('type','Main Personality');
+ assert.equal(el['card-count'].textContent,'6');
+ assert.equal(el['card-count-label'].textContent,'of 216 cards');
+ assert.equal(el['filter-count'].textContent,'3');
+ assert.equal(el['series-label'].textContent,'Dragon Ball Z');
+ b.click(el.order);
+ assert.equal(b.location.search,'?type=Main+Personality&rarity=Rare&order=desc');
+ const links=grid(b).map(c=>c.href);
+ assert.equal(links[0],'/cards/trunks-saga/155');
+ assert.equal(links.at(-1),'/cards/trunks-saga/150');
+ b.click(grid(b)[1]);b.history.back();
+ assert.deepEqual(grid(b).map(c=>c.href),links);
+ b.click(el['filter-chips'].children.find(chip=>chip['aria-label']==='Remove Personality'));
+ assert.equal(el.type.value,'');
+ assert.equal(el.rarity.value,'Rare');
+ assert.equal(el['filter-count'].textContent,'2');
+ b.click(el['filter-chips'].children.find(chip=>chip['aria-label']==='Remove Trunks Saga'));
+ assert.equal(b.location.pathname,'/cards/all/');
+ assert.equal(el.series.value,'');
+ b.click(pageLink(b,2));
+ assert.equal(b.location.search,'?rarity=Rare&order=desc&page=2');
+ b.click(el['reset-chips']);
+ assert.equal(b.location.search,'');
+ assert.equal(el['applied-filters'].hidden,true);
+});
+
+test('Every card has a selectable rarity, including the original Saiyan run and its Hi-Tech cards',()=>{
+ const b=browser('/cards/saiyan-saga/'),el=b.elements;
+ const rarities=[...el['rarity-choices'].children,...el['other-rarities'].children].map(button=>button.value);
+ assert.deepEqual(new Set(catalog.map(cardRarity)),new Set(rarities));
+ const counts=Object.groupBy(catalog.filter(c=>c.set==='Saiyan Saga'),cardRarity);
+ assert.deepEqual(Object.fromEntries(Object.entries(counts).map(([key,cards])=>[key,cards.length])),
+   {Common:60,Uncommon:97,Starter:21,'Hi-Tech':7,Rare:61,'Ultra Rare':4,Promo:7});
+ const special=browser('/cards/saiyan-saga/?rarity=Hi-Tech');
+ assert.equal(special.elements['other-rarities'].hidden,false);
+ assert.equal(grid(special).length,7);
+ const svg=readFileSync(new URL('../public/cards/rarity.svg',import.meta.url),'utf8');
+ assert.equal(svg.match(/<polygon id="star"/g).length,1);
+ for(let n=1;n<=7;n++){
+  const symbol=svg.split('id="stars-'+n+'"')[1].split('</symbol>')[0];
+  assert.equal(symbol.match(/<use href="#star"/g).length,n);
+  assert.doesNotMatch(symbol,/scale\(/);
+ }
+});
+
+test('Series filters include GT previews and clear an incompatible set or promo subset',()=>{
+ const b=browser('/cards/promotional-cards/?subset=Movie+7'),el=b.elements;
+ b.click(el['series-choices'].children.find(button=>button.value==='Dragon Ball GT'));
+ assert.equal(b.location.pathname,'/cards/all/');
+ assert.equal(b.location.search,'?series=Dragon+Ball+GT');
+ assert.equal(el.subset.value,'');
+ assert.equal(el.set.value,'');
+ const gtCount=Number(el['card-count'].textContent.replaceAll(',',''));
+ const directory=promoDirectory(catalog);
+ assert.equal(gtCount,catalog.filter(card=>directory.includes(card,GT_PROMOTIONAL_SET)||directory.sets.some(set=>set.name===card.set&&set.series==='Dragon Ball GT')).length);
+ b.click(el['series-choices'].children.find(button=>button.value==='Dragon Ball Z'));
+ assert.equal(Number(el['card-count'].textContent.replaceAll(',',''))+gtCount,catalog.length);
+ const invalid=browser('/cards/all/?rarity=Unknown&order=something&series=Other');
+ assert.equal(invalid.location.search,'');
 });

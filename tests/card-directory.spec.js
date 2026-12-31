@@ -19,17 +19,20 @@ for(const width of [320,390,768,1280])test(`set banners and global search at ${w
  await page.screenshot({path:`/tmp/card-sets-${width}.png`,fullPage:true});
  const search=page.getByRole('searchbox',{name:'Search cards',exact:true});
  const clear=page.getByRole('button',{name:'Clear search'});
- await expect(search).toHaveAttribute('placeholder','Search for cards...');
+ await expect(search).toHaveAttribute('placeholder','Search by name or card number');
  await expect(page.getByRole('button',{name:'Search cards',exact:true})).toHaveCount(0);
  await expect(clear).toBeHidden();
- if(width>=1024){
-  for(const id of ['set','type','style','sort']){
-   const dropdown=page.locator('#'+id);
-   await expect(dropdown).toBeVisible();
-   const field=await search.boundingBox(),box=await dropdown.boundingBox();
-   expect(box.x).toBeGreaterThan(field.x+field.width);
-   expect(Math.abs(box.y-field.y)).toBeLessThan(2);
-  }
+ await expect(page.locator('#filters')).toBeHidden();
+ const sort=page.getByRole('combobox',{name:'Sort cards by'});
+ await expect(sort).toBeVisible();
+ const dropdown=await sort.boundingBox(),arrow=await page.locator('#order').boundingBox();
+ const filters=await page.locator('#filter-toggle').boundingBox();
+ expect(Math.abs(arrow.y-filters.y)).toBeLessThan(1);
+ expect(arrow.x-(dropdown.x+dropdown.width)).toBeGreaterThan(10);
+ if(width>=768){
+  const field=await page.locator('#card-search').boundingBox();
+  expect(dropdown.x-field.x-field.width).toBeLessThan(arrow.x-dropdown.x-dropdown.width);
+  expect(Math.abs(dropdown.y-field.y)).toBeLessThan(2);
  }
  await search.pressSequentially('Goku');
  await expect(search).toBeFocused();

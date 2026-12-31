@@ -3,7 +3,8 @@ import {renderGatefoldDetail} from './gatefold-detail.js';
 import {cardViewImage,isLandscapeCard,thumbnailLayout} from './card-view.js';
 import {cardTypeLabel} from './card-types.js';
 import {catalog} from './catalog.js';
-import {cardPath,setPath,promoCategory,comparePromoCategories} from './card-links.js?v=20261213-ffd443f5';
+import {createCardFilters,cardRarity} from './card-filters.js?v=20261231-matte';
+import {cardPath,setPath,numberSlug,promoCategory,comparePromoCategories} from './card-links.js?v=20261231-matte';
 import {setDirectoryHTML,setHeader} from './set-directory.js?v=20261221-booster-headers';
 const $=id=>document.getElementById(id);
 const normalize=value=>value.toLocaleLowerCase().replace(/[’']/g,'');
@@ -16,7 +17,10 @@ for(const series of [...new Set(collections.map(set=>set.series))]){
  group.append(...collections.filter(set=>set.series===series).map(set=>setOptions.get(set.name)));
  $('set').append(group);
 }
-for(const key of ['type','style']) for(const value of [...new Set(catalog.map(c=>c[key]))].sort()) if(![...$(key).options].some(option=>option.value===value))$(key).add(new Option(key==='type'?cardTypeLabel(value):value,value));
+const updatePanel=createCardFilters(document,window,catalog);
+const setSeries=new Map(collections.map(set=>[set.name,set.series]));
+const seriesOf=set=>setSeries.get(set)||setSeries.get(promos.parentOf(set))||'';
+const cardSeries=new Map(catalog.map(card=>[card,promos.includes(card,'GT Promotional Cards')?'Dragon Ball GT':seriesOf(card.set)]));
 // The URL selects the set; older browser-saved searches never override it.
 try{localStorage.removeItem('dbocg:cards:filters:v1');}catch{}
 const PAGE_SIZE=52;
@@ -39,14 +43,21 @@ window.addEventListener('dragon:card-view-change',()=>{
 });
 function resetFilters(){
  $('query').value='';
- $('filters').reset();$('set').value=activeSet&&![...$('set').options].some(option=>option.value===activeSet)?promos.parentOf(activeSet):activeSet;$('subset').value='';$('sort').value=DEFAULT_SORT;
+ $('filters').reset();
+ $('set').value=activeSet&&!setOptions.has(activeSet)?promos.parentOf(activeSet):activeSet;
+ $('series').value=seriesOf(activeSet);
+ $('subset').value='';
+ $('sort').value=DEFAULT_SORT;
+ $('order').value='';
  currentPage=1;
 }
 function browserURL(page=currentPage,set=activeSet){
  const url=new URL(set?setPath(set):'/cards/all/',location.origin);
- for(const key of ['query','type','style'])if($(key).value)url.searchParams.set(key,$(key).value);
+ for(const key of ['query','type','style','rarity'])if($(key).value)url.searchParams.set(key,$(key).value);
+ if(!set&&!activeSet&&$('series').value)url.searchParams.set('series',$('series').value);
  if(set===activeSet&&promos.categories.has(set)&&$('subset').value)url.searchParams.set('subset',$('subset').value);
  if($('sort').value!==DEFAULT_SORT)url.searchParams.set('sort',$('sort').value);
+ if($('order').value==='desc')url.searchParams.set('order','desc');
  if(page>1)url.searchParams.set('page',page);
  return url.pathname+url.search;
 }
@@ -96,13 +107,20 @@ function render(){
  $('subset-field').hidden=!promotional;$('subset').disabled=!promotional;
  $('filters').setAttribute('data-promotional',String(promotional));
  const query=normalize($('query').value.trim());
+ const number=query?numberSlug(query.replace(/^#\s*/,'')):'';
+ const series=$('series').value;
+ const rarity=$('rarity').value;
  const comingSoon=collections.some(set=>set.name===activeSet&&set.comingSoon);
- const setCards=catalog.filter(c=>promos.includes(c,activeSet)&&(!promotional||!$('subset').value||promoCategory(c)===$('subset').value));
+ const setCards=catalog.filter(c=>(activeSet||!series||cardSeries.get(c)===series)&&promos.includes(c,activeSet)&&(!promotional||!$('subset').value||promoCategory(c)===$('subset').value));
  const cards=setCards.filter(card=>
-  normalize(card.name).includes(query)&&
+  (normalize(card.name).includes(query)||(number&&numberSlug(card.number)===number))&&
+  (!rarity||cardRarity(card)===rarity)&&
   ['type','style'].every(key=>!$(key).value||card[key]===$(key).value)
  );
- cards.sort((a,b)=>(promotional?comparePromoCategories(a,b):0)||($('sort').value==='number'?numberOrder.compare(a.number,b.number):a.name.localeCompare(b.name)));
+ const direction=$('order').value==='desc'?-1:1;
+ const numeric=$('sort').value==='number';
+ cards.sort((a,b)=>(promotional?comparePromoCategories(a,b):0)||direction*(numeric?numberOrder.compare(a.number,b.number):a.name.localeCompare(b.name)));
+ updatePanel(activeSet,setCards.length,cards.length);
  const pageCount=Math.max(1,Math.ceil(cards.length/PAGE_SIZE));
  currentPage=Math.min(currentPage,pageCount);
  const start=(currentPage-1)*PAGE_SIZE;
@@ -171,7 +189,9 @@ function syncRoute(){
  const subsets=promos.categories.get(activeSet)||[];
  $('subset').replaceChildren(new Option('All subsets',''),...Array.from(subsets,category=>new Option(category,category)));
  resetFilters();
- for(const key of ['query','type','style','sort']){
+ if(url.searchParams.get('order')==='desc')$('order').value='desc';
+ for(const key of ['query','type','style','rarity','series','sort']){
+  if(key==='series'&&activeSet)continue;
   const value=url.searchParams.get(key);
   if(value!==null&&(key==='query'||[...$(key).options].some(option=>option.value===value)))$(key).value=value;
  }
@@ -185,6 +205,7 @@ function syncRoute(){
  showDirectory(directory);
  $('clear-query').hidden=!$('query').value;
  if(directory){
+  updatePanel('',catalog.length,catalog.length);
   $('set-grid').innerHTML=setDirectoryHTML(collections);
   $('card-grid').replaceChildren();
   renderCollectionBrand();
@@ -227,7 +248,28 @@ $('set').onchange=()=>{
  history.pushState(null,'',browserURL(1,$('set').value));
  syncRoute();
 };
-for(const key of ['subset','type','style','sort'])$(key).onchange=changeFilters;
+$('series').onchange=()=>{
+ if(!activeSet){changeFilters();return;}
+ // Leaving a set for a whole series clears its subset, but keeps the other filters.
+ const url=new URL(browserURL(1,''),location.origin);
+ if($('series').value)url.searchParams.set('series',$('series').value);
+ history.pushState(null,'',url.pathname+url.search);
+ syncRoute();
+};
+for(const key of ['subset','type','style','sort','rarity'])$(key).onchange=changeFilters;
+$('order').onclick=()=>{
+ $('order').value=$('order').value==='desc'?'':'desc';
+ changeFilters();
+};
+$('reset-chips').onclick=()=>{
+ if(activeSet){
+  history.pushState(null,'','/cards/all/');
+  syncRoute();
+ }else{
+  resetFilters();changeFilters();
+ }
+ $('filter-toggle').focus({preventScroll:true});
+};
 $('clear').onclick=()=>{
  resetFilters();changeFilters();$('query').focus();
 };
@@ -249,15 +291,7 @@ $('card-detail').addEventListener('click',e=>{if(e.target===$('card-detail')){co
 window.addEventListener('popstate',()=>syncRoute());
 // The initial route is rendered below. Only rebuild when restoring a page.
 window.addEventListener('pageshow',event=>{if(event.persisted)syncRoute();});
-// Show the same controls beside the field on desktop and in a disclosure on mobile.
-const desktop=window.matchMedia('(min-width: 1024px)');
-const options=$('search-options');
-let mobileOptionsOpen=new URLSearchParams(location.search).has('query');
-options.open=desktop.matches||mobileOptionsOpen;
-desktop.addEventListener('change',()=>{
- if(desktop.matches)mobileOptionsOpen=options.open;
- options.open=desktop.matches||mobileOptionsOpen;
-});
+$('search-options').open=new URLSearchParams(location.search).has('query');
 // The directory form is usable while the session and catalog are loading.
 const earlyQuery=$('query').value;
 syncRoute();
