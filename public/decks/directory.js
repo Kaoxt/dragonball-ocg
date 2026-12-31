@@ -40,7 +40,7 @@ export function showDirectory(params){
   create.innerHTML=icon('M12 5v14M5 12h14')+'New deck';
   workspace.querySelector('.builder-heading').append(create);
   root.innerHTML=`<div class="directory-toolbar">
-    <div class="directory-search">${icon('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5')}
+    <div class="directory-search search-entry">${icon('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5')}
       <input type="search" maxlength="100" aria-label="Search decks or players" placeholder="Search decks or players" aria-keyshortcuts="/" autocomplete="off">
       <kbd aria-hidden="true">/</kbd>
     </div>

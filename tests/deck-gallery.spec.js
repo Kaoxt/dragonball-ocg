@@ -66,6 +66,29 @@ for(const width of [390,1440])test(`public decks reload at ${width}px independen
  }finally{directory.resolve();session.resolve();}
 });
 
+for(const width of [390,800,1280])test(`Cards and Public Decks use one red field edge at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
+ for(const [url,wrapper,sort] of [['/cards/','#card-search','#sort'],['/decks/?view=public','.directory-search','#directory-sort']]){
+  await page.goto(url);
+  const search=page.locator(wrapper),input=search.locator('input');
+  for(const field of [search,page.locator(sort)]){
+   const control=field===search?input:field;
+   await expect(field).toHaveCSS('border-radius','7px');
+   await control.focus();
+   await expect(field).toHaveCSS('outline-color','rgb(202, 16, 51)');
+   await expect(field).toHaveCSS('outline-style','solid');
+   await expect(field).toHaveCSS('outline-width','2px');
+   await expect(field).toHaveCSS('outline-offset','-2px');
+   await expect(field).toHaveCSS('border-top-color','rgb(202, 16, 51)');
+   await expect(field).toHaveCSS('box-shadow','none');
+   if(field===search)await expect(input).toHaveCSS('outline-style','none');
+  }
+  await expect(search).toHaveCSS('outline-style','none');
+ }
+});
+
 test('deck filtering keeps the previous tiles steady and recovers after a failed request',async({page})=>{
  const response=Promise.withResolvers();
  let state='ready';
