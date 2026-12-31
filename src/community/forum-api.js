@@ -407,7 +407,10 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     if((action==='messageBulk'||action==='messageFolder'||data.expectedMemberId!==undefined)&&data.expectedMemberId!==member.id)throw new IssueError('Account changed. Reload your messages.',409);
     if(action==='messageSend'){await limitForumWrites(db,session.id,'messages',20,60);return reply(await sendMessage(db,member,data),201);}
     if(action==='messageBulk')messageBulk(db,member,data);
-    else if(action==='messageFolder')messageFolder(db,member,data);
+    else if(action==='messageFolder'){
+      const created=messageFolder(db,member,data);
+      if(created)return reply(created,201);
+    }
     else if(action==='messageOptions')await messageOptions(db,member,data);
     else await markMessagesRead(db,member,String(data.member||''),id(data.through));
     return reply({ok:true});

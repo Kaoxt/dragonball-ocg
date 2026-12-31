@@ -1,6 +1,6 @@
 const {api,esc,date,submit}=window.DragonForum;
 const {renderMessage:rich,plainMentions}=window.DragonForumFormat;
-const folders={inbox:'Inbox',new:'New',drafts:'Drafts',all:'All messages'};
+const standardFolders={inbox:'Inbox',new:'New',drafts:'Drafts',all:'All messages'};
 const listLink=(folder,page=1,options={},member)=>{
   const query=new URLSearchParams();
   if(member)query.set('member',member);
@@ -16,6 +16,8 @@ const threadLink=(id,folder='inbox',page=1,options)=>listLink(folder,page,option
 const profile=id=>'#member/'+encodeURIComponent(id);
 const avatar=m=>window.DragonIssueMedia.avatar(m.author,m.avatar_url,m.avatar_color);
 const paths={
+  addFolder:'M3 6h6l2 2h10v12H3ZM12 11v6m-3-3h6',
+  inbox:'M3 14 6 5h12l3 9v5H3ZM3 14h5l2 2h4l2-2h5',
   compose:'M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18 3l3 3-10 10-4 1 1-4Z',
   attach:'M21 10 11 20a6 6 0 1 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 1 1-3-3l9-9',
   down:'m6 9 6 6 6-6', back:'m15 6-6 6 6 6',
@@ -58,7 +60,7 @@ function excerpt(value){
   return (text.replace(/^>.*$/gm,'').trim()||text).replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1')
     .replace(/(\*\*|\+\+|\*|`)([^\n]+?)\1/g,'$2');
 }
-function inbox(data,folder,page,options){
+function inbox(data,folder,page,options,member){
   const {sort,filter,scope,q}=options;
   const disabled=!data.conversations.length;
   const entries=data.conversations.map(c=>{
@@ -68,8 +70,9 @@ function inbox(data,folder,page,options){
     const match=q&&scope!=='members'?body.toLowerCase().indexOf(q.toLowerCase()):-1;
     const start=Math.max(0,match-36);
     const preview=(start?'…':'')+body.slice(start,start+250);
-    return `<div class="pm-row${c.unread?' pm-unread':''}">
-      <a class="pm-entry" href="${esc(threadLink(c.member_id,folder,page,options))}">
+    const active=member===c.member_id;
+    return `<div class="pm-row${c.unread?' pm-unread':''}${active?' pm-current':''}">
+      <a class="pm-entry" ${active?'aria-current="page"':''} href="${esc(threadLink(c.member_id,folder,page,options))}">
         ${avatar(c)}
         <span class="pm-summary">
           <strong>${esc(title)}</strong>
@@ -89,7 +92,7 @@ function inbox(data,folder,page,options){
     <div class="pm-toolbar">
       <div class="pm-pick" data-sort>${sort==='recent'?'Sort by':sorts[sort]}${icon('down')}${choices('Sort by',sorts,sort)}</div>
       <div class="pm-pick" data-filter>${filter==='all'?'Filter by':filters[filter]}${icon('down')}${choices('Filter by',filters,filter)}</div>
-      <button class="pm-settings" aria-label="Message list options" title="Message list options" aria-haspopup="dialog" aria-controls="pm-options" aria-expanded="false">
+      <button class="pm-settings" aria-label="Message list options" title="Message list options" aria-haspopup="dialog" aria-controls="pm-list-options" aria-expanded="false">
         ${icon('settings')}${icon('down')}<span></span>
       </button>
       <div class="pm-select">
@@ -112,10 +115,10 @@ function inbox(data,folder,page,options){
   </section>`;
 }
 
-function folderMenu(dialog,folder,summary,filtered,apply){
+function folderMenu(dialog,folders,folder,summary,filtered,apply){
   const label=folders[folder];
   const {count,unread,through,snapshot}=summary||{};
-  dialog.innerHTML=`<div class="pm-heading"><h3 id="pm-folder-title">With '${label}'</h3>
+  dialog.innerHTML=`<div class="pm-heading"><h3 id="pm-folder-title">With '${esc(label)}'</h3>
     <button type="button" data-close aria-label="Close">${icon('close')}</button></div>
     <form>
       ${!summary?'<p class="pm-scope">Reload your messages to use folder actions.</p>':
@@ -145,20 +148,34 @@ function folderMenu(dialog,folder,summary,filtered,apply){
   form.querySelector('[data-empty]').onclick=()=>{
     const scope=folder==='all'?'across all folders':'in '+label;
     dialog.querySelector('h3').textContent='Empty '+label+'?';
-    form.innerHTML=`<p>Remove ${count===1?'the conversation':'all '+count+' conversations'} ${scope} from your account?
+    form.innerHTML=`<p>Remove ${count===1?'the conversation':'all '+count+' conversations'} ${esc(scope)} from your account?
       Other members keep their copies. This can’t be undone.</p>
       <div class="pm-confirm"><button type="button" data-close>Cancel</button>
-      <button type="button" class="pm-delete">Empty ${label}</button></div>
+      <button type="button" class="pm-delete">Empty ${esc(label)}</button></div>
       <p data-status role="alert" tabindex="-1"></p>`;
     form.querySelector('[data-close]').focus();
     form.querySelector('.pm-delete').onclick=()=>run('empty');
   };
 }
 
-function bindInbox(root,data,folder,options,current,refresh){
+function bindInbox(root,data,folders,folder,options,current,refresh,refine){
   const search=root.querySelector('.pm-search'),input=search.querySelector('input');
   const scope=search.querySelector('select');
-  const navigate=change=>{location.hash=listLink(folder,1,{...options,scope:scope.value,q:input.value.trim(),...change});};
+  const navigate=change=>{
+    const next={scope:scope.value,q:input.value.trim(),page:1,...change};
+    if(refine)refine(next);
+    else location.hash=listLink(folder,1,{...options,...next});
+  };
+  if(refine){
+    for(const a of root.querySelectorAll('.pm-list :is(.pm-pages,.pm-empty) a')){
+      a.onclick=e=>{
+        if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        const page=new URLSearchParams(a.hash.split('?')[1]).get('page');
+        refine(a.closest('.pm-empty')?{page:1,sort:'recent',filter:'all',scope:'all',q:''}:{page:Number(page)||1});
+      };
+    }
+  }
   search.onsubmit=e=>{e.preventDefault();navigate();};
   input.oninput=e=>{if(!input.value&&options.q&&!e.inputType)navigate();};
   scope.onchange=()=>{
@@ -172,7 +189,7 @@ function bindInbox(root,data,folder,options,current,refresh){
 
   const rows=data.conversations,checks=[...root.querySelectorAll('.pm-row input')];
   const all=root.querySelector('.pm-select input'),picker=root.querySelector('[data-select] select');
-  const toggle=root.querySelector('.pm-settings'),dialog=root.querySelector('#pm-options');
+  const toggle=root.querySelector('.pm-settings'),dialog=root.querySelector('#pm-list-options');
   const selected=()=>rows.filter((_,i)=>checks[i].checked);
   function update(){
     const count=selected().length;
@@ -194,25 +211,23 @@ function bindInbox(root,data,folder,options,current,refresh){
     await api({},{...change,expectedMemberId:data.myMemberId});
     window.dispatchEvent(new Event('dragon:alerts'));
     if(!current())return;
-    await refresh();
-    if(!current())return;
+    dialog.close();
+    if(!await refresh(change))return;
     root.querySelector('.pm-notice').textContent=notice;
     root.querySelector('.pm-settings').focus({preventScroll:true});
   });
   dialog.oncancel=e=>{if(dialog.querySelector('form[data-busy]'))e.preventDefault();};
-  dialog.onclose=()=>toggle.setAttribute('aria-expanded','false');
   toggle.onclick=()=>{
     const picked=selected();
     dialog.classList.toggle('pm-folder-menu',!picked.length);
     if(!picked.length){
       dialog.setAttribute('aria-labelledby','pm-folder-title');
-      folderMenu(dialog,folder,data.folderSummary,options.q||options.filter!=='all',apply);
+      folderMenu(dialog,folders,folder,data.folderSummary,options.q||options.filter!=='all',apply);
     }else{
       dialog.removeAttribute('aria-labelledby');
       selectionMenu(picked);
     }
-    toggle.setAttribute('aria-expanded','true');
-    dialog.showModal();
+    openMenu(dialog,toggle);
   };
   function selectionMenu(picked){
     dialog.innerHTML=`<div class="pm-heading"><h3>${picked.length} selected</h3>
@@ -223,7 +238,7 @@ function bindInbox(root,data,folder,options,current,refresh){
           ${picked.some(c=>c.muted)?`<button type="button" data-op="unmute">${icon('bell')}Turn notifications on</button>`:''}
           <hr>
           ${Object.entries(folders).filter(([key])=>key!=='all'&&picked.some(c=>c.folder!==key)).map(([key,label])=>
-            `<button type="button" data-op="move" data-folder="${key}">${icon('folder')}Move to ${label}</button>`).join('')}
+            `<button type="button" data-op="move" data-folder="${esc(key)}">${icon('folder')}Move to ${esc(label)}</button>`).join('')}
           <hr><button type="button" data-pick="none">${icon('close')}Clear selection</button>
         <p data-status role="alert" tabindex="-1"></p>
       </form>`;
@@ -499,41 +514,129 @@ function bindCompose(root,myId,current,openEditor,sent){
   };
 }
 
+// The folder picker uses the same menu on phones and desktops. The action
+// menus keep their bottom sheets on small screens.
+function openMenu(dialog,toggle){
+  toggle.setAttribute('aria-expanded','true');
+  const anchored=dialog.id==='pm-folders'||matchMedia('(min-width:1024px)').matches;
+  dialog.classList.toggle('pm-popover',anchored);
+  dialog.showModal();
+  function position(){
+    if(!dialog.isConnected){observer.disconnect();return;}
+    if(!dialog.open||!anchored)return;
+    if(!toggle.getClientRects().length){dialog.close();return;}
+    const anchor=toggle.getBoundingClientRect(),box=dialog.getBoundingClientRect();
+    const left=anchor.left+(anchor.width-box.width)/2;
+    const above=anchor.top-box.height-5;
+    const below=anchor.bottom+5;
+    const top=below+box.height>innerHeight-10&&above>=10?above:below;
+    dialog.style.setProperty('--menu-left',Math.max(10,Math.min(left,innerWidth-box.width-10))+'px');
+    dialog.style.setProperty('--menu-top',Math.max(10,Math.min(top,innerHeight-box.height-10))+'px');
+  }
+  const observer=new ResizeObserver(position);
+  if(anchored){
+    position();
+    observer.observe(dialog);
+    observer.observe(toggle.closest('#messenger'));
+  }
+  dialog.onclose=()=>{
+    observer.disconnect();
+    toggle.setAttribute('aria-expanded','false');
+    dialog.classList.remove('pm-popover');
+  };
+}
+
+function bindFolders(root,folders,counts,owner,current){
+  const toggle=root.querySelector('.pm-folder'),menu=root.querySelector('#pm-folders');
+  const add=root.querySelector('#pm-add-folder'),form=add.querySelector('form');
+  const input=form.elements.folderName;
+  function show(){
+    const selected=toggle.dataset.folder;
+    menu.innerHTML=Object.entries(folders).map(([key,label])=>
+      `<a href="${esc(listLink(key))}" aria-description="${esc(counts[key]??0)} conversations" ${key===selected?'aria-current="true"':''}>
+        <span>${esc(label)}</span><small aria-hidden="true">${esc(counts[key]??0)}</small></a>`
+    ).join('')+`<hr><button type="button">${icon('addFolder')}Add Folder</button>`;
+    menu.querySelector('button').onclick=()=>{
+      menu.close();
+      form.reset();
+      form.querySelector('[data-status]').textContent='';
+      add.showModal();
+      input.focus();
+    };
+    openMenu(menu,toggle);
+  }
+  toggle.onclick=show;
+  menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.close();});
+  form.onsubmit=e=>{
+    e.preventDefault();
+    submit(form,async()=>{
+      const {folder}=await api({},{action:'messageFolder',operation:'create',expectedMemberId:owner,name:input.value.trim()});
+      if(!current())return;
+      folders[folder.id]=folder.name;
+      counts[folder.id]=0;
+      add.close();
+      show();
+      menu.querySelector('[href="'+listLink(folder.id)+'"]').focus();
+    });
+  };
+}
+
 export async function renderMessenger(root,params,current,quotes){
-  const member=params.get('member'), page=Math.max(1,parseInt(params.get('page'),10)||1);
-  const requested=params.get('folder');
-  const folder=Object.hasOwn(folders,requested)?requested:'inbox';
-  const before=params.get('before');
+  const member=params.get('member'),page=Math.max(1,parseInt(params.get('page'),10)||1);
+  const requested=params.get('folder'),before=params.get('before');
   const options={
     sort:params.get('sort')||'recent',filter:params.get('filter')||'all',
     scope:params.get('scope')||'all',q:(params.get('q')||'').trim().slice(0,120)
   };
-  const data=await api(member?{view:'messages',member,...(before?{before}:{})}:{view:'messages',folder,page,...options});
+  const listRequest={view:'messages',folder:requested||'inbox',page,...options};
+  const data=await api(member?{view:'messages',member,...(before?{before}:{})}:listRequest);
   if(!current())return;
+  const folders={...standardFolders},counts={...data.folderCounts};
+  const addFolders=result=>{
+    for(const item of result.customFolders||[])folders[item.id]=item.name;
+    Object.assign(counts,result.folderCounts);
+  };
+  addFolders(data);
+  let folder=Object.hasOwn(folders,requested)?requested:data.folder||'inbox';
+  const back=()=>listLink(folder,listRequest.page,listRequest);
+  const link=()=>threadLink(member,folder,listRequest.page,listRequest);
   if(!member&&page>1&&!data.conversations.length){
     location.replace(listLink(folder,1,options));
     return;
   }
-  const selected=member?data.folder:folder;
-  const back=listLink(requested?folder:selected,page,options);
   document.title='Messages | Dragon Ball OCG';
   root.innerHTML=`<div id="messenger" data-owner="${esc(data.myMemberId)}">
     <div class="pm-top">
-      <div class="pm-folder">
-        ${member?'<span data-folder-label>'+folders[selected]+'</span>':'<h2>'+folders[selected]+'</h2>'}
-        ${icon('down')}
-        ${choices('Message folder',folders,selected)}
-      </div>
+      <button type="button" class="pm-folder" aria-label="Message folder" aria-haspopup="dialog" aria-controls="pm-folders" aria-expanded="false" data-folder="${esc(folder)}">
+        <span data-folder-label>${esc(folders[folder])}</span>${icon('down')}
+      </button>
       <button type="button" class="pm-action pm-compose" aria-haspopup="dialog">${icon('compose')}Compose New</button>
     </div>
-    ${member?conversation(data,esc(back)):inbox(data,folder,page,options)}
+    <div class="pm-workspace${member?' pm-open':''}">
+      <div class="pm-sidebar"></div>
+      <div class="pm-reader">${member?conversation(data,esc(back())):`
+        <div class="pm-placeholder">${icon('inbox')}No message selected</div>`}</div>
+    </div>
     <dialog class="pm-dialog" id="pm-compose" aria-labelledby="pm-compose-title">
       <div class="pm-heading"><h3 id="pm-compose-title">Compose New</h3><button type="button" data-close aria-label="Close">${icon('close')}</button></div>
     </dialog>
-    <dialog id="pm-options" class="pm-dialog" aria-label="${member?'Conversation':'Message list'} options"></dialog>
+    <dialog id="pm-folders" class="pm-dialog" aria-label="Message folders"></dialog>
+    <dialog id="pm-add-folder" class="pm-dialog" aria-labelledby="pm-add-title">
+      <div class="pm-heading"><h3 id="pm-add-title">Add Folder</h3><button type="button" data-close aria-label="Close">${icon('close')}</button></div>
+      <form>
+        <input aria-label="Folder name" name="folderName" placeholder="Enter a folder name" maxlength="40" autocomplete="off" required pattern=".*\\S.*">
+        <p data-status role="alert" tabindex="-1"></p>
+        <footer><button type="submit">Add Folder</button></footer>
+      </form>
+    </dialog>
+    <dialog id="pm-list-options" class="pm-dialog pm-actions" aria-label="Message list options"></dialog>
+    <dialog id="pm-options" class="pm-dialog pm-actions" aria-label="Conversation options"></dialog>
   </div>`;
-  root.querySelector('.pm-folder select').onchange=e=>{location.hash=listLink(e.target.value);};
-  for(const dialog of root.querySelectorAll('.pm-dialog')){
+  const messenger=root.querySelector('#messenger'),sidebar=messenger.querySelector('.pm-sidebar');
+  const active=()=>current()&&messenger.isConnected;
+  bindFolders(messenger,folders,counts,data.myMemberId,active);
+  for(const dialog of messenger.querySelectorAll('.pm-dialog')){
+    dialog.oncancel=e=>{if(dialog.querySelector('form[data-busy]'))e.preventDefault();};
     dialog.addEventListener('click',e=>{
       if(dialog.querySelector('form[data-busy]'))return;
       if(e.target.closest('[data-close]'))dialog.close();
@@ -542,28 +645,114 @@ export async function renderMessenger(root,params,current,quotes){
       if(e.clientY<rect.top||e.clientY>rect.bottom||e.clientX<rect.left||e.clientX>rect.right)dialog.close();
     });
   }
-  const refresh=member&&bindConversation(root,member,data,before,current,quotes,threadLink(member,folder,page,options));
-  if(!member)bindInbox(root,data,folder,options,current,()=>renderMessenger(root,params,current,quotes));
-  bindCompose(root,data.myMemberId,current,quotes.openEditor,peer=>{
+
+  // Redraw only the list after a move or a folder action. The conversation
+  // owns the draft, attachments and poll timer for as long as this route lives.
+  let version=0,listed,readThrough=0;
+  function markRow(id){
+    readThrough=Math.max(readThrough,id);
+    const row=listed?.conversations.find(c=>c.member_id===member);
+    if(!row?.unread||row.id>readThrough)return;
+    if(listed.folderSummary)listed.folderSummary.unread=Math.max(0,listed.folderSummary.unread-row.unread);
+    row.unread=0;
+    const el=sidebar.querySelector('.pm-current');
+    el?.classList.remove('pm-unread');
+    el?.querySelector('.pm-activity b')?.remove();
+  }
+  function showList(result){
+    listed=result;
+    addFolders(result);
+    sidebar.innerHTML=inbox(result,folder,listRequest.page,listRequest,member);
+    if(member)markRow(readThrough);
+    bindInbox(messenger,result,folders,folder,listRequest,active,updateList,member?refine:null);
+  }
+  async function loadList(){
+    const request=++version;
+    try{
+      const result=await api({...listRequest,folder});
+      if(!active()||request!==version)return false;
+      if(result.myMemberId!==data.myMemberId){messenger.remove();location.reload();return false;}
+      if(listRequest.page>1&&!result.conversations.length){
+        if(member)return refine({page:1});
+        location.replace(listLink(folder,1,listRequest));return false;
+      }
+      showList(result);
+      return true;
+    }catch{
+      if(active()&&request===version){
+        sidebar.innerHTML='<div class="pm-empty" role="alert">Unable to load conversations. <button type="button">Retry</button></div>';
+        sidebar.querySelector('button').onclick=loadList;
+      }
+      return false;
+    }
+  }
+  function syncLinks(){
+    messenger.querySelector('.pm-back').href=back();
+    for(const a of messenger.querySelectorAll('#message-thread .pm-pages a')){
+      const cursor=new URLSearchParams(a.hash.split('?')[1]).get('before');
+      a.href=link()+(cursor?'&before='+encodeURIComponent(cursor):'');
+    }
+    quotes.replaceRoute(link()+(before?'&before='+encodeURIComponent(before):''));
+  }
+  function refine(change){
+    Object.assign(listRequest,change);
+    syncLinks();
+    return loadList();
+  }
+  function moved(next){
+    counts[data.folder]=Math.max(0,(counts[data.folder]||0)-1);
+    counts[next]=(counts[next]||0)+1;
+    data.folder=folder=next;
+    Object.assign(listRequest,{page:1,q:'',filter:'all'});
+    const toggle=messenger.querySelector('.pm-folder');
+    toggle.dataset.folder=folder;
+    toggle.querySelector('[data-folder-label]').textContent=folders[folder];
+    syncLinks();
+  }
+  async function updateList(change){
+    if(member&&change?.operation==='empty'){
+      location.hash=back();return false;
+    }
+    if(member&&change?.conversations?.some(c=>c.member===member)){
+      if(change.operation==='move')moved(change.folder);
+      if(['mute','unmute'].includes(change.operation))data.muted=change.operation==='mute';
+    }
+    if(member&&!listed&&!sidebar.getClientRects().length)return false;
+    return loadList();
+  }
+  if(member){
+    // Phones only fetch the conversation. Populate the sidebar if the
+    // window subsequently expands, without replacing the active editor.
+    if(sidebar.getClientRects().length)loadList();
+    else{
+      const observer=new ResizeObserver(()=>{
+        if(!active()||sidebar.getClientRects().length){
+          observer.disconnect();
+          if(active())loadList();
+        }
+      });
+      observer.observe(sidebar);
+    }
+  }else showList(data);
+  const refresh=member&&bindConversation(messenger,member,data,before,active,quotes,link,
+    {folders,moved,updateList,markRow,addFolders});
+  bindCompose(messenger,data.myMemberId,active,quotes.openEditor,peer=>{
     if(member===peer&&!before)refresh();
     else location.hash=threadLink(peer);
   });
 }
 
-
 // Capture the last message at open time. A new reply arriving under the
 // confirmation sheet must not be included in the deletion.
-function bindOptions(root,data,current,write){
+function bindOptions(root,data,current,write,{folders,moved,updateList}){
   const dialog=root.querySelector('#pm-options'), toggle=root.querySelector('.pm-options');
-  const folder=root.querySelector('.pm-folder select');
   const close='<button type="button" data-close aria-label="Close">'+icon('close')+'</button>';
-  dialog.onclose=()=>toggle.setAttribute('aria-expanded','false');
   toggle.onclick=()=>{
     const through=data.latestId;
     dialog.innerHTML=`<div class="pm-heading"><h3>Move to…</h3>${close}</div>
       <form>
         ${Object.entries(folders).filter(([key])=>key!==data.folder&&key!=='all').map(([key,label])=>
-          `<button type="button" data-move="${key}">${icon('folder')}${label}</button>`).join('')}
+          `<button type="button" data-move="${esc(key)}">${icon('folder')}${esc(label)}</button>`).join('')}
         <hr>
         <button type="button" data-mute>${icon(data.muted?'bell':'mute')}Turn notifications ${data.muted?'on':'off'}</button>
         <button type="button" data-delete>${icon('trash')}Delete conversation</button>
@@ -576,10 +765,9 @@ function bindOptions(root,data,current,write){
       dialog.close();
       window.dispatchEvent(new Event('dragon:alerts'));
       if(change.deleteThrough){location.hash=listLink(data.folder);return;}
-      Object.assign(data,change);
-      folder.value=data.folder;
-      root.querySelector('[data-folder-label]').textContent=folders[data.folder];
-      if(change.folder)root.querySelector('.pm-back').href=listLink(data.folder);
+      if(change.folder)moved(change.folder);
+      else data.muted=change.muted;
+      updateList();
       root.querySelector('.pm-feedback').textContent=change.folder?'Moved to '+folders[data.folder]+'.':
         'Notifications turned '+(data.muted?'off.':'on.');
     });
@@ -596,8 +784,7 @@ function bindOptions(root,data,current,write){
       form.querySelector('[data-close]').focus();
       form.querySelector('.pm-delete').onclick=()=>apply({deleteThrough:through});
     };
-    toggle.setAttribute('aria-expanded','true');
-    dialog.showModal();
+    openMenu(dialog,toggle);
   };
 }
 
@@ -611,7 +798,7 @@ function participants(data){
   }).join('');
 }
 
-function bindConversation(root,member,data,before,current,{bindQuoting,quoteControls,openEditor},link){
+function bindConversation(root,member,data,before,current,{bindQuoting,quoteControls,openEditor},link,mailbox){
   const write=change=>api({},{member,expectedMemberId:data.myMemberId,...change});
   const thread=root.querySelector('#message-thread'), form=root.querySelector('#reply-form');
   const input=form?.elements.body, send=form?.querySelector('[type=submit]');
@@ -625,7 +812,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     input.setCustomValidity(body.length>input.maxLength?'Shorten your reply or remove a quote.':'');
     send.disabled=!!form.dataset.busy||images.pending||(!body.trim()&&!images.count)||!input.validity.valid;
   }
-  bindOptions(root,data,current,write);
+  bindOptions(root,data,current,write,mailbox);
   const people=root.querySelector('.pm-members'),heading=root.querySelector('.pm-subject');
   let lastIds,version=0;
   function show(result){
@@ -635,6 +822,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     people.innerHTML=participants(data);
     const ids=data.messages.map(m=>m.id).join(',');
     if(ids===lastIds)return;
+    if(lastIds!==undefined)mailbox.updateList();
     // The latest subject may be on another page. Keep earlier topic changes
     // visible inline when two members have used Compose more than once.
     const latest=data.messages.findLast(row=>row.subject);
@@ -642,8 +830,8 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     const opening=excerpt(result.first_body||'').split('\n')[0];
     heading.textContent=subject||(opening.length>160?opening.slice(0,159)+'…':opening)||'Conversation with '+data.member.author;
     lastIds=ids;
-    const pages=(result.hasMore?`<a href="${link}&before=${data.messages[0].id}">Older messages</a>`:'')+
-      (before?`<a href="${link}">Latest messages</a>`:'');
+    const pages=(result.hasMore?`<a href="${esc(link())}&amp;before=${data.messages[0].id}">Older messages</a>`:'')+
+      (before?`<a href="${esc(link())}">Latest messages</a>`:'');
     quotes.replies=data.messages.map(row=>({...row,author:(row.sender_id===data.myMemberId?data.me:data.member).author}));
     const messages=quotes.replies.map(row=>{
       const sender=row.sender_id===data.myMemberId?data.me:data.member;
@@ -680,6 +868,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     await write({action:'messagesRead',through});
     markedThrough=Math.max(markedThrough,through);
     if(!current())return;
+    mailbox.markRow(markedThrough);
     if(rows===data.messages){
       for(const m of rows)if(m.sender_id===member&&!m.read_at)m.read_at=new Date().toISOString();
       people.innerHTML=participants(data);
@@ -691,6 +880,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
     const result=await api({view:'messages',member});
     if(!current()||request!==version)return;
     if(result.myMemberId!==data.myMemberId){root.replaceChildren();location.reload();return;}
+    mailbox.addFolders(result);
     show(result);
     await mark();
   }
@@ -711,7 +901,7 @@ function bindConversation(root,member,data,before,current,{bindQuoting,quoteCont
         if(!active())return;
         form.reset();
         input.dispatchEvent(new Event('input',{bubbles:true}));
-        if(before){location.hash=link;return;}
+        if(before){location.hash=link();return;}
         try{
           await refresh();
           if(current())thread.lastElementChild?.scrollIntoView({block:'nearest'});

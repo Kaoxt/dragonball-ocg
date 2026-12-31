@@ -821,6 +821,97 @@ test('message pages apply folder and deletion filters before limiting results',a
  assert.deepEqual((await messages({member,before:ids[1]})).messages,[]);
 });
 
+test('custom message folders require the current account and have private unique names',async()=>{
+ const f=await fixture();await f.register('alice');await f.register('bob');
+ const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
+ const create=(name,who='alice',expectedMemberId=a,origin)=>f.forum(who,{action:'messageFolder',operation:'create',expectedMemberId,name},{},origin);
+ assert.equal((await create('Work',null)).status,401);
+ assert.equal((await create('Work','alice',a,'https://evil.test')).status,403);
+ assert.equal((await create('Work','bob')).status,409);
+ assert.equal((await create('Work','alice',null)).status,409);
+ for(const name of [null,7,{},' ','x'.repeat(41),'two\nlines','bad\0name','INBOX','New','drafts','ALL','All  Messages'])
+  assert.equal((await create(name)).status,400);
+ const result=await create('  Deck ideas  ');
+ assert.equal(result.status,201);
+ const {folder}=result.data;
+ assert.match(folder.id,/^custom-[1-9]\d*$/);
+ assert.equal(folder.name,'Deck ideas');
+ assert.equal((await create('deck  IDEAS')).status,409);
+ const other=(await create('Deck ideas','bob',b)).data.folder;
+ assert.notEqual(other.id,folder.id);
+ await f.auth('phone','login',{username:'alice',password:'My private password 123!'});
+ const empty=(await f.forum('phone',null,{view:'messages',folder:folder.id})).data;
+ assert.deepEqual(empty.customFolders,[folder]);
+ assert.deepEqual(empty.folderCounts,{inbox:0,new:0,drafts:0,all:0,[folder.id]:0});
+ assert.equal((await create('x'.repeat(40))).status,201);
+ assert.equal((await create('Z')).status,201);
+ f.env.DB.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(a).run();
+ assert.equal((await create('Banned')).status,403);
+});
+
+test('custom message folders isolate moves, visible conversation counts, snapshots and cutoffs per participant',async()=>{
+ const f=await fixture();for(const name of ['alice','bob','carol'])await f.register(name);
+ const [a,b,c]=await Promise.all(['alice','bob','carol'].map(async name=>(await f.auth(name,'session')).data.user.memberId));
+ const view=async(params={},who='alice')=>(await f.forum(who,null,{view:'messages',...params})).data;
+ const send=async who=>(await f.forum(who,{action:'messageSend',member:a,body:'Hello'})).data.id;
+ const options=(member,data)=>f.forum('alice',{action:'messageOptions',expectedMemberId:a,member,...data});
+ const folderAction=(operation,folder,summary)=>f.forum('alice',{action:'messageFolder',expectedMemberId:a,operation,folder,...summary});
+ const create=async name=>(await folderAction('create',undefined,{name})).data.folder;
+ const first=await send('bob'),last=await send('bob'),other=await send('carol');
+ const work=await create('Work'),notes=await create('Notes');
+ const foreign=(await f.forum('bob',{action:'messageFolder',operation:'create',name:'Private',expectedMemberId:b})).data.folder;
+ assert.equal((await options(b,{muted:true})).status,200);
+ assert.equal((await options(b,{folder:work.id})).status,200);
+ const workView=await view({folder:work.id});
+ assert.deepEqual(workView.customFolders,[notes,work]);
+ assert.deepEqual(workView.folderCounts,{inbox:1,new:0,drafts:0,all:2,[work.id]:1,[notes.id]:0});
+ assert.deepEqual(workView.conversations.map(r=>[r.folder,r.unread,r.muted]),[[work.id,2,true]]);
+ const thread=await view({member:b});
+ assert.equal(thread.folder,work.id);
+ assert.deepEqual(thread.folderCounts,workView.folderCounts);
+ assert.deepEqual(thread.customFolders,workView.customFolders);
+ const filtered=await view({folder:'all',q:'absent'});
+ assert.equal(filtered.conversations.length,0);
+ assert.deepEqual(filtered.folderCounts,workView.folderCounts);
+ const theirs=await view({member:a},'bob');
+ assert.deepEqual(theirs.customFolders,[foreign]);
+ assert.equal(theirs.folder,'inbox');
+ const bulk=(folder,through=other)=>f.forum('alice',{action:'messageBulk',operation:'move',expectedMemberId:a,
+  conversations:[{member:b,through:last},{member:c,through}],folder});
+ for(const folder of [foreign.id,'custom-0','custom-01','custom-1e0','custom-1a']){
+  assert.equal((await f.forum('alice',null,{view:'messages',folder})).status,400);
+  assert.equal((await options(b,{folder})).status,400);
+  assert.equal((await bulk(folder)).status,400);
+  assert.equal((await folderAction('empty',folder,workView.folderSummary)).status,400);
+ }
+ assert.equal((await bulk(notes.id,first)).status,404);
+ assert.deepEqual((await view()).folderCounts,workView.folderCounts);
+ assert.equal((await bulk('drafts')).status,200);
+ assert.equal((await view()).folderCounts.drafts,2);
+ assert.equal((await bulk(notes.id)).status,200);
+ assert.equal((await folderAction('empty',work.id,workView.folderSummary)).status,409);
+ assert.equal((await view({member:b})).muted,true);
+ const notesView=await view({folder:notes.id});
+ assert.equal(notesView.folderSummary.count,2);
+ assert.equal(notesView.folderSummary.unread,3);
+ assert.equal((await folderAction('read',notes.id,notesView.folderSummary)).status,200);
+ assert.equal((await view({folder:notes.id})).folderSummary.unread,0);
+ await options(c,{folder:'new'});
+ assert.equal((await folderAction('empty',notes.id,notesView.folderSummary)).status,409);
+ assert.equal((await folderAction('empty',notes.id,(await view({folder:notes.id})).folderSummary)).status,200);
+ assert.deepEqual((await view()).folderCounts,{inbox:0,new:1,drafts:0,all:1,[work.id]:0,[notes.id]:0});
+ assert.equal((await view({member:a},'bob')).messages.length,2);
+ const fresh=await send('bob');
+ assert.deepEqual((await view()).conversations.map(r=>[r.id,r.folder,r.muted]),[[fresh,'inbox',false]]);
+ await options(b,{folder:work.id});
+ await options(b,{deleteThrough:fresh});
+ assert.equal((await view({member:b})).folder,'inbox');
+ await options(c,{folder:work.id});
+ assert.equal((await folderAction('empty','all',(await view({folder:'all'})).folderSummary)).status,200);
+ assert.equal((await view()).folderCounts.all,0);
+ assert.equal((await view({member:c})).folder,'inbox');
+});
+
 test('message folder actions span pages and ignore filters while respecting ownership, folders and deleted history',async()=>{
  const f=await fixture(),db=f.env.DB;await f.register('alice');await f.register('bob');
  const a=(await f.auth('alice','session')).data.user.memberId,b=(await f.auth('bob','session')).data.user.memberId;
@@ -838,7 +929,8 @@ test('message folder actions span pages and ignore filters while respecting owne
   send(peer,a);
  }
  await update('peer-50',{folder:'drafts'});
- const {folderSummary:inbox,conversations}=await list('inbox',{q:'bob',filter:'muted'});
+ const {folderSummary:inbox,folderCounts,conversations}=await list('inbox',{q:'bob',filter:'muted'});
+ assert.deepEqual(folderCounts,{inbox:51,new:0,drafts:1,all:52});
  assert.equal(conversations.length,1);
  assert.equal(inbox.count,51);
  assert.equal(inbox.unread,52);

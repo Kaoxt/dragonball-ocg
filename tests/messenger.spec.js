@@ -9,6 +9,7 @@ async function mockMessenger(page) {
   const created_at='2026-12-23T12:00:00Z';
   const messages=[{id:17,sender_id:'peer',body:'Play a match tonight?',created_at,read_at:null}];
   const options={folder:'inbox',muted:false};
+  const customFolders=[];
   const posts=[];
   await page.route('**/api/auth/session',route=>route.fulfill({json:{
     user:{id:'user',memberId:me.member_id,username:'reader',displayName:me.author}
@@ -20,8 +21,19 @@ async function mockMessenger(page) {
       expect(post.expectedMemberId).toBe(me.member_id);
       posts.push(post);
       if(post.action==='messageFolder'){
+        if(post.operation==='create'){
+          const folder={id:'custom-'+(customFolders.length+1),name:post.name};
+          customFolders.push(folder);
+          return route.fulfill({json:{folder}});
+        }
         if(post.operation==='read')messages[0].read_at=created_at;
         else if(post.operation==='empty')messages.length=0;
+        return route.fulfill({json:{ok:true}});
+      }
+      if(post.action==='messageBulk'){
+        expect(post.conversations).toEqual([{member:member.member_id,through:messages.at(-1).id}]);
+        expect(['mute','unmute']).toContain(post.operation);
+        options.muted=post.operation==='mute';
         return route.fulfill({json:{ok:true}});
       }
       expect(post.member).toBe(member.member_id);
@@ -44,7 +56,10 @@ async function mockMessenger(page) {
       return route.fulfill({json:{members:[{...member,member_group:'Member'}]}});
     }
     expect(view).toBe('messages');
-    const data={myMemberId:me.member_id,hasMore:false};
+    const folderCounts={inbox:0,new:0,drafts:0,all:0};
+    for(const {id} of customFolders)folderCounts[id]=0;
+    if(messages.length)folderCounts[options.folder]=folderCounts.all=1;
+    const data={myMemberId:me.member_id,hasMore:false,customFolders,folderCounts};
     if(query.has('member')){
       expect(query.get('member')).toBe(member.member_id);
       return route.fulfill({json:{...data,member,me,...options,latestId:messages.at(-1)?.id,messages}});
@@ -63,14 +78,22 @@ async function fitsScreen(page) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 }
 
-test('conversation actions share the row evenly and center each icon with its label',async({page})=>{
+const folderButton=page=>page.getByRole('button',{name:'Message folder',exact:true});
+async function chooseFolder(page,name){
+  await folderButton(page).click();
+  await page.locator('#pm-folders').getByRole('link',{name,exact:true}).click();
+  await expect(folderButton(page)).toContainText(name);
+}
+
+test('phone and tablet conversation actions share the row evenly and center each icon with its label',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages?member=peer');
   const actions=page.locator('.pm-tools .pm-action');
   await expect(actions).toHaveCount(2);
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [320,390,800,1280]){
+  for(const width of [320,390,800,1023]){
     await page.setViewportSize({width,height:844});
+    await expect(page.locator('.pm-list')).toBeHidden();
     const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
       const box=el.getBoundingClientRect(),icon=el.querySelector('svg path').getBoundingClientRect();
       const range=document.createRange();
@@ -92,18 +115,24 @@ test('conversation actions share the row evenly and center each icon with its la
 test('Inbox opens without a focus box and shows an underline for keyboard navigation',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages');
-  const folder=page.getByRole('combobox',{name:'Message folder'});
-  const heading=page.locator('.pm-folder h2');
+  const folder=folderButton(page);
+  const menu=page.locator('#pm-folders');
   await folder.click();
-  await expect(folder).toBeFocused();
-  await expect(page.locator('.pm-folder')).toHaveCSS('outline-style','none');
-  await expect(heading).toHaveCSS('text-decoration-line','none');
+  await expect(menu).toBeVisible();
+  await expect(folder).toHaveCSS('outline-style','none');
+  await expect(folder).toHaveCSS('text-decoration-line','none');
+  for(const name of ['Inbox','New','Drafts','All messages']){
+    await expect(menu.getByRole('link',{name,exact:true})).toBeVisible();
+  }
   await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
   await page.getByRole('button',{name:'Compose New'}).press('Shift+Tab');
   await expect(folder).toBeFocused();
-  await expect(heading).toHaveCSS('text-decoration-line','underline');
-  await folder.selectOption('drafts');
-  await expect(heading).toHaveText('Drafts');
+  await expect(folder).toHaveCSS('outline-style','none');
+  await expect(folder).toHaveCSS('text-decoration-line','underline');
+  await folder.press('Enter');
+  await menu.getByRole('link',{name:'Drafts',exact:true}).click();
+  await expect(folder).toContainText('Drafts');
 });
 
 test('unread conversations use solid forum red across the whole row until marked read',async({page})=>{
@@ -126,6 +155,157 @@ test('unread conversations use solid forum red across the whole row until marked
   await expect(row).not.toHaveCSS('background-color',forumRed);
   await expect(row.locator('.pm-activity b')).toHaveCount(0);
 });
+
+test('desktop waits for a selection and keeps the active conversation red beside the reader',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages');
+  const list=page.locator('.pm-list'),reader=page.locator('.pm-reader');
+  await expect(reader.getByText('No message selected',{exact:true})).toBeVisible();
+  await expect(list.locator('.pm-unread')).toBeVisible();
+  await expect(list.locator('[aria-current=page]')).toHaveCount(0);
+  expect(posts).toHaveLength(0);
+  await list.locator('.pm-entry').click();
+  await expect(reader.locator('#message-thread')).toContainText('Play a match tonight?');
+  await expect.poll(()=>posts).toContainEqual({action:'messagesRead',member:'peer',expectedMemberId:'reader',through:17});
+  const row=list.locator('.pm-row.pm-current');
+  await expect(row.locator('.pm-entry[aria-current=page]')).toBeVisible();
+  await expect(row).not.toHaveClass(/pm-unread/);
+  await expect(row).toHaveCSS('background-color',forumRed);
+  await row.hover();
+  await expect(row).toHaveCSS('background-color',forumRed);
+  await expect(row).toHaveCSS('background-image','none');
+  await expect(row.locator('.pm-preview')).toHaveCSS('color','rgb(255, 255, 255)');
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [1280,1024]){
+    await page.setViewportSize({width,height:900});
+    await expect(list).toBeVisible();
+    await expect(reader.locator('.pm-back')).toBeHidden();
+    const sidebar=await list.boundingBox(),pane=await reader.boundingBox();
+    expect(sidebar.x+sidebar.width).toBeLessThanOrEqual(pane.x+1);
+    const subject=await reader.locator('.pm-subject').boundingBox();
+    const options=await reader.getByRole('button',{name:'Options',exact:true}).boundingBox();
+    expect(subject.x+subject.width).toBeLessThanOrEqual(options.x+1);
+    expect(Math.max(subject.y,options.y)).toBeLessThan(Math.min(subject.y+subject.height,options.y+options.height));
+    await fitsScreen(page);
+  }
+  await page.setViewportSize({width:800,height:900});
+  await expect(list).toBeHidden();
+  await expect(page.getByRole('link',{name:'Message List'})).toBeVisible();
+  await page.setViewportSize({width:1280,height:900});
+  await expect(row).toBeVisible();
+});
+
+test('desktop search and sorting update the sidebar without dropping a reply',async({page})=>{
+  await page.setViewportSize({width:1280,height:850});
+  await mockMessenger(page);
+  await page.goto('/forums/#messages?member=peer');
+  const draft=page.getByRole('textbox',{name:'Reply to this conversation'});
+  await draft.fill('Still writing');
+  const search=page.getByRole('searchbox',{name:'Search messages in this folder'});
+  await search.fill('match');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#messages\?member=peer&q=match$/);
+  await expect(page.locator('.pm-list input[type=search]')).toHaveValue('match');
+  await page.locator('[data-sort] select').selectOption('oldest');
+  await expect(page.locator('[data-sort]')).toContainText('Oldest');
+  await expect(page).toHaveURL(/#messages\?member=peer&sort=oldest&q=match$/);
+  await expect(draft).toHaveValue('Still writing');
+  await folderButton(page).click();
+  const menu=page.locator('#pm-folders');
+  for(const [width,height] of [[844,390],[390,844]]){
+    await page.setViewportSize({width,height});
+    await expect(menu).toBeInViewport({ratio:1});
+    await fitsScreen(page);
+  }
+  await page.keyboard.press('Escape');
+  await expect(draft).toHaveValue('Still writing');
+  await page.getByRole('link',{name:'Message List'}).click();
+  await expect(page).toHaveURL(/#messages\?sort=oldest&q=match$/);
+  await expect(search).toHaveValue('match');
+});
+
+test('desktop list and conversation menus stay independent and muting keeps the draft',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const posts=await mockMessenger(page);
+  await page.goto('/forums/#messages?member=peer');
+  const draft=page.getByRole('textbox',{name:'Reply to this conversation'});
+  await draft.fill('Work in progress');
+  const gear=page.getByRole('button',{name:'Message list options'});
+  const options=page.getByRole('button',{name:'Options',exact:true});
+  const listMenu=page.locator('#pm-list-options'),threadMenu=page.locator('#pm-options');
+  await gear.click();
+  await expect(listMenu).toHaveAccessibleName("With 'Inbox'");
+  await expect(listMenu.getByRole('button',{name:'Empty',exact:true})).toBeVisible();
+  await expect(threadMenu).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(gear).toHaveAttribute('aria-expanded','false');
+  await options.click();
+  await expect(listMenu).toBeHidden();
+  await expect(threadMenu.getByRole('button',{name:'Delete conversation'})).toBeVisible();
+  await threadMenu.getByRole('button',{name:'Turn notifications off'}).click();
+  await expect(options).toHaveAttribute('aria-expanded','false');
+  const row=page.locator('.pm-row.pm-current');
+  await expect(row.getByRole('img',{name:'Notifications off'})).toBeVisible();
+  await expect(draft).toHaveValue('Work in progress');
+  await row.getByRole('checkbox').check();
+  await gear.click();
+  await expect(listMenu.getByRole('button',{name:'Empty',exact:true})).toHaveCount(0);
+  await listMenu.getByRole('button',{name:'Turn notifications on'}).click();
+  await expect(listMenu).toBeHidden();
+  await expect(row.locator('.pm-muted')).toHaveCount(0);
+  await expect(draft).toHaveValue('Work in progress');
+  await options.click();
+  await expect(threadMenu.getByRole('button',{name:'Turn notifications off'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(posts.filter(p=>p.action!=='messagesRead')).toEqual([
+    {action:'messageOptions',member:'peer',expectedMemberId:'reader',muted:true},
+    {action:'messageBulk',operation:'unmute',expectedMemberId:'reader',conversations:[{member:'peer',through:17}]}
+  ]);
+});
+
+for(const width of [390,1280]){
+  test('create a folder from a conversation and move messages into it at '+width+'px',async({page})=>{
+    await page.setViewportSize({width,height:900});
+    const posts=await mockMessenger(page);
+    await page.goto('/forums/#messages?member=peer');
+    const draft=page.getByRole('textbox',{name:'Reply to this conversation'});
+    await draft.fill('Save this for later');
+    await folderButton(page).click();
+    const menu=page.locator('#pm-folders'),add=page.locator('#pm-add-folder');
+    await menu.getByRole('button',{name:'Add Folder',exact:true}).click();
+    await expect(menu).toBeHidden();
+    const name='Decks & Trades';
+    await add.getByRole('textbox',{name:'Folder name'}).fill(name);
+    await add.getByRole('button',{name:'Add Folder',exact:true}).click();
+    await expect(add).toBeHidden();
+    const created=menu.getByRole('link',{name,exact:true});
+    await expect(created).toBeFocused();
+    await expect(created.locator('small')).toHaveText('0');
+    await expect(page).toHaveURL(/#messages\?member=peer$/);
+    await page.keyboard.press('Escape');
+    await expect(draft).toHaveValue('Save this for later');
+    await page.getByRole('button',{name:'Options',exact:true}).click();
+    await page.locator('#pm-options').getByRole('button',{name,exact:true}).click();
+    await expect(page.locator('#pm-options')).toBeHidden();
+    await expect(folderButton(page)).toContainText(name);
+    await expect(draft).toHaveValue('Save this for later');
+    expect(posts.filter(p=>p.action!=='messagesRead')).toEqual([
+      {action:'messageFolder',operation:'create',expectedMemberId:'reader',name},
+      {action:'messageOptions',member:'peer',expectedMemberId:'reader',folder:'custom-1'}
+    ]);
+    await folderButton(page).click();
+    await expect(created.locator('small')).toHaveText('1');
+    const inbox=menu.getByRole('link',{name:'Inbox',exact:true});
+    await expect(inbox.locator('small')).toHaveText('0');
+    await inbox.click();
+    await expect(page.locator('.pm-list')).toContainText('No messages in this folder.');
+    await chooseFolder(page,name);
+    await expect(page.locator('.pm-list .pm-entry')).toContainText('Play a match tonight?');
+    await expect(page).toHaveURL(/#messages\?folder=custom-1$/);
+    await fitsScreen(page);
+  });
+}
 
 test('Inbox gear opens folder actions and requires confirmation before emptying',async({page})=>{
   const posts=await mockMessenger(page);
@@ -177,8 +357,7 @@ test('Inbox checkboxes keep separate actions for selected conversations',async({
   await menu.getByRole('button',{name:'Clear selection'}).click();
   await expect(all).not.toBeChecked();
   await expect(row).not.toBeChecked();
-  await page.getByRole('combobox',{name:'Message folder'}).selectOption('all');
-  await expect(page.locator('.pm-folder h2')).toHaveText('All messages');
+  await chooseFolder(page,'All messages');
   await gear.click();
   await menu.getByRole('button',{name:'Empty'}).click();
   await expect(menu).toContainText('across all folders');
@@ -344,13 +523,13 @@ test('mobile options update notifications and folders, and require confirmation 
     await expect.poll(()=>updates().at(-1)).toEqual({action:'messageOptions',member:'peer',expectedMemberId:'reader',...change});
   }
   await page.getByRole('link',{name:'Message List'}).click();
-  const folder=page.getByRole('combobox',{name:'Message folder'});
-  await expect(folder).toHaveValue('drafts');
+  const folder=folderButton(page);
+  await expect(folder).toContainText('Drafts');
   const peer=page.locator('#forum-content a[href*="messages?member=peer"]');
   await expect(peer).toBeVisible();
-  await folder.selectOption('new');
+  await chooseFolder(page,'New');
   await expect(peer).toBeHidden();
-  await folder.selectOption('drafts');
+  await chooseFolder(page,'Drafts');
   await peer.click();
   await options.click();
   await action('Delete conversation').click();
@@ -374,9 +553,10 @@ test('conversation subjects survive paging and messages scroll with the whole pa
     id:i+1,sender_id:'peer',body:'Message '+i,created_at:'2026-12-24T12:00:00Z',read_at:'2026-12-25T12:00:00Z'
   }));
   messages[0].subject='Earlier discussion';
-  await page.route('**/api/forum?*view=messages',route=>route.fulfill({json:{
-    member,me,myMemberId:'reader',folder:'inbox',latestId:70,subject,messages
-  }}));
+  await page.route('**/api/forum?*view=messages',route=>{
+    if(!new URL(route.request().url()).searchParams.has('member'))return route.fallback();
+    return route.fulfill({json:{member,me,myMemberId:'reader',folder:'inbox',latestId:70,subject,messages}});
+  });
   await page.goto('/forums/#messages?member=peer&before=16');
   await expect(page.locator('.pm-overview h2')).toHaveText(subject);
   await expect(page.locator('.pm-earlier-subject')).toHaveText('Earlier discussion');
@@ -399,6 +579,7 @@ test('a private draft survives new arrivals and is cleared when accounts change'
   const input=page.getByRole('textbox',{name:'Reply to this conversation'});
   await input.fill('Unsent draft');
   await page.route('**/api/forum?*view=messages',async route=>{
+    if(!new URL(route.request().url()).searchParams.has('member'))return route.fallback();
     const member={member_id:'peer',author:'Shine'};
     const me={member_id:'reader',author:'Reader'};
     await route.fulfill({json:{member,me,myMemberId:'reader',folder:'inbox',latestId:18,messages:[
