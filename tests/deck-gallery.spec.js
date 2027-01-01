@@ -486,6 +486,44 @@ for(const width of [360,390,768,1280])test(`deck gallery and builder persist ava
  await expect(page.locator('.deck-tile')).toHaveCount(4);
  expect(errors).toEqual([]);
 });
+test('a deck without a personality displays a transparent Dragon Ball at portrait scale',async({page})=>{
+ const empty=createDeck('expanded'),kai=createDeck('expanded');
+ kai.name='West Kai';
+ kai.personalities[0]=snapshot(byId.get('cosmic-anthology-ca1-supreme-west-kai'));
+ const state=await account(page,{active:empty.id,decks:[empty,kai]});
+ await page.goto('/decks/?view=library');
+ const open=page.getByRole('link',{name:'Open Untitled deck',exact:true});
+ const ball=open.locator('.pd-placeholder');
+ const character=page.getByRole('link',{name:'Open West Kai',exact:true}).locator('.pd-art img');
+ await expect(character).toHaveAttribute('src','/arena/portraits/supreme-west-kai.webp');
+ const asset='/assets/default-avatar-deck-ball.webp';
+ await expect(ball).toHaveAttribute('src',asset);
+ const alpha=await ball.evaluate(async img=>{
+  await img.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=64;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(img,0,0,64,64);
+  return [[4,4],[59,4],[4,59],[59,59],[32,32]].map(([x,y])=>ctx.getImageData(x,y,1,1).data[3]);
+ });
+ expect(alpha).toEqual([0,0,0,0,255]);
+ for(const width of [390,800,1440]){
+  await page.setViewportSize({width,height:960});
+  const box=await ball.boundingBox(),face=await open.locator('.pd-face').boundingBox();
+  const diameter=Math.min(box.width,box.height);
+  expect(diameter).toBeGreaterThan((await character.boundingBox()).height*.85);
+  expect(diameter).toBeLessThanOrEqual(face.height);
+  expect(box.x+box.width/2).toBeCloseTo(face.x+face.width/2,0);
+  expect(box.y+box.height/2).toBeCloseTo(face.y+face.height/2,0);
+  await expect(ball).toHaveCSS('object-fit','contain');
+ }
+ await page.locator('#gallery-list').click();
+ await expect(ball).toBeVisible();
+ await open.click();
+ await expect(page.locator('#builder-cover .pd-placeholder')).toHaveAttribute('src',asset);
+ expect(state.posts).toBe(0);
+});
+
 test('My Decks replaces a legacy level-one cover and remembers separate Supreme West Kai and Piccolo avatars',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const deck=createDeck();
