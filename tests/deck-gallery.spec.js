@@ -429,7 +429,7 @@ for(const width of [360,390,768,1280])test(`deck gallery and builder persist ava
  await page.locator('#choose-cover').click();
  await expect(picker.locator('[aria-pressed=true] img')).toHaveAttribute('src',ssj.url);
  await picker.getByRole('button',{name:'Use '+ssj4.label+' as deck avatar',exact:true}).click();
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks[0].avatarId).toBe(ssj4.id);
  expect(state.data.decks[0].coverCardId).toBeUndefined();
  await page.reload();
@@ -479,14 +479,14 @@ for(const width of [360,390,768,1280])test(`deck gallery and builder persist ava
  await expect(page.locator('#confirm-image-import')).toBeVisible();
  await page.locator('#confirm-image-import').click();
  await expect(page.locator('#builder-view')).toBeVisible();
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks).toHaveLength(4);expect(state.data.decks[3].visibility).toBe('private');
  expect(state.data.decks[3].avatarId).toBe(ssj4.id);
  await page.locator('#library-tab').click();
  await expect(page.locator('.deck-tile')).toHaveCount(4);
  expect(errors).toEqual([]);
 });
-test('a deck without a personality displays a transparent Dragon Ball at portrait scale',async({page})=>{
+test('a deck without a personality displays a portrait-scale Dragon Ball with the same cover fade',async({page})=>{
  const empty=createDeck('expanded'),kai=createDeck('expanded');
  kai.name='West Kai';
  kai.personalities[0]=snapshot(byId.get('cosmic-anthology-ca1-supreme-west-kai'));
@@ -496,6 +496,8 @@ test('a deck without a personality displays a transparent Dragon Ball at portrai
  const ball=open.locator('.pd-placeholder');
  const character=page.getByRole('link',{name:'Open West Kai',exact:true}).locator('.pd-art img');
  await expect(character).toHaveAttribute('src','/arena/portraits/supreme-west-kai.webp');
+ const fade=await character.evaluate(img=>getComputedStyle(img.parentElement).maskImage);
+ expect(fade).toContain('linear-gradient');
  const asset='/assets/default-avatar-deck-ball.webp';
  await expect(ball).toHaveAttribute('src',asset);
  const alpha=await ball.evaluate(async img=>{
@@ -516,11 +518,14 @@ test('a deck without a personality displays a transparent Dragon Ball at portrai
   expect(box.x+box.width/2).toBeCloseTo(face.x+face.width/2,0);
   expect(box.y+box.height/2).toBeCloseTo(face.y+face.height/2,0);
   await expect(ball).toHaveCSS('object-fit','contain');
+  await expect(ball).toHaveCSS('mask-image',fade);
  }
  await page.locator('#gallery-list').click();
  await expect(ball).toBeVisible();
+ await expect(ball).toHaveCSS('mask-image','none');
  await open.click();
  await expect(page.locator('#builder-cover .pd-placeholder')).toHaveAttribute('src',asset);
+ await expect(page.locator('#builder-cover .pd-placeholder')).toHaveCSS('mask-image',fade);
  expect(state.posts).toBe(0);
 });
 
@@ -584,7 +589,7 @@ test('My Decks accepts the 100th deck and stops further creation or duplication'
  await start();
  await page.locator('#library-fields [value=expanded]').check();
  await page.locator('#library-submit').click();
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks).toHaveLength(100);
  await page.locator('#library-tab').click();
  await start();
@@ -609,10 +614,10 @@ test('empty accounts create, save, duplicate and delete decks without phantom de
  await page.locator('#library-submit').click();
  await page.locator('#deck-name').fill('My first deck');
  await page.locator('#choose-cover').click();await expect(page.locator('#cover-empty')).toBeVisible();await page.locator('#close-cover').click();
- await page.locator('#save-deck').click();await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await page.locator('#save-deck').click();await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks).toHaveLength(1);expect(state.data.decks[0].name).toBe('My first deck');
  await page.locator('#tools-menu summary').click();await page.locator('#duplicate-deck').click();await expect(page.locator('#deck-name')).toHaveValue('My first deck copy');
- await page.locator('#save-status').filter({hasText:'Saved to your account'}).waitFor();
+ await page.locator('#save-status').filter({hasText:'Saved'}).waitFor();
  await page.locator('#library-tab').click();await page.getByRole('button',{name:'Options for My first deck copy',exact:true}).click();await page.locator('#tile-delete').click();await page.locator('#cancel-delete').click();
  await expect(page.locator('.deck-tile')).toHaveCount(2);
  for(const name of ['My first deck copy','My first deck']){
@@ -668,7 +673,7 @@ test('deck layouts group copies by type and keep the Sensei Deck separate',async
  expect(state.posts).toBe(0);
  await list.getByRole('button',{name:'Remove one '+punch.name}).click();
  await expect(list.locator('h3').last()).toHaveText('Physical Combat (1)');
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
  await page.reload();
  await expect(page.locator('#builder-grid')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#deck-total')).toHaveText('4 cards');
@@ -677,7 +682,7 @@ test('deck layouts group copies by type and keep the Sensei Deck separate',async
  await list.getByRole('button',{name:'Add one '+punch.name}).click();
  await expect(list.locator('h3').last()).toHaveText('Physical Combat (2)');
  await expect(side.locator('h3')).toHaveText('Physical Combat (1)');
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
 });
 
 test('account keeps card view and profile without loading a second deck library',async({page})=>{
@@ -789,7 +794,7 @@ test('advancement stays in Arena and editing a deck preserves the saved choice',
  await expect(page.locator('.starting-details #tokui')).toBeVisible();
  await expect(page.getByLabel('Advance with')).toHaveCount(0);
  await page.locator('#deck-name').fill('Updated Goku');
- await page.getByRole('button',{name:'Back to My Decks'}).click();
+ await page.locator('#library-tab').click();
  await expect.poll(()=>state.data.decks[0].name).toBe('Updated Goku');
  expect(state.data.decks[0].advancement).toBe('discard');
  expect(state.data.decks[1].advancement).toBe('anger');
@@ -806,21 +811,24 @@ test('advancement stays in Arena and editing a deck preserves the saved choice',
  expect(state.data.decks[0].advancement).toBe('discard');
 });
 
-test('Back to My Decks returns to the current folder without losing a pending Tokui-Waza edit',async({page})=>{
+test('the My Decks tab returns to the current folder without losing a pending Tokui-Waza edit',async({page})=>{
  await page.setViewportSize({width:800,height:1100});
  const deck=createDeck('expanded');
  deck.folderId='league';
  const state=await account(page,{active:deck.id,decks:[deck],folders:[{id:'league',name:'League'}]});
  await page.goto('/decks/?view=builder&deck='+deck.id);
- const back=page.getByRole('button',{name:'Back to My Decks'});
- await back.click();
+ await expect(page.locator('#save-status')).toBeVisible();
+ await expect(page.locator('#save-status')).toHaveText('Saved');
+ await expect(page.locator('#back-to-decks')).toHaveCount(0);
+ const library=page.getByRole('navigation',{name:'Deck workspace'}).getByRole('link',{name:'My Decks',exact:true});
+ await library.click();
  await expect(page).toHaveURL(/view=library&folder=league$/);
  await expect(page.locator('#gallery-title')).toBeFocused();
- await expect(back).toBeHidden();
+ await expect(library).toHaveAttribute('aria-current','page');
  expect(state.posts).toBe(0);
  await page.locator('.deck-tile-open').click();
  await page.locator('#tokui').selectOption('Orange');
- await back.click();
+ await library.click();
  await expect(page.locator('#gallery-title')).toHaveText('League');
  await expect.poll(()=>state.data.decks[0].tokui).toBe('Orange');
  expect(state.posts).toBe(1);
@@ -1339,7 +1347,7 @@ test('My Decks folders keep decks and their format when moved, renamed and remov
  await submit();
  await expect(page.locator('#builder-format')).toHaveText('Focused Z');
  await page.locator('#deck-name').fill('Focused test');
- await click('#save-deck');await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await click('#save-deck');await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks.find(d=>d.name==='Focused test')).toMatchObject({folderId:state.data.folders[0].id,format:'z'});
  await click('#cards-tab');
  const sets=await page.locator('#set option').allTextContents();

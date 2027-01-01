@@ -134,7 +134,7 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await page.locator('#deck-name').fill('Orange practice');
  await page.locator('#life-list').getByRole('button',{name:'Remove one Orange Standing Fist Punch',exact:true}).click();
  await expect(page.locator('#life-count')).toHaveText('1');
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks).toMatchObject([{name:'Orange practice',cards:[{id:'saiyan-001-orange-standing-fist-punch',qty:1}]}]);
  await page.reload();
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice');
@@ -147,7 +147,7 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await tools.click();
  await page.locator('#duplicate-deck').click();
  await expect(page.locator('#deck-name')).toHaveValue('Orange practice copy');
- await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ await expect(page.locator('#save-status')).toHaveText('Saved');
  expect(state.data.decks).toHaveLength(2);
  await page.locator('#library-tab').click();
  const options=page.getByRole('button',{name:'Options for Orange practice copy'});

@@ -159,6 +159,8 @@ html[data-site-variant=v3] body #deck-workspace .directory-views .directory-acti
 }
 #deck-workspace [data-layout=grid] .directory-cover .pd-art {
   inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 4px #0009);
+}
+#deck-workspace [data-layout=grid] .directory-cover :is(.pd-art,.pd-placeholder) {
   mask:linear-gradient(#000 0 82%,transparent 96%);
 }
 #deck-workspace [data-layout=grid] .directory-cover .pd-art img {inset:0;margin:auto;width:auto;height:100%;object-fit:contain}
