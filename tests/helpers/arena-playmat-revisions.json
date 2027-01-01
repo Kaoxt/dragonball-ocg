@@ -1,0 +1,9 @@
+[
+  {
+    "path": "public/decks/store.js",
+    "before_file": "tools/site-revisions/arena-playmats-20270101/before/public/decks/store.js",
+    "before_encoding": "raw",
+    "before_sha256": "5214e85f8e868be77badd6fa36976d54e934832e3a28da39330a626494192886",
+    "after_sha256": "f3eae4beda6bdd29f1f52e0f28fea4d5aaba0a418f7fbb5b0423334baa76e0ff"
+  }
+]
