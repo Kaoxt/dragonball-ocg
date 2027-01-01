@@ -3,6 +3,8 @@ main.forum-layout .forum-shell:has(#notification-center) {padding-bottom:0}
 body.community-page:has(#notification-center) :is(.forum-deck-promo,.forum-page-heading) {display:none}
 main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;padding:0 24px 36px}
 #notification-center {
+  /* Keep the forum texture even when the shared theme hasn't loaded. */
+  --notice-surface:var(--panel-stripes,repeating-linear-gradient(135deg,transparent 0 3px,rgb(255 255 255 / 6%) 3.5px 4.5px,transparent 5px)) #0b0c0d;
   --line:rgb(255 255 255 / 11%);
   --secondary:#aab3bd;
   --gutter:clamp(18px,6.25vw,28px);
@@ -26,7 +28,7 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;paddin
 #notification-center .notice-path svg {width:14px;height:14px}
 #notification-center .notice-path a svg {fill:currentColor}
 #notification-center .notice-path>svg {color:#8f97a2;width:12px}
-#notification-center .notice-panel {background:var(--striped-panel,#181c20);border:1px solid var(--line)}
+#notification-center .notice-panel {background:var(--notice-surface);border:1px solid var(--line)}
 #notification-center .notice-panel+.notice-panel {margin-top:20px}
 #notification-center .notice-heading,
 #notification-center .notice-actions {
@@ -37,7 +39,7 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;paddin
 #notification-center .notice-action {
   display:inline-flex;justify-content:center;align-items:center;gap:6px;
   margin:0;padding:8px 14px;min-height:36px;border:0;border-radius:var(--action-radius);
-  background:#292e34;color:#edf1f5;font:600 13px/1.35 system-ui,sans-serif;
+  background:#202930;color:#edf1f5;font:600 13px/1.35 system-ui,sans-serif;
   text-decoration:none;box-shadow:none;transform:none;
 }
 #notification-center .notice-action svg {width:15px;height:15px;fill:currentColor;fill-rule:evenodd;stroke-width:1}
@@ -61,10 +63,7 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;paddin
 #notification-center .notice-when span {display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#edf1f5}
 #notification-center .notice-when span::before {content:"";width:6px;height:6px;border-radius:50%;background:#f84863}
 #notification-center .notice-bar {
-  margin:4px;padding:14px 16px;border-radius:6px;
-  background:linear-gradient(#505c69,#414c5a 50%,#45505e 51%,#384251);
-  box-shadow:inset 0 0 0 1px #ffffff17,inset 0 1px 3px #ffffff19;
-  font-size:15px;
+  padding:16px var(--gutter);border-bottom:1px solid var(--line);font-size:15px;
 }
 #notification-center summary {
   display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -135,7 +134,7 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;paddin
   font:400 16px system-ui,sans-serif;background:#101318;color:#fff;
 }
 #notification-center dialog {
-  background:var(--account-menu-surface,#15191d);color:#f5f7fa;border:1px solid var(--line);border-radius:8px;
+  background:var(--account-menu-surface,var(--notice-surface));color:#f5f7fa;border:1px solid var(--line);border-radius:8px;
   box-shadow:0 4px 30px #000a;text-align:center;width:min(480px,calc(100% - 28px));padding:26px 20px 20px;
 }
 #notification-center dialog::backdrop {background:#11161cbf;backdrop-filter:blur(2px)}
@@ -159,7 +158,7 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;paddin
   #notification-center .notice-dock {
     position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:30;
     padding:0 0 env(safe-area-inset-bottom);border-top:1px solid #394049;
-    background:#20262d;color:#c1cad3;box-shadow:0 -2px 6px #0002;
+    background:var(--notice-surface);color:#c1cad3;box-shadow:0 -2px 6px #0002;
   }
   #notification-center .notice-dock :is(a,button) {
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;

@@ -263,6 +263,10 @@ test.describe('compact forum controls',()=>{
       await checkControl(button);
       const count=group.locator('.forum-follow-count');
       await expect(count).toHaveText('5');
+      await expect(count).toHaveCSS('font-weight','600');
+      await expect(count).toHaveCSS('font-size','12px');
+      await expect(count).toHaveCSS('font-family',/^Roboto,/);
+      await expect(count).toHaveCSS('font-variant-numeric','tabular-nums');
       expect(await count.evaluate(el=>getComputedStyle(el,'::after').width)).toBe('1px');
       await expect(count).toHaveCSS('background-color','rgb(32, 41, 48)');
       const label=button.locator('[data-follow-label]');
@@ -486,7 +490,10 @@ test('mobile forum follow and global notification settings stay distinct',async(
   await dialog.getByText('Follow',{exact:true}).click();
   await expect(button).toHaveAttribute('aria-pressed','true');
   expect(await actionColors(button)).toEqual(followingColors);
-  expect(await actionColors(page.locator('.forum-follow-count'))).toEqual(followingColors);
+  const count=page.locator('.forum-follow-count');
+  expect(await actionColors(count)).toEqual(followingColors);
+  await expect(count).toHaveText('1');
+  await expect(count).toHaveCSS('font-weight','600');
   expect(actions[0]).toEqual({action:'categoryFollow',id:1,following:true,frequency:'immediate',publicly:false});
   await button.click();
   const list=page.getByRole('dialog',{name:'Who follows this'});
@@ -516,6 +523,9 @@ test('mobile notifications show member avatars, save follow defaults and clear u
   const badge=page.locator('#community-nav-alerts a[href$="#notifications"] .account-badge');
   await expect(title).toBeVisible();
   await expect(title).toHaveCSS('font-family',/^system-ui\b/i);
+  const panel=inbox.locator('.notice-panel');
+  await expect(panel).toHaveCSS('background-image',/repeating-linear-gradient/);
+  await expect(panel.locator('.notice-row')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(inbox.locator('img[src="'+actor.avatar_url+'"]')).toBeVisible();
   await expect(inbox.locator('[data-notification="12"]')).toHaveText('Player quoted you in '+topic.title);
   await expect(badge).toHaveText('1');
@@ -523,6 +533,11 @@ test('mobile notifications show member avatars, save follow defaults and clear u
   await expect(settings).toHaveAttribute('href',/#notifications\?options=1$/);
   await settings.click();
   await expect(inbox.getByRole('heading',{name:'Notification Types Available'})).toBeVisible();
+  await expect(panel).toHaveCount(2);
+  for(const section of await panel.all()){
+    await expect(section).toHaveCSS('background-image',/repeating-linear-gradient/);
+    await expect(section.locator('.notice-bar')).toHaveCSS('background-image','none');
+  }
   await inbox.locator('summary').filter({hasText:'Followed Content'}).click();
   const publicly=inbox.locator('input[name=publicly]');
   await expect(inbox.getByLabel('One weekly digest')).toBeChecked();
@@ -540,6 +555,22 @@ test('mobile notifications show member avatars, save follow defaults and clear u
   await expect(badge).toHaveCount(0);
   expect(actions.at(-1)).toEqual({action:'notificationsRead',all:true});
   await expect(inbox.locator('[data-notification="12"]')).toBeVisible();
+});
+
+test('notification tables keep the forum stripes without the shared theme variables',async({page})=>{
+  await page.setViewportSize({width:800,height:1280});
+  await forums(page,{path:'#notifications'});
+  const center=page.locator('#notification-center');
+  const panel=center.locator('.notice-panel');
+  await expect(panel).toHaveCSS('background-image',/repeating-linear-gradient/);
+  const stripes=await panel.evaluate(el=>getComputedStyle(el).backgroundImage);
+  await center.evaluate(el=>{
+    el.style.setProperty('--panel-stripes','initial');
+    el.style.setProperty('--striped-panel','initial');
+  });
+  await expect(panel).toHaveCSS('background-image',stripes);
+  await expect(panel).toHaveCSS('background-color','rgb(11, 12, 13)');
+  await expect(center.locator('.notice-path')).toHaveCSS('background-image','none');
 });
 
 test('notification settings verify an address before opt-in, save each channel and confirm turning email off',async({page})=>{

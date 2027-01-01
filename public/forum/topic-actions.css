@@ -36,7 +36,8 @@
 body.community-page #forum-content :is(.forum-share-control,.forum-follow-control,.forum-follow-count,#follow-category) {
   display:var(--follow-display,inline-flex);position:relative;align-items:center;justify-content:center;gap:7px;
   background:var(--follow-bg,#202930);color:var(--follow-fg,#b9c3cd);border:0;box-shadow:none;
-  border-radius:var(--follow-radius,7px);font:500 12px/1.25 var(--font-ui);white-space:nowrap;
+  border-radius:var(--follow-radius,7px);font:var(--follow-font,500 12px/1.25 var(--font-ui));
+  font-variant-numeric:tabular-nums;white-space:nowrap;
   padding:0 var(--follow-pad,14px);min-height:32px;
 }
 #forum-content .forum-share-control {min-width:82px}
@@ -56,6 +57,7 @@ body.community-page #forum-content :is(.forum-share-control,.forum-follow-contro
 #forum-content .forum-follow-group .forum-follow-count:empty {--follow-display:none}
 #forum-content .forum-follow-group .forum-follow-count {
   --follow-radius:0 7px 7px 0;--follow-pad:12px;
+  --follow-font:600 12px/1.25 Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 #forum-content .forum-follow-group .forum-follow-count::after {
   content:"";position:absolute;inset:3px auto 3px 0;width:1px;background:var(--follow-divider,#ffffff20);
