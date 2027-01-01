@@ -6,12 +6,37 @@
  const book=icon('M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15');
  const settings=icon('M10 2h4l.5 2.6 2.6 1.5 2.5-.9 2 3.5-2 1.7v3.2l2 1.7-2 3.5-2.5-.9-2.6 1.5L14 22h-4l-.5-2.6-2.6-1.5-2.5.9-2-3.5 2-1.7v-3.2l-2-1.7 2-3.5 2.5.9 2.6-1.5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z');
  const person=icon('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1');
+ const edit=icon('M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 8-8a2.1 2.1 0 0 1 3 3l-8 8-4 1Zm7.5-10.5 3 3');
+ const bookmark=icon('M5 4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.8L5 21Z');
+ const envelope=icon('M4.5 4.5h15A2.5 2.5 0 0 1 22 7v10a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17V7a2.5 2.5 0 0 1 2.5-2.5ZM3 6.5l7.9 6a1.85 1.85 0 0 0 2.2 0l7.9-6');
  const signIn=icon('M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5');
  const signOut=icon('M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5');
  const signInLink='<a id="account-nav" class="account-nav-link" href="/account/">'+signIn+'Sign In</a>';
  const mobileMenu=window.matchMedia('(max-width:899px), (max-width:1200px) and (orientation:portrait)');
  const isMobileMenu=()=>mobileMenu.matches;
- const syncAccountMode=()=>{const menu=document.querySelector('.account-dropdown');if(menu)menu.open=isMobileMenu();};
+ // Keep one set of alert links in keyboard order, including when a tablet rotates.
+ function syncAccountMode(){
+  const menu=document.querySelector('.account-dropdown');
+  if(!menu)return;
+  const mobile=isMobileMenu();
+  menu.open=mobile;
+  const shortcuts=menu.parentElement.querySelector('.account-shortcuts');
+  const links=menu.querySelector('#community-nav-alerts');
+  const profileUrl=esc(menu.querySelector('.account-menu-profile').getAttribute('href'));
+  const rulesLink='<a href="/rulebook/">'+book+'<span>Rules</span></a>';
+  const searchLink='<a href="/forums/#search">'+search+'<span>Forum Search</span></a>';
+  const messages='<a href="/forums/#messages" title="Messages">'+(mobile?message:envelope)+'<span>Messages</span></a>';
+  const notifications='<a href="/forums/#notifications" title="Notifications">'+bell+'<span>Notifications</span></a>';
+  shortcuts.innerHTML=mobile?'':notifications+messages;
+  links.innerHTML=mobile?messages+notifications+rulesLink+searchLink:`
+   <a href="${profileUrl}">${person}Profile</a>
+   <a href="/account/#community-profile">${edit}Edit Profile</a>
+   <a href="/account/">${settings}Account Settings</a>
+   <hr>
+   <a href="/forums/#followed">${bookmark}Followed Topics</a>
+   ${searchLink}${rulesLink}`;
+  renderAlerts(lastAlerts||{});
+ }
  mobileMenu.addEventListener('change',syncAccountMode);
  const cacheKey='dragon:nav-preview';
  let identity='', authVersion=0, sessionKnown=false, away=false;
@@ -83,25 +108,19 @@
     actions.innerHTML=`<details class="account-dropdown">
      <summary id="account-nav" aria-label="Account: ${esc(name)}"><img class="account-trigger-avatar" src="${esc(avatar)}" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">${esc(name)}</span>${chevron}</summary>
      <div class="account-dropdown-panel">
-      <a class="account-menu-profile" href="${esc(publicProfile)}"><img src="${esc(avatar)}" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>${esc(name)}</strong></span></a>
+      <a class="account-menu-profile" href="${esc(publicProfile)}"><img src="${esc(avatar)}" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>${esc(name)}</strong><small>${user.isAdmin?'Administrator':'Member'}</small></span></a>
       <div class="account-menu-tools">
        <a class="account-settings" href="/account/">${settings}Settings</a>
       </div>
-      <div id="community-nav-alerts">
-       <a href="/forums/#messages">${message}<span>Messages</span></a>
-       <a href="/forums/#notifications">${bell}<span>Notifications</span></a>
-       <a href="/rulebook/">${book}<span>Rules</span></a>
-       <a href="/forums/#search">${search}<span>Forum Search</span></a>
-      </div>
+      <div id="community-nav-alerts"></div>
       <div class="account-menu-footer">
        ${user.isAdmin?'<a class="account-menu-admin" href="/admin/">'+person+'Admin</a>':''}
        <button type="button" id="nav-logout">${signOut}Sign Out</button>
       </div>
       <p id="account-menu-error" role="alert" hidden></p>
      </div>
-    </details>`;
+    </details><div class="account-shortcuts"></div>`;
     syncAccountMode();
-    renderAlerts({});
     actions.querySelectorAll('img').forEach(image=>{image.onerror=()=>{image.onerror=null;image.hidden=false;image.src=defaultAvatar(avatarName);};});
     document.getElementById('nav-logout').onclick=async e=>{
      const button=e.currentTarget;button.disabled=true;const error=document.getElementById('account-menu-error');
@@ -125,7 +144,7 @@
    const fa=document.getElementById('forum-alerts');
    if(fa){fa.hidden=false;fa.replaceChildren();}
    for(const key of ['messages','notifications']){
-    const link=document.querySelector('#community-nav-alerts a[href="/forums/#'+key+'"]');
+    const link=document.querySelector('#account-nav-actions a[href="/forums/#'+key+'"]');
     const value=count(counts[key]);
     let badge=link.querySelector('.account-badge');
     if(value){

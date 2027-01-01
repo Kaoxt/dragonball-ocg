@@ -886,8 +886,8 @@ test('header alert counts use a compact badge and keep room for multiple digits'
   await expect(total).toHaveText('13');
   for(const width of [390,800,1280]){
     await page.setViewportSize({width,height:960});
-    const badges=page.locator('#community-nav-alerts .account-badge');
-    await expect(badges).toHaveText(['12','1']);
+    const badges=page.locator(width===1280?'.account-shortcuts .account-badge':'#community-nav-alerts .account-badge');
+    await expect(badges).toHaveText(width===1280?['1','12']:['12','1']);
     for(const badge of [total,...await badges.all()]){
       await expect(badge).toHaveCSS('font-size','11px');
       await expect(badge).toHaveCSS('height','17px');
