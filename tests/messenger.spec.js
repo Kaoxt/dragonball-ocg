@@ -198,25 +198,44 @@ test('Inbox opens without a focus box and shows an underline for keyboard naviga
   await expect(folder).toContainText('Drafts');
 });
 
-test('unread conversations keep the stripes visible under a red tint and left accent until read',async({page})=>{
+test('unread conversations show the forum glow and a red bottom-left corner until read',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages');
   const row=page.locator('.pm-row');
   const badge=row.locator('.pm-activity b');
+  const corner=()=>row.evaluate(el=>{
+    const css=getComputedStyle(el,'::after');
+    return {content:css.content,left:css.left,bottom:css.bottom,red:css.borderLeftColor,
+      width:css.borderLeftWidth,height:css.borderTopWidth,top:css.borderTopColor,pointerEvents:css.pointerEvents};
+  });
   for(const width of [390,800,1280]){
     await page.setViewportSize({width,height:900});
-    await expect(row).toHaveCSS('background-color','rgba(202, 16, 51, 0.09)');
-    await expect(row).toHaveCSS('box-shadow',/inset.*3px|3px.*inset/);
+    await page.mouse.move(0,0);
+    await expect(page.locator(width>=960?'.pm-sidebar':'.pm-list')).toHaveCSS('background-image',/repeating-linear-gradient/);
+    await expect(row).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(row).toHaveCSS('background-image',/radial-gradient.*255, 255, 255/);
+    await expect(row).toHaveCSS('box-shadow','none');
+    expect(await corner()).toEqual({content:'""',left:'0px',bottom:'0px',red:forumRed,
+      width:'16px',height:'16px',top:'rgba(0, 0, 0, 0)',pointerEvents:'none'});
     await expect(row.locator('strong')).toHaveCSS('font-weight','700');
     await expect(badge).toHaveText('1 new');
     await expect(badge).toHaveCSS('background-color',forumRed);
     await row.hover();
     await expect(row).not.toHaveCSS('background-color',forumRed);
   }
+  const checkbox=row.getByRole('checkbox');
+  await checkbox.check();
+  await expect(row).toHaveCSS('background-color',forumRed);
+  await expect(row).toHaveCSS('background-image','none');
+  expect((await corner()).content).toBe('none');
+  await checkbox.uncheck();
+  await expect(row).toHaveCSS('background-image',/radial-gradient/);
   await page.getByRole('button',{name:'Message list options'}).click();
   await page.getByRole('button',{name:'Mark all read'}).click();
-  await expect(row).toHaveCSS('box-shadow','none');
+  await expect(row).not.toHaveClass(/pm-unread/);
+  await expect(row).toHaveCSS('background-image','none');
   await expect(row).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  expect((await corner()).content).toBe('none');
   await expect(badge).toHaveCount(0);
 });
 
@@ -486,7 +505,8 @@ test('Inbox checkboxes keep separate actions for selected conversations',async({
   await menu.getByRole('button',{name:'Clear selection'}).click();
   await expect(all).not.toBeChecked();
   await expect(row).not.toBeChecked();
-  await expect(page.locator('.pm-row')).toHaveCSS('background-color','rgba(202, 16, 51, 0.09)');
+  await expect(page.locator('.pm-row')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(page.locator('.pm-row')).toHaveCSS('background-image',/radial-gradient/);
   await chooseFolder(page,'All messages');
   await gear.click();
   await menu.getByRole('button',{name:'Empty'}).click();
