@@ -62,6 +62,18 @@ export function portrait(deck){
   return span;
 }
 
+// Use the same Arena cutout and Mastery emblem on saved and public decks.
+export function portraitCover(deck){
+  const cover=element('span','directory-cover');
+  const face=portrait(deck);
+  const art=face.querySelector('.pd-art img');
+  if(art)art.sizes='auto, (max-width: 550px) 36vw, 184px';
+  const badge=mastery(deck);
+  cover.title=[deck.mastery?.name||deck.style,deck.mastery?.set].filter(Boolean).join(' · ');
+  cover.append(face,badge);
+  return cover;
+}
+
 // Keep a normal card URL for new tabs and when preview assets cannot load.
 export function previewLink(anchor,card,deck){
   anchor.setAttribute('aria-haspopup','dialog');

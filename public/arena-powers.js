@@ -8,6 +8,7 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
   panel.hidden = true;
   panel.setAttribute('aria-live', 'polite');
   const mat = document.querySelector('.shared-playmat');
+  const controls = mat.querySelector('.mat-controls');
   mat.before(panel);
   // The visual viewport can pan or shrink independently of the playmat and
   // 100dvh during pinch zoom, fullscreen changes and on-screen keyboard use.
@@ -57,8 +58,12 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
   function render(game, seat, practice) {
     const power = game?.pendingPower;
     const ownDiscard = power?.sourceName === 'Discard Step' && power.sourceType === 'hand' && power.chooser === seat;
-    if (ownDiscard && panel.parentElement !== mat) mat.append(panel);
-    if (!ownDiscard && panel.parentElement === mat) mat.before(panel);
+    // Keep public waits on the mat. Interactive pickers and the practice
+    // seat switch stay outside it so they remain usable when the mat is inert.
+    const waiting = power && power.chooser !== seat && !practice;
+    const target = ownDiscard ? mat : waiting ? controls : null;
+    if (target && panel.parentElement !== target) target.append(panel);
+    if (!target && mat.contains(panel)) mat.before(panel);
     panel.classList.toggle('arena-power-response', !ownDiscard);
     panel.classList.toggle('arena-play-target', Boolean(ownDiscard));
     panel.classList.toggle('discard-target', Boolean(ownDiscard));

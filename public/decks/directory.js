@@ -1,24 +1,28 @@
-import {element,link,deckURL,portrait,byline,mastery,comments} from './presentation.js?v=20261228-avatars';
+import {element,link,deckURL,portrait,portraitCover,byline,mastery,comments} from './presentation.js?v=20261231-deck-views';
 import {deckFormatLabels} from './format-labels.js';
 
 const batchSize=8;
 const icon=path=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 const caret=icon('m6 9 6 6 6-6');
 
+function row(deck){
+  const item=element('article','pd-row');
+  const info=element('div','pd-title');
+  const meta=byline(deck);
+  if(deck.format)meta.append(' · '+deck.format);
+  info.append(link(deck.title,deckURL(deck.share_id),'pd-open'),meta);
+  item.append(info,mastery(deck),element('span','pd-count',deck.card_count),deck.topic_id?comments(deck):element('span','pd-comments','—'),portrait(deck));
+  return item;
+}
+
 function tile(deck){
   const item=element('article','directory-tile');
-  const cover=element('div','directory-cover');
-  const face=portrait(deck);
-  const art=face.querySelector('.pd-art img');
-  if(art)art.sizes='auto, (max-width: 550px) 36vw, 184px';
-  const badge=mastery(deck);
-  badge.title=[deck.mastery?.name||deck.style,deck.mastery?.set].filter(Boolean).join(' · ');
+  const cover=portraitCover(deck);
   const open=link(deck.title,deckURL(deck.share_id),'pd-open');
   const info=byline(deck);
-  open.title=[deck.title,info.textContent,badge.title].filter(Boolean).join('\n');
+  open.title=[deck.title,info.textContent,cover.title].filter(Boolean).join('\n');
   const count=deck.card_count+(deck.card_count===1?' card':' cards');
   const meta=element('span','directory-meta',[count,deck.format].filter(Boolean).join(' · '));
-  cover.append(face,badge);
   item.append(cover,open,meta,info);
   if(deck.topic_id){
     const thread=comments(deck);
@@ -57,7 +61,12 @@ export function showDirectory(params){
       <select aria-label="Filter by format"><option value="">All formats</option></select>
       <button class="directory-action" type="button">Reset filters</button>
     </div>
-  </div><div class="pd-status" role="status"></div><div class="pd-results"></div><nav class="pd-pages" aria-label="Public deck pages"></nav>`;
+  </div>
+  <div class="directory-views" role="group" aria-label="Public deck display">
+    <button class="directory-action" type="button" data-view="list" aria-label="List view" title="List view">${icon('M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01')}</button>
+    <button class="directory-action" type="button" data-view="grid" aria-label="Grid view" title="Grid view">${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}</button>
+  </div>
+  <div class="pd-status" role="status"></div><div class="pd-results"></div><nav class="pd-pages" aria-label="Public deck pages"></nav>`;
   const [search,sort,style,format]=root.querySelectorAll('input,select');
   root.querySelector('.directory-search').onclick=()=>search.focus();
   const direction=root.querySelector('#directory-order'),toggle=root.querySelector('#directory-toggle');
@@ -85,13 +94,45 @@ export function showDirectory(params){
     event.preventDefault();search.focus();search.select();
   });
 
-  // Reveal the current API page in groups of eight. Fetch another page only
-  // when needed, retaining the earlier tiles and their discussion links.
+  // Layout is a display preference. Keep the API query and loaded pages intact.
+  const visible=[],views=root.querySelectorAll('.directory-views button');
+  function appendDecks(decks){
+    const list=results.dataset.layout==='list';
+    if(list&&decks.length&&!results.firstChild){
+      const head=element('div','pd-row pd-head');
+      for(const label of ['Deck','Mastery','Cards','Discussion','Main Personality'])head.append(element('span','',label));
+      results.append(head);
+    }
+    const items=decks.map(list?row:tile);
+    results.append(...items);
+    return items[0];
+  }
+  function setLayout(layout){
+    results.dataset.layout=layout;
+    for(const button of views)button.setAttribute('aria-pressed',String(button.dataset.view===layout));
+    results.replaceChildren();
+    appendDecks(visible);
+  }
+  function updateURL(query){
+    const url=new URLSearchParams(query);
+    if(results.dataset.layout==='grid')url.set('layout','grid');
+    else url.delete('layout');
+    history.replaceState(null,'','/decks/?'+url);
+  }
+  setLayout(params.get('layout')==='grid'?'grid':'list');
+  for(const button of views)button.onclick=()=>{
+    if(button.dataset.view===results.dataset.layout)return;
+    setLayout(button.dataset.view);
+    updateURL(location.search);
+  };
+
+  // Fetch another page only when all its predecessors are visible.
   function showBatch(data,offset,firstPage){
     const next=offset+batchSize;
-    const cards=data.decks.slice(offset,next).map(tile);
+    const batch=data.decks.slice(offset,next);
     const moveFocus=pages.contains(document.activeElement);
-    results.append(...cards);
+    visible.push(...batch);
+    const first=appendDecks(batch);
     pages.replaceChildren();
     if(firstPage>1){
       const previous=element('button','directory-action','Previous');
@@ -105,7 +146,7 @@ export function showDirectory(params){
       more.onclick=()=>left>0?showBatch(data,next,firstPage):load(data.page+1,firstPage);
       pages.append(more);
     }
-    if(moveFocus)cards[0]?.querySelector('.pd-open').focus({preventScroll:true});
+    if(moveFocus)first?.querySelector('.pd-open').focus({preventScroll:true});
   }
 
   async function load(page=1,firstPage=page){
@@ -119,7 +160,7 @@ export function showDirectory(params){
     if(sort.value)query.set('sort',sort.value);
     if(reversed)query.set('order','reverse');
     if(firstPage>1)query.set('page',firstPage);
-    history.replaceState(null,'','/decks/?'+query);
+    updateURL(query);
     if(page>1)query.set('page',page);
     const active=Number(!!style.value)+Number(!!format.value);
     badge.hidden=!active;badge.textContent=String(active);
@@ -135,7 +176,7 @@ export function showDirectory(params){
       const data=await response.json();
       if(!response.ok)throw Error(data.error||'Unable to load decks.');
       if(signal.aborted)return;
-      if(page===firstPage)results.replaceChildren();
+      if(page===firstPage){visible.length=0;results.replaceChildren();}
       if(!data.decks.length&&!results.childElementCount){
         status.textContent=search.value||style.value||format.value?'No matching decks. Try a different search or filter.':'No public decks yet. Choose Public in the builder’s Share menu to list a deck.';
       }

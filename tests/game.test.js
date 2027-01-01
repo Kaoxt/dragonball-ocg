@@ -168,7 +168,7 @@ test('Planning follows Draw and legacy Non-Combat saves advance to Power Up',()=
  act(g,0,{type:'phase'});
  assert.equal(g.phase,'Planning');
  assert.equal(view(g,1).phase,'Planning');
- assert.match(g.log.at(-1).text,/Planning Step/);
+ assert.match(g.log.at(-1).text,/Planning Phase/);
  act(g,0,{type:'phase'});
  assert.equal(g.phase,'Power Up');
  g.phase='Non-Combat';

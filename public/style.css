@@ -56,9 +56,9 @@ body button.site-close:not([hidden]) {
   display:grid!important;place-items:center;flex:none;box-sizing:border-box;
   width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
   padding:0!important;border:0!important;border-radius:8px;background:transparent!important;
-  color:#b5bec8!important;box-shadow:none!important;line-height:1;cursor:pointer;
+  color:#fff!important;box-shadow:none!important;line-height:1;cursor:pointer;
 }
-body button.site-close:hover {background:#ffffff0a!important;color:#fff!important}
+body button.site-close:hover {background:#ffffff0a!important}
 body button.site-close:focus-visible {outline:2px solid #ffa1ad;outline-offset:2px}
 body button:is(.site-close,[data-close][aria-label^="Close"],[aria-label="Close follow settings"],
   #cancel-topic,#close-lobby-options,#cancel-concede):not(.pm-folder-menu button) {
@@ -68,7 +68,9 @@ body button:is(.site-close,[data-close][aria-label^="Close"],[aria-label="Close 
     content:"";display:block;flex:none;width:20px;height:20px;margin:auto;
     background:var(--close-lines);pointer-events:none;
   }
-  &:hover::before {color:white}
+  @media (forced-colors:none) {
+    &::before {color:#fff}
+  }
 }
 @media (forced-colors:active) {
   body button::before {--close-lines:linear-gradient(45deg,transparent 45%,ButtonText 45% 55%,transparent 55%),

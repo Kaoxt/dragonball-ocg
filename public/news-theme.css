@@ -132,12 +132,31 @@
   html[data-site-variant=v3] body.rulebook-page .manual .attack-reference .pat-table tr:nth-child(n) td:not(.selected-damage) {
     background:transparent;
   }
-  /* Match Cards' main padding + intro padding + title margin. Forums
-     keeps its banner above the title. The playmat uses its own layout. */
+  /* Use the original Cards title row, including its 4px top padding. The
+     wordmarks share a 60-unit height and the Cards SVG is 178 units wide. */
   html[data-site-variant=v3] body :is(
-    .forum-page-heading, #deck-workspace, .circuit-page main, main.mail-main, #manual-top,
+    #cards-page, #deck-workspace, .circuit-page main, main:has(>#lobby:not([hidden]))
+  ) {
+    --title-row:128px;
+    --cards-title-width:179px;
+    --heading-art-height:calc(var(--cards-title-width) * 60 / 178);
+    --section-top:calc((var(--title-row) + 4px - var(--heading-art-height)) / 2);
+    box-sizing:border-box;width:min(91%,1296px);max-width:none;
+    margin:0 auto;padding-inline:0;padding-top:var(--section-top);
+    @media (min-width:1150px) {--title-row:134px;--cards-title-width:198px}
+    @media (max-width:1050px) {width:94%}
+    @media (max-width:920px) {--title-row:109px;--cards-title-width:156px}
+    @media (max-width:650px) {--title-row:84px;--cards-title-width:min(28vw,141px)}
+  }
+  /* Short and long views must have the same center on systems with scrollbars. */
+  :where(html[data-site-variant=v3]) body:where(.database-page,.deck-builder,.circuit-page,.arena-table-page:has(> main > #lobby:not([hidden]))) {
+    overflow-y:scroll;
+  }
+  /* Other sections retain their own inset and the forum banner. */
+  html[data-site-variant=v3] body :is(
+    .forum-page-heading, main.mail-main, #manual-top,
     main.admin-main, .admin-page main.forum-page,
-    #account-content:has(>.settings-heading), main:has(>#lobby:not([hidden]))
+    #account-content:has(>.settings-heading)
   ) {
     --section-top:66px;
     box-sizing:border-box;width:100%;max-width:1440px;
@@ -996,10 +1015,11 @@
     & .account-menu-tools a {padding-inline:14px}
     & #community-nav-alerts {
      grid-template-columns:repeat(4,minmax(0,1fr));
-     & a {flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:6px 5px}
+     & a {flex-direction:column;justify-content:center;gap:4px;min-height:73px;padding:6px 5px}
+     & a::before {inset-block:16px}
      & a:nth-child(n+3) {border-top:0}
      & a:nth-child(3)::before {content:""}
-     & .account-badge {position:absolute;top:4px;left:calc(50% + 6px);box-shadow:0 0 0 2px #131417}
+     & .account-badge {position:absolute;top:calc(50% - 25px);left:calc(50% + 6px);box-shadow:0 0 0 2px #131417}
     }
    }
    @media(max-width:570px) {

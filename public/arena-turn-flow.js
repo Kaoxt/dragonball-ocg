@@ -1,3 +1,81 @@
+import {gtRules} from './arena-formats.js?v=20261231-expanded-rules';
+
+// In GT and Expanded, declaring and discarding belong to other steps.
+export function stepName({phase, format}) {
+  if (gtRules(format)) {
+    if (phase === 'Declare') return 'Power Up';
+    if (phase === 'Discard') return 'Rejuvenation';
+  }
+  return phase === 'Non-Combat' ? 'Planning' : phase;
+}
+
+const stepArt = {
+  Turn:'turn', Draw:'draw', Planning:'planning', 'Power Up':'power',
+  Declare:'declare', Combat:'combat', Discard:'discard', Rejuvenation:'rejuvenation'
+};
+const stampDuration = 900;
+const artFile = '/arena/notice-art.svg?v=20261231-ink#';
+
+// Responses change the action below Combat, without rotating the steps.
+export function phaseWindow(game, phases) {
+  const afterCombat = ['Discard','Rejuvenation'].includes(game.phase);
+  const skipped = game.phase !== 'Combat' && (game.combatSkipReason || (afterCombat && !game.combatDeclared));
+  const steps = [...new Set(phases.filter(p => p !== 'Combat' || !skipped)
+    .map(phase => stepName({phase,format:game.format})))];
+  const current = steps.indexOf(stepName(game));
+  return [-1,0,1].map(offset => steps[(current + offset + steps.length) % steps.length]);
+}
+
+export function setupPhaseStrip(strip, phases) {
+  let last;
+  return (game, seat) => {
+    strip.hidden = game?.status !== 'playing';
+    if (strip.hidden) {
+      last = null;
+      strip.replaceChildren();
+      return;
+    }
+    const [prev, step, next] = phaseWindow(game, phases);
+    const combat = step === 'Combat';
+    const action = game.pendingPower?.drawOrder ? 'Prepare' : game.pendingAttack ? 'Defense' : 'Attack';
+    strip.dataset.actor = decisionSeat(game) === seat ? 'self' : 'opponent';
+    strip.dataset.target = game.lastDamage?.owner === seat ? 'self' : 'opponent';
+    const sameTable = last && last.match === game.matchId && last.seat === seat;
+    const turn = game.turnNumber;
+    if (sameTable && turn === last.turn && step === last.step && prev === last.prev && next === last.next) {
+      if (combat && action !== last.action) {
+        strip.querySelector('.phase-intent').textContent = action;
+        strip.querySelector('.phase-action').dataset.action = action;
+        last.action = action;
+      }
+      return;
+    }
+    const advance = sameTable && (turn > last.turn ||
+      (turn === last.turn && phases.indexOf(step) > phases.indexOf(last.step)));
+    strip.classList.toggle('advancing', Boolean(advance));
+    // Only game-defined labels and artwork keys are used in this template.
+    const tile = (slot, phase) =>
+      `<span class="phase-${slot}" data-art="${stepArt[phase]}" ${slot === 'current' ? 'aria-current="step"' : 'aria-hidden="true"'}>
+        <svg viewBox="0 0 560 320" preserveAspectRatio="none" aria-hidden="true"><use href="${artFile}${stepArt[phase]}"/></svg>
+        <span${slot === 'current' ? ' class="phase-name"' : ''}>${phase}</span></span>`;
+    strip.innerHTML = (advance ? tile('out', last.prev) : '') +
+      tile('prev', prev) + tile('current', step) + tile('next', next) +
+      (combat ? `<div class="phase-action" data-action="${action}">
+        <svg viewBox="0 0 400 80" aria-hidden="true">
+          <path fill="#ddd" d="M8 19 350 13 389 42 352 65 17 71 56 39Z"/>
+          <path fill="currentColor" d="M26 28 246 20 224 27H317L331 43 317 60 148 56l14 5L44 56Z"/>
+          <path class="action-arrows" fill="currentColor" d="M323 26h15l14 17-14 17h-15l14-17Zm22 0h15l14 17-14 17h-15l14-17Zm22 0h15l14 17-14 17h-15l14-17Z"/>
+          <g transform="translate(-3 0) scale(.2 .25)">
+            <use class="action-fist" href="${artFile}combat"/>
+            <path class="action-shield" fill="currentColor" stroke="#fafafa" stroke-width="10" d="M108 17H427L411 222 253 303 105 204Z"/>
+          </g>
+        </svg>
+        <span class="phase-intent">${action}</span><span class="phase-damage">Damage</span>
+      </div>` : '');
+    last = {match:game.matchId, seat, turn, prev, step, action, next};
+  };
+}
+
 export function decisionSeat(game) {
   if (game?.status !== 'playing') return null;
   if (game.pendingPower) return game.pendingPower.chooser;
@@ -73,17 +151,31 @@ export function setupTurnNotices(playSound, revealPower) {
   const detail = notice.querySelector('.combat-notice-detail');
   const waiting = [];
   const queue = [];
-  let previous, viewer, timer, sound, pendingPhase, phaseTimer, cancelPower;
-  const showing = () => !!cancelPower || !notice.hidden;
+  let previous, viewer, timer, sound, pendingPhase, phaseTimer, cancelPower, pendingTurn, opening;
+  const showing = () => opening || !!cancelPower || !notice.hidden;
 
-  function clearPhase() {
+  function hidePhase() {
     clearTimeout(phaseTimer);
-    pendingPhase = null;
     phaseNotice.hidden = true;
   }
 
+  function stamp(phase, owner) {
+    const mine = owner === viewer;
+    phaseNotice.dataset.phase = phase;
+    phaseNotice.dataset.side = mine ? 'self' : 'opponent';
+    phaseNotice.querySelector('use').setAttribute('href', artFile + stepArt[phase]);
+    phaseTitle.textContent = phase === 'Turn' ? (mine ? 'Your\nTurn' : 'Opponent’s\nTurn') : phase + (phase === 'Planning' ? '\nPhase' : '\nStep');
+    phaseNotice.hidden = false;
+    // Adjacent stamps can share a paint frame. Restart the entrance in that case.
+    for (const animation of phaseNotice.getAnimations({subtree:true})) animation.currentTime = 0;
+  }
+
   function clear(discard = false) {
-    if (discard) clearPhase();
+    if (discard) {
+      hidePhase();
+      pendingPhase = pendingTurn = null;
+      opening = false;
+    }
     cancelPower?.();
     cancelPower = null;
     clearTimeout(timer);
@@ -99,6 +191,7 @@ export function setupTurnNotices(playSound, revealPower) {
   }
 
   function next() {
+    if (opening) { hidePhase(); opening = false; }
     cancelPower = null;
     notice.hidden = true;
     if (queue.length) show(...queue.shift());
@@ -106,18 +199,25 @@ export function setupTurnNotices(playSound, revealPower) {
   }
 
   function show(kind, label, caption, owner, power) {
-    clearPhase();
+    hidePhase();
+    if (kind === 'opening') {
+      opening = true;
+      stamp(label, owner);
+      timer = setTimeout(next, stampDuration);
+      return;
+    }
     if (power?.source) {
       cancelPower = revealPower({kind, label, ...power}, next);
       return;
     }
     notice.dataset.kind = kind;
     notice.dataset.side = owner === viewer ? 'self' : 'opponent';
-    title.textContent = label.replace(/ (?=\S+$)/, '\n');
+    title.textContent = label.replace(' ', '\n');
     detail.textContent = caption;
     notice.hidden = false;
-    sound = playSound(kind === 'entry' ? 'combatEntry' : 'attackNotice');
-    timer = setTimeout(next, kind === 'attack' ? 950 : kind === 'trigger' ? 2100 : 1350);
+    for (const animation of notice.getAnimations({subtree:true})) animation.currentTime = 0;
+    sound = playSound('combatEntry');
+    timer = setTimeout(next, 1350);
   }
 
   function announce(...args) {
@@ -129,15 +229,23 @@ export function setupTurnNotices(playSound, revealPower) {
   return {
     get showing() { return showing(); },
     reset() { previous = null; clear(true); },
-    after(run, cancel) { if (showing()) waiting.push({run, cancel}); else run(); },
-    // Use the existing pause before Power Up resolves and keep the controls live.
+    after(run, cancel) {
+      // Called after the matchup/coin flip. Let both titles finish before
+      // automatic Draw opens the reorder dialog or starts the card flights.
+      if (pendingTurn != null) {
+        announce('opening', 'Turn', '', pendingTurn);
+        announce('opening', 'Draw', '', pendingTurn);
+        pendingTurn = null;
+      }
+      if (showing()) waiting.push({run, cancel});
+      else run();
+    },
+    // All subsequent step titles are non-blocking and follow any public effects.
     presentPhase() {
       if (!pendingPhase || document.hidden) return;
-      phaseNotice.dataset.phase = pendingPhase;
-      phaseTitle.textContent = pendingPhase === 'Planning' ? 'Planning\nPhase' : 'Power\nUp';
+      stamp(pendingPhase, previous.turn);
       pendingPhase = null;
-      phaseNotice.hidden = false;
-      phaseTimer = setTimeout(clearPhase, 900);
+      phaseTimer = setTimeout(hidePhase, stampDuration);
     },
     sync(game, seat) {
       const before = previous;
@@ -151,12 +259,15 @@ export function setupTurnNotices(playSound, revealPower) {
       if (game.version <= before.version) return;
       if (before.turnNumber !== game.turnNumber || (before.phase === 'Combat' && game.phase !== 'Combat') ||
           (before.lastTriggers && !game.lastTriggers) || (before.lastTableEffect && !game.lastTableEffect)) clear(true);
-      if (game.phase !== before.phase || game.turnNumber !== before.turnNumber) {
-        clearPhase();
-        if (game.phase === 'Planning' || game.phase === 'Power Up') pendingPhase = game.phase;
+      const phase = stepName(game);
+      if (phase === 'Draw' && (before.status === 'setup' || game.turnNumber > before.turnNumber)) {
+        pendingTurn = game.turn;
+      } else if (phase !== stepName(before) && phase !== 'Draw') {
+        if (!opening) hidePhase();
+        pendingPhase = phase !== 'Combat' && stepArt[phase] ? phase : null;
       }
-      if (game.combatDeclared && !before.combatDeclared && before.phase === 'Declare' && before.turn === game.turn) {
-        announce('entry', 'Entering Combat', game.players[game.turn].name, game.turn);
+      if (phase === 'Combat' && before.phase === 'Declare' && before.turn === game.turn) {
+        announce('entry', 'Combat Step', game.players[game.turn].name, game.turn);
       }
       const play = game.lastPlay, effect = game.lastTableEffect;
       const revealed = new Set();
@@ -185,17 +296,13 @@ export function setupTurnNotices(playSound, revealPower) {
       }
       if (game.lastTriggers?.version > before.version) {
         for (const {owner, trigger, sourceName, source, detail} of game.lastTriggers.notices) {
+          if (!source) continue;
           const player = game.players[owner].name, caption = player + ' · ' + sourceName;
           announce('trigger', triggerLabels[trigger] || 'Card Effect', detail ? caption + '\n' + detail : caption,
             owner, {player, source, name:sourceName, detail});
         }
       }
-      if (game.phase !== 'Combat') return revealed;
-      const attack = game.pendingAttack;
-      if (attack && play?.cue?.kind === 'attack' && play.uid === attack.uid && play.version > before.version) {
-        if (attack.from === 'rule') announce('attack', attack.name, game.players[attack.owner].name, attack.owner);
-        else announce('attack', attack.label || 'Attack Played', attack.name, attack.owner);
-      } else if (before.pendingAttack && !attack && game.undonePlayVersion === before.lastPlay?.version &&
+      if (before.pendingAttack && !game.pendingAttack && game.undonePlayVersion === before.lastPlay?.version &&
                  game.undonePlayVersion != null) {
         clear(true);
       }

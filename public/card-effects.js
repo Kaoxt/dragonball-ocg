@@ -6,7 +6,7 @@ import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js
 import { endsCombat } from './decks/eligibility.js?v=20261231-expanded-rules';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261231-expanded-rules';
+import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261231-ink';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -299,7 +299,7 @@ export function validateCardUse(g,seat,c,zone,{defense=false,attackType='',previ
       }
     }
   }
-  if(!defense&&program.planningOnly)require(canUsePlanningPower(g,seat,zone),'Use during your Planning Step.');
+  if(!defense&&program.planningOnly)require(canUsePlanningPower(g,seat,zone),'Use during your Planning Phase.');
   else if(!defense)require(g.phase==='Combat'&&(g.combatActor??g.turn)===seat&&!g.pendingAttack,'Use this power in your Attack Phase.');
   require(!c.faceDown,'Turn this card face up before using its power.');
 }
@@ -322,7 +322,7 @@ export function cardPowerPlan(g,seat,c,zone) {
   if(g.status!=='playing')reason='Available after setup.';
   else if(g.pendingPower||g.pendingAttack)reason='Finish the current attack or card effect first.';
   else if(isNamedByGuard(g,c))reason=guardReason(c);
-  else if(program.planningOnly)reason=canUsePlanningPower(g,seat,zone)?'':'Use during your Planning Step.';
+  else if(program.planningOnly)reason=canUsePlanningPower(g,seat,zone)?'':'Use during your Planning Phase.';
   else if(g.phase!=='Combat'||(g.combatActor??g.turn)!==seat)reason='Use during your Attack Phase.';
   else if((zone==='mp'||zone==='allies')&&personalityPowersDisabled(g,seat))reason=disabledPersonalityReason;
   const u=g.players[seat].cardEffects?.uses?.[c.uid];
