@@ -186,12 +186,12 @@
     const name=`<a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a>`;
     const avatar=author(post,{avatarOnly:true});
     const actions=postActions(post,d,kind);
-    const role=post.member_group==='Administrator'?'Admin':post.member_group==='Moderator'?'Mod':'';
+    const role=post.member_group==='Administrator'?'admin':post.member_group==='Moderator'?'mod':'';
     // The legacy News article has its own two-column layout.
     if(newsPage){
       return `<header class="forum-post-bar">${name}<div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${actions}</div></header><aside class="forum-post-author">${avatar}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${role?`<span class="forum-role-badge">${post.member_group}</span>`:''}</aside>`;
     }
-    const badge=role?`<abbr class="forum-role-badge" title="${post.member_group}">${role}</abbr>`:'';
+    const badge=role?`<img class="forum-role-badge" src="/forum/staff-${role}.svg" alt="${post.member_group}">`:'';
     const posted=new Date(post.created_at).toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
     return `<header class="forum-post-bar">
       <div class="forum-post-author">

@@ -30,11 +30,9 @@
 .forum-topic-page #forum-content .forum-post-bar-author {
   padding:0;overflow-wrap:anywhere;text-align:left;font:700 18px/1.3 var(--font-ui);
 }
-.forum-topic-page #forum-content .forum-role-badge {
-  flex:none;font-size:var(--post-role);text-decoration:none;
+.forum-topic-page #forum-content img.forum-role-badge {
+  flex:none;width:auto;height:var(--post-role);object-fit:contain;
 }
-.forum-topic-page #forum-content .forum-role-badge[title="Administrator"] {color:#ff394b}
-.forum-topic-page #forum-content .forum-role-badge[title="Moderator"] {color:#35df79}
 .forum-topic-page #forum-content .forum-post-date {
   display:block;margin-top:2px;color:var(--issue-muted);font:500 13px/1.4 var(--font-ui);
 }
