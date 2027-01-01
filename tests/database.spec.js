@@ -23,7 +23,7 @@ test('a saved Score preference switches the gallery, viewer and full-size downlo
  await page.goto('/cards/saiyan-saga/');
  const cardAt=number=>catalog.find(c=>c.set==='Saiyan Saga'&&+c.number===number);
  const front=card=>page.locator('#card-grid a[href="/cards/saiyan-saga/'+card.number.padStart(3,'0')+'"] img');
- const pages=[[1,50,51,52],[53,82,83,100,101,104],[105,156],[157,158,179,180,181,185,200]];
+ const pages=[[1,50,51,52,53,54],[55,82,83,100,101,104,105,108],[109,156,157,158,162],[163,179,180,181,185,200]];
  for(const [index,numbers] of pages.entries()){
   if(index)await page.locator('#pagination-top').getByRole('link',{name:'Next page',exact:true}).click();
   for(const number of numbers){
@@ -113,7 +113,7 @@ test(`thumbnail and readable detail orientation when switching editions: ${id}`,
 for(const width of [320,390,768,1280]) test(`database browsing at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await page.goto('/cards/all/');
- await expect(page.locator('.catalog-card')).toHaveCount(Math.min(52,catalog.length));
+ await expect(page.locator('.catalog-card')).toHaveCount(Math.min(54,catalog.length));
  await expect(page.locator('#filters')).toBeHidden();
  await expect(page.getByRole('combobox',{name:'Sort cards by'})).toBeVisible();
  await expect(page.locator('#results-count')).toBeVisible();
@@ -133,7 +133,7 @@ for(const width of [320,390,768,1280]) test(`database browsing at ${width}`,asyn
  if(width<=650)await page.locator('#set-group summary').click();
  await page.locator('#set').selectOption('Saiyan Saga');
  await expect(page).toHaveURL(/\/cards\/saiyan-saga\/\?sort=name$/);
- await expect(page.locator('.catalog-card')).toHaveCount(Math.min(52,catalog.filter(c=>c.set==='Saiyan Saga').length));
+ await expect(page.locator('.catalog-card')).toHaveCount(Math.min(54,catalog.filter(c=>c.set==='Saiyan Saga').length));
  await page.locator('#query').fill('Orange Standing Fist Punch');
  await page.locator('#search-options > summary').click();
  await expect(page.locator('#query')).toHaveValue('Orange Standing Fist Punch');

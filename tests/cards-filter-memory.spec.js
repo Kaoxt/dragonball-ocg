@@ -3,18 +3,18 @@ import {catalog} from '../public/cards/catalog.js';
 
 const storageKey='dbocg:cards:filters:v1';
 
-test('Cards opens 52 cards and pagination, filters and refresh keep the URL state',async({page})=>{
+test('Cards opens 54 cards and pagination, filters and refresh keep the URL state',async({page})=>{
  await page.addInitScript(key=>localStorage.setItem(key,JSON.stringify({set:'Saiyan Saga',query:'goku',sort:'name'})),storageKey);
  await page.goto('/cards/all/');
  await expect(page.locator('#card-browser')).toBeVisible();
- await expect(page.locator('.catalog-card')).toHaveCount(52);
+ await expect(page.locator('.catalog-card')).toHaveCount(54);
  await expect(page.locator('#set')).toHaveValue('');
  expect(await page.evaluate(key=>localStorage.getItem(key),storageKey)).toBeNull();
  await page.locator('#pagination-top').getByRole('link',{name:'Page 2',exact:true}).click();
  await expect(page).toHaveURL(/\/cards\/all\/\?page=2$/);
  const href=await page.locator('.catalog-card').first().getAttribute('href');
  await page.reload();
- await expect(page.locator('.catalog-card')).toHaveCount(52);
+ await expect(page.locator('.catalog-card')).toHaveCount(54);
  await expect(page.locator('.catalog-card').first()).toHaveAttribute('href',href);
  await page.locator('.catalog-card').first().click();
  await page.locator('#close-detail').click();
@@ -54,7 +54,7 @@ test('card links open directly, survive refresh and support Back, Forward and cl
  await expect(page.locator('#card-detail')).toBeVisible();
  await page.locator('#close-detail').click();
  await expect(page).toHaveURL(/\/cards\/saiyan-saga\/$/);
- await expect(page.locator('.catalog-card')).toHaveCount(Math.min(52,catalog.filter(c=>c.set==='Saiyan Saga').length));
+ await expect(page.locator('.catalog-card')).toHaveCount(Math.min(54,catalog.filter(c=>c.set==='Saiyan Saga').length));
 });
 
 test('filters, Reset and sharing fallback work with restricted browser storage and clipboard',async({page})=>{
@@ -77,6 +77,6 @@ test('filters, Reset and sharing fallback work with restricted browser storage a
  if(await page.locator('#search-options > summary').isVisible())await page.locator('#search-options > summary').click();
  await page.locator('#clear').click();
  await expect(page.locator('#set')).toHaveValue('Frieza Saga');
- await expect(page.locator('.catalog-card')).toHaveCount(Math.min(52,catalog.filter(c=>c.set==='Frieza Saga').length));
+ await expect(page.locator('.catalog-card')).toHaveCount(Math.min(54,catalog.filter(c=>c.set==='Frieza Saga').length));
  expect(errors).toEqual([]);
 });

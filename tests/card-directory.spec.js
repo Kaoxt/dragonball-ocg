@@ -48,7 +48,7 @@ for(const width of [320,390,768,1280])test(`set banners and global search at ${w
  await expect(page.locator('#query')).toHaveValue('Goku');
  await expect(page.locator('#query')).toBeVisible();
  await expect(page.locator('#set')).toHaveValue('');
- await expect(page.locator('.catalog-card')).toHaveCount(52);
+ await expect(page.locator('.catalog-card')).toHaveCount(54);
  const paths=await page.locator('.catalog-card').evaluateAll(cards=>cards.map(card=>new URL(card.href).pathname));
  expect(new Set(paths.map(path=>path.split('/')[2])).size).toBeGreaterThan(1);
  await page.reload();
@@ -61,16 +61,40 @@ for(const width of [320,390,768,1280])test(`set banners and global search at ${w
  await expect(page.locator('#set-directory')).toBeVisible();
  await page.locator('.set-tile[href="/cards/frieza-saga/"]').click();
  await expect(page.locator('#set')).toHaveValue('Frieza Saga');
- await expect(page.locator('.catalog-card')).toHaveCount(52);
+ await expect(page.locator('.catalog-card')).toHaveCount(54);
  await page.reload();
  await expect(page.locator('#set')).toHaveValue('Frieza Saga');
  await page.goBack();
  await expect(page.locator('#set-directory')).toBeVisible();
  await page.getByRole('link',{name:'Browse all cards'}).click();
  await expect(page).toHaveURL(/\/cards\/all\/$/);
- await expect(page.locator('.catalog-card')).toHaveCount(52);
+ await expect(page.locator('.catalog-card')).toHaveCount(54);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  expect(errors).toEqual([]);
+});
+
+test('All cards fills 18 three-card rows per page at 800px without repeating cards',async({page})=>{
+ await page.setViewportSize({width:800,height:1280});
+ await page.goto('/cards/all/');
+ const cards=page.locator('#card-grid .catalog-card');
+ const pagination=page.locator('#pagination-bottom');
+ const links=new Set();
+ for(const number of [1,2]){
+  if(number===2)await pagination.getByRole('link',{name:'Next page'}).click();
+  await expect(pagination.locator('[aria-current=page]')).toHaveText(String(number));
+  await expect(cards).toHaveCount(54);
+  const rows=await cards.evaluateAll(items=>{
+   const byRow=new Map();
+   for(const card of items){
+    if(!byRow.has(card.offsetTop))byRow.set(card.offsetTop,[]);
+    byRow.get(card.offsetTop).push(card.href);
+   }
+   return [...byRow.values()];
+  });
+  expect(rows.map(row=>row.length)).toEqual(Array(18).fill(3));
+  for(const href of rows.flat())links.add(href);
+  expect(links.size).toBe(54*number);
+ }
 });
 
 for(const width of [390,1280])test(`Cards and Decks share the full Filters background at ${width}px`,async({page})=>{

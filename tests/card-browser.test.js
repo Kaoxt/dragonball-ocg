@@ -49,6 +49,7 @@ function browser(path='/cards/',navigatorOverrides={}) {
     click:element=>element.onclick({button:0,preventDefault(){}})};
 }
 
+const pageSize=54;
 const gtPromo=card=>card.game==='Dragon Ball GT'||card.subset==='GT Preview';
 const grid=b=>b.elements['card-grid'].children;
 const pageLink=(b,n)=>b.elements['pagination-top'].children.find(el=>el['aria-label']===`Page ${n}`);
@@ -116,11 +117,11 @@ test('Fusion Saga shows the ready cards in printed number order under its approv
  const ready=catalog.filter(card=>card.set==='Fusion Saga').sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true}));
  const links=ready.map(cardPath);
  assert.equal(el['no-results'].hidden,true);
- assert.equal(el['results-count'].textContent,`Showing 1–${Math.min(52,links.length)} of ${links.length} cards in Fusion Saga`);
- assert.equal(el['pagination-top'].hidden,links.length<=52);
- for(let page=1;page<=Math.ceil(links.length/52);page++){
+ assert.equal(el['results-count'].textContent,`Showing 1–${Math.min(pageSize,links.length)} of ${links.length} cards in Fusion Saga`);
+ assert.equal(el['pagination-top'].hidden,links.length<=pageSize);
+ for(let page=1;page<=Math.ceil(links.length/pageSize);page++){
   const view=page===1?b:browser('/cards/fusion-saga/?page='+page);
-  assert.deepEqual(grid(view).map(card=>card.href),links.slice((page-1)*52,page*52));
+  assert.deepEqual(grid(view).map(card=>card.href),links.slice((page-1)*pageSize,page*pageSize));
  }
  b.events.pageshow({persisted:true});b.click(el.clear);
  assert.equal(b.location.pathname,'/cards/fusion-saga/');
@@ -140,17 +141,17 @@ test('Promotional Cards replaces the top promo panel and individual subset optio
  assert.equal(root.location.pathname,'/cards/promotional-cards/');
 });
 
-test('promos render in named categories across 52-card pages without duplicates or omissions',()=>{
+test('promos render in named categories across 54-card pages without duplicates or omissions',()=>{
  const links=[],headings=[];
  const promos=catalog.filter(card=>promoCategory(card)&&!gtPromo(card));
- for(let page=1;page<=Math.ceil(promos.length/52);page++){
+ for(let page=1;page<=Math.ceil(promos.length/pageSize);page++){
   const b=browser(`/cards/promotional-cards/?sort=number&page=${page}`);
   assert.equal(b.elements.set.value,'Promotional Cards');
   assert.equal(b.elements['breadcrumb-current'].textContent,'Promotional Cards');
   assert.equal(b.elements['collection-name'].textContent,'Promotional Cards');
   const children=grid(b),cards=children.filter(el=>el.className==='catalog-card');
   assert.equal(children[0].className,'promo-category-heading');
-  assert.equal(cards.length,Math.min(52,promos.length-(page-1)*52));
+  assert.equal(cards.length,Math.min(pageSize,promos.length-(page-1)*pageSize));
   links.push(...cards.map(el=>el.href));
   headings.push(...children.filter(el=>el.className==='promo-category-heading').map(el=>el.textContent));
   assert.ok(cards.every(el=>el.children[1].tagName==='h3'));
@@ -213,7 +214,7 @@ test('Subset chooser filters promotional categories and preserves selections thr
  assert.equal(b.elements.subset.value,'');
  assert.equal(b.location.pathname,'/cards/promotional-cards/');
  assert.equal(b.location.search,'');
- assert.equal(grid(b).filter(el=>el.className==='catalog-card').length,52);
+ assert.equal(grid(b).filter(el=>el.className==='catalog-card').length,pageSize);
 });
 
 test('every promo subset is selectable, and stale subset parameters cannot hide ordinary set cards',()=>{
@@ -242,7 +243,7 @@ test('every promo subset is selectable, and stale subset parameters cannot hide 
   assert.equal(b.elements.subset.disabled,true);
   assert.equal(b.elements.subset.value,'');
   assert.equal(b.location.search,'');
-  assert.equal(grid(b).length,52);
+  assert.equal(grid(b).length,pageSize);
  }
 });
 
@@ -269,22 +270,22 @@ test('Personality labels appear in filters, result cards and details while legac
 
 test('Cell Games Saga exposes 142 reviewed cards across three pages and resolves every detail and download',()=>{
  const cards=catalog.filter(c=>c.set==='Cell Games Saga'),b=browser('/cards/cell-games-saga/?sort=number');
- assert.equal(cards.length,142);assert.equal(grid(b).length,52);
- assert.equal(b.elements['results-count'].textContent,'Showing 1–52 of 142 cards in Cell Games Saga');
+ assert.equal(cards.length,142);assert.equal(grid(b).length,pageSize);
+ assert.equal(b.elements['results-count'].textContent,'Showing 1–54 of 142 cards in Cell Games Saga');
  assert.equal(b.elements['collection-name'].hidden,true);
  assert.equal(b.elements['collection-logo'].hidden,false);
  assert.equal(b.elements['collection-logo'].alt,'Cell Games Saga');
  assert.match(b.elements['collection-logo'].src,/cell-games-booster-header\.webp/);
  assert.equal(b.elements['collection-name'].textContent,'Cell Games Saga');
  assert.equal(b.elements['pagination-top'].hidden,false);
- assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:52},(_,i)=>`/cards/cell-games-saga/${String(i+1).padStart(3,'0')}`));
+ assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:pageSize},(_,i)=>`/cards/cell-games-saga/${String(i+1).padStart(3,'0')}`));
  const second=browser('/cards/cell-games-saga/?sort=number&page=2');
- const remaining=Array.from({length:52},(_,i)=>i+53);
- assert.equal(second.elements['results-count'].textContent,'Showing 53–104 of 142 cards in Cell Games Saga');
+ const remaining=Array.from({length:pageSize},(_,i)=>i+55);
+ assert.equal(second.elements['results-count'].textContent,'Showing 55–108 of 142 cards in Cell Games Saga');
  assert.deepEqual(grid(second).map(c=>c.href),remaining.map(n=>`/cards/cell-games-saga/${String(n).padStart(3,'0')}`));
  const third=browser('/cards/cell-games-saga/?sort=number&page=3');
- assert.equal(third.elements['results-count'].textContent,'Showing 105–142 of 142 cards in Cell Games Saga');
- const finalNumbers=[...Array.from({length:21},(_,i)=>String(i+105)),...['P1','P2','P3','P4','P5','P6','P7','P8','P9','P10'],...Array.from({length:7},(_,i)=>`PR${i+1}`)];
+ assert.equal(third.elements['results-count'].textContent,'Showing 109–142 of 142 cards in Cell Games Saga');
+ const finalNumbers=[...Array.from({length:17},(_,i)=>String(i+109)),...['P1','P2','P3','P4','P5','P6','P7','P8','P9','P10'],...Array.from({length:7},(_,i)=>`PR${i+1}`)];
  assert.deepEqual(grid(third).map(c=>c.href),finalNumbers.map(n=>`/cards/cell-games-saga/${n.toLowerCase()}`));
  for(const card of cards){
   const direct=browser(cardPath(card));assert.equal(direct.elements['card-detail'].open,true);
@@ -300,9 +301,9 @@ test('Androids Saga includes 125 numbered cards, P1–P11 and Cell previews C1�
  for(const n of [...Array.from({length:125},(_,i)=>String(i+1)),...Array.from({length:11},(_,i)=>`P${i+1}`),...Array.from({length:6},(_,i)=>`C${i+1}`)])
   assert.ok(android.some(c=>c.number===n),`Missing Android ${n}`);
  const b=browser('/cards/android-saga/?page=3');
- const expected=[...android].sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(104).map(cardPath);
+ const expected=[...android].sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(108).map(cardPath);
  assert.deepEqual(grid(b).map(c=>c.href),expected);
- assert.equal(b.elements['results-count'].textContent,'Showing 105–142 of 142 cards in Androids Saga');
+ assert.equal(b.elements['results-count'].textContent,'Showing 109–142 of 142 cards in Androids Saga');
  assert.equal(android.find(c=>c.number==='P10').width,1484);
  assert.equal(android.find(c=>c.number==='P10').type,'Location');
  for(const c of android.filter(c=>Number(c.number)>=114 && Number(c.number)<=123)){
@@ -473,25 +474,25 @@ test('global card search finds matches across every set and keeps the search on 
  assert.ok(grid(b).length>0);
  const matching=catalog.filter(c=>c.name.toLowerCase().includes('goku'));
  assert.ok(new Set(matching.map(c=>c.set)).size>1);
- assert.deepEqual(grid(b).map(c=>c.href),matching.sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,52).map(cardPath));
+ assert.deepEqual(grid(b).map(c=>c.href),matching.sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,pageSize).map(cardPath));
  b.events.pageshow({persisted:true});assert.equal(el.query.value,'goku');
  b.click(grid(b)[0]);b.click(el['close-detail']);
  assert.equal(b.location.pathname,'/cards/all/');assert.equal(el.query.value,'goku');
 });
 
-test('every page contains its 52-card slice without omissions or duplicates',()=>{
+test('every page contains its 54-card slice without omissions or duplicates',()=>{
  const expected=[...catalog].sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).map(cardPath),seen=[];
  const b=browser('/cards/all/');
- for(let n=1;n<=Math.ceil(catalog.length/52);n++){
+ for(let n=1;n<=Math.ceil(catalog.length/pageSize);n++){
   if(n>1)b.click(pageLink(b,n));
-  assert.deepEqual(grid(b).map(c=>c.href),expected.slice((n-1)*52,n*52));
+  assert.deepEqual(grid(b).map(c=>c.href),expected.slice((n-1)*pageSize,n*pageSize));
   assert.equal(pageLink(b,n)['aria-current'],'page');
   seen.push(...grid(b).map(c=>c.href));
  }
  assert.deepEqual(seen,expected);
  assert.equal(b.elements['pagination-top'].children.at(-1)['aria-disabled'],'true');
- b.history.back();assert.equal(b.location.search,`?page=${Math.ceil(catalog.length/52)-1}`);
- b.history.forward();assert.equal(b.location.search,`?page=${Math.ceil(catalog.length/52)}`);
+ b.history.back();assert.equal(b.location.search,`?page=${Math.ceil(catalog.length/pageSize)-1}`);
+ b.history.forward();assert.equal(b.location.search,`?page=${Math.ceil(catalog.length/pageSize)}`);
 });
 
 test('page and filter URLs survive refresh and invalid pages are corrected',()=>{
@@ -499,9 +500,9 @@ test('page and filter URLs survive refresh and invalid pages are corrected',()=>
  b.events.pageshow({persisted:true});assert.deepEqual(grid(b).map(c=>c.href),expected);
  assert.deepEqual(grid(browser('/cards/?page=2')).map(c=>c.href),expected);
  for(const page of ['0','-2','NaN','1.5','Infinity','9007199254740992']){
-  const invalid=browser('/cards/?page='+page);assert.equal(invalid.location.search,'');assert.equal(grid(invalid).length,52);
+  const invalid=browser('/cards/?page='+page);assert.equal(invalid.location.search,'');assert.equal(grid(invalid).length,pageSize);
  }
- const last=browser('/cards/?page=999');assert.equal(last.location.search,`?page=${Math.ceil(catalog.length/52)}`);
+ const last=browser('/cards/?page=999');assert.equal(last.location.search,`?page=${Math.ceil(catalog.length/pageSize)}`);
  const filtered=browser('/cards/saiyan-saga/?query=goku&type=Main+Personality&sort=name&page=2');
  assert.equal(filtered.elements.query.value,'goku');assert.equal(filtered.elements.type.value,'Main Personality');
  assert.ok(grid(filtered).every(c=>c.children[1].textContent.toLowerCase().includes('goku')));
@@ -515,21 +516,21 @@ test('search, type, style, sort and Reset return to page one; empty results hide
   const b=browser('/cards/?page=3'),el=b.elements;
   el[key].value={query:'goku',type:'Physical Combat',style:'Orange',sort:'name'}[key];
   (key==='query'?el[key].oninput:el[key].onchange)();
-  assert.ok(!b.location.search.includes('page='));assert.ok(grid(b).length<=52);
+  assert.ok(!b.location.search.includes('page='));assert.ok(grid(b).length<=pageSize);
  }
  const b=browser('/cards/?page=3'),el=b.elements;
  el.query.value='no-such-card-ever';el.query.oninput();
  assert.equal(grid(b).length,0);assert.equal(el['no-results'].hidden,false);assert.equal(el['pagination-top'].hidden,true);
- b.click(el.clear);assert.equal(grid(b).length,52);assert.equal(b.location.search,'');
+ b.click(el.clear);assert.equal(grid(b).length,pageSize);assert.equal(b.location.search,'');
 });
 
 test('set pages and Reset stay within their set; small sets hide pagination',()=>{
  const b=browser('/cards/frieza-saga/'),el=b.elements;
  const count=catalog.filter(c=>c.set==='Frieza Saga').length;
  assert.equal(el.set.value,'Frieza Saga');assert.equal(el.sort.value,'number');
- const expected=catalog.filter(c=>c.set==='Frieza Saga').sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,52).map(cardPath);
+ const expected=catalog.filter(c=>c.set==='Frieza Saga').sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,pageSize).map(cardPath);
  assert.deepEqual(grid(b).map(c=>c.href),expected);
- assert.equal(grid(b).length,Math.min(52,count));assert.equal(el['pagination-top'].hidden,count<=52);
+ assert.equal(grid(b).length,Math.min(pageSize,count));assert.equal(el['pagination-top'].hidden,count<=pageSize);
  el.query.value='suspension';el.query.oninput();assert.equal(grid(b).length,1);
  b.events.pageshow({persisted:true});assert.equal(el.query.value,'suspension');
  el.sort.value='name';el.sort.onchange();
@@ -557,43 +558,43 @@ test('card modal preserves page, set and filters through Close, Back and Forward
 });
 
 test('all-cards links keep their own route and pagination',()=>{
- const b=browser('/cards/all/?page=2');assert.equal(grid(b).length,52);
+ const b=browser('/cards/all/?page=2');assert.equal(grid(b).length,pageSize);
  assert.equal(b.location.pathname,'/cards/all/');assert.equal(b.location.search,'?page=2');
 });
 
-test('Trunks Saga shows all 216 cards across five pages, with its wordmark and working detail links',()=>{
+test('Trunks Saga shows all 216 cards across four full pages, with its wordmark and working detail links',()=>{
  const b=browser('/cards/trunks-saga/?sort=number'),el=b.elements;
- assert.equal(grid(b).length,52);
+ assert.equal(grid(b).length,pageSize);
  assert.equal(el['collection-logo'].hidden,false);
  assert.equal(el['collection-logo'].src,'/assets/sets/trunks-booster-header.svg');
  assert.equal(el['collection-logo'].alt,'Trunks Saga');
  assert.equal(el['pagination-top'].hidden,false);
- assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:52},(_,i)=>`/cards/trunks-saga/${String(i+1).padStart(3,'0')}`));
+ assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:pageSize},(_,i)=>`/cards/trunks-saga/${String(i+1).padStart(3,'0')}`));
  b.click(grid(b)[2]);
  assert.equal(el['card-detail'].open,true);
  assert.equal(b.location.pathname,'/cards/trunks-saga/003');
  b.click(el['close-detail']);
  b.click(pageLink(b,2));
- assert.equal(grid(b).length,52);
- assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:52},(_,i)=>`/cards/trunks-saga/${String(i+53).padStart(3,'0')}`));
- b.click(grid(b)[19]);
+ assert.equal(grid(b).length,pageSize);
+ assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:pageSize},(_,i)=>`/cards/trunks-saga/${String(i+55).padStart(3,'0')}`));
+ b.click(grid(b)[17]);
  assert.equal(el['card-detail'].open,true);
  assert.equal(b.location.pathname,'/cards/trunks-saga/072');
  b.click(el['close-detail']);
  b.click(pageLink(b,3));
- assert.equal(grid(b).length,52);
- assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:52},(_,i)=>`/cards/trunks-saga/${String(i+105).padStart(3,'0')}`));
- b.click(grid(b)[51]);
+ assert.equal(grid(b).length,pageSize);
+ assert.deepEqual(grid(b).map(c=>c.href),Array.from({length:pageSize},(_,i)=>`/cards/trunks-saga/${String(i+109).padStart(3,'0')}`));
+ b.click(grid(b).at(-1));
  assert.equal(el['card-detail'].open,true);
- assert.equal(b.location.pathname,'/cards/trunks-saga/156');
+ assert.equal(b.location.pathname,'/cards/trunks-saga/162');
  b.click(el['close-detail']);
  b.click(pageLink(b,4));
- assert.equal(grid(b).length,52);
- assert.deepEqual(grid(b).map(c=>c.href),[...Array.from({length:44},(_,i)=>`/cards/trunks-saga/${157+i}`),...Array.from({length:8},(_,i)=>`/cards/trunks-saga/p${i+1}`)]);
- b.click(pageLink(b,5));
- assert.equal(grid(b).length,8);
- assert.deepEqual(grid(b).map(c=>c.href),['p9','p10','pre1','pre2','pre3','pre4','pre5','pre6'].map(n=>'/cards/trunks-saga/'+n));
- b.click(grid(b)[1]);
+ assert.equal(grid(b).length,pageSize);
+ const lastNumbers=[...Array.from({length:38},(_,i)=>163+i),...Array.from({length:10},(_,i)=>'p'+(i+1)),...Array.from({length:6},(_,i)=>'pre'+(i+1))];
+ assert.deepEqual(grid(b).map(c=>c.href),lastNumbers.map(n=>'/cards/trunks-saga/'+n));
+ assert.equal(pageLink(b,5),undefined);
+ assert.equal(el['pagination-bottom'].children.at(-1)['aria-disabled'],'true');
+ b.click(grid(b).at(-7));
  assert.equal(el['card-detail'].open,true);
  assert.equal(b.location.pathname,'/cards/trunks-saga/p10');
 });
@@ -606,7 +607,7 @@ test('Android set shows its banner through refresh and hides it outside that set
  assert.equal(el['collection-logo'].src,'/assets/sets/androids-booster-header.svg');
  assert.equal(el['collection-name'].hidden,true);
  assert.equal(el['collection-logo'].alt,'Androids Saga');
- const expected=catalog.filter(c=>c.set==='Androids Saga').sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,52).map(cardPath);
+ const expected=catalog.filter(c=>c.set==='Androids Saga').sort((a,b)=>a.number.localeCompare(b.number,undefined,{numeric:true})).slice(0,pageSize).map(cardPath);
  assert.ok(expected.length>0);assert.deepEqual(grid(b).map(c=>c.href),expected);
  b.events.pageshow({persisted:true});assert.equal(el['collection-logo'].hidden,false);
  assert.equal(browser('/cards/').elements['collection-logo'].hidden,true);
@@ -618,7 +619,7 @@ test('Cell Saga promos appear in type filters and expose exact display and downl
  const promos=catalog.filter(c=>c.set==='Cell Saga'&&/^P\d+$/.test(c.number));
  assert.equal(promos.length,10);
  const set=browser('/cards/cell-saga/');
- assert.equal(set.elements['results-count'].textContent,'Showing 1–52 of 216 cards in Cell Saga');
+ assert.equal(set.elements['results-count'].textContent,'Showing 1–54 of 216 cards in Cell Saga');
  for(const card of promos){
   const filtered=browser('/cards/cell-saga/?query='+encodeURIComponent(card.name)+'&type='+encodeURIComponent(card.type));
   assert.ok(grid(filtered).some(el=>el.href===cardPath(card)),card.name);
@@ -680,7 +681,7 @@ test('expanded Hi-Tech details group both printed levels and mark each separate 
 test('GT Promotional Cards lists only GT releases across pages and preserves card and subset links',()=>{
  const expected=catalog.filter(c=>promoCategory(c)&&gtPromo(c));
  const links=[];
- for(let page=1;page<=Math.ceil(expected.length/52);page++){
+ for(let page=1;page<=Math.ceil(expected.length/pageSize);page++){
   const b=browser('/cards/gt-promotional-cards/?page='+page);
   assert.equal(b.elements.set.value,GT_PROMOTIONAL_SET);
   assert.equal(b.elements['collection-logo'].hidden,false);
