@@ -383,7 +383,9 @@ test('owner access is token-protected, one-time, and not assigned to first signu
  assert.equal((await f.auth('bob','claim-owner',{code:'test-owner-code'})).status,409);
  assert.equal((await f.forum('alice',null,{view:'admin'})).status,200);
 });
-test('CSRF, validation, and persistent brute-force limits',async()=>{
+test('CSRF, validation, and persistent brute-force limits',async t=>{
+ // Keep all attempts in the same rate-limit window even on slow CI runners.
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-01T12:05:00Z')});
  const f=await fixture();assert.equal((await f.auth('alice','register',{username:'alice',password:'My private password 123!',acceptedTerms:true},'https://evil.test')).status,403);
  assert.equal((await f.auth('alice','register',{username:'alice',password:'short',acceptedTerms:true})).status,400);
  for(let i=0;i<10;i++)assert.equal((await f.auth('attacker','login',{username:'missing',password:'wrong'})).status,401);
