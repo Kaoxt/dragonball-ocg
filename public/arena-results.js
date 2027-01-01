@@ -1,3 +1,4 @@
+import {mountResultScene} from './arena-result-scene.js?v=20270101-splashes';
 import {characterHTML, styleCharacterPortraits} from './arena-character.js?v=20261228-avatars';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -6,8 +7,11 @@ export function setupMatchResults(imageFor) {
   dialog.id = 'arena-results'; dialog.setAttribute('aria-labelledby','match-result-title');
   document.body.append(dialog);
   let current, currentSeat, shown = '', page = 'celebration', returnFocus;
-  function close() { if(dialog.open) dialog.close(); }
+  let dispose;
+  function clearScene() { dispose?.(); dispose = null; }
+  function close() { clearScene(); if(dialog.open) dialog.close(); }
   function paint() {
+    clearScene();
     const game = current, seat = currentSeat;
     if(!game || game.status !== 'finished' || !game.players[game.winner]) return close();
     const winner = game.players[game.winner], won = game.winner === seat;
@@ -23,13 +27,30 @@ export function setupMatchResults(imageFor) {
       list.scrollTop = list.scrollHeight;
       return;
     }
-    dialog.innerHTML = `<div class="results-sparks" aria-hidden="true"></div><div class="results-heading">
+    if (page === 'celebration') {
+      dialog.innerHTML = `<div class="result-scene"></div>
+        <div class="result-shade" aria-hidden="true"></div><canvas class="result-energy" aria-hidden="true"></canvas>
+        <img class="result-brand" src="/assets/news/navigation-logo-456.webp" alt="" draggable="false">
+        <div class="results-heading">
+          <h2 id="match-result-title"><span>${outcome}</span><img src="/arena/result-${outcome.toLowerCase()}.svg" alt="" draggable="false"></h2>
+          ${characterHTML(game.players[seat],imageFor)}<p>${esc(game.players[seat].name)}</p>
+          <img class="result-vs" src="/arena/matchup-vs.svg" alt="VS" draggable="false">
+          <span class="results-rival">${esc(game.players[1-seat].name)}</span>${characterHTML(game.players[1-seat],imageFor)}
+        </div>
+        <button class="results-proceed" type="button" data-results="summary"><span>Tap to Continue
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="m3 3 8 9-8 9M13 3l8 9-8 9"/></svg></span>
+        </button>`;
+      styleCharacterPortraits(dialog);
+      dispose = mountResultScene(dialog,winner,art);
+      return;
+    }
+    dialog.innerHTML = `<div class="results-heading">
         <h2 id="match-result-title"><span>${outcome}</span><img src="/arena/result-${outcome.toLowerCase()}.svg" alt="" draggable="false"></h2>
         ${characterHTML(game.players[seat],imageFor)}<p>${esc(game.players[seat].name)}</p>
         <b>VS</b><span class="results-rival">${esc(game.players[1-seat].name)}</span>${characterHTML(game.players[1-seat],imageFor)}
       </div>
-      <div class="results-card">${art ? `<img src="${esc(art)}" alt="${esc(card.name)}" draggable="false">` : ''}${page === 'summary' ? `<p>Winning Personality · ${esc(card?.name || winner.name)}</p>` : ''}</div>
-      ${page === 'summary' ? `<div class="results-details"><p>${esc(ending?.text || winner.name + ' wins the game.')}</p><dl><div><dt>Turns played</dt><dd>${esc(game.turnNumber)}</dd></div><div><dt>Your turn order</dt><dd>${game.firstPlayer?.winner === seat ? 'First' : game.firstPlayer?.winner === 1-seat ? 'Second' : '—'}</dd></div></dl></div><div class="results-actions"><button type="button" data-results="log">Battle Log</button><button type="button" data-results="close">Return to Table</button></div>` : '<button class="results-proceed" type="button" data-results="summary">Tap to Continue</button>'}`;
+      <div class="results-card">${art ? `<img src="${esc(art)}" alt="${esc(card.name)}" draggable="false">` : ''}<p>Winning Personality · ${esc(card?.name || winner.name)}</p></div>
+      <div class="results-details"><p>${esc(ending?.text || winner.name + ' wins the game.')}</p><dl><div><dt>Turns played</dt><dd>${esc(game.turnNumber)}</dd></div><div><dt>Your turn order</dt><dd>${game.firstPlayer?.winner === seat ? 'First' : game.firstPlayer?.winner === 1-seat ? 'Second' : '—'}</dd></div></dl></div><div class="results-actions"><button type="button" data-results="log">Battle Log</button><button type="button" data-results="close">Return to Table</button></div>`;
     styleCharacterPortraits(dialog);
   }
   dialog.addEventListener('click', event => {
@@ -39,9 +60,11 @@ export function setupMatchResults(imageFor) {
     page = action; paint(); dialog.querySelector('button')?.focus({preventScroll:true});
   });
   dialog.addEventListener('cancel', event => {
-    if(page === 'log' || page === 'celebration') { event.preventDefault(); page = 'summary'; paint(); }
+    if(page === 'log' || page === 'celebration') { event.preventDefault(); page = 'summary'; paint(); dialog.querySelector('button')?.focus({preventScroll:true}); }
   });
   dialog.addEventListener('close', () => {
+    if(dialog.open) return;
+    clearScene();
     if(returnFocus?.isConnected && returnFocus.matches(':enabled, a[href], [tabindex]')) returnFocus.focus({preventScroll:true});
     else document.querySelector('[data-show-results]')?.focus({preventScroll:true});
   });
