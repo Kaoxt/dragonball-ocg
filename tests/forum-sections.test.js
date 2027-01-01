@@ -202,8 +202,8 @@ test('only staff receive forum post badges and profiles keep plain member groups
    assert.ok(header.includes(`href="/forums/#member/${member.member_id}">${member.author}</a>`));
    if(member.member_group==='Member')assert.doesNotMatch(header,/forum-role-badge/);
    else {
-     const role=member.member_group==='Administrator'?'admin':'mod';
-     assert.ok(header.includes(`<img class="forum-role-badge" src="/forum/staff-${role}.svg" alt="${member.member_group}">`));
+     const role=member.member_group==='Administrator'?'Admin':'Mod';
+     assert.ok(header.includes(`<abbr class="forum-role-badge" title="${member.member_group}">${role}</abbr>`));
    }
    assert.doesNotMatch(profile.html,/<dt>Member group<\/dt>/);
  }

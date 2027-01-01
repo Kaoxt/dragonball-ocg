@@ -683,18 +683,21 @@ test('a private notification link offers sign-in without exposing any settings',
   await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
-test('small staff wordmarks sit beside names and wrap safely for long names',async({page})=>{
+test('short colored staff labels sit beside names and wrap safely for long names',async({page})=>{
   const post={...topic,member_group:'Administrator'};
   const moderator={...topic,id:16,member_id:'staff',author:'MajinVegeta',member_group:'Moderator'};
   const long={...moderator,id:17,author:'LongModeratorName'.repeat(3)};
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
   await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator,long]}}));
   await page.goto('/forums/#topic/15');
-  const badges=page.locator('.forum-post-author img.forum-role-badge');
-  await expect(badges).toHaveCount(3);
-  await expect(badges.first()).toHaveAttribute('alt','Administrator');
-  await expect(badges.nth(1)).toHaveAttribute('alt','Moderator');
-  await badges.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+  const badges=page.locator('.forum-post-author .forum-role-badge');
+  await expect(badges).toHaveText(['Admin','Mod','Mod']);
+  await expect(badges.first()).toHaveAttribute('title','Administrator');
+  await expect(badges.nth(1)).toHaveAttribute('title','Moderator');
+  await expect(badges.first()).toHaveCSS('color','rgb(255, 57, 75)');
+  await expect(badges.nth(1)).toHaveCSS('color','rgb(53, 223, 121)');
+  await expect(badges.first()).toHaveCSS('font-family',/Barlow Condensed/);
+  await expect(badges.first()).toHaveCSS('text-transform','uppercase');
   await page.evaluate(()=>document.fonts.ready);
   for(const [width,height,gap] of [[320,14,12],[390,15,14],[700,15,14],[701,17,18],[1280,17,18]]){
     await page.setViewportSize({width,height:880});
