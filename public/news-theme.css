@@ -1090,7 +1090,7 @@
    }
    & .account-dropdown-panel {
     display:block;top:calc(100% + 18px);right:0;width:340px;max-height:calc(100dvh - 82px);
-    padding:0;overscroll-behavior:contain;border-top:3px solid var(--news-red);
+    padding:0;overscroll-behavior:contain;
    }
    & .account-menu-tools {display:none}
    & .account-menu-profile {
