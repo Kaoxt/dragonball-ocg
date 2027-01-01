@@ -847,6 +847,37 @@ test('Forum AdminCP keeps reported posts and pagination in the forum layout',asy
   expect(writes).toEqual([{action:'reportRead',id:report.id}]);
 });
 
+test('forum actions sit the same distance below short and long posts without a divider',async({page})=>{
+  const reply={...topic,id:8,body:'One line.\n\nA longer reply with several paragraphs.\n\nLast line.',
+    reactions:['thanks'],like_count:1,reactors:[{member_id:'other',author:'Reader'}]};
+  await forums(page,{path:'#topic/15',replies:[reply]});
+  const posts=page.locator('.forum-post');
+  await expect(posts).toHaveCount(2);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,390,800,1280]){
+    await page.setViewportSize({width,height:960});
+    const rows=await posts.evaluateAll(items=>items.map(post=>{
+      const range=document.createRange();
+      range.selectNodeContents(post.querySelector('.forum-post-main>.forum-rich'));
+      const last=Array.from(range.getClientRects()).at(-1);
+      const center=element=>element.getBoundingClientRect().top+element.getBoundingClientRect().height/2;
+      const ball=post.querySelector('.reaction-ball');
+      return {
+        gap:center(ball)-last.top-last.height/2,
+        alignment:center(ball)-center(post.querySelector('[data-quote]')),
+        divider:getComputedStyle(post.querySelector('.forum-post-footer')).borderTopWidth,
+        color:getComputedStyle(ball).color
+      };
+    }));
+    for(const row of rows){
+      expect(Math.abs(row.gap-58)).toBeLessThanOrEqual(1);
+      expect(row.alignment).toBeCloseTo(0,0);
+      expect(row.divider).toBe('0px');
+      expect(row.color).toBe('rgb(176, 191, 204)');
+    }
+  }
+});
+
 test('compact post reactions keep the full tap area and all five choices',async({page})=>{
   const reactions=['like','thanks','haha','agree','celebrate'];
   await forums(page,{path:'#topic/15',replies:[{...topic,id:8,reactions}]});
@@ -860,7 +891,11 @@ test('compact post reactions keep the full tap area and all five choices',async(
     await expect(quote.locator('[data-multiquote] svg')).toHaveCSS('width','13px');
     await expect(quote.locator('[data-multiquote]')).toHaveCSS('width','44px');
     await expect(badges.first()).toHaveCSS('width','20px');
-    await expect(trigger.locator('svg').first()).toHaveCSS('width','18px');
+    const ball=trigger.locator('.reaction-ball');
+    await expect(ball).toHaveCSS('width','18px');
+    await expect(ball).toHaveCSS('height','18px');
+    await expect(ball.locator('circle')).toHaveAttribute('stroke','currentColor');
+    await expect(ball.locator('path')).toHaveCount(1);
     const box=await trigger.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(48);
     expect(box.height).toBeGreaterThanOrEqual(44);

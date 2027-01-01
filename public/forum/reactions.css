@@ -5,7 +5,7 @@
 body #forum-content .post-reactions .reaction-trigger[data-react] {
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
   min-width:48px;min-height:44px;padding:0 4px;border:0;background:transparent;
-  color:#bac3cd;box-shadow:none;transform:none;clip-path:none;cursor:pointer;
+  color:#b0bfcc;box-shadow:none;transform:none;clip-path:none;cursor:pointer;
 }
 #forum-content .reaction-trigger svg {flex:none;display:block}
 #forum-content .reaction-trigger svg+svg {opacity:.72}
