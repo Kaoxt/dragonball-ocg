@@ -37,7 +37,7 @@ export function setupPhaseStrip(strip, phases) {
     }
     const [prev, step, next] = phaseWindow(game, phases);
     const combat = step === 'Combat';
-    const action = game.pendingPower?.drawOrder ? 'Prepare' : game.pendingAttack ? 'Defense' : 'Attack';
+    const action = game.pendingPower?.preparing || game.pendingPower?.drawOrder ? 'Prepare' : game.pendingAttack ? 'Defense' : 'Attack';
     strip.dataset.actor = decisionSeat(game) === seat ? 'self' : 'opponent';
     strip.dataset.target = game.lastDamage?.owner === seat ? 'self' : 'opponent';
     const sameTable = last && last.match === game.matchId && last.seat === seat;

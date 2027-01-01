@@ -33,6 +33,34 @@ test('Score AT uses rating bands, equal ratings, the I/A cap and Z special ratin
  assert.equal(attackTable(6000000,7300000),0);assert.equal(attackTable('Z',0),2);
  assert.equal(attackTable(null,1000),null);
 });
+test('GT Atari A1 Gohan deals 10 fixed stages after the discard and Gohan Named search',()=>{
+ const id='gt-atari-a1-gohan-ascended-super-saiyan';
+ for(const seat of [0,1]) {
+  const g=table(),p=g.players[seat],q=g.players[1-seat],gohan=copy(id);
+  g.turn=g.combatActor=seat;
+  p.mastery=q.mastery=null;
+  p.personalities[0]=gohan;
+  const named=copy('saiyan-026-gohans-physical-attack'),lost=copy('frieza-005-red-energy-disk');
+  p.zones.discard=[named];q.zones.hand=[lost];
+  const stages=q.stages=seat===0?10:5;
+  assert.deepEqual(gohan.attackPanel.stages,{base:'fixed',value:10});
+  assert.equal(attackPower(gohan,'mp').damage,'10 stages');
+  act(g,seat,{type:'attack',from:'mp',uid:gohan.uid});
+  for(const chooser of [1-seat,seat]) {
+   const choice=g.pendingPower;
+   assert.equal(choice.seat,chooser);
+   act(g,chooser,{type:'powerChoice',id:choice.id,values:[choice.options[0].value]});
+  }
+  assert.equal(q.zones.discard.at(-1).uid,lost.uid);
+  assert.equal(p.zones.hand.at(-1).uid,named.uid);
+  const estimate=view(g,1-seat).pendingAttack.damageEstimate;
+  assert.equal(estimate.stages,stages);
+  assert.equal(estimate.life,10-stages);
+  act(g,1-seat,reply(g,'take'));
+  assert.equal(q.stages,0);
+  assert.equal(q.zones.deck.length,30-(10-stages));
+ }
+});
 const gohanKamehameha = 'kraft-k1-gohan-s-kamehameha';
 test('Gohan’s Kamehameha counts only matching titles in its owner’s discard and resolves for the computer',()=>{
  for(const seat of [0,1])for(const copies of [0,2]){

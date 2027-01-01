@@ -241,7 +241,7 @@ test('the reaction picker and multi-quote stay separate without visible like cou
  const topic={id:8,title:'A question',category_id:1,member_id:'me',body:'Question',created_at:'2026-12-23',reply_count:1};
  const reply={id:9,member_id:'you',body:'Answer',created_at:'2026-12-23',reaction:'thanks',reactions:['thanks'],like_count:3};
  const {html}=await render('#topic/8',{topic,replies:[reply],authenticated:true,postingOpen:true,canPost:true,myMemberId:'me'});
- assert.match(html,/data-react="topic"[^>]*disabled/);
+ assert.doesNotMatch(html,/data-react="topic"/);
  assert.match(html,/data-multiquote="reply"/);
  assert.match(html,/data-react="reply"[^>]*Change reaction \(Thanks\)/);
  assert.match(html,/data-solution="9">Mark as solution/);

@@ -6,7 +6,7 @@ import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js
 import { endsCombat } from './decks/eligibility.js?v=20270101-crd';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261231-gohan-crd';
+import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20270101-cell-prepare';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -1462,9 +1462,18 @@ export function cardPhaseTriggers(g,previous) {
       }
       delete p.cardEffects.reservedDrills;
     }
-    // Queue all of the attacker's entering powers before any of the defender's.
+    // Cell #130 must precede the defender's look. Only an actual attacking
+    // Personality power can arrange another six here, beyond the Draw Step.
+    let prepared;
     if(which==='entry'){
       returnTrainedCards(g,seat);
+      const current=mp(p);
+      if(seat===g.turn && activeMastery(g,seat)==='cell-130-saiyan-style-mastery' &&
+          current && faceUp(g,current) && compileCard(current).entry.some(op=>
+            op.op==='orderDeck' && op.target==='self' && op.amount===6 && op.entryRole!=='defender')){
+        queueCardEffects(g,seat,current,'mp','entry');
+        prepared=current;
+      }
       queueEntryMastery(g,seat);
     }
     if(which==='endCombat')for(const c of p.zones.allies){
@@ -1479,7 +1488,7 @@ export function cardPhaseTriggers(g,previous) {
         queueCardEffects(g,seat,c,'location','entry');
     }
     for(const [zone,cards] of [['mp',[mp(p),inheritedGohan(g,seat)]],['noncombat',p.zones.noncombat],['drills',p.zones.drills],['dragonballs',p.zones.dragonballs]])for(const c of cards.filter(c=>c&&!c.faceDown)) {
-      if(!faceUp(g,c)||zone==='dragonballs'&&c.ballPowerActive===false)continue;
+      if(c===prepared||!faceUp(g,c)||zone==='dragonballs'&&c.ballPowerActive===false)continue;
       const program=compileCard(c);if(which==='turnStart'&&program.ownTurn&&seat!==g.turn)continue;
       if(program[which].length){
         if(c.id===flightTraining){

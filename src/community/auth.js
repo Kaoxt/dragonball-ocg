@@ -96,6 +96,8 @@ export async function authRequest(request,env){
   if(['register','login','recover'].includes(action)){
    const pending=completing?pendingProvider(request,env):null;
    if(pending&&await readSession(request,env))throw new IssueError('You are already signed in.',409);
+   // Password and provider signups both reach this point before consuming Turnstile.
+   if(action==='register'&&body.acceptedTerms!==true)throw new IssueError('Please accept the terms to create an account.');
    const displayName=typeof body.username==='string'?body.username.trim():'';
    const username=displayName.toLowerCase();
    const byEmail=action==='login'&&username.includes('@');

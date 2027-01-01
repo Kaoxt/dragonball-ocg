@@ -65,7 +65,7 @@ async function fixture(t){
   const route='oauth/callback/'+flow.provider;
   return flow.provider==='apple'?send(route,{form:values,cookies:flow.cookies,origin:apple}):send(route+'?'+values,{cookies:flow.cookies});
  }
- const complete=(cookies,username,values={})=>send('oauth/complete',{cookies,data:{username,...values}});
+ const complete=(cookies,username,values={})=>send('oauth/complete',{cookies,data:{username,acceptedTerms:true,...values}});
  const session=async response=>(await (await send('session',{cookies:cookie(response,'dragon_session')})).json()).user;
  const count=table=>DB.prepare('SELECT count(*) n FROM '+table).first('n');
  return {send,start,redeem,complete,session,mock,env,count,DB};
@@ -81,6 +81,21 @@ test('provider discovery is restricted to configured services on the registered 
  for(const provider of ['google','apple','constructor','unknown']){
   assert.equal((await send('oauth/start?provider='+provider)).status,404);
  }
+});
+
+for(const provider of ['google','apple'])test(provider+' signup requires terms before creating or linking the account',async t=>{
+ const {start,redeem,send,complete,count}=await fixture(t);
+ const cookies=cookie(await redeem(await start(provider)));
+ for(const acceptedTerms of [undefined,false,'true']){
+  const result=await send('oauth/complete',{cookies,data:{username:'Player',acceptedTerms}});
+  assert.equal(result.status,400);
+  assert.match((await result.json()).error,/accept the terms/i);
+  assert.equal(result.headers.get('set-cookie'),null);
+ }
+ assert.equal(count('auth_signups'),1);
+ for(const table of ['auth_accounts','auth_identities','auth_sessions','forum_members'])assert.equal(count(table),0);
+ assert.equal((await complete(cookies,'Player')).status,201);
+ assert.equal(count('auth_signups'),0);
 });
 
 test('Google requires a chosen display name, enforces Turnstile, rotates cookies and preserves recovery',async t=>{
@@ -207,7 +222,7 @@ test('bad signature, OIDC claim and provider errors never establish signup or ec
 
 test('local or other-provider email ownership never links accounts, and only a matching subject signs in',async t=>{
  const {send,start,redeem,complete,count,mock,session}=await fixture(t);
- await send('register',{data:{username:'Local',password:'test-password',email:'person@example.test'}});
+ await send('register',{data:{username:'Local',password:'test-password',email:'person@example.test',acceptedTerms:true}});
  const google=await redeem(await start());
  assert.equal((await complete(cookie(google),'NewMember')).status,409);
  assert.equal(count('auth_identities'),0);

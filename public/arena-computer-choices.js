@@ -47,6 +47,14 @@ function buildHand(game, seat, pool, count, plan, discard) {
     picks.push(next.option);
   }
   if (discard) return remaining.map(c => c.option);
+  // After the attacker's Draw Step, slot four is on top for Cell #130.
+  if (game.pendingPower?.setupSaiyan) {
+    const cost = remaining.filter(c => cardData(c.option.card).style==='Saiyan').sort((a,b)=>a.value-b.value)[0];
+    if (cost) {
+      remaining.splice(remaining.indexOf(cost),1);
+      picks.push(cost.option);
+    }
+  }
   // Leave high Endurance nearest the top against the next hit.
   const endurance = c => Number(cardRules(c.option.card).match(/\bEndurance:? (\d+)/i)?.[1] || 0);
   return picks.concat(remaining.sort((a,b) => endurance(b)-endurance(a) || b.value-a.value).map(c => c.option));

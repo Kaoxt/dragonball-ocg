@@ -1,6 +1,6 @@
 // The server supplies only the top cards to their owner. Move them locally
 // until the player confirms the complete permutation in one action.
-export function renderDrawOrder(panel, options, answer, imageFor) {
+export function renderDrawOrder(panel, options, answer, imageFor, setupSaiyan) {
   const order = [...options];
   let selected = -1;
   const description = panel.querySelector('p');
@@ -130,6 +130,7 @@ export function renderDrawOrder(panel, options, answer, imageFor) {
   }
   function refresh() {
     description.textContent = order.length < 2 ? 'Select the card to view it before drawing.' :
+      selected<0 && setupSaiyan ? 'Swap cards to set up Saiyan Style Mastery. Card 4 will be on top after you draw.' :
       selected<0 ? 'Drag one card onto another to swap them, or tap two cards.' :
       order[selected].label + ' · Tap another card to swap.';
     preview.disabled = selected<0;

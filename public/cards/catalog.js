@@ -111533,7 +111533,7 @@ export const catalog = [
     "width": 1060,
     "height": 1484,
     "templateVersion": 3,
-    "rules": "Physical attack. DAMAGE: 18 stages. Your opponent discards a card from their hand. Search your discard pile for a Gohan Named card and put it in your hand.",
+    "rules": "Physical attack. DAMAGE: 10 stages. Your opponent discards a card from their hand. Search your discard pile for a Gohan Named card and put it in your hand.",
     "endurance": null,
     "printedCost": 0,
     "source": "https://zbindr.io/products/dbz-gt/sets/atari",
@@ -111552,7 +111552,7 @@ export const catalog = [
       "life_cards": null,
       "stages": {
         "base": "fixed",
-        "value": 18
+        "value": 10
       }
     },
     "alignment": "Hero",

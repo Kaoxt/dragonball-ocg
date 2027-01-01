@@ -144,6 +144,106 @@ test('Z offers the active player Rejuvenation without recovering the other playe
   }
 });
 
+test('Cell #130 uses the attacker’s arranged fourth card and the defender’s untouched top card',()=>{
+  for(const attacker of [0,1]){
+    const g=match('expanded'), defender=1-attacker;
+    g.turn=attacker;
+    const card=id=>({id,uid:crypto.randomUUID()});
+    const saiyan='saiyan-018-saiyan-arm-throw',red='saiyan-006-red-lunge-punch';
+    for(const p of g.players){
+      p.mastery=card('cell-130-saiyan-style-mastery');
+      p.zones.deck=[red,'cell-001-blue-sliding-dodge',red,red,red,saiyan,red,red,red,red].map(card);
+    }
+    const a=g.players[attacker].zones,d=g.players[defender].zones;
+    const before=ids(d.deck);
+    turn(g);
+    const draw=view(g,attacker).pendingPower;
+    assert.equal(draw.setupSaiyan,true);
+    assert.equal(view(g,defender).pendingPower.options,undefined);
+    const order=draw.options.map(o=>o.value);
+    [order[3],order[5]]=[order[5],order[3]];
+    answer(g,order);
+    const prepared=a.deck.slice(0,3);
+    turn(g);turn(g);turn(g,true);
+    assert.equal(g.pendingPower.seat,attacker);
+    assert.equal(g.pendingPower.job.key,'saiyan-cell');
+    assert.deepEqual(ids(a.hand),order.slice(0,3));
+    answer(g,['yes']);
+    assert.deepEqual(ids(a.discard),[order[3]]);
+    assert.deepEqual(a.hand.slice(3),prepared.slice(1));
+    assert.equal(a.hand.length,5);
+    const pending=view(g,defender).pendingPower;
+    assert.equal(pending.chooser,defender);
+    assert.match(pending.prompt,/Before looking/);
+    assert.deepEqual(pending.options.map(o=>o.value),['yes']);
+    assert.equal(pending.canDraw,false);
+    assert.equal(view(g,attacker).pendingPower.preparing,true);
+    assert.throws(()=>answer(g,['no']),/eligible/);
+    assert.throws(()=>act(g,defender,{type:'draw',count:3}),/Finish the current/);
+    assert.deepEqual(ids(d.deck),before);
+    const resumed=JSON.parse(JSON.stringify(g));
+    answer(resumed,['yes']);
+    const zones=resumed.players[defender].zones;
+    assert.deepEqual(ids(zones.discard),before.slice(0,1));
+    assert.deepEqual(zones.hand.map(c=>c.id),['cell-001-blue-sliding-dodge']);
+    const look=view(resumed,defender).pendingPower;
+    assert.equal(look.drawOrder,true);
+    assert.equal(look.setupSaiyan,undefined);
+    assert.equal(view(resumed,attacker).pendingPower.options,undefined);
+    assert.deepEqual(look.options.map(o=>o.value),before.slice(2,8));
+    answer(resumed,before.slice(2,8).reverse());
+    assert.equal(zones.hand.length,4);
+    assert.deepEqual(ids(zones.hand.slice(1)),[before[7],before[6],before[5]]);
+    assert.equal(resumed.pendingPower,undefined);
+    assert.equal(resumed.combatActor,attacker);
+  }
+});
+
+test('Cell #130 sets up a spare Saiyan card for the computer and never grants a second look',()=>{
+  const g=match('expanded'),p=g.players[g.turn];
+  const card=id=>({id,uid:crypto.randomUUID()});
+  p.mastery=card('cell-130-saiyan-style-mastery');
+  const red='saiyan-006-red-lunge-punch',saiyan='saiyan-018-saiyan-arm-throw';
+  p.zones.deck=[red,red,saiyan,saiyan,saiyan,saiyan,red,red,red].map(card);
+  turn(g);
+  act(g,g.turn,computerActions(view(g,g.turn),g.turn)[0]);
+  assert.equal(p.zones.deck[0].id,saiyan);
+  turn(g);turn(g);turn(g,true);
+  assert.equal(g.pendingPower.job.key,'saiyan-cell');
+  act(g,g.turn,computerActions(view(g,g.turn),g.turn)[0]);
+  assert.equal(p.zones.hand.length,5);
+  assert.equal(g.pendingPower.seat,1-g.turn);
+});
+
+test('an additional top-six entry power can set up Cell #130 only when attacking',()=>{
+  const g=match('expanded');
+  const card=id=>({id,uid:crypto.randomUUID()});
+  for(const p of g.players){
+    p.mastery=card('cell-130-saiyan-style-mastery');
+    p.personalities[0]=card('capsule-corp-power-pack-1-cp7-master-roshi');
+    p.zones.deck=Array.from({length:20},()=>card('saiyan-018-saiyan-arm-throw'));
+  }
+  g.phase='Declare';turn(g,true);
+  const top=ids(g.players[g.turn].zones.deck.slice(0,6)).reverse();
+  assert.equal(g.pendingPower.job.source.zone,'mp');
+  answer(g,top);
+  assert.equal(g.pendingPower.job.key,'saiyan-cell');
+  answer(g,['yes']);
+  assert.deepEqual(ids(g.players[g.turn].zones.discard),top.slice(0,1));
+  assert.equal(g.pendingPower.job.key,'saiyan-cell');
+  const d=g.players[1-g.turn].zones,original=ids(d.deck),bonus=d.deck.slice(1,3);
+  answer(g,['yes']);
+  assert.equal(g.pendingPower.job.source.zone,'mp');
+  assert.deepEqual(d.hand,bonus);
+  assert.deepEqual(g.pendingPower.options.map(o=>o.value),original.slice(3,9));
+  answer(g,original.slice(3,9));
+  assert.equal(g.pendingPower.job.key,'draw-order');
+  answer(g,original.slice(3,9));
+  assert.equal(d.hand.length,5);
+  assert.deepEqual(ids(d.hand.slice(2)),original.slice(3,6));
+  assert.equal(g.pendingPower,undefined);
+});
+
 test('all attacker entry effects resolve before the defender’s Mastery, Personality and draw',()=>{
   const g=match('expanded'),seat=g.turn,p=g.players[seat],q=g.players[1-seat];
   const card=id=>({id,uid:crypto.randomUUID(),maxStages:10});

@@ -906,6 +906,37 @@ async function openFocusedPlaytest(page) {
   return {deck,format};
 }
 
+test('Expanded setup keeps both choices together and clear of the cards and logo',async({page})=>{
+  test.setTimeout(60000);
+  const {playtestDeck}=await import('../public/practice-deck.js');
+  const deck={...playtestDeck(true),id:'vegeta',name:'Vegeta',format:'expanded',senseiDeck:[]};
+  await page.route('**/api/decks',r=>r.fulfill({json:{data:{active:deck.id,decks:[deck]}}}));
+  await page.goto('/arena/');
+  await expect(page.locator('#lobby-deck')).toHaveValue(deck.id);
+  await page.locator('#open-practice').press('Enter');
+  await page.locator('#practice').press('Enter');
+  const panel=page.getByRole('group',{name:'Match setup'});
+  await expect(panel.locator('.setup-format')).toHaveText('Expanded');
+  await expect(panel).toHaveCSS('background-image',/repeating-linear-gradient/);
+  const alignment=panel.getByRole('combobox',{name:/Alignment/i});
+  await alignment.selectOption('villain');
+  const advance=panel.getByRole('combobox',{name:/Advance/i});
+  await advance.selectOption('discard');
+  await expect(advance).toHaveValue('discard');
+  await expect(alignment).toHaveValue('villain');
+  await page.evaluate(()=>document.fonts.ready);
+  for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]]){
+    await page.setViewportSize({width,height});
+    const [top,bottom]=await page.locator('.arena-dock').evaluateAll(docks=>docks.map(d=>d.getBoundingClientRect().toJSON()));
+    const box=await panel.boundingBox();
+    const bar=await page.locator('#setup-bar').boundingBox();
+    expect(box.y).toBeGreaterThan(top.bottom);
+    expect(box.y+box.height).toBeLessThan(bottom.top);
+    expect(box.x+box.width).toBeLessThan(bar.x+.38*bar.width);
+    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  }
+});
+
 test('Z Focused Playtest draws the top three directly for player and defender',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   const {deck,format}=await openFocusedPlaytest(page);

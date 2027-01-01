@@ -10,7 +10,7 @@ try{
  let cookie='';
  const call=async(path,{method='GET',data,bytes,headers={},anonymous=false}={})=>{const r=await mf.dispatchFetch('http://localhost'+path,{method,headers:{Origin:'http://localhost',Cookie:anonymous?'':cookie,...(data?{'Content-Type':'application/json'}:{}),...(bytes?{'Content-Type':'application/octet-stream','X-Content-SHA256':hash(bytes)}:{}),...headers},...(data?{body:JSON.stringify(data)}:bytes?{body:bytes}:{})});if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return r;};
  assert.equal((await call('/api/admin/uploads')).status,401);
- assert.equal((await call('/api/auth/register',{method:'POST',data:{username:'upload_runtime_admin',password:'Isolated runtime test password'}})).status,201);
+ assert.equal((await call('/api/auth/register',{method:'POST',data:{username:'upload_runtime_admin',password:'Isolated runtime test password',acceptedTerms:true}})).status,201);
  assert.equal((await call('/api/admin/uploads')).status,403);
  assert.equal((await call('/api/auth/claim-owner',{method:'POST',data:{code:'isolated-upload-test'}})).status,200);
  const id=randomUUID(),size=388*1024*1024,chunk=8*1024*1024;

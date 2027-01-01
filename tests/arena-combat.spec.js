@@ -6,7 +6,7 @@ async function registerLobbyPlayer(page, baseURL) {
   const name = 'lobby_' + crypto.randomUUID().slice(0,8);
   const response = await page.request.post('/api/auth/register', {
     headers:{Origin:new URL(baseURL).origin},
-    data:{username:name,password:crypto.randomUUID()}
+    data:{username:name,password:crypto.randomUUID(),acceptedTerms:true}
   });
   expect(response.status()).toBe(201);
   return name;

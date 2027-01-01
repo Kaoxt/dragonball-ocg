@@ -1040,7 +1040,9 @@ async function registrationPage(page,{security=false,providers={google:false,app
   return requests;
 }
 
-test('sign-up uses the forum theme and validates the four fields before account creation',async({page},testInfo)=>{
+const agreement=page=>page.getByRole('checkbox',{name:'I agree to the Terms of Use and Privacy Policy',exact:true});
+
+test('sign-up uses the forum theme and requires all four fields and explicit agreement',async({page},testInfo)=>{
   test.setTimeout(75000);
   const requests=await registrationPage(page);
   const destination='/forums/topic/123?reply=45#reply-45';
@@ -1050,9 +1052,11 @@ test('sign-up uses the forum theme and validates the four fields before account 
   const card=page.locator('#signup');
   await expect(card.getByRole('heading',{name:'Sign Up'})).toBeVisible();
   await expect(card.getByRole('link',{name:'Sign In'})).toHaveAttribute('href',/mode=login&next=/);
-  await expect(card.locator('[required]')).toHaveCount(4);
-  await expect(card.locator('.signup-required')).toHaveCount(4);
-  await expect(card.getByRole('checkbox')).toHaveCount(0);
+  await expect(card.locator('[required]')).toHaveCount(5);
+  await expect(card.locator('.signup-required')).toHaveCount(5);
+  await expect(card.locator('.signup-agreement .signup-required')).toBeVisible();
+  await expect(agreement(page)).toHaveJSProperty('required',true);
+  await expect(agreement(page)).not.toBeChecked();
   await expect(card.locator('#registration-security')).toBeHidden();
   const name=card.getByRole('textbox',{name:'Display Name'}),email=card.getByRole('textbox',{name:'Email Address'});
   const password=card.locator('[name=password]'),confirm=card.locator('[name=confirmPassword]');
@@ -1094,17 +1098,60 @@ test('sign-up uses the forum theme and validates the four fields before account 
   await expect(confirm).toHaveAttribute('aria-invalid','true');
   await confirm.fill('Changed since confirming');
   await expect(confirm).toHaveAttribute('aria-invalid','false');
+  await submit.click();
+  await expect(agreement(page)).toBeFocused();
   expect(requests).toEqual([]);
+  await agreement(page).check();
   await submit.click();
   await expect(page.getByRole('heading',{name:'Save your recovery code'})).toBeVisible();
   expect(requests).toEqual([{path:'/api/auth/register',data:{
-    username:'Sample_Player',email:'member@example.test',password:'Changed since confirming',confirmPassword:'Changed since confirming'
+    username:'Sample_Player',email:'member@example.test',password:'Changed since confirming',confirmPassword:'Changed since confirming',acceptedTerms:true
   }}]);
   const proceed=page.getByRole('button',{name:'Continue'});
   await expect(proceed).toBeDisabled();
   await page.getByLabel('I saved my recovery code.').check();
   await proceed.click();
   await expect(page).toHaveURL(destination);
+});
+
+test('registration agreement dialogs scroll, return focus and preserve the unfinished form',async({page},testInfo)=>{
+  await page.setViewportSize({width:360,height:480});
+  const requests=await registrationPage(page);
+  await page.goto('/account/?mode=register&method=email');
+  const values={username:'Sample_Player',email:'test@example.test',password:'My test password',confirmPassword:'My test password'};
+  const input=name=>page.locator('#credentials-form [name='+name+']');
+  for(const [name,value] of Object.entries(values))await input(name).fill(value);
+  const url=page.url();
+  for(const [label,title] of [['Terms of Use','Registration Terms'],['Privacy Policy','Privacy Policy']]){
+    const trigger=page.getByRole('button',{name:label,exact:true});
+    await expect(trigger).toHaveAttribute('aria-haspopup','dialog');
+    await trigger.click();
+    const dialog=page.getByRole('dialog',{name:title,exact:true});
+    await expect(dialog.getByRole('heading',{name:title,exact:true})).toBeVisible();
+    expect(await dialog.evaluate(el=>el.matches('dialog:modal')&&el.contains(document.activeElement))).toBe(true);
+    await page.screenshot({path:testInfo.outputPath(title.replaceAll(' ','-')+'.png')});
+    if(label==='Terms of Use'){
+      await expect(dialog).toContainText('All purchases are subject to our License Terms and Conditions and Standards of Service.');
+      await expect(dialog.locator('a')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }else{
+      const top=await page.evaluate(()=>scrollY);
+      const body=dialog.locator('.policy-body');
+      const defense=body.getByRole('heading',{name:'Dragon Ball OCG Spam Defense',exact:true});
+      await expect(defense).not.toBeInViewport();
+      expect(await body.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+      await body.press('End');
+      await expect(defense).toBeInViewport();
+      expect(await page.evaluate(()=>scrollY)).toBe(top);
+      await dialog.getByRole('button',{name:'Close',exact:true}).click();
+    }
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page).toHaveURL(url);
+    await expect(agreement(page)).not.toBeChecked();
+    for(const [name,value] of Object.entries(values))await expect(input(name)).toHaveValue(value);
+  }
+  expect(requests).toEqual([]);
 });
 
 test('sign-up keeps configured Turnstile, sign-in, recovery and the local return path',async({page})=>{
@@ -1141,6 +1188,7 @@ test('sign-up keeps configured Turnstile, sign-in, recovery and the local return
   await expect(page.getByRole('heading',{name:'Sign In'})).toBeVisible();
   expect(new URL(page.url()).searchParams.get('next')).toBe('/decks/');
   await page.getByRole('button',{name:'Sign in with Email'}).click();
+  await expect(agreement(page)).toHaveCount(0);
   await expect(security.locator('.security-widget')).toHaveAttribute('data-action','login');
   await page.getByRole('button',{name:'Forgot your password?'}).click();
   await expect(page.getByLabel('Recovery code')).toBeVisible();
@@ -1155,10 +1203,12 @@ test('sign-up keeps configured Turnstile, sign-in, recovery and the local return
   await page.locator('#signup-email').fill('test@example.test');
   await page.locator('#signup-password').fill('Sample registration password');
   await page.locator('#signup-confirm').fill('Sample registration password');
+  await agreement(page).check();
   await page.evaluate(()=>window.completeCheck());
   await create.click();
   await expect(page.getByRole('heading',{name:'Save your recovery code'})).toBeVisible();
   expect(requests).toHaveLength(1);
+  expect(requests[0].data.acceptedTerms).toBe(true);
   expect(requests[0].data['cf-turnstile-response']).toBe('test-token');
 });
 
@@ -1219,10 +1269,10 @@ test('sign-in options handle unavailable providers and still allow email login',
   expect(requests).toEqual([{path:'/api/auth/login',data:{username:'tester@example.test',password:'Chosen password'}}]);
 });
 
-test('first provider sign-up requests only the public name before recovery and redirects locally',async({page})=>{
+for(const provider of ['apple','google'])test(provider+' sign-up requires a display name and agreement before recovery',async({page})=>{
   await registrationPage(page);
   const delivered=[];
-  await page.route('**/api/auth/oauth/pending',route=>route.fulfill({json:{provider:'apple'}}));
+  await page.route('**/api/auth/oauth/pending',route=>route.fulfill({json:{provider}}));
   await page.route('**/api/auth/oauth/complete',route=>{
     delivered.push(route.request().postDataJSON());
     return route.fulfill({status:201,json:{ok:true,recoveryCode:'example-code',next:'/decks/?view=public'}});
@@ -1231,13 +1281,20 @@ test('first provider sign-up requests only the public name before recovery and r
   await page.goto('/account/?mode=oauth');
   await expect(page.getByRole('heading',{name:'Finish Sign Up'})).toBeVisible();
   await expect(page.locator('#signup').getByRole('link',{name:'Sign In',exact:true})).toHaveAttribute('href','/account/?mode=login');
-  await expect(page.locator('#credentials-form input')).toHaveCount(1);
+  await expect(page.locator('#credentials-form input')).toHaveCount(2);
+  await expect(agreement(page)).toHaveJSProperty('required',true);
+  await expect(agreement(page)).not.toBeChecked();
   await page.getByRole('textbox',{name:'Display Name'}).fill('Sample_Player');
-  await page.getByRole('button',{name:'Create my Account'}).click();
+  const create=page.getByRole('button',{name:'Create my Account'});
+  await create.click();
+  await expect(agreement(page)).toBeFocused();
+  expect(delivered).toEqual([]);
+  await agreement(page).check();
+  await create.click();
   await page.getByLabel('I saved my recovery code.').check();
   await page.getByRole('button',{name:'Continue'}).click();
   await expect(page).toHaveURL('/decks/?view=public');
-  expect(delivered).toEqual([{username:'Sample_Player'}]);
+  expect(delivered).toEqual([{username:'Sample_Player',acceptedTerms:true}]);
 });
 
 test('sign-in options respect setup and do not assume a provider succeeded after cancellation or expiry',async({page})=>{
@@ -1253,7 +1310,7 @@ test('sign-in options respect setup and do not assume a provider succeeded after
   await page.goto('/account/?mode=register#setup=example-setup');
   await expect(page.getByRole('textbox',{name:'Display Name'})).toBeVisible();
   await expect(page.locator('[data-provider]')).toHaveCount(0);
-  await page.getByRole('link',{name:'Sign In'}).click();
+  await page.locator('#signup').getByRole('link',{name:'Sign In',exact:true}).click();
   await expect(page).toHaveURL(/#setup=example-setup$/);
   await expect(page.getByLabel('Username or email')).toBeVisible();
 });
@@ -1460,6 +1517,48 @@ test('desktop bell opens a loaded dropdown, mobile opens the full inbox',async({
   await page.locator('#community-nav-alerts a[href$="#notifications"]').click();
   await expect(page.locator('#forum-content [data-notification]')).toBeVisible();
   await expect(panel).toHaveCount(0);
+});
+
+test('authors see who reacted to their topics and replies without a reaction picker',async({page})=>{
+  const actions=await forums(page);
+  const viewer={...topic,member_id:'reader-profile',author:'Reader'};
+  const like={member_id:'kai',author:'Kai',reaction:'like'};
+  const thanks={member_id:'jo',author:'Jo',reaction:'thanks'};
+  const readers={topic:[like,thanks],reply:[like]};
+  const received=people=>({reactors:people,reactions:people.map(p=>p.reaction),like_count:people.length});
+  await page.route('**/api/forum**',route=>{
+    const request=route.request(),q=new URL(request.url()).searchParams;
+    if(request.method()!=='GET')return route.fallback();
+    if(q.get('view')==='topic')return route.fulfill({json:{
+      categories:[category],topic:{...viewer,...received(readers.topic)},
+      replies:[{...viewer,id:8,...received(readers.reply)},{...viewer,id:9},{...topic,id:10}],
+      authenticated:true,myMemberId:viewer.member_id,postingOpen:true,canPost:true,replyAuthor:viewer
+    }});
+    if(q.get('view')==='reactions'){
+      const kind=q.get('kind'),people=readers[kind];
+      expect(q.get('id')).toBe(kind==='topic'?'15':'8');
+      return route.fulfill({json:{counts:{like:1,thanks:people.length-1},people,total:people.length,page:1,pages:1}});
+    }
+    return route.fallback();
+  });
+  await page.goto('/forums/#topic/15');
+  await expect(page.locator('#reply-10 [data-react]')).toBeEnabled();
+  await expect(page.locator('#reply-9 .post-reactions button')).toHaveCount(0);
+  for(const [selector,width,people] of [['#topic-15',800,readers.topic],['#reply-8',390,readers.reply]]){
+    await page.setViewportSize({width,height:900});
+    const post=page.locator(selector);
+    await expect(post.locator('[data-react]')).toHaveCount(0);
+    await expect(post.locator('[data-reactor]').first()).toBeVisible();
+    await expect(post.locator('[data-reactor]')).toHaveText(people.map(p=>p.author));
+    const summary=post.getByRole('button',{name:/See who reacted/});
+    await expect(summary).toHaveText(String(people.length));
+    await summary.click();
+    const list=page.getByRole('dialog',{name:'See who reacted to this'});
+    await expect(list.getByRole('listitem').locator('strong')).toHaveText(people.map(p=>p.author));
+    await page.keyboard.press('Escape');
+    await expect(summary).toBeFocused();
+  }
+  expect(actions.filter(a=>a.action==='react')).toEqual([]);
 });
 
 test('reaction counts open a filtered list and public member cards on posts and comments',async({page})=>{

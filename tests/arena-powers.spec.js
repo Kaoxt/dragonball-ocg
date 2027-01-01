@@ -35,6 +35,42 @@ async function selectVisibleCard(page,name) {
  await expect(option.getByRole('radio')).toBeChecked();
  await page.getByRole('button',{name:'Confirm Choice',exact:true}).click();
 }
+test('Cell Saiyan Mastery resolves in Prepare before showing the defender any draw choices',async({browser,baseURL})=>{
+ const run=await clients(browser,baseURL,g=>{
+  Object.assign(g,{format:'expanded',phase:'Draw',turn:0});
+  for(const p of g.players){
+   p.mastery=card('cell-130-saiyan-style-mastery');
+   p.zones.deck=Array.from({length:20},()=>card('saiyan-018-saiyan-arm-throw'));
+   p.zones.hand=[];
+  }
+ });
+ const [host,guest]=run.pages;
+ try {
+  await expect(host.locator('#power-response')).toContainText('Card 4');
+  await host.locator('.draw-order-actions').getByText('Draw 3').click();
+  await expect.poll(()=>run.game.phase).toBe('Planning');
+  for(const phase of ['Planning','Power Up','Declare']){
+   expect(run.game.phase).toBe(phase);
+   act(run.game,0,{type:'turnAction',combat:true,expectedVersion:run.game.version});
+  }
+  run.broadcast();
+  await host.getByRole('button',{name:'Use power',exact:true}).click();
+  await expect(guest.locator('#power-response')).toContainText('Before looking');
+  for(const page of run.pages){
+   await expect(page.locator('.phase-intent')).toHaveText('Prepare');
+   await expect(page.locator('.draw-order')).toHaveCount(0);
+  }
+  await guest.getByRole('button',{name:'Use power',exact:true}).click();
+  await expect(guest.locator('.draw-order button')).toHaveCount(6);
+  await expect(guest.locator('#power-response')).not.toContainText('Card 4');
+  await expect(host.locator('.draw-order')).toHaveCount(0);
+  expect(run.game.players[1].zones.hand).toHaveLength(2);
+  await guest.locator('.draw-order-actions').getByText('Draw 3').click();
+  await expect(host.locator('.phase-intent')).toHaveText('Attack');
+  expect(run.game.players[1].zones.hand).toHaveLength(5);
+  expect(run.errors).toEqual([]);
+ } finally {await run.close();}
+});
 test('Cell Black private choices survive reconnect without leaking the opposing hand',async({browser,baseURL})=>{
  const run=await clients(browser,baseURL,g=>{g.phase='Combat';g.combatActor=0;g.players[0].mastery=card('cell-129-black-style-mastery');g.players[0].zones.hand=[card('saiyan-006-red-lunge-punch')];g.players[1].zones.hand=[card('cell-001-blue-sliding-dodge'),card('frieza-p9-red-blocking-hand')];});
  const [host,guest]=run.pages;

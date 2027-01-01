@@ -39,6 +39,7 @@
    button.disabled=true;out.textContent='';
    try{
     const data=Object.fromEntries(new FormData(form));
+    if(form.elements.acceptedTerms)data.acceptedTerms=form.elements.acceptedTerms.checked;
     if(data.confirmPassword!==undefined&&data.confirmPassword!==data.password)throw Error('Passwords do not match.');
     if(protectedAction)window.DragonSecurity.validate();
     const r=await api(action,data);
@@ -130,6 +131,51 @@
    root.innerHTML='<section class="account-card"><p role="alert">Your sign-in could not be confirmed. Please start again.</p><a href="/account/">Sign In</a></section>';
   }
  }
+ function policyDialog(id,title,body){
+  return `<dialog id="${id}" class="signup-policy" aria-labelledby="${id}-title">
+   <header>
+    <h2 id="${id}-title">${title}</h2>
+    <button type="button" aria-label="Close"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+     <path d="M.9 .9 13.1 13.1M13.1 .9 .9 13.1" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    </svg></button>
+   </header>
+   <div class="policy-body" tabindex="0">${body}</div>
+  </dialog>`;
+ }
+ const privacyPolicy=`
+  <strong class="policy-name">Privacy Policy</strong>
+  <p>Last updated 1 January 2027</p>
+  <h3>1. Information We Collect</h3>
+  <p>When you use Dragon Ball OCG or create an account, we may collect the following information.</p>
+  <ul>
+   <li>Your username, display name, email address and any details you add to your profile.</li>
+   <li>Account settings, saved decks, game activity, posts, messages and uploads.</li>
+   <li>Your IP address, browser information, sign-in times and security checks.</li>
+   <li>Information you provide when you contact us.</li>
+  </ul>
+  <h3>2. How We Use Your Information</h3>
+  <p>We use this information to manage your account and provide the following services.</p>
+  <ul>
+   <li>Keep you signed in, save your preferences and protect your account.</li>
+   <li>Let you build decks, play in the Arena and participate in the forums.</li>
+   <li>Deliver messages and notifications, including email alerts you opt into.</li>
+   <li>Respond to support requests, moderate discussions and prevent spam.</li>
+  </ul>
+  <p>Your display name, public profile, forum posts and decks you publish can be seen by other visitors. Your account email address is private.</p>
+  <h3>3. Third-Party Services</h3>
+  <p>Cloudflare hosts Dragon Ball OCG and helps protect it against abuse. We use a session cookie to keep you signed in.</p>
+  <p>If you choose Google or Apple sign-in, we receive a verified email address when you register and store a hashed identifier to recognize your account on future visits.</p>
+  <ul>
+   <li><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a></li>
+   <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
+   <li><a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">Apple Privacy Policy</a></li>
+  </ul>
+  <h3>4. Contact</h3>
+  <p>If you have questions about this Privacy Policy or how we handle your personal information, contact us at <a href="mailto:support@dragonballocg.com">support@dragonballocg.com</a>.</p>
+  <h3 class="policy-parties">Third Parties</h3>
+  <h4>Dragon Ball OCG Spam Defense</h4>
+  <p>We limit repeated requests to prevent spam. When a security check is required during registration, sign-in or account recovery, we send your IP address and a verification token to Cloudflare Turnstile to help detect automated requests.</p>
+  <p><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Spam Defense Privacy Policy</a></p>`;
  function signUp(provider){
   const required='<span class="signup-required" aria-hidden="true">Required</span>';
   return `<section id="signup" class="account-card account-auth-card" aria-labelledby="signup-title">
@@ -161,13 +207,32 @@
      <small id="signup-match" aria-live="polite"></small>
     </div>`}
     <div id="registration-security"></div>
+    <div class="signup-agreement">
+     <input id="signup-agree" type="checkbox" name="acceptedTerms" aria-labelledby="signup-agreement-text" autocomplete="off" required>
+     <span id="signup-agreement-text"><label for="signup-agree">I agree to the</label>
+      <button type="button" aria-haspopup="dialog" aria-controls="signup-terms">Terms of Use</button> and
+      <button type="button" aria-haspopup="dialog" aria-controls="signup-privacy">Privacy Policy</button></span>
+     ${required}
+    </div>
     ${status}
     <div class="signup-actions"><button class="primary" type="submit">Create my Account</button></div>
    </form>
-  </section>`;
+  </section>
+  ${policyDialog('signup-terms','Registration Terms','<p>All purchases are subject to our License Terms and Conditions and Standards of Service.</p>')}
+  ${policyDialog('signup-privacy','Privacy Policy',privacyPolicy)}`;
  }
  function bindSignUp(form){
+  for(const trigger of form.querySelectorAll('.signup-agreement button')){
+   const dialog=document.getElementById(trigger.getAttribute('aria-controls'));
+   trigger.onclick=()=>{
+    dialog.showModal();
+    dialog.querySelector('.policy-body').scrollTop=0;
+   };
+   dialog.querySelector('button').onclick=()=>dialog.close();
+   dialog.onclose=()=>trigger.focus({preventScroll:true});
+  }
   const {password,confirmPassword}=form.elements;
+  if(!password)return;
   const meter=form.querySelector('#signup-meter');
   const strength=form.querySelector('#signup-strength');
   const match=form.querySelector('#signup-match');
@@ -219,7 +284,7 @@
    credentials();
   });
   const form=document.getElementById('credentials-form');
-  if(registering&&!provider)bindSignUp(form);
+  if(registering)bindSignUp(form);
   window.DragonSecurity.mount(form,mode);
   bind('credentials-form',provider?'oauth/complete':mode,async result=>{
    const destination=provider?returnPath(result.next||'/forums/'):next;

@@ -16,12 +16,12 @@ import { hash,previousLogin } from '../src/community/session.js';
 import { migrateKurtUsername, migrateKaoxtIdentity, grantKaoxtAdministrator, grantJarrettAdministrator } from '../src/community/account-migrations.js';
 import { recordTopicView } from '../src/community/topic-views.js';
 function storage(){const db=new DatabaseSync(':memory:');return {sql:{exec(query,...args){const p=db.prepare(query);let values;try{values=p.all(...args);}catch(e){throw e;}return {toArray:()=>values,[Symbol.iterator]:()=>values.values()};}},transactionSync(fn){db.exec('SAVEPOINT tx');try{const r=fn();db.exec('RELEASE tx');return r;}catch(e){db.exec('ROLLBACK TO tx; RELEASE tx');throw e;}}};}
-async function fixture(){const env={DB:database(storage()),OWNER_SETUP_HASH:hash('test-owner-code')};authSchema(env.DB);await forumDb(env);const cookies={};return {env,cookies,async auth(who,action,data,origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/auth/'+action,{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':who,Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await authRequest(request,env);const cookie=r.headers.get('set-cookie');if(cookie)cookies[who]=cookie.split(';')[0];return {status:r.status,data:await r.json(),cookie};},async forum(who,data,params={},origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/forum?'+new URLSearchParams(params),{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await(data?onRequestPost:onRequestGet)({env,request});return {status:r.status,data:await r.json()};},async register(who){const r=await this.auth(who,'register',{username:who,password:'My private password 123!'});assert.equal(r.status,201,JSON.stringify(r));return r;}};}
+async function fixture(){const env={DB:database(storage()),OWNER_SETUP_HASH:hash('test-owner-code')};authSchema(env.DB);await forumDb(env);const cookies={};return {env,cookies,async auth(who,action,data,origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/auth/'+action,{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':who,Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await authRequest(request,env);const cookie=r.headers.get('set-cookie');if(cookie)cookies[who]=cookie.split(';')[0];return {status:r.status,data:await r.json(),cookie};},async forum(who,data,params={},origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/forum?'+new URLSearchParams(params),{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await(data?onRequestPost:onRequestGet)({env,request});return {status:r.status,data:await r.json()};},async register(who){const r=await this.auth(who,'register',{username:who,password:'My private password 123!',acceptedTerms:true});assert.equal(r.status,201,JSON.stringify(r));return r;}};}
 const topic={action:'topic',categoryId:1,title:'My first Dragon Ball deck',body:'What do you think of this deck?'};
 test('a private, single-use verification code is required to opt into notification mail',async()=>{
   const f=await fixture(), sent=[];
   const login={username:'Alice',email:'alice@example.test',password:'An excellent passphrase'};
-  await f.auth('alice','register',login);
+  await f.auth('alice','register',{...login,acceptedTerms:true});
   await f.register('bob');
   const verify=(who,data)=>f.forum(who,{action:'notificationEmail',...data});
   const preferences=who=>f.forum(who,null,{view:'notificationPreferences'});
@@ -308,11 +308,25 @@ test('login rename does not affect other identities or take an occupied username
  assert.equal(migrateKurtUsername(other.env.DB),'not-applicable');
  assert.equal((await other.auth('kaoxt','session')).data.user.username,'kaoxt');
 });
+test('registration requires explicit terms acceptance without changing ordinary sign-in',async()=>{
+ const f=await fixture(),credentials={username:'alice',password:'Three tiny paper lanterns'};
+ for(const acceptedTerms of [undefined,false,null,'true','on',1,[true],{}]){
+  const attempt=await f.auth('alice','register',{...credentials,acceptedTerms});
+  assert.equal(attempt.status,400);
+  assert.match(attempt.data.error,/accept the terms/i);
+  assert.equal(attempt.cookie,null);
+ }
+ for(const table of ['auth_accounts','auth_sessions','forum_members']){
+  assert.equal(f.env.DB.prepare('SELECT count(*) n FROM '+table).first('n'),0);
+ }
+ assert.equal((await f.auth('alice','register',{...credentials,acceptedTerms:true})).status,201);
+ assert.equal((await f.auth('another-device','login',credentials)).status,200);
+});
 test('accounts: registration, secure cookie, login, no leaked password/recovery, logout',async()=>{
  const f=await fixture();const created=await f.register('alice');assert.match(created.data.recoveryCode,/^[a-f0-9]{64}$/);assert.match(created.cookie,/HttpOnly; SameSite=Lax/);assert.match(created.cookie,/Secure/);
  const self=await f.auth('alice','session');assert.equal(self.data.user.username,'alice');assert.equal(self.data.user.isAdmin,false);assert.ok(self.data.user.memberId);assert.doesNotMatch(JSON.stringify(self),/password|recovery_hash/);
  assert.equal((await f.auth('bob','login',{username:'alice',password:'bad'})).status,401);
- assert.equal((await f.auth('bob','register',{username:'ALICE',password:'My private password 123!'})).status,409);
+ assert.equal((await f.auth('bob','register',{username:'ALICE',password:'My private password 123!',acceptedTerms:true})).status,409);
  const stolen=f.cookies.alice;await f.auth('alice','logout',{});f.cookies.bob=stolen;assert.equal((await f.auth('bob','session')).data.user,null);
  assert.equal((await f.auth('alice','login',{username:'alice',password:'My private password 123!'})).status,200);
 });
@@ -370,8 +384,8 @@ test('owner access is token-protected, one-time, and not assigned to first signu
  assert.equal((await f.forum('alice',null,{view:'admin'})).status,200);
 });
 test('CSRF, validation, and persistent brute-force limits',async()=>{
- const f=await fixture();assert.equal((await f.auth('alice','register',{username:'alice',password:'My private password 123!'},'https://evil.test')).status,403);
- assert.equal((await f.auth('alice','register',{username:'alice',password:'short'})).status,400);
+ const f=await fixture();assert.equal((await f.auth('alice','register',{username:'alice',password:'My private password 123!',acceptedTerms:true},'https://evil.test')).status,403);
+ assert.equal((await f.auth('alice','register',{username:'alice',password:'short',acceptedTerms:true})).status,400);
  for(let i=0;i<10;i++)assert.equal((await f.auth('attacker','login',{username:'missing',password:'wrong'})).status,401);
  assert.equal((await f.auth('attacker','login',{username:'missing',password:'wrong'})).status,429);
 });
@@ -732,7 +746,7 @@ test('Turnstile registration: config privacy, fail-closed verification, hostname
  const f=await fixture();
  assert.deepEqual((await f.auth('guest','config')).data.turnstile,{required:false,ready:false,siteKey:''});
  f.env.TURNSTILE_SITE_KEY='public-site-key';
- const registration={username:'protected',password:'A private registration password'};
+ const registration={username:'protected',password:'A private registration password',acceptedTerms:true};
  assert.equal((await f.auth('partial','register',registration)).status,503);
  f.env.TURNSTILE_SECRET_KEY='private-server-key';
  const config=await f.auth('guest','config');assert.deepEqual(config.data.turnstile,{required:true,ready:true,siteKey:'public-site-key'});assert.doesNotMatch(JSON.stringify(config),/private-server-key/);
@@ -745,6 +759,9 @@ test('Turnstile registration: config privacy, fail-closed verification, hostname
  assert.equal((await f.auth('missing','register',registration)).status,400);
  assert.equal((await f.auth('oversize','register',{...registration,'cf-turnstile-response':'a'.repeat(2049)})).status,400);assert.equal(calls,0);
  const verified={...registration,'cf-turnstile-response':'challenge-token'};
+ const declined=await f.auth('declined','register',{...verified,acceptedTerms:false});
+ assert.match(declined.data.error,/accept the terms/i);
+ assert.equal(calls,0);
  result={success:false,'error-codes':['timeout-or-duplicate']};assert.equal((await f.auth('invalid','register',verified)).status,400);
  result={success:true,hostname:'evil.test',action:'register'};assert.equal((await f.auth('wronghost','register',verified)).status,400);
  result={success:true,hostname:'dragonball.test',action:'login'};assert.equal((await f.auth('wrongaction','register',verified)).status,400);
@@ -3956,7 +3973,7 @@ test('sign-up keeps email private and preserves account and recovery credentials
  const migrated=db.prepare("SELECT * FROM auth_accounts WHERE username='existing'").first();
  assert.deepEqual({...migrated},{...oldAccount,email:null});
  assert.equal((await f.auth('existing','session')).data.user.id,oldAccount.id);
- const registration={username:'Test_Player',email:'Player+signup@Example.test',password:'Three tiny paper lanterns'};
+ const registration={username:'Test_Player',email:'Player+signup@Example.test',password:'Three tiny paper lanterns',acceptedTerms:true};
  const created=await f.auth('new','register',registration);
  assert.equal(created.status,201);
  assert.ok(created.data.recoveryCode);
@@ -3983,7 +4000,7 @@ test('sign-up keeps email private and preserves account and recovery credentials
 
 test('sign-up validates supplied addresses and matching passwords before writing account data',async()=>{
  const f=await fixture();
- const registration={username:'Test_Player',password:'Three tiny paper lanterns'};
+ const registration={username:'Test_Player',password:'Three tiny paper lanterns',acceptedTerms:true};
  for(const [i,email] of [null,13,[],['user@example.test'],'','invalid','dot..dot@example.test','bad@domain','user@a..test',
   'user@-a.test','name@example.test\n','a'.repeat(65)+'@example.test','name@'+'a'.repeat(64)+'.test'].entries()){
   const response=await f.auth('invalid'+i,'register',{...registration,email});

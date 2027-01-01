@@ -218,23 +218,24 @@
   }
   const myReaction=post=>post.reaction ?? (post.liked?'like':null);
   function reactionContent(post,d,kind){
-    const own=d.myMemberId===post.member_id;
-    const blocked=!d.authenticated?'Sign in to react':own?'You cannot react to your own post':
-      !d.canPost||post.hidden||d.topic.hidden?'Reactions unavailable':'';
     const selected=myReaction(post);
-    const label=blocked||(selected?'Change reaction ('+reactions[selected][0]+')':'React to this post');
     const badges=Object.keys(reactions).filter(key=>post.reactions?.includes(key)||selected===key);
     const count=post.like_count||badges.length;
     const preview=(post.reactors||[]).map(person=>
       `<button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">${esc(person.author)}</button>`
     ).join(', ');
     const summary=badges.map(key=>reactions[key][0]).join(', ');
-    return `
+    const received=`
       ${preview?`<span class="reaction-people">${preview}${count>post.reactors.length?' and others':''}</span>`:''}
-      ${summary?`<button type="button" class="reaction-summary" data-breakdown="${badges.length===1?badges[0]:''}" aria-haspopup="dialog"
+      ${summary?`<button type="button" class="reaction-summary" data-kind="${kind}" data-id="${post.id}" data-breakdown="${badges.length===1?badges[0]:''}" aria-haspopup="dialog"
         aria-label="See who reacted to this (${count}): ${summary}" title="See who reacted to this">
         <span class="reaction-pill"><span class="reaction-badges">${badges.map(reactionIcon).join('')}</span>${count}</span>
-      </button>`:''}
+      </button>`:''}`;
+    if(d.myMemberId&&d.myMemberId===post.member_id)return received;
+    const blocked=!d.authenticated?'Sign in to react':
+      !d.canPost||post.hidden||d.topic.hidden?'Reactions unavailable':'';
+    const label=blocked||(selected?'Change reaction ('+reactions[selected][0]+')':'React to this post');
+    return received+`
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
         <svg class="reaction-ball" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
           <circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/>
@@ -355,8 +356,7 @@
           const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-details');
           if(!detail.isConnected||document.querySelector('dialog[open]'))return;
           if(detail.dataset.reactor)return showReactorProfile(detail.dataset.reactor,detail);
-          const {react,id}=group.querySelector('[data-react]').dataset;
-          showReactionList(detail,react,id,reactions,reactionIcon);
+          showReactionList(detail,detail.dataset.kind,detail.dataset.id,reactions,reactionIcon);
         }catch{
           $('forum-error').textContent='Could not open reactions. Please try again.';
           $('forum-error').focus();

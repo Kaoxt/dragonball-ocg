@@ -1,4 +1,4 @@
-import {renderDrawOrder} from './arena-draw-order.js?v=20261228-regional-deck';
+import {renderDrawOrder} from './arena-draw-order.js?v=20270101-cell-prepare';
 import {isLandscapeCard} from './cards/card-view.js';
 const $ = id => document.getElementById(id);
 export function setupTablePowerChoices(send, switchSeat, imageFor) {
@@ -109,7 +109,7 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
         values
       });
     if (power.drawOrder) {
-      renderDrawOrder(panel,options,answer,imageFor);
+      renderDrawOrder(panel,options,answer,imageFor,power.setupSaiyan);
       return;
     }
     if (ownDiscard) {
