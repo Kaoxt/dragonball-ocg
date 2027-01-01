@@ -109,6 +109,37 @@ for(const width of [320,390,768,800,820,821,960,1280,1440])test(`Arena, Circuit 
  }
 });
 
+for(const width of [390,1281,1600])test(`Cards and Decks share a solid red line and tab at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await account(page);
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
+ async function decal(selector){
+  const panel=page.locator(selector);
+  await expect(panel).toBeVisible();
+  return panel.evaluate(el=>{
+   const style=getComputedStyle(el,'::after');
+   return {color:style.backgroundColor,image:style.backgroundImage,shape:style.clipPath,
+    height:parseFloat(style.height),fullWidth:Math.abs(parseFloat(style.width)-el.getBoundingClientRect().width)<.1};
+  });
+ }
+ await page.goto('/cards/');
+ const red=await decal('#card-tools');
+ expect(red.color).toBe('rgb(215, 16, 54)');
+ expect(red.image).toBe('none');
+ expect(red.fullWidth).toBe(true);
+ expect(red.height).toBeCloseTo(Math.max(8,width/100),1);
+ // Four corners for the line and four for the attached trapezoid, with no cutouts.
+ expect(red.shape).toMatch(/^polygon\(/);
+ expect(red.shape.split(',')).toHaveLength(8);
+ await page.goto('/decks/?view=public');
+ expect(await decal('.directory-toolbar')).toEqual(red);
+ await page.goto('/decks/?view=builder');
+ await page.locator('#builder-view').waitFor();
+ expect(await decal('.builder-topbar')).toEqual(red);
+ if(await page.locator('#cards-tab').isVisible())await page.locator('#cards-tab').click();
+ expect(await decal('.search-tools')).toEqual(red);
+});
+
 for(const width of [390,800,1280])test(`Cards and Public Decks use one red field edge at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));

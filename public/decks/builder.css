@@ -28,13 +28,9 @@
 /* Keep the tools outside the angled faces so the popovers are never clipped. */
 #deck-workspace #builder-view .builder-topbar {
   display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;position:relative;
-  gap:18px;padding:14px 18px 17px;margin:0;border:1px solid #393b42;border-top:4px solid var(--builder-red);
+  gap:18px;padding:18px 18px 17px;margin:0;border:1px solid #393b42;border-top:0;
   background:linear-gradient(109deg,#27293025,#11121659),repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 6px),#17191d;
   box-shadow:0 9px 16px #0002;
-}
-#builder-view .builder-topbar::after {
-  content:"";position:absolute;top:0;right:19px;height:5px;width:60px;background:var(--builder-red);
-  clip-path:polygon(0 0,64% 0,59% 100%,9% 100%,0 0,70% 0,78% 0,74% 100%,66% 100%,70% 0,84% 0,100% 0,92% 100%,80% 100%,84% 0);
 }
 #builder-view .builder-identity {align-items:center;gap:15px}
 #deck-workspace #builder-view #choose-cover {
@@ -119,7 +115,7 @@
   #deck-workspace #builder-view .builder-toolbar summary>svg:first-child {display:none}
 }
 @media(max-width:770px){
-  #deck-workspace #builder-view .builder-topbar {grid-template-columns:minmax(0,1fr);padding:12px 14px 15px;gap:14px}
+  #deck-workspace #builder-view .builder-topbar {grid-template-columns:minmax(0,1fr);padding:16px 14px 15px;gap:14px}
   #deck-workspace #builder-view #choose-cover {flex-basis:76px}
   #builder-view .builder-settings {padding-top:0;border:0;gap:12px}
   #builder-view .builder-settings label:nth-child(n) {display:block;font-size:13px}

@@ -66,6 +66,17 @@
     --forum-row-gloss: radial-gradient(ellipse at 90% 100%, rgb(255 255 255 / 16%), transparent 60%);
     --heading-art-height:clamp(38.4px,5.96vw,74px);
   }
+  /* Cards and Decks use one solid shape so the tab meets the line at any zoom. */
+  #card-tools::after, #public-gallery .directory-toolbar::after,
+  #builder-view :is(.builder-topbar, .search-tools)::after {
+    --unit:clamp(.5px,.0625vw,1px);
+    content:"";position:absolute;inset:0 -1px auto;pointer-events:none;
+    height:calc(16 * var(--unit));background:#d71036;
+    clip-path:polygon(0 0, 100% 0,
+      calc(100% - 2 * var(--unit)) 37.5%, calc(100% - 30 * var(--unit)) 37.5%,
+      calc(100% - 40 * var(--unit)) 100%, calc(100% - 88 * var(--unit)) 100%,
+      calc(100% - 98 * var(--unit)) 37.5%, calc(2 * var(--unit)) 37.5%);
+  }
   html[data-site-variant=v3] body .site-header {
     --nav-wordmark-height:19px;
     width:100%; max-width:none; margin:0 auto; border-radius:0;

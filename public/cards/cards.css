@@ -200,7 +200,6 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
  color:#fff;border:1px solid #3a3b40;border-top:0;box-shadow:0 8px 22px #0004;font-family:var(--ui)
 }
 #card-tools::before{position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 4px,#ffffff0c 4px 6px);mask-image:linear-gradient(110deg,#000,transparent 17%,transparent 75%,#000)}
-#card-tools::after{content:"";position:absolute;inset:0 -1px auto;height:9px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 4px,calc(100% - 23px) 4px,calc(100% - 28px) 100%,calc(100% - 34px) 100%,calc(100% - 31px) 4px,calc(100% - 35px) 4px,calc(100% - 38px) 100%,calc(100% - 44px) 100%,calc(100% - 41px) 4px,calc(100% - 45px) 4px,calc(100% - 48px) 100%,calc(100% - 77px) 100%,calc(100% - 82px) 4px,0 4px)}
 #card-tools :is(button,details,summary,form,label,select,input){min-width:0;min-height:0;max-width:none;width:auto;height:auto;margin:0;padding:0;border:0;box-shadow:none;background:none;color:inherit;font:inherit;text-transform:none;letter-spacing:normal;border-radius:0;text-shadow:none;clip-path:none}
 #card-tools :is(button,summary,select){cursor:pointer}
 #card-tools summary{display:flex;align-items:center;list-style:none}
