@@ -4,7 +4,7 @@ const category={id:1,name:'General Discussion',section_id:1};
 const topic={id:15,category_id:1,category_name:category.name,member_id:'player',author:'Player',
   title:'Card play & deck ideas',body:'Example body',created_at:'2026-12-30T12:00:00Z'};
 
-async function forums(page,{path='#list?category=1',notifications=[],pinned=false,followerCount=0,followers,guest=false}={}){
+async function forums(page,{path='#list?category=1',notifications=[],pinned=false,followerCount=0,followers,guest=false,replies=[]}={}){
   const unreadCount=()=>notifications.filter(n=>!n.readAt).length;
   const defaults={frequency:'weekly',publicly:false};
   const states={follow:{...defaults,follower_count:followerCount},categoryFollow:{...defaults,follower_count:followerCount}};
@@ -45,7 +45,7 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
     if(query.get('view')==='followPreferences')return route.fulfill({json:defaults});
     if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
-      sections:[{id:1,name:'Community'}],categories:[category],topics:[{...topic,pinned}],replies:[],
+      sections:[{id:1,name:'Community'}],categories:[category],topics:[{...topic,pinned}],replies,
       topic:{...topic,pinned,...states.follow},nextUnreadTopicId:17,categoryFollow:states.categoryFollow,
       authenticated:!guest,postingOpen:true,canPost:!guest,replyAuthor:topic
     }});
@@ -123,6 +123,29 @@ test('desktop topics align the pin with the title and keep both action groups on
     expect(Math.abs(middle(reply)-middle(start))).toBeLessThan(2);
     expect(Math.abs(reply.x+reply.width-author.x-author.width)).toBeLessThan(5);
   }
+});
+
+test('topic and reply dates align with the post text while the menu stays on the right',async({page})=>{
+  const reply={...topic,id:16,author:'Player with a longer display name',body:'A reply'};
+  await forums(page,{path:'#topic/15',replies:[reply]});
+  const posts=page.locator('.forum-post');
+  await expect(posts).toHaveCount(2);
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [701,800,1280]){
+    await page.setViewportSize({width,height:1000});
+    for(const post of await posts.all()){
+      const [name,date,body,menu,bar]=await Promise.all([
+        '.forum-post-bar-author','.forum-post-date','.forum-post-main>.forum-rich',
+        '.forum-post-actions summary','.forum-post-bar'
+      ].map(selector=>post.locator(selector).boundingBox()));
+      expect(date.x).toBeCloseTo(body.x,1);
+      expect(name.x+name.width).toBeLessThan(date.x);
+      expect(bar.x+bar.width-menu.x-menu.width).toBeLessThan(24);
+    }
+  }
+  const last=posts.last();
+  await last.locator('.forum-post-actions summary').click();
+  await expect(last.locator('[data-share="reply"]')).toBeVisible();
 });
 
 test.describe('compact forum controls',()=>{
