@@ -229,6 +229,34 @@ async function issueBoard(page,admin=true){
  });
 }
 
+async function expectTabsToFit(tabs){
+ await tabs.evaluate(()=>document.fonts.ready);
+ expect(await tabs.evaluate(nav=>nav.scrollWidth<=nav.clientWidth && document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(await tabs.locator('a').evaluateAll(links=>links.every(el=>{
+  const label=document.createRange();
+  label.selectNodeContents(el);
+  return label.getBoundingClientRect().width<=el.clientWidth;
+ }))).toBe(true);
+}
+
+test('Settings tabs fit and every overview chevron matches its link',async({page})=>{
+ const user={id:'test-account',username:'tester',displayName:'Tester',memberId:'test-member',isAdmin:true};
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+ await page.goto('/account/');
+ const tabs=page.getByRole('navigation',{name:'Account settings'});
+ const shortcuts=page.locator('.settings-shortcuts a');
+ await expect(tabs.getByRole('link')).toHaveCount(5);
+ await expect(shortcuts).toHaveCount(5);
+ for(const width of [320,390,800,1280]){
+  await page.setViewportSize({width,height:844});
+  await expectTabsToFit(tabs);
+  expect(await shortcuts.evaluateAll(links=>links.every(link=>{
+   const arrow=getComputedStyle(link.querySelector('svg:last-child'));
+   return arrow.stroke===getComputedStyle(link).color;
+  }))).toBe(true);
+ }
+});
+
 test('Admin dashboard links to Forum AdminCP and keeps upload drafts across tabs',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'test-account',displayName:'Administrator',isAdmin:true}}}));
@@ -236,27 +264,27 @@ test('Admin dashboard links to Forum AdminCP and keeps upload drafts across tabs
  await page.route('**/api/admin/uploads',route=>{requests++;return route.fulfill({json:{storageReady:true,files:[]}});});
  await page.goto('/admin/');
  const current=page.locator('.admin-tabs [aria-current=page]');
+ const tabs=page.getByRole('navigation',{name:'Admin tools'});
+ const shortcuts=page.locator('.admincp-shortcuts a');
+ await expect(shortcuts).toHaveCount(6);
  for(const width of [390,320,800,1280]){
   await page.setViewportSize({width,height:844});
   await expect(current).toHaveId('dashboard-tab');
-  await page.evaluate(()=>document.fonts.ready);
+  await expectTabsToFit(tabs);
   const face=await current.evaluate(el=>{
    const style=getComputedStyle(el,'::before');
    return {fill:style.backgroundColor,transform:style.transform};
   });
   expect(face.fill).toBe('rgb(85, 91, 100)');
   expect(face.transform).toMatch(/^matrix\(1, 0, -/);
-  expect(await page.locator('.admin-tabs a').evaluateAll(links=>links.every(el=>{
-   const label=document.createRange();
-   label.selectNodeContents(el);
-   return label.getBoundingClientRect().width<=el.clientWidth;
+  expect(await shortcuts.evaluateAll(links=>links.every(link=>{
+   const arrow=getComputedStyle(link,'::after'),color=getComputedStyle(link).color;
+   return arrow.borderTopColor===color&&arrow.borderRightColor===color;
   }))).toBe(true);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.setViewportSize({width:390,height:844});
  const heading=page.getByRole('heading',{level:1,name:'Admin',exact:true});
  await expect(heading.locator('img')).toHaveAttribute('src','/assets/news/alternate/headings/admin.svg');
- const tabs=page.getByRole('navigation',{name:'Admin tools'});
  await expect(tabs.getByRole('link')).toHaveText(['Dashboard','Forum AdminCP','File uploads']);
  const dashboard=page.locator('#dashboard');
  await expect(dashboard.getByRole('heading',{name:'Overview'})).toBeVisible();

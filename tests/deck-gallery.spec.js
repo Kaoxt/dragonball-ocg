@@ -702,11 +702,14 @@ test('account keeps card view and profile without loading a second deck library'
  const view=page.getByRole('radiogroup',{name:'Card view'});
  const inactive=nav.getByRole('link',{name:'Overview',exact:true});
  const selected=nav.getByRole('link',{name:'Card view',exact:true});
- await expect(selected).toHaveCSS('color','rgb(255, 75, 100)');
+ await expect(selected).toHaveCSS('color','rgb(255, 255, 255)');
  await inactive.hover();
  await expect(inactive).toHaveCSS('color',await selected.evaluate(el=>getComputedStyle(el).color));
  await expect(inactive).toHaveCSS('box-shadow','none');
- await expect(selected).not.toHaveCSS('box-shadow','none');
+ await expect(selected).toHaveCSS('box-shadow','none');
+ const face=link=>link.evaluate(el=>getComputedStyle(el,'::before').backgroundColor);
+ expect(await face(selected)).toBe('rgb(85, 91, 100)');
+ expect(await face(inactive)).toBe('rgb(55, 59, 67)');
  const classic=view.getByRole('radio',{name:'Original Template',exact:true});
  const v3=view.getByRole('radio',{name:'Dragon Ball OCG Template',exact:true});
  await expect(view.getByRole('radio')).toHaveCount(2);

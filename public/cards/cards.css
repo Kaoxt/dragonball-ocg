@@ -174,14 +174,16 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
  .set-tile p{font-size:12px}
 }
 
-/* Cards heading, live total and set logo */
+/* The page heading reserves its right side for the set logo. */
 body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-serif}
 #cards-page .database-intro{gap:20px;height:var(--heading-art-height);padding:0;margin-bottom:calc(var(--section-top) - 4px)}
 #cards-page #cards-page-title{align-self:flex-start;margin:0;flex-shrink:0}
 #cards-page .collection-brand{flex-basis:228px}
 #cards-page .collection-brand img{width:100%;height:auto;max-height:100%;max-width:100%}
-#cards-page .card-total{order:1;margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;margin-top:9px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
+#cards-page .card-total{margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
 #cards-page #card-count{font:700 26px/1 'Barlow Condensed',sans-serif;color:white;font-variant-numeric:tabular-nums}
+.set-directory-heading .browse-all-cards{order:1}
+.set-directory-heading .card-total{padding-right:16px;border-right:1px solid #ffffff38;margin-right:4px}
 /* Keep the full page range announced on pagination. */
 #cards-page :is(.visually-hidden,.results-bar){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
 #cards-page .cards-breadcrumbs{display:flex;align-items:center;gap:12px;margin:0 0 19px;color:#c3c6cf;font:600 16px/1.2 var(--ui)}
@@ -189,7 +191,6 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
 #cards-page .cards-breadcrumbs a:hover{text-decoration:underline}
 #cards-page .cards-breadcrumbs svg{margin-left:-5px}
 #cards-page #breadcrumb-current{color:white;overflow-wrap:anywhere}
-#cards-page .cards-breadcrumbs .card-total{margin-top:0}
 
 /* The search and sort fields sit together. The two angled controls form a second pair. */
 #card-tools{
@@ -351,7 +352,8 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
 @media(max-width:650px){
  #cards-page .database-intro{gap:10px}
  #cards-page .collection-brand{flex-basis:min(30vw,146px)}
- #cards-page .card-total{gap:4px;font-size:12px;margin-top:5px}
+ #cards-page .card-total{gap:4px;font-size:12px}
+ .set-directory-heading .card-total{padding-right:10px;margin-right:2px}
  #cards-page #card-count{font-size:19px}
  #cards-page .cards-breadcrumbs{font-size:14px;margin-bottom:14px;gap:9px}
  #card-tools{--toggle:138px;--arrow:43px;--slope:10deg;--pad:14px;margin-bottom:21px}
@@ -393,6 +395,12 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
  #card-tools .choices .ink{font-size:11.65px}
  #card-tools .chip{padding-inline:8px;gap:4px}
  #cards-page .card-total{font-size:11px}
+}
+@media(max-width:420px){
+ .set-directory-heading:has(.browse-all-cards){display:grid;grid-template-columns:1fr auto;gap:0 8px}
+ .set-directory-heading h2{grid-row:span 2}
+ .set-directory-heading .card-total{padding:0;border:0;margin-right:0}
+ .set-directory-heading .browse-all-cards{min-height:28px;justify-self:end}
 }
 @media(max-width:380px){
  #card-tools{--toggle:106px;--arrow:35px;--pad:10px}

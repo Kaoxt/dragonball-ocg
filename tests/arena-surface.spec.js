@@ -67,7 +67,7 @@ async function expectRulesShortcut(menu){
   await expect(menu.getByRole('link',{name:'Mailbox',exact:true})).toHaveCount(0);
 }
 
-for(const width of [360,1440])test(`Arena account menu opens Settings with underlined tabs at ${width}px`,async({page})=>{
+for(const width of [360,1440])test(`Arena account menu opens Settings with angled tabs at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
   const user={id:'member',username:'reader',displayName:'Reader',memberId:'reader-profile',cardView:'v3'};
@@ -103,7 +103,9 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
     if(id!=='overview')await nav.getByRole('link',{name:label,exact:true}).click();
     const current=nav.locator('[aria-current=page]');
     await expect(current).toHaveText(label);
-    await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
+    await expect(current).toHaveCSS('box-shadow','none');
+    const face=await current.evaluate(el=>getComputedStyle(el,'::before').backgroundColor);
+    expect(face).toBe('rgb(85, 91, 100)');
     await expect(page.locator('#'+id)).toBeVisible();
     await expect(page.locator('#'+id)).toHaveCSS('animation-name','community-panel-enter');
     expect(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth)).toBe(true);

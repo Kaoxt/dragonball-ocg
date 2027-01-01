@@ -27,6 +27,8 @@ function browser(path='/cards/',navigatorOverrides={}) {
     focus(){this.focused=true;} select(){this.selected=true;} scrollIntoView(){}
   }
   const elements=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(match=>[match[1],new Element()]));
+  const directoryHeading=new Element();
+  elements['set-grid'].querySelector=selector=>selector==='.set-directory-heading'?directoryHeading:null;
   for(const key of ['set','subset','type','style','series','rarity']){elements[key].tagName='select';elements[key].options=[{value:''}];}
   elements.sort.options=[{value:'number'},{value:'name'}];elements.sort.value='number';
   elements.filters.reset=()=>{for(const key of ['set','subset','type','style','series','rarity'])elements[key].value='';};
@@ -399,6 +401,9 @@ test('Cards opens the set directory without fetching a card results grid',()=>{
  assert.equal(b.elements['card-browser'].hidden,true);
  assert.equal(b.location.pathname,'/cards/');
  assert.equal(b.document.title,'Card sets | Dragon Ball OCG');
+ assert.ok(b.elements['set-grid'].querySelector('.set-directory-heading').children.includes(b.elements['card-total']));
+ assert.equal(b.elements['card-count'].textContent,catalog.length.toLocaleString('en-US'));
+ assert.equal(b.elements['cards-heading'].children.length,0);
  const markup=b.elements['set-grid'].innerHTML;
  for(const set of browserSets(catalog))assert.equal(markup.includes(`href="${set.path}"`),set.directoryReady !== false,set.name);
  for(const slug of ['saiyan-saga','frieza-saga','trunks-saga'])assert.ok(markup.includes(`${slug}-cover.webp`));
@@ -784,7 +789,8 @@ test('Rarity, type and direction survive pagination, card details and removal fr
  assert.equal(el['filter-count'].textContent,'2');
  b.click(el['filter-chips'].children.find(chip=>chip['aria-label']==='Remove Trunks Saga'));
  assert.equal(b.location.pathname,'/cards/all/');
- assert.ok(el['cards-heading'].children.includes(el['card-total']));
+ assert.ok(el['cards-breadcrumbs'].children.includes(el['card-total']));
+ assert.equal(el['cards-heading'].children.length,0);
  assert.equal(el.series.value,'');
  b.click(pageLink(b,2));
  assert.equal(b.location.search,'?rarity=Rare&order=desc&page=2');
