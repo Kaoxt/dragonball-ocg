@@ -15,18 +15,12 @@
 .signed-in {margin:0;max-width:46%;text-align:right;font-size:13px;overflow-wrap:anywhere}
 .signed-in strong {display:block;color:white;font-size:16px}
 
-/* The shared More News theme supplies the tab bar, lettering and active underline. */
-.admin-tabs {display:flex;margin-bottom:var(--admin-gap)}
-.admin-tabs a {display:grid;place-items:center;flex:1 1 auto;min-width:0;text-align:center;text-decoration:none}
-@media (max-width:799px) {
-  .admin-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-  .admin-tabs a {grid-column:span 2}
-  .admin-tabs a:nth-child(-n+2) {grid-column:span 3}
-  html[data-site-variant=v3] #admin-tools .admin-tabs a:nth-child(-n+2) {font-size:clamp(15px,3.72vw,1.15rem);white-space:normal;padding:5px}
-  html[data-site-variant=v3] body #admin-tools .admin-tabs a:nth-child(n+3) {
-    font-size:clamp(12px,3.45vw,16px);min-height:44px;white-space:normal;
-    background:#121316;padding:4px 2px;
-  }
+.admin-tabs {
+  display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;padding-inline:6px;
+  margin-bottom:var(--admin-gap);
+}
+@media (max-width:680px) {
+  .admin-tabs {--tab-size:clamp(12px,3.75vw,17px);gap:4.5px;padding-inline:5.5px}
 }
 
 .admin-panel {padding:var(--admin-pad);margin-bottom:var(--admin-gap)}

@@ -1,5 +1,9 @@
 /* Current site theme over the shared base surfaces. */
 @font-face {
+  font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;
+  src:url('/assets/fonts/barlow-condensed-semibold.woff2') format('woff2');
+}
+@font-face {
   font-family:"M PLUS 1 Heading";font-style:normal;font-weight:900;font-display:swap;
   src:url('/assets/fonts/mplus-1-black.woff2') format('woff2');
 }
@@ -66,9 +70,9 @@
     --forum-row-gloss: radial-gradient(ellipse at 90% 100%, rgb(255 255 255 / 16%), transparent 60%);
     --heading-art-height:clamp(38.4px,5.96vw,74px);
   }
-  /* Cards and Decks use one solid shape so the tab meets the line at any zoom. */
+  /* Use one solid shape so the tab meets the line at any zoom. */
   #card-tools::after, #public-gallery .directory-toolbar::after,
-  #builder-view :is(.builder-topbar, .search-tools)::after {
+  #builder-view :is(.builder-topbar, .search-tools)::after, #mail-app .mail-topbar::after {
     --unit:clamp(.5px,.0625vw,1px);
     content:"";position:absolute;inset:0 -1px auto;pointer-events:none;
     height:calc(16 * var(--unit));background:#d71036;
@@ -890,6 +894,27 @@
   html[data-site-variant=v3] .home-page .news-archive :is(button,a,#news-results):focus-visible {
     outline:2px solid white;outline-offset:-2px;
   }
+  /* Keep the angled faces separate from the label and rectangular tap target. */
+  html[data-site-variant=v3] :is(.admin-main #admin-tools>.admin-tabs,#mail-app #mail-folders) {
+    background:none;border:0;box-shadow:none;
+    & > :is(a,button) {
+      display:flex;align-items:center;justify-content:center;gap:6px;
+      position:relative;isolation:isolate;box-sizing:border-box;min-width:0;min-height:50px;
+      padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:none;color:#e3e5eb;
+      font:600 var(--tab-size,18px)/1 "Barlow Condensed",sans-serif;letter-spacing:.42px;
+      white-space:nowrap;text-decoration:none;text-transform:uppercase;cursor:pointer;
+      &::before {
+        content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:1px;
+        transform:skewX(-13.5deg);background:linear-gradient(161deg,#2c2f37,#24262d 94%);border:1px solid #41444f;
+      }
+      &:is([aria-current=page],:hover) {color:#fff}
+      &:not([aria-current=page]):hover::before {background:#373b43;border-color:#636872}
+      &[aria-current=page]::before {background:#555b64;border-color:#858b94}
+      &:focus-visible {outline:2px solid white;outline-offset:-3px}
+      @media(max-width:680px) {min-height:46px;letter-spacing:.32px}
+      @media(forced-colors:active) {&[aria-current=page]::before {border:3px solid Highlight}}
+    }
+  }
   .latest-archive-grid {display:grid;gap:12px;margin:clamp(12px,1.5vw,20px) 0 0}
   .archive-row {
     position:relative;display:grid;grid-template-columns:clamp(100px,30vw,232px) minmax(0,1fr);
@@ -1122,7 +1147,8 @@
 
  /* Skew only the painted face, keeping the text, icons and touch area straight. */
  html:root[data-site-variant=v3] body.community-page .forum-shell :is(#forum-content,#forum-page-actions)
- :is(#new-topic,.forum-create-link,.forum-reply-shortcut):not([hidden],:disabled) {
+ :is(#new-topic,.forum-create-link,.forum-reply-shortcut):not([hidden],:disabled),
+ html:root[data-site-variant=v3] #mail-app #compose-mail:not([hidden]) {
   position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;
   padding-inline:23px;background:transparent;color:#fff;text-decoration:none;
   &::before,&::after {
@@ -1141,7 +1167,8 @@
   @media(max-width:359px) {
    #forum-page-actions & {padding-inline:15px;gap:6px;font-size:14px;white-space:nowrap}
   }
-  &:hover {filter:brightness(1.14)}
+  &:disabled {cursor:not-allowed;filter:grayscale(1);opacity:.65}
+  &:hover:not(:disabled) {filter:brightness(1.14)}
   &:focus-visible {outline:2px solid white;outline-offset:2px}
  }
 }
