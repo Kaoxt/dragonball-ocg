@@ -1,4 +1,4 @@
-import {formattingTools} from './editor-tools.js?v=20261231-shared-editor';
+import {formattingTools} from './editor-tools.js?v=20270101-insert-image';
 
 export function createEditor(window, tools = formattingTools) {
   const {document, setTimeout, clearTimeout} = window;
@@ -8,6 +8,7 @@ export function createEditor(window, tools = formattingTools) {
     Insert: '<path fill-rule="evenodd" fill="currentColor" stroke="none" d="M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22Zm-1 5v5H6v2h5v5h2v-5h5v-2h-5V6Z"/>',
     'Font size': '<path d="M2 7V4h12v3m-6-3v16m-3 0h6m8-16v16m-3-13 3-3 3 3m-6 10 3 3 3-3"/>',
     'Text color': '<path d="M1 15 6 3l5 12m-8-4h6M1 19h10M12 10l5-5 5 5-5 5-5-5Zm2-8 5 5"/><path fill="currentColor" d="M21 15q-4 6 0 6t0-6Z"/>',
+    'Insert image': '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/>',
     Emoji: '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 9v1m7-1v1M8 14q4 5 8 0"/>',
     'Clear formatting': '<path d="M4 7V4h14v3m-7-3-4 16m-3 0h6M2 2l20 20"/>',
     'More formatting': '<path stroke-width="4" d="M4 12h.1m7.9 0h.1m7.9 0h.1"/>',
@@ -146,7 +147,8 @@ export function createEditor(window, tools = formattingTools) {
   function attachImages(input, editor, bar, composer) {
     const picker = document.createElement('input');
     picker.type = 'file'; picker.accept = 'image/jpeg,image/png,image/webp'; picker.hidden = true;
-    picker.setAttribute('aria-label', 'Choose an image');
+    let insertion;
+    const choose = range => { insertion = range; picker.click(); };
     const status = document.createElement('p');
     status.className = 'forum-editor-upload-status';
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
@@ -160,7 +162,7 @@ export function createEditor(window, tools = formattingTools) {
     drop.title = 'Attach JPG, PNG, or WebP images';
     const prompt = composer ? 'Select files to upload…' : 'Drag images here to attach, or <u>choose files…</u>';
     drop.innerHTML = icon('Attachment') + '<span>' + prompt + '</span>' + icon('Folder');
-    drop.onclick = () => picker.click();
+    drop.onclick = () => choose();
     editor.append(drop);
     editor.addEventListener('dragover', event => {
       if (!event.dataTransfer.types.includes('Files')) return;
@@ -184,11 +186,15 @@ export function createEditor(window, tools = formattingTools) {
     picker.addEventListener('change', () => {
       const files = Array.from(picker.files);
       picker.value = '';
-      upload(files);
+      upload(files, insertion);
+      insertion = null;
     });
-    async function upload(files) {
+    async function upload(files, range) {
       if (!files.length || pending || input.readOnly || input.disabled || input.form?.dataset.busy) return;
-      let start = input.value.length;
+      // The toolbar inserts at the remembered caret. Drop and footer uploads append.
+      let start = range?.start ?? input.value.length, end = range?.end ?? start;
+      const newline = range ? '' : '\n';
+      let inserted = false;
       pending = true;
       editor.setAttribute('aria-busy', 'true');
       input.readOnly = true;
@@ -201,8 +207,8 @@ export function createEditor(window, tools = formattingTools) {
         for (const file of files) {
           if (!input.isConnected) return;
           const label = file.name.replace(/\.[^.]+$/, '').replace(/[\[\]\\\r\n]/g, ' ').trim().slice(0, 80) || 'Image';
-          const template = '\n![' + label + '](/api/forum/images/' + '0'.repeat(36) + ')\n';
-          if (!fits(input, start, start, template)) throw new Error('There is not enough room for an image. Shorten your message first.');
+          const markup = url => newline + '![' + label + '](' + url + ')' + newline;
+          if (!fits(input, start, end, markup('/api/forum/images/' + '0'.repeat(36)))) throw new Error('There is not enough room for an image. Shorten your message first.');
           status.textContent = 'Uploading image…';
           const encoded = await window.DragonIssueMedia.compress(file);
           const bytes = Uint8Array.from(atob(encoded.split(',')[1]), c => c.charCodeAt(0));
@@ -211,11 +217,12 @@ export function createEditor(window, tools = formattingTools) {
           if (!response.ok) throw new Error(result.error || 'Unable to upload this image. Please try again.');
           if (!new RegExp('^' + IMAGE_PATH + '$').test(result.url || '')) throw new Error('The image could not be inserted. Please try again.');
           if (!input.isConnected) return;
-          input.setRangeText('\n![' + label + '](' + result.url + ')\n', start, start, 'end');
-          start = input.selectionEnd;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.setRangeText(markup(result.url), start, end, 'end');
+          start = end = input.selectionEnd;
+          inserted = true;
         }
-        status.textContent = files.length === 1 ? 'Image added. Use Preview to see it before posting.' : 'Images added. Use Preview to see them before posting.';
+        status.textContent = files.length === 1 ? 'Image added.' : 'Images added.';
+        if (!range) status.textContent += ' Use Preview to check before posting.';
       } catch (error) {
         status.textContent = ['AbortError', 'TimeoutError'].includes(error.name) ? 'The upload timed out. Please try again.' : error.message;
       } finally {
@@ -223,11 +230,16 @@ export function createEditor(window, tools = formattingTools) {
         editor.removeAttribute('aria-busy');
         input.readOnly = false;
         enabled.forEach(control => { control.disabled = false; });
-        if (reply) input.dispatchEvent(new Event('input', { bubbles: true }));
-        if (input.isConnected) input.focus();
+        // The visual editor can refresh only once the source is writable again.
+        if (inserted || reply) input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (input.isConnected) {
+          if (inserted) range?.show();
+          input.focus();
+        }
       }
     }
     input.form?.addEventListener('reset', () => { status.textContent = ''; });
+    return choose;
   }
 
   function attachMentions(input, editor, tags) {
@@ -474,10 +486,13 @@ export function createEditor(window, tools = formattingTools) {
       preview.className = 'forum-rich forum-editor-preview';
       preview.hidden = true;
       editor.append(preview);
+      // Private attachments stay local until the conversation is sent.
+      const insertImage = privateMessage
+        ? () => privateMessage.querySelector('.pm-attach').click()
+        : attachImages(input, editor, bar, composer);
       let mention;
       if (!privateMessage) {
         mention = attachMentions(input, editor, tags);
-        attachImages(input, editor, bar, composer);
         const hint = document.createElement('p');
         hint.id = input.id + '-hint';
         hint.className = 'forum-sr-only';
@@ -489,7 +504,7 @@ export function createEditor(window, tools = formattingTools) {
         input.focus({preventScroll:true});
         input.setSelectionRange(...selection);
       }
-      tools({input, editor, bar, preview, mention, icon, render, tags, fits, styles:window.DragonForumFormat.messageStyles});
+      tools({input, editor, bar, preview, mention, insertImage, icon, render, tags, fits, styles:window.DragonForumFormat.messageStyles});
     });
   }
   return {attach};

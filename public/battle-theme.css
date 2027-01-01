@@ -20,18 +20,13 @@ header .back-link{white-space:nowrap}
 @media(max-width:650px){header .brand{gap:10px}.brand-logo{width:140px}.brand-arena{padding-left:10px;font-size:17px;letter-spacing:1.5px}.brand-arena small{font-size:6px;letter-spacing:.7px}header .back-link{font-size:10px}}
 @media(max-width:360px){header{padding-left:4%;padding-right:4%}.brand-logo{width:115px}.brand-arena{font-size:15px}}
 
-/* Crimson arena theme with the card-back texture and three-card fan. */
+/* Crimson arena theme with the card-back texture. */
 body.arena-page{background:var(--bg);background-image:var(--page-overlay),url('/assets/burnt-orange-playmat.webp');background-size:cover;background-position:center top;background-attachment:fixed;background-blend-mode:normal,luminosity}
 .arena-page header{border-bottom-color:#b92924}
 .arena-page .intro{display:block;padding-right:0;min-height:0}
 .arena-page .intro h1{max-width:560px}
 .arena-page .intro>p{max-width:470px}
 .arena-page .intro .feature-row{max-width:none;margin-top:26px}
-.lobby-card-fan{position:relative;width:min(360px,90%);height:330px;margin:35px auto 0;isolation:isolate;pointer-events:none}
-.lobby-card-fan img{position:absolute;top:12px;left:50%;width:185px;height:auto;border-radius:12px;box-shadow:0 12px 25px #0009;transform-origin:50% 85%}
-.lobby-card-fan img:nth-child(1){transform:translateX(-75%) rotate(-21deg);z-index:1}
-.lobby-card-fan img:nth-child(2){transform:translateX(-50%) rotate(-2deg);z-index:2;top:0}
-.lobby-card-fan img:nth-child(3){transform:translateX(-25%) rotate(19deg);z-index:3}
 .arena-page .lobby-panel{background:linear-gradient(145deg,#651e22f5,#25171cf5 65%);border-color:#a64c40;border-top-color:#db3c2a;box-shadow:10px 10px 30px #0005}
 .arena-page .lobby-panel input{background:#140f11e8;border-color:#5d3b42}
 .arena-page .lobby-panel button{background:#332629;border-color:#674147}
@@ -41,9 +36,8 @@ body.arena-page{background:var(--bg);background-image:var(--page-overlay),url('/
 .arena-page .lobby-panel .text-button{color:#ff949d;background:none;border-color:transparent}
 .arena-page .lobby-panel .text-button:hover{color:#ffd3d7;background:#ffffff08}
 .arena-page footer{color:#b9aeb0}
-@media(max-width:650px){.arena-page .intro>p{font-size:14px}.lobby-card-fan{width:290px;max-width:90%;height:280px;margin-top:24px}.lobby-card-fan img{width:155px;border-radius:10px}.arena-page .intro .feature-row{margin-bottom:0}.arena-page .lobby{gap:20px}}
+@media(max-width:650px){.arena-page .intro>p{font-size:14px}.arena-page .intro .feature-row{margin-bottom:0}.arena-page .lobby{gap:20px}}
 @media print{body.arena-page{background:white}}
-@media(max-width:360px){.lobby-card-fan{height:245px}.lobby-card-fan img{width:130px}}
 
 /* Piles stay compact regardless of card count; contents open on demand. */
 .compact-pile{min-width:0}.pile-open{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;padding:4px 0;border:0;background:transparent!important;box-shadow:none;cursor:pointer}.pile-cover{position:relative;display:block;width:70px;height:98px;border:1px solid #73545b;border-radius:5px;background:#171216}.pile-cover img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px}.pile-cover>span{display:flex;align-items:center;justify-content:center;height:100%;padding:5px;font-size:10px;overflow-wrap:anywhere}.pile-cover.stacked{box-shadow:3px 3px 0 #30252a,4px 4px 0 #73545b,6px 6px 0 #30252a,7px 7px 0 #73545b}.empty-cover{border-style:dashed;color:#a398a2}.pile-open:hover .pile-caption{color:#fff}.pile-open:focus-visible{outline:2px solid #ff949d;outline-offset:2px}#pile-dialog{width:min(820px,94vw)}#pile-dialog .dialog-heading{gap:15px;align-items:flex-start}#pile-title{font-size:22px;overflow-wrap:anywhere}#pile-cards{gap:14px;padding:8px 3px;max-height:62vh;overflow:auto}#pile-cards .card{width:120px;touch-action:pan-y}#pile-cards .empty{padding:24px}.pile-row{align-items:start}@media(max-width:650px){.pile-cover{width:56px;height:79px}.pile-open{gap:8px}#pile-cards .card{width:calc((100% - 14px)/2)}#pile-title{font-size:18px}}

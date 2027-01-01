@@ -42,6 +42,17 @@ export async function forumDb(env) {
   if (!schemas.has(db)) schemas.set(db, Promise.resolve(db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_members (id TEXT PRIMARY KEY, user_id TEXT UNIQUE NOT NULL, author TEXT NOT NULL, avatar_url TEXT NOT NULL DEFAULT '', avatar_color TEXT NOT NULL DEFAULT '#6568e8', about TEXT NOT NULL DEFAULT '', banned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_covers (member_id TEXT PRIMARY KEY REFERENCES forum_members(id) ON DELETE CASCADE, id TEXT NOT NULL UNIQUE, image BLOB NOT NULL)`),
+    // A visit belongs to two real accounts and their profiles. Deleting either
+    // account or either profile removes the association in both directions.
+    db.prepare(`CREATE TABLE IF NOT EXISTS forum_profile_visits (
+      id INTEGER PRIMARY KEY,
+      profile_user_id TEXT NOT NULL REFERENCES auth_accounts(id) ON DELETE CASCADE,
+      visitor_user_id TEXT NOT NULL REFERENCES auth_accounts(id) ON DELETE CASCADE,
+      visited_at TEXT NOT NULL, UNIQUE(profile_user_id,visitor_user_id),
+      CHECK(profile_user_id!=visitor_user_id),
+      FOREIGN KEY(profile_user_id) REFERENCES forum_members(user_id) ON DELETE CASCADE,
+      FOREIGN KEY(visitor_user_id) REFERENCES forum_members(user_id) ON DELETE CASCADE)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS forum_profile_visits_visitor ON forum_profile_visits(visitor_user_id)'),
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, description TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0, read_only INTEGER NOT NULL DEFAULT 0)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS forum_sections (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, description TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0)`),
     db.prepare("INSERT OR IGNORE INTO forum_sections(id,name,position) VALUES(1,'Dragon Ball OCG',0)"),
@@ -55,6 +66,15 @@ export async function forumDb(env) {
     db.prepare("CREATE INDEX IF NOT EXISTS forum_category_follows_member ON forum_category_follows(member_id,category_id)"),
     db.prepare("CREATE INDEX IF NOT EXISTS forum_follows_member ON forum_follows(member_id,topic_id)"),
     db.prepare("CREATE TABLE IF NOT EXISTS forum_likes (kind TEXT NOT NULL CHECK(kind IN ('topic','reply')),post_id INTEGER NOT NULL,member_id TEXT NOT NULL REFERENCES forum_members(id),PRIMARY KEY(kind,post_id,member_id))"),
+    db.prepare(`CREATE TABLE IF NOT EXISTS forum_solutions (
+      topic_id INTEGER PRIMARY KEY REFERENCES forum_topics(id) ON DELETE CASCADE,
+      reply_id INTEGER NOT NULL UNIQUE REFERENCES forum_replies(id) ON DELETE CASCADE)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS forum_member_follows (
+      profile_id TEXT NOT NULL REFERENCES forum_members(id) ON DELETE CASCADE,
+      follower_id TEXT NOT NULL REFERENCES forum_members(id) ON DELETE CASCADE,
+      publicly INTEGER NOT NULL DEFAULT 0 CHECK(publicly IN (0,1)),
+      PRIMARY KEY(profile_id,follower_id), CHECK(profile_id<>follower_id))`),
+    db.prepare('CREATE INDEX IF NOT EXISTS forum_member_follows_by_follower ON forum_member_follows(follower_id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS forum_topics_list ON forum_topics(hidden, pinned DESC, updated_at DESC, id DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS forum_topics_category ON forum_topics(category_id, hidden, pinned DESC, updated_at DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS forum_topics_news ON forum_topics(category_id,hidden,created_at DESC,id DESC)'),
@@ -79,8 +99,15 @@ export async function forumDb(env) {
     db.prepare("UPDATE forum_categories SET name='Rules & Rulings' WHERE id=3 AND name COLLATE BINARY='Rules & rulings'"),
   ])).then(async()=>{
     // Existing forums retain their IDs, discussions and order in the original section.
-    await addColumns(db,'forum_members',{moderator_permissions:"INTEGER NOT NULL DEFAULT 0 CHECK (moderator_permissions BETWEEN 0 AND 15)"});
+    await addColumns(db,'forum_members',{
+      moderator_permissions:"INTEGER NOT NULL DEFAULT 0 CHECK (moderator_permissions BETWEEN 0 AND 15)",
+      visitors_enabled:"INTEGER NOT NULL DEFAULT 1 CHECK (visitors_enabled IN (0,1))"
+    });
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
+    // Keep the existing unique vote and give every pre-upgrade row its original meaning.
+    await addColumns(db,'forum_likes',{
+      reaction:"TEXT NOT NULL DEFAULT 'like' CHECK(reaction IN ('like','thanks','haha','agree','celebrate'))"
+    });
     await migrateSubforums(db);
     await addColumns(db,'forum_messages',{subject:"TEXT NOT NULL DEFAULT ''"});
     await addColumns(db,'deck_discussions',{title_override:'INTEGER NOT NULL DEFAULT 0',body_override:'INTEGER NOT NULL DEFAULT 0'});

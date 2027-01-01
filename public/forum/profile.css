@@ -25,13 +25,12 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     color:var(--muted);font-size:13px;margin:0 0 14px;padding:0;scroll-margin-block-start:92px;
   }
   & .profile-crumbs svg {width:14px;color:#9197a2}
-  & .profile-panel {background:#17191e;border:var(--edge);border-radius:9px;overflow:hidden}
+  & .profile-panel {background:var(--striped-panel,#101115);border:var(--edge);overflow:hidden}
   & .profile-crumbs .profile-preview {margin-left:auto;flex:none;text-decoration:underline;text-underline-offset:4px}
   & .profile-header {overflow:visible}
-  & .profile-facts {border-radius:0 0 8px 8px}
   & .profile-cover {
     position:relative;display:flex;justify-content:flex-end;align-items:flex-start;padding:14px;
-    height:var(--cover);border-radius:8px 8px 0 0;
+    height:var(--cover);
     background:#48484a url('/assets/news/alternate/profile-slate.svg') center / cover;
   }
   & .profile-cover-image {
@@ -64,7 +63,7 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     background:#373b45;color:#fff;border-radius:50%;cursor:pointer;
   }
   & #profile-camera:hover {background:var(--red)}
-  & .profile-facts {display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--edge);background:#13151a}
+  & .profile-facts {display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--edge)}
   & .profile-facts>div {padding:13px 6px}
   & .profile-facts>div+div {border-left:var(--edge)}
   & .profile-facts :is(dt,dd) {text-align:center}
@@ -72,27 +71,55 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & .profile-facts dd {font-size:13px;color:var(--muted);margin-top:2px}
   & .profile-dot {display:inline-block;width:8px;height:8px;margin-right:7px;background:#737a85;border-radius:50%;vertical-align:1px}
   & .profile-dot.online {background:#50d780;box-shadow:0 0 7px #5ae88a4d}
-  & .profile-body {margin-top:var(--gap);display:grid;grid-template-columns:minmax(244px,29%) minmax(0,1fr);gap:var(--gap);align-items:start}
-  & .profile-full {grid-template-columns:1fr}
-  & aside {display:grid;gap:var(--gap)}
+  & .profile-body {margin-top:var(--gap);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-items:start}
   & .profile-about h2,& .profile-feed-head {
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:12px var(--space);min-height:54px;border-bottom:var(--edge);background:#1e2026;
+    padding:12px var(--space);min-height:54px;border-bottom:var(--edge);
   }
   & .profile-about p {color:#e3e5eb;padding:var(--space);white-space:pre-wrap;line-height:1.65}
   & .profile-about button {
     padding:0;min-height:0;border:0;color:#ff859b;background:transparent;font-weight:600;
   }
   & .profile-about button:hover {text-decoration:underline}
-  & .profile-stats>* {
-    display:flex;align-items:center;gap:12px;padding:14px var(--space);
-    font-weight:600;font-size:14px;min-height:54px;
+  & .profile-stats {
+    grid-area:stats;align-self:start;
+    & >:not(.profile-follow-controls) {
+      display:flex;align-items:center;gap:14px;padding:15px var(--space);
+      font-weight:700;font-size:15px;line-height:1.35;min-height:76px;
+    }
+    & >*+* {border-top:var(--edge)}
+    & >a:hover {background:#ffffff09}
+    & >a:focus-visible {outline-offset:-3px}
+    & >*>svg {color:#dc5266}
+    & small {display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
+    & strong {margin-left:auto;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums;color:#c1c6d0}
+    & [data-profile-reputation] {color:#00c780}
   }
-  & .profile-stats>*+* {border-top:var(--edge)}
-  & .profile-stats>a:hover {background:#ffffff09}
-  & .profile-stats svg {color:var(--muted)}
-  & .profile-stats strong {margin-left:auto;font-size:17px;font-variant-numeric:tabular-nums}
-  & .profile-stats>div :is(strong,svg),& .profile-likes svg {color:#ff607c}
+  & .profile-followers {flex-wrap:wrap}
+  & .profile-follower-avatars {
+    display:flex;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;
+    & a {display:flex;border-radius:50%}
+    & a+a {margin-left:-5px}
+    & a:is(:hover,:focus-visible) {position:relative;z-index:1}
+    & .issue-avatar {width:30px;height:30px;flex-basis:30px;border:2px solid #111216}
+  }
+  & .profile-follow-controls {
+    padding:12px var(--space);
+    & button {
+      display:flex;align-items:center;justify-content:center;gap:7px;
+      background:#292c34;border:0;border-radius:var(--action-radius);
+      min-height:36px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:none;
+    }
+    & #profile-follow {margin-left:auto;background:var(--red)}
+    & #profile-follow[aria-pressed="true"] {background:#535761}
+    & #profile-follow-options:not([inert]) {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    & #profile-follow-options[inert] {display:none}
+    & #profile-follow-options button {flex:auto}
+    & button:disabled {background:#424650;color:#e1e4ea;cursor:default;opacity:1}
+    & button:disabled::after {content:'✓'}
+    & button:enabled:hover {filter:brightness(1.2)}
+    & [role=alert]:not(:empty) {margin-top:10px;color:#ff859b}
+  }
   & .profile-feed-head>a {display:flex;gap:4px;align-items:center;font-size:12px;flex:none}
   & .profile-feed-head>a svg {width:14px;color:#ff607c}
   & .profile-edit {position:relative;z-index:2}
@@ -140,10 +167,69 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & .profile-muted {color:var(--muted)}
   & .forum-pagination {padding:14px;margin:0}
   & #profile-feed-title {scroll-margin-block-start:100px}
+  & .profile-overview {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);
+    grid-template-areas:"about rank" "stats visits";
+  }
+  & .profile-about {grid-area:about}
+  & .profile-visitors {grid-area:visits}
+  & .profile-overview:not(.has-visitors) {
+    grid-template-areas:"about stats" "rank stats";
+  }
+  & .profile-visitors {
+    & .profile-feed-head {padding-block:4px}
+    & button.site-close {margin-inline-end:-12px}
+    & button.site-close::before {width:14px;height:14px}
+    & ul {list-style:none}
+    & li+li {border-top:var(--edge)}
+    & li a {display:flex;align-items:center;gap:12px;min-height:50px;padding:8px var(--space)}
+    & .issue-avatar {flex:none;width:34px;height:34px}
+    & time {margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap}
+    & .visitor-enable {display:block;margin:8px auto 0;padding:8px 12px;background:#292e37;border:var(--edge);border-radius:4px}
+    & [role=alert]:not(:empty) {padding:0 var(--space) var(--space);color:#ff859b}
+  }
+
+  & .profile-overview>.profile-rank {grid-area:rank}
+  & .profile-rank {
+    display:flex;flex-direction:column;justify-content:center;font-weight:400;
+    padding:var(--space);font-size:13px;line-height:1.45;color:var(--muted);
+    & .rank-heading {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    & strong {display:block;font-size:17px;color:#fff;font-weight:700}
+    & .profile-rank-badge {height:46px;width:46px}
+    & .rank-track {display:block;margin:16px 0 8px;background:#292d35;border-radius:5px;overflow:hidden}
+    & .rank-track svg {display:block;fill:var(--red)}
+    & .rank-total {margin-top:12px;color:white;font-weight:650}
+  }
+  & a.profile-rank[href] {font-weight:400;color:var(--muted)}
+  & a.profile-rank:hover {border-color:#747a86}
+  & a.profile-rank:focus-visible {outline-color:white}
+  & .profile-ranks {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  & .rank-summary {display:grid;gap:var(--gap)}
+  & .profile-ranks h2 {padding:14px var(--space);border-bottom:var(--edge)}
+  & #rank-title:focus {outline:none}
+  & .rank-progress {
+    & p {margin:0 var(--space);padding:var(--space) 0;border-bottom:var(--edge)}
+    & ol {padding:6px var(--space);margin:0;list-style:none}
+    & li {display:flex;position:relative;align-items:center;min-height:70px;gap:14px;padding:8px 0}
+    & li:not(:last-child)::after {content:"";position:absolute;top:calc(50% + 25px);bottom:calc(-50% + 25px);left:21px;width:2px;background:#434650}
+    & .earned:has(+ .earned)::after {background:var(--red)}
+    & li span span,& small {display:block;font-size:12px;color:var(--muted)}
+    & small {margin-left:auto;white-space:nowrap}
+    & .locked strong {color:#b5b9c2}
+    & .locked svg {filter:grayscale(1);opacity:.44}
+    & [aria-current] strong {color:#ff6982}
+  }
+  & .rank-collection {
+    & ul {display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:20px 8px;padding:var(--space);list-style:none}
+    & li {display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;text-align:center}
+    & svg {width:54px;height:54px}
+  }
+  & .profile-loading .page-loader {min-height:clamp(210px,24vh,320px)}
+  & .profile-loading .page-loader::before {width:46px;height:46px;border-color:#ffffff28;border-top-color:#fff;animation-delay:0s}
   @media(max-width:900px) {
-    & .profile-body {grid-template-columns:minmax(0,1fr)}
-    & aside {grid-template-columns:repeat(2,minmax(0,1fr))}
-    & .profile-stats>* {padding:10px 16px;min-height:44px}
+    & .profile-stats>:not(.profile-follow-controls) {gap:10px;padding:12px 14px;min-height:70px}
+    & .profile-stats strong {font-size:21px}
+    & .profile-follower-avatars .issue-avatar {width:26px;height:26px;flex-basis:26px}
     & .profile-portrait .issue-avatar {width:88px;height:88px}
     & .profile-portrait {margin-top:-40px}
   }
@@ -162,14 +248,15 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     & .profile-action svg {height:16px;width:16px}
     & .profile-facts>div {padding:10px 3px}
     & .profile-facts dd {font-size:12px}
-    & aside {grid-template-columns:minmax(0,1fr);gap:12px}
+    & .profile-overview,& .profile-overview:not(.has-visitors) {
+      grid-template-columns:minmax(0,1fr);grid-template-areas:"rank" "about" "stats" "visits";
+    }
+    & .profile-overview:not(.has-visitors) {grid-template-areas:"rank" "about" "stats"}
+    & .profile-ranks {grid-template-columns:minmax(0,1fr)}
+    & .rank-progress li {gap:10px}
+    & .rank-progress li span span,& .rank-progress small {font-size:11px}
     & .profile-about h2 {min-height:0;padding:13px 14px 0;background:none;border:none}
     & .profile-about p {font-size:13px;padding:6px 14px 14px}
-    & .profile-stats {display:grid;grid-template-columns:repeat(4,1fr)}
-    & .profile-stats>* {flex-direction:column-reverse;justify-content:flex-end;padding:11px 2px;gap:2px;font-size:11px;text-align:center}
-    & .profile-stats>*+* {border-top:none;border-left:var(--edge)}
-    & .profile-stats svg {display:none}
-    & .profile-stats strong {margin:0}
     & .profile-feed-head {min-height:48px}
     & .profile-full .profile-feed-head {flex-wrap:wrap}
     & .profile-entry {gap:10px}

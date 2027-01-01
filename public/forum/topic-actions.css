@@ -1,3 +1,30 @@
+/* Keep the breadcrumb trail on the page background above the striped panels. */
+.forum-layout #forum-content .forum-navigation-row {
+  background:none;border:0;box-shadow:none;
+}
+@media(min-width:701px) {
+  .forum-layout #forum-content .forum-navigation-row {padding:4px 0}
+}
+
+/* Keep the category description with its title and the actions below the panel. */
+#forum-content .forum-category-heading .forum-list-title-row {
+  display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(12px,3vw,24px);
+  padding:clamp(16px,3vw,24px) var(--topic-pad,24px);
+  background:var(--striped-panel);border:1px solid #ffffff17;border-radius:8px;
+}
+.forum-category-copy {flex:1;min-width:0;overflow-wrap:anywhere}
+#forum-content .forum-category-copy p {
+  margin:8px 0 0;font-size:clamp(13px,2vw,15px);line-height:1.5;color:#b5bac2;
+}
+#forum-content .forum-category-heading .forum-category-follow-row {margin:0;border-top:0}
+@media(max-width:700px) {
+  .forum-list-page #forum-content .forum-list-heading.forum-category-heading {
+    display:block;background:none;padding:0;
+  }
+  #forum-content .forum-category-heading .forum-subforums {margin-inline:var(--topic-pad)}
+  #forum-content .forum-category-heading .forum-category-follow-row {background:none}
+}
+
 /* The heading, footer and category list use the same compact controls. */
 #forum-content :is(.forum-topic-shortcuts,.forum-bottom-actions) {gap:7px}
 #forum-content .forum-follow-group {display:inline-flex}
@@ -160,6 +187,14 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
   @keyframes forum-follow-enter {from {opacity:0;transform:translateY(8px)}}
 }
 
+/* Match the angled New Deck action at each directory breakpoint. */
+html[data-site-variant=v3] .forum-shell :is(#forum-content,#forum-page-actions)
+:is(#new-topic,.forum-create-link,.forum-reply-shortcut) {
+  font:600 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.42px;text-transform:uppercase;
+  @media(max-width:680px) {font-size:17px;letter-spacing:.32px}
+  /* The forum index otherwise drops to 14px below 360px. */
+  @media(max-width:374px) {font-size:15px!important}
+}
 /* Keep creation secondary to the primary reply action within discussions. */
 #forum-content :is(.forum-start-topic,.forum-reply-shortcut,.forum-create-link),
 #forum-page-actions .forum-start-topic {gap:8px}
@@ -198,6 +233,7 @@ body.community-page #forum-content .forum-create-link:hover {background:#ffffff0
   .forum-topic-page #forum-content .forum-topic-reply-row {
     justify-content:flex-end;gap:8px 16px;margin:20px 0
   }
+  .forum-topic-page #forum-content .forum-topic-reply-row:has(> [data-start-topic] + #jump-to-reply) {column-gap:2px}
   .forum-topic-page #forum-content #jump-to-reply {min-height:44px}
   .forum-topic-page #forum-content .forum-topic-reply-row:has(>.mobile-topic-only:only-child) {display:none}
 }
