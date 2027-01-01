@@ -327,6 +327,22 @@ for(const width of [390,1280])test(`public directory only shows a QR code after 
  }
  expect(unexpected).toEqual([]);
 });
+test('My Decks grid and list selections match the active tab',async({page})=>{
+ await page.setViewportSize({width:800,height:1050});
+ await account(page);
+ await page.goto('/decks/?view=library');
+ await expect(page.locator('.deck-tile')).toHaveCount(3);
+ const tab=page.locator('.deck-view-nav [aria-current=page]');
+ const gray=await tab.evaluate(el=>getComputedStyle(el,'::before').backgroundColor);
+ expect(gray).toBe('rgb(85, 91, 100)');
+ for(const view of ['list','grid']){
+  const button=page.locator('#gallery-'+view);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(button).toHaveCSS('background-color',gray);
+  await expect(button).toHaveCSS('color','rgb(255, 255, 255)');
+ }
+});
 for(const width of [360,390,768,1280])test(`deck gallery and builder persist avatars and share at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:850});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -571,6 +587,7 @@ test('deck layouts group copies by type and keep the Sensei Deck separate',async
  await expect(side.locator('h3')).toHaveText('Physical Combat (1)');
  await expect(list.locator('img').first()).toBeHidden();
  await page.getByRole('button',{name:'Card grid',exact:true}).click();
+ await expect(page.locator('#builder-grid')).toHaveCSS('background-color','rgb(85, 91, 100)');
  await expect(list.locator('img').first()).toBeVisible();
  await expect(list.locator('h3')).toHaveText(['Dragon Ball (1)','Physical Combat (2)']);
  expect(state.posts).toBe(0);
@@ -581,6 +598,7 @@ test('deck layouts group copies by type and keep the Sensei Deck separate',async
  await expect(page.locator('#builder-grid')).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('#deck-total')).toHaveText('4 cards');
  await page.getByRole('button',{name:'Card list',exact:true}).click();
+ await expect(page.locator('#builder-list')).toHaveCSS('background-color','rgb(85, 91, 100)');
  await list.getByRole('button',{name:'Add one '+punch.name}).click();
  await expect(list.locator('h3').last()).toHaveText('Physical Combat (2)');
  await expect(side.locator('h3')).toHaveText('Physical Combat (1)');
