@@ -3,7 +3,6 @@
  const icon=path=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
  const chevron=icon('m6 9 6 6 6-6'),message=icon('M21 11a8 8 0 0 1-8 8H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z'),bell=icon('M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4');
  const search=icon('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5');
- const mail=icon('M3 5h18v14H3ZM3 5l9 7 9-7');
  const book=icon('M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15');
  const settings=icon('M10 2h4l.5 2.6 2.6 1.5 2.5-.9 2 3.5-2 1.7v3.2l2 1.7-2 3.5-2.5-.9-2.6 1.5L14 22h-4l-.5-2.6-2.6-1.5-2.5.9-2-3.5 2-1.7v-3.2l-2-1.7 2-3.5 2.5.9 2.6-1.5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z');
  const person=icon('M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1');
@@ -86,7 +85,6 @@
      <div class="account-dropdown-panel">
       <a class="account-menu-profile" href="${esc(publicProfile)}"><img src="${esc(avatar)}" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>${esc(name)}</strong></span></a>
       <div class="account-menu-tools">
-       ${user.isAdmin?'<a href="/mail/">'+mail+'E-Mail</a>':''}
        <a class="account-settings" href="/account/">${settings}Settings</a>
       </div>
       <div id="community-nav-alerts">

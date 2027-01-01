@@ -245,12 +245,21 @@ test('Admin dashboard links to Forum AdminCP and keeps upload drafts across tabs
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.setViewportSize({width:390,height:844});
- const heading=page.locator('.admin-intro h1');
- await expect(heading).toHaveText('Admin');
- await expect(heading).toHaveCSS('text-transform','none');
- await expect(heading).toHaveCSS('transform','none');
+ const heading=page.getByRole('heading',{level:1,name:'Admin',exact:true});
+ await expect(heading.locator('img')).toHaveAttribute('src','/assets/news/alternate/headings/admin.svg');
+ const tabs=page.getByRole('navigation',{name:'Admin tools'});
+ await expect(tabs.getByRole('link')).toHaveText(['Dashboard','Forum AdminCP','E-Mail Inbox','File uploads','Card database']);
+ await expect(tabs.getByRole('link',{name:'E-Mail Inbox'})).toHaveAttribute('href','/mail/');
  const dashboard=page.locator('#dashboard');
- await expect(dashboard.getByRole('link',{name:'Manage forums'})).toHaveAttribute('href','/forums/admin/');
+ await expect(dashboard.getByRole('link',{name:'Manage forums'})).toHaveCount(0);
+ const topics=dashboard.getByRole('link',{name:/Topics & news/});
+ const colors=()=>topics.evaluate(link=>[link,link.querySelector('svg')].map(el=>{
+  const style=getComputedStyle(el);
+  return [style.color,style.backgroundColor,style.backgroundImage];
+ }));
+ const normal=await colors();
+ await topics.hover();
+ expect(await colors()).toEqual(normal);
  await expect(dashboard.getByRole('link',{name:/Find a member/})).toHaveAttribute('href','/forums/admin/#members');
  await expect(dashboard.getByRole('link',{name:/Moderators/})).toHaveAttribute('href','/forums/admin/#moderators');
  expect(requests).toBe(0);

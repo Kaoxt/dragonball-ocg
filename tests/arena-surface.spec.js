@@ -92,6 +92,13 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
     sizes:Array.from(el.querySelectorAll('a'),link=>getComputedStyle(link).fontSize)
   });
   const settingsStyle=await nav.evaluate(tabStyle);
+  const titlePosition=async()=>{
+    const title=page.locator('main h1.page-wordmark img');
+    await expect(title).toBeVisible();
+    const {x,y,height}=await title.boundingBox();
+    return {x,y,height};
+  };
+  const settingsTitle=await titlePosition();
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{...user,isAdmin:true}}}));
   await page.goto('/admin/');
   const admin=page.getByRole('navigation',{name:'Admin tools'});
@@ -99,6 +106,11 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   const adminStyle=await admin.evaluate(tabStyle);
   await expect(admin.getByRole('link',{name:'Forum AdminCP'})).toHaveAttribute('href','/forums/admin/');
   expect(settingsStyle).toEqual(adminStyle);
+  const adminTitle=await titlePosition();
+  await page.goto('/cards/');
+  const cardsTitle=await titlePosition();
+  expect(adminTitle).toEqual(cardsTitle);
+  expect(settingsTitle).toEqual(cardsTitle);
 });
 
 for(const width of [390,800,1280])test(`compact account menu before and after sign out at ${width}px`,async({page})=>{
@@ -120,14 +132,9 @@ for(const width of [390,800,1280])test(`compact account menu before and after si
   expect(rows[0]).toBe(rows[1]);
   expect(rows[2]).toBe(rows[3]);
   const profile=await menu.locator('.account-menu-profile').boundingBox();
-  const email=menu.getByRole('link',{name:'E-Mail',exact:true});
-  await expect(email).toHaveAttribute('href','/mail/');
-  await expect(menu.locator('a[href="/mail/"] + a')).toHaveAccessibleName('Settings');
-  const mail=await email.boundingBox();
+  await expect(menu.locator('a[href="/mail/"]')).toHaveCount(0);
   const settings=await menu.getByRole('link',{name:'Settings',exact:true}).boundingBox();
-  expect(mail.x).toBeGreaterThan(profile.x);
-  expect(mail.x+mail.width).toBeLessThanOrEqual(settings.x);
-  expect(mail.y+mail.height/2).toBeCloseTo(settings.y+settings.height/2,0);
+  expect(settings.x).toBeCloseTo(profile.x+profile.width,1);
   expect(settings.y+settings.height/2).toBeCloseTo(profile.y+profile.height/2,0);
 
   const admin=menu.getByRole('link',{name:'Admin',exact:true});

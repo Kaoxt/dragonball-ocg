@@ -32,8 +32,7 @@ body.rulebook-page .manual #search-crd:not([hidden]), .manual .crd-back {
 }
 .manual #search-crd:not([hidden]) {padding:8px 0}
 .manual .crd-back:hover,.manual #search-crd:hover {text-decoration:underline}
-html[data-site-variant=v3] body.rulebook-page #manual-top:is(.crd-reader,.crd-viewer) {--section-top:26px}
-.crd-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:12px 0 22px}
+.crd-heading {display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 22px}
 .manual .crd-heading h1 {font-size:clamp(27px,3.65vw,54px);margin:0;line-height:1.15}
 .manual .crd-heading p {margin:18px 0 0}
 .manual .crd-heading .hero-links {margin:0}
@@ -166,6 +165,5 @@ body.rulebook-page .manual.crd-reader .chapter ul.crd-cardlist li {margin:0;padd
 .crd-viewer #pdf-pages {scrollbar-gutter:stable}
 #pdf-pages .pdf-sheet:last-child {margin-bottom:var(--pdf-tail,0px)}
 @media(max-width:700px) {
-  html[data-site-variant=v3] body.rulebook-page #manual-top:is(.crd-reader,.crd-viewer) {--section-top:16px}
   .manual .crd-heading {margin-bottom:14px}
 }
