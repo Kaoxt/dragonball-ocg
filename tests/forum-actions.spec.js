@@ -1630,6 +1630,18 @@ test('mixed reaction counts open their own filters and the others link shows eve
   release();
   await expect(list.locator('[aria-pressed=true]')).toHaveText('All (7)');
   await expect(list).toHaveCSS('background-image',/repeating-linear-gradient/);
+  const faces=await list.locator('[data-filter]').evaluateAll(buttons=>buttons.map(button=>{
+    const face=getComputedStyle(button,'::before');
+    return {height:face.height,angle:new DOMMatrix(face.transform).c,target:button.getBoundingClientRect().height,
+      color:face.backgroundColor,gradient:face.backgroundImage};
+  }));
+  for(const face of faces){
+    expect(face.height).toBe('40px');
+    expect(face.angle).toBeCloseTo(Math.tan(-13.5*Math.PI/180),4);
+    expect(face.target).toBeGreaterThanOrEqual(44);
+  }
+  expect(faces[0].color).toBe('rgb(85, 91, 100)');
+  expect(faces[1].gradient).toContain('rgb(44, 47, 55)');
   await expect(members).toHaveText(people.map(p=>p.author));
   await expect(list.locator('.reaction-type')).toHaveCount(7);
   await expect(list.locator('time').first()).toHaveText('December 30, 2026');

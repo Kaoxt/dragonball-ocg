@@ -150,6 +150,8 @@ html:has(#reaction-details[open]) {overflow:hidden}
 #reaction-details .reaction-filters:not([hidden]) {
   display:flex;flex:none;padding:10px 16px;gap:6px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
 }
+/* Center the compact Decks-style face inside the full 44px tap target. */
+#reaction-details .reaction-filters [data-filter]::before {box-sizing:border-box;height:40px;margin-block:auto}
 #reaction-details [data-filter] svg,#reaction-details .reaction-type svg {display:block;width:20px;height:20px}
 #reaction-details .reaction-results {overflow:auto;overscroll-behavior:contain}
 #reaction-details .reaction-filters:not([hidden])+.reaction-results {border-top:1px solid #ffffff1f}
