@@ -89,6 +89,63 @@ function bolt(c,track,seed,color,phase,alpha) {
   }
 }
 
+// The painted streams and the two animation layers meet at the light
+// between Goku's hands. Account for the padding added by object-fit:contain.
+function alignCharge(figure, painting) {
+  if (!figure?.naturalWidth || !painting?.naturalWidth) return;
+  const rect = figure.getBoundingClientRect();
+  const fit = Math.min(rect.width / figure.naturalWidth, rect.height / figure.naturalHeight);
+  const width = painting.clientWidth, height = painting.clientHeight;
+  if (!fit || !width || !height) return;
+  const [u,v] = painting.naturalWidth > painting.naturalHeight
+    ? [975/1374,570/1145] : [825/992,742/1586];
+  const x = .5 + (691/858 - .5) * figure.naturalWidth * fit / width;
+  const y = (rect.top + rect.height/2 - painting.closest('.result-field').getBoundingClientRect().top
+    + (471/1008 - .5) * figure.naturalHeight * fit) / height;
+  // Keep all four edges covered when the pose hits its width constraint.
+  const zoom = Math.max(x/u, (1-x)/(1-u), y/v, (1-y)/(1-v));
+  const dx = (x-.5 - (u-.5)*zoom) * width;
+  const dy = (y-.5 - (v-.5)*zoom) * height;
+  painting.style.transform = `translate(${dx}px,${dy}px) scale(${zoom})`;
+  return {u,v,radius:fit*figure.naturalWidth*.073/(width*zoom),ratio:width/height};
+}
+
+function charge(c,front,t,fx,focus) {
+  const {u,v,radius,ratio} = focus;
+  const {colors,lights} = fx;
+  const pulse = .5 - .5*cos(t*tau*2);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  // Draw the curving streaks behind the figure, gathering from both sides.
+  for (let i=0;i<8;i++) {
+    const angle = i*tau/8 + .19*sin(t*tau + i);
+    const curve = progress => {
+      const a = angle + progress*1.18;
+      const d = (1-progress) * (.73 + .18*cos(i*5));
+      return [u+d*cos(a),v+d*sin(a)];
+    };
+    trail(c,curve,((t*1.7+i*.381)%1)*1.35,.003+i%3*.0016,colors[i%2],lights[i%2],.85);
+  }
+  c.restore();
+  if (!front) return;
+  // A soft pulse and small inward sparks are confined to the hands.
+  front.save();
+  front.translate(u,v);
+  front.scale(radius,radius*ratio);
+  front.globalCompositeOperation = 'lighter';
+  const size = 1.65 + .55*pulse;
+  front.globalAlpha = .26 + .32*pulse;
+  front.drawImage(lights[0],-size,-size,2*size,2*size);
+  for (let i=0;i<9;i++) {
+    const p = (t*2 + i*.382)%1;
+    const a = i*2.4 + p*.72;
+    const d = 1.85 - 1.44*p;
+    front.globalAlpha = .8*sin(p*Math.PI);
+    front.drawImage(lights[1],d*cos(a)-.16,d*sin(a)-.16,.32,.32);
+  }
+  front.restore();
+}
+
 function currents(c,front,t,fx) {
   const {motion,paths,track,colors,lights,particle}=fx;
   const x=track[0]/100, y=track[1]/100;
@@ -223,7 +280,8 @@ function renderFrame(c,front,box,time,fx) {
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
     ctx.save();ctx.translate(x,y);ctx.scale(w,h);ctx.lineJoin='round';
   }
-  currents(c,front,t,fx);
+  if (box.focus) charge(c,front,t,fx,box.focus);
+  else currents(c,front,t,fx);
   for (const p of fragments) {
     const phase=(p.offset+t*p.rate)%1;
     const swing=sin(phase*5+p.offset*26);
@@ -253,6 +311,8 @@ export function startResultEffects(canvas, art = {}) {
   if (!scene || !ctx) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const environment = scene.querySelector('.result-environment');
+  const figure = art.motion === 'charge' && scene.dataset.style === 'figure'
+    ? scene.querySelector('.result-subject') : null;
   const colors = [art.color,art.accent].map(c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffd569');
   const track=art.track||fallback;
   const overlay=document.createElement('canvas');
@@ -287,6 +347,7 @@ export function startResultEffects(canvas, art = {}) {
     cancelAnimationFrame(frame);
     last=null;
     if (stopped) return;
+    const focus = alignCharge(figure,environment);
     const rect=canvas.getBoundingClientRect(), stage=scene.getBoundingClientRect();
     if(document.hidden||motion.matches||!rect.width||!rect.height||!stage.width||!stage.height) {
       clear();return;
@@ -301,7 +362,7 @@ export function startResultEffects(canvas, art = {}) {
     const portrait=getComputedStyle(scene).getPropertyValue('--result-layout').trim()==='tall'||stage.height>stage.width;
     const paint=environment?.getBoundingClientRect();
     if (paint?.width && paint.height && environment.naturalWidth) {
-      box={x:(paint.left-rect.left)*scale,y:(paint.top-rect.top)*scale,
+      box={focus,x:(paint.left-rect.left)*scale,y:(paint.top-rect.top)*scale,
         w:paint.width*scale,h:paint.height*scale};
     } else {
       const w=Math.min(stage.height,stage.width*(portrait?1.15:.68));
@@ -314,6 +375,8 @@ export function startResultEffects(canvas, art = {}) {
   const observer=globalThis.ResizeObserver&&new ResizeObserver(sync);
   observer?.observe(canvas);observer?.observe(scene);
   if(environment)observer?.observe(environment);
+  if(figure)observer?.observe(figure);
+  figure?.addEventListener('load',sync);
   environment?.addEventListener('load',sync);
   environment?.addEventListener('error',sync);
   window.addEventListener('resize',sync);
@@ -324,6 +387,7 @@ export function startResultEffects(canvas, art = {}) {
     if(stopped)return;
     stopped=true;cancelAnimationFrame(frame);
     observer?.disconnect();
+    figure?.removeEventListener('load',sync);
     environment?.removeEventListener('load',sync);
     environment?.removeEventListener('error',sync);
     window.removeEventListener('resize',sync);

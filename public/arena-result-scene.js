@@ -1,7 +1,7 @@
 import {resultArtFor} from './arena-result-art.js?v=20270101-aura3';
-import {startResultEffects} from './arena-result-effects.js?v=20270101-aura3';
+import {startResultEffects} from './arena-result-effects.js?v=20270101-kamehameha';
 import {finishFigure} from './arena-result-finish.js?v=20270101-aura3';
-import {cueFor} from './arena-result-cues.js?v=20270101-aura3';
+import {cueFor} from './arena-result-cues.js?v=20270101-kamehameha';
 
 const base = '/arena/results/';
 

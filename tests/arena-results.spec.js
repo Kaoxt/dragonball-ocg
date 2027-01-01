@@ -69,6 +69,28 @@ async function expectEnergyLayers(result, state) {
   }
 }
 
+test('the Kamehameha stays between Goku’s hands on rotation, including with reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const result = await openResults(page, 0);
+  await result.locator('.result-subject').evaluate(img => img.decode());
+  for (const size of [portrait, {width:960,height:1376}, landscape, {width:1024,height:768}]) {
+    await page.setViewportSize(size);
+    const wide = size.width > size.height;
+    await expectGokuField(result, wide ? 'goku-wide.webp' : 'goku.webp');
+    await expect.poll(() => result.evaluate((dialog, wide) => {
+      const figure = dialog.querySelector('.result-subject');
+      const pose = figure.getBoundingClientRect();
+      const scale = Math.min(pose.width/figure.naturalWidth, pose.height/figure.naturalHeight);
+      // Measured centers on the lossless pose and the two painted backdrops.
+      const x = pose.left + pose.width/2 + (691-429)*scale;
+      const y = pose.top + pose.height/2 + (471-504)*scale;
+      const field = dialog.querySelector('.result-environment').getBoundingClientRect();
+      const [u,v] = wide ? [975/1374,570/1145] : [825/992,742/1586];
+      return Math.hypot(x-field.left-u*field.width, y-field.top-v*field.height);
+    }, wide)).toBeLessThan(2);
+  }
+});
+
 test('Goku switches painted fields on rotation and both energy layers follow motion preferences', async ({page}) => {
   const result = await openResults(page, 0);
   const subject = result.locator('.result-subject');
