@@ -41,8 +41,9 @@ export function portrait(deck){
   const span=element('span','pd-face');
   if(!deck.portrait){
     const fallback=element('img','pd-placeholder');
-    fallback.src='/assets/default-avatar-dragonball.webp';
-    fallback.alt=deck.character||'No portrait';
+    fallback.src='/assets/default-avatar-deck-ball.webp';
+    fallback.width=fallback.height=512;
+    fallback.alt=deck.character||'One-star Dragon Ball';
     span.append(fallback);
     return span;
   }

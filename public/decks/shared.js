@@ -2,7 +2,7 @@ import {setupDeckTools} from './deck-tools.js?v=20261231-menu';
 import {fetchSharedDeck,qrPanel} from './public-qr.js?v=20261231-folders';
 import {gallery} from './card-gallery.js';
 import {gtBackers} from '../cards/gt-backers.js';
-import {element,link,portrait,byline,comments,deckList,deckSummary} from './presentation.js?v=20261228-formats';
+import {element,link,portrait,byline,comments,deckList,deckSummary} from './presentation.js?v=20270101-deck-ball';
 import {deckFormatLabel} from './format.js?v=20261231-folders';
 import {deckSize} from './store.js?v=20261231-folders';
 import {deckAvatars} from './avatars.js?v=20261228-avatars';

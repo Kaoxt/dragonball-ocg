@@ -30,7 +30,7 @@ async function openWorkspace(){
     if(!result.userId)throw Error('Unable to verify your account.');
     await window.DragonSession?.ready;
     if(pending.signal.aborted)return;
-    const {initialize}=await import('./decks.js?v=20270101-builder-back');
+    const {initialize}=await import('./decks.js?v=20270101-deck-ball');
     if(!pending.signal.aborted)return initialize(result,showLogin);
   }catch(error){
     if(!pending.signal.aborted)throw error;
@@ -42,6 +42,6 @@ async function openWorkspace(){
 if(view==='library'||view==='builder'||(!view&&accountAction)){
   await openWorkspace();
 }else{
-  const {showDirectory}=await import('./directory.js?v=20261231-deck-views');
+  const {showDirectory}=await import('./directory.js?v=20270101-deck-ball');
   showDirectory(params);
 }

@@ -14,7 +14,7 @@ import {catalog} from '../cards/catalog.js';
 import {sortedDecks} from './gallery.js?v=20261228-avatars';
 import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from './format.js?v=20270101-crd';
 import {deckAvatars} from './avatars.js?v=20261228-avatars';
-import {portrait,portraitCover} from './presentation.js?v=20261231-deck-views';
+import {portrait,portraitCover} from './presentation.js?v=20270101-deck-ball';
 import {validateFormat} from '../arena-formats.js?v=20270101-crd';
 import {parseDeck} from '../game.js?v=20261231-gohan-crd';
 import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20270101-crd';

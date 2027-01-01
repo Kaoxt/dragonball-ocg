@@ -162,7 +162,6 @@ html[data-site-variant=v3] body #deck-workspace .directory-views .directory-acti
   mask:linear-gradient(#000 0 82%,transparent 96%);
 }
 #deck-workspace [data-layout=grid] .directory-cover .pd-art img {inset:0;margin:auto;width:auto;height:100%;object-fit:contain}
-#deck-workspace [data-layout=grid] .directory-cover .pd-placeholder {margin:0 auto;width:64%;height:87%;object-fit:contain}
 #deck-workspace [data-layout=grid] .directory-cover .pd-mastery {position:absolute;left:3%;bottom:4%;width:22%;display:block}
 #deck-workspace [data-layout=grid] .pd-mastery .pd-emblem {box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;border:2px solid #20232a;box-shadow:0 2px 5px #000b}
 #deck-workspace [data-layout=grid] .pd-mastery span:not(.pd-emblem),#public-gallery .directory-tile .pd-comments span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}

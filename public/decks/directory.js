@@ -1,4 +1,4 @@
-import {element,link,deckURL,portrait,portraitCover,byline,mastery,comments} from './presentation.js?v=20261231-deck-views';
+import {element,link,deckURL,portrait,portraitCover,byline,mastery,comments} from './presentation.js?v=20270101-deck-ball';
 import {deckFormatLabels} from './format-labels.js';
 
 const batchSize=8;
