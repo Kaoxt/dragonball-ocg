@@ -30,7 +30,7 @@ html:root body.arena-table-page #arena-results.results-celebration.is-defeat[ope
 .result-scene > img.result-subject,.result-scene > strong {
   position:absolute;inset:49% auto auto 66%;translate:-50% -50%;
   object-fit:contain;width:61%;height:90%;max-width:none;
-  filter:drop-shadow(0 3px 1px #0a030850) drop-shadow(0 0 6px #fffbc580);
+  filter:var(--figure-tones,) drop-shadow(0 3px 1px #0a030850);
 }
 .result-scene > strong {
   font:italic 900 min(6vw,9vh)/1 var(--arena-headline);

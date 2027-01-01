@@ -1,5 +1,6 @@
 import {resultArtFor} from './arena-result-art.js?v=20270101-splashes';
 import {startResultEffects} from './arena-result-effects.js?v=20270101-splashes';
+import {finishFigure} from './arena-result-finish.js?v=20270101-splashes';
 
 const base = '/arena/results/';
 
@@ -34,6 +35,8 @@ export function resultSceneFor(winner) {
 export function mountResultScene(dialog, winner, cardArt) {
   const art = resultSceneFor(winner);
   const scene = dialog.querySelector('.result-scene');
+  const canvas = dialog.querySelector('.result-energy');
+  let resetFinish;
   const card = winner.personalities[winner.level-1];
   scene.style.setProperty('--energy-hue', art.rotation);
   const img = new Image();
@@ -46,6 +49,8 @@ export function mountResultScene(dialog, winner, cardArt) {
   if (art.portrait) layers.push(['portrait', art.portrait]);
   if (cardArt) layers.push(['card', cardArt]);
   function next() {
+    resetFinish?.();
+    img.onload = null;
     const layer = layers.shift();
     if (!layer) {
       img.remove();
@@ -67,12 +72,15 @@ export function mountResultScene(dialog, winner, cardArt) {
     } else {
       const field = document.createElement('div');
       field.className = 'result-field';
-      scene.replaceChildren(field,img);
+      // Place all transient light behind the cutout. Do not wash out the
+      // painted highlights when a spark or a bright sweep crosses the body.
+      scene.replaceChildren(field,canvas,img);
+      if (kind === 'figure') img.onload = () => { resetFinish = finishFigure(img, art.figureId); };
     }
     img.src = src;
   }
   img.onerror = next;
   next();
-  const stop = startResultEffects(dialog.querySelector('.result-energy'),art);
-  return () => { img.onerror = null; stop(); };
+  const stop = startResultEffects(canvas,art);
+  return () => { img.onload = img.onerror = null; resetFinish?.(); stop(); };
 }

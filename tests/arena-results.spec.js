@@ -52,9 +52,15 @@ test('energy moves around the full-body figure, resizes and follows live motion 
   await expect(field).toHaveCSS('background-image', /aura\.webp/);
   await expect(field).toHaveCSS('filter', /hue-rotate/);
   await expect(subject).not.toHaveCSS('filter', /hue-rotate/);
+  await expect(subject).toHaveCSS('filter', /result-finish-goku/);
+  await expect(result.locator('.result-field + .result-energy')).toHaveCount(1);
+  await expect(result.locator('#result-finish-goku feFlood')).toHaveAttribute('width', /^0\.\d+/);
   for (const size of [landscape, portrait]) {
     await page.setViewportSize(size);
-    await expect.poll(() => canvas.evaluate(({width,height}) => ({width,height}))).toEqual(size);
+    const box = await result.locator('.result-scene').boundingBox();
+    await expect.poll(() => canvas.evaluate(({width,height}) => ({width,height}))).toEqual({
+      width:Math.round(box.width), height:Math.round(box.height)
+    });
     await expect.poll(() => energyState(canvas)).toBe('moving');
     await expect(subject).toBeInViewport({ratio:1});
   }
@@ -92,6 +98,7 @@ for (const [kind, winner, file, avatar] of [
     expect((await missing).status()).toBe(404);
     const image = result.locator('.result-scene[data-style=portrait] > img');
     await expect(image).toHaveAttribute('src', '/arena/portraits/hd/' + avatar + '.webp');
+    await expect(image).not.toHaveCSS('filter', /result-finish/);
     await image.evaluate(img => img.decode());
     await expect(image).toBeInViewport({ratio:1});
     await expect(result.locator('.result-field')).toBeVisible();

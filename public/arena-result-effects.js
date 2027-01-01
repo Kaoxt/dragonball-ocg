@@ -135,7 +135,7 @@ function draw(ctx, box, t, colors, glows, motes) {
 }
 
 export function startResultEffects(canvas, {color,accent} = {}) {
-  const scene = canvas?.parentElement?.querySelector('.result-scene');
+  const scene = canvas?.closest('.result-scene') || canvas?.parentElement?.querySelector('.result-scene');
   const ctx = canvas?.getContext('2d');
   if (!scene || !ctx) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
