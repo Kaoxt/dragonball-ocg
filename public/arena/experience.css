@@ -137,7 +137,7 @@ body.arena-table-page :is(.shared-playmat,#arena-matchup,#arena-results) :is(.ch
    effect box clear and keep the longer player/type cue in the live region. */
 /* The brush cut has contextual initial and final capitals for each action. */
 @font-face {
- font-family:'DBLegend';src:url('/arena/DBLegend.otf?v=20261231-slim') format('opentype');font-display:swap
+ font-family:'DBLegend';src:url('/arena/DBLegend.otf?v=20270101-brush') format('opentype');font-display:swap
 }
 .arena-action-title {display:none}
 #arena-play-reveal:is([data-combat=attack],[data-combat=block],[data-combat=defense]) {
