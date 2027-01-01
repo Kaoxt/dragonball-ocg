@@ -115,6 +115,9 @@ test('an article and its forum topic read and write the same replies',async({pag
   const follow=page.getByRole('switch',{name:'Follow topic'});
   const body=comments.getByRole('textbox',{name:'Add a comment'});
   const field=comments.locator('.forum-reply-field');
+  const charcoal='rgb(21, 21, 24)';
+  await expect(field).toHaveCSS('background-color',charcoal);
+  await expect(comments.locator('#reply-form')).toHaveCSS('background-image',/repeating-linear-gradient/);
   await expect(comments.locator('.forum-reply-avatar')).toBeVisible();
   await expect(body).toHaveAttribute('placeholder','Reply to this topic…');
   expect((await body.boundingBox()).height).toBeLessThanOrEqual(60);
@@ -127,6 +130,7 @@ test('an article and its forum topic read and write the same replies',async({pag
   const focusedBorder='rgb(202, 16, 51)';
   expect(idleBorder).not.toBe(focusedBorder);
   await expect(field).toHaveCSS('border-top-color',focusedBorder);
+  await expect(comments.locator('.forum-reply-attach')).toHaveCSS('background-color','rgb(37, 38, 43)');
   await expect(comments.getByRole('button',{name:'Bold',exact:true})).toBeVisible();
   await expect(comments.getByRole('button',{name:/choose files/i})).toBeVisible();
   await expect(quoteTools).toHaveCount(0);
@@ -221,6 +225,7 @@ test('an article and its forum topic read and write the same replies',async({pag
   await expect(quotes.last()).toContainText('Posted from Forums');
   await expect(quotes.first().getByRole('link',{name:/wrote:/})).toHaveAttribute('href','/forums/topic/4?reply=1');
   await expect(page.locator('.forum-reply-field')).toHaveCSS('border-top-color',focusedBorder);
+  await expect(page.locator('.forum-reply-field')).toHaveCSS('background-color',charcoal);
   await reply.fill('Quoted from Forums');
   await quotes.first().getByRole('button',{name:'Remove quote'}).click();
   await expect(quotes).toHaveCount(1);
