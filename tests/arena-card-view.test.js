@@ -420,7 +420,7 @@ test('scouter tracks the printed row, including repeated values and longer GT ch
 });
 
 
-test('both seats see type icons only on their own hand, including saved cards with just an ID', () => {
+test('both seats retain private hand descriptions without type icons, including saved cards with just an ID', () => {
   const a = arena();
   const types = new Map([
     ['Physical Combat','physical'], ['Energy Combat','energy'], ['Event','event'],
@@ -436,11 +436,10 @@ test('both seats see type icons only on their own hand, including saved cards wi
       const {id,name} = catalog.find(c => c.type === type);
       a.context.c = {id,name,uid:'sample'};
       const markup = vm.runInContext("cardHTML(c,seat,'hand')",a.context);
-      assert.equal(markup.match(/class="hand-type"/g)?.length,1);
-      assert.ok(markup.includes('data-category="' + category + '"'));
+      assert.doesNotMatch(markup,/hand-type|data-category=|<svg/);
       assert.ok(markup.includes('aria-description="' + (category === 'ally' ? 'Ally' : type) + '"'));
-      assert.doesNotMatch(vm.runInContext("cardHTML(c,1-seat,'hand')",a.context),/hand-type/);
-      assert.doesNotMatch(vm.runInContext("cardHTML(c,seat,'discard')",a.context),/hand-type/);
+      assert.doesNotMatch(vm.runInContext("cardHTML(c,1-seat,'hand')",a.context),/hand-type|aria-description=/);
+      assert.doesNotMatch(vm.runInContext("cardHTML(c,seat,'discard')",a.context),/hand-type|aria-description=/);
     }
   }
 });
@@ -451,7 +450,7 @@ test('Battlegrounds and Locations turn sideways only in hand and stay wide on th
     a.context.c = {uid:'wide',id,name:'Wide card'};
     const hand = vm.runInContext("cardHTML(c,0,'hand')",a.context);
     assert.match(hand,/data-orientation="sideways"/);
-    assert.match(hand,/data-category="field"/);
+    assert.match(hand,/aria-description="(Battleground|Location)"/);
     for (const [zone,onMat] of [['location',true],['discard',false],['senseiDeck',false],['deck',false]]) {
       const markup = vm.runInContext(`cardHTML(c,0,'${zone}',${onMat})`,a.context);
       assert.match(markup,/data-orientation="landscape"/);

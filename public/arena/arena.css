@@ -181,33 +181,18 @@ body.arena-table-page .hand-panel {padding: 18px; border-radius: 14px}
 .arena-table-page #hand .hand-slot > .card[data-orientation="landscape"] {
   top: calc(var(--hand-width) * .19); height: calc(var(--hand-width) / 1.4);
 }
-.arena-table-page #hand .hand-slot > .card:has(.hand-type) {
-  --type-size: clamp(18px, calc(var(--hand-width) * .268), 33px);
-  --title-depth: calc(var(--hand-width) * .14);
-  --type-offset: calc(var(--title-depth) + clamp(1px, var(--hand-width) * .016, 2px));
+.arena-table-page #hand .hand-slot > .card {
   /* Focus should reveal the visible part of the fan, not its cropped bottom. */
   scroll-margin-block: 2px calc(var(--hand-width) * -.44);
 }
-.arena-table-page #hand .hand-slot > .card[data-orientation="landscape"]:has(.hand-type) {
-  --title-depth: calc(var(--hand-width) * .1);
-}
-.arena-table-page #hand .hand-type {
-  position: absolute; display: block; left: 2%; top: var(--type-offset);
-  width: calc(var(--type-size) * 88 / 120); height: var(--type-size);
-  z-index: 5; pointer-events: none;
-  filter: drop-shadow(0 .6px .7px #1f0b00bc) drop-shadow(0 0 1px #27150088);
-}
-.arena-table-page #hand .hand-type:is([data-category="physical"],[data-category="energy"],[data-category="event"]) {
-  width: var(--type-size);
-}
-/* On sideways cards the title runs down the left edge. */
-.arena-table-page #hand .card[data-orientation="sideways"] > .hand-type {left: var(--type-offset)}
-.arena-table-page #hand .card:has(.hand-type) > .hand-defense-label {
-  left: 2%; top: calc(var(--type-offset) + var(--type-size) + 5px);
+.arena-table-page #hand .card > .hand-defense-label {
+  left: 2%; top: calc(var(--hand-width) * .14 + 2px);
   font-size: clamp(9px, calc(var(--hand-width) * .12), 11px);
   line-height: 1.12; padding: 2px 3px;
 }
-.arena-table-page .drag-ghost .hand-type {display: none}
+.arena-table-page #hand .card[data-orientation="landscape"] > .hand-defense-label {
+  top: calc(var(--hand-width) * .1 + 2px);
+}
 :is(#pile-cards,#search-cards) .card[data-orientation="landscape"] {
   align-self: center; min-height: 0; height: auto; aspect-ratio: 7 / 5;
 }
