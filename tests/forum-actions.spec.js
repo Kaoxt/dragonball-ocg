@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 const category={id:1,name:'General Discussion',section_id:1};
+const followingColors=['rgb(85, 91, 100)','none','rgb(255, 255, 255)'];
 const actionColors=control=>control.evaluate(el=>{
   const style=getComputedStyle(el);
   return [style.backgroundColor,style.backgroundImage,style.color];
@@ -273,6 +274,29 @@ test.describe('compact forum controls',()=>{
   });
 });
 
+test('forum category titles and descriptions share a striped panel beside Follow',async({page})=>{
+  await forums(page);
+  const trail=page.locator('.forum-navigation-row');
+  const panel=page.locator('.forum-category-heading .forum-list-title-row');
+  await expect(panel).toHaveCSS('background-image',/repeating-linear-gradient/);
+  await expect(panel.locator('h2')).toHaveText(category.name);
+  await expect(panel.locator('p')).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of [320,390,700,701,800,1280]){
+    await page.setViewportSize({width,height:900});
+    await expect(trail).toHaveCSS('background-image','none');
+    await expect(trail).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(trail).toHaveCSS('border-bottom-width','0px');
+    const bounds=await panel.boundingBox(),copy=await panel.locator('.forum-category-copy').boundingBox();
+    const follow=await panel.locator('.forum-follow-group').boundingBox();
+    expect(Math.abs(copy.y+copy.height/2-follow.y-follow.height/2)).toBeLessThan(1);
+    expect(copy.x+copy.width).toBeLessThan(follow.x);
+    expect(follow.x+follow.width).toBeLessThan(bounds.x+bounds.width);
+    expect((await page.locator('#new-topic').boundingBox()).y).toBeGreaterThan(bounds.y+bounds.height);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+});
+
 test('Share opens beside the desktop shortcut with a copyable URL and social links',async({page})=>{
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'share',{value:undefined});
@@ -352,8 +376,8 @@ test('topic followers can update frequency, show their name and unfollow',async(
   expect(actions[0]).toEqual({action:'follow',id:15,following:true,frequency:'weekly',publicly:true});
   const list=page.getByRole('dialog',{name:'Who follows this'});
   for(const control of [button,page.locator('#follow-topic-bottom')]){
-    expect(await actionColors(control)).toEqual(shareColors);
-    await expect(control.locator('svg')).toHaveCSS('fill',shareColors[2]);
+    expect(await actionColors(control)).toEqual(followingColors);
+    await expect(control.locator('svg')).toHaveCSS('fill',followingColors[2]);
   }
   await button.click();
   await expect(list.getByRole('link',{name:'Reader'})).toHaveAttribute('href','/forums/#member/reader-profile');
@@ -369,6 +393,7 @@ test('topic followers can update frequency, show their name and unfollow',async(
   await expect(dialog.getByLabel('No notifications')).toBeChecked();
   await dialog.getByRole('button',{name:'Unfollow'}).click();
   await expect(button).toHaveAttribute('aria-pressed','false');
+  expect(await actionColors(button)).toEqual(shareColors);
   await expect(page.locator('#reply-follow')).not.toBeChecked();
   expect(actions.at(-1)).toEqual({action:'follow',id:15,following:false});
   await button.click();
@@ -433,14 +458,14 @@ test('mobile forum follow and global notification settings stay distinct',async(
   await page.setViewportSize({width:360,height:740});
   const actions=await forums(page);
   const button=page.locator('#follow-category');
-  const followColors=await actionColors(button);
+  await expect(button).toHaveCSS('background-color','rgb(32, 41, 48)');
   await button.click();
   const dialog=page.getByRole('dialog',{name:'Follow General Discussion'});
   await dialog.getByLabel('A notification for each new topic').check();
   await dialog.getByText('Follow',{exact:true}).click();
   await expect(button).toHaveAttribute('aria-pressed','true');
-  expect(await actionColors(button)).toEqual(followColors);
-  expect(await actionColors(page.locator('.forum-follow-count'))).toEqual(followColors);
+  expect(await actionColors(button)).toEqual(followingColors);
+  expect(await actionColors(page.locator('.forum-follow-count'))).toEqual(followingColors);
   expect(actions[0]).toEqual({action:'categoryFollow',id:1,following:true,frequency:'immediate',publicly:false});
   await button.click();
   const list=page.getByRole('dialog',{name:'Who follows this'});

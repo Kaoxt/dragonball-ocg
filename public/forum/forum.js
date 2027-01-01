@@ -337,8 +337,17 @@
     const historyButton=statusFilter&&d.authenticated
       ? `<button type="button" id="report-history" aria-haspopup="dialog">${d.isAdmin?'Report history':'My reports'}</button>`:'';
     const newTopic=statusFilter+(statusFilter?issueCount(d):'')+historyButton+newTopicButton(d,category);
-    const followCategory=category?followButton('category',d,d.categoryFollow||{}):'';
-    return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row"><h2>${esc(title)}</h2>${category?followCategory:newTopic}</div>${description?`<p>${esc(description)}</p>`:''}${category?`${subforums(d.categories,category.id)}${newTopic?`<div class="forum-category-follow-row">${newTopic}</div>`:''}`:''}</header>`;
+    const heading=`<h2>${esc(title)}</h2>`;
+    const summary=description?`<p>${esc(description)}</p>`:'';
+    if(!category)return `<header class="issue-card forum-list-heading"><div class="forum-list-title-row">${heading}${newTopic}</div>${summary}</header>`;
+    return `<header class="issue-card forum-list-heading forum-category-heading">
+      <div class="forum-list-title-row">
+        <div class="forum-category-copy">${heading}${summary}</div>
+        ${followButton('category',d,d.categoryFollow||{})}
+      </div>
+      ${subforums(d.categories,category.id)}
+      ${newTopic?`<div class="forum-category-follow-row">${newTopic}</div>`:''}
+    </header>`;
   }
   const memberStatistics=d=>`<section class="issue-results forum-member-statistics" aria-labelledby="member-statistics-heading"><div class="forum-section-title"><h2 id="member-statistics-heading">Member Statistics</h2></div><div class="forum-member-statistics-body"><dl class="forum-community-totals">${[['members','Total Members'],['topics','Topics'],['posts','Posts']].map(([key,label])=>`<div><dt>${label}</dt><dd>${(Number(d.stats?.[key])||0).toLocaleString()}</dd></div>`).join('')}</dl><div class="forum-newest-member">${d.newestMember?`<a class="forum-newest-avatar" href="#member/${encodeURIComponent(d.newestMember.member_id)}" aria-label="${esc(d.newestMember.author)}">${window.DragonIssueMedia.avatar(d.newestMember.author,d.newestMember.avatar_url,d.newestMember.avatar_color)}</a><div><p class="forum-newest-label">Newest Member</p><a class="forum-newest-name" href="#member/${encodeURIComponent(d.newestMember.member_id)}">${esc(d.newestMember.author)}</a><p class="issue-note">Joined <time datetime="${esc(d.newestMember.created_at)}">${date(d.newestMember.created_at)}</time></p></div>`:'<p class="issue-note">No members yet.</p>'}</div></div></section>`;
   const categoryRow=(c,childActivity)=>`<article class="forum-category"><div class="forum-category-icon" aria-hidden="true"><img src="/favicon.svg?v=20261029-optical-star" width="36" height="36" alt=""></div><div class="forum-category-main"><h3><a href="#list?category=${c.id}">${forumName(c,childActivity)}</a>${c.archived?' <span class="issue-badge">Archived</span>':''}</h3><p>${esc(c.description)}</p></div><div class="forum-category-count"><strong>${c.topic_count+c.reply_count}</strong><span>posts</span></div>${c.latest_id?`<div class="forum-latest forum-category-activity"><a href="/forums/topic/${c.latest_id}" title="${esc(c.latest_title)}">${esc(c.latest_title)}</a><span>${date(c.latest_at)}</span></div>`:'<span class="issue-note forum-category-activity">No discussions yet</span>'}</article>`;
