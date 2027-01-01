@@ -236,7 +236,10 @@
         <span class="reaction-pill"><span class="reaction-badges">${badges.map(reactionIcon).join('')}</span>${count}</span>
       </button>`:''}
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 1.3v15.4M1.3 9h15.4"/></svg>
+        <svg class="reaction-ball" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
+          <circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M9 3.6 10.55 7l3.7.42-2.74 2.54.74 3.65L9 11.76l-3.25 1.85.74-3.65-2.74-2.54L7.45 7Z"/>
+        </svg>
         <svg width="7" height="4" viewBox="0 0 7 4" aria-hidden="true" fill="currentColor"><path d="M.6 0h5.8q1 0 .3.8L4 3.7q-.5.6-1 0L.3.8Q-.4 0 .6 0Z"/></svg>
       </button>`;
   }
