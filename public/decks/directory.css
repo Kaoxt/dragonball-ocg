@@ -144,26 +144,31 @@ html[data-site-variant=v3] body #deck-workspace .directory-views .directory-acti
 .directory-tile {position:relative;min-width:0;text-align:center;align-self:start}
 #deck-workspace [data-layout=grid] .directory-cover {display:block;position:relative;width:min(92%,225px);aspect-ratio:1.25;margin:0 auto 9px}
 #deck-workspace [data-layout=grid] .directory-cover .pd-face {
-  width:100%;height:100%;border-radius:0 0 7px 7px;overflow:hidden;
+  width:100%;height:100%;border-radius:0 0 2.8% 2.8% / 0 0 3.5% 3.5%;overflow:hidden;
   filter:drop-shadow(0 3px 2px #000b);
 }
-#deck-workspace [data-layout=grid] .directory-cover .pd-face::before,#deck-workspace [data-layout=grid] .directory-cover .pd-face::after {
-  content:"";position:absolute;left:0;bottom:0;width:100%;height:39%;mask:none;
-  background:var(--character-color,#565e70);
-}
+/* The halftone scales with the cover, including the small builder preview. */
 #deck-workspace [data-layout=grid] .directory-cover .pd-face::before {
-  z-index:-1;mask:linear-gradient(transparent,#000 60%);
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:37.5%;
+  background:linear-gradient(transparent 97%,#ffffff30 97.8%,#0004 99%),
+    linear-gradient(#0004,#0002 29%,transparent 62%),
+    linear-gradient(115deg,#0002,transparent 80%),var(--character-color,#565e70);
+  mask:url('/assets/deck-banner-halftone.svg') center/100% 100% no-repeat,
+    linear-gradient(transparent 41%,#0004 47%,#000 57%);
 }
-#deck-workspace [data-layout=grid] .directory-cover .pd-face::after {
-  z-index:-2;mask:radial-gradient(circle,#000 1.1px,transparent 1.3px) 0 0/6px 6px,radial-gradient(circle,#000 1px,transparent 1.2px) 3px 3px/6px 6px;
-}
+#deck-workspace [data-layout=grid] .directory-cover .pd-face::after {content:none}
 #deck-workspace [data-layout=grid] .directory-cover .pd-art {
   inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 4px #0009);
 }
 #deck-workspace [data-layout=grid] .directory-cover :is(.pd-art,.pd-placeholder) {
-  mask:linear-gradient(#000 0 82%,transparent 96%);
+  mask:linear-gradient(#000 79%,#0008 88%,#0002 95%,transparent 99%);
 }
-#deck-workspace [data-layout=grid] .directory-cover .pd-art img {inset:0;margin:auto;width:auto;height:100%;object-fit:contain}
+#deck-workspace [data-layout=grid] .directory-cover .pd-art img {
+  inset:0;margin:auto;width:auto;height:100%;object-fit:contain;
+  /* Ease square crop edges into the background on wider portraits. */
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 1.7%);
+  mask-composite:intersect;
+}
 #deck-workspace [data-layout=grid] .directory-cover .pd-mastery {position:absolute;left:3%;bottom:4%;width:22%;display:block}
 #deck-workspace [data-layout=grid] .pd-mastery .pd-emblem {box-sizing:border-box;width:100%;height:auto;aspect-ratio:1;border:2px solid #20232a;box-shadow:0 2px 5px #000b}
 #deck-workspace [data-layout=grid] .pd-mastery span:not(.pd-emblem),#public-gallery .directory-tile .pd-comments span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
