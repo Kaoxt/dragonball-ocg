@@ -93,7 +93,8 @@ html:root body.arena-table-page #arena-results.results-celebration.is-defeat[ope
 }
 .result-vs {width:100%;margin-top:11%;filter:drop-shadow(0 1px 2px #010009)}
 html:root[data-site-design=v2] body.arena-table-page #arena-results.results-celebration button.results-proceed {
-  position:absolute;inset:77% auto auto var(--anchor);translate:-50% -50%;width:max-content;
+  position:absolute;inset:77% auto auto max(var(--anchor),calc(98px + env(safe-area-inset-left)));
+  translate:-50% -50%;width:max-content;
   color:#fff;display:flex;justify-content:center;align-items:center;
   font:italic 900 clamp(14px,calc(var(--band)*.049),34px)/1.1 var(--arena-headline);
   padding:.68em 1.2em .74em;min-height:44px;text-transform:uppercase;
@@ -121,6 +122,7 @@ html:root[data-site-design=v2] body.arena-table-page #arena-results.results-cele
     --anchor:50%;--scene-width:min(100vw,51dvh);--band:min(86vw,44dvh);
   }
   #arena-results.results-celebration .result-scene {
+    --result-layout:tall;
     top:41.5%;aspect-ratio:9/16;translate:-50% -44.5%;
     mask:linear-gradient(180deg,transparent,#000 6% 87%,transparent);
   }

@@ -4,7 +4,7 @@ const landscape = {width:960, height:540};
 const portrait = {width:390, height:844};
 test.use({viewport:landscape, deviceScaleFactor:1, reducedMotion:'no-preference'});
 
-async function openResults(page, winner) {
+async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Goku'}) {
   await page.route('**/arena/results-fixture.html', route => route.fulfill({
     contentType:'text/html',
     body:`<!doctype html><html data-site-design="v2" data-site-variant="v3">
@@ -14,14 +14,14 @@ async function openResults(page, winner) {
       <body class="arena-page arena-table-page"></body></html>`
   }));
   await page.goto('/arena/results-fixture.html');
-  await page.evaluate(async winner => {
+  await page.evaluate(async ({winner,card}) => {
     const {setupMatchResults} = await import('/arena-results.js');
     const players = [
-      {name:'One', level:1, personalities:[{id:'saiyan-158-goku', name:'Goku'}]},
+      {name:'One', level:1, personalities:[card]},
       {name:'Two', level:1, personalities:[{id:'baby-m15-broly', name:'Broly'}]}
     ];
     setupMatchResults(() => null).open({status:'finished', winner, players, log:[]}, 0, true);
-  }, winner);
+  }, {winner,card});
   return page.locator('#arena-results');
 }
 
@@ -82,6 +82,40 @@ test('reduced motion keeps the painting visible and switches artwork on rotation
     await painting.evaluate(img => img.decode());
     await expect(painting).toBeVisible();
     await expect.poll(() => energyState(result.locator('.result-energy'))).toBe('clear');
+  }
+});
+
+test('LOSE animates on phones and tablets and stops on Continue', async ({page}) => {
+  const result = await openResults(page, 1);
+  const canvas = result.locator('.result-energy');
+  await expect(result.locator('h2')).toHaveText('LOSE');
+  for (const size of [portrait, {width:1000,height:999}, {width:400,height:352}]) {
+    await page.setViewportSize(size);
+    await expect(result.locator('.results-proceed')).toBeInViewport({ratio:1});
+    await expect.poll(() => energyState(canvas)).toBe('moving');
+  }
+  await result.locator('.results-proceed').click();
+  await expect(result.locator('.results-details')).toBeVisible();
+  await expect(canvas).toHaveCount(0);
+});
+
+test('off-center cutouts stay centered in their slot through rotation', async ({page}) => {
+  const result = await openResults(page, 0, {id:'majin-buu-168-kid-trunks',name:'Kid Trunks'});
+  const image = result.locator('.result-subject');
+  await expect(image).toHaveAttribute('src', '/arena/results/figures/kid-trunks-ssj.webp');
+  await image.evaluate(img => img.decode());
+  for (const size of [portrait, landscape]) {
+    await page.setViewportSize(size);
+    await expect.poll(() => image.evaluate(img => {
+      const box = img.getBoundingClientRect();
+      const scene = img.closest('.result-scene').getBoundingClientRect();
+      const scale = Math.min(box.width/img.naturalWidth,box.height/img.naturalHeight);
+      const x = box.left + box.width/2 + (12-61)*scale/2;
+      const y = box.top + box.height/2 + (4-139)*scale/2;
+      const tall = matchMedia('(max-aspect-ratio:11/10)').matches;
+      return Math.hypot(x-scene.left-scene.width*(tall ? .50 : .66),
+        y-scene.top-scene.height*(tall ? .50 : .49));
+    })).toBeLessThan(1);
   }
 });
 

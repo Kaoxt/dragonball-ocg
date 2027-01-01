@@ -18,6 +18,21 @@ const tall = [
   [.42,.73, -.24,.70, .19,.51]
 ];
 
+// Move paired streaks up the flanks of the aura, following the painted
+// flare from the ground outwards. These stay behind the figure.
+const risingWide = [
+  [.58,.92, .40,.70, .35,.24],
+  [.73,.91, .88,.64, .97,.18],
+  [.57,.93, .47,.59, .48,.06],
+  [.72,.93, .86,.62, .83,.03]
+];
+const risingTall = [
+  [.42,.80, .13,.63, .02,.35],
+  [.58,.79, .87,.60, .98,.29],
+  [.41,.78, .20,.55, .22,.20],
+  [.58,.79, .76,.53, .79,.19]
+];
+
 function lightSprite(tint) {
   const image = document.createElement('canvas');
   image.width = image.height = 128;
@@ -103,6 +118,12 @@ function draw(ctx, box, t, colors, glows, motes) {
   for (let i=0; i<curves.length; i++) {
     sweep(ctx,curves[i],(t*(.72+i*.063)+i*.57+.31)%2,w,h,unit*.003,colors[1],glows[1]);
   }
+  if (ctx.canvas.parentElement?.classList.contains('result-scene')) {
+    const rise = portrait ? risingTall : risingWide;
+    for (let i=0; i<rise.length; i++) {
+      sweep(ctx,rise[i],(t*(1.12+i*.07)+i*.73+.19)%2.8,w,h,unit*.0045,colors[0],glows[0]);
+    }
+  }
   for (const p of motes) {
     // Fixed paths with a smooth envelope keep the loop continuous on slow devices.
     const age = (p.offset+t*p.speed)%1;
@@ -178,8 +199,11 @@ export function startResultEffects(canvas, {color,accent} = {}) {
     const width = Math.round(rect.width*scale), height = Math.round(rect.height*scale);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
+    // The stacked tablet layout can have a wide canvas. Follow the figure
+    // anchor from CSS so the streams stay centered through rotation.
+    const stacked = getComputedStyle(scene).getPropertyValue('--result-layout').trim() === 'tall';
     box = {x:(art.left-rect.left)*scale,y:(art.top-rect.top)*scale,
-      w:art.width*scale,h:art.height*scale,portrait:art.height>art.width};
+      w:art.width*scale,h:art.height*scale,portrait:stacked || art.height>art.width};
     frame = requestAnimationFrame(tick);
   }
 

@@ -36,11 +36,65 @@ const regions = new Map([
   ['bulla', [['red',.437,.546]]]
 ]);
 
+// Uneven transparent margins in the source WebPs, in natural pixels.
+// Measured left, top, right, bottom at alpha >= 12, including detached
+// halos and lightning. Only the display transform changes.
+const figureMargins = new Map([
+  ['arqua', [41, 68, 16, 6]],
+  ['bojack', [50, 12, 13, 15]],
+  ['chapuchai', [12, 18, 70, 87]],
+  ['chi-chi', [7, 12, 97, 13]],
+  ['cooler', [31, 39, 34, 14]],
+  ['froug', [33, 48, 89, 15]],
+  ['giru', [14, 32, 13, 11]],
+  ['gotenks', [14, 75, 55, 4]],
+  ['haze-shenron-smog', [9, 6, 7, 44]],
+  ['jeice', [8, 41, 10, 5]],
+  ['kid-trunks-ssj', [12, 4, 61, 139]],
+  ['majin-buu-gotenks', [43, 4, 10, 4]],
+  ['majin-buu-piccolo', [67, 47, 96, 14]],
+  ['majin-pui-pui-attack', [59, 2, 43, 43]],
+  ['majin-spopovich-smirk', [13, 15, 12, 44]],
+  ['majin-spopovich', [24, 24, 15, 25]],
+  ['majin-vegeta-pride', [43, 39, 31, 7]],
+  ['majin-yakon-light', [62, 53, 30, 16]],
+  ['maraikoh-fight', [37, 41, 17, 11]],
+  ['olibu-halo', [10, 55, 9, 4]],
+  ['saibaimen', [6, 10, 24, 96]],
+  ['tapkar', [24, 103, 33, 7]],
+  ['torbie-warrior', [7, 45, 5, 4]],
+  ['torbie', [12, 79, 12, 12]],
+  ['trunks-gt', [6, 9, 34, 4]]
+]);
+
+function frameFigure(image, margins) {
+  const [left, top, right, bottom] = margins;
+  const {naturalWidth:w, naturalHeight:h} = image;
+  const fit = () => {
+    // clientWidth/Height exclude our own transform and tile hover effects.
+    const width = image.clientWidth, height = image.clientHeight;
+    if (!width || !height) return;
+    const contain = Math.min(width / w, height / h);
+    const target = .97 * Math.min(width / (w - left - right), height / (h - top - bottom));
+    const dx = (right - left) * target / 2, dy = (bottom - top) * target / 2;
+    image.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + target / contain + ')';
+  };
+  fit();
+  const observer = globalThis.ResizeObserver && new ResizeObserver(fit);
+  observer?.observe(image);
+  return () => {
+    observer?.disconnect();
+    image.style.removeProperty('transform');
+  };
+}
+
 // Apply once to the static figure. Only the separate energy canvas redraws.
 // Nothing is written back to the source images or the user's deck portraits.
 export function finishFigure(image, id) {
   const zones = regions.get(id);
-  if (!zones || !image.naturalWidth || !image.isConnected) return () => {};
+  if (!image.naturalWidth || !image.isConnected) return () => {};
+  const margins = figureMargins.get(id);
+  if (!zones) return margins ? frameFigure(image, margins) : () => {};
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('width',0);
   svg.setAttribute('height',0);
