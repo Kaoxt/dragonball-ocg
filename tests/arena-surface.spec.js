@@ -86,11 +86,7 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await expect(nav.locator('[aria-current=page]')).toHaveText('Notifications');
   await expect(page.locator('#notifications')).toHaveCSS('animation-name','none');
   await expect(page.locator('#account-notifications')).toContainText('No notifications yet.');
-  const tabStyle=el=>({
-    width:el.offsetWidth,
-    sizes:Array.from(el.querySelectorAll('a'),link=>getComputedStyle(link).fontSize)
-  });
-  const settingsStyle=await nav.evaluate(tabStyle);
+  const settingsWidth=await nav.evaluate(el=>el.offsetWidth);
   const titlePosition=async()=>{
     const title=page.locator('main h1.page-wordmark img');
     await expect(title).toBeVisible();
@@ -104,9 +100,8 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   await page.goto('/admin/');
   const admin=page.getByRole('navigation',{name:'Admin tools'});
   await expect(admin).toBeVisible();
-  const adminStyle=await admin.evaluate(tabStyle);
   await expect(admin.getByRole('link',{name:'Forum AdminCP'})).toHaveAttribute('href','/forums/admin/');
-  expect(settingsStyle).toEqual(adminStyle);
+  expect(await admin.evaluate(el=>el.offsetWidth)).toBe(settingsWidth);
   const adminTitle=await titlePosition();
   await page.goto('/cards/');
   const cardsTitle=await titlePosition();

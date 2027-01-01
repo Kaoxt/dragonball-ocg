@@ -10,14 +10,14 @@
     $('mail-app').hidden = true; $('mail-list').replaceChildren(); $('message-body').textContent = '';
     $('message-detail').hidden = true; ['message-subject','message-from','message-to','message-date','message-warning'].forEach(id => { $(id).textContent = ''; }); $('message-attachments').replaceChildren(); $('download-source').removeAttribute('href'); $('managed-mailboxes').replaceChildren(); $('blocks-list').replaceChildren();
     $('compose-form').reset(); document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
-    $('mail-gate').hidden = false; $('gate-title').textContent = 'Log in to your inbox';
+    $('mail-gate').hidden = false; $('gate-title').textContent = 'Sign in to your inbox';
     $('gate-copy').textContent = 'Use your Dragon Ball OCG account to access your assigned email addresses.';
   }
   async function api(path = '', options = {}) {
     const epoch = accountEpoch;
     const response = await fetch(path.startsWith('/api/') ? path : '/api/mail' + path, {credentials:'same-origin',cache:'no-store',...options});
     const data = await response.json().catch(() => ({}));
-    if (epoch !== accountEpoch) throw Error('Your session has changed. Log in again to continue.');
+    if (epoch !== accountEpoch) throw Error('Your session has changed. Sign in again to continue.');
     if (response.status === 401) clearPrivateView();
     if (!response.ok) throw Error(data.error || 'This request could not be completed. Please try again.');
     return data;
@@ -25,8 +25,11 @@
   const post = (path, data = {}) => api(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const date = value => new Date(value).toLocaleString(undefined, {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   function resetReader() {
-    current = null; $('message-detail').hidden = true; $('reader-empty').hidden = false;
+    current = null; $('message-detail').hidden = true;
+    const row = $('mail-list').querySelector('.selected');
+    row?.classList.remove('selected');
     $('mail-app').classList.remove('reading'); $('message-body').textContent = '';
+    return row;
   }
   async function loadConfig() {
     config = await api();
@@ -37,7 +40,7 @@
     $('mailbox-select').value = box;
     $('mailbox-select').disabled = !box; $('refresh-mail').disabled = !box || !config.storageReady;
     $('compose-mail').disabled = !box || !config.sendReady; $('blocked-senders').disabled = !box;
-    $('sending-status').textContent = config.sendReady ? 'Send from your selected address. Messages you delete stay in Trash.' : 'Receiving is available when storage is connected. Sending will be available after Cloudflare Email Sending is activated.';
+    $('sending-status').textContent = config.sendReady ? 'External images and scripts are blocked. Deleted messages stay in Trash.' : 'Receiving is available when storage is connected. Sending will be available after Cloudflare Email Sending is activated.';
     if (!box) notice(config.isAdmin ? 'Create your personal address with Manage inboxes.' : 'No inbox is assigned to this account yet. Contact the site administrator.');
     else if (!config.storageReady) notice('Mail storage needs to be connected before messages can be loaded.', true);
   }
@@ -76,7 +79,8 @@
     const result = await api(`/${box}/messages/${id}`);
     if (version !== generation || target !== box) return;
     current = result.message;
-    $('reader-empty').hidden = true; $('message-detail').hidden = false; $('mail-app').classList.add('reading');
+    $('mail-list').querySelectorAll('[data-message]').forEach(row => row.classList.toggle('selected', row.dataset.message === id));
+    $('message-detail').hidden = false; $('mail-app').classList.add('reading');
     $('message-subject').textContent = current.subject;
     $('message-from').textContent = (current.fromName ? current.fromName + ' · ' : '') + current.from;
     $('message-to').textContent = current.to; $('message-date').textContent = new Date(current.receivedAt).toLocaleString();
@@ -91,6 +95,7 @@
       button.hidden = action === current.folder || (outgoing && ['reply','archive','spam','inbox','block','unread'].includes(action)) || (!outgoing && action === 'sent');
       button.disabled = action === 'reply' && !config.sendReady;
     });
+    $('back-to-list').focus();
     await post(`/${target}/messages/${id}`, {read:true});
     if (version === generation) await list();
   }
@@ -121,7 +126,11 @@
   $('mail-search').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { offset = 0; run(list); }, 250); };
   $('previous-page').onclick = () => { offset = Math.max(0, offset - 50); run(list); };
   $('next-page').onclick = () => { offset += 50; run(list); };
-  $('back-to-list').onclick = () => { generation++; resetReader(); };
+  $('back-to-list').onclick = () => {
+    generation++;
+    const row = resetReader();
+    (row || $('mail-search')).focus();
+  };
   $('message-actions').onclick = event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (!action || !current) return;

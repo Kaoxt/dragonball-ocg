@@ -399,7 +399,7 @@
     if(followTopic==='on')post.followTopic=true;
     return post;
   }
-  function newTopic(d){
+  function newTopic(d,{returnHome=false}={}){
     if($('new-topic-form')||!canWrite(d))return;
     const categoryId=newsPage?d.announcementsCategoryId:d.selectedCategory;
     if(!categoryId){
@@ -436,7 +436,10 @@
     $('cancel-topic').onclick=()=>{section.remove();$('new-topic')?.focus();};
     openEditor(form);
     form.elements.title.focus();
-    bindPost(form,f=>createTopicData(f,bug),r=>{location.hash='topic/'+r.id;});
+    bindPost(form,f=>createTopicData(f,bug),r=>{
+      if(returnHome)location.replace('/');
+      else location.hash='topic/'+r.id;
+    });
   }
   const topicSorts=[
     ['updated','Recently Updated','Last post date'],['title','Title','Title'],
@@ -584,6 +587,9 @@
     const create=$('new-topic');
     if(create?.tagName==='BUTTON')create.onclick=()=>newTopic(d);
     if(params.get('new')==='1'&&category)newTopic(d);
+    if(params.get('new')==='admin-news'&&d.isAdmin&&category?.id===(d.announcementsCategoryId??4)){
+      newTopic(d,{returnHome:true});
+    }
     if(category)window.DragonTopicActions.connect({
       button:$('follow-category'),state:d.categoryFollow||{},id:category.id,title:category.name,
       category:true,authenticated:d.authenticated,refresh:params.get('filter')==='followed'?load:null

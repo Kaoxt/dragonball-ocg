@@ -57,6 +57,7 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
 for(const width of [390,1280])test(`new topic title uses the site red focus ring at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await forums(page);
+  await expect(page.locator('#new-topic')).toHaveCSS('height','44px');
   await page.getByRole('button',{name:'Start new topic'}).click();
   expect(await page.locator('#cancel-topic').evaluate(el=>getComputedStyle(el,'::before').color)).toBe('rgb(255, 255, 255)');
   const title=page.getByRole('textbox',{name:'Title',exact:true});
@@ -76,6 +77,59 @@ for(const width of [390,1280])test(`new topic title uses the site red focus ring
   await expect(editor).toHaveCSS('border-top-color','rgb(202, 16, 51)');
   await expect(editor).toHaveCSS('outline-offset','-2px');
   await expect(editor.locator('textarea')).toHaveCSS('outline-style','none');
+});
+
+test('Admin News Topic opens the forum editor and returns home only after a successful post',async({page})=>{
+  const news={...category,id:4,name:'News',read_only:1};
+  const user={id:'member',memberId:'reader-profile',username:'reader',displayName:'Administrator',isAdmin:true,cardView:'v3'};
+  const posts=[],articles=[];
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum**',route=>{
+    const request=route.request();
+    const view=new URL(request.url()).searchParams.get('view');
+    if(request.method()==='POST'){
+      const data=request.postDataJSON();
+      posts.push(data);
+      if(posts.length===1)return route.fulfill({status:400,json:{error:'Please check your article.'}});
+      articles.push({...topic,category_id:4,title:data.title,body:data.body,news_category:data.newsCategory,reply_count:0});
+      return route.fulfill({status:201,json:{id:topic.id}});
+    }
+    if(view==='alerts')return route.fulfill({json:{notifications:0,messages:0}});
+    if(view==='news')return route.fulfill({json:{articles}});
+    return route.fulfill({json:{sections:[{id:1,name:'Community'}],categories:[news],topics:[],
+      isAdmin:true,authenticated:true,canPost:true,postingOpen:true,announcementsCategoryId:4}});
+  });
+  await page.goto('/admin/');
+  await page.getByRole('link',{name:'News Topic',exact:true}).click();
+  const form=page.locator('#new-topic-form');
+  await expect(form.getByRole('heading')).toHaveText('New discussion');
+  await expect(form.locator('[name=categoryId]')).toHaveValue('4');
+  await expect(form.locator('[name=newsCategory]')).toHaveValue('site-updates');
+  const title=form.getByRole('textbox',{name:'Title',exact:true});
+  await title.fill('A new site update');
+  await form.getByRole('textbox',{name:'Message',exact:true}).fill('Here is the announcement.');
+  const submit=form.getByRole('button',{name:'Submit Topic'});
+  await submit.click();
+  await expect(form).toContainText('Please check your article.');
+  await expect(title).toHaveValue('A new site update');
+  await submit.click();
+  await expect(page).toHaveURL('/');
+  expect(posts[1]).toMatchObject({action:'topic',categoryId:'4',newsCategory:'site-updates',title:'A new site update'});
+  const first=page.locator('#news-home .latest-track a.latest-story').first();
+  await expect(first).toContainText('A new site update');
+  await expect(first).toHaveAttribute('href','/news/15');
+});
+
+test('the Admin News Topic link cannot open a news editor for a regular member',async({page})=>{
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{id:'member',displayName:'Reader'}}}));
+  await page.route('**/api/forum**',route=>route.fulfill({json:{
+    isAdmin:false,authenticated:true,canPost:true,postingOpen:true,announcementsCategoryId:4,
+    sections:[{id:1,name:'Community'}],categories:[{...category,id:4,name:'News',read_only:1}],topics:[]
+  }}));
+  await page.goto('/forums/#list?category=4&new=admin-news');
+  await expect(page.locator('.forum-list-heading h2')).toHaveText('News');
+  await expect(page.locator('#new-topic')).toBeHidden();
+  await expect(page.locator('#new-topic-form')).toHaveCount(0);
 });
 
 test('pinned topics show a solid red badge immediately after the list title',async({page})=>{
@@ -120,6 +174,8 @@ test('desktop topics align the pin with the title and keep both action groups on
     expect(start.y).toBeGreaterThan(author.y+author.height);
     expect(start.x+start.width/2).toBeGreaterThan(width/2);
     expect(reply.x).toBeGreaterThan(start.x+start.width);
+    expect(start.height).toBeCloseTo(44,2);
+    expect(reply.height).toBeCloseTo(44,2);
     expect(Math.abs(middle(reply)-middle(start))).toBeLessThan(2);
     expect(Math.abs(reply.x+reply.width-author.x-author.width)).toBeLessThan(5);
   }
@@ -285,8 +341,8 @@ test('topic followers can update frequency, show their name and unfollow',async(
   expect(actions[0]).toEqual({action:'follow',id:15,following:true,frequency:'weekly',publicly:true});
   const list=page.getByRole('dialog',{name:'Who follows this'});
   for(const control of [button,page.locator('#follow-topic-bottom')]){
-    await expect(control).toHaveCSS('background-color','rgb(216, 222, 226)');
-    await expect(control.locator('svg')).toHaveCSS('fill','rgb(21, 26, 30)');
+    await expect(control).toHaveCSS('background-color','rgb(85, 91, 100)');
+    await expect(control.locator('svg')).toHaveCSS('fill','rgb(255, 255, 255)');
   }
   await button.click();
   await expect(list.getByRole('link',{name:'Reader'})).toHaveAttribute('href','/forums/#member/reader-profile');
@@ -371,6 +427,7 @@ test('mobile forum follow and global notification settings stay distinct',async(
   await dialog.getByLabel('A notification for each new topic').check();
   await dialog.getByText('Follow',{exact:true}).click();
   await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(button).toHaveCSS('background-color','rgb(85, 91, 100)');
   expect(actions[0]).toEqual({action:'categoryFollow',id:1,following:true,frequency:'immediate',publicly:false});
   await button.click();
   const list=page.getByRole('dialog',{name:'Who follows this'});

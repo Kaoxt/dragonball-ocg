@@ -236,21 +236,33 @@ test('Admin dashboard links to Forum AdminCP and keeps upload drafts across tabs
  await page.route('**/api/admin/uploads',route=>{requests++;return route.fulfill({json:{storageReady:true,files:[]}});});
  await page.goto('/admin/');
  const current=page.locator('.admin-tabs [aria-current=page]');
- for(const width of [390,320,800]){
+ for(const width of [390,320,800,1280]){
   await page.setViewportSize({width,height:844});
   await expect(current).toHaveId('dashboard-tab');
-  await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  await expect(current).toHaveCSS('box-shadow',/rgb\(202, 16, 51\).*0px -4px/);
-  await expect(page.locator('.admin-tabs a')).toHaveCount(5);
+  await page.evaluate(()=>document.fonts.ready);
+  const face=await current.evaluate(el=>{
+   const style=getComputedStyle(el,'::before');
+   return {fill:style.backgroundColor,transform:style.transform};
+  });
+  expect(face.fill).toBe('rgb(85, 91, 100)');
+  expect(face.transform).toMatch(/^matrix\(1, 0, -/);
+  expect(await page.locator('.admin-tabs a').evaluateAll(links=>links.every(el=>{
+   const label=document.createRange();
+   label.selectNodeContents(el);
+   return label.getBoundingClientRect().width<=el.clientWidth;
+  }))).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.setViewportSize({width:390,height:844});
  const heading=page.getByRole('heading',{level:1,name:'Admin',exact:true});
  await expect(heading.locator('img')).toHaveAttribute('src','/assets/news/alternate/headings/admin.svg');
  const tabs=page.getByRole('navigation',{name:'Admin tools'});
- await expect(tabs.getByRole('link')).toHaveText(['Dashboard','Forum AdminCP','E-Mail Inbox','File uploads','Card database']);
- await expect(tabs.getByRole('link',{name:'E-Mail Inbox'})).toHaveAttribute('href','/mail/');
+ await expect(tabs.getByRole('link')).toHaveText(['Dashboard','Forum AdminCP','File uploads']);
  const dashboard=page.locator('#dashboard');
+ await expect(dashboard.getByRole('heading',{name:'Overview'})).toBeVisible();
+ await expect(dashboard.getByRole('link').nth(0)).toHaveAccessibleName('News Topic');
+ await expect(dashboard.getByRole('link').nth(1)).toHaveAccessibleName('E-Mail Inbox');
+ await expect(dashboard.getByRole('link',{name:'E-Mail Inbox'})).toHaveAttribute('href','/mail/');
  await expect(dashboard.getByRole('link',{name:'Manage forums'})).toHaveCount(0);
  const topics=dashboard.getByRole('link',{name:/Topics & news/});
  const colors=()=>topics.evaluate(link=>[link,link.querySelector('svg')].map(el=>{
