@@ -704,7 +704,8 @@ test('small staff wordmarks sit beside names and wrap safely for long names',asy
       const post=page.locator('.forum-post').nth(index);
       const menu=await post.locator('.forum-post-actions summary').boundingBox();
       const date=await post.locator('.forum-post-date').boundingBox();
-      expect(box.height).toBe(height);
+      await expect(badge).toHaveCSS('height',height+'px');
+      expect(box.height).toBeCloseTo(height,3);
       expect(box.x+box.width).toBeLessThanOrEqual(menu.x);
       expect(box.y+box.height).toBeLessThanOrEqual(date.y);
       if(index<2){
