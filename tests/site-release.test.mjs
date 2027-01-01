@@ -12,12 +12,19 @@ import './card-replacements.test.mjs';
 import { replacementPath, replacementAssets } from '../tools/deployment/card-replacements.mjs';
 import { beforeArtworkQC } from './helpers/pre-artwork-qc.js';
 import originalTemplateRevisions from './helpers/original-template-revisions.json' with {type:'json'};
+import crdFormats from './helpers/crd-format-revisions.json' with {type:'json'};
+import {revisionReader} from './helpers/read-card-revision.js';
 import avatarRevisions from './helpers/deck-avatar-revisions.json' with {type: 'json'};
 import { registryPath, templatePath, restoredAssets } from '../tools/deployment/restored-score.mjs';
 import { checkPackageSize } from '../tools/deployment/package-size.mjs';
 import { auditFingerprint, compareInputs, isSiteFile, nodeTests, readArtworkTests, recoverProductionAudit, releasePlan, saveAudit, siteTests, sourceRecords, validateAudit, withVerifiedImages } from '../tools/deployment/site-release.mjs';
 
 test('the compact source can reproduce historical production guidelines, deck and avatar inputs before downloading artwork', () => {
+  const beforeFormats=revisionReader(crdFormats);
+  for (const row of crdFormats) {
+    const prior=beforeFormats(new URL('../'+row.path,import.meta.url));
+    assert.equal(createHash('sha256').update(prior).digest('hex'),row.before_sha256,row.path);
+  }
   for (const row of [...originalTemplateRevisions, ...avatarRevisions]) {
     const bytes = beforeArtworkQC(new URL('../' + row.path, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), row.before_sha256, row.path);
