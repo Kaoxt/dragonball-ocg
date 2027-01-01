@@ -84,7 +84,7 @@ test('each player sees their own card view even when the opponent shuffles',()=>
   act(g,0,{type:'shuffle'});
   clients.forEach((h,i)=>h.render(g,i));
   assert.deepEqual(clients[0].visible().map(card=>card.src),Array(3).fill('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1'));
-  assert.deepEqual(clients[1].visible().map(card=>card.src),Array(3).fill('/assets/score-dbz-shenron-r01.webp'));
+  assert.deepEqual(clients[1].visible().map(card=>card.src),Array(3).fill('/assets/score-dbz-shenron-r02.webp'));
 });
 
 test('playing, drawing and moving cards never starts a shuffle animation',()=>{

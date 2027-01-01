@@ -395,7 +395,7 @@ async function openPracticeTable(page) {
 }
 
 test('Arena waits for the account before loading any backs and updates the deck thumbnail and the board',async({page})=>{
-  const classic='/assets/score-dbz-shenron-r01.webp';
+  const classic='/assets/score-dbz-shenron-r02.webp';
   const standard='/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
   const requests=[];
   page.on('request',request=>{
@@ -408,7 +408,7 @@ test('Arena waits for the account before loading any backs and updates the deck 
     await route.fulfill({json:{user:{username:'player',cardView:'classic'}}});
   });
   await page.goto('/arena/',{waitUntil:'domcontentloaded'});
-  const thumbnail=page.locator('label[for="lobby-deck"] img');
+  const thumbnail=page.locator('.deck-face [data-arena-back]');
   await expect(page.locator('.lobby-banner [data-arena-back]')).toHaveCount(0);
   expect(await thumbnail.getAttribute('src')).toBeNull();
   expect(requests).toEqual([]);
@@ -538,11 +538,13 @@ test('phase and combat banners share one size and stay centered on the field div
         return {cx:x+width/2,cy:y+height/2,width,height};
       };
       const seam=measure(document.querySelector('.mat-controls'));
+      const emblem=()=>getComputedStyle(document.querySelector('#board .player-field.opponent'),'::after');
+      const classic=emblem().backgroundImage;
       const banners=[];
       const capture=()=>{
         const notice=document.querySelector(':is(#arena-phase-notice,#arena-combat-notice):not([hidden])');
         const title=notice.querySelector('strong');
-        banners.push({art:measure(notice.querySelector('svg,.combat-notice-stamp')),
+        banners.push({center:emblem().visibility,art:measure(notice.querySelector('svg,.combat-notice-stamp')),
           title:measure(title),font:getComputedStyle(title).fontSize});
       };
       sync({});
@@ -556,10 +558,15 @@ test('phase and combat banners share one size and stay centered on the field div
         pendingAttack:{uid:'energy',owner:0,from:'hand',label:'Energy attack',name:'A long attack name that wraps on narrow screens'}});
       if (!document.getElementById('arena-combat-notice').hidden) throw Error('An attack must go straight to its card');
       notices.reset();
+      if (!classic.includes('center-line.svg') || !classic.includes('dragon-ball-online-logo.webp') ||
+          emblem().visibility!=='visible' || emblem().backgroundImage!==classic) {
+        throw Error('The Classic divider and center logo should return after an announcement');
+      }
       return {seam,banners};
     });
     expect(banners[0].art.width).toBeGreaterThan(0);
-    for(const {art,title,font} of banners){
+    for(const {art,title,font,center} of banners){
+      expect(center).toBe('hidden');
       for(const box of [art,title]){
         expect(Math.abs(box.cx-seam.cx)).toBeLessThan(1);
         expect(Math.abs(box.cy-seam.cy)).toBeLessThan(1);
@@ -1145,6 +1152,9 @@ test('lobby selects a saved deck before setup; table tools stay outside the batt
   await page.locator('#open-practice').click();
   await page.selectOption('#arena-format','z');
   await page.locator('#lobby-deck').selectOption('test');
+  await expect(page.locator('#lobby-deck-name')).toHaveText('Vegeta Test Deck');
+  await expect(page.locator('#lobby-deck-summary')).toContainText('cards');
+  await expect(page.locator('#lobby-deck-edit')).toHaveAttribute('href','/decks/?view=builder&deck=test');
   await expect(page.locator('#lobby-deck-status')).toBeHidden();
   await page.locator('#practice').click();
   await expect(page.locator('#table')).toBeVisible();
@@ -1186,13 +1196,15 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  const actions=await page.locator('.lobby-actions').boundingBox();
  if(viewport.width<=750) expect(title.y+title.height).toBeLessThan(actions.y);
  else expect(title.x+title.width).toBeLessThan(actions.x);
- await expect(page.locator('#open-create')).toHaveCSS('background-color','rgb(202, 16, 51)');
- expect((await page.locator('#open-create').boundingBox()).height).toBeGreaterThanOrEqual(38);
- if(viewport.width>750){
-   const list=await page.locator('#public-tables').boundingBox();
-   const deck=await page.locator('.lobby-deck').boundingBox();
-   expect(Math.abs(list.y+list.height-deck.y)).toBeLessThan(1);
+ await expect.poll(()=>page.locator('#open-create').evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(202, 16, 51)');
+ for(const selector of ['#open-create','#open-join','#open-practice','#lobby-deck','#lobby-deck-edit','#tables-filter','#tables-refresh']){
+   const button=page.locator(selector);
+   await expect(button).toHaveCSS('height','44px');
  }
+ const list=await page.locator('#public-tables').boundingBox();
+ const deck=await page.locator('.lobby-deck').boundingBox();
+ expect(deck.y+deck.height).toBeLessThan(list.y);
+ await expect(page.locator('#lobby [data-playmat],#lobby #playmats')).toHaveCount(0);
  for(const [action,button] of [['create','#create'],['join','#join-form button'],['practice','#practice']]){
    await page.locator('#open-'+action).press('Enter');
    const submit=page.locator(button);
@@ -1299,7 +1311,7 @@ for (const width of [360,1280]) test(`Lobby Chat lists current viewers independe
   await page.route('**/api/arena-lobby',route=>route.fulfill({json:data}));
   await page.goto('/arena/');
   const toggle=page.locator('#lobby-members-toggle'), list=page.locator('#lobby-members');
-  await expect(toggle).toHaveAccessibleName('3 online');
+  await expect(toggle).toHaveAccessibleName(/Players\s*3 online/);
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await expect(list).toBeHidden();
   await toggle.click();
@@ -1314,7 +1326,7 @@ for (const width of [360,1280]) test(`Lobby Chat lists current viewers independe
   data.members=Array.from({length:20},(_,i)=>({name:'Member '+i,avatarUrl:''}));
   data.guests=1;data.online=21;
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
-  await expect(toggle).toHaveAccessibleName('21 online');
+  await expect(toggle).toHaveAccessibleName(/Players\s*21 online/);
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await toggle.click();
   await expect(list.locator('b')).toHaveCount(20);
@@ -1488,7 +1500,9 @@ test('Lobby Chat keeps a tagged draft through a canceled edit and ignores emails
 for(const width of [360,1280])test(`public table list follows the host format and respects visibility at ${width}px`,async({page},info)=>{
   await page.setViewportSize({width,height:900});
   const id='1'.repeat(32), host='<i>Player</i>';
-  const tables=[{id,host,format:'gt',openedAt:Date.now()-125000,avatarUrl:'javascript:alert(1)'}];
+  const now=Date.now();
+  await page.clock.setFixedTime(now);
+  const tables=[{id,host,format:'gt',openedAt:now-125000,avatarUrl:'javascript:alert(1)'}];
   await page.route('**/api/decks',route=>route.fulfill({status:401,json:{error:'Sign in required'}}));
   await page.route('**/api/rooms',route=>route.fulfill({json:{tables}}));
   await page.route('**/api/room/*/join',route=>route.fulfill({status:409,json:{error:'Table already filled.'}}));
@@ -1496,20 +1510,27 @@ for(const width of [360,1280])test(`public table list follows the host format an
   await expect(page.locator('#lobby-options')).toBeHidden();
   await expect(page.locator('#public-tables h2')).toHaveText('Open Tables');
   await expect(page.locator('#tables-count')).toHaveText('1');
-  await expect(page.locator('#open-tables time')).toHaveText('2 min');
+  await expect(page.locator('#open-tables time')).toHaveText('2:05');
+  const join=page.locator('#open-tables button');
+  await expect(join).toHaveAccessibleName('Join '+host+' · Focused GT');
+  await join.focus();
+  await page.clock.setFixedTime(now+1000);
+  await expect(page.locator('#open-tables time')).toHaveText('2:06');
+  await expect(join).toBeFocused();
   const avatar=page.locator('#open-tables img.avatar');
   await expect(avatar).toHaveAttribute('src',await page.evaluate(name=>window.DragonDefaultAvatar(name),host));
   await expect(page.locator('#open-tables strong b')).toHaveCSS('color','rgb(255, 255, 255)');
   await avatar.evaluate(img=>img.decode());
-  await expect(avatar).toHaveCSS('width',width===360?'22px':'33px');
+  await expect(avatar).toHaveCSS('width',width===360?'26px':'48px');
   await page.locator('#open-create').click();
   await expect(page.locator('#room-form')).toBeVisible();
   await expect(page.locator('#arena-format')).toHaveValue('expanded');
   await expect(page.locator('#arena-format option')).toHaveText(['Expanded','Z Focused','GT Focused']);
   await expect(page.locator('#table-visibility')).toHaveValue('public');
   await expect(page.locator('#create-label')).toHaveText('Create Public Table');
-  await expect(page.locator('#lobby .lobby-deck-actions,#lobby-import,#lobby a[href*="/decks/"]')).toHaveCount(0);
+  await expect(page.locator('#lobby .lobby-deck-actions,#lobby-import')).toHaveCount(0);
   await expect(page.locator('#lobby-deck-status')).toBeHidden();
+  await expect(page.locator('#lobby-deck-edit')).toHaveAttribute('href','/decks/?view=library');
   const selects=page.locator('#lobby select');
   await expect(selects).toHaveCount(5);
   for(const select of await selects.all()){
@@ -1520,7 +1541,7 @@ for(const width of [360,1280])test(`public table list follows the host format an
   await expect(page.locator('#open-tables li strong')).toHaveText(host);
   await expect(page.locator('#public-tables h2')).toHaveCSS('font-family',/^["']?Teko/);
   await expect(page.locator('#open-tables li strong')).toHaveCSS('font-family',/JetBrains Sans/);
-  await expect(page.locator('#open-tables li span')).toHaveText('GT Focused');
+  await expect(page.locator('#open-tables li span')).toHaveText('Focused GT');
   await expect(page.locator('#open-tables i')).toHaveCount(0);
   const panel=page.locator('#public-tables');
   await panel.scrollIntoViewIfNeeded();

@@ -4,6 +4,7 @@ import {isPersonality} from '../cards/card-types.js';
 import {personalityMetadata, currentPersonalityStack, samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 import {deckAdditionError, startsInSenseiDeck} from './eligibility.js?v=20270101-crd';
 import {validPortraitId} from '../arena-portraits.js?v=20261228-avatars';
+import {PLAYMATS, normalizePlaymat} from '../arena-playmats.js';
 import {builderFormatError, isDeckFormat} from './format.js?v=20270101-crd';
 
 export const STORAGE_KEY = 'score-builder-v1';
@@ -28,11 +29,16 @@ export function snapshot(card) {
   return {id: card.id, name: card.name, image: card.image, type: card.type, number: card.number, set: card.set, ...(card.level ? {level:Number(card.level)} : {}), ...(card.pur != null ? {pur:card.pur === 'X' ? 'X' : Number(card.pur)} : {}), ...personalityMetadata(card)};
 }
 export function count(cards) { return cards.reduce((n,c) => n + (c.qty || 1), 0); }
+export function deckPlaymat(deck) {
+  const id = normalizePlaymat(deck.playmat);
+  return PLAYMATS.find(mat => mat.id === id);
+}
 export function exportDeck(deck) {
   const clean = c => {const current = {...c, ...personalityMetadata(c)};return {id:c.id, name:c.name, image:c.image, ...(current.pur !== undefined ? {pur:current.pur} : {}), ...(c.qty ? {qty:c.qty} : {})};};
   const personalities = currentPersonalityStack(deck.personalities).filter(Boolean);
   const avatarId = validPortraitId(personalities[0], deck.avatarId);
-  return {name:deck.name, ...(isDeckFormat(deck.format) ? {format:deck.format} : {}), tokui:deck.tokui, advancement:deck.advancement ?? 'anger', ...(avatarId ? {avatarId} : {}), ...(deck.backer ? {backer:clean(deck.backer)} : {}), personalities:personalities.map(clean), mastery:deck.mastery ? clean(deck.mastery) : null, sensei:deck.sensei ? clean(deck.sensei) : null, cards:deck.cards.map(clean), senseiDeck:deck.senseiDeck.map(clean)};
+  const playmat = normalizePlaymat(deck.playmat);
+  return {name:deck.name, ...(isDeckFormat(deck.format) ? {format:deck.format} : {}), tokui:deck.tokui, advancement:deck.advancement ?? 'anger', ...(avatarId ? {avatarId} : {}), ...(playmat !== 'classic' ? {playmat} : {}), ...(deck.backer ? {backer:clean(deck.backer)} : {}), personalities:personalities.map(clean), mastery:deck.mastery ? clean(deck.mastery) : null, sensei:deck.sensei ? clean(deck.sensei) : null, cards:deck.cards.map(clean), senseiDeck:deck.senseiDeck.map(clean)};
 }
 export const deckLimit = deck => deck.tokui.toLowerCase() === 'namekian' ? 90 : 85;
 export const deckSize = deck => count(deck.cards) + deck.personalities.filter(Boolean).length + Number(!!deck.mastery) + Number(!!deck.sensei);

@@ -1,0 +1,28 @@
+/* The two-tone Classic table keeps its red divider. On illustrated mats
+   keep only the logo layer, in the same position and at the same size. */
+html[data-site-variant=v3] .shared-playmat[data-playmat] .player-field.opponent::after {
+  background-image:url('/assets/dragon-ball-online-logo.webp');
+}
+/* The phase and turn artwork has transparent gaps. Keep the center mark
+   out of those gaps from the first frame through the last queued notice. */
+#board:has(> .mat-controls > :is(#arena-phase-notice,#arena-combat-notice):not([hidden])) > .player-field.opponent::after {
+  visibility:hidden;
+}
+
+html[data-site-variant=v3] .shared-playmat[data-playmat]::after { z-index:-2 }
+html[data-site-variant=v3] .shared-playmat[data-playmat] .player-field.opponent::before { content:none }
+.shared-playmat > .turn-playmat {
+  position:absolute; inset:var(--rim); z-index:-1; pointer-events:none;
+  overflow:hidden; border-radius:var(--mat-inner-radius);
+}
+/* The regular graphite half sits below the transparent cells during a change
+   to or from Classic. Once Classic settles, the native board takes over. */
+.turn-playmat::before {
+  content:""; position:absolute; inset:0 0 auto; height:var(--split, 50%);
+  background:linear-gradient(#08090b35,#08090b35),#1b191b url('/assets/news/alternate/graphite-mat.webp') center / 100% 100% no-repeat;
+}
+.turn-playmat canvas {position:absolute; inset:0; width:100%; height:100%}
+.turn-playmat::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #040411ad, inset 0 0 2.8cqw #0008;
+}

@@ -211,7 +211,7 @@ test('opponent face-down cards show only a back and never expose private details
   assert.equal(a.elements['card-zoom-image'].src,'/assets/dragon-ball-online-card-back.webp?v=burnt-red-1');
   a.context.document.documentElement.dataset.cardView = 'classic';
   a.refresh();
-  assert.equal(a.elements['card-zoom-image'].src,'/assets/score-dbz-shenron-r01.webp');
+  assert.equal(a.elements['card-zoom-image'].src,'/assets/score-dbz-shenron-r02.webp');
   assert.equal(a.elements['card-zoom-image'].alt,'Face-down card');
   assert.ok(!a.elements.inspect.innerHTML.includes(card.name));
   assert.ok(!a.elements.inspect.innerHTML.includes(card.id));
