@@ -71,21 +71,6 @@ function practiceStatus() {
   status(computerMatch() ? (seat === 0 ? 'Playtest · vs. Computer' : 'Playtest · controlling Computer') : 'Solo practice · both seats');
 }
 let automaticStepKey = '', automaticStepFailed = '';
-let visiblePileCount = '', pileCountTimer;
-function hidePileCount() {
-  clearTimeout(pileCountTimer);
-  if (!visiblePileCount) return;
-  const badge = $('board').querySelector(`[data-pile-count="${visiblePileCount}"]`);
-  if (badge) badge.hidden = true;
-  visiblePileCount = '';
-}
-function showPileCount(button) {
-  hidePileCount();
-  if (button.parentElement.dataset.zone === 'deck') return;
-  visiblePileCount = button.dataset.showCount;
-  button.parentElement.querySelector('[data-pile-count]').hidden = false;
-  pileCountTimer = setTimeout(hidePileCount, 2000);
-}
 const renderPhaseStrip = setupPhaseStrip($('turn-bar').querySelector('.phase-strip'), PHASES);
 const turnNotices = setupTurnNotices(arenaAudio.play, (power, done) =>
   revealPower(power, cardImage, arenaAudio.play, done));
@@ -117,7 +102,6 @@ function disconnect() {
   matchChat.reset();
   $('concede-dialog').close();
   clearTimeout(computerTimer); computerPausedAt = null;
-  hidePileCount();
   automaticStepKey = automaticStepFailed = ''; turnConfirmation.close(); senseiSetup.close(); handAttackPicker.close();
   results.close(); matchup.close(true); resetTableMotion(); arenaAudio.stopAll();
   clearTimeout(reconnectTimer);
@@ -459,10 +443,9 @@ function zoneHTML(p, owner, zone) {
     const image = concealed ? arenaCardBack() : top && cardImage(top);
     cover = `<span class="pile-cover ${count > 1 ? 'stacked' : ''} ${count ? '' : 'empty-cover'}">${image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top?.name || 'Empty')}</span>`}</span>`;
   }
-  const help = isDeck ? '' : canInspect ? ' Show count. Activate again to view cards.' : ' Show count.';
   return `<div class="zone ${isDeck ? '' : 'compact-pile'}" data-zone="${zone}" data-owner="${owner}">
-    <button type="button" class="pile-open${isDeck ? ' pile' : ''}" data-show-count="${key}" ${canInspect ? `data-pile="${key}" aria-haspopup="dialog"` : ''} aria-label="${name}, ${count} ${count === 1 ? 'card' : 'cards'}.${help}">${cover}</button>
-    <span class="zone-label pile-count-badge" data-pile-count="${key}" aria-hidden="true" ${isDeck || visiblePileCount === key ? '' : 'hidden'}><svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="1.5" width="14" height="19" rx="2"/><path d="M5 5h8v7H5z"/></svg>${count}</span>
+    <button type="button" class="pile-open${isDeck ? ' pile' : ''}" ${canInspect ? `data-pile="${key}" aria-haspopup="dialog"` : ''} aria-label="${name}, ${count} ${count === 1 ? 'card' : 'cards'}.">${cover}</button>
+    <span class="zone-label pile-count-badge" data-pile-count="${key}" aria-hidden="true"><svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="1.5" width="14" height="19" rx="2"/><path d="M5 5h8v7H5z"/></svg>${count}</span>
   </div>`;
 }
 function renderPile() {
@@ -987,14 +970,6 @@ document.addEventListener('click', e => {
   if(e.target.closest('#view-sensei-deck')){const owner=getSelected()?.owner;if(owner!==undefined){$('card-zoom').close();openPile={owner,zone:'senseiDeck'};renderPile();$('pile-dialog').showModal();}return;}
   if(e.target.closest('#start-practice-match')) { startPracticeMatch(); return; }
   if(e.target.closest('[data-edit-power]')) { const value=prompt('Current power from the printed card at your current stage:',game.players[seat].power??''); if(value!==null&&value.trim()!=='')send({type:'power',value:Number(value.replaceAll(',',''))}); return; }
-  const countedPile = e.target.closest('[data-show-count]');
-  if (countedPile) {
-    if (!countedPile.dataset.pile || visiblePileCount !== countedPile.dataset.showCount) {
-      showPileCount(countedPile);
-      return;
-    }
-    hidePileCount();
-  }
   const pile = e.target.closest('[data-pile]');
   if (pile) { const [owner, zone] = pile.dataset.pile.split(':'); if(+owner===seat&&zone==='senseiDeck'&&needsSenseiChoice(game,seat)){senseiSetup.open();return;} openPile = { owner: Number(owner), zone }; renderPile(); $('pile-dialog').showModal(); return; }
   const preview = e.target.closest('[data-mp-preview]');
@@ -1278,7 +1253,7 @@ const chatLink = new URLSearchParams(location.search).get('lobbyMessage');
 const lobbyMessageId = !location.hash && /^[1-9]\d{0,14}$/.test(chatLink) ? Number(chatLink) : null;
 setupLobbyChat(lobbyMessageId);
 $('practice').onclick = practice;
-$('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; hidePileCount(); battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
+$('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
 $('concede').onclick = () => {
   const dialog = $('concede-dialog');
   const match = game.matchId, owner = seat;

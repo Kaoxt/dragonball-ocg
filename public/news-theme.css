@@ -1071,28 +1071,33 @@
    }
   }
  }
- /* All three actions have the same 34px face inside a 44px touch target. */
- html:root[data-site-variant=v3] body .site-header #site-navigation :is(.account-menu-admin,#nav-logout,a.account-nav-link),
- html:root[data-site-variant=v3] body .site-header #site-navigation :is(.account-menu-admin,#nav-logout,a.account-nav-link):is(:hover,:focus-visible) {
-  display:inline-flex;position:relative;isolation:isolate;align-items:center;justify-content:center;
-  min-width:0;width:auto;min-height:44px;padding:0 15px;gap:5px;white-space:nowrap;
-  border:0;border-radius:0;box-shadow:none;
-  background:transparent;color:var(--button-ink,#fff);
-  font:750 12px/1 var(--font-ui),sans-serif;text-transform:none;
-  & svg {width:14px;height:14px;stroke-width:2}
-  &::before {
-   content:"";position:absolute;inset:5px 4px;z-index:-1;pointer-events:none;
-   transform:skewX(-11.3deg);border-radius:2px;background:var(--button-fill,var(--news-red));
+ @media(max-width:899px),(max-width:1200px) and (orientation:portrait) {
+  html[data-site-variant=v3] body .site-header #site-navigation #account-nav-actions :is(.account-menu-admin,#nav-logout,a.account-nav-link) {
+   display:inline-flex;align-items:center;justify-content:center;gap:8px;
+   width:auto;min-height:44px;padding:0 8px;white-space:nowrap;
+   border:0;border-radius:0;box-shadow:none;background:transparent;color:#ebecf0;
+   font:600 14px/1.3 var(--font-ui);text-transform:none;letter-spacing:-.1px;
+   & svg {width:18px;height:18px;color:#aeb3be;stroke-width:1.8;flex:none}
+   &:is(:hover,:focus-visible) {color:white}
+   &:focus-visible {outline:2px solid white;outline-offset:-2px}
   }
-  &:hover::before {filter:brightness(1.1)}
-  &:focus-visible {outline:2px solid white;outline-offset:-2px}
- }
- html:root[data-site-variant=v3] body .site-header #site-navigation :is(#nav-logout,a.account-nav-link) {
-  --button-fill:var(--action-neutral-fill);--button-ink:var(--action-neutral-ink);
  }
 
  /* Desktop account controls and the menu anchored to their right edge. */
  @media(min-width:900px) and (orientation:landscape),(min-width:1201px) {
+  html:root[data-site-variant=v3] body .site-header #site-navigation a#account-nav.account-nav-link {
+   display:inline-flex;position:relative;isolation:isolate;align-items:center;justify-content:center;
+   min-width:0;width:auto;min-height:44px;padding:0 15px;gap:5px;white-space:nowrap;
+   border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--action-neutral-ink);
+   font:750 12px/1 var(--font-ui),sans-serif;text-transform:none;
+   & svg {width:14px;height:14px;stroke-width:2}
+   &::before {
+    content:"";position:absolute;inset:5px 4px;z-index:-1;pointer-events:none;
+    transform:skewX(-11.3deg);border-radius:2px;background:var(--action-neutral-fill);
+   }
+   &:hover::before {filter:brightness(1.1)}
+   &:focus-visible {outline:2px solid white;outline-offset:-2px}
+  }
   html[data-site-variant=v3] body .site-header #site-navigation #account-nav-actions {
    gap:4px;position:relative;flex:0 1 auto;
    & .account-dropdown {position:static}
@@ -1128,6 +1133,11 @@
     display:grid;grid-template-columns:1fr;gap:0;padding:6px 12px;
     background:transparent;border:0;border-top:1px solid var(--menu-line);
    }
+   & .account-menu-footer:has(.account-menu-admin) {
+    grid-template-columns:1fr 1fr;
+    & #nav-logout {justify-content:flex-end}
+   }
+   & .account-menu-footer :focus-visible {outline:2px solid white;outline-offset:-2px}
    & #community-nav-alerts hr {margin:6px 0;border:0;border-top:1px solid var(--menu-line)}
    & :is(#community-nav-alerts a,.account-menu-admin,#nav-logout) {
     display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;width:100%;

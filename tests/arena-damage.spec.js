@@ -67,6 +67,8 @@ for (const viewport of [{width:390,height:844},{width:1120,height:840}]) {
    await page.locator('#take-hit').click();
    await expect(page.locator('#log')).toContainText('10 life cards applied');
    expect(await remaining()).toBe(20);
+   await expect(page.locator('[data-pile-count="1:deck"]:visible')).toHaveText('20');
+   await expect(page.locator('[data-pile-count="1:discard"]:visible')).toHaveText('10');
    await expect(page.locator('#hand .can-defend')).toHaveCount(0);
    await expect(page.locator('.arena-impact')).toHaveText('10 life cards');
    await expect(page.locator('.arena-pile-notice').filter({hasText:'Discarded ×10'})).toBeVisible();

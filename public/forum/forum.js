@@ -307,7 +307,7 @@
       :deck?deckIcon+'New Deck':composeIcon+'Start new topic';
     if(inTopic||deck||signIn){
       const href=signIn?'/account/?next='+encodeURIComponent(creationUrl(category)):creationUrl(category);
-      const attrs=inTopic?'class="forum-create-link"':'id="new-topic" class="forum-start-topic"';
+      const attrs=inTopic?`class="forum-create-link"${bug||deck?'':' data-start-topic'}`:'id="new-topic" class="forum-start-topic"';
       return `<a ${attrs} href="${esc(href)}">${label}</a>`;
     }
     return `<button type="button" id="new-topic" class="forum-start-topic">${label}</button>`;

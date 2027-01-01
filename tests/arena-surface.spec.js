@@ -178,8 +178,8 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
     const box=await control.boundingBox();
     expect(box.width).toBeLessThan(100);
     expect(box.height).toBe(44);
-    const face=await control.evaluate(el=>getComputedStyle(el,'::before').height);
-    expect(face).toBe('34px');
+    await expect(control).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    expect(await control.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
     return control.evaluate(el=>getComputedStyle(el).padding);
   };
   const padding=await compact(admin);
@@ -225,7 +225,10 @@ test('desktop account menu keeps alerts in the header and uses plain action rows
     await expect(row.locator('svg')).toBeVisible();
     expect(await row.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
   }
-  expect((await signOut.boundingBox()).y).toBeGreaterThan((await admin.boundingBox()).y);
+  const [left,right]=await Promise.all([admin.boundingBox(),signOut.boundingBox()]);
+  expect(right.y).toBeCloseTo(left.y,1);
+  expect(right.x).toBeGreaterThanOrEqual(left.x+left.width-0.1);
+  await expect(signOut).toHaveCSS('justify-content','flex-end');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   await expect(panel).toBeHidden();
@@ -283,6 +286,7 @@ test(`continuous mat, brush intro and external scouter at ${viewport.width}px`,a
   await expect(page.locator('#hand-title')).toHaveCount(0);
   await expect(page.locator('.arena-dock .zone-label')).toHaveCount(6);
   for(const count of await page.locator('.arena-dock .zone-label').all()){
+    await expect(count).toBeVisible();
     await expect(count).toHaveText(/^\d+$/);
     expect(await count.evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Arena Battle Numerals');
   }
@@ -581,7 +585,9 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await expect(notice).toHaveCSS('animation-name','none');
   await expect(notice.locator('use')).toHaveAttribute('href',/#planning$/);
   const title=await notice.locator('strong').boundingBox();
-  for(const target of [...await counts.all(),page.locator('.turn-commands')]){
+  const badges=page.locator('[data-pile-count]:visible');
+  await expect(badges).toHaveCount(6);
+  for(const target of [...await badges.all(),page.locator('.turn-commands')]){
     const box=await target.boundingBox();
     expect(title.x+title.width<=box.x || box.x+box.width<=title.x ||
       title.y+title.height<=box.y || box.y+box.height<=title.y).toBe(true);

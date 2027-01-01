@@ -173,7 +173,7 @@ test('desktop topics align the pin with the title and keep both action groups on
     expect(Math.abs(middle(follow)-middle(title))).toBeLessThan(3);
     expect(start.y).toBeGreaterThan(author.y+author.height);
     expect(start.x+start.width/2).toBeGreaterThan(width/2);
-    expect(reply.x).toBeGreaterThan(start.x+start.width);
+    expect(reply.x-start.x-start.width).toBeCloseTo(2,2);
     expect(start.height).toBeCloseTo(44,2);
     expect(reply.height).toBeCloseTo(44,2);
     expect(Math.abs(middle(reply)-middle(start))).toBeLessThan(2);

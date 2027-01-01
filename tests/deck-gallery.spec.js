@@ -1393,7 +1393,7 @@ test('Deck Image previews before downloads finish and only reuses complete, unch
  expect(requests.some(p=>p.includes('/restored/')&&p.includes('red-lunge-punch'))).toBe(true);
 });
 
-for(const width of [320,390,960,1440])test(`public deck lists, tiles, search and sort at ${width}px`,async({page})=>{
+for(const width of [320,390,800,960,1440])test(`public deck lists, tiles, search and sort at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  const rows=Array.from({length:10},(_,i)=>({
   title:'Public deck '+i,author:'Kai',style:'Saiyan',card_count:80,format:'Expanded',comments:i,
@@ -1418,6 +1418,9 @@ for(const width of [320,390,960,1440])test(`public deck lists, tiles, search and
  await expect(list.first().locator('.pd-art img')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const toolbar=page.locator('.directory-toolbar'),bounds=await toolbar.boundingBox();
+ for(const selector of ['.directory-new','.directory-search','#directory-sort','#directory-order','#directory-toggle']){
+  await expect(page.locator(selector)).toHaveCSS('height','44px');
+ }
  await gridView.click();
  await expect(gridView).toHaveAttribute('aria-pressed','true');
  await expect(tiles).toHaveCount(8);
@@ -1428,7 +1431,7 @@ for(const width of [320,390,960,1440])test(`public deck lists, tiles, search and
  await page.evaluate(()=>document.fonts.ready);
  expect(await page.evaluate(()=>document.fonts.check('600 17px "Barlow Condensed"'))).toBe(true);
  const columns=await page.locator('.pd-results').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
- expect(columns).toBe(width<500?2:4);
+ expect(columns).toBe(width<=680?2:width<=820?3:4);
  await page.getByRole('button',{name:/load more \(2\)/i}).click();
  await expect(tiles).toHaveCount(10);
  await listView.click();
