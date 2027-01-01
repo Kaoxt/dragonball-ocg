@@ -1,6 +1,6 @@
 # Dragon Ball production package
 
-Generated from [f34dbe6bb6a58c422e74551a0aefc8996d5f9149](https://github.com/Kaoxt/dragonball-ocg/commit/f34dbe6bb6a58c422e74551a0aefc8996d5f9149).
+Generated from [2aef4cc7ce4d147a008c7f3c5b90791a11126942](https://github.com/Kaoxt/dragonball-ocg/commit/2aef4cc7ce4d147a008c7f3c5b90791a11126942).
 
 Do not edit this branch directly. The source repository tracks approved image references. Historical assets remain in the separate backup and private R2 archive. New Restored Score masters and proofs remain in the private Drive archive. See `docs/small-deployments.md` on the source branch. The private R2 bucket serves original image bytes at unchanged URLs.
 
