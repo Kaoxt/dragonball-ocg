@@ -136,7 +136,7 @@
   }
   .forum-topic-page #forum-content .topic-action-icon {display:block;flex:none}
   .forum-topic-page #forum-content .forum-topic-details {
-    order:1;padding:12px var(--topic-pad);border-block:var(--topic-rule);background:#1d2126;
+    order:1;padding:12px var(--topic-pad);border-block:var(--topic-rule);
   }
   .forum-topic-page #forum-content .forum-topic-author-line {font-size:14px;margin-right:10px;font-weight:700}
   .forum-topic-page #forum-content .forum-topic-date {font-size:13px}

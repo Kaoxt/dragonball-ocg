@@ -103,6 +103,8 @@ test('desktop topics align the pin with the title and keep both action groups on
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [800,1280]){
     await page.setViewportSize({width,height:1000});
+    await expect(header).toHaveCSS('background-image',/repeating-linear-gradient/);
+    await expect(header.locator('.forum-topic-details')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     const [title,flag,share,follow,author,start,reply]=await Promise.all([
       header.locator('h2'),pin,header.locator('[data-share]'),header.locator('#follow-topic'),
       header.locator('.forum-topic-details'),page.locator('.forum-create-link'),page.locator('#jump-to-reply')
@@ -169,6 +171,8 @@ test.describe('compact forum controls',()=>{
     await expect(page.locator('#follow-topic')).toHaveCSS('outline-style','solid');
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
+      await expect(page.locator('.topic-header-wrap')).toHaveCSS('background-image',/repeating-linear-gradient/);
+      await expect(page.locator('.forum-topic-details')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
       for(const group of [top,bottom]){
         const [share,follow]=await group.locator('.forum-share-control,.forum-follow-group').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect()));
         expect(share.y).toBeCloseTo(follow.y,0);
@@ -192,6 +196,12 @@ test('Share opens beside the desktop shortcut with a copyable URL and social lin
   await opener.click();
   const sheet=page.getByRole('dialog',{name:'Share'}),url=new URL('/forums/topic/15',page.url()).href;
   await expect(sheet.getByLabel('Share link')).toHaveValue(url);
+  await expect(sheet.locator('.share-handle')).toBeHidden();
+  const panel=sheet.locator('.share-panel');
+  await expect(panel).toHaveCSS('border-top-color','rgb(71, 76, 84)');
+  await expect(panel).toHaveCSS('border-top-width','1px');
+  await expect(panel).toHaveCSS('border-top-left-radius','0px');
+  await expect(sheet.locator('.share-copy')).toHaveCSS('margin-inline-end','0px');
   const popup=await sheet.boundingBox(),trigger=await opener.boundingBox();
   const viewport=page.viewportSize().width;
   expect(popup.x).toBeCloseTo(Math.min(trigger.x,viewport-popup.width-10),0);
@@ -206,7 +216,10 @@ test('Share opens beside the desktop shortcut with a copyable URL and social lin
   await sheet.press('Escape');
   await expect(opener).toBeFocused();
   await opener.click();
-  await expect(sheet.getByRole('button',{name:'Close share options'})).toBeVisible();
+  await expect(sheet).toBeVisible();
+  await page.mouse.click(3,3);
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
 });
 
 test('Follow shows red choices and centers its action and settings link on one line',async({page})=>{

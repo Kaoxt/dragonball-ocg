@@ -67,19 +67,15 @@ body.community-page #forum-content :is(.forum-share-control,.forum-follow-contro
 @media (min-width:701px) {
   #forum-share-sheet[open],#forum-share-sheet[open]:not(.closing) {
     inset:var(--share-top,10px) auto auto var(--share-left,10px);margin:0;
-    width:378px;max-height:calc(100dvh - 20px);border-radius:12px;
+    width:378px;max-height:calc(100dvh - 20px);
     box-shadow:0 12px 50px #000a;transform:none;animation:none;transition:none;
   }
   #forum-share-sheet[open]::backdrop {background:#0004;backdrop-filter:none;animation:none}
   #forum-share-sheet .share-panel {
-    border:1px solid #474c54;border-top:3px solid #ca1033;border-radius:12px;
+    border:1px solid #474c54;border-radius:0;
     padding:16px;background:#1b1f24;gap:18px;
   }
-  #forum-share-sheet .share-copy {margin-inline-end:40px}
-  #forum-share-sheet button.share-handle {
-    position:absolute;right:7px;top:20px;width:40px;min-height:44px;cursor:pointer;
-  }
-  #forum-share-sheet button.share-handle::before {content:"×";width:auto;height:auto;font:400 25px/1 sans-serif;background:none}
+  #forum-share-sheet button.share-handle {display:none}
 }
 @media(max-width:700px) {
   #forum-share-sheet .share-copy input {font-size:16px}
@@ -195,7 +191,7 @@ body.community-page #forum-content .forum-create-link:hover {background:#ffffff0
     margin:0 24px 0 0;flex-wrap:nowrap
   }
   .forum-topic-page #forum-content .forum-topic-details {
-    grid-column:1 / -1;padding:12px 24px;background:#1d2126
+    grid-column:1 / -1;padding:12px 24px
   }
   .forum-topic-page #forum-content .forum-topic-date {font-size:14px}
   .forum-topic-page #forum-content .forum-topic-date a {font-weight:650;text-decoration:none}
