@@ -13761,6 +13761,1216 @@
         "size": 3256344,
         "sha256": "7ee292959c5a7508080bca664b0b56370e0ca74e076d903afadad5ff23d2d1da"
       }
+    },
+    {
+      "id": "world-games-043-black-fist-catch",
+      "display": {
+        "size": 785528,
+        "sha256": "ffb91b2a714e1b07366af9f26fff37ef84665fb0bb0024ad35f40e1039327076"
+      },
+      "download": {
+        "size": 2514454,
+        "sha256": "7a0137208b9bfb212b1ee9820ec70a50d263218ba85cfec501feae4876a38265"
+      }
+    },
+    {
+      "id": "world-games-044-black-majin-blast",
+      "display": {
+        "size": 806334,
+        "sha256": "7899a132a6b638910ef06f2fe208df321f3f3a02a7f60be13d5c211dd66a9fcf"
+      },
+      "download": {
+        "size": 2838358,
+        "sha256": "88e6e0449594056c5abcdab773277e3d1cbef65532a5c31335abd6f9603f8219"
+      }
+    },
+    {
+      "id": "world-games-045-black-point-blank-kamehameha",
+      "display": {
+        "size": 760242,
+        "sha256": "a5506d8669f5f55bea1a64efdf85cb92857a35849ce8141403dbd1854671676d"
+      },
+      "download": {
+        "size": 2472166,
+        "sha256": "0ddd9c91de39f6d95dd95e4b717901de0c78afc73767aa19d3f4fe3654a57357"
+      }
+    },
+    {
+      "id": "world-games-046-black-super-kick",
+      "display": {
+        "size": 714846,
+        "sha256": "c0d371847e861af33c4fe89b54deb099021ab086c4ed5b1b392cb987a3ec9954"
+      },
+      "download": {
+        "size": 2315276,
+        "sha256": "e6f6f846df7079ff1b19dae39e261e6b6cba7b58e2dadb532b72d12eb13aaa00"
+      }
+    },
+    {
+      "id": "world-games-047-black-triple-team",
+      "display": {
+        "size": 710462,
+        "sha256": "6f102a247c9153ffac6e690d99ae72159b20ee61766af7a654229ecfbde2d236"
+      },
+      "download": {
+        "size": 2323336,
+        "sha256": "1b43a3ae043ddbe6dd6598b529e357f2087caa4fe111847b6198808418d12f6d"
+      }
+    },
+    {
+      "id": "world-games-048-black-videl-s-power-kick",
+      "display": {
+        "size": 802138,
+        "sha256": "d7de905e6f07f71e52afc5ffa3f2c5a8f6459fb152f20d05a039a1cdc38df73d"
+      },
+      "download": {
+        "size": 2659650,
+        "sha256": "badb5795e49293d4618994a2f5d079e024c0a789583e715acb29a5212f437e06"
+      }
+    },
+    {
+      "id": "world-games-049-blue-back-kick",
+      "display": {
+        "size": 906080,
+        "sha256": "eda5610d2c5f3a3f4869b70473eb5edf1b25f4394ad98b44289cccdcddd28742"
+      },
+      "download": {
+        "size": 2936448,
+        "sha256": "0ef4a2cd449e55efb4ba5d04c5d882bca554d7e72c1d86b2676a541df29804d7"
+      }
+    },
+    {
+      "id": "world-games-050-blue-energy-transformation",
+      "display": {
+        "size": 628306,
+        "sha256": "dea9efe9aaa664fbb4c0830dec459f75d6b70c71a06f985c110d69ca980674a1"
+      },
+      "download": {
+        "size": 1940754,
+        "sha256": "35df7b1811bf3ce8714abc5496b0e8d7b73f794b566a15efe326a76efa8bd88e"
+      }
+    },
+    {
+      "id": "world-games-051-blue-heat-seeking-blast",
+      "display": {
+        "size": 624530,
+        "sha256": "60920efa9f9dd241eaacf2013339283dd546e2f36a7d69bc1684410ad29a88ed"
+      },
+      "download": {
+        "size": 2080570,
+        "sha256": "0a047cffd7e9a05b540c02d5b1b426b38466cdaaa1c8c66f859ea7a4b50f8da9"
+      }
+    },
+    {
+      "id": "world-games-052-blue-lightning-block",
+      "display": {
+        "size": 683690,
+        "sha256": "5a16225bc94982a0914950457d459addf560b266ee8d21eed03eee4b11567914"
+      },
+      "download": {
+        "size": 2212346,
+        "sha256": "0ab26cb387488552e45f470b8ef84887a2ff1ccfb2d8b9db57e1739fc32fe4d0"
+      }
+    },
+    {
+      "id": "world-games-053-blue-quick-blast",
+      "display": {
+        "size": 889182,
+        "sha256": "76da595e231de808dff36e0260951211964b171ec0988c53cad96661fc7ea88e"
+      },
+      "download": {
+        "size": 3025592,
+        "sha256": "0a4c44e3d22180966f1806b2882e7fec7238a24226770093e4dfec01b25775eb"
+      }
+    },
+    {
+      "id": "world-games-054-blue-rebound",
+      "display": {
+        "size": 632996,
+        "sha256": "ae8b97c345793ce74c77e23f7f04aafd7f4122c5976bc1761d08744324fa2e31"
+      },
+      "download": {
+        "size": 2080706,
+        "sha256": "3c9fdf9bfaa5440369e853ea1f57b63f5b982efe3b26b01a78c64c7a57dfe05c"
+      }
+    },
+    {
+      "id": "world-games-055-blue-videl-s-knee-bash",
+      "display": {
+        "size": 776704,
+        "sha256": "2a3769c8bea1f919daa2007675577f661dd61bf9dc25d02ca823d17a589fb651"
+      },
+      "download": {
+        "size": 2564802,
+        "sha256": "d2c1089e631b3690690d0dc20429c3db8223dbccd71c1bae628ad0951758708d"
+      }
+    },
+    {
+      "id": "world-games-056-chapuchai-s-multiform",
+      "display": {
+        "size": 749166,
+        "sha256": "92f211d7209e23baa7d19217d29bc0d0ec14def25ba581bce38f10f7c06e9cbb"
+      },
+      "download": {
+        "size": 2387234,
+        "sha256": "377a220ef23bdeb5679f16887e73618038067b6b5ddc3cf652f926f7903d7b35"
+      }
+    },
+    {
+      "id": "world-games-057-goku-s-quickness-drill",
+      "display": {
+        "size": 611998,
+        "sha256": "a9e4095df69348e4555926bd60e4dc0e27bc86f4d99ccc037b31dd2fbfe9b10b"
+      },
+      "download": {
+        "size": 1845916,
+        "sha256": "f7790413bae5eedd0b33999984012527d823af8bb1682d5e9106d3aac5df2900"
+      }
+    },
+    {
+      "id": "world-games-058-hercule-s-drop-kick",
+      "display": {
+        "size": 688258,
+        "sha256": "86194e1d072976386892615a34d3af3d06f22e06de74a69ee57a79c4ec5701bb"
+      },
+      "download": {
+        "size": 2290206,
+        "sha256": "19e609173da253ddd134f13f13ad9a50db3fca68041b6b683738befd5608d18e"
+      }
+    },
+    {
+      "id": "world-games-059-hero-s-drill",
+      "display": {
+        "size": 795816,
+        "sha256": "e65b3c13d4977e0d4e46abdb0b54e0745a681b50ba55b0cfbf411fdd79032562"
+      },
+      "download": {
+        "size": 2630946,
+        "sha256": "05159b259b63ea6acf4b1797feba0a177b9d660a7685da004ed5bd12ad419a7b"
+      }
+    },
+    {
+      "id": "world-games-060-jackie-chun-s-energy-attack",
+      "display": {
+        "size": 716976,
+        "sha256": "ce3f41f8f095276be8c1ddffd84d3eb81670d2a3497bdd2c01090928b1fcc505"
+      },
+      "download": {
+        "size": 2701162,
+        "sha256": "67c6c5552df9daceeee21e468705f66942b3583278e92f2db9c63acee25644a4"
+      }
+    },
+    {
+      "id": "world-games-061-like-father-like-son",
+      "display": {
+        "size": 741998,
+        "sha256": "87645b74fd7ce43f9df509696f219c948a69a0ce7f733f84454f80fc2608d43d"
+      },
+      "download": {
+        "size": 2415680,
+        "sha256": "9f4c4427c84e734b0d2d9e06f8ac0e851ad4f4c716f3be1feb7c8cb94b3f4db7"
+      }
+    },
+    {
+      "id": "world-games-062-majin-fist-block",
+      "display": {
+        "size": 813266,
+        "sha256": "c218746e9375a95eeab3bafa2b8406f21f8f129f28e82461d93ffd804b718d4a"
+      },
+      "download": {
+        "size": 2744198,
+        "sha256": "a1a193871d1afa7d481479fbb0352198028bb08a9cae51348204a11d8acdc515"
+      }
+    },
+    {
+      "id": "world-games-063-majin-display-of-power",
+      "display": {
+        "size": 799858,
+        "sha256": "520c510dd554365b1548503d15d1d7a58cc55c395b35b738207e446feb14ec95"
+      },
+      "download": {
+        "size": 2705544,
+        "sha256": "a323e9b039adb93e59c03d7062bab6e280c7a0933b25240be4f6ec8c880fefa1"
+      }
+    },
+    {
+      "id": "world-games-064-majin-knee-strike",
+      "display": {
+        "size": 788228,
+        "sha256": "9350ceef4e39e7f636c1eb90c97d360e5b47dce90587710a62a5e5194df4b0a2"
+      },
+      "download": {
+        "size": 2517990,
+        "sha256": "136952be77a7f621e8c7f4ec80252ae1a14ebf93f7385cfe0d161f2d9c193085"
+      }
+    },
+    {
+      "id": "world-games-065-majin-overwhelming-attack",
+      "display": {
+        "size": 802490,
+        "sha256": "0f721fe8e58b9463d01a74154028af2922ae8ed381c700786ee618b00d4e645f"
+      },
+      "download": {
+        "size": 2605714,
+        "sha256": "5640fbf59f45c3b29aefca03863b00cd91801cb567c1a24f03938f4240c4f991"
+      }
+    },
+    {
+      "id": "world-games-066-namekian-combo",
+      "display": {
+        "size": 667226,
+        "sha256": "9f1eb3045cf201bff30bb147387a252e12b50eb625bf4fb20b4fe75749c39f30"
+      },
+      "download": {
+        "size": 2040788,
+        "sha256": "491ea5529607d566c6841e14d25c7666bed62edda7bc88d7ec06a5c66c8fa5dc"
+      }
+    },
+    {
+      "id": "world-games-067-namekian-double-blast",
+      "display": {
+        "size": 671496,
+        "sha256": "6b6c593fff7176d9259f0efd8e53b826ce9665723c1a19f5642acf632c6bf180"
+      },
+      "download": {
+        "size": 2162690,
+        "sha256": "7285f9667ed476037360ae13fe683343562be3c831f0ed1deef20c568a946050"
+      }
+    },
+    {
+      "id": "world-games-068-namekian-ducking-technique",
+      "display": {
+        "size": 596554,
+        "sha256": "ffebd0e2f0883c45fe0d519794d55fe8487493eaed0af3f595dd1bea0c12be99"
+      },
+      "download": {
+        "size": 1768792,
+        "sha256": "c76b5c9a4397f90c4a1c7e4c56105dcd2ba9faaab1ae24b40722a2a9c86b435f"
+      }
+    },
+    {
+      "id": "world-games-069-namekian-eye-beam",
+      "display": {
+        "size": 519638,
+        "sha256": "063f2581be50e4c4ce972f94e7baf50ddc53a1f26244592e495f57d0801e8eb3"
+      },
+      "download": {
+        "size": 1462780,
+        "sha256": "969bf888feb6f597dc765534eb80cce860b8a8253354e9af8c84af33ad233a43"
+      }
+    },
+    {
+      "id": "world-games-070-namekian-final-flash",
+      "display": {
+        "size": 554184,
+        "sha256": "34745f82af584ce99221e33529db9ecbb7c525b41a998d64e20e0fbd547d7c7c"
+      },
+      "download": {
+        "size": 1677130,
+        "sha256": "4d11343e791bea4e6492fbf6c87abcf59ac373f11694c752aba444f1c8815051"
+      }
+    },
+    {
+      "id": "world-games-071-namekian-flight",
+      "display": {
+        "size": 603284,
+        "sha256": "cddd6edd658cdfde4dc06c1368a22621ec8d3419d3bc954f4fdc1b2c679f1a3a"
+      },
+      "download": {
+        "size": 1764244,
+        "sha256": "57bb40e4c9e1563393ec65423ab200d6229b8657cd6e67a7587b0f362f7bfa6f"
+      }
+    },
+    {
+      "id": "world-games-072-namekian-focused-blast",
+      "display": {
+        "size": 899190,
+        "sha256": "b22378a87c7821cb827e465ce8ea9205c20ad6876b3a0803dda88dbd76b95b93"
+      },
+      "download": {
+        "size": 3098972,
+        "sha256": "d31c5324bf25402a605e115148eef4da04b44cb173f5a47d4e4015aa4824a21c"
+      }
+    },
+    {
+      "id": "world-games-073-namekian-focused-jab",
+      "display": {
+        "size": 485744,
+        "sha256": "f54f2a1abfc4733f02d4f408119984a577eda169afc84c6b9117aec62c46e19e"
+      },
+      "download": {
+        "size": 1529996,
+        "sha256": "d773fe7d5a9cb2d8e1636ec67087a3ab5fe866fbfe9fe3416b218b5c17a9f468"
+      }
+    },
+    {
+      "id": "world-games-074-namekian-focused-kick",
+      "display": {
+        "size": 686970,
+        "sha256": "a8cb7d0f16e545393c6329f95b62784cfb6c80788987328cb44c6d8ae9a37005"
+      },
+      "download": {
+        "size": 2173772,
+        "sha256": "9aaf65bf06bd979b74c09f3de7e5678eafdc741ee90c625f2b5b111bfbad081a"
+      }
+    },
+    {
+      "id": "world-games-075-namekian-heat-seeking-blast",
+      "display": {
+        "size": 569136,
+        "sha256": "c87927760c7eb055573c966f933e758291c059e10f1a462724b7ca8c4d7b6528"
+      },
+      "download": {
+        "size": 1726364,
+        "sha256": "e932455530f2fc509b282f962a7ab85213f0714d3b0e8d47aef14683d4852877"
+      }
+    },
+    {
+      "id": "world-games-076-namekian-knee-strike",
+      "display": {
+        "size": 732404,
+        "sha256": "62026c082f9115a305c2df0ea073d0253733a745157bfe85fbe28ab0cc23fb89"
+      },
+      "download": {
+        "size": 2538498,
+        "sha256": "508db6d58083a63b4bef1d153e2b5a4b76572ca6e260cae720f1729b1b625a05"
+      }
+    },
+    {
+      "id": "world-games-077-namekian-offense",
+      "display": {
+        "size": 805096,
+        "sha256": "15e8cc487f26883540cae7f98b3e86e699005bb9f3bc7ad638355ae4510d04ee"
+      },
+      "download": {
+        "size": 2653638,
+        "sha256": "2e9b0448ab6235d8ab4adf8d32ae45a1ef0d90cddc3762bcbca9d88cc4a46828"
+      }
+    },
+    {
+      "id": "world-games-078-namekian-pikkon-s-defense",
+      "display": {
+        "size": 548556,
+        "sha256": "33e39d2e082f333efd6033824abe70df73cd9ab2b455d54f2bd44e9a23ab17b7"
+      },
+      "download": {
+        "size": 1685264,
+        "sha256": "5b1ce30c974cdc412e4b8033ee8f5b6fcc2acbbc19c751b13272b749940c8ed2"
+      }
+    },
+    {
+      "id": "world-games-079-namekian-swift-strike",
+      "display": {
+        "size": 830954,
+        "sha256": "8ebeb39751b400e741adbf0d2e7b4c624fcb73cc4a815ffc10061c9dbcb88846"
+      },
+      "download": {
+        "size": 2808932,
+        "sha256": "698e2f870fa290db7f23f82489f39ba09c00767cf47cfe2d18ca429ae7e75e8c"
+      }
+    },
+    {
+      "id": "world-games-080-namekian-tornado-attack",
+      "display": {
+        "size": 666606,
+        "sha256": "fb70490121a722654522dbb8689923ac4d153ef500156077f9640074df787e69"
+      },
+      "download": {
+        "size": 2034656,
+        "sha256": "906e64b5d58fe16591167f31fab0b13bcda843215d32095402031dca9199002e"
+      }
+    },
+    {
+      "id": "world-games-081-orange-close-call",
+      "display": {
+        "size": 757010,
+        "sha256": "ef91dbfe142362ed27a2bd5937fb513392449dcc333a70ec45c74cf85f8347d3"
+      },
+      "download": {
+        "size": 2449278,
+        "sha256": "1906c325d6a7cfcc088b3903f5490bd031f18813d9e116079760eb5cd92bae68"
+      }
+    },
+    {
+      "id": "world-games-082-orange-direct-strike",
+      "display": {
+        "size": 802000,
+        "sha256": "f082faa2db003ff1e8a8a4fb158d4402e51ab3486468415ba8ecaa04383cbd71"
+      },
+      "download": {
+        "size": 2601864,
+        "sha256": "4f5526392a3e71b921dcc5d94f0e4fe344695cf7172772981863a05e3a321ba2"
+      }
+    },
+    {
+      "id": "world-games-083-orange-diving-attack",
+      "display": {
+        "size": 648684,
+        "sha256": "cfe886d7f9fe22cfa3e7834304f6c7605eb598f6924a950291dfbb300e341399"
+      },
+      "download": {
+        "size": 2198168,
+        "sha256": "5cdf481c6f54ec35b377cc52c4926643b3018ecf490a799d511e610cadffaee5"
+      }
+    },
+    {
+      "id": "world-games-084-orange-friendship",
+      "display": {
+        "size": 896838,
+        "sha256": "b2449994879acce8022107aeffc5dedda31c47ef448d72847096edb14fbccae0"
+      },
+      "download": {
+        "size": 2914236,
+        "sha256": "9d37b6c5e8070defffe2ef3f7c508cb09e8d08d45002791568554f9c2d7c6520"
+      }
+    },
+    {
+      "id": "world-games-085-orange-light-jab",
+      "display": {
+        "size": 739586,
+        "sha256": "0a30a2cdbea8173924d37beef5a44deb1c1c41b132459d3155d1e66d3e3d8cd1"
+      },
+      "download": {
+        "size": 2337794,
+        "sha256": "034b44691a17582ee0256f5d3e20d94f0c0ae3b8f32650eee32b2c125fabd303"
+      }
+    },
+    {
+      "id": "world-games-086-orange-overpowering-attack",
+      "display": {
+        "size": 789278,
+        "sha256": "341b1ba60a706f04324f2621a84f0b29b9153192664f53cbafea822d09810654"
+      },
+      "download": {
+        "size": 2779680,
+        "sha256": "10e33f9568ff87e5231362ff48a41b637ff288951cc68d41f91f2531936b7a68"
+      }
+    },
+    {
+      "id": "world-games-087-orange-power-grip",
+      "display": {
+        "size": 811880,
+        "sha256": "dc76945a35771caf459170e45e0bf8a7ea38ea3566859eda23574be35fca2cb3"
+      },
+      "download": {
+        "size": 2641646,
+        "sha256": "f65538a4dfef6dc436cb020d031f0bb1bf5a4301512ca939411dc0619c189fb0"
+      }
+    },
+    {
+      "id": "world-games-088-orange-power-kick",
+      "display": {
+        "size": 744068,
+        "sha256": "1f9b531d88a2ddc036d180937c51cd51dcaba85508c9630f5eb9b88300f3f185"
+      },
+      "download": {
+        "size": 2409324,
+        "sha256": "3ced87dfbee42cb10f8576440af32330ef5d84b7560152cae36d3bb6e10e6ff7"
+      }
+    },
+    {
+      "id": "world-games-089-orange-power-stance",
+      "display": {
+        "size": 712482,
+        "sha256": "cb52d7ff63e0a0e2bc6c86d02c2af14a2cee86eec5c3d5d55d7af20661df032f"
+      },
+      "download": {
+        "size": 2449738,
+        "sha256": "92f86629cb80539a2c3c20c43d9cf89fa0fb31976db7c73d759ca56958e1bb3f"
+      }
+    },
+    {
+      "id": "world-games-090-orange-right-cross",
+      "display": {
+        "size": 688814,
+        "sha256": "68408f3d15b6a025b4b40cc61104a37d7f352ad90e9a7948e4dde8abfd8e3b5a"
+      },
+      "download": {
+        "size": 2191648,
+        "sha256": "a5c50e2f6d23ae83fd491eec6de3269b3dc1da78c44112c64130142213fe346d"
+      }
+    },
+    {
+      "id": "world-games-091-arqua-s-arena",
+      "display": {
+        "size": 1117384,
+        "sha256": "a3194f18c48ac66f24784e6e23e5a23e4717f3b5e32832b024e655d42373ab84"
+      },
+      "download": {
+        "size": 4035956,
+        "sha256": "16f4f9b1e1cd4bab0f03b607137d2fb8d776414e27ec75218ff13dc9b51dec8e"
+      }
+    },
+    {
+      "id": "world-games-092-orange-videl-s-jump-kick",
+      "display": {
+        "size": 840474,
+        "sha256": "f444d15e9a580b4536492b33461ba92d0ffd8eaa5b3cb32af7116f65132cccfd"
+      },
+      "download": {
+        "size": 2768520,
+        "sha256": "26b644655600adf3eecd8ac7cc5fc0e0e26c39a3ddca7c9c2c605e05aaa115e9"
+      }
+    },
+    {
+      "id": "world-games-093-pikkon-s-truce",
+      "display": {
+        "size": 758932,
+        "sha256": "02b8eeaf3d56168acf9c837ff068216b5b5e6f7f963c814959cbdd03c3fe978e"
+      },
+      "download": {
+        "size": 2622762,
+        "sha256": "8f789d823865a9e3b81bc3d27ef1c8ebb974d9faa041436f51e91d0408531c25"
+      }
+    },
+    {
+      "id": "world-games-094-red-aggression",
+      "display": {
+        "size": 844832,
+        "sha256": "cd3aeb58b38b6ae7f2f4d03fbee721b481d6506559ad63eed2dc34df4c92136e"
+      },
+      "download": {
+        "size": 2697992,
+        "sha256": "cfcd9c4af696ce228c6b7e299d395174108201b409ee16c4ca270abfe1a6557f"
+      }
+    },
+    {
+      "id": "world-games-095-red-double-strike",
+      "display": {
+        "size": 943592,
+        "sha256": "afdbe54fa660df0510114e8945ff8a1ddc6c3209db7246a8417ba72a0ca1f688"
+      },
+      "download": {
+        "size": 3514554,
+        "sha256": "dba67d605669137188a3b7d059bc4127874557fa1a70e7dd77d2ee03dc14168a"
+      }
+    },
+    {
+      "id": "world-games-096-red-energy-drill",
+      "display": {
+        "size": 669980,
+        "sha256": "e758edd0888adac4cafc806cd463150c2dd57116b4acbd9113ee3bfab0cfb75c"
+      },
+      "download": {
+        "size": 2064318,
+        "sha256": "ccf93c864b42490c77a70dced584c7ccebb8fb5b4c4c0dbad9f75d7fe9e32166"
+      }
+    },
+    {
+      "id": "world-games-097-red-energy-focus",
+      "display": {
+        "size": 547642,
+        "sha256": "cf3b569b7350ef2d3e9ba4351bf7cdaed031ba9ff796344734117f54a09d0153"
+      },
+      "download": {
+        "size": 1644884,
+        "sha256": "d8448d58e69c6dbaee4eea2baf524ba63d044ef2500e2c4546cb52f67084f552"
+      }
+    },
+    {
+      "id": "world-games-098-red-heat-seeking-blast",
+      "display": {
+        "size": 1016902,
+        "sha256": "b0840724bfc627292d991f26af6efb0d235976f6b83b94bd0b2feddd67c75077"
+      },
+      "download": {
+        "size": 3562512,
+        "sha256": "3aba28479fca369cd5e0b3f054b95a928328e1bfe646961fc4685cb637e88572"
+      }
+    },
+    {
+      "id": "world-games-099-krillin-the-father",
+      "display": {
+        "size": 834320,
+        "sha256": "032b288f9ada9bd500fed78ac6831be3e1896790cddf219f44ee04ad2a007218"
+      },
+      "download": {
+        "size": 2465540,
+        "sha256": "b7a52d9fee981ce41008156f0595d66ceee94f4065d7966c9900499e0fa44bba"
+      }
+    },
+    {
+      "id": "world-games-100-red-light-jab",
+      "display": {
+        "size": 775878,
+        "sha256": "64918e5d5b23b05bf6893ba21e2ddae11f81ece12287ff2675abb99218019984"
+      },
+      "download": {
+        "size": 2491198,
+        "sha256": "c9bc04bd3c3d86743a2250377766ddc8c6b7ef70d7b060a6bac6c03973f9f71d"
+      }
+    },
+    {
+      "id": "world-games-101-red-lightning-strike",
+      "display": {
+        "size": 636016,
+        "sha256": "07246ce3f13f28910187423aa95cfe29ce6d150b3d9c9ae40b6b705ee6759658"
+      },
+      "download": {
+        "size": 2005404,
+        "sha256": "20d1b974c06130b2214d76a5e45ed65257f7dd88bf08ea0a24d76aa88877731a"
+      }
+    },
+    {
+      "id": "world-games-102-red-solar-flare",
+      "display": {
+        "size": 490318,
+        "sha256": "7874edc0810b07f4265f1d5dd31ab9d198672cb16b3f9025df43184cf037f001"
+      },
+      "download": {
+        "size": 1445108,
+        "sha256": "0e157ffa9ef15bbbc21a952a7cf163bf116039b0e3b18db108781850a8a65085"
+      }
+    },
+    {
+      "id": "world-games-103-red-trap",
+      "display": {
+        "size": 1076310,
+        "sha256": "461757890b5c50cb76253bee6fb73d2958a3243aacd7ebb7991c3a543153472f"
+      },
+      "download": {
+        "size": 3583086,
+        "sha256": "a8760158d1acb1742d5718bf9bc23eed7f79b9bffb6160bb942e14dd6f8e3d23"
+      }
+    },
+    {
+      "id": "world-games-104-red-videls-elbow-smash",
+      "display": {
+        "size": 767218,
+        "sha256": "2cf94d0ab16f1384d0f22a4906c05b184f5ce7e30190bb7ef6036875f95c1c94"
+      },
+      "download": {
+        "size": 2405766,
+        "sha256": "1fc55abc14b75f6247dbab6d07dd8bf8cac0ac5134d188d35a56149f677dbda8"
+      }
+    },
+    {
+      "id": "world-games-105-saiyan-discharge",
+      "display": {
+        "size": 715442,
+        "sha256": "06adfbfba962f105f8d1289b634889a074bb03c5f41302a052b4005572c0c603"
+      },
+      "download": {
+        "size": 2266140,
+        "sha256": "bcdefc252db0895cabac4a3925d0daa7026d32e79513bd46d2c664bc2bc78d2a"
+      }
+    },
+    {
+      "id": "world-games-106-saiyan-finger-block",
+      "display": {
+        "size": 645004,
+        "sha256": "ef9534e8a6126fa28e5242b3e0665a93ed035dd21f664b520d47ec6aba6f5e18"
+      },
+      "download": {
+        "size": 1993572,
+        "sha256": "40bb619290f6645b6fcb6a2dd56948f594cd358d69a69923ad45c2389c7f3cd2"
+      }
+    },
+    {
+      "id": "world-games-107-saiyan-flight",
+      "display": {
+        "size": 764090,
+        "sha256": "4c75476c30e0c27a845d92249c4abfd557473c188a80da87672c5e679bc96305"
+      },
+      "download": {
+        "size": 2519164,
+        "sha256": "f1d033cf80c07e935ec905b2d55917a9593c1f363294fde2889cda3c315aa987"
+      }
+    },
+    {
+      "id": "world-games-108-saiyan-focused-block",
+      "display": {
+        "size": 727478,
+        "sha256": "0112aeb20845e54d3bad3b7377b9d4c96e87fb46c2856623cf01d67cbcae33da"
+      },
+      "download": {
+        "size": 2704464,
+        "sha256": "5a74c92a4c26aa25773d4c8512c1265f5afebc92a44c5609b47e66f7782882ac"
+      }
+    },
+    {
+      "id": "world-games-109-saiyan-heritage-drill",
+      "display": {
+        "size": 966598,
+        "sha256": "a7fd4b71ef9f16dbbc207f1c5ed6c2b614fd8f5f68be47246dd7daf42dfceb1f"
+      },
+      "download": {
+        "size": 3492314,
+        "sha256": "acbb52774c074a51ca20142ec40416b35c1a7c03c38f088d04fe9fd47a4f41f5"
+      }
+    },
+    {
+      "id": "world-games-110-saiyan-jump-shot",
+      "display": {
+        "size": 596944,
+        "sha256": "4982d69b80cf104e98fab50b33703a07532ea7c779dae3d9972cf88602849ae4"
+      },
+      "download": {
+        "size": 1900808,
+        "sha256": "74d564d3f712d245aea04833b3d21c730f1bf8ac7709cbd7b0052d2d15f8d9ed"
+      }
+    },
+    {
+      "id": "world-games-111-saiyan-kamehameha",
+      "display": {
+        "size": 747792,
+        "sha256": "ba8dfc1cf9a34928ca4c2bf52e98a2c2375c521c26bc51e08d910d85ab7c8fa4"
+      },
+      "download": {
+        "size": 2433708,
+        "sha256": "6454aaa9fc9d20708de721a13bea10bc22cb7ecdff23faf7ac6d2cf6d761d6a2"
+      }
+    },
+    {
+      "id": "world-games-112-saiyan-light-jab",
+      "display": {
+        "size": 849858,
+        "sha256": "c65e35aca2f21e08a55f78b1c96ee5d9225f04c0738a1312f8e812405afb3462"
+      },
+      "download": {
+        "size": 3038976,
+        "sha256": "dc4897c763d1028a3c79e21c30612be9ce610539f82755e6e105f03067085113"
+      }
+    },
+    {
+      "id": "world-games-113-saiyan-side-step",
+      "display": {
+        "size": 695706,
+        "sha256": "a821b1512b1a290b1116249ba2a3e543765819e439940646f648826c5fc5b1e0"
+      },
+      "download": {
+        "size": 2124610,
+        "sha256": "ff0859066cf46773ba361c7f7354d5a84d18fa1d17ad5998d94f2819f545896c"
+      }
+    },
+    {
+      "id": "world-games-114-saiyan-swift-kick",
+      "display": {
+        "size": 867856,
+        "sha256": "ba72eaf95196ac37122aabfe4369f8a48ad2be1c11e92d6da9f1c534084c175e"
+      },
+      "download": {
+        "size": 3043850,
+        "sha256": "1f78272a0bbf3f43181859080ba3d63d1f1311dcb52c2b7161be9137270cb967"
+      }
+    },
+    {
+      "id": "world-games-115-saiyan-uppercut",
+      "display": {
+        "size": 726058,
+        "sha256": "8515cefb460f4237cea5f0a11c34975182509570906daa4e635369efc5f897e1"
+      },
+      "download": {
+        "size": 2314962,
+        "sha256": "09e79907c68ca5875c826a3e2803bafbb849116455865390d200d356755e55be"
+      }
+    },
+    {
+      "id": "world-games-116-straining-counterstrike-move",
+      "display": {
+        "size": 919074,
+        "sha256": "cc8ff4fae8ad20e6323fc7fa9b57481825a1296747b3e30bb467c77cea0529e5"
+      },
+      "download": {
+        "size": 3068404,
+        "sha256": "52f881c66ac5fc6dfbbe2c4d97f9d33c6bbf4dda0746106c29e1dd0d30290d9a"
+      }
+    },
+    {
+      "id": "world-games-117-straining-focused-move",
+      "display": {
+        "size": 676812,
+        "sha256": "ca35bc2a6d00d85b9c4f03501a250e3b5127d91f9276399cd14b67c8efa0da18"
+      },
+      "download": {
+        "size": 2155604,
+        "sha256": "4f6851617588ad7d5d1643cc954bfcc1a1293f3bd85690786f01275bdcef8040"
+      }
+    },
+    {
+      "id": "world-games-118-the-truck",
+      "display": {
+        "size": 683790,
+        "sha256": "a664ae8b4d81093783fbc6f43fd743408dfdff2f60c67c1a566c184d645eabba"
+      },
+      "download": {
+        "size": 2265286,
+        "sha256": "f4d90618eaacdeea1382528d36c00987ea013d0c9027214ea38e287d44900ba9"
+      }
+    },
+    {
+      "id": "world-games-119-black-style-mastery",
+      "display": {
+        "size": 927694,
+        "sha256": "ed9f4a549c1140ec87ce170a548bf13e22a5bb00860c3f176529b3d9cf648540"
+      },
+      "download": {
+        "size": 3067946,
+        "sha256": "2ec867be2a79a5ea3e33e3a8eb91d40c6185f1c95b983e6c37e4dbb5a2e99b20"
+      }
+    },
+    {
+      "id": "world-games-120-blue-style-mastery",
+      "display": {
+        "size": 851756,
+        "sha256": "7a50c5565321ce367496a9a42af02b36e83e106add763c9e7afec234ccce3a81"
+      },
+      "download": {
+        "size": 2659636,
+        "sha256": "83bc23bfa731a3c01bb0deb98f1e0d69497c4668b1ef97e65ca38141effe3604"
+      }
+    },
+    {
+      "id": "world-games-121-capsule-corp",
+      "display": {
+        "size": 1250026,
+        "sha256": "accf1c3ef1005c0fd4bc7a2bbe9e86f2a27ea7005900c0477e3e9ccee8f8970e"
+      },
+      "download": {
+        "size": 4472060,
+        "sha256": "9b88803e31d4b26b2927d4f38f79b6888ecb671a5de9921322b5e5397e34917b"
+      }
+    },
+    {
+      "id": "world-games-122-chapuchai",
+      "display": {
+        "size": 878470,
+        "sha256": "79c579a18c19d60041703bd2203c69c615bdcd238e7679b4b95764c08cb16433"
+      },
+      "download": {
+        "size": 2670288,
+        "sha256": "a36093c351ae1d98e38567ae90f279fbc3366f53a06afb73c87c5d8162e94239"
+      }
+    },
+    {
+      "id": "world-games-123-chapuchai-the-tiny",
+      "display": {
+        "size": 919836,
+        "sha256": "479307145ac885d97fc778b5c9d3e385a5a472724b4977e543bed2542294c0f9"
+      },
+      "download": {
+        "size": 2845028,
+        "sha256": "51ccedd2abb5cd1f3ba893b2aaf41cbaedab4ffafd3ded81254a45472a47098e"
+      }
+    },
+    {
+      "id": "world-games-124-chapuchai-the-tenacious",
+      "display": {
+        "size": 953554,
+        "sha256": "3d84e2a870fa5d6e6e07d19b9a0011e88d9e0c4fd1bf35d801bedb95bb15a533"
+      },
+      "download": {
+        "size": 2971806,
+        "sha256": "2ce7bfe09a80338bfc3d886e5b2f4fd68ddfc533651aa1718df64010818e4306"
+      }
+    },
+    {
+      "id": "world-games-125-east-kai-sensei",
+      "display": {
+        "size": 719570,
+        "sha256": "9e814abbe3fea29f307d4aeeb4006a8f96647fcb96f5f951c3635bcfe11e0110"
+      },
+      "download": {
+        "size": 2132112,
+        "sha256": "efbcd3a0b4273a30420394fd614aca683ae5c67eacb3e5fd537d1af91d1fe16f"
+      }
+    },
+    {
+      "id": "world-games-126-freestyle-mastery",
+      "display": {
+        "size": 860272,
+        "sha256": "6e7c5b774bfc1b05255c34e34a8b809e8e7e35d849ecaf3fcc6007bed88b082d"
+      },
+      "download": {
+        "size": 2868444,
+        "sha256": "c67707d9e6bda43cf479b9cd5cb8e6160a30367f9c143d1ac061cd9a819b4d09"
+      }
+    },
+    {
+      "id": "world-games-127-froug",
+      "display": {
+        "size": 978432,
+        "sha256": "382ba2474c19523bc6d4dc7989d4120f97ba8e1105972e7b87816fe5fbbd336d"
+      },
+      "download": {
+        "size": 3268404,
+        "sha256": "bd674f887ebf61a5cf04ed2922477f3cee158c10ee8cd6ce2519336608ad6ee0"
+      }
+    },
+    {
+      "id": "world-games-128-froug-the-underdog",
+      "display": {
+        "size": 857386,
+        "sha256": "e8ccf6bd82c5a7936d281eacd3745afd39506f9c067eb56faaec146f6c690431"
+      },
+      "download": {
+        "size": 2784182,
+        "sha256": "5405ceb61243c096222f8539938f22206e18de433fae9f3070dbb66fa58ffab1"
+      }
+    },
+    {
+      "id": "world-games-129-froug-the-huge",
+      "display": {
+        "size": 821758,
+        "sha256": "a0dee886f1a44d1d03a9e5eb43edfca36966e6cd253261718bb1f633cfff1e0c"
+      },
+      "download": {
+        "size": 2502666,
+        "sha256": "6363a217043d1d9cddb166704d0d40ddab6e63dc037d527463a8c0f3c38f74c8"
+      }
+    },
+    {
+      "id": "world-games-130-gohan-the-energized",
+      "display": {
+        "size": 967938,
+        "sha256": "322c0c29ced8e42b3057afbe9249ee60c28cb63fc40ff30a42917efb3a835312"
+      },
+      "download": {
+        "size": 3099224,
+        "sha256": "cd023d863a6edf60632564d52a368144448e92e5a4c0bd12ea8c1f9fe9dd8a66"
+      }
+    },
+    {
+      "id": "world-games-131-goku-the-kings-pupil",
+      "display": {
+        "size": 949488,
+        "sha256": "42cc648edd61346509d89b4a4fff06cc6092e13d981a4d59da8fc356a2eecda0"
+      },
+      "download": {
+        "size": 2879982,
+        "sha256": "bd83311eda2560ecc1ef40b84a66f06218b59eeda7ae81131b497e528ae834cb"
+      }
+    },
+    {
+      "id": "world-games-132-grand-kai",
+      "display": {
+        "size": 1077564,
+        "sha256": "3ef21e2f7207eee134948b678e09edb4a2e89faf5c53ef6335153340fd60aee5"
+      },
+      "download": {
+        "size": 3689962,
+        "sha256": "2c17cdcd845a4bf65bf334c36fcea842f1b5eb44d5200f4d5290e3872602c36f"
+      }
+    },
+    {
+      "id": "world-games-133-red-jump-kick",
+      "display": {
+        "size": 820088,
+        "sha256": "c4555de4468b254ff07aef66c4103c4bf68b6f4ae568e6d76ddb106a20f76465"
+      },
+      "download": {
+        "size": 2697030,
+        "sha256": "08b4cdc0e91fddd03d61cf2af61d641c4fd342224251a47e600af30e40d477b8"
+      }
+    },
+    {
+      "id": "world-games-134-krillin-the-husband",
+      "display": {
+        "size": 937544,
+        "sha256": "d1f8b71f4665fbb2f448b208c799f157c3626f698f9e258a00bcd13b29580a92"
+      },
+      "download": {
+        "size": 2932944,
+        "sha256": "4c50fc0a17e2827294df167173efdb2e048a4b4d6198a514c41416a010baa9b4"
+      }
+    },
+    {
+      "id": "world-games-135-krillin-the-great",
+      "display": {
+        "size": 1047318,
+        "sha256": "aab496ee4558ecf0ef28cb0e0f8261beecc530d62f68a4570ded0a5fb1ac3ec4"
+      },
+      "download": {
+        "size": 3260594,
+        "sha256": "8aa23fed09b7850d0809d629a5e135abd4d488dde6c5092fcd2225e0add54047"
+      }
+    },
+    {
+      "id": "world-games-136-majin-spopovich",
+      "display": {
+        "size": 904462,
+        "sha256": "71375a2f2dfc61ccdf579f431333bdababdbbc4938aa257146eed0a7e9eaf9e1"
+      },
+      "download": {
+        "size": 2740630,
+        "sha256": "0f8e466a519a73167e5c8af20b8f94dd5d4b43167c21315433ad184e932e7143"
+      }
+    },
+    {
+      "id": "world-games-137-majin-spopovich-the-empowered",
+      "display": {
+        "size": 881704,
+        "sha256": "6bd95eb39f7ebca34efff77b117fb4948475421b19f7275173f0ef9020a602c8"
+      },
+      "download": {
+        "size": 2661520,
+        "sha256": "6fb980e89c72692231988255f4513bb7cc4c4f08bb50cbc3906df33d4cd29bc6"
+      }
+    },
+    {
+      "id": "world-games-138-majin-spopovich-the-revitalized",
+      "display": {
+        "size": 1020736,
+        "sha256": "712125046c88e44bd38bc32c086f421a1bb9959abd4414b719abe8ce22722437"
+      },
+      "download": {
+        "size": 3222894,
+        "sha256": "f27f799678da0718142e52f549f6b1c4131f69ae633d72bcefdadaa6ea1663b3"
+      }
+    },
+    {
+      "id": "world-games-139-namekian-style-mastery",
+      "display": {
+        "size": 729040,
+        "sha256": "b07b80c9330c505d400f576902ebe871de794104d4d7726536b512ea0d1a172a"
+      },
+      "download": {
+        "size": 2306414,
+        "sha256": "1971014bf0a4fd268217370708e9cb375c52a16dc68f09e5ca283c925ec0ddb8"
+      }
+    },
+    {
+      "id": "world-games-140-north-kai-sensei",
+      "display": {
+        "size": 735334,
+        "sha256": "1cb6b9b3239c74559684da0f2b2efa4bd88a0e6c20c2358c7adf8e1f4cf9959d"
+      },
+      "download": {
+        "size": 2195862,
+        "sha256": "2b4a5070416a787a470ef52bdf29f3d6ab03686eadfc7276c2bfc248d9715ad9"
+      }
+    },
+    {
+      "id": "world-games-141-olibu-the-honorable",
+      "display": {
+        "size": 1018664,
+        "sha256": "0cbf47bf396592abe76c8d02479050a3b000333b0d28108afee585ead132ff8f"
+      },
+      "download": {
+        "size": 3287136,
+        "sha256": "076de1faa5940f7e7024baa01370c79403deaf8b8d1726049ad2f076e4907fb1"
+      }
+    },
+    {
+      "id": "world-games-142-orange-style-mastery",
+      "display": {
+        "size": 797884,
+        "sha256": "dbdd2d288b962787e476fc647f6b433828fc08d1773a0f60d5d8cee50e9899ec"
+      },
+      "download": {
+        "size": 2583502,
+        "sha256": "e0fca8a8a72027d2c193755b11eb885ebfe00f2ca6302c7311093256b60e7b17"
+      }
+    },
+    {
+      "id": "world-games-165-vegeta",
+      "display": {
+        "size": 742064,
+        "sha256": "4db5d4a679203b30839dd2576e0481416c21175ccab6385c1b7ae3153a2f06fb"
+      },
+      "download": {
+        "size": 2443452,
+        "sha256": "1118683e354a5f91589a6c996da945f013bfce1ecc66ed02324c885f03188f42"
+      }
+    },
+    {
+      "id": "world-games-169-gohan",
+      "display": {
+        "size": 800756,
+        "sha256": "5bc1859c563053f426b3dfdd94af45c5f1cb39c9083ab7c48ecf895fdc7f359a"
+      },
+      "download": {
+        "size": 2791544,
+        "sha256": "6d717390f58a41c827f214ce7dfc3f2eee68396fac11da054ce95c3e8b7f3643"
+      }
+    },
+    {
+      "id": "world-games-173-goku",
+      "display": {
+        "size": 725260,
+        "sha256": "2532fdc28dac5170a4efb952dc5fc52719675ea8a31efb74036c927ba9dab8b6"
+      },
+      "download": {
+        "size": 2378718,
+        "sha256": "061e0a05cb293b7e84d3ce23f2ceadd6121b488dc60b9f77e976944e444aea2e"
+      }
+    },
+    {
+      "id": "world-games-177-goten",
+      "display": {
+        "size": 803950,
+        "sha256": "6bfd7195de2439542ff15831d5162a35b97571017eb2dd89cc77ba30dabb2fdd"
+      },
+      "download": {
+        "size": 2705154,
+        "sha256": "b190a32ebf2cfe2bb7dffbb24d7629fb5bc63eeb1ad15a5ff7ec94a25ddd5db7"
+      }
+    },
+    {
+      "id": "world-games-181-kid-trunks",
+      "display": {
+        "size": 835404,
+        "sha256": "a35628e6ca6353ffc2442606edd92a38037a0de38c4b587717c7f61c29d26caf"
+      },
+      "download": {
+        "size": 2909718,
+        "sha256": "9ae8707820a658d89d3a6e368d5f7b3d25a91ef7fdb4552e256d8dee15b8a3fe"
+      }
+    },
+    {
+      "id": "world-games-185-maraikoh",
+      "display": {
+        "size": 959880,
+        "sha256": "0c6fd4ea3d529ecf4a0d2d0b2a423c7fb5f09a41ec7676637e04d71dbc98d300"
+      },
+      "download": {
+        "size": 3181714,
+        "sha256": "e292c02e4b32deccb3a71ff0fe5732ea8f83155886f0ab66c7d5bd60300b73b4"
+      }
+    },
+    {
+      "id": "world-games-189-olibu",
+      "display": {
+        "size": 1060846,
+        "sha256": "1607dca6bc79171ebc6cb78e438c33ebfbf212fbb465625ac2b28ce02220d00c"
+      },
+      "download": {
+        "size": 3845710,
+        "sha256": "7a8bc573c95507a6321b03729a05386a0162adfdfbf5768af70488b08a97508e"
+      }
+    },
+    {
+      "id": "world-games-193-pikkon",
+      "display": {
+        "size": 930032,
+        "sha256": "0855e265114da29dc9d6d80258c7fe692621efe85642d47da57976f2ea6f1af6"
+      },
+      "download": {
+        "size": 3034748,
+        "sha256": "fa63dfcf0bb1afee422a9bd9aadba5e2a4ef639c9e257b62478bb383e3aaf263"
+      }
+    },
+    {
+      "id": "world-games-197-piccolo",
+      "display": {
+        "size": 867420,
+        "sha256": "628f2962969576e57c507d74b214d7dcced24613f46f4b8f84730ff8a223455e"
+      },
+      "download": {
+        "size": 2994224,
+        "sha256": "3d16eab39aa30489be43e4955dc7168ea7856b9d0e67a97042d8997553c659ac"
+      }
+    },
+    {
+      "id": "world-games-201-videl",
+      "display": {
+        "size": 844836,
+        "sha256": "e4317cc34734c651ea47a2421e6f8536f5b31895651e22bc0fdda8c95e472b09"
+      },
+      "download": {
+        "size": 2872658,
+        "sha256": "25543e1152b3db59d8dead7def6f05b4c8980002493cebf82b793119b6503765"
+      }
     }
   ]
 }
