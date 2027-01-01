@@ -395,7 +395,7 @@ async function openPracticeTable(page) {
 }
 
 test('Arena waits for the account before loading any backs and updates the deck thumbnail and the board',async({page})=>{
-  const classic='/assets/score-dbz-shenron-r01.webp';
+  const classic='/assets/score-dbz-shenron-r02.webp';
   const standard='/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
   const requests=[];
   page.on('request',request=>{

@@ -1,4 +1,5 @@
 import {removedPileLabel} from './arena-pile-label.js';
+import {tapLifeDeck} from './arena-life-deck-tap.js';
 import {arenaCardBack} from './arena-card-back.js';
 import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261230-arena-reports';
 import {setupLobbyChat} from './arena-lobby-chat.js?v=20261230-post-actions';
@@ -12,7 +13,8 @@ import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
 import {setupTablePowerChoices} from './arena-powers.js?v=20270101-cell-prepare';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
-import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20270101-crd';
+import {setupTurnPlaymat} from './arena-playmat-transition.js';
+import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20270101-playmats';
 import {formats, gtRules, validateFormat} from './arena-formats.js?v=20270101-crd';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20270101-crd';
@@ -20,7 +22,7 @@ import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=202612
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-cell-prepare';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-playmats';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
@@ -46,6 +48,7 @@ let lastBoardWidth = innerWidth, lastBoardLandscape = innerWidth > innerHeight, 
 const arenaAudio = setupArenaAudio($('arena-sound'));
 const arenaHand = setupArenaHand($('hand'));
 const playmat = document.querySelector('.shared-playmat');
+const turnPlaymat = setupTurnPlaymat(playmat);
 if (playmat) new ResizeObserver(([entry]) => {
   const height = entry.borderBoxSize?.[0]?.blockSize || entry.target.offsetHeight;
   // Keep the far edge at a consistent inset as the table grows during play.
@@ -91,6 +94,7 @@ function rememberTable() {
 }
 function resetTableMotion() {
   turnNotices.reset();
+  turnPlaymat.reset();
   renderPhaseStrip(null);
   resetPlayMotion();
   resetBattleEffects();
@@ -771,6 +775,7 @@ function render(openingShuffle = null) {
     board.querySelector(`[data-card="${key}"]`)?.classList.add('incoming-attack');
   }
   matchup.render(game, seat);
+  turnPlaymat.sync(game, seat, matchup);
   const revealed = turnNotices.sync(game, seat);
   $('concede').disabled = !playing || (computerMatch() && seat === 1);
   if ($('concede').disabled) $('concede-dialog').close();
@@ -997,6 +1002,14 @@ document.addEventListener('click', e => {
     return;
   }
   const action = e.target.closest('[data-action]');
+  // A plain Life Deck button has no game command. Never intercept a real action.
+  const deck = e.target.closest('[data-zone="deck"] > button.pile');
+  if (deck && !action && !e.defaultPrevented && !e.target.closest('[data-card-action],[data-counter]') &&
+      game?.status === 'playing' && !game.pendingPower && !game.pendingAttack && !game.turnResolving &&
+      !turnNotices.showing && $('search-panel').hidden && $('arena-draw-layer').hidden &&
+      $('arena-play-reveal').hidden && $('arena-battle-layer').hidden) {
+    tapLifeDeck(deck);
+  }
   if (action && !action.disabled) {
     if (action.dataset.action === 'finalPhysicalAttack' || action.dataset.action === 'berserkAttack') {
       handAttackPicker.open();

@@ -5,6 +5,7 @@ import {availableCards, cardCostReason, combatDefense} from './arena-availabilit
 import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?v=20261230-arena-reports';
 import {alignmentOptions, deckAlignment, prepareStartingPersonality, firstPlayerRule, publicFirstPlayer} from './arena-setup-rules.js?v=20261231-expanded-rules';
 import {arenaAvatar} from './arena-identity.js';
+import {normalizePlaymat} from './arena-playmats.js';
 import {validPortraitId} from './arena-portraits.js?v=20261228-avatars';
 import {cardRules,compileCard,arenaCatalog} from './card-rules.js?v=20261231-gohan-crd';
 import {inheritedGohan,nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20270101-cell-prepare';
@@ -71,7 +72,7 @@ export function parseDeck(input, {backers = gtBackers, format = input?.format} =
   const counts = Object.create(null); for (const c of cards) counts[c.id] = (counts[c.id] || 0) + 1;
   for (const [id,n] of Object.entries(counts)) if (n > (deckCopyLimit(catalogById.get(id), personalities[0], format) ?? 3)) warnings.push(`${id}: ${n} copies; check Named-card and card-text exceptions.`);
   const avatarId = validPortraitId(personalities[0], input.avatarId);
-  return { advancement, avatarId, alignment:deckAlignment({personalities},input.alignment), personalities, cards, mastery, sensei, senseiDeck, tokui, warnings, backer:backing?{id:backing.id,name:backing.name,image:backing.image}:null };
+  return { advancement, avatarId, playmat:normalizePlaymat(input.playmat), alignment:deckAlignment({personalities},input.alignment), personalities, cards, mastery, sensei, senseiDeck, tokui, warnings, backer:backing?{id:backing.id,name:backing.name,image:backing.image}:null };
 }
 // Keep the submitted list separate from the live zones. Only MP levels have
 // a meaningful order, and no card tracking IDs belong in the reference list.
@@ -735,7 +736,7 @@ function applyAction(g, seat, a) {
     validateFormat(d,g.format);
     g.decklists ??= {};
     g.decklists[seat] = originalDecklist(d);
-    Object.assign(p, { avatarId:d.avatarId, personalities: d.personalities, mastery: d.mastery, sensei: d.sensei, backer: d.backer, tokui: d.tokui, advancement: d.advancement, warnings: d.warnings, alignment:d.alignment, loaded: true });
+    Object.assign(p, { avatarId:d.avatarId, playmat:d.playmat, personalities: d.personalities, mastery: d.mastery, sensei: d.sensei, backer: d.backer, tokui: d.tokui, advancement: d.advancement, warnings: d.warnings, alignment:d.alignment, loaded: true });
     p.zones.deck = d.cards;
     for(const c of p.zones.deck)if(catalogById.get(c.id)?.type==='Dragon Ball')c.originalOwner=seat;
     p.zones.senseiDeck = d.senseiDeck;
@@ -1111,6 +1112,7 @@ export function view(g, seat) {
   }
   return { format:g.format, publicTable:!!g.publicRoomId, chat:chatHistory(g), combatSkipReason:combatSkipReason(g), forceDeclaration:g.forcedDeclarationTurn===g.turnNumber, lastTriggers:g.lastTriggers || null,
     handAttackOption:handAttackOption(g,seat), assaultAttackOption:assaultDrills(g,seat).length>0, canAdvanceWithDiscard:canAdvanceWithDiscard(g,g.turn), attackPreviews:attackPreviews(g,seat,available), matchId:g.matchId, firstPlayer:publicFirstPlayer(g,seat), turnResolving:!!g.autoTurn, pendingPower:publicPowerChoice(g,seat),combatActor:g.combatActor,moveEffectSources:moveEffectOptions(g), lastDamage:g.lastDamage || null, pendingAttack:g.pendingAttack ? {...g.pendingAttack, passiveStop, damageEstimate} : null, undonePlayVersion:g.undonePlayVersion, lastTableEffect:g.lastTableEffect || null, lastPlay, lastPileMoves:g.lastPileMoves || null, lastShuffle:g.lastShuffle || null, canUndo: g.undo?.seat===seat && (['setup','playing'].includes(g.status) || g.status==='finished' && !!g.undo), ruleset: g.ruleset, status: g.status, turn: g.turn, turnNumber: g.turnNumber, phase: g.phase === 'Non-Combat' ? 'Planning' : g.phase, combatDeclared: g.combatDeclared, winner: g.winner, log: g.log, version: g.version, players: g.players.map((p,i) => ({ name:p.name, finalPhysicalUsed:!!p.finalPhysicalUsed, alignment:p.alignment||deckAlignment(p,null), alignmentOptions:alignmentOptions(p), avatarUrl:arenaAvatar(p.avatarUrl), avatarId:p.avatarId || null, availableCards:i===seat?available:[], personalities:p.personalities, level:p.level, anger:p.anger, stages:p.stages, power:mainPowerRating(g,i), mastery:p.mastery,
+    playmat:normalizePlaymat(p.playmat),
     ...(i === seat && g.decklists?.[i] ? {decklist:g.decklists[i]} : {}),
     masteryDisabled: g.status === 'playing' && p.mastery && !activeMastery(g,i)
       ? (p.masteryDisabledTurn === g.turnNumber ? 'Mastery disabled for the rest of this turn.' : 'Mastery disabled by a Dragon Ball.') : '',

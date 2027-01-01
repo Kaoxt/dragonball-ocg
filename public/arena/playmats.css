@@ -1,0 +1,18 @@
+/* Keep the gameplay plane, emblem, piles, hand and hit targets intact. */
+html[data-site-variant=v3] .shared-playmat[data-playmat]::after { z-index:-2 }
+html[data-site-variant=v3] .shared-playmat[data-playmat] .player-field.opponent::before { content:none }
+.shared-playmat > .turn-playmat {
+  position:absolute; inset:var(--rim); z-index:-1; pointer-events:none;
+  overflow:hidden; border-radius:var(--mat-inner-radius);
+}
+/* The regular graphite half sits below the transparent cells during a change
+   to or from Classic. Once Classic settles, the native board takes over. */
+.turn-playmat::before {
+  content:""; position:absolute; inset:0 0 auto; height:var(--split, 50%);
+  background:linear-gradient(#08090b35,#08090b35),#1b191b url('/assets/news/alternate/graphite-mat.webp') center / 100% 100% no-repeat;
+}
+.turn-playmat canvas {position:absolute; inset:0; width:100%; height:100%}
+.turn-playmat::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #040411ad, inset 0 0 2.8cqw #0008;
+}
