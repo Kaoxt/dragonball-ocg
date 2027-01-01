@@ -214,7 +214,7 @@
     return `
       ${summary?`<span class="reaction-badges" role="img" aria-label="Reactions: ${summary}" title="${summary}">${badges.map(reactionIcon).join('')}</span>`:''}
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><rect x="8.75" width="4.5" height="22" rx="1.1"/><rect y="8.75" width="22" height="4.5" rx="1.1"/></svg>
+        <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><rect x="8.75" width="4.5" height="22" rx="1.1"/><rect y="8.75" width="22" height="4.5" rx="1.1"/></svg>
         <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true" fill="currentColor"><path d="M.3 1.5A.85.85 0 0 1 1 .1h7a.85.85 0 0 1 .7 1.4L5.2 5.2a1 1 0 0 1-1.4 0Z"/></svg>
       </button>`;
   }
