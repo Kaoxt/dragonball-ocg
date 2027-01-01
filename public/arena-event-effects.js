@@ -1,13 +1,13 @@
 // Effects that choose a play from another zone are resolved by the standard
 // declaration path after the source's cleanup. A pending command never comes
 // from a client, and a saved power choice contains only stable card IDs.
-import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20261230-arena-reports';
-import {attackPower, cardPlayPlan} from './card-play.js?v=20261230-arena-reports';
-import {cardCostReason} from './arena-availability.js?v=20261230-arena-reports';
+import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20261231-gohan-crd';
+import {attackPower, cardPlayPlan} from './card-play.js?v=20270101-crd';
+import {cardCostReason} from './arena-availability.js?v=20261231-gohan-crd';
 import {searchPlayZone, validateCardUse, validateCardPlacement, queuePassiveTriggers,
-  queueCardEffects, cardPowerPlan} from './card-effects.js?v=20261230-arena-reports';
+  queueCardEffects, cardPowerPlan} from './card-effects.js?v=20270101-cell-prepare';
 import {cardOptions, choose, pick, event, note, levelUp, discardDrillsOnLevelChange,
-  moveForPower, tableAttackRestrictions, nonDamageProtection} from './table-powers.js?v=20261230-arena-reports';
+  moveForPower, tableAttackRestrictions, nonDamageProtection} from './table-powers.js?v=20270101-cell-prepare';
 
 function playable(g, owner, card, borrow) {
   const data=cardData(card);

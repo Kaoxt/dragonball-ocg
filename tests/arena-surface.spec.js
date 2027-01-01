@@ -1107,6 +1107,23 @@ test('Playtest loads two independent My Decks and keeps the computer deck throug
   expect(playing.players[1].zones.deck).toEqual(loaded.players[1].zones.deck);
 });
 
+test('confirmed guests use local decks without requesting a private deck list',async({page})=>{
+  let requests=0;
+  await page.route('**/api/auth/session',r=>r.fulfill({json:{user:null}}));
+  await page.route('**/api/decks',r=>{requests++;return r.fulfill({status:401,json:{}});});
+  await page.goto('/arena/');
+  await page.waitForFunction(()=>window.DragonSession?.isGuest);
+  const initial=requests;
+  await page.evaluate(async()=>{
+    const {playtestDeck}=await import('/practice-deck.js');
+    const deck={...playtestDeck(),id:'local',name:'Local practice',senseiDeck:[]};
+    localStorage.setItem('score-builder-v1',JSON.stringify({active:deck.id,decks:[deck]}));
+    window.dispatchEvent(new Event('focus'));
+  });
+  await expect(page.locator('#lobby-deck option[value=local]')).toHaveText('Local practice');
+  expect(requests).toBe(initial);
+});
+
 test('guest Playtest rejects incomplete opponent decks and supports a mirror match',async({page})=>{
   await page.route('**/api/decks',r=>r.fulfill({status:401,json:{error:'Sign in required'}}));
   await page.goto('/arena/');

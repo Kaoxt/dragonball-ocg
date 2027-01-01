@@ -2,10 +2,10 @@ import {assess, count, mp} from './arena-computer-plan.js?v=20261231-table';
 import {powerChoice} from './arena-computer-choices.js?v=20270101-cell-prepare';
 import {defenseActions} from './arena-computer-defense.js?v=20261231-choices';
 import {protectedDrills} from './table-powers.js?v=20270101-cell-prepare';
-import {attackPower, cardPlayPlan, combatCardsIn, defensePower} from './card-play.js?v=20261230-arena-reports';
-import {availableCards} from './arena-availability.js?v=20261230-arena-reports';
+import {attackPower, cardPlayPlan, combatCardsIn, defensePower} from './card-play.js?v=20270101-crd';
+import {availableCards} from './arena-availability.js?v=20261231-gohan-crd';
 import {decisionSeat} from './arena-turn-flow.js?v=20270101-turn-ink';
-import {compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {compileCard} from './card-rules.js?v=20261231-gohan-crd';
 import {requiresManualEffect, tableState} from './arena-table-learning.js?v=20261231-table';
 
 const permanentZones = new Set(['allies', 'noncombat', 'drills', 'dragonballs', 'location']);

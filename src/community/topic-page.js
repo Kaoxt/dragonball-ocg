@@ -47,8 +47,15 @@ export async function topicPage(request, assets, lookup) {
   }
   let html = (await shell.text()).replace(/<title>[^<]*<\/title>/,()=>`<title>${esc(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/,'').replace('</head>',()=>meta+'</head>');
-  html = news ? html.replace('<div id="news-home">',()=>intro+'<div id="news-home" hidden>')
-    : html.replace(/<div data-forum-loading\b[^>]*><\/div>/,()=>intro);
+  if (news) {
+    html = html.replace('<div id="news-home">',()=>intro+'<div id="news-home" hidden>');
+  } else {
+    // Start with the final layout. Narrow topics hide the banner and only
+    // clients without a working forum script need the public fallback.
+    html = html.replace('class="secondary-page forum-layout"','class="secondary-page forum-layout forum-topic-page"')
+      .replace('<img src="/assets/news/forum-banners/','<img loading="lazy" src="/assets/news/forum-banners/')
+      .replace(/<div data-forum-loading\b[^>]*><\/div>/,loader=>loader+intro);
+  }
   const headers = new Headers(shell.headers);
   for (const name of ['content-length','content-encoding','etag','last-modified']) headers.delete(name);
   headers.set('Content-Type','text/html; charset=utf-8');

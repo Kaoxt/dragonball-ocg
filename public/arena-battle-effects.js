@@ -1,7 +1,7 @@
 import {removedPileLabel} from './arena-pile-label.js';
 import {arenaCardBack} from './arena-card-back.js';
 import {isLandscapeCard} from './cards/card-view.js';
-import {damageLabel} from './attack-damage.js?v=20261230-arena-reports';
+import {damageLabel} from './attack-damage.js?v=20261231-gohan-crd';
 
 const byId = id => document.getElementById(id);
 const names = {discard:'Discarded', get removed() { return removedPileLabel(); }};

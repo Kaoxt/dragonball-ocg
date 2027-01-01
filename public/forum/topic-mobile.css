@@ -1,3 +1,12 @@
+/* A direct topic also has a readable public copy in case scripts fail. */
+@media (scripting: enabled) {
+  #forum-content[aria-busy=true] > [data-topic-intro] {display:none}
+  body:has(#forum-content[aria-busy=true] > [data-forum-loading]) > .site-footer {visibility:hidden}
+}
+@media (scripting: none) {
+  #forum-content > [data-forum-loading] {display:none}
+}
+
 /* Keep one Follow control and one reply target across both layouts. */
 .forum-topic-page #forum-content .topic-header-wrap {display:contents}
 .forum-topic-page #forum-content :is(.mobile-topic-only,.topic-action-icon) {display:none}

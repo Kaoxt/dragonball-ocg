@@ -2,6 +2,17 @@
   'use strict';
   const drafts = new WeakMap();
   const defaultAvatar = name => window.DragonDefaultAvatar?.(name) || document.documentElement.dataset.defaultAvatar || '/assets/default-avatar-dragonball.webp?v=20261103-card-back';
+  // A fast topic can render before the deferred avatar palette arrives.
+  // Upgrade only generic placeholders, leaving uploaded photos alone.
+  if (!window.DragonDefaultAvatar) {
+    document.querySelector?.('script[src^="/account/avatar-colors.js"]')?.addEventListener('load', () => {
+      document.querySelectorAll('.issue-avatar img[data-avatar-name]').forEach(image => {
+        if (image.getAttribute('src') === document.documentElement.dataset.defaultAvatar) {
+          image.src = defaultAvatar(image.dataset.avatarName);
+        }
+      });
+    }, {once:true});
+  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function avatar(author, url, color) {
     let safe = url === '/assets/news/navigation-logo-456.webp' || /^\/api\/avatars\/[0-9a-f-]{36}$/.test(url || '') ? url : '';

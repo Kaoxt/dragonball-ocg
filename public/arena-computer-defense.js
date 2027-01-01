@@ -1,6 +1,6 @@
-import {defensePower} from './card-play.js?v=20261230-arena-reports';
-import {cardData, compileCard} from './card-rules.js?v=20261230-arena-reports';
-import {damageTraits} from './attack-damage.js?v=20261230-arena-reports';
+import {defensePower} from './card-play.js?v=20270101-crd';
+import {cardData, compileCard} from './card-rules.js?v=20261231-gohan-crd';
+import {damageTraits} from './attack-damage.js?v=20261231-gohan-crd';
 import {assess,count} from './arena-computer-plan.js?v=20261230-arena-reports';
 
 const blue = card => cardData(card).style === 'Blue';

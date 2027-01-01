@@ -1,7 +1,7 @@
-import {availableCards, combatDefense} from './arena-availability.js?v=20261230-arena-reports';
-import {attackPower} from './card-play.js?v=20261230-arena-reports';
+import {availableCards, combatDefense} from './arena-availability.js?v=20261231-gohan-crd';
+import {attackPower} from './card-play.js?v=20270101-crd';
 import {passiveDefense} from './arena-passive-defense.js?v=20261230-arena-reports';
-import {attackDamage, damageTraits} from './attack-damage.js?v=20261230-arena-reports';
+import {attackDamage, damageTraits} from './attack-damage.js?v=20261231-gohan-crd';
 import {emptyCounts} from './arena-learning.js?v=20261231-table';
 
 // Look at the acting seat's legal alternatives only after a successful move.

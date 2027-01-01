@@ -1303,6 +1303,9 @@ function newestFirst(decks) {
   return [...decks].sort((a,b)=>stamp(b)-stamp(a));
 }
 async function savedArenaDecks() {
+  // Only skip the account request when navigation has confirmed a guest.
+  // A pending or unavailable session must not hide a member's saved decks.
+  if(window.DragonSession?.isGuest)return newestFirst(readDecks().decks);
   try {
     const response=await (window.DragonNetwork?.fetch || fetch)('/api/decks',{credentials:'same-origin',cache:'no-store'});
     if(response.status===401)return newestFirst(readDecks().decks);

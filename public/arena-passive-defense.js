@@ -1,7 +1,7 @@
-import {cardName, cardRules, defenseShieldRule} from './card-rules.js?v=20261230-arena-reports';
+import {cardName, cardRules, defenseShieldRule} from './card-rules.js?v=20261231-gohan-crd';
 import {personalityCharacter} from './cards/personality-identity.js';
-import {isNamedByGuard,setupUseCost,personalityPowersDisabled} from './card-effects.js?v=20261230-arena-reports';
-import {controlledPersonality, gainStages, moveForPower} from './table-powers.js?v=20261230-arena-reports';
+import {isNamedByGuard,setupUseCost,personalityPowersDisabled} from './card-effects.js?v=20270101-cell-prepare';
+import {controlledPersonality, gainStages, moveForPower} from './table-powers.js?v=20270101-cell-prepare';
 
 // Called after the defender's response and its secondary effects, before damage.
 export function passiveDefense(g, attack, traits) {

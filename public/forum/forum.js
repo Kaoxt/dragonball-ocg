@@ -1381,6 +1381,8 @@
       const requestParams=Object.fromEntries(params);
       let rankPanel,rankTransition;
       if(!newsPage && view==='member'){
+        if(!window.DragonMemberProfile)await import('./profile.js?v=20270101-reactions');
+        if(current!==version)return;
         delete requestParams.preview;
         delete requestParams.edit;
         // Old paged profile links pointed to the member's topics.

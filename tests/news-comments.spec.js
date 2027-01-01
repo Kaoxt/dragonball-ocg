@@ -428,6 +428,46 @@ test('a forum index error replaces the indicator with a working retry',async({pa
   await expect(page.locator('#forum-error')).toBeEmpty();
 });
 
+test('a slow direct topic paints once and shares its early read with the renderer',async({page})=>{
+  const topic={id:51,member_id:'member',author:'Reader',title:'Computer Skill in Arena',
+    body:'A post with replies',category_id:1,category_name:'General',created_at:'2026-12-24T12:00:00Z'};
+  const data=Promise.withResolvers(),css=Promise.withResolvers();
+  let reads=0;
+  await page.setViewportSize({width:800,height:1050});
+  await page.route('**/api/auth/session',r=>r.fulfill({json:{user:null}}));
+  await page.route('**/forums/topic/51*',r=>serveForumTopic(r,topic));
+  await page.route('**/forum/forum.css*',async r=>{await css.promise;await r.continue();});
+  await page.route('**/api/forum?*',async r=>{
+    const q=new URL(r.request().url()).searchParams;
+    if(q.get('view')!=='topic')return r.fulfill({json:{}});
+    reads++;
+    await data.promise;
+    await r.fulfill({json:{topic,replies:[],categories:[],sections:[],postingOpen:true}});
+  });
+  const root=page.locator('#forum-content');
+  try{
+    await page.goto('/forums/topic/51?comments=1',{waitUntil:'commit'});
+    await expect.poll(()=>reads).toBe(1);
+    css.resolve();
+    await expect(root.getByRole('status',{name:'Loading forums'})).toBeVisible();
+    await expect(root.locator('[data-topic-intro]')).toBeHidden();
+    await expect(root).toHaveText('',{useInnerText:true});
+  }finally{css.resolve();data.resolve();}
+  await expect(page.locator('#topic-51')).toContainText(topic.body);
+  await expect(root.getByRole('status')).toHaveCount(0);
+  expect(reads).toBe(1);
+});
+
+test('the public opening post is readable without JavaScript',async({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,javaScriptEnabled:false});
+  try{
+    await page.route('**/forums/topic/51',r=>serveForumTopic(r,{id:51,title:'Topic',body:'Opening post',category_id:1}));
+    await page.goto('/forums/topic/51');
+    await expect(page.locator('.forum-topic-intro-body')).toBeVisible();
+    await expect(page.locator('[data-forum-loading]')).toBeHidden();
+  }finally{await page.close();}
+});
+
 test('reloading a direct topic renders the discussion while the account menu is stalled',async({page})=>{
   const topic={id:2,author:'Kaoxt',member_id:'member',created_at:'2026-10-09T12:00:00Z',
     title:'Test for forum view',body:'Testing',category_id:1,category_name:'General Discussion'};
@@ -435,15 +475,21 @@ test('reloading a direct topic renders the discussion while the account menu is 
   await page.route('**/api/forum?*',route=>route.fulfill({json:{topic,replies:[],categories:[],sections:[],postingOpen:true}}));
   let resume;
   const held=new Promise(resolve=>{resume=resolve;});
+  const colors=Promise.withResolvers();
+  await page.route('**/account/avatar-colors.js*',async route=>{await colors.promise;await route.continue();});
   await page.route('**/account/nav.js*',async route=>{await held;await route.abort().catch(()=>{});});
   try {
     await page.goto('/forums/topic/2',{waitUntil:'commit'});
     await expect(page.locator('#topic-2')).toContainText('Testing');
+    const avatar=page.locator('#topic-2 .forum-post-author .issue-avatar img').first();
+    await expect(avatar).toHaveAttribute('src','/assets/icons/default-avatar.svg');
+    colors.resolve();
+    await expect(avatar).toHaveAttribute('src',/^data:image\/svg\+xml,/);
     await page.reload({waitUntil:'commit'});
     await expect(page.locator('#topic-2')).toContainText('Testing');
     await expect(page.locator('.forum-topic-name')).toHaveCSS('text-transform','none');
     await expect(page.locator('[data-topic-intro]')).toHaveCount(0);
-  } finally {resume();}
+  } finally {colors.resolve();resume();}
 });
 
 test('a direct topic keeps its regular title and retry link if the forum script fails to arrive',async({page})=>{
@@ -454,7 +500,9 @@ test('a direct topic keeps its regular title and retry link if the forum script 
   await page.route('**/api/forum?*',route=>route.fulfill({json:{topic,replies:[],categories:[],sections:[]}}));
   await page.goto('/forums/topic/2?comments=1');
   await expect(page.locator('[data-topic-intro] .forum-topic-name')).toHaveCSS('text-transform','none');
+  await expect(page.locator('.forum-topic-intro-body')).toBeVisible();
   await expect(page.locator('.forum-topic-intro-body')).toHaveText('Opening post');
+  await expect(page.locator('[data-forum-loading]')).toHaveCount(0);
   await page.unroute('**/forum/boot.js*');
   await page.getByRole('link',{name:'Retry loading'}).click();
   await expect(page.locator('#topic-2')).toContainText('Opening post');

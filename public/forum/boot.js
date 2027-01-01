@@ -1,6 +1,7 @@
 // Load dependent community scripts in order; a failed dependency must not run its consumers.
 (async () => {
   const earlyNews = document.currentScript?.hasAttribute('data-news-entry');
+  const earlyForum = document.currentScript?.hasAttribute('data-forum-entry');
   const newsPage = earlyNews || document.getElementById('forum-content')?.dataset.news === 'true';
   const admin = location.pathname.startsWith('/forums/admin');
   const files = admin ? ['media', 'common', 'admin'] : ['common', 'media', 'format', ...(newsPage ? [] : ['topic-actions']), 'forum'];
@@ -13,6 +14,7 @@
   const scriptURL = name => newsPage && name === 'format' ? '/forum/format.js' : '/forum/' + name + '.js?v=' + forumKey;
   // Fetch in parallel, but execute only once each preceding dependency is ready.
   for (const name of files) {
+    if (document.querySelector?.(`link[href="${scriptURL(name)}"][as="script"]`)) continue;
     const preload = document.createElement('link');
     preload.rel = name === 'format' ? 'modulepreload' : 'preload'; preload.as = 'script';
     preload.href = scriptURL(name);
@@ -21,6 +23,18 @@
   // The News entry runs as soon as its script arrives. Start the actual route
   // read while the rest of the document and its stylesheets are loading.
   let next = 0, busy = false;
+  function readForumRoute() {
+    const {view, key:id, params} = window.DragonForum.readRoute(location);
+    const request = !view ? {view:'categories'} : view==='topic' ? {...Object.fromEntries(params), view, id} : null;
+    if (request) window.DragonForum.api(request, undefined, {reuse:true}).catch(() => {});
+  }
+  if (earlyForum) {
+    // Start the route read during CSS loading. Waiting for DOMContentLoaded
+    // would also wait for the account menu and other unrelated scripts.
+    const commonReady = script('common').then(()=>{readForumRoute();return 1;},()=>0);
+    if (document.readyState==='loading') await new Promise(resolve=>document.addEventListener('readystatechange',resolve,{once:true}));
+    next = await commonReady;
+  }
   if (earlyNews) {
     const commonReady = script('common').then(() => {
       const {view, key:id, params} = window.DragonForum.readRoute(location);
@@ -61,8 +75,9 @@
     const error = document.getElementById('forum-error');
     error.textContent = '';
     const homeFeed = newsHome && location.pathname === '/' && !location.hash;
-    if (!homeFeed && !intro) {
+    if (!homeFeed && (!intro || !newsPage)) {
       root.setAttribute('aria-busy', 'true');
+      if (!newsPage && intro) intro.remove();
       // Keep the original indicator through startup. Restore it on manual retry.
       if (placeholder && !placeholder.isConnected) root.replaceChildren(placeholder);
       if (newsHome) {
@@ -87,11 +102,7 @@
         if (files[next] === 'common' && homeFeed) {
           window.DragonForum.api({view:'news'}, undefined, {reuse:true}).catch(() => {});
         }
-        if (files[next] === 'common' && !newsPage && !admin) {
-          const {view, key:id, params} = window.DragonForum.readRoute(location);
-          if (!view) window.DragonForum.api({view:'categories'}, undefined, {reuse:true}).catch(() => {});
-          else if (view === 'topic') window.DragonForum.api({...Object.fromEntries(params), view, id}, undefined, {reuse:true}).catch(() => {});
-        }
+        if (files[next] === 'common' && !newsPage && !admin) readForumRoute();
         next++;
       }
     } catch (failure) {
@@ -99,7 +110,10 @@
       error.textContent = failure.message;
       const retry = document.createElement('button');
       retry.type = 'button'; retry.textContent = 'Try again'; retry.onclick = start;
-      if (intro) error.append(' ',retry);
+      if (intro) {
+        if (!newsPage) root.replaceChildren(intro);
+        error.append(' ',retry);
+      }
       else if (newsHome && !newsHome.hidden) newsHome.querySelector('.latest-track').replaceChildren(retry);
       else if (newsHome) root.querySelector('.news-route-loading').replaceChildren(retry);
       else root.replaceChildren(retry);

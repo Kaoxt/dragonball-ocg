@@ -59,6 +59,7 @@
  window.DragonSession={
   ready:new Promise(resolve=>{ready=resolve;}),
   get profile(){return profile;},
+  get isGuest(){return sessionKnown&&!sessionPending&&!profile;},
   get accountId(){return accountId;}
  };
  function preview(){
