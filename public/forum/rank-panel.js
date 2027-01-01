@@ -1,5 +1,5 @@
 import { ranks, rankProgress } from './ranks.js?v=20270101-ranks';
-import { badge } from './rank-badges.js?v=20270101-ranks';
+import { badge } from './rank-badges.js?v=20270101-flat-badges';
 
 function meter({index, current, next, remaining, percent}) {
   const hint = next

@@ -305,5 +305,5 @@
     else if (paging) root.querySelector('#profile-feed-title').focus();
     else if (!same) root.querySelector('.profile-crumbs')?.scrollIntoView({block:'nearest'});
   }
-  window.DragonMemberProfile = {render,loadingRanks,loadRanks:()=>import('./rank-panel.js?v=20270101-ranks')};
+  window.DragonMemberProfile = {render,loadingRanks,loadRanks:()=>import('./rank-panel.js?v=20270101-flat-badges')};
 })();

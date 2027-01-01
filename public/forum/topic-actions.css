@@ -2,7 +2,7 @@
 #forum-content :is(.forum-topic-shortcuts,.forum-bottom-actions) {gap:7px}
 #forum-content .forum-follow-group {display:inline-flex}
 #forum-content .forum-follow-group:has([aria-pressed=true]) {
-  --follow-bg:#555b64;--follow-fg:#fff;
+  --follow-bg:linear-gradient(161deg,#2c2f37,#24262d 94%) #24262d;--follow-fg:#fff;
   --follow-divider:#ffffff40;
 }
 #forum-content .forum-follow-control[aria-pressed=true] .topic-action-icon {fill:currentColor}
