@@ -2,6 +2,7 @@ import {test, expect} from '@playwright/test';
 
 test.use({viewport:{width:390,height:844}});
 const forumRed='rgb(202, 16, 51)';
+const activeDeckTab='rgb(85, 91, 100)';
 
 async function mockMessenger(page,alerts={notifications:0,messages:0},subject) {
   let messengerDisabled=false;
@@ -106,6 +107,7 @@ test('phone conversation actions share the row evenly and center each icon with 
     await page.setViewportSize({width,height:844});
     await expectStripedConversation(page);
     await expect(page.locator('.pm-list')).toBeHidden();
+    await expect(page.locator('.pm-back')).toHaveCSS('background-color',activeDeckTab);
     const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
       const box=el.getBoundingClientRect(),icon=el.querySelector('svg path').getBoundingClientRect();
       const range=document.createRange();
@@ -139,7 +141,8 @@ test('tablet conversations fill the inbox with Message List and Options above th
   await expect(subject).toBeVisible();
   await expect(folderButton(page)).toHaveText('Inbox');
   await expect(page.getByRole('button',{name:'Compose New'})).toBeVisible();
-  await expect(back).toHaveCSS('background-color',forumRed);
+  await expect(back).toHaveCSS('background-color',activeDeckTab);
+  await expect(back).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(back.locator('svg')).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [701,768,800,959]){

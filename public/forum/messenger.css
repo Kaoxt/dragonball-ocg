@@ -41,6 +41,8 @@ body.community-page:has(#messenger,.pm-loading) .forum-deck-promo {display:none}
 .pm-overview {margin-top:var(--pm-gap)}
 .pm-overview {padding:var(--pm-pad)}
 .pm-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
+/* Match the active Public Decks tab wherever the return link is visible. */
+#messenger .pm-tools .pm-back {background:#555b64;color:white}
 /* Trim each chevron's empty viewBox space so the visible arrow and label center together. */
 #messenger .pm-back svg {margin-inline-start:-6px}
 #messenger .pm-options svg {margin-inline-end:-4px}
@@ -156,7 +158,8 @@ body.community-page:has(#messenger,.pm-loading) .forum-deck-promo {display:none}
 .pm-row:is(.pm-current,:has(input:checked)) .pm-activity b {background:#0004}
 #messenger .pm-row input:checked {accent-color:#25262b}
 @media (hover:hover) {
-  #messenger .pm-tools .pm-action:hover:not(:disabled),#messenger .pm-confirm button[data-close]:hover {
+  #messenger .pm-tools .pm-back:hover {filter:brightness(1.1)}
+  #messenger .pm-tools .pm-options:hover:not(:disabled),#messenger .pm-confirm button[data-close]:hover {
     background:var(--surface-raised);border-color:var(--issue-muted);
   }
   #messenger .pm-row:not(.pm-current,:has(input:checked)):hover {background-image:var(--forum-row-gloss)}
@@ -448,10 +451,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
     border:1px solid #ffffff0e;border-radius:7px;
   }
   #messenger .pm-tools {display:flex;justify-content:space-between}
-  #messenger .pm-tools .pm-back {
-    background:var(--news-red);color:white;border-color:transparent;border-radius:6px;
-  }
-  #messenger .pm-tools .pm-back:hover:not(:disabled) {background:var(--news-red);filter:brightness(1.1)}
+  #messenger .pm-tools .pm-back {border-color:transparent;border-radius:6px}
   #messenger .pm-tools .pm-options {
     border-radius:6px;min-height:38px;min-width:100px;background:#262d34;border-color:transparent;
   }
