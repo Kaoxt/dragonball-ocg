@@ -200,7 +200,7 @@ html[data-theme=light] .forum-shell { --forum-post-link: #4f46e5; }
 .forum-page #forum-error:empty{display:none}
 .forum-navigation-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:10px 16px;border:1px solid var(--issue-line);border-radius:12px;background:var(--issue-panel)}
 .forum-navigation-row .forum-breadcrumbs{gap:10px;min-width:0;font-size:13px}
-.forum-navigation-row .forum-breadcrumbs [aria-current=page]{color:var(--issue-muted);overflow-wrap:anywhere}
+:is(.forum-breadcrumbs,.profile-crumbs)>[aria-current=page]{color:#d7d8da}
 .forum-shell .forum-search-toggle{display:grid;place-items:center;flex:0 0 40px;min-height:40px;padding:8px;background:transparent;border:0}
 .forum-list-heading{margin:0 0 20px;padding:24px}
 .forum-list-title-row{display:flex;justify-content:space-between;align-items:center;gap:20px}
@@ -254,25 +254,15 @@ html[data-theme=light] .forum-action-menu{color:#20212b}
 .forum-shell .forum-management-save:hover:not(:disabled){background:#e2e3e7}
 @media(max-width:700px){.forum-post-author{border-bottom-left-radius:0}.forum-post-main{border-bottom-left-radius:var(--forum-post-inner-radius)}.forum-post-bar .forum-post-meta{flex-wrap:nowrap}.forum-shell .forum-management-save{min-height:44px}}
 
-/* Use the original Administrator lettering with real lowercase glyphs. */
-@font-face {
-  font-family: 'Teko';
-  src: url('/arena/teko-semibold.woff2') format('woff2');
-  font-weight: 600;
-  font-display: swap;
-  ascent-override: 82%;
-  descent-override: 18%;
-  line-gap-override: 0%;
-}
+/* Match the uppercase Start New Topic lettering on forum staff badges. */
 .forum-role-badge {
   display: block;
-  font: 600 19.8px/18px 'Teko', sans-serif;
-  /* Avoid integer advance rounding opening a gap between d and m. */
+  font: 600 18px/1 'Barlow Condensed', sans-serif;
   text-rendering: geometricPrecision;
   font-kerning: normal;
-  letter-spacing: .01em;
+  letter-spacing: .42px;
   white-space: nowrap;
-  text-transform: none;
+  text-transform: uppercase;
   color: #fff;
   -webkit-text-stroke: 1px #000;
   paint-order: stroke fill;

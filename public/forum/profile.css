@@ -90,7 +90,7 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     & >*+* {border-top:var(--edge)}
     & >a:hover {background:#ffffff09}
     & >a:focus-visible {outline-offset:-3px}
-    & >*>svg {color:#dc5266}
+    & >*>svg {color:var(--issue-muted)}
     & small {display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
     & strong {margin-left:auto;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums;color:#c1c6d0}
     & [data-profile-reputation] {color:#00c780}

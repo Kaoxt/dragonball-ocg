@@ -28,12 +28,12 @@
     }
     return url;
   }
-  function locationChanged() {
+  function locationChanged({fromTopicFooter=false}={}) {
     const url = normalizeURL(new URL(location.href));
     if (url.href !== location.href) history.replaceState(history.state, '', url);
     if (lastRoute === url.href) return;
     lastRoute = url.href;
-    load();
+    load({fromTopicFooter});
   }
   // Keep the decoded news artwork when opening a story and leave modified clicks native.
   root.addEventListener('click',event=>{
@@ -54,7 +54,7 @@
       if(newsPage&&url.hash==='#all-news'&&history.state?.fromNewsCategory)state={newsCategory:history.state.fromNewsCategory};
       history.pushState(state,'',url);
     }
-    locationChanged();
+    locationChanged({fromTopicFooter:!!link.closest?.('.forum-topic-footer')});
   });
   const backIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>';
   const back=(href=pagePath,label=newsPage?'All news':'All forums')=>`<a class="forum-back" href="${href}">${backIcon}<span>${esc(label)}</span></a>`;
@@ -804,10 +804,10 @@
   const replyIcon=topicIcon('<path fill="currentColor" stroke="none" d="M10.8 3a1 1 0 0 0-1.1.2l-8 7a1 1 0 0 0 0 1.6l8 7A1 1 0 0 0 11.4 18v-4c5.2 0 8.3 1.6 10.1 6.3.3.8 1.5.6 1.5-.3C23 12 19.8 7.5 11.4 7V4a1 1 0 0 0-.6-1Z"/>');
   const shareIcon=topicIcon('<g stroke="none" fill="currentColor"><circle cx="18" cy="5" r="4"/><circle cx="6" cy="12" r="4"/><circle cx="18" cy="19" r="4"/></g><path d="M6 12 18 5M6 12l12 7" fill="none" stroke="currentColor" stroke-width="2.75"/>');
   const followIcon=topicIcon('<path d="M12 2v2m6 6a6 6 0 0 0-12 0c0 4-1 6-2 7h16c-1-1-2-3-2-7ZM10 20q2 3 4 0"/>');
-  function followButton(kind,d,state,suffix=''){
+  function followButton(kind,d,state){
     const disabled=state.hidden||d.authenticated&&!d.canPost;
     const count=Number(state.follower_count)||'';
-    const control=`<button type="button" id="follow-${kind}${suffix}" class="forum-follow-control" aria-pressed="${!!state.following}"
+    const control=`<button type="button" id="follow-${kind}" class="forum-follow-control" aria-pressed="${!!state.following}"
       ${d.authenticated?'aria-haspopup="dialog" aria-expanded="false"':'title="Sign in to follow"'} ${disabled?'disabled':''}>
       ${newsPage?'':followIcon}<span data-follow-label>${state.following?'Following':'Follow'}</span>
       ${newsPage?`<span class="forum-follow-count" title="Followers">${count}</span>`:''}
@@ -838,15 +838,18 @@
       <span id="issue-status-feedback" role="status" class="forum-sr-only"></span>
     </div>`;
   }
-  function topicFooter(d,share){
+  function topicFooter(d){
     const t=d.topic,next=d.nextUnreadTopicId;
     const back=topicIcon('<path d="M20 12H4m7-7-7 7 7 7"/>');
     const forward=topicIcon('<path d="M4 12h16m-7-7 7 7-7 7"/>');
+    const label=`Next unread topic${forward}`;
+    const nextLink=Number.isSafeInteger(next)&&next>0&&next!==t.id
+      ? `<a href="/forums/topic/${next}">${label}</a>`
+      : d.authenticated?`<span role="link" aria-disabled="true" title="No unread topics in this forum">${label}</span>`:'';
     return `<footer class="forum-topic-footer">
-      <div class="forum-bottom-actions">${share}${followButton('topic',d,t,'-bottom')}</div>
       <nav aria-label="Topic navigation">
         <a href="/forums/#list?category=${t.category_id}">${back}Go to topic listing</a>
-        ${Number.isSafeInteger(next)&&next>0&&next!==t.id?`<a href="/forums/topic/${next}">Next unread topic${forward}</a>`:''}
+        ${nextLink}
       </nav>
     </footer>`;
   }
@@ -877,7 +880,7 @@
         </header>
         ${actions?`<div class="forum-topic-reply-row">${actions}</div>`:''}
       </div>
-      ${postHtml(t,d,'topic')}${discussionHtml(d,params)}${newsPage?'':topicFooter(d,share)}`;
+      ${postHtml(t,d,'topic')}${discussionHtml(d,params)}${newsPage?'':topicFooter(d)}`;
     if(t.deck&&!newsPage){
       // The formatted message and live deck have separate containers. An edit
       // must preserve the card list even if its module is still loading.
@@ -949,7 +952,7 @@
   function bindTopicFollow(topic,authenticated){
     const top=$('follow-topic'),toggle=$('reply-follow');
     if(top&&!newsPage)return window.DragonTopicActions.connect({
-      button:top,mirror:$('follow-topic-bottom'),state:topic,id:topic.id,title:topic.title,toggle,authenticated
+      button:top,state:topic,id:topic.id,title:topic.title,toggle,authenticated
     });
     async function setFollowing(following){
       if(top)top.disabled=true;
@@ -1184,7 +1187,7 @@
       button.setAttribute('aria-expanded',String(show));
     });
   }
-  async function load(){
+  async function load({fromTopicFooter=false}={}){
     closeReactions();
     arenaReports?.closeArenaReports();
     document.getElementById('profile-avatar-dialog')?.close?.();
@@ -1325,6 +1328,15 @@
       else if(view==='member')window.DragonMemberProfile.render(root,data,requestParams.content,pager,params,ranks);
       else if(!view||view==='section')categoriesView(data);
       else listView(data,params);
+      if(fromTopicFooter){
+        // Open long discussions at the heading without changing history or reply anchors.
+        const heading=root.querySelector('.forum-topic-name,.forum-list-heading h2');
+        if(heading){
+          heading.tabIndex=-1;
+          heading.focus({preventScroll:true});
+          heading.scrollIntoView({block:'center',behavior:'instant'});
+        }
+      }
     }catch(e){
       if(current!==version)return;
       if(view==='topic'||view==='archive')updatePreview({hidden:true});
