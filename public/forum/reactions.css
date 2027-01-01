@@ -92,6 +92,12 @@ body #forum-content .post-reactions .reaction-people button[type=button]:hover {
   #forum-content .forum-post-footer .reaction-people:has(button+button) {order:-1;width:100%;padding-right:8px}
   #forum-content .forum-post-footer .reaction-totals {margin-inline-start:auto}
 }
+/* A pair of names still fits between Quote and the badges on tablets. */
+@container (440px < width <= 720px) {
+  #forum-content .forum-post-footer .reaction-people:has(>button:nth-child(2):last-child) {
+    order:0;flex:1;width:auto;padding-right:0;
+  }
+}
 @container (max-width:370px) {
   #forum-content .reaction-pill {gap:4px;padding-right:7px;min-width:45px}
 }

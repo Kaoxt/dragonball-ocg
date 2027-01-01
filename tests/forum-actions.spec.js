@@ -794,6 +794,8 @@ for(const [width,admin] of [[390,false],[1280,true]])test('staff can edit a link
   }
   await open();
   await editor.locator('[name=title]').fill('Abandoned change');
+  // After reloading, the formatting toolbar loads asynchronously and moves Cancel.
+  await expect(editor.getByRole('button',{name:'Bold'})).toBeVisible();
   await editor.getByRole('button',{name:'Cancel'}).click();
   await expect(article.locator('.pd-list')).toBeVisible();
   await expect(page.locator('.forum-topic-name')).toHaveText('Buu Regeneration');
@@ -882,14 +884,17 @@ test('Forum AdminCP keeps reported posts and pagination in the forum layout',asy
   expect(writes).toEqual([{action:'reportRead',id:report.id}]);
 });
 
-test('forum actions sit the same distance below short and long posts without a divider',async({page})=>{
+test('forum actions stay at the bottom with room below the text and no divider',async({page})=>{
+  const short={...topic,id:7,body:'Short reply.',member_group:'Administrator',
+    reactions:['like','thanks'],like_count:2,reaction_counts:{like:1,thanks:1},
+    reactors:[{member_id:'one',author:'Reader'},{member_id:'two',author:'Player'}]};
   const reply={...topic,id:8,body:'One line.\n\nA longer reply with several paragraphs.\n\nLast line.',
     reactions:['thanks'],like_count:1,reactors:[{member_id:'other',author:'Reader'}]};
-  await forums(page,{path:'#topic/15',replies:[reply]});
+  await forums(page,{path:'#topic/15',replies:[short,reply]});
   const posts=page.locator('.forum-post');
-  await expect(posts).toHaveCount(2);
+  await expect(posts).toHaveCount(3);
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [320,390,800,1280]){
+  for(const width of [320,390,700,701,800,1280]){
     await page.setViewportSize({width,height:960});
     const rows=await posts.evaluateAll(items=>items.map(post=>{
       const range=document.createRange();
@@ -897,15 +902,23 @@ test('forum actions sit the same distance below short and long posts without a d
       const last=Array.from(range.getClientRects()).at(-1);
       const center=element=>element.getBoundingClientRect().top+element.getBoundingClientRect().height/2;
       const ball=post.querySelector('.reaction-ball');
+      const names=post.querySelector('.reaction-people');
       return {
         gap:center(ball)-last.top-last.height/2,
+        bottom:post.getBoundingClientRect().bottom-center(ball),
+        namesOffset:names?center(names)-center(ball):null,
         alignment:center(ball)-center(post.querySelector('[data-quote]')),
         divider:getComputedStyle(post.querySelector('.forum-post-footer')).borderTopWidth,
         color:getComputedStyle(ball).color
       };
     }));
+    const [firstPost,shortReply,longReply]=rows;
+    if(width>=700)expect(shortReply.namesOffset).toBeCloseTo(0,0);
+    if(width<=700)expect(firstPost.gap).toBeLessThanOrEqual(59);
+    expect(longReply.gap).toBeLessThanOrEqual(59);
     for(const row of rows){
-      expect(Math.abs(row.gap-58)).toBeLessThanOrEqual(1);
+      expect(Math.abs(row.bottom-24)).toBeLessThanOrEqual(1);
+      expect(row.gap).toBeGreaterThanOrEqual(57);
       expect(row.alignment).toBeCloseTo(0,0);
       expect(row.divider).toBe('0px');
       expect(row.color).toBe('rgb(176, 191, 204)');

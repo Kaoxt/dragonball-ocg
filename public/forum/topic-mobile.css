@@ -15,12 +15,12 @@
   }
 }
 
-/* Keep the buttons centered 58px below the last line, even for a short
-   post beside a taller author column. Mobile text has a tighter line height. */
+/* Anchor actions to the bottom when the author column is taller. Keep
+   enough padding above them when the post itself sets the height. */
 .forum-topic-page #forum-content .forum-post-main {min-height:0;padding-bottom:1px}
 .forum-topic-page #forum-content .forum-post-main>.forum-rich {flex:none}
 .forum-topic-page #forum-content .forum-post-footer {
-  border-top:0;padding-top:0;margin-top:22px;
+  border-top:0;padding-top:22px;margin-top:auto;
   width:auto;margin-inline-end:calc(6px - var(--topic-pad,24px));
 }
 
@@ -209,7 +209,7 @@
   .forum-topic-page #forum-content .forum-post-main {
     grid-area:body;padding-top:14px;padding-inline:2px;
   }
-  .forum-topic-page #forum-content .forum-post-footer {margin-top:24px}
+  .forum-topic-page #forum-content .forum-post-footer {padding-top:24px}
   .forum-topic-page #forum-content .forum-post-main>.forum-rich {font-size:15px;line-height:1.63}
   .forum-topic-page #forum-content .forum-post-main .forum-rich img:not(.issue-avatar) {max-width:100%}
   .forum-topic-page #forum-content :is(.forum-reply-form,#more-replies,.issue-note) {
