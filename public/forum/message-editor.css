@@ -1,4 +1,25 @@
 /* One toolbar and one reading style for posts, replies and conversations. */
+#forum-content #reply-form {border-color:#37383d}
+#forum-content .story-discussion #reply-form,
+#forum-content .issue-card:has(> #new-topic-form),
+#forum-content #pm-compose {background:var(--panel-stripes) #101012}
+#forum-content :is(#new-topic-form,.forum-edit-form) .forum-title-field input,
+#forum-content #pm-compose :is(.pm-recipient,#pm-subject) {
+  background:#25262b;
+}
+#forum-content #new-topic-form .forum-submit-topic {background:#1c1d20}
+#forum-content :is(.pm-writing,.forum-reply-field,#new-topic-form .forum-composer,.forum-edit-form .forum-composer) {
+  /* The reply bubble's tail inherits both colors. */
+  --reply-paper:#151518;--reply-outline:#555b64;
+  background:var(--reply-paper);border-color:var(--reply-outline);
+}
+#forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) :is(.forum-reply-attach,.pm-attach) {
+  background:#25262b;color:#f5f5f7;
+}
+#forum-content :is(.pm-writing,.forum-composer) :is(.forum-reply-attach,.pm-attach) svg {color:#c8c9d0}
+#forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) :is(.forum-reply-attach,.pm-attach):is(:hover:not(:disabled),.is-dragging) {
+  background:#35363c;color:white;
+}
 #forum-content :is(.forum-composer,.pm-editor) {
   position:relative;min-width:0;overflow:visible;
 }
@@ -23,13 +44,13 @@
 }
 #forum-content .forum-editor .forum-editor-tools {
   display:flex;flex-wrap:wrap;align-items:center;gap:1px;margin:0;padding:0 0 5px;
-  overflow:visible;background:transparent;border:0;border-bottom:2px solid #292f36;
+  overflow:visible;background:transparent;border:0;border-bottom:2px solid #303136;
 }
 #forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) .forum-editor :is(.forum-editor-tools,.pm-format-panel:not(.pm-emoji-panel)) button {
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
   flex:none;min-width:0;width:auto;min-height:42px;height:auto;padding:8px 10px;
   font:550 14px/1.35 var(--font-ui),sans-serif;text-transform:none;letter-spacing:normal;
-  border:0;border-radius:5px;background:transparent;box-shadow:none;color:#bfc7d1;
+  border:0;border-radius:5px;background:transparent;box-shadow:none;color:#dedee3;
 }
 #forum-content .forum-editor .forum-editor-tools .forum-editor-icon {width:19px;height:19px}
 #forum-content .forum-editor .forum-editor-tools button[aria-expanded]:not([aria-label="Text color"],[aria-label="Link"],[aria-label="More formatting"])::after,
@@ -39,7 +60,7 @@
 #forum-content .pm-more-panel button[aria-expanded]::after {margin-left:auto}
 #forum-content .forum-editor button[aria-expanded=true]::after {transform:rotate(180deg)}
 #forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) .forum-editor :is(.forum-editor-tools,.pm-format-panel:not(.pm-emoji-panel)) button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]) {
-  color:#fff;background:#353d47;
+  color:#fff;background:#35363c;
 }
 #forum-content .forum-editor :is(.forum-editor-tools,.pm-format-panel) button:focus-visible {
   outline:2px solid #fff;outline-offset:-2px;
@@ -48,8 +69,8 @@
 #forum-content .forum-editor .pm-format-panel {
   position:absolute;z-index:12;display:grid;gap:2px;box-sizing:border-box;
   width:min(236px,100%);max-height:min(450px,57dvh);overflow-y:auto;overscroll-behavior:contain;
-  padding:6px;border:1px solid #404651;border-radius:8px;
-  color:#f4f5f8;background:#21272e;box-shadow:0 1px 0 1px #0a0c10,0 12px 32px #0008;
+  padding:6px;border:1px solid #45464c;border-radius:8px;
+  color:#f4f5f8;background:#222327;box-shadow:0 1px 0 1px #0a0c10,0 12px 32px #0008;
 }
 #forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) .forum-editor .pm-format-panel:not(.pm-emoji-panel) button {
   width:100%;max-width:none;justify-content:flex-start;gap:12px;min-height:40px;
@@ -59,8 +80,8 @@
 #forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) .forum-editor .pm-format-panel:is(.pm-size-panel,.pm-paragraph-panel) button[aria-pressed=true] {
   background:var(--news-red,#ca1033);color:white;
 }
-#forum-content .pm-submenu {display:grid;padding:4px;margin:0 2px;background:#191f26;border-radius:5px}
-#forum-content .pm-format-panel .forum-editor-icon {width:17px;height:17px;color:#aab6c4}
+#forum-content .pm-submenu {display:grid;padding:4px;margin:0 2px;background:#19191c;border-radius:5px}
+#forum-content .pm-format-panel .forum-editor-icon {width:17px;height:17px;color:#c8c9d0}
 #forum-content .forum-editor .pm-format-panel.pm-link-panel {
   grid-template-columns:minmax(0,1fr);width:min(365px,100%);padding:15px;gap:8px;
 }
@@ -70,7 +91,7 @@
 }
 #forum-content .forum-editor .pm-link-panel label input {
   width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border-radius:5px;height:47px;
-  background:#262e36;color:white;border:1px solid #586370;font:400 16px/1.4 var(--font-ui),sans-serif;
+  background:#151518;color:white;border:1px solid #555b64;font:400 16px/1.4 var(--font-ui),sans-serif;
 }
 #forum-content .forum-editor .pm-link-panel label input:focus {
   border-color:var(--news-red,#ca1033);outline:2px solid var(--news-red,#ca1033);outline-offset:-2px;
@@ -80,7 +101,7 @@
 #forum-content :is(#pm-compose,#reply-form,#new-topic-form,.forum-edit-form) .forum-editor .pm-format-panel.pm-link-panel button {
   justify-content:center;background:var(--news-red,#ca1033);color:white;
 }
-#forum-content .forum-editor .forum-editor-preview {margin:0 0 8px;background:#1c2229;border-top:1px solid #444b55}
+#forum-content .forum-editor .forum-editor-preview {margin:0 0 8px;background:#1c1d20;border-top:1px solid #45464c}
 #forum-content .forum-rich :is(h1,h2,h3,h4,h5,h6) {
   margin:.55em 0 .35em;font:700 var(--sample-size)/1.3 var(--font-ui),sans-serif;letter-spacing:normal;
   text-transform:none;color:inherit;overflow-wrap:anywhere;
