@@ -1,4 +1,5 @@
 import {removedPileLabel} from './arena-pile-label.js';
+import {tapLifeDeck} from './arena-life-deck-tap.js';
 import {arenaCardBack} from './arena-card-back.js';
 import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261230-arena-reports';
 import {setupLobbyChat} from './arena-lobby-chat.js?v=20261230-post-actions';
@@ -992,6 +993,14 @@ document.addEventListener('click', e => {
     return;
   }
   const action = e.target.closest('[data-action]');
+  // A plain Life Deck button has no game command. Never intercept a real action.
+  const deck = e.target.closest('[data-zone="deck"] > button.pile');
+  if (deck && !action && !e.defaultPrevented && !e.target.closest('[data-card-action],[data-counter]') &&
+      game?.status === 'playing' && !game.pendingPower && !game.pendingAttack && !game.turnResolving &&
+      !turnNotices.showing && $('search-panel').hidden && $('arena-draw-layer').hidden &&
+      $('arena-play-reveal').hidden && $('arena-battle-layer').hidden) {
+    tapLifeDeck(deck);
+  }
   if (action && !action.disabled) {
     if (action.dataset.action === 'finalPhysicalAttack' || action.dataset.action === 'berserkAttack') {
       handAttackPicker.open();
