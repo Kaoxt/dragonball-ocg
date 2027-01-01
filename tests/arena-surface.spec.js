@@ -136,6 +136,11 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
   expect(settingsTitle).toEqual(cardsTitle);
 });
 
+async function expectWhiteMenuIcons(menu){
+  const strokes=await menu.locator('svg:visible').evaluateAll(icons=>icons.map(icon=>getComputedStyle(icon).stroke));
+  expect([...new Set(strokes)]).toEqual(['rgb(255, 255, 255)']);
+}
+
 for(const width of [390,800])test(`compact account menu before and after sign out at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:960});
   let user={id:'admin',username:'Reader',isAdmin:true};
@@ -143,7 +148,10 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   await page.route('**/api/forum?view=alerts',r=>r.fulfill({json:{messages:1,notifications:123}}));
   await page.route('**/api/auth/logout',r=>{user=null;return r.fulfill({json:{}});});
   await page.goto('/arena/');
-  await page.locator('#nav-toggle').click();
+  const toggle=page.locator('#nav-toggle');
+  await expect(toggle).toBeVisible();
+  expect(await toggle.evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(255, 255, 255)');
+  await toggle.click();
   const menu=page.locator('#account-nav-actions');
   const links=menu.locator('#community-nav-alerts a');
   await expect(links).toHaveCount(4);
@@ -184,6 +192,7 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   };
   const padding=await compact(admin);
   expect(await compact(signOut)).toBe(padding);
+  await expectWhiteMenuIcons(menu);
   const adminButton=await admin.boundingBox();
   expect(adminButton.y).toBeGreaterThanOrEqual(shortcuts.y+shortcuts.height);
   expect((await signOut.boundingBox()).y).toBe(adminButton.y);
@@ -193,6 +202,7 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   await expect(menu.locator('a[href="/mail/"]')).toHaveCount(0);
   await expect(links).toHaveCount(0);
   expect(await compact(signIn)).toBe(padding);
+  await expectWhiteMenuIcons(menu);
   const button=await signIn.boundingBox(),footer=await menu.boundingBox();
   expect(button.x+button.width).toBeCloseTo(footer.x+footer.width,0);
 });
@@ -216,6 +226,7 @@ test('desktop account menu keeps alerts in the header and uses plain action rows
   await expect(panel.locator('small')).toHaveText('Administrator');
   const links=panel.locator('#community-nav-alerts a');
   await expect(links).toHaveText(['Profile','Edit Profile','Account Settings','Followed Topics','Forum Search','Rules']);
+  await expectWhiteMenuIcons(menu);
   await expect(links.nth(1)).toHaveAttribute('href','/account/#community-profile');
   await expect(links.nth(3)).toHaveAttribute('href','/forums/#followed');
   const admin=panel.getByRole('link',{name:'Admin',exact:true});
@@ -234,7 +245,10 @@ test('desktop account menu keeps alerts in the header and uses plain action rows
   await expect(panel).toBeHidden();
   await trigger.click();
   await signOut.click();
-  await expect(menu.getByRole('link',{name:'Sign In'})).toHaveAttribute('href','/account/');
+  const signIn=menu.getByRole('link',{name:'Sign In'});
+  await expect(signIn).toHaveAttribute('href','/account/');
+  await expectWhiteMenuIcons(menu);
+  expect(await signIn.evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(85, 91, 100)');
   await expect(menu.locator('.account-shortcuts,.account-dropdown')).toHaveCount(0);
 });
 
