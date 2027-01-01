@@ -219,23 +219,33 @@
   const myReaction=post=>post.reaction ?? (post.liked?'like':null);
   function reactionContent(post,d,kind){
     const selected=myReaction(post);
-    const badges=Object.keys(reactions).filter(key=>post.reactions?.includes(key)||selected===key);
+    const badges=Object.keys(reactions).filter(key=>post.reaction_counts
+      ?post.reaction_counts[key]>0:post.reactions?.includes(key)||selected===key);
     const count=post.like_count||badges.length;
-    const preview=(post.reactors||[]).map(person=>
-      `<button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">${esc(person.author)}</button>`
-    ).join(', ');
-    const summary=badges.map(key=>reactions[key][0]).join(', ');
-    const received=`
-      ${preview?`<span class="reaction-people">${preview}${count>post.reactors.length?' and others':''}</span>`:''}
-      ${summary?`<button type="button" class="reaction-summary" data-kind="${kind}" data-id="${post.id}" data-breakdown="${badges.length===1?badges[0]:''}" aria-haspopup="dialog"
-        aria-label="See who reacted to this (${count}): ${summary}" title="See who reacted to this">
-        <span class="reaction-pill"><span class="reaction-badges">${badges.map(reactionIcon).join('')}</span>${count}</span>
-      </button>`:''}`;
-    if(d.myMemberId&&d.myMemberId===post.member_id)return received;
+    const people=(post.reactors||[]).slice(0,3);
+    const extra=count-people.length;
+    const names=people.map((person,i)=>{
+      const separator=!i?'':i===people.length-1&&!extra?' and ':', ';
+      return separator+`<button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">${esc(person.author)}</button>`;
+    }).join('');
+    const target=`data-kind="${kind}" data-id="${post.id}" aria-haspopup="dialog"`;
+    const others=extra>0?` <span>and <button type="button" class="reaction-others" ${target} data-breakdown="">${extra} ${extra===1?'other':'others'}</button></span>`:'';
+    const preview=names?`<span class="reaction-people">${names}${others}</span>`:'';
+    function pill(keys,n){
+      const label=keys.map(key=>reactions[key][0]).join(', ');
+      return `<button type="button" class="reaction-summary" ${target} data-breakdown="${keys.length===1?keys[0]:''}"
+        aria-label="See who reacted to this (${n}): ${label}" title="See who reacted to this">
+        <span class="reaction-pill"><span class="reaction-badges">${keys.map(reactionIcon).join('')}</span>${n}</span>
+      </button>`;
+    }
+    // Cached topic responses from before per-type counts only have the total.
+    const totals=post.reaction_counts?badges.map(key=>pill([key],post.reaction_counts[key])).join('')
+      :badges.length?pill(badges,count):'';
+    const own=d.myMemberId&&d.myMemberId===post.member_id;
     const blocked=!d.authenticated?'Sign in to react':
       !d.canPost||post.hidden||d.topic.hidden?'Reactions unavailable':'';
     const label=blocked||(selected?'Change reaction ('+reactions[selected][0]+')':'React to this post');
-    return received+`
+    const picker=own?'':`
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
         <svg class="reaction-ball" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
           <circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/>
@@ -243,6 +253,7 @@
         </svg>
         <svg width="7" height="4" viewBox="0 0 7 4" aria-hidden="true" fill="currentColor"><path d="M.6 0h5.8q1 0 .3.8L4 3.7q-.5.6-1 0L.3.8Q-.4 0 .6 0Z"/></svg>
       </button>`;
+    return preview+(totals||picker?`<span class="reaction-totals">${totals}${picker}</span>`:'');
   }
 
   const reactionControl=(post,d,kind)=>`<div class="post-reactions">${reactionContent(post,d,kind)}</div>`;
@@ -317,7 +328,7 @@
         const group=trigger.closest('.post-reactions');
         const focused=document.activeElement===trigger;
         group.innerHTML=reactionContent(post,d,kind);
-        if(choice)group.querySelector('.reaction-pill')?.classList.add('reaction-added');
+        if(choice)group.querySelector(`[data-breakdown="${choice}"] .reaction-pill`)?.classList.add('reaction-added');
         if(focused)group.querySelector('[data-react]').focus({preventScroll:true});
       }catch(error){
         if(trigger.isConnected){$('forum-error').textContent=error.message;$('forum-error').focus();}
@@ -353,7 +364,7 @@
         if(detail.hasAttribute('aria-busy'))return;
         detail.setAttribute('aria-busy','true');
         try{
-          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-details');
+          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-counts');
           if(!detail.isConnected||document.querySelector('dialog[open]'))return;
           if(detail.dataset.reactor)return showReactorProfile(detail.dataset.reactor,detail);
           showReactionList(detail,detail.dataset.kind,detail.dataset.id,reactions,reactionIcon);
@@ -1139,10 +1150,12 @@
       if(!d.hasMore&&!form?.dataset.busy)readNext().catch(()=>{}); // Retry on the next visit.
     };
     more.onclick=async()=>{
+      const label=more.textContent;
+      more.innerHTML=`<span class="page-loader" role="status" aria-label="${newsPage?'Loading comments':'Loading replies'}"></span>`;
       try{await readNext();}
       catch(e){
         if(route===version){$('forum-error').textContent=e.message;$('forum-error').focus();}
-      }
+      }finally{more.textContent=label;}
     };
     bindPost(form,f=>({...f,body:quoting?.message(f.body)??f.body,action:'reply',id:t.id,
       ...(d.autoReply&&!$('reply-follow').checked?{followTopic:false}:{})}),async result=>{
@@ -1250,6 +1263,15 @@
     const busyRegion=newsHome && !view && newsHome.isConnected ? newsHome.querySelector('.latest-track') : root;
     root.removeAttribute('aria-busy');
     busyRegion.setAttribute('aria-busy','true');
+    // Preserve the current page until the new one is ready. Initial loads,
+    // messages and the member rank transition already have a loading area.
+    const changingPage=!newsPage&&current>1;
+    if(changingPage){
+      root.querySelector('#forum-transition')?.remove();
+      if(view!=='messages'&&!(view==='member'&&params.get('content')==='ranks')&&!root.querySelector('.page-loader')){
+        root.insertAdjacentHTML('afterbegin','<div id="forum-transition" class="page-loader" role="status" aria-label="Loading forum content"></div>');
+      }
+    }
     const applyLayout=()=>{
       forumPage?.classList.toggle('forum-topic-page',view==='topic');
       forumPage?.classList.toggle('forum-list-page',view==='list'||view==='followed'||view==='search');
@@ -1402,7 +1424,12 @@
         root.innerHTML=back()+'<p><button id="retry-forum">Try again</button> '+reset+'</p>';
         $('retry-forum').onclick=load;
       }
-    }finally{if(current===version)busyRegion.removeAttribute('aria-busy');}
+    }finally{
+      if(current===version){
+        if(changingPage)root.querySelector('#forum-transition')?.remove();
+        busyRegion.removeAttribute('aria-busy');
+      }
+    }
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDiscussion?.();});
   window.addEventListener('pageshow',event=>{if(event.persisted)refreshDiscussion?.();});

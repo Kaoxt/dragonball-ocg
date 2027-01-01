@@ -1487,10 +1487,19 @@ test('desktop bell opens a loaded dropdown, mobile opens the full inbox',async({
   await page.evaluate(()=>window.dispatchEvent(new Event('dragon:alerts')));
   expect(await (await poll).headerValue('X-Notification-Visit')).toBeNull();
   await bell.press('Enter');
-  await expect(panel.locator('.bell-loading')).toBeVisible();
+  const spinner=panel.getByRole('status',{name:'Loading notifications'});
+  await expect(spinner).toHaveClass(/page-loader/);
+  await expect.poll(()=>spinner.evaluate(el=>{
+    const css=getComputedStyle(el,'::before');
+    return [css.opacity,css.width,css.height,css.borderTopColor,css.animationName];
+  })).toEqual(['1','32px','32px','rgb(255, 75, 100)','loader-appear, loader-spin']);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect.poll(()=>spinner.evaluate(el=>getComputedStyle(el,'::before').animationName)).toBe('loader-appear');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await expect(panel.getByRole('link',{name:'Settings'})).toBeFocused();
   resume();
   await expect(panel.locator('.bell-item.unread a')).toHaveText('Player reacted to your post in '+topic.title);
+  await expect(spinner).toHaveCount(0);
   await expect(panel.locator('.bell-all')).toHaveAttribute('href','/forums/#notifications');
   await page.keyboard.press('Escape');
   await expect(bell).toBeFocused();
@@ -1525,7 +1534,8 @@ test('authors see who reacted to their topics and replies without a reaction pic
   const like={member_id:'kai',author:'Kai',reaction:'like'};
   const thanks={member_id:'jo',author:'Jo',reaction:'thanks'};
   const readers={topic:[like,thanks],reply:[like]};
-  const received=people=>({reactors:people,reactions:people.map(p=>p.reaction),like_count:people.length});
+  const received=people=>({reactors:people,reactions:people.map(p=>p.reaction),
+    reaction_counts:Object.fromEntries(people.map(p=>[p.reaction,1])),like_count:people.length});
   await page.route('**/api/forum**',route=>{
     const request=route.request(),q=new URL(request.url()).searchParams;
     if(request.method()!=='GET')return route.fallback();
@@ -1535,9 +1545,10 @@ test('authors see who reacted to their topics and replies without a reaction pic
       authenticated:true,myMemberId:viewer.member_id,postingOpen:true,canPost:true,replyAuthor:viewer
     }});
     if(q.get('view')==='reactions'){
-      const kind=q.get('kind'),people=readers[kind];
+      const kind=q.get('kind'),all=readers[kind],key=q.get('reaction');
       expect(q.get('id')).toBe(kind==='topic'?'15':'8');
-      return route.fulfill({json:{counts:{like:1,thanks:people.length-1},people,total:people.length,page:1,pages:1}});
+      const people=all.filter(person=>!key||person.reaction===key);
+      return route.fulfill({json:{counts:{like:1,thanks:all.length-1},people,total:all.length,page:1,pages:1}});
     }
     return route.fallback();
   });
@@ -1550,15 +1561,78 @@ test('authors see who reacted to their topics and replies without a reaction pic
     await expect(post.locator('[data-react]')).toHaveCount(0);
     await expect(post.locator('[data-reactor]').first()).toBeVisible();
     await expect(post.locator('[data-reactor]')).toHaveText(people.map(p=>p.author));
-    const summary=post.getByRole('button',{name:/See who reacted/});
-    await expect(summary).toHaveText(String(people.length));
+    await expect(post.locator('.reaction-pill')).toHaveText(people.map(()=>'1'));
+    const summary=post.locator('[data-breakdown="like"]');
     await summary.click();
     const list=page.getByRole('dialog',{name:'See who reacted to this'});
+    await expect(list.getByRole('listitem').locator('strong')).toHaveText([like.author]);
+    await list.getByRole('button',{name:`All (${people.length})`}).click();
     await expect(list.getByRole('listitem').locator('strong')).toHaveText(people.map(p=>p.author));
     await page.keyboard.press('Escape');
     await expect(summary).toBeFocused();
   }
   expect(actions.filter(a=>a.action==='react')).toEqual([]);
+});
+
+test('mixed reaction counts open their own filters and the others link shows everyone',async({page})=>{
+  const counts={like:3,thanks:3,celebrate:1};
+  const people=['Kai','Silver Dragon','Ari & Jo','Marc','Rey','Mai','Richard'].map((author,i)=>({
+    member_id:'member-'+i,author,reaction:['like','thanks','like','thanks','celebrate','thanks','like'][i],
+    created_at:`2026-12-${30-i}T12:00:00Z`
+  }));
+  const reply={...topic,id:8,like_count:people.length,reactions:Object.keys(counts),reaction_counts:counts,
+    reactors:people.slice(0,3).map(({member_id,author})=>({member_id,author}))};
+  await forums(page,{path:'#topic/15',replies:[reply]});
+  let release;
+  const pending=new Promise(resolve=>release=resolve);
+  await page.route('**/api/forum**',async route=>{
+    const q=new URL(route.request().url()).searchParams,key=q.get('reaction');
+    if(q.get('view')!=='reactions')return route.fallback();
+    expect([q.get('kind'),q.get('id')]).toEqual(['reply','8']);
+    await pending;
+    return route.fulfill({json:{counts,total:people.length,page:1,pages:1,
+      people:people.filter(person=>!key||person.reaction===key)}});
+  });
+  const post=page.locator('#reply-8');
+  const others=post.locator('.reaction-others');
+  const list=page.getByRole('dialog',{name:'See who reacted to this'});
+  const members=list.getByRole('listitem').locator('strong');
+  await expect(post.locator('.reaction-people [data-reactor]')).toHaveText(people.slice(0,3).map(p=>p.author));
+  await expect(post.locator('.reaction-pill')).toHaveText([/3$/,/3$/,/1$/]);
+  await expect(others).toContainText('4 others');
+  for(const width of [320,390,800]){
+    await page.setViewportSize({width,height:900});
+    await expect(others).toBeVisible();
+    expect(await post.locator('[data-breakdown], [data-react]').evaluateAll(buttons=>buttons.every(button=>{
+      const {left,right,width}=button.getBoundingClientRect();
+      return width>0&&left>=0&&right<=innerWidth;
+    }))).toBe(true);
+  }
+  await others.click();
+  await expect(list.getByRole('status',{name:'Loading reactions'})).toBeVisible();
+  release();
+  await expect(list.locator('[aria-pressed=true]')).toHaveText('All (7)');
+  await expect(list).toHaveCSS('background-image',/repeating-linear-gradient/);
+  await expect(members).toHaveText(people.map(p=>p.author));
+  await expect(list.locator('.reaction-type')).toHaveCount(7);
+  await expect(list.locator('time').first()).toHaveText('December 30, 2026');
+  const positions=await members.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().left));
+  expect(new Set(positions).size).toBe(2);
+  await list.getByRole('button',{name:'Thanks (3)'}).click();
+  await expect(members).toHaveText(['Silver Dragon','Marc','Mai']);
+  await expect(list.locator('.reaction-type')).toHaveCount(0);
+  await list.getByRole('button',{name:'Close reaction list'}).click();
+  await expect(others).toBeFocused();
+  await page.setViewportSize({width:390,height:840});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const key of Object.keys(counts)){
+    const button=post.locator(`.reaction-summary[data-breakdown="${key}"]`);
+    await button.click();
+    await expect(list.locator('[aria-pressed=true]')).toHaveAttribute('data-filter',key);
+    await expect(members).toHaveText(people.filter(p=>p.reaction===key).map(p=>p.author));
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  }
 });
 
 test('reaction counts open a filtered list and public member cards on posts and comments',async({page})=>{

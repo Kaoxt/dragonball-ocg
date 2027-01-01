@@ -234,7 +234,7 @@
  }
  async function loadNotifications(panel,signal){
   const feed=panel.querySelector('.bell-feed');
-  feed.innerHTML='<div class="bell-loading" role="status" aria-label="Loading notifications"></div>';
+  feed.innerHTML='<div class="page-loader bell-loading" role="status" aria-label="Loading notifications"></div>';
   const request=window.DragonNetwork?.fetch || fetch;
   const options={credentials:'same-origin',cache:'no-store'};
   const retry=()=>{
@@ -246,9 +246,7 @@
    const [links,data]=await Promise.all([
     import('/forum/notification-links.js?v=20270101-notifications'),
     request('/api/forum?view=notifications',{...options,signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])})
-     .then(response=>{if(!response.ok)throw Error();return response.json();}),
-    // Keep even a cached response from flashing a single frame of the spinner.
-    new Promise(resolve=>setTimeout(resolve,160))
+     .then(response=>{if(!response.ok)throw Error();return response.json();})
    ]);
    if(signal.aborted)return;
    const reports=data.unreadReports?`<a class="bell-reports" href="/forums/#notifications?reports=1">Reported posts · ${esc(data.unreadReports)} unread</a>`:'';

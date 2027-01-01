@@ -225,7 +225,6 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     & svg {width:54px;height:54px}
   }
   & .profile-loading .page-loader {min-height:clamp(210px,24vh,320px)}
-  & .profile-loading .page-loader::before {width:46px;height:46px;border-color:#ffffff28;border-top-color:#fff;animation-delay:0s}
   @media(max-width:900px) {
     & .profile-stats>:not(.profile-follow-controls) {gap:10px;padding:12px 14px;min-height:70px}
     & .profile-stats strong {font-size:21px}

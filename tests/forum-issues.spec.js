@@ -339,6 +339,33 @@ test('the bug form is restricted to the designated category and signed-in poster
   await expect(page.locator('#new-topic-form')).toHaveCount(0);
 });
 
+test('forum report loaders use the shared spinner and clear on error and retry',async({page})=>{
+  await forum(page);
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  await page.route('**/api/arena-reports*',async route=>{
+    await pending;
+    await route.fulfill({status:403,json:{error:'Report unavailable.'}});
+  });
+  await page.goto('/forums/#list?category=13');
+  await page.locator('#report-history').click();
+  const dialog=page.locator('#arena-details-dialog');
+  const loader=dialog.locator('.page-loader');
+  try{
+    await expect(loader).toHaveAccessibleName('Loading reports');
+    const animation=()=>loader.evaluate(el=>getComputedStyle(el,'::before').animationName);
+    expect(await animation()).toContain('loader-spin');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect.poll(animation).not.toContain('loader-spin');
+  }finally{release();}
+  await expect(dialog.locator('#report-status')).toHaveText('Report unavailable.');
+  await expect(loader).toHaveCount(0);
+  await page.route('**/api/arena-reports*',route=>route.fulfill({json:{reports:[]}}));
+  await dialog.getByRole('button',{name:'Try again'}).click();
+  await expect(dialog.locator('#report-status')).toHaveText('No reports yet.');
+  await expect(loader).toHaveCount(0);
+});
+
 for(const grouped of [false,true])test('opening post exports only the selected Arena report '+(grouped?'from grouped matches':'directly'),async({page})=>{
   await page.setViewportSize({width:grouped?1280:390,height:800});
   const report={id:42,comment:'Test issue',topicId:32,createdAt:Date.UTC(2026,11,30),mode:'practice',format:'z',

@@ -4167,13 +4167,16 @@ test('forum reactions replace old likes, count once per member, and can be withd
    const {status,data}=await react('bob',choice);
    assert.equal(status,200);
    assert.deepEqual([data.reaction,data.like_count,data.likes_received],[choice,1,1]);
+   assert.deepEqual(data.reaction_counts,{[choice]:1});
    assert.equal((await detail('bob')).topic.reaction,choice);
  }
  assert.equal((await react('carol','celebrate')).data.likes_received,2);
  assert.equal((await detail(null)).topic.reaction,null);
  assert.equal((await react('alice','thanks','reply',replyId)).data.liked,true);
  assert.equal((await detail('alice')).replies[0].reaction,'thanks');
- assert.equal((await react('carol','thanks','reply',replyId)).data.like_count,2);
+ const secondThanks=(await react('carol','thanks','reply',replyId)).data;
+ assert.equal(secondThanks.like_count,2);
+ assert.deepEqual(secondThanks.reaction_counts,{thanks:2});
  const author=(await detail('bob')).topic.member_id;
  const reputation=async()=>(await f.forum(null,null,{view:'member',id:author})).data.member.likes_received;
  assert.equal(await reputation(),2);
@@ -4189,6 +4192,7 @@ test('forum reactions replace old likes, count once per member, and can be withd
    for(const state of [removed.data,await reload(who)]){
      assert.deepEqual([state.reaction,state.liked,state.like_count,state.likes_received],[null,false,1,1]);
      assert.deepEqual(state.reactions,[remaining]);
+     assert.deepEqual(state.reaction_counts,{[remaining]:1});
      assert.deepEqual(state.reactors.map(r=>r.author),['carol']);
    }
    assert.equal((await react(who,null,kind,post)).data.like_count,1);
@@ -4197,6 +4201,7 @@ test('forum reactions replace old likes, count once per member, and can be withd
  const last=await react('carol',null,'reply',replyId);
  for(const state of [last.data,(await detail('carol')).replies[0]]){
    assert.deepEqual([state.reaction,state.liked,state.like_count,state.reactions,state.reactors],[null,false,0,[],[]]);
+   assert.deepEqual(state.reaction_counts,{});
  }
  assert.equal(await reputation(),1);
  f.env.DB.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
@@ -4415,7 +4420,8 @@ test('reaction details and previews show only public profiles, newest first, and
  await react('dave','like');
  const saved=await react('bob','thanks');
  assert.equal(saved.like_count,3);
- assert.deepEqual(saved.reactors.map(r=>r.author),['Kai & Jo','dave']);
+ assert.deepEqual(saved.reaction_counts,{like:1,thanks:1,celebrate:1});
+ assert.deepEqual(saved.reactors.map(r=>r.author),['Kai & Jo','dave','carol']);
  assert.deepEqual(saved.reactors[0],{author:'Kai & Jo',member_id:bob.memberId});
  assert.deepEqual((await post()).topic.reactors,saved.reactors);
  const all=(await detail()).data;
@@ -4435,6 +4441,8 @@ test('reaction details and previews show only public profiles, newest first, and
  db.prepare("UPDATE forum_members SET banned=1 WHERE author='dave'").run();
  assert.equal((await detail()).data.total,2);
  assert.equal((await detail(onReply)).data.total,0);
+ assert.deepEqual((await post()).topic.reaction_counts,{thanks:1,celebrate:1});
+ assert.deepEqual((await post()).replies[0].reaction_counts,{});
  assert.deepEqual((await post()).topic.reactors.map(r=>r.author),['Kai & Jo','carol']);
  db.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(replyId).run();
  assert.equal((await detail(onReply)).status,404);
@@ -4442,6 +4450,40 @@ test('reaction details and previews show only public profiles, newest first, and
  db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
  assert.equal((await detail()).status,404);
  assert.equal((await detail(onReply)).status,404);
+});
+
+test('three public names preview all reaction totals on topics and replies, including the author’s own posts',async()=>{
+ const f=await fixture(), db=f.env.DB;
+ await f.register('alice');
+ const id=(await f.forum('alice',topic)).data.id;
+ const reply=(await f.forum('alice',{action:'reply',id,body:'My reply'})).data.id;
+ const reactions=['thanks','like','celebrate','thanks','like','thanks','like'];
+ const names=reactions.map((_,i)=>'Reader'+i);
+ const times=reactions.map((_,i)=>new Date(Date.UTC(2026,11,24+i)).toISOString());
+ for(const i of [3,6,0,1,5,2,4]){
+   const name=names[i];
+   db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES(?,?,?,'now')").bind(name,'private-'+name,name).run();
+   db.prepare("INSERT INTO forum_likes(kind,post_id,member_id,reaction,created_at) VALUES('topic',?,?,?,?),('reply',?,?,?,?)")
+     .bind(id,name,reactions[i],times[i],reply,name,i<2?'agree':'haha',times[i]).run();
+ }
+ const posts=(await f.forum('alice',null,{view:'topic',id})).data;
+ for(const [kind,post,expected] of [['topic',posts.topic,{like:3,thanks:3,celebrate:1}],['reply',posts.replies[0],{haha:5,agree:2}]]){
+   assert.equal(post.like_count,7);
+   assert.deepEqual(post.reaction_counts,expected);
+   assert.deepEqual(post.reactors.map(person=>person.author),['Reader6','Reader5','Reader4']);
+   const detail=async reaction=>(await f.forum('alice',null,{view:'reactions',kind,id:post.id,reaction})).data;
+   const all=await detail('all');
+   assert.equal(all.total,7);
+   assert.deepEqual(all.people.map(p=>p.author),names.toReversed());
+   assert.deepEqual(all.people.map(p=>p.created_at),times.toReversed());
+   for(const [reaction,count] of Object.entries(expected)){
+     const filtered=await detail(reaction);
+     assert.equal(filtered.total,7);
+     assert.deepEqual(filtered.counts,all.counts);
+     assert.equal(filtered.counts[reaction],count);
+     assert.deepEqual(filtered.people,all.people.filter(person=>person.reaction===reaction));
+   }
+ }
 });
 
 test('reaction filters page independently without inventing timestamps for legacy reactions',async()=>{

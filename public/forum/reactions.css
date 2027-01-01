@@ -1,6 +1,10 @@
 /* Both the topic and its News comments use the same reaction control. */
 #forum-content .post-reactions {
-  display:flex;align-items:center;gap:4px;margin-inline-start:auto;min-width:0;max-width:100%;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 12px;
+  margin-inline-start:auto;min-width:0;max-width:100%;
+}
+#forum-content .reaction-totals {
+  display:flex;align-items:center;justify-content:flex-end;gap:0 4px;flex-wrap:wrap;max-width:100%;
 }
 body #forum-content .post-reactions .reaction-trigger[data-react] {
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
@@ -8,6 +12,10 @@ body #forum-content .post-reactions .reaction-trigger[data-react] {
   color:#b0bfcc;box-shadow:none;transform:none;clip-path:none;cursor:pointer;
 }
 #forum-content .reaction-trigger svg {flex:none;display:block}
+#forum-content .reaction-summary+.reaction-trigger {position:relative}
+#forum-content .reaction-summary+.reaction-trigger::before {
+  content:"";position:absolute;left:1px;height:30px;border-left:1px solid #ffffff26;
+}
 #forum-content .reaction-trigger svg+svg {opacity:.72}
 #forum-content .reaction-trigger[aria-expanded=true] svg+svg {transform:rotate(180deg)}
 body #forum-content .post-reactions .reaction-trigger[data-react]:is(:hover,:focus-visible,[aria-expanded=true]):enabled {
@@ -53,17 +61,20 @@ body #forum-content .post-reactions .reaction-trigger[data-react][aria-busy=true
 }
 
 /* A small visible badge, with a larger target around it. */
-body #forum-content .post-reactions button:is(.reaction-summary,[data-reactor])[type=button] {
+body #forum-content .post-reactions button:is([data-breakdown],[data-reactor])[type=button] {
   min-height:44px;padding:0;margin:0;border:0;background:none;box-shadow:none;
   transform:none;clip-path:none;text-transform:none;letter-spacing:0;
-  font:500 12px/1.3 var(--font-ui);color:#d2d8df;cursor:pointer;
+  font:500 12px/1.3 var(--font-ui);color:#bec6d0;cursor:pointer;
 }
 #forum-content .reaction-people {
-  font:400 12px/1.3 var(--font-ui);margin-right:8px;color:#bec6d0;white-space:nowrap;
-  min-width:0;overflow:hidden;text-overflow:ellipsis;
+  font:500 12px/1.3 var(--font-ui);color:#bec6d0;text-align:right;
+  max-width:100%;min-width:0;overflow-wrap:anywhere;
 }
-body #forum-content .post-reactions [data-reactor] {display:inline;white-space:nowrap}
-body #forum-content .post-reactions [data-reactor]:hover {color:white;text-decoration:underline}
+body #forum-content .post-reactions .reaction-people button[type=button] {
+  display:inline;max-width:100%;min-height:28px;white-space:normal;overflow-wrap:anywhere;
+}
+#forum-content .reaction-people>span {white-space:nowrap}
+body #forum-content .post-reactions .reaction-people button[type=button]:hover {color:white;text-decoration:underline}
 #forum-content .reaction-summary {display:inline-flex;align-items:center;flex:none}
 #forum-content .reaction-pill {
   display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 13px 2px 2px;
@@ -72,22 +83,33 @@ body #forum-content .post-reactions [data-reactor]:hover {color:white;text-decor
 }
 #forum-content .reaction-summary:is(:hover,:focus-visible) .reaction-pill {background:#ffffff12;border-color:#ffffff52}
 #forum-content .reaction-summary:active .reaction-pill {background:#c70932}
-#forum-content .post-reactions :is([data-reactor],.reaction-summary):focus-visible {outline:2px solid white;outline-offset:-2px}
-#forum-content .news-comment-actions .reaction-people {max-width:15vw}
-@media(max-width:700px) {
-  #forum-content .news-comment-actions .reaction-people {display:none}
-  #forum-content .news-comment-actions .reaction-badges svg:nth-child(n+3) {display:none}
+#forum-content .post-reactions :is([data-reactor],[data-breakdown]):focus-visible {outline:2px solid white;outline-offset:-2px}
+
+/* Keep the totals together opposite Quote. Long lists of names can use the full row. */
+#forum-content .forum-post-footer {container-type:inline-size;row-gap:0}
+@container (max-width:720px) {
+  #forum-content .forum-post-footer .post-reactions:has(.reaction-people button+button) {display:contents}
+  #forum-content .forum-post-footer .reaction-people:has(button+button) {order:-1;width:100%;padding-right:8px}
+  #forum-content .forum-post-footer .reaction-totals {margin-inline-start:auto}
 }
-@media(max-width:480px) {
-  #forum-content .reaction-people {max-width:20vw;margin-right:2px}
-  #forum-content .reaction-people:has(button+button) {display:none}
-  #forum-content .reaction-badges svg+svg {margin-left:-10px}
-  #forum-content .news-comment-actions .reaction-badges svg+svg {display:none}
+@container (max-width:370px) {
+  #forum-content .reaction-pill {gap:4px;padding-right:7px;min-width:45px}
 }
-@media(max-width:380px) {
-  #forum-content .forum-post-footer:has(.forum-quote-controls) .reaction-people {display:none}
-  #forum-content .forum-post-footer .reaction-badges svg:nth-child(n+4) {display:none}
-  #forum-content .reaction-pill {gap:5px;padding-right:8px;min-width:48px}
+@media(max-width:340px) {
+  #forum-content .forum-post-footer {column-gap:0}
+  #forum-content .reaction-totals {column-gap:2px}
+  #forum-content .reaction-pill {min-width:44px;padding-right:6px}
+}
+/* News has the author and menu in the header. Give multiple reactions a separate line. */
+#forum-content .news-comment:has(.reaction-summary+.reaction-summary) {
+  & .news-comment-actions {display:contents}
+  & .post-reactions {grid-column:1/-1;grid-row:3;margin-top:8px}
+}
+@media(max-width:640px) {
+  #forum-content .news-comment:has(.reaction-summary) {
+    & .news-comment-actions {display:contents}
+    & .post-reactions {grid-column:1/-1;grid-row:3;margin-top:8px}
+  }
 }
 
 /* The list sits just below the top of the viewport, while a member
@@ -120,47 +142,38 @@ html:has(#reaction-details[open]) {overflow:hidden}
 #reaction-details button:focus-visible {outline:2px solid white;outline-offset:-3px}
 #reaction-details button:disabled {opacity:.5;cursor:default}
 #reaction-details .reaction-filters:not([hidden]) {
-  display:flex;flex:none;padding:12px;gap:4px;overflow:auto;border-bottom:1px solid #ffffff1f;
+  display:flex;flex:none;padding:10px 16px;gap:6px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
 }
-#reaction-details [data-filter] {white-space:nowrap}
-#reaction-details [data-filter] svg {width:20px;height:20px}
-#reaction-details button:is([aria-pressed=true],:enabled:active) {background:#c70932;color:#fff}
-#reaction-details .reaction-results {overflow:auto;overscroll-behavior:contain;min-height:min(90px,25dvh)}
-#reaction-details ul {margin:0;padding:0;list-style:none}
-#reaction-details li+li {border-top:1px solid #ffffff1a}
+#reaction-details [data-filter] svg,#reaction-details .reaction-type svg {display:block;width:20px;height:20px}
+#reaction-details .reaction-results {overflow:auto;overscroll-behavior:contain}
+#reaction-details .reaction-filters:not([hidden])+.reaction-results {border-top:1px solid #ffffff1f}
+#reaction-details ul {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;
+  margin:0;padding:18px;list-style:none;
+}
 #reaction-details button[data-reactor] {
-  width:100%;text-align:left;justify-content:flex-start;gap:14px;padding:20px 26px;min-height:90px;border-radius:0;
+  width:100%;text-align:left;justify-content:flex-start;gap:13px;padding:7px 9px;min-height:54px;font-size:13px;
 }
 #reaction-details .issue-avatar {flex:none;width:36px;height:36px}
 #reaction-details strong {display:block;font-weight:700;color:white;overflow-wrap:anywhere}
-#reaction-details time {display:block;font:400 13px/1.5 var(--font-ui)}
-#reaction-details .reaction-type {margin-left:auto}
-#reaction-details .reaction-type svg {width:22px;height:22px}
+#reaction-details .reaction-meta {display:flex;align-items:center;gap:4px;font:400 13px/1.5 var(--font-ui)}
 #reaction-details .reaction-pages {
   display:flex;justify-content:center;align-items:center;padding:10px;gap:8px;border-top:1px solid #ffffff20;
 }
 #reaction-details p {margin:0;padding:24px;text-align:center;color:#d6dbe2}
 #reaction-details p button {text-decoration:underline}
-#reaction-details .reaction-status {display:grid;place-items:center;height:min(90px,25dvh)}
-#reaction-details .reaction-status::after {
-  content:"";width:24px;height:24px;border-radius:50%;border:3px solid #ffffff3b;
-  border-right-color:#fff;animation:reaction-spin .7s linear infinite;
+@media(max-width:550px) {
+  #reaction-details ul {grid-template-columns:minmax(0,1fr);padding:10px}
+  #reaction-details .reaction-filters:not([hidden]) {row-gap:4px}
 }
-@media(max-width:480px) {
-  #reaction-details .reaction-filters:not([hidden]) {padding:9px}
-  #reaction-details [data-filter] {font-size:13px;padding-inline:10px}
-  #reaction-details button[data-reactor] {padding:14px 18px;min-height:76px}
-}
-@keyframes reaction-spin {to{transform:rotate(1turn)}}
+@keyframes reaction-open {from{opacity:0;transform:translateY(16px)}}
 @keyframes reaction-fade {from{opacity:0}to{opacity:1}}
 @keyframes reaction-badge {from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:no-preference) {
-  #reaction-details[open],#reaction-details[open]::backdrop {animation:reaction-fade .18s ease-out}
-  #reaction-details[open].leaving,#reaction-details[open].leaving::backdrop {animation:reaction-fade .15s ease-out reverse both}
-  #reaction-details .reaction-results ul,#reaction-picker {animation:reaction-fade .14s ease-out}
+  #reaction-details[open] {animation:reaction-open .25s ease-out}
+  #reaction-details[open]::backdrop {animation:reaction-fade .25s ease-out}
+  #reaction-details[open].leaving {animation:reaction-open .2s ease-in reverse both}
+  #reaction-details[open].leaving::backdrop {animation:reaction-fade .2s ease-in reverse both}
+  #reaction-details .reaction-results ul,#reaction-picker {animation:reaction-fade .18s ease-out}
   #forum-content .reaction-added {animation:reaction-badge .18s ease-out}
-}
-@media(prefers-reduced-motion:reduce) {
-  #reaction-details .reaction-status::after {animation:none}
-  #reaction-details .reaction-status::before {content:"Loading reactions…"}
 }

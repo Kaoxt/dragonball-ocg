@@ -1,4 +1,4 @@
-import {showReactorProfile} from './reactor-profile.js?v=20270101-reaction-details';
+import {showReactorProfile} from './reactor-profile.js?v=20270101-reaction-counts';
 
 export {showReactorProfile};
 
@@ -23,7 +23,7 @@ export function showReactionList(trigger,kind,id,reactions,icon){
       if(member&&trigger.isConnected)showReactorProfile(member,trigger);
     };
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-    else setTimeout(finish,150);
+    else setTimeout(finish,200);
   }
   dialog.onclose=()=>{
     dialog.remove();
@@ -44,14 +44,18 @@ export function showReactionList(trigger,kind,id,reactions,icon){
     const date=person.created_at?new Date(person.created_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
     return `<li><button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">
       ${window.DragonIssueMedia.avatar(person.author,person.avatar)}
-      <span><strong>${esc(person.author)}</strong>${date?`<time datetime="${esc(person.created_at)}">${date}</time>`:''}</span>
-      ${filter?'':`<span class="reaction-type" aria-label="${reactions[person.reaction][0]}" role="img">${icon(person.reaction)}</span>`}
+      <span><strong>${esc(person.author)}</strong>
+        <span class="reaction-meta">
+          ${filter?'':`<span class="reaction-type" aria-label="${reactions[person.reaction][0]}" role="img">${icon(person.reaction)}</span>`}
+          ${date?`<time datetime="${esc(person.created_at)}">${date}</time>`:''}
+        </span>
+      </span>
     </button></li>`;
   }
   async function load(filter,page=1){
     const current=++request;
 
-    results.innerHTML='<div class="reaction-status" role="status" aria-label="Loading reactions"></div>';
+    results.innerHTML='<div class="page-loader" role="status" aria-label="Loading reactions"></div>';
     results.scrollTop=0;
     for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
     try{
@@ -68,9 +72,9 @@ export function showReactionList(trigger,kind,id,reactions,icon){
       filters.innerHTML=['',...keys].map(key=>
         `<button type="button" data-filter="${key}" aria-pressed="${filter===key}">${key?icon(key)+reactions[key][0]:'All'} (${key?counts[key]:total})</button>`
       ).join('');
-      if(restoreFocus){
-        filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-      }
+      const active=filters.querySelector('[aria-pressed=true]');
+      if(restoreFocus)active.focus({preventScroll:true});
+      if(!filters.hidden)active.scrollIntoView({block:'nearest',inline:'nearest'});
       results.innerHTML=people.length?`<ul>${people.map(person=>row(person,filter)).join('')}</ul>`:
         '<p>No reactions yet.</p>';
       if(pages>1){

@@ -1,4 +1,4 @@
-import {formattingTools} from './editor-tools.js?v=20270101-insert-image';
+import {formattingTools} from './editor-tools.js?v=20270101-shared-loader';
 
 export function createEditor(window, tools = formattingTools) {
   const {document, setTimeout, clearTimeout} = window;
