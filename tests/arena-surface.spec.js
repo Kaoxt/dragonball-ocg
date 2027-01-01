@@ -378,7 +378,7 @@ async function openPracticeTable(page) {
   await expect(page.locator('#start-practice-match')).toBeVisible();
 }
 
-test('Arena waits for the account before loading any backs and updates all three lobby cards and the board',async({page})=>{
+test('Arena waits for the account before loading any backs and updates the deck thumbnail and the board',async({page})=>{
   const classic='/assets/score-dbz-shenron-r01.webp';
   const standard='/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
   const requests=[];
@@ -392,13 +392,13 @@ test('Arena waits for the account before loading any backs and updates all three
     await route.fulfill({json:{user:{username:'player',cardView:'classic'}}});
   });
   await page.goto('/arena/',{waitUntil:'domcontentloaded'});
-  const fan=page.locator('.lobby-card-fan img');
-  await expect(fan).toHaveCount(3);
-  expect(await fan.evaluateAll(cards=>cards.map(c=>c.getAttribute('src')))).toEqual([null,null,null]);
+  const thumbnail=page.locator('label[for="lobby-deck"] img');
+  await expect(page.locator('.lobby-banner [data-arena-back]')).toHaveCount(0);
+  expect(await thumbnail.getAttribute('src')).toBeNull();
   expect(requests).toEqual([]);
   session.resolve();
-  await expect(fan.first()).toHaveAttribute('src',classic);
-  await fan.evaluateAll(cards=>Promise.all(cards.map(c=>c.decode())));
+  await expect(thumbnail).toHaveAttribute('src',classic);
+  await thumbnail.evaluate(img=>img.decode());
   expect(requests).toEqual([classic]);
   await page.locator('#open-practice').press('Enter');
   await page.locator('#practice').press('Enter');
@@ -408,8 +408,7 @@ test('Arena waits for the account before loading any backs and updates all three
       document.documentElement.dataset.cardView=view;
       window.dispatchEvent(new Event('dragon:card-view-change'));
     },view);
-    expect(await fan.evaluateAll(cards=>cards.map(c=>c.getAttribute('src')))).toEqual([src,src,src]);
-    await expect(page.locator('label[for="lobby-deck"] img')).toHaveAttribute('src',src);
+    await expect(thumbnail).toHaveAttribute('src',src);
     await expect(page.locator('#arena-play-reveal-back img')).toHaveAttribute('src',src);
     await expect(page.locator('#board .hand-count-icon').first()).toHaveAttribute('src',src);
     const decks=page.locator('#board .life-deck-stack');
@@ -1119,17 +1118,12 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/arena/');
  await expect(page.locator('#lobby-options')).toBeHidden();
- const fan=page.locator('.lobby-banner .lobby-card-fan img');
- await expect(fan).toHaveCount(3);
- for (const card of await fan.all()) {
-   await expect(card).toBeVisible();
-   await expect(card).toHaveAttribute('src',/^\/assets\/dragon-ball-online-card-back\.webp/);
-   await card.evaluate(img=>img.decode());
-   const bounds=await card.boundingBox();
-   const actions=await page.locator('.lobby-actions').boundingBox();
-   if(viewport.width<=750) expect(bounds.y+bounds.height).toBeLessThanOrEqual(actions.y);
-   else expect(bounds.x+bounds.width).toBeLessThanOrEqual(actions.x);
- }
+ await expect(page.locator('.lobby-banner img')).toHaveCount(1);
+ await expect(page.locator('.lobby-title img[alt="Arena"]')).toBeVisible();
+ const title=await page.locator('.lobby-title').boundingBox();
+ const actions=await page.locator('.lobby-actions').boundingBox();
+ if(viewport.width<=750) expect(title.y+title.height).toBeLessThan(actions.y);
+ else expect(title.x+title.width).toBeLessThan(actions.x);
  await expect(page.locator('#open-create')).toHaveCSS('background-color','rgb(202, 16, 51)');
  expect((await page.locator('#open-create').boundingBox()).height).toBeGreaterThanOrEqual(38);
  if(viewport.width>750){
