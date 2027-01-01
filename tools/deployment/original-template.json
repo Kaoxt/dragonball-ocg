@@ -11561,6 +11561,1106 @@
         "size": 2643970,
         "sha256": "dcfe1831f70585ca147d640b38d1ca020a9520cca548ea63bebd396e9ce6a9fb"
       }
+    },
+    {
+      "id": "cell-games-085-red-power-punch",
+      "display": {
+        "size": 787120,
+        "sha256": "6e9bc6096e81f81bdc9c366db9d8dadc347fdfabcdbe89d52f5d6303eac8cee6"
+      },
+      "download": {
+        "size": 2530776,
+        "sha256": "4dcad8908e73088189aecb08d5239945ccc7d6ef74eb69d76c5ccfc430e95374"
+      }
+    },
+    {
+      "id": "cell-games-086-red-shielded-strike",
+      "display": {
+        "size": 860578,
+        "sha256": "6e8ac3657c2618ec60c4adda16fae540b3bd30ec4445385be177e5476ef07b11"
+      },
+      "download": {
+        "size": 2733372,
+        "sha256": "acc0170fa005383c157e6cceeec55f1a8866210f39ebcbe4857bd49ce34ce214"
+      }
+    },
+    {
+      "id": "cell-games-087-saiyan-energy-drill",
+      "display": {
+        "size": 1037364,
+        "sha256": "730d46e9b7909e18afc0be351ef943e26a5a2dcd95caedcaeac0fb0802577a61"
+      },
+      "download": {
+        "size": 3639154,
+        "sha256": "aae055104f653d2c2fdf510ff760456da768a022a426d05b3847982e114e34b6"
+      }
+    },
+    {
+      "id": "cell-games-088-saiyan-protection-drill",
+      "display": {
+        "size": 854234,
+        "sha256": "374017a85b80d6dc4e229734873610aeac87e1d3a433c2667bcb8becb43f607c"
+      },
+      "download": {
+        "size": 2628844,
+        "sha256": "3c65222d929a782a92334954eb5cf1ac916b439304c94ea7e3fba691cb837902"
+      }
+    },
+    {
+      "id": "cell-games-089-saiyan-pride",
+      "display": {
+        "size": 780426,
+        "sha256": "3fa6e64010341c57f275af5f918e5c71964c8ddb1f6ef0766af811a6932a7788"
+      },
+      "download": {
+        "size": 2436762,
+        "sha256": "cb07d2742d68ebe82de054826f00b729038759806270ecd2ba83b71eb694888d"
+      }
+    },
+    {
+      "id": "cell-games-090-senzu-drill",
+      "display": {
+        "size": 902854,
+        "sha256": "e9904bc25d2c4c6f7da68437243d446208bb767303a12256442c52dfc138deed"
+      },
+      "download": {
+        "size": 2923450,
+        "sha256": "3ce0520b67743c78fbad4c9ca40c5074e8430108ae9bac1c017a41cd0c3265db"
+      }
+    },
+    {
+      "id": "cell-games-091-something-dangerous-is-coming",
+      "display": {
+        "size": 826228,
+        "sha256": "c0ab49fb8f68bac715900531b09fb750c9cc64dd696c218be834def07963c096"
+      },
+      "download": {
+        "size": 2548596,
+        "sha256": "273dabfde0c0c8dcc78687d8274347bf78c4ba5e4d69c85effcaade9ce066e91"
+      }
+    },
+    {
+      "id": "cell-games-092-tiens-block",
+      "display": {
+        "size": 743296,
+        "sha256": "541491311e88348ce8007ed9733e08d4cb84184ae4da1d1b94db34526b28d079"
+      },
+      "download": {
+        "size": 2216476,
+        "sha256": "df5773b1268708d698c3b79d6120e655495cc08e48719820605fa42a2528a3e5"
+      }
+    },
+    {
+      "id": "cell-games-093-blue-windup-blast",
+      "display": {
+        "size": 779682,
+        "sha256": "6c53827dc41f005234ebeffbadd608aebe98a1405bcc81b7229753ebfb858684"
+      },
+      "download": {
+        "size": 2396850,
+        "sha256": "99d66faed14501044bbdc5fe73f78bc7363872ba8c9d1e0ac9f5ebba9052b166"
+      }
+    },
+    {
+      "id": "cell-games-094-cell-jr-1",
+      "display": {
+        "size": 919504,
+        "sha256": "303e4f7145e140772ca8467588166b1cc3d15ee6227dca4e00b197f1576f1867"
+      },
+      "download": {
+        "size": 3002214,
+        "sha256": "a00c04fe9b7cf0226cdf50383fcf2ba4fae47f6a9713573058889aee044baaba"
+      }
+    },
+    {
+      "id": "cell-games-095-injured",
+      "display": {
+        "size": 835602,
+        "sha256": "8a564f222d91d4ff5b134506ae3bba1f3fbedc5799a95fbe4756d619590e1486"
+      },
+      "download": {
+        "size": 2633232,
+        "sha256": "b557cac4ea2a03bc366f9d56e7b90a1891e25b5051b44834e1852a39a4a4d214"
+      }
+    },
+    {
+      "id": "cell-games-096-saiyan-face-smash",
+      "display": {
+        "size": 964244,
+        "sha256": "485541adc0bb07ae96d29e9ec425694a6c80c39941931f3c086108221c97700c"
+      },
+      "download": {
+        "size": 3074452,
+        "sha256": "b316f3910dc76de3f31974d2f9a40ea8da8f268ec6eac6cdee344404524ac57c"
+      }
+    },
+    {
+      "id": "cell-games-097-surprise-hit",
+      "display": {
+        "size": 738866,
+        "sha256": "19a60284bde0bf314dbc2e9c9c37834b9de148f73c3e398ffec09eb19e9d7779"
+      },
+      "download": {
+        "size": 2278834,
+        "sha256": "92a175b1ca3e93c049c1a8e231f15f018718f0c54e0bd1d87df44fbbd8a235b2"
+      }
+    },
+    {
+      "id": "cell-games-098-cell-jr-2",
+      "display": {
+        "size": 872990,
+        "sha256": "fe077ca5ec982ab82f339c40d1ad7c5df59ac655161f167ddd61e49b3131d44f"
+      },
+      "download": {
+        "size": 2740696,
+        "sha256": "a776542e0588f9c07a437376461c8ff0aa0902c38c10ccde75fa4f45d0dd4eaa"
+      }
+    },
+    {
+      "id": "cell-games-099-gokus-farewell",
+      "display": {
+        "size": 637838,
+        "sha256": "cb5dee995baf7d113298781867bc252384705124549a562ce1b23ae4b0999f26"
+      },
+      "download": {
+        "size": 1893562,
+        "sha256": "f65ff0462d560c20455c2585aa8542441d121fcd03ae4cf603b726ac3461f5e7"
+      }
+    },
+    {
+      "id": "cell-games-100-korins-tower",
+      "display": {
+        "size": 843078,
+        "sha256": "3a9a070f4a05a7b8634cd09bbd9599fee0b1406ce486ab5cf0f44623c29e476a"
+      },
+      "download": {
+        "size": 2758686,
+        "sha256": "b94613ca2c146264cc7d86f5d02d6f789dfc67da19781ae85317c70b7fefbe9c"
+      }
+    },
+    {
+      "id": "cell-games-101-the-power-of-the-dragon",
+      "display": {
+        "size": 900892,
+        "sha256": "3b3866f67809d883f5e74ad6e862bbf7afb0fbc63bfd858002941caf436babac"
+      },
+      "download": {
+        "size": 2924804,
+        "sha256": "549fb4c38886a9a752fb5c0d0a83a546b08d19731cb48d8f20728d08b566f0ed"
+      }
+    },
+    {
+      "id": "cell-games-102-megaton-bull-crusher",
+      "display": {
+        "size": 839070,
+        "sha256": "f2d93d6d6439f70c2540e5f62529bb5ae97bf2aec6eeb1835a012b8e614f5ed3"
+      },
+      "download": {
+        "size": 2671014,
+        "sha256": "1a94547597d41ef8988a417db917b8be62b0072b71fce767cf56f410045de9f7"
+      }
+    },
+    {
+      "id": "cell-games-103-orange-energy-smash",
+      "display": {
+        "size": 759434,
+        "sha256": "74b7246fb24e7d1f47908e0e52be16c37dd1a82c5f2d174f655c863035a9e3ed"
+      },
+      "download": {
+        "size": 2351210,
+        "sha256": "81a3e0062c524736e7690ea8e84125eb63a357d707a66457f27c3e5a7dbcec80"
+      }
+    },
+    {
+      "id": "cell-games-104-blue-fist-smash",
+      "display": {
+        "size": 699956,
+        "sha256": "4718517d5bfaa2f29e0c1af24e3026fc4d5644917b54849733ee6f1cdc7f9f93"
+      },
+      "download": {
+        "size": 2150156,
+        "sha256": "95c4b721592488815f5e1743544691d4f651cdc23a67abb3881d26f5e546f390"
+      }
+    },
+    {
+      "id": "cell-games-105-double-teaming",
+      "display": {
+        "size": 1042360,
+        "sha256": "2dd7ad64d22dd0deeef1c8c32b2f7048218dabdb04a32cb86a0c8ab06e027377"
+      },
+      "download": {
+        "size": 3604698,
+        "sha256": "ce9d4dfe9b8ba1e98d9e7058150408abb8c6d5e6122a5c530fb0569b62e88bca"
+      }
+    },
+    {
+      "id": "cell-games-106-straining-rebirth-move",
+      "display": {
+        "size": 755990,
+        "sha256": "67cb892b78d85ad2013e8e759cb9a92432397ad207201ba5b27d6db317421a85"
+      },
+      "download": {
+        "size": 2405084,
+        "sha256": "af819374ae2cfaf2f97ac045e7df78037a7ba1210e332e96beb7ee5b7e59de4d"
+      }
+    },
+    {
+      "id": "cell-games-107-android-18s-effect",
+      "display": {
+        "size": 749738,
+        "sha256": "0158dafc9c4d9cf215bb1a5374209e039e9643086fb12ec21a1ca5a45215d7e2"
+      },
+      "download": {
+        "size": 2491446,
+        "sha256": "8e8a56fe715b58e871eb50a1d288c0736f3cad707f2f8070425e9dcf4dd7f2f3"
+      }
+    },
+    {
+      "id": "cell-games-108-aura-clash",
+      "display": {
+        "size": 1015180,
+        "sha256": "2b39259fc011d597bebfceced2dc29bef5bf76026df8c437c5ce3ce89c6afb25"
+      },
+      "download": {
+        "size": 3408302,
+        "sha256": "41242e106e9541f067e697107f57cb1ed6f131d9ee469046e3f39ef18e477e92"
+      }
+    },
+    {
+      "id": "cell-games-109-group-attack",
+      "display": {
+        "size": 866976,
+        "sha256": "c503ab6de8267a371ea7e0af2bca04137624117d19610ac929e1e335b2eb9706"
+      },
+      "download": {
+        "size": 2786938,
+        "sha256": "ec4fd867db2594809942c85cb0f125fd2b6118009f443df42209897fe87b5871"
+      }
+    },
+    {
+      "id": "cell-games-110-orange-focused-attack",
+      "display": {
+        "size": 885368,
+        "sha256": "9a83e9c95e15fa154dbdf6c7cea7ff16f099cfc68f6840a19233e1d261057a7d"
+      },
+      "download": {
+        "size": 2781100,
+        "sha256": "7afe30ae9f996d248f28f90a1ea6d28ac79facad37ecac40e483143397f2fd7a"
+      }
+    },
+    {
+      "id": "cell-games-111-caught-off-guard-drill",
+      "display": {
+        "size": 858980,
+        "sha256": "18fe6c8ef2add9c347928fcf9202aff6388217e510bd8ec11c28e5c07323c988"
+      },
+      "download": {
+        "size": 2714552,
+        "sha256": "34c2b86a304cc1ac5dcf5fe3ccc4d84abd27d83a2666bf03fcaeced957ef8164"
+      }
+    },
+    {
+      "id": "cell-games-112-vegetas-anger-drill",
+      "display": {
+        "size": 878268,
+        "sha256": "282f22ee82828691aa75f8e33ccf025847bec8a91ea1aa82a3f15b49d23c31e1"
+      },
+      "download": {
+        "size": 2825588,
+        "sha256": "72f5046fc8e2380aa26c36acf8d69614f1b22ebbc390fd3492c3daf516797c65"
+      }
+    },
+    {
+      "id": "cell-games-113-whos-da-man",
+      "display": {
+        "size": 827756,
+        "sha256": "283fc29eff7b163dbc21b3aeba2481e5b02c7397f0f4d2064a7a210517505fcf"
+      },
+      "download": {
+        "size": 2710972,
+        "sha256": "6addd146e49d615cd81a202a5a6667e09c439206c666fbf0a1bfdd81b69f2075"
+      }
+    },
+    {
+      "id": "cell-games-114-dende",
+      "display": {
+        "size": 728924,
+        "sha256": "e3ecb3569634166644a41ea7be454d6b0bb2ef93adfe1d0a7f23e939ba24595f"
+      },
+      "download": {
+        "size": 2195946,
+        "sha256": "94e917fc0fe3406c6e963b897c74d463044e666e903ba21bf26c89212aba7f55"
+      }
+    },
+    {
+      "id": "cell-games-115-cell-jr-1",
+      "display": {
+        "size": 832290,
+        "sha256": "6b87981f94907b564e945386eec4d03702c583bdedd98d729e9ad9693eea2e8f"
+      },
+      "download": {
+        "size": 2547840,
+        "sha256": "198974fea7b2ef5a6e654dff3e78c4308f5bd3f664e91cfc770f267fd387347f"
+      }
+    },
+    {
+      "id": "cell-games-116-gokus-dragon-ball-quest",
+      "display": {
+        "size": 772532,
+        "sha256": "77a453e79d688679313ef0429dd30f10736b53f3fc7bffd1cc0a638a1da4a301"
+      },
+      "download": {
+        "size": 2486078,
+        "sha256": "3891991290a9c9bb90139331ddd917391b32f5b020fb8c24df358ab4a7940cf7"
+      }
+    },
+    {
+      "id": "cell-games-117-chazke-village",
+      "display": {
+        "size": 849052,
+        "sha256": "caeaaa99f0fbf6b6bd5f1c8210b73ceff89da9b6ee4490aeac3ffe7ee72c1e47"
+      },
+      "download": {
+        "size": 3061802,
+        "sha256": "74b928f5c8fc213120e3d0be2dd16afb152bc27fffd8ca0b72a9f74ae30da070"
+      }
+    },
+    {
+      "id": "cell-games-118-vegetas-surprised",
+      "display": {
+        "size": 1033612,
+        "sha256": "6cacd71535f8528ee12b9ab39acddf889b48c519bfdfbf95adadc48c6ff1bcde"
+      },
+      "download": {
+        "size": 3559238,
+        "sha256": "7a082d24174c1c43ca77bbeba7434c401e9f3688293b90781fcc4dd3889ce56c"
+      }
+    },
+    {
+      "id": "cell-games-119-gohans-elbow-block",
+      "display": {
+        "size": 838666,
+        "sha256": "130d1e6e40576cee389592e80fbb18ce11e26f609b1f89d48afb5c39ccaf711b"
+      },
+      "download": {
+        "size": 2714190,
+        "sha256": "e553828aeb6392ea1cd8f33607df72ce4b2379a5c0be19d5cf193b4261f5996b"
+      }
+    },
+    {
+      "id": "cell-games-120-straining-destruction-move",
+      "display": {
+        "size": 762164,
+        "sha256": "e6816633217906a436b79a033253339baf41ceda02b48de6bdc61c8a148ea1d3"
+      },
+      "download": {
+        "size": 2323796,
+        "sha256": "b63a9c5732fc1861cd992a690f40b99b0c9ad9a306298e7c0fd9bc9118a3225f"
+      }
+    },
+    {
+      "id": "cell-games-121-cosmic-backlash",
+      "display": {
+        "size": 674542,
+        "sha256": "8af0666c8ef6f3a171d317fc64cf14382befd7312ba8098b881d6171d93266a6"
+      },
+      "download": {
+        "size": 2101748,
+        "sha256": "3fc6564e172a23422563ecbec8d0de348e4290167474f2178ea78077682eb71b"
+      }
+    },
+    {
+      "id": "cell-games-122-chiaotzu",
+      "display": {
+        "size": 654300,
+        "sha256": "4ca72882adbf5557c353f36af4b6eae51a515537b3f37c446a1815d67c620920"
+      },
+      "download": {
+        "size": 1972500,
+        "sha256": "c51f124072fab6dd618cf1c9a9982c991d9ca1bb8f7693b6f1539f26410777b9"
+      }
+    },
+    {
+      "id": "cell-games-123-dragons-victory",
+      "display": {
+        "size": 1009056,
+        "sha256": "5b023bd44fc8213cc3b671f04070cd98d8a99cdfa322cbae5ab28413f908330a"
+      },
+      "download": {
+        "size": 3421690,
+        "sha256": "01d1024eb8fad02591c0cc403014d0d298ce907856521dabd0ce8dd52fb6577d"
+      }
+    },
+    {
+      "id": "cell-games-124-trunks-the-battler",
+      "display": {
+        "size": 808470,
+        "sha256": "6bd70cc3003f4ebe15553529fc69d146bd4060e9795699bd1d52a549b6f6e0d3"
+      },
+      "download": {
+        "size": 2498324,
+        "sha256": "edf14e0c244b47f06e99cab040860f1a6265126d807deabe7a6db277d9cf6363"
+      }
+    },
+    {
+      "id": "cell-games-125-piccolo-the-defender",
+      "display": {
+        "size": 821394,
+        "sha256": "6c84ac2a5152b4a07fa59c9656fe186e408eb0c57fa4fd548a916e2cce53b4f8"
+      },
+      "download": {
+        "size": 2500900,
+        "sha256": "c1e240ff2988ca5c5cd806eebd569b874f7df5e846f18fc69b6c897dba2ee293"
+      }
+    },
+    {
+      "id": "cell-games-p1-cell-jr-s-flight",
+      "display": {
+        "size": 658088,
+        "sha256": "dccc486e8281553a5c2e24cba48eeab5456d02efe98a465c262fe6dcab37bd07"
+      },
+      "download": {
+        "size": 1978916,
+        "sha256": "16ff8358d5a77d5e4856943c00dbbc53d3cf777c3484fc18e7cf9039128e4afd"
+      }
+    },
+    {
+      "id": "cell-games-p2-a-father-struggles",
+      "display": {
+        "size": 822096,
+        "sha256": "e6d770711337f73f45c7dc8487cec5302583ac99b4bb88e2c0a9235a9d786465"
+      },
+      "download": {
+        "size": 2654382,
+        "sha256": "13611cc07b5ba114be12b9658cc22b9ddf84a045851e9535d544d2bf67c3448e"
+      }
+    },
+    {
+      "id": "cell-games-p3-vegeta-is-lurking",
+      "display": {
+        "size": 613684,
+        "sha256": "90a46b8ab2176f435265e63693cc20e5dd85a0f94c8fa09299d5b0679f5bbb65"
+      },
+      "download": {
+        "size": 1886778,
+        "sha256": "801c90c4daecf1931658e070f3b97ab8694a3ce4b25e609c84326dfa6f27f011"
+      }
+    },
+    {
+      "id": "cell-games-p4-yamchas-revenge",
+      "display": {
+        "size": 668408,
+        "sha256": "9d69243650ac24c7c9524bfa9cf718ce8939e6598ea17b99ec852b7eb5c56561"
+      },
+      "download": {
+        "size": 1945872,
+        "sha256": "a130431977cb00d1f350087ff49f56df4ce33d640fff6b212c1ef6017a88b2e5"
+      }
+    },
+    {
+      "id": "cell-games-p5-goku-charges",
+      "display": {
+        "size": 883992,
+        "sha256": "f2bd5d9058ed99cc77fb37a0ab03eddde05fd91b0d25585e7c48e28603e77a81"
+      },
+      "download": {
+        "size": 2888212,
+        "sha256": "bd6da7863efb92fda563121915691c65e758b305de05c6100ef2ed99165c9661"
+      }
+    },
+    {
+      "id": "cell-games-p6-vegeta-at-full-power",
+      "display": {
+        "size": 777920,
+        "sha256": "cad44ec548f8d7d935e58b1f8cf738d61f5b25409a298020130abf0458ca3656"
+      },
+      "download": {
+        "size": 2450618,
+        "sha256": "032981f05ef61c88304066a320939355abd694240e5acfdf39fabdf469fbd93c"
+      }
+    },
+    {
+      "id": "cell-games-p7-can-he-do-that",
+      "display": {
+        "size": 778122,
+        "sha256": "9ad831c1dc55abf5d17092e805d80c32c78dc784af0e6807f234f3747e4e521d"
+      },
+      "download": {
+        "size": 2433966,
+        "sha256": "8a4e09571ffece83141801932f71f1eea429cee84e8ec7653d6771543a2b6b85"
+      }
+    },
+    {
+      "id": "cell-games-p8-massive-technology",
+      "display": {
+        "size": 812402,
+        "sha256": "08c5a1b76a5d1e4621a25ec35f05b5aa7ddabe6f6c6059da72ef35cb5235fac5"
+      },
+      "download": {
+        "size": 2477574,
+        "sha256": "b18b1727dd4cfc1aa32e74142f68f721a1a96de32afec2b0dbcd158ee01788c1"
+      }
+    },
+    {
+      "id": "cell-games-p9-a-raditz-memory",
+      "display": {
+        "size": 634110,
+        "sha256": "72a95d2d0f5e0065ca85394c0191bc22a33dd29b2565647ec9d0e52675617605"
+      },
+      "download": {
+        "size": 1928814,
+        "sha256": "c00cf3e0f5bcfa68e3afbe248eb3c7288c1c22641d73405a26c33c159857754d"
+      }
+    },
+    {
+      "id": "cell-games-p10-krillins-surprise",
+      "display": {
+        "size": 652364,
+        "sha256": "85a2f7a355c6e51967451b8acf5aafaee83d02cf6666a55a7695e93808bbd9b7"
+      },
+      "download": {
+        "size": 1906504,
+        "sha256": "db7f14e208fff2a1c3793c2e18b22c0e378e3074321049db3daf625970ac3ea7"
+      }
+    },
+    {
+      "id": "cell-games-pr1-celestial-games-begin",
+      "display": {
+        "size": 910468,
+        "sha256": "05d53c5f72ce4b03e08921393431516f670c5cee0792cd87279fce69e9137057"
+      },
+      "download": {
+        "size": 3136532,
+        "sha256": "c424b180259d5679c13c9cbc076e2f3b8ac32ea5b6475dd9f3b3f5b1d7b6b974"
+      }
+    },
+    {
+      "id": "cell-games-pr2-goku-helping-drill",
+      "display": {
+        "size": 769640,
+        "sha256": "bd5556e5d5d939e347ec9471dbf71ddfeba688cdf9e61ca527bb5de101178ebe"
+      },
+      "download": {
+        "size": 2501258,
+        "sha256": "6654bdebc09010b8d89a0296b7f8e5b8f9cf89a9880ef70dabff9e5b1d95f9d3"
+      }
+    },
+    {
+      "id": "cell-games-pr3-gohan-meditates",
+      "display": {
+        "size": 525450,
+        "sha256": "e5949d0b676aff7c7b126a5b44869fcc9bfd6593d5e57e1fd2811476d023ce22"
+      },
+      "download": {
+        "size": 1682808,
+        "sha256": "8134069ca06b8a5641ddcbca4e846e58457254f11f1f951d499e52d856393d9d"
+      }
+    },
+    {
+      "id": "cell-games-pr4-gathering-of-warriors",
+      "display": {
+        "size": 827574,
+        "sha256": "1fbfdd2430d7e6c3e5d97c3adc608d708fff79bee6dece972c847e15010fc359"
+      },
+      "download": {
+        "size": 2755446,
+        "sha256": "a56258496e71606982d8c2f7b204c5711a847f11c05b1f13584dba139d025f69"
+      }
+    },
+    {
+      "id": "cell-games-pr5-brothers-in-training",
+      "display": {
+        "size": 822284,
+        "sha256": "b822afbae73d228e78b37b4447addd52ce58ee331c69d27cd39ddc682987aecf"
+      },
+      "download": {
+        "size": 2873306,
+        "sha256": "027a22b994e409a1cb260368c24fddb6676b2115b56b711de7a3a43e367dfc8f"
+      }
+    },
+    {
+      "id": "cell-games-pr6-chi-chi-on-the-attack",
+      "display": {
+        "size": 662260,
+        "sha256": "4d06294f5c955ca2d77859df345479e5eeb96b331b14269bcc3f178365eac664"
+      },
+      "download": {
+        "size": 2225542,
+        "sha256": "5b8c2249a474382ab7f1afcca8a1eca68e0457461e9a7eddb04e5f7ee26bbc4b"
+      }
+    },
+    {
+      "id": "cell-games-pr7-learning-the-moves",
+      "display": {
+        "size": 578676,
+        "sha256": "78caa033608025789ce6ff95f16b69ecbe1381ae23a317372e6d00735c384084"
+      },
+      "download": {
+        "size": 1714188,
+        "sha256": "8c3732ab9ca4f84d54e884739da84c2c04c954d7ec906f4cf8db513531606ba6"
+      }
+    },
+    {
+      "id": "world-games-001-black-back-power-hit",
+      "display": {
+        "size": 671500,
+        "sha256": "dc435b425767fc8050236d98e8df08537fd7f06aa4fa79deb793be4d82c4abd4"
+      },
+      "download": {
+        "size": 2233564,
+        "sha256": "e7708fb4984eeaf21ab5144ae7d76dff56fe858788443d4deb2678ac056136eb"
+      }
+    },
+    {
+      "id": "world-games-002-black-defensive-stance",
+      "display": {
+        "size": 681846,
+        "sha256": "89e9c0ce8e7a01543c55a8780f12683c10553e70da507863774109e950772343"
+      },
+      "download": {
+        "size": 2228520,
+        "sha256": "486fc93961200054be8d53db6f67a20d72f9592d149c0731b13750504d054d45"
+      }
+    },
+    {
+      "id": "world-games-003-black-elbow-counter",
+      "display": {
+        "size": 752220,
+        "sha256": "535b8ee94f2eb42d527cd8bf9f2a032329522091d3e7e587b9ebd72aa6338f6c"
+      },
+      "download": {
+        "size": 2441994,
+        "sha256": "45fd869abed62f3e5d98afcccef13b9f3904e428d596a9ce7724ff703fc2f29c"
+      }
+    },
+    {
+      "id": "world-games-004-black-light-jab",
+      "display": {
+        "size": 589770,
+        "sha256": "422d45d428c71132a1f99e7a9ac123bebfd8c31d0e4bb51bc98a998c57f6bf52"
+      },
+      "download": {
+        "size": 1788970,
+        "sha256": "808803257dd9d60fec55234f455dbeb4d4d891001311d07453d2090c041ba725"
+      }
+    },
+    {
+      "id": "world-games-005-black-quick-strike",
+      "display": {
+        "size": 712932,
+        "sha256": "c74b4fed67157beb22af72ff3fb78069e53816d60ad291189a3e2488d4e74c3b"
+      },
+      "download": {
+        "size": 2355752,
+        "sha256": "0266374bc64f45857547c1a5dab98346ac2424c1fbe35098b9978193c5147bf5"
+      }
+    },
+    {
+      "id": "world-games-006-black-reversal-strike",
+      "display": {
+        "size": 597460,
+        "sha256": "c2b6a16f187db4443655745f3406908e096c5e564789e6f3dc0efa91d3ec9700"
+      },
+      "download": {
+        "size": 1922792,
+        "sha256": "dc8ea5faa90b6d9a7885f5d909eab46094a66a9250d4122fd8c81d8caa2e4ccd"
+      }
+    },
+    {
+      "id": "world-games-007-blue-defensive-stance",
+      "display": {
+        "size": 675798,
+        "sha256": "8838daa45cec4ff7984406a0985caa1dc12724f4e8a62ff5d2140f40f852477d"
+      },
+      "download": {
+        "size": 2225114,
+        "sha256": "92565f15a26c70d4134b812db9b59b24f2c7f5621a1e809866a28e5ee91af7fe"
+      }
+    },
+    {
+      "id": "world-games-008-blue-fire-kick",
+      "display": {
+        "size": 714470,
+        "sha256": "0e39d27933f14f4c2bb3494eac20c31ff79b700a3a3b3c3186365d00f65e3a90"
+      },
+      "download": {
+        "size": 2194400,
+        "sha256": "9bea2f45c8b54ed6d24b4febe4d4de8de0da2cea4d73358751270bf2b22da13a"
+      }
+    },
+    {
+      "id": "world-games-009-blue-flying-kick",
+      "display": {
+        "size": 873804,
+        "sha256": "69fbf2e8129bb53f72802f16934ae0be2f0b8648990da6da434d3d26a277a766"
+      },
+      "download": {
+        "size": 2931790,
+        "sha256": "2fd5966d6f1ce8734a29de8c39f62bc438b21b0726e9c600a36a4c614fb9938b"
+      }
+    },
+    {
+      "id": "world-games-010-blue-forearm-block",
+      "display": {
+        "size": 903330,
+        "sha256": "3322a4d0e6d3c0ed316fa5563327ae2d27f42c3f41aeea30a4a4a75dda5a81a8"
+      },
+      "download": {
+        "size": 2953364,
+        "sha256": "8f18d6ec61f7bd7910fec0fc1824133d2a583e2065b3da232b178a3ddb672483"
+      }
+    },
+    {
+      "id": "world-games-011-blue-right-power-strike",
+      "display": {
+        "size": 654708,
+        "sha256": "5ed780baa444c4a32d3cc14583aacbb59db7afbd9e0e263808c559f0a683ad4d"
+      },
+      "download": {
+        "size": 2084374,
+        "sha256": "f2f5af57a5fcb6fba903beee7e957b01a4bef630e7e5f2aff1e13d7e30571990"
+      }
+    },
+    {
+      "id": "world-games-012-blue-sneak-attack",
+      "display": {
+        "size": 795988,
+        "sha256": "2f76547dadd21b36d8bf9b9e165e441a72200e0f7875343f2c7e1e27d89978ba"
+      },
+      "download": {
+        "size": 2608010,
+        "sha256": "d85f4daa7168cb02223490e7d5c0d2e9e09e385bf805197fe070d896bab711ec"
+      }
+    },
+    {
+      "id": "world-games-013-blue-thunder-flash",
+      "display": {
+        "size": 595302,
+        "sha256": "cbfcaaa986e3f46311480748c56fa89a00dea6a77868ee88830d4e3cc26f88de"
+      },
+      "download": {
+        "size": 1880712,
+        "sha256": "c1a32e2cc51ec309a308ecaab40e1959f0f3da11334df8724012e0fad15cebe9"
+      }
+    },
+    {
+      "id": "world-games-014-goten-s-focused-blast",
+      "display": {
+        "size": 659438,
+        "sha256": "fe242ceff53ed0427a12c7a7d8e980250a81610e261bf4af4b73becbc08284f8"
+      },
+      "download": {
+        "size": 2076798,
+        "sha256": "21323ccc0d9440f6b43307bab60807048cf842cce24d7711aef0e4118c1f92d9"
+      }
+    },
+    {
+      "id": "world-games-015-earth-dragon-ball-3",
+      "display": {
+        "size": 665956,
+        "sha256": "0316c2fe486f9439d732e12e135e2242bc51c2ff7b09575d04c8b82240969d00"
+      },
+      "download": {
+        "size": 1960060,
+        "sha256": "756447c7a063871c49022b08deb58d189bb089380ee006e8a584e74e0f7dfdef"
+      }
+    },
+    {
+      "id": "world-games-016-namekian-battle-stance",
+      "display": {
+        "size": 673540,
+        "sha256": "dca0d96942f59e39f92a028d8a23d876ff7133bbfb5f570997724f7736201e84"
+      },
+      "download": {
+        "size": 2075188,
+        "sha256": "323e2eae72ab36a32358a44edfcd81e7403b4a0b169b5bc28087f1fb7a5beb3c"
+      }
+    },
+    {
+      "id": "world-games-017-namekian-elbow-strike",
+      "display": {
+        "size": 690112,
+        "sha256": "ba50a637579f9acfe73b9f238f506a32c7456387ad8f5af54ff28b5d9fd5a7a1"
+      },
+      "download": {
+        "size": 2162586,
+        "sha256": "a8a347cb9112590c2cf30d8f80d32bed95a10a2a6ad588f912bf2f7f3f3e0808"
+      }
+    },
+    {
+      "id": "world-games-018-namekian-halting-stance",
+      "display": {
+        "size": 726378,
+        "sha256": "9f234047d9816a5eb4d97f1f52f28911e1faccd5b5b0f753305e63d6bdb0d1ed"
+      },
+      "download": {
+        "size": 2347174,
+        "sha256": "ab8a379406de262203ce29603dc827c04d4ed6be04b21deec8682c6b0dc71941"
+      }
+    },
+    {
+      "id": "world-games-019-namekian-light-jab",
+      "display": {
+        "size": 785802,
+        "sha256": "f5e82c454a8c72cf9275a96f6137ddee3ec2c297d4a33c3c537ca72af29c74eb"
+      },
+      "download": {
+        "size": 2672302,
+        "sha256": "c92fc0430436611788699f0327b5b53d23d93c08c196a03e9780869d168b99a9"
+      }
+    },
+    {
+      "id": "world-games-020-namekian-surprise-attack",
+      "display": {
+        "size": 627470,
+        "sha256": "94167652aef78fb89ac5738f1b44f773a4a5e4fa8fbae7017a8ca5a13f2f1a3f"
+      },
+      "download": {
+        "size": 1919480,
+        "sha256": "ef5b2c04712b16ff1a918f9ee0da0be9cda5295547945105b69608159e6c6fe7"
+      }
+    },
+    {
+      "id": "world-games-021-namekian-throw",
+      "display": {
+        "size": 686644,
+        "sha256": "db65c4fc467b19c811d59a4ade5a305e1998c6f685fa21a0ed2c3b497ec5ca71"
+      },
+      "download": {
+        "size": 2158722,
+        "sha256": "9c62f47cd410f10e41d92801707a433ab6d7f41755c4929f923df4278a484cb4"
+      }
+    },
+    {
+      "id": "world-games-022-orange-flying-drop-kick",
+      "display": {
+        "size": 692730,
+        "sha256": "7c514ed3c50b1171e71dda7ea185e442f0d811d534cfc84b8610fd0069a71dd4"
+      },
+      "download": {
+        "size": 2280214,
+        "sha256": "bd265a2ac7eaf9b680de517c48a032a23028c4da6301975f01edea289f2fd4f0"
+      }
+    },
+    {
+      "id": "world-games-023-orange-gut-wrench",
+      "display": {
+        "size": 789232,
+        "sha256": "4f02dea5cfd80706b3aa543311578a63a5eea0ab6446ac20f0c0a4f13bdcde9b"
+      },
+      "download": {
+        "size": 2531270,
+        "sha256": "eded31e8fbbbfc8e872ca70dc5f8c76bd269c67af070b805c30d36a1ac07cbe0"
+      }
+    },
+    {
+      "id": "world-games-024-orange-knockout",
+      "display": {
+        "size": 713010,
+        "sha256": "f8c52527cf775da5acb6958a6468c100399e9ce57fc906f840c5bf6dcdc0bdbf"
+      },
+      "download": {
+        "size": 2320166,
+        "sha256": "84f7c550799340c159090c667483e3acaaeb8ee257c9d76c63e75bc0855f9162"
+      }
+    },
+    {
+      "id": "world-games-025-orange-palm-block",
+      "display": {
+        "size": 902114,
+        "sha256": "868ea72a27674c5afd10270dc1ae83c0d5937626c21513b70a7b4661f24663f0"
+      },
+      "download": {
+        "size": 2978092,
+        "sha256": "c1db378fb6b39c6087bca8d8cb4d9ef1b8ac97a3c73a495837e1f099dd5af916"
+      }
+    },
+    {
+      "id": "world-games-026-red-creative-block",
+      "display": {
+        "size": 815368,
+        "sha256": "330ce15480bb100adde5730e81f828fead28b0c62ffc0d39989e686c34a739b6"
+      },
+      "download": {
+        "size": 2554022,
+        "sha256": "3d92897fbc18a45d08bc5b757dbaf4b4edfea21a9edf7b7f3863315843f11fa1"
+      }
+    },
+    {
+      "id": "world-games-027-red-energy-defensive-stance",
+      "display": {
+        "size": 806820,
+        "sha256": "12e727b6b30ea220c9e2d195bb48089bbdcf7924e682f3a87e4baa9051e73458"
+      },
+      "download": {
+        "size": 2779334,
+        "sha256": "16f4be5b4d4a17cb4b4e7cdbe373c78c7c85f1492db36994f7f0806fe12f24d4"
+      }
+    },
+    {
+      "id": "world-games-028-red-flying-kick",
+      "display": {
+        "size": 719088,
+        "sha256": "1a7f6d97318bdd254a8c1b25d3c2c2d00f99f2ebf908d9c97683524acc9e309d"
+      },
+      "download": {
+        "size": 2260964,
+        "sha256": "c84944ac15922c1e07bab7697da0b405d489ba78f84c4f5ca1b1e70d888d6033"
+      }
+    },
+    {
+      "id": "world-games-029-red-goku-s-energy-blast",
+      "display": {
+        "size": 660616,
+        "sha256": "bbc78c379a028df0e3e66be9a0240b6f5fb574c1ba0f0388b299e795cfc15060"
+      },
+      "download": {
+        "size": 2167006,
+        "sha256": "35a669e8b92572b3fea20b1571699509952412470a635c4d5d9f5b10f1bbcc4e"
+      }
+    },
+    {
+      "id": "world-games-030-red-kid-trunks-blast",
+      "display": {
+        "size": 780794,
+        "sha256": "6eb7f81ba5c296cbd1ea283e084ffa7e8fe291fa02fb2788344dba826079dc09"
+      },
+      "download": {
+        "size": 2565590,
+        "sha256": "7a1ed696ff40456fe9a513f099d8b1162010e354087d9f76925fd163b1455e41"
+      }
+    },
+    {
+      "id": "world-games-031-saiyan-abduction",
+      "display": {
+        "size": 929222,
+        "sha256": "95295ebcf55b4b62b04ca68f6f889d6427d8e9997b46c6ee67f52cd9da46b31a"
+      },
+      "download": {
+        "size": 3272754,
+        "sha256": "b61f0c3a2faeeea9bd02fad22ac83b1f7315c7eaeb64e6b39f0f68aa41ef770a"
+      }
+    },
+    {
+      "id": "world-games-032-saiyan-defensive-sphere",
+      "display": {
+        "size": 765904,
+        "sha256": "124e33652dfcc4f3a7c055a53afc10c0b401c5717a2031e3be6c512861435928"
+      },
+      "download": {
+        "size": 2494784,
+        "sha256": "a5990287c735fe921ae3213314a8ca0d967624138f8556af080c8b6e96360a68"
+      }
+    },
+    {
+      "id": "world-games-033-saiyan-energy-ball",
+      "display": {
+        "size": 734054,
+        "sha256": "1e38f49440a0377f4ab1921947b89fc373d617096d4aa9e1ae38879c9763afd8"
+      },
+      "download": {
+        "size": 2405674,
+        "sha256": "8fee3ab72af850c5dea479220c2e4fdb676008e78205df9cbfd25b015267d463"
+      }
+    },
+    {
+      "id": "world-games-034-saiyan-readied-attack",
+      "display": {
+        "size": 779714,
+        "sha256": "cb19a5e5080985bc06ad3e8baafe4524dd422b32a69d2b6bea278f1d76384eae"
+      },
+      "download": {
+        "size": 2400840,
+        "sha256": "1ec49789af40a8269381419a17ba1d33bd8f7758f5b4ce66a991a0688f860972"
+      }
+    },
+    {
+      "id": "world-games-035-straining-cry-baby-move",
+      "display": {
+        "size": 704058,
+        "sha256": "8c38271f36cc7e89b71ea7bbfeb3db0b8634c13f543f7c2476b10d6cd5bde57b"
+      },
+      "download": {
+        "size": 2248414,
+        "sha256": "001f4880071c9ddadad75cd38dfc4a110ec38dad5847c064536518a3aa4d653a"
+      }
+    },
+    {
+      "id": "world-games-036-straining-diving-punch-move",
+      "display": {
+        "size": 743542,
+        "sha256": "1c35c1b72776cf6b52b6902e447e66ab5c871df434f2821d3b5e72f08c3fd225"
+      },
+      "download": {
+        "size": 2432306,
+        "sha256": "a5027ffb9192efe973007413d76658c431a2a5e73bfc0bcf8a4fbe6382d86f31"
+      }
+    },
+    {
+      "id": "world-games-037-straining-reversal-move",
+      "display": {
+        "size": 664866,
+        "sha256": "2178c04bbce6085605b1a8d3e9bd767ac7ffea989cb190771c7a06e54c9e6863"
+      },
+      "download": {
+        "size": 2247470,
+        "sha256": "adcd1e5320ab3b63c053c976c4a121d0ed6900afb5e80a4abd26edd7fc96d108"
+      }
+    },
+    {
+      "id": "world-games-038-the-middle-of-nowhere",
+      "display": {
+        "size": 1022612,
+        "sha256": "df8442ccc6409cc5a1a6dc4281c5b976d8be42fc41626521e10ed6d16a073e10"
+      },
+      "download": {
+        "size": 3648964,
+        "sha256": "dc313093f74c82ea8ada3b2895d97faf729a35744abf45f3e50a0e42696b4bdb"
+      }
+    },
+    {
+      "id": "world-games-039-kid-trunks-palm-blast",
+      "display": {
+        "size": 713076,
+        "sha256": "7f5a879db466a256a79dcb24e3a05d1577710eafd1c99d127df70d10eeba6cb2"
+      },
+      "download": {
+        "size": 2332218,
+        "sha256": "0d93cf49c3bebf57c79a0418f0a324807170154072c30d86e3ae1598d538be22"
+      }
+    },
+    {
+      "id": "world-games-040-black-back-breaker",
+      "display": {
+        "size": 759980,
+        "sha256": "81c6844aab977e2bab71fcfcd9a98d3270105e1298e8183a37ab6135a1c6503d"
+      },
+      "download": {
+        "size": 2514204,
+        "sha256": "fdb3f540fedb309540c3eaf0f38dea73459fc02d37ddbfb00711ead7c111ade8"
+      }
+    },
+    {
+      "id": "world-games-041-black-diving-elbow-strike",
+      "display": {
+        "size": 706358,
+        "sha256": "73c087068a48198b7eb1d300e1b2c95150ba18b84f5e56c1daba3429415f2251"
+      },
+      "download": {
+        "size": 2274580,
+        "sha256": "3c6f0d33624bfda35898d55b5c097b5a57cf5a1ae6357173bbf422bd821b98d5"
+      }
+    },
+    {
+      "id": "world-games-042-black-duck",
+      "display": {
+        "size": 808914,
+        "sha256": "0c57de924301f284f911516078a74b190c51e1288e79b07bedf9e60d01c806ab"
+      },
+      "download": {
+        "size": 2695400,
+        "sha256": "9441bf0b7909543d7b294ba82948d1c615220bbb6c999963bc8568a8dc2000d4"
+      }
     }
   ]
 }
