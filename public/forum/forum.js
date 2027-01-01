@@ -150,7 +150,7 @@
       manage+=deleteButton(post,d,kind);
     }
     return `<details class="forum-post-actions"><summary aria-label="Post actions" title="Post actions"><span class="forum-action-icon" aria-hidden="true"></span></summary>
-      <div class="forum-action-menu" role="group" aria-label="Post actions">${kind==='topic'?reportActions(d):''}${report}<button type="button" data-share="${kind}" data-id="${post.id}">${shareIcon}Share this post</button>${solution}${edit}${manage}</div></details>`;
+      <div class="forum-action-menu" role="group" aria-label="Post actions">${kind==='topic'?reportActions(d):''}${report}<button type="button" data-share="${kind}" data-id="${post.id}">Share this post</button>${solution}${edit}${manage}</div></details>`;
   };
   const menuSelector='.forum-post-actions, .forum-sort';
   function closeMenus(except=null){root.querySelectorAll(menuSelector).forEach(menu=>{if(menu.open&&menu!==except)menu.open=false;});}
@@ -224,9 +224,17 @@
     const selected=myReaction(post);
     const label=blocked||(selected?'Change reaction ('+reactions[selected][0]+')':'React to this post');
     const badges=Object.keys(reactions).filter(key=>post.reactions?.includes(key)||selected===key);
+    const count=post.like_count||badges.length;
+    const preview=(post.reactors||[]).map(person=>
+      `<button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">${esc(person.author)}</button>`
+    ).join(', ');
     const summary=badges.map(key=>reactions[key][0]).join(', ');
     return `
-      ${summary?`<span class="reaction-badges" role="img" aria-label="Reactions: ${summary}" title="${summary}">${badges.map(reactionIcon).join('')}</span>`:''}
+      ${preview?`<span class="reaction-people">${preview}${count>post.reactors.length?' and others':''}</span>`:''}
+      ${summary?`<button type="button" class="reaction-summary" data-breakdown="${badges.length===1?badges[0]:''}" aria-haspopup="dialog"
+        aria-label="See who reacted to this (${count}): ${summary}" title="See who reacted to this">
+        <span class="reaction-pill"><span class="reaction-badges">${badges.map(reactionIcon).join('')}</span>${count}</span>
+      </button>`:''}
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 1.3v15.4M1.3 9h15.4"/></svg>
         <svg width="7" height="4" viewBox="0 0 7 4" aria-hidden="true" fill="currentColor"><path d="M.6 0h5.8q1 0 .3.8L4 3.7q-.5.6-1 0L.3.8Q-.4 0 .6 0Z"/></svg>
@@ -305,6 +313,7 @@
         const group=trigger.closest('.post-reactions');
         const focused=document.activeElement===trigger;
         group.innerHTML=reactionContent(post,d,kind);
+        if(choice)group.querySelector('.reaction-pill')?.classList.add('reaction-added');
         if(focused)group.querySelector('[data-react]').focus({preventScroll:true});
       }catch(error){
         if(trigger.isConnected){$('forum-error').textContent=error.message;$('forum-error').focus();}
@@ -334,7 +343,23 @@
   const socialFooter=(post,d,kind)=>`<footer class="forum-post-footer">${!newsPage&&canReply(d)?quoteControls(post,kind):''}${reactionControl(post,d,kind)}</footer>`;
   function bindSocial(d){
     bindSolutions(d);
-    root.querySelectorAll('.post-reactions').forEach(group=>group.onclick=event=>{
+    root.querySelectorAll('.post-reactions').forEach(group=>group.onclick=async event=>{
+      const detail=event.target.closest('[data-reactor],[data-breakdown]');
+      if(detail){
+        if(detail.hasAttribute('aria-busy'))return;
+        detail.setAttribute('aria-busy','true');
+        try{
+          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-details');
+          if(!detail.isConnected||document.querySelector('dialog[open]'))return;
+          if(detail.dataset.reactor)return showReactorProfile(detail.dataset.reactor,detail);
+          const {react,id}=group.querySelector('[data-react]').dataset;
+          showReactionList(detail,react,id,reactions,reactionIcon);
+        }catch{
+          $('forum-error').textContent='Could not open reactions. Please try again.';
+          $('forum-error').focus();
+        }finally{detail.removeAttribute('aria-busy');}
+        return;
+      }
       const trigger=event.target.closest('[data-react]');
       if(!trigger||trigger.disabled||trigger.hasAttribute('aria-busy'))return;
       const post=trigger.dataset.react==='topic'?d.topic:d.replies.find(r=>String(r.id)===trigger.dataset.id);
@@ -550,10 +575,10 @@
     if(steps.trim())sections.push('**Steps to reproduce**\n'+steps.trim());
     return {action:'topic',categoryId,title,body:sections.join('\n\n')};
   }
-  function createTopicData(fields,bug){
+  function createTopicData(fields,bug,autoTopic){
     const {followTopic,...data}=fields;
     const post=bug?bugReport(data):{...data,action:newsPage?'news':'topic'};
-    if(followTopic==='on')post.followTopic=true;
+    if(followTopic==='on'||autoTopic)post.followTopic=followTopic==='on';
     return post;
   }
   function newTopic(d,{returnHome=false}={}){
@@ -585,7 +610,7 @@
       ${bug?'<p class="issue-note">This report will be public. Leave out private information, including in screenshots.</p>':
         Number(categoryId)===4?'<p class="issue-note">Announcements are visible to everyone. Only administrators can start topics here.</p>':''}
       ${status}
-      ${newsPage?'':'<div class="forum-create-follow"><label class="forum-reply-follow"><input type="checkbox" role="switch" name="followTopic">Follow topic</label></div>'}
+      ${newsPage?'':`<div class="forum-create-follow"><label class="forum-reply-follow"><input type="checkbox" role="switch" name="followTopic" ${d.autoTopic?'checked':''}>Follow topic</label></div>`}
       <div class="forum-submit-topic"><button type="submit" class="issue-primary">${bug?'Submit report':'Submit Topic'}</button></div>
     </form>`;
     const form=section.querySelector('form');
@@ -593,7 +618,7 @@
     $('cancel-topic').onclick=()=>{section.remove();$('new-topic')?.focus();};
     openEditor(form);
     form.elements.title.focus();
-    bindPost(form,f=>createTopicData(f,bug),r=>{
+    bindPost(form,f=>createTopicData(f,bug,d.autoTopic&&!newsPage),r=>{
       if(returnHome)location.replace('/');
       else location.hash='topic/'+r.id;
     });
@@ -798,7 +823,7 @@
           </button>
         </div>`}
         <div class="forum-reply-actions">
-          <label class="forum-reply-follow"><input type="checkbox" role="switch" id="reply-follow" ${t.following?'checked':''}>Follow topic</label>
+          <label class="forum-reply-follow"><input type="checkbox" role="switch" id="reply-follow" ${t.following||d.autoReply?'checked':''}>Follow topic</label>
           <button type="submit" class="forum-reply-submit" disabled>${newsPage?'Post Comment':'Submit Reply'}</button>
         </div>
       </form>`;
@@ -1116,7 +1141,8 @@
         if(route===version){$('forum-error').textContent=e.message;$('forum-error').focus();}
       }
     };
-    bindPost(form,f=>({...f,body:quoting?.message(f.body)??f.body,action:'reply',id:t.id}),async result=>{
+    bindPost(form,f=>({...f,body:quoting?.message(f.body)??f.body,action:'reply',id:t.id,
+      ...(d.autoReply&&!$('reply-follow').checked?{followTopic:false}:{})}),async result=>{
       if(route!==version)return;
       const message=document.createElement('p');
       message.className='issue-note';message.setAttribute('role','status');
@@ -1203,6 +1229,8 @@
   }
   async function load({fromTopicFooter=false}={}){
     closeReactions();
+    $('reaction-details')?.close?.();
+    $('reactor-profile')?.close?.();
     arenaReports?.closeArenaReports();
     document.getElementById('profile-avatar-dialog')?.close?.();
     document.getElementById('profile-edit-dialog')?.close?.();

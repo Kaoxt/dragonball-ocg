@@ -1,6 +1,6 @@
 async function render(root,view,params,current,quotes){
   if(view==='notifications'){
-    const {renderNotifications}=await import('./notifications.js?v=20261231-admin-reports');
+    const {renderNotifications}=await import('./notifications.js?v=20270101-notifications');
     if(current())await renderNotifications(root,params,current);
     return;
   }

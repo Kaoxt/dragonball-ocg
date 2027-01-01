@@ -11,6 +11,8 @@ export function notificationLink(notification, esc) {
       : `${count} ${count===1?'reply':'replies'} in ${title}`;
     return anchor(`${label} · ${summary}`);
   }
+  if (notification.reason === 'rank') return anchor(`You reached the rank of ${title}!`);
+  if (notification.reason === 'reaction') return anchor(`${esc(actor.author)} reacted to your post in ${title}`);
   let message = `mentioned or quoted you in ${title}`; // Older notifications did not record the reason.
   if (notification.reason === 'quote') message = `quoted you in ${title}`;
   else if (notification.reason === 'report-update' || notification.reason === 'report-reply') message = `replied to ${title}`;

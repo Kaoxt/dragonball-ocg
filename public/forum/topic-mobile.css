@@ -15,6 +15,14 @@
   }
 }
 
+/* Line up the compact + and Quote artwork with the post text, while
+   keeping the two buttons at least 44px tall. */
+.forum-topic-page #forum-content .forum-quote-controls {gap:0;margin-inline-start:max(-17px, -1 * var(--topic-pad,17px))}
+.forum-topic-page #forum-content .forum-quote-controls button[type=button] {font-size:12px;gap:6px;padding:0}
+.forum-topic-page #forum-content .forum-quote-controls button[data-quote] {padding:0 10px;letter-spacing:-.25px}
+.forum-topic-page #forum-content [data-multiquote] svg {width:13px;height:13px}
+.forum-topic-page #forum-content [data-quote] svg {width:13px;height:10px}
+
 /* Keep multi-quote within thumb reach without a persistent navigation bar. */
 .forum-topic-page #reply-form .forum-multiquote-tray:not([hidden]) {
   border-radius:var(--action-radius);border:1px solid #ffffff26;background:#30353b;
@@ -195,11 +203,6 @@
   .forum-topic-page #forum-content .forum-post-main>.forum-rich {font-size:15px;line-height:1.63}
   .forum-topic-page #forum-content .forum-post-main .forum-rich img:not(.issue-avatar) {max-width:100%}
   .forum-topic-page #forum-content .forum-post-footer {margin-top:16px;border-top:0;padding-top:0}
-  /* Compact the visible controls while retaining their 44px tap targets. */
-  .forum-topic-page #forum-content .forum-quote-controls {gap:0;margin-inline-start:-14px}
-  .forum-topic-page #forum-content .forum-quote-controls button[type=button] {font-size:12px;gap:5px;padding:0 3px}
-  .forum-topic-page #forum-content [data-multiquote] svg {width:13px;height:13px}
-  .forum-topic-page #forum-content [data-quote] svg {width:12px;height:10px}
   .forum-topic-page #forum-content :is(.forum-reply-form,#more-replies,.issue-note) {
     margin-inline:var(--topic-pad);max-width:calc(100% - 2 * var(--topic-pad));
   }

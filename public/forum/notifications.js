@@ -1,10 +1,11 @@
-import {notificationLink, bindNotificationLinks} from './notification-links.js?v=20261231-follow';
+import {notificationLink, bindNotificationLinks} from './notification-links.js?v=20270101-notifications';
 import {bindBrowserAlerts} from '../account/browser-alerts.js';
 
 const {api,author,esc,date,submit}=window.DragonForum;
 const icons={
   home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
   next:'m9 6 6 6-6 6',
+  warning:'M12 3 1 21h22ZM12 9v5m0 3v.1',
   gear:'M10 2h4l.5 2.6 2.6 1.5 2.5-.9 2 3.5-2 1.7v3.2l2 1.7-2 3.5-2.5-.9-2.6 1.5L14 22h-4l-.5-2.6-2.6-1.5-2.5.9-2-3.5 2-1.7V10l-2-1.7 2-3.5 2.5.9 2.6-1.5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
   bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
   phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM5 17h14m-7 2.5h.01',
@@ -92,73 +93,226 @@ async function list(root,params,current){
   });
 }
 
-function preference(title,channel,content,iconName='bell'){
+const frequencies={
+  immediate:'A notification for each new post',
+  daily:'One daily digest',
+  weekly:'One weekly digest',
+  none:'Do not send me notifications'
+};
+
+function preference(title,content){
   return `<details>
-    <summary><span><strong>${title}</strong><span class="notice-channel">${icon(iconName)}${channel}</span></span>${icon('next')}</summary>
-    <div class="notice-options">${content}</div>
+    <summary><span><strong>${title}</strong><span class="notice-channel"></span></span>${icon('next')}</summary>
+    <div class="notice-options">
+      <div class="notice-caption"><h2>${title}</h2><button type="button" class="site-close" aria-label="Close ${title}"></button></div>
+      ${content}
+    </div>
   </details>`;
 }
 
-const frequencies={immediate:'Every new post',daily:'Daily digest',weekly:'Weekly digest',none:'No notifications'};
-async function settings(root,params,current){
-  const prefs=await api({view:'followPreferences'});
-  if(!current())return;
-  page(root,`<section class="notice-panel">
-    <h1 class="notice-title notice-bar">Settings</h1>
-    ${preference('Followed Content','<span data-frequency></span>',`
-      <form id="notice-follows">
-        <label>Notifications for new follows<select name="frequency">
-          ${Object.entries(frequencies).map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}
-        </select></label>
-        <label><input type="checkbox" name="publicly">Show my name in public follower lists</label>
-        <div><button class="notice-action" type="submit">Save settings</button> <span data-status role="status" tabindex="-1"></span></div>
-      </form>
-      <p>Existing follows keep their own settings. <a href="#followed">Manage followed content</a></p>`)}
-    ${preference('Messenger','Messages',`
-      <p>Open a conversation to turn its notifications on or off.</p>
-      <a href="#messages">Open messages</a> · <a href="#messages?filter=muted">Muted conversations</a>`,'mail')}
-    ${preference('Mentions &amp; My Content','Notification List',`
-      <p>You’ll see a notification when someone mentions you or quotes one of your posts.</p>
-      <a href="#notifications">View notifications</a>`)}
-    ${preference('Arena Reports','Notification List',`
-      <p>Replies and updates to your Arena reports appear in your notification list.</p>
-      <a href="/forums/#game-issues?reports=mine">View my Arena reports</a>`)}
-  </section>
-  <section class="notice-panel">
+function channels(key,title,description,link=''){
+  return `<section class="notice-group" aria-label="${title}" data-kind="${key}">
+    <h3>${title}</h3><p>${description}</p>
+    ${key==='messenger'?'':'<label><input type="checkbox" name="list">Notification List</label>'}
+    <div class="notice-email-choice">
+      <label><input type="checkbox" name="email" disabled>Email</label>
+      <button type="button" data-setup hidden>Verify email</button>
+    </div>
+    ${link}
+    <p role="status"></p>
+  </section>`;
+}
+
+function follows(){
+  return preference('Followed Content',`
+    <section class="notice-group">
+      <h3>Automatically follow content</h3>
+      <label><input type="checkbox" name="autoTopic">Automatically follow topics I start</label>
+      <label><input type="checkbox" name="autoReply">Automatically follow topics I reply to</label>
+      <label><input type="checkbox" name="publicly">Show my name in public follower lists</label>
+      <p role="status"></p>
+    </section>
+    <section class="notice-group" role="radiogroup" aria-labelledby="notice-frequency">
+      <h3 id="notice-frequency">How often to notify me about new follows</h3>
+      ${Object.entries(frequencies).map(([value,label])=>`<label><input type="radio" name="frequency" value="${value}">${label}</label>`).join('')}
+      <p>This won’t change settings for <a href="#followed">content you already follow</a>.</p>
+      <p role="status"></p>
+    </section>
+    ${channels('following','Followed Content','Get updates when someone posts in a forum or topic you follow.')}
+    <div class="notice-group">
+      <label><input type="checkbox" name="once">Only send one email about followed content until I visit again</label>
+      <p role="status"></p>
+    </div>`);
+}
+
+function deliveryTypes(){
+  return `<section class="notice-panel">
     <h2 class="notice-bar">Notification Types Available</h2>
-    <div class="notice-type">${icon('bell')}<div><h3>Notification List</h3>
-      <p>Open the bell in your account menu to see new activity on Dragon Ball OCG.</p></div>
+    <div class="notice-types">
+      <div class="notice-type">${icon('bell')}<div><h3>Notification List</h3>
+        <p>Open the bell in your account menu to see new activity on Dragon Ball OCG.</p></div>
+      </div>
+      <div class="notice-type">${icon('phone')}<div><h3>Browser Notifications</h3>
+        <p>Get alerts for new notifications and messages while you browse Dragon Ball OCG.</p>
+        <p data-browser-status role="status"></p>
+        <button type="button" class="notice-action" data-browser-alerts hidden>${icon('bell')}<span>Enable browser notifications</span></button></div>
+      </div>
+      <div class="notice-type">${icon('mail')}<div><h3>Email</h3>
+        <p data-address></p>
+        <button type="button" class="notice-action" data-stop hidden>Stop all email notifications ${icon('next')}</button>
+        <p data-stop-status role="status" tabindex="-1"></p>
+        <button type="button" data-change hidden>Change email</button>
+        <form id="notice-email" hidden>
+          <label>Email address<input type="email" name="address" autocomplete="email" maxlength="254" required></label>
+          <label hidden>6-digit code<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+          <button class="notice-action" type="submit">Send verification code</button>
+          <button type="button" data-edit hidden>Use a different address or resend</button>
+          <p data-status role="status" tabindex="-1"></p>
+        </form></div>
+      </div>
     </div>
-    <div class="notice-type">${icon('phone')}<div><h3>Browser Notifications</h3>
-      <p>Get alerts for new notifications and messages while you browse Dragon Ball OCG.</p>
-      <p data-browser-status role="status"></p></div>
-      <button type="button" class="notice-action" data-browser-alerts hidden>${icon('bell')}<span>Enable browser notifications</span></button>
-    </div>
-    <div class="notice-type">${icon('mail')}<div><h3>Email</h3>
-      <p>Dragon Ball OCG doesn’t send forum notifications by email.</p></div>
-    </div>
-  </section>`,'Options');
-  const form=root.querySelector('#notice-follows');
-  const {frequency,publicly}=form.elements;
-  function update(saved){
-    frequency.value=saved.frequency;
-    publicly.checked=saved.publicly;
-    root.querySelector('[data-frequency]').textContent=(saved.frequency==='none'?'':'Notification List · ')+frequencies[saved.frequency];
+    <dialog aria-labelledby="notice-stop-title">
+      ${icon('warning')}<h3 id="notice-stop-title">Stop all email notifications?</h3>
+      <div><button type="button" class="notice-action" data-confirm>OK</button>
+      <button type="button" class="notice-action" autofocus>Cancel</button></div>
+    </dialog>
+  </section>`;
+}
+
+function updateSummary(details){
+  const labels=[];
+  if(details.querySelector('[name=list]:checked'))labels.push(`<span>${icon('bell')}Notification List</span>`);
+  if(details.querySelector('[name=email]:checked'))labels.push(`<span>${icon('mail')}Email</span>`);
+  details.querySelector('.notice-channel').innerHTML=labels.join('')||'Off';
+}
+
+async function settings(root,params,current){
+  let prefs=await api({view:'notificationPreferences'});
+  if(!current())return;
+  page(root,`<section class="notice-panel" id="notice-settings">
+    <h1 class="notice-title notice-bar">Settings</h1>
+    ${preference('Achievements',channels('achievements','Achievements','Get a notification when you earn a new forum rank.'))}
+    ${follows()}
+    ${preference('Messenger',channels('messenger','Messenger','Get an email when you receive a personal message in a conversation you haven’t muted.',
+      '<p><a href="#messages">Open messages</a> · <a href="#messages?filter=muted">Muted conversations</a></p>'))}
+    ${preference('Mentions &amp; My Content',
+      channels('mentions','Mentions &amp; My Content','Get a notification when someone mentions you or quotes one of your posts.')+
+      channels('reactions','Reactions','Get a notification when someone reacts to one of your posts.'))}
+    ${preference('Arena',channels('arena','Arena','Get updates about mentions in Lobby Chat and replies to Arena reports.',
+      '<p><a href="/forums/#game-issues?reports=mine">View my Arena reports</a></p>'))}
+  </section>${deliveryTypes()}`,'Options');
+
+  const panel=root.querySelector('#notice-settings');
+  const form=root.querySelector('#notice-email');
+  const {address,code}=form.elements;
+  const change=root.querySelector('[data-change]');
+  const stop=root.querySelector('[data-stop]');
+  const dialog=root.querySelector('#notification-center dialog');
+  const stopStatus=root.querySelector('[data-stop-status]');
+  let returnTo;
+  function update(){
+    for(const input of panel.querySelectorAll('input')){
+      const kind=input.closest('[data-kind]')?.dataset.kind;
+      if(input.type==='radio')input.checked=prefs.frequency===input.value;
+      else input.checked=kind?prefs.channels[kind][input.name]:prefs[input.name];
+      if(input.name==='email')input.disabled=!input.checked&&(!prefs.verified||!prefs.emailAvailable);
+    }
+    for(const details of panel.querySelectorAll('details'))updateSummary(details);
+    for(const setup of panel.querySelectorAll('[data-setup]'))setup.hidden=prefs.verified||!prefs.emailAvailable;
+    stop.hidden=!panel.querySelector('[name=email]:checked');
+    change.hidden=!prefs.verified||!prefs.emailAvailable||!form.hidden;
+    root.querySelector('[data-address]').textContent=!prefs.emailAvailable?'Email notifications are currently unavailable.':
+      prefs.verified?'We’ll send selected notifications to '+prefs.address+'.':
+      'Verify your address to choose which notifications to receive by email.';
   }
-  update(prefs);
+
+  // Save each change in order. An older response must not reset a checkbox
+  // changed while its request was still in flight.
+  let queue=Promise.resolve(),pending=0;
+  function save(patch,status){
+    pending++;
+    status.textContent='Saving…';
+    queue=queue.then(async()=>{
+      if(!current()&&!prefs.memberId)return;
+      try{
+        prefs=await api({},{action:'notificationPreferences',expectedMemberId:prefs.memberId??undefined,...patch});
+        if(!current())return;
+        status.classList.remove('notice-error');
+        status.textContent=patch.stopEmail?'Email notifications are off.':'Settings saved.';
+        if(patch.stopEmail)status.focus();
+        else if(patch.channels)stopStatus.textContent='';
+      }catch(error){
+        if(!current())return;
+        status.classList.add('notice-error');
+        status.textContent=error.message;
+      }finally{
+        if(!--pending&&current())update();
+      }
+    });
+  }
+  panel.onchange=event=>{
+    const input=event.target,group=input.closest('.notice-group'),kind=group.dataset.kind;
+    updateSummary(input.closest('details'));
+    save(kind?{channels:{[kind]:{[input.name]:input.checked}}}:
+      {[input.name]:input.type==='radio'?input.value:input.checked},group.querySelector('[role=status]'));
+  };
+  for(const close of panel.querySelectorAll('.notice-caption button'))close.onclick=()=>{
+    const details=close.closest('details');
+    details.open=false;
+    details.querySelector('summary').focus();
+  };
+  stop.onclick=()=>dialog.showModal();
+  dialog.querySelector('[autofocus]').onclick=()=>dialog.close();
+  dialog.querySelector('[data-confirm]').onclick=()=>{
+    dialog.close();
+    save({stopEmail:true},stopStatus);
+  };
+
+  function verify(pendingAddress){
+    form.hidden=false;
+    change.hidden=true;
+    address.disabled=!!pendingAddress;
+    code.disabled=!pendingAddress;
+    for(const input of [address,code])input.parentNode.hidden=input.disabled;
+    code.value='';
+    form.querySelector('[data-edit]').hidden=!pendingAddress;
+    form.querySelector('[type=submit]').textContent=pendingAddress?'Verify email':'Send verification code';
+    form.querySelector('[data-status]').textContent=pendingAddress?'Enter the code sent to '+pendingAddress+'.':'';
+  }
+  address.value=prefs.pendingAddress||prefs.address||'';
+  if(prefs.emailAvailable&&(!prefs.verified||prefs.pendingAddress))verify(prefs.pendingAddress);
+  change.onclick=form.querySelector('[data-edit]').onclick=()=>{
+    verify();
+    address.focus();
+  };
+  for(const setup of panel.querySelectorAll('[data-setup]'))setup.onclick=()=>{
+    returnTo=setup.closest('.notice-group').querySelector('[name=email]');
+    (code.disabled?address:code).focus();
+  };
   form.onsubmit=event=>{
     event.preventDefault();
     submit(form,async()=>{
-      const data={action:'followPreferences',frequency:frequency.value,publicly:publicly.checked};
-      frequency.disabled=publicly.disabled=true;
-      try{
-        const saved=await api({},data);
-        if(!current())return;
-        update(saved);
-        form.querySelector('[data-status]').textContent='Settings saved.';
-      }finally{frequency.disabled=publicly.disabled=false;}
+      await queue;
+      if(!current())return;
+      const sending=code.disabled;
+      const result=await api({},{action:'notificationEmail',expectedMemberId:prefs.memberId??undefined,...(sending?{address:address.value.trim()}:{code:code.value})});
+      if(!current())return;
+      if(sending){
+        verify(result.address);
+        code.focus();
+      }else{
+        prefs=result;
+        form.hidden=true;
+        address.value=prefs.address;
+        code.value='';
+        update();
+        stopStatus.textContent='Email verified. Choose the notifications you’d like to receive.';
+        (returnTo||stopStatus).focus();
+        returnTo=null;
+      }
     });
   };
+  update();
   bindBrowserAlerts(root);
 }
 

@@ -146,7 +146,7 @@ function writeMessage(db, member, body, text, now) {
     if (recipients.length) db.prepare(`INSERT INTO forum_notifications(recipient_id,actor_id,kind,post_id,created_at,reason)
       SELECT id,?,'arena',?,?,'mention' FROM forum_members
       WHERE banned=0 AND id!=? AND id IN (SELECT value FROM json_each(?))
-      ON CONFLICT(recipient_id,kind,post_id) DO NOTHING`)
+      ON CONFLICT(recipient_id,kind,post_id) WHERE kind!='reaction' DO NOTHING`)
       .bind(member.id,id,new Date(now).toISOString(),member.id,JSON.stringify(recipients)).run();
   });
 }

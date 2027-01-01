@@ -141,7 +141,7 @@ export function recordFollows(db, kind, postId, actorId, topicId, createdAt, exc
     db.prepare(`INSERT INTO forum_notifications(recipient_id,actor_id,kind,post_id,topic_id,reply_id,created_at,followed_category_id)
       SELECT member_id,?,kind,post_id,topic_id,reply_id,?,category_id FROM forum_follow_events
       WHERE topic_id=? AND kind=? AND post_id=? AND due_at=0
-      ON CONFLICT(recipient_id,kind,post_id) DO UPDATE SET followed_category_id=excluded.followed_category_id`)
+      ON CONFLICT(recipient_id,kind,post_id) WHERE kind!='reaction' DO UPDATE SET followed_category_id=excluded.followed_category_id`)
       .bind(actorId,createdAt,topicId,kind,postId).run();
   }
 }

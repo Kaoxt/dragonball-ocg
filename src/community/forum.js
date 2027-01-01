@@ -1,3 +1,6 @@
+import {notificationPreferencesSchema} from './notification-preferences.js';
+import {notificationEmailSchema} from './notification-email.js';
+import {notificationMailSchema} from './notification-mail.js';
 import {followSchema} from './forum-follows.js';
 import { deckSchema } from './deck-discussions.js';
 import { avatarDb } from './account-avatar.js';
@@ -106,7 +109,8 @@ export async function forumDb(env) {
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
     // Keep the existing unique vote and give every pre-upgrade row its original meaning.
     await addColumns(db,'forum_likes',{
-      reaction:"TEXT NOT NULL DEFAULT 'like' CHECK(reaction IN ('like','thanks','haha','agree','celebrate'))"
+      reaction:"TEXT NOT NULL DEFAULT 'like' CHECK(reaction IN ('like','thanks','haha','agree','celebrate'))",
+      created_at:'TEXT' // The timestamp of an older reaction is unknown.
     });
     await migrateSubforums(db);
     await addColumns(db,'forum_messages',{subject:"TEXT NOT NULL DEFAULT ''"});
@@ -121,6 +125,9 @@ export async function forumDb(env) {
     await addColumns(db,'forum_notifications',{followed_category_id:'INTEGER REFERENCES forum_categories(id)',reason:'TEXT'});
     await migrateNotificationSources(db);
     await followSchema(db,addColumns);
+    notificationPreferencesSchema(db);
+    notificationEmailSchema(db);
+    notificationMailSchema(db);
     await db.prepare('CREATE INDEX IF NOT EXISTS forum_categories_section ON forum_categories(section_id,position,id)').run();
     const columns=await db.prepare('PRAGMA table_info(forum_topics)').all();
     if(!columns.results.some(c=>c.name==='news_category')){

@@ -1,3 +1,6 @@
+import {notificationPreferences,automaticFollows} from './notification-preferences.js';
+import {notificationEmailStatus,verifyNotificationEmail} from './notification-email.js';
+import {revisitNotifications} from './notification-mail.js';
 import {followPreferences, followState, followerPage, updateFollow, recordFollows, deliverDigests} from './forum-follows.js';
 import {canReopenIssue, issueCategoryFlag, issueReportIds, issueStatus, reopenIssue, setIssueStatus, validIssueStatus} from './arena-issues.js';
 import { discussion, discussionEdits, addDeckFormats } from './deck-discussions.js';
@@ -5,7 +8,7 @@ import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForu
 import { reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder, messageAvailability } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
-import { postReactions, setReaction, memberFollowers, setMemberFollow, visibleSolution, setSolution } from './forum-social.js';
+import { postReactions, reactionPage, setReaction, memberFollowers, setMemberFollow, visibleSolution, setSolution } from './forum-social.js';
 import { profileVisitors, updateProfileVisits } from './profile-visits.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
 import { NEWS_CATEGORIES } from '../../public/forum/format.js';
@@ -229,13 +232,27 @@ function listQuery(q,session,me,admin,lastLogin){
     sortKey:topicSorts[sort],orderBy:`${advanced?'':'t.pinned DESC,'}sort_key ${order},t.id ${order}`
   };
 }
+function notificationSettings(env,member,userId,changes) {
+  const status={
+    ...notificationEmailStatus(env.DB,member?.id,userId),
+    emailAvailable:env.MAIL_SEND_ENABLED==='true' && !!env.MAIL_OUTBOUND?.send,
+    memberId:member?.id || null
+  };
+  return notificationPreferences(env.DB,member,status,changes);
+}
+
 export const onRequestGet = context => forumHandle(context,false,async({db,session,admin,reply})=>{
   const q=new URL(context.request.url).searchParams,view=q.get('view')||'list',current=page(q.get('page')),offset=(current-1)*20;
+  if(view==='reactions')return reply(reactionPage(db,q.get('kind'),id(q.get('id')),q.get('reaction'),current));
   if(view==='followers')return reply(followerPage(db,q.get('scope'),id(q.get('id')),current,memberSelect,paginate));
   // Only the public news surfaces need to run the idempotent historical import.
   const isNews=['news','latestNews','newsTopic','newsLegacy'].includes(view);
   const legacyId=isNews?await importLegacyNews(db):null;
   const me=await selfMember(db,session);
+  if(view==='notificationPreferences'){
+    if(!session)throw new IssueError('Sign in to view notification preferences.',401);
+    return reply(notificationSettings(context.env,me,session.id));
+  }
   if(view==='followPreferences'){
     if(!session)throw new IssueError('Sign in to view notification preferences.',401);
     return reply(followPreferences(db,me));
@@ -250,7 +267,12 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     if(!canReview)throw new IssueError('Staff access required.',403);
     return reply(await reportPage(db,session.id,q.has('before')?id(q.get('before')):null));
   }
-  if(view==='alerts'){if(!session)throw new IssueError('Sign in to view alerts.',401);return reply({messages:await unreadMessages(db,me),notifications:(await unreadNotifications(db,me))+(canReview?await unreadReports(db,session.id):0)});}
+  if(view==='alerts'){
+    if(!session)throw new IssueError('Sign in to view alerts.',401);
+    // A passive badge poll must not count as a visit for email throttling.
+    if(context.request.headers.get('X-Notification-Visit')==='1')revisitNotifications(db,me);
+    return reply({messages:await unreadMessages(db,me),notifications:(await unreadNotifications(db,me))+(canReview?await unreadReports(db,session.id):0)});
+  }
   if(view==='mentionMembers'){
     if(!session)throw new IssueError('Sign in to mention a member.',401);
     const query=(q.get('q')||'').trim().slice(0,80);
@@ -265,6 +287,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   if(view==='notifications'){
     if(!session)throw new IssueError('Sign in to view your notifications.',401);
     if(q.get('summary')==='1')return reply({unreadCount:(await unreadNotifications(db,me))+(canReview?await unreadReports(db,session.id):0)});
+    revisitNotifications(db,me);
     const inbox=await notifications(db,me,q.has('cursor')?id(q.get('cursor')):null);
     if(canReview){
       inbox.unreadReports=await unreadReports(db,session.id);
@@ -272,7 +295,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     }
     return reply(inbox);
   }
-  const common={authenticated:!!session,isAdmin:admin,myMemberId:me?.id||null,canPost:!!session&&(!me?.banned||admin),announcementsCategoryId:ANNOUNCEMENTS_ID,postingOpen:!!(await db.prepare('SELECT posting_open FROM forum_settings WHERE id=1').first()).posting_open,sections:await sections(db)};
+  const common={...automaticFollows(db,me),authenticated:!!session,isAdmin:admin,myMemberId:me?.id||null,canPost:!!session&&(!me?.banned||admin),announcementsCategoryId:ANNOUNCEMENTS_ID,postingOpen:!!(await db.prepare('SELECT posting_open FROM forum_settings WHERE id=1').first()).posting_open,sections:await sections(db)};
   if(view==='news'||view==='latestNews'){
     const newsPageSize=5,limit=view==='latestNews'?1:newsPageSize+1;
     const filter=view==='news'&&q.has('newsCategory') ? [newsCategory(q.get('newsCategory'))] : [];
@@ -451,6 +474,21 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     else await markMessagesRead(db,member,String(data.member||''),id(data.through));
     return reply({ok:true});
   }
+  if(action==='notificationPreferences'||action==='notificationEmail'){
+    const member=await ensureMember(db,session,context.env);
+    if(data.expectedMemberId!=null && data.expectedMemberId!==member.id)
+      throw new IssueError('Account changed. Reload notification settings.',409);
+    if(member.banned && !(action==='notificationPreferences' && data.stopEmail===true))
+      throw new IssueError('Notifications are disabled for this account.',403);
+    // Resolve overdue digests under the previous delivery preferences. An
+    // opt-in or new address should not receive a backlog from earlier periods.
+    deliverDigests(db,member);
+    if(action==='notificationEmail'){
+      const result=await verifyNotificationEmail(context.env,member.id,data);
+      return reply(result.sent?result:notificationSettings(context.env,member,session.id));
+    }
+    return reply(notificationSettings(context.env,member,session.id,member.banned?{stopEmail:true}:data));
+  }
   if(action==='notificationsRead'){
     const all=data.all===true;
     if(!all&&(!Array.isArray(data.ids)||!data.ids.length||data.ids.length>100))throw new IssueError('Choose up to 100 notifications to mark as read.');
@@ -543,7 +581,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     if(isTopic){
       await db.batch([db.prepare('DELETE FROM forum_notifications WHERE topic_id=?').bind(targetId),db.prepare("DELETE FROM forum_follows WHERE topic_id=?").bind(targetId),db.prepare("DELETE FROM forum_likes WHERE (kind='topic' AND post_id=?) OR (kind='reply' AND post_id IN (SELECT id FROM forum_replies WHERE topic_id=?))").bind(targetId,targetId),db.prepare('DELETE FROM forum_replies WHERE topic_id=?').bind(targetId),db.prepare('DELETE FROM forum_topics WHERE id=?').bind(targetId)]);
     }else{
-      await db.batch([db.prepare("DELETE FROM forum_notifications WHERE kind='reply' AND post_id=?").bind(targetId),db.prepare("DELETE FROM forum_likes WHERE kind='reply' AND post_id=?").bind(targetId),db.prepare('DELETE FROM forum_replies WHERE id=?').bind(targetId),db.prepare('UPDATE forum_topics SET updated_at=MAX(created_at,COALESCE((SELECT MAX(created_at) FROM forum_replies WHERE topic_id=? AND hidden=0),created_at)) WHERE id=?').bind(target.topic_id,target.topic_id)]);
+      await db.batch([db.prepare("DELETE FROM forum_notifications WHERE reply_id=?").bind(targetId),db.prepare("DELETE FROM forum_likes WHERE kind='reply' AND post_id=?").bind(targetId),db.prepare('DELETE FROM forum_replies WHERE id=?').bind(targetId),db.prepare('UPDATE forum_topics SET updated_at=MAX(created_at,COALESCE((SELECT MAX(created_at) FROM forum_replies WHERE topic_id=? AND hidden=0),created_at)) WHERE id=?').bind(target.topic_id,target.topic_id)]);
     }
     return reply({ok:true});
   }
@@ -599,7 +637,7 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   }
   if(!['profile','topic','reply'].includes(action))throw new IssueError('Unknown action.');
   // Validate before creating a member or looking up profile data.
-  if(action==='topic'&&data.followTopic!==undefined&&typeof data.followTopic!=='boolean')
+  if(action!=='profile'&&data.followTopic!==undefined&&typeof data.followTopic!=='boolean')
     throw new IssueError('Invalid follow setting.');
   const {body,recipients,quoted}=action==='profile'?{body:textField(data.about??'','About me',0,1000)}:
     await preparePost(db,textField(data.body,'Message',2,10000));
@@ -618,10 +656,19 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       const result=insert.run();
       if(!result.meta.changes)return result;
       const postId=result.meta.last_row_id;
-      if(kind==='topic'&&data.followTopic){
+      const automatic=automaticFollows(db,member);
+      if(data.followTopic ?? (kind==='topic'?automatic.autoTopic:automatic.autoReply)){
         const {frequency,publicly}=followPreferences(db,member);
-        db.prepare('INSERT INTO forum_follows(topic_id,member_id,frequency,publicly,followed_at) VALUES(?,?,?,?,?)')
-          .bind(postId,member.id,frequency,+publicly,publicly?now:null).run();
+        // Posting in a followed topic must preserve its own frequency and visibility.
+        db.prepare(`INSERT OR IGNORE INTO forum_follows(topic_id,member_id,frequency,publicly,followed_at,last_read_reply)
+          VALUES(?,?,?,?,?,?)`).bind(parentId||postId,member.id,frequency,+publicly,publicly?now:null,parentId?postId:0).run();
+      }
+      const sources=memberPostSources();
+      const total=db.prepare(`SELECT COUNT(*) AS n FROM (${sources.join(' UNION ALL ')} LIMIT ?)`)
+        .bind(member.id,member.id,ranks.at(-1).posts+1).first('n');
+      if(ranks.some(rank=>rank.posts===total)){
+        db.prepare(`INSERT OR IGNORE INTO forum_notifications(recipient_id,actor_id,kind,post_id,created_at,reason)
+          VALUES(?,?,'rank',?,?,'rank')`).bind(member.id,member.id,total,now).run();
       }
       mentionInsert(db,{kind,postId,actorId:member.id,recipients,quoted,createdAt:now})?.run();
       recordFollows(db,kind,postId,member.id,parentId || postId,now);

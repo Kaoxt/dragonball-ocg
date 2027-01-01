@@ -1,0 +1,77 @@
+html:has(#reactor-profile[open]) {overflow:hidden}
+#reactor-profile {
+  --edge:1px solid #ffffff1c;--pad:clamp(12px,3vw,15px);
+  position:fixed;inset:0;width:min(500px,100vw - 24px);max-width:none;max-height:calc(100dvh - 24px);
+  box-sizing:border-box;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;
+  color:#f4f6f9;background:var(--panel-stripes) #0d0e11;border:var(--edge);
+  border-radius:12px;box-shadow:0 16px 54px #0009;overflow-wrap:anywhere;
+  font:400 14px/1.4 var(--font-ui);text-align:left;
+  &::backdrop {background:#000b}
+  & * {box-sizing:border-box}
+  & .site-close {position:absolute;top:4px;right:4px;z-index:1;filter:drop-shadow(0 1px 3px #000)}
+  & .page-loader,& .reactor-error {display:grid;place-content:center;justify-items:center;gap:16px;min-height:200px}
+  & .page-loader::before {border:4px solid #ffffff38;border-top-color:#c0c4cc;animation-delay:0s}
+  & :is(h2,dl,dt,dd) {margin:0;padding:0;color:inherit;font:inherit;text-shadow:none;letter-spacing:normal;text-transform:none}
+  & a {color:white;font:inherit;font-weight:600;text-decoration:none}
+  & :is(a,summary,button):focus-visible {outline:2px solid white;outline-offset:-2px}
+  & .reactor-cover {
+    height:clamp(90px,32vw,160px);margin:5px 5px 0;border-radius:7px;
+    background:#48484a url('/assets/news/alternate/profile-slate.svg') center / cover;
+  }
+  & .reactor-cover img {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+  & .reactor-identity {display:flex;align-items:center;gap:14px;padding:18px var(--pad)}
+  & .issue-avatar {position:relative;display:grid;place-items:center;overflow:hidden;width:40px;height:40px;flex:none;border-radius:50%;background:#353940}
+  & .issue-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  & h2 {font-size:18px;font-weight:700;line-height:1.25}
+  & .reactor-identity span,& dt {color:#b8bec8}
+  & details {position:relative;margin-left:auto;flex:none}
+  & summary {
+    display:flex;align-items:center;gap:8px;padding:8px 14px;list-style:none;cursor:pointer;
+    border-radius:var(--action-radius);background:#252a32;color:#d4d9df;font:600 13px/1.4 var(--font-ui)
+  }
+  & summary::-webkit-details-marker {display:none}
+  & summary::after {
+    content:"";position:static;width:8px;height:5px;background:currentColor;
+    clip-path:polygon(0 0,100% 0,50% 100%);
+  }
+  & details>div {
+    position:absolute;right:0;top:calc(100% + 5px);padding:5px;width:178px;
+    background:#17191e;border:var(--edge);border-radius:8px;box-shadow:0 6px 20px #0009;
+  }
+  & details a {display:block;padding:12px;border-radius:5px;font-size:13px}
+  & :is(.reactor-rank,details a):hover {background:#ffffff0e}
+  & :is(dl,.reactor-rank,.reactor-actions) {border-top:var(--edge)}
+  & dd {font-weight:650}
+  & .reactor-dates {display:flex;justify-content:space-between;gap:12px;padding:14px var(--pad)}
+  & .reactor-dates>div+div {text-align:right}
+  & .reactor-dates dd {margin-top:3px}
+  & .reactor-stats {display:grid;grid-template-columns:1fr 1.2fr 1fr;text-align:center}
+  & .reactor-stats>div {display:flex;flex-direction:column-reverse;gap:2px;padding:9px 4px}
+  & .reactor-stats>div+div {border-left:var(--edge)}
+  & .reactor-stats dd {font-size:18px}
+  & .reactor-rank {display:flex;align-items:center;gap:12px;padding:13px var(--pad)}
+  & .reactor-rank>span {margin-left:auto;display:flex;gap:6px}
+  & .reactor-rank svg {display:block;width:30px;height:30px;flex:none}
+  & .reactor-rank span svg {width:26px;height:26px}
+  & .reactor-actions {display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:var(--pad);background:#ffffff06}
+  & .reactor-actions a {
+    position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;
+    background:#343a44;border-radius:var(--action-radius);font-size:14px;text-align:center;
+  }
+  & .reactor-actions a:last-child {background:var(--news-red,#ca1033);padding-inline:22px}
+  & .reactor-actions a:last-child svg {position:absolute;right:12px}
+  & .reactor-actions a:hover,& summary:hover {filter:brightness(1.2)}
+  @media(max-width:450px) {
+    font-size:13px;
+    & .reactor-identity {gap:9px}
+    & .reactor-rank>span>span:nth-last-child(n+4) {display:none}
+    & .reactor-actions a {font-size:13px;min-height:44px}
+    & .reactor-actions a:last-child {padding-inline:4px}
+    & .reactor-actions a:last-child svg {display:none}
+    & summary {padding:9px}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    &[open],&[open]::backdrop,& .reactor-card {animation:reactor-fade .16s ease-out}
+  }
+}
+@keyframes reactor-fade {from {opacity:0}}
