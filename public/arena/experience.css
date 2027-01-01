@@ -469,6 +469,9 @@ ol.results-log{list-style:none;margin:0;overflow:auto;overscroll-behavior:contai
 /* Reserve a separate strip below the art so even long GT ratings clear the face. */
 .shared-playmat .player-badge .character-avatar {width:74px;height:59px}
 .shared-playmat .player-badge .character-art {width:auto;height:calc(100% - 20px);left:50%;bottom:20px;transform:translateX(-50%)}
+/* Let the transparent padding on cutouts extend behind the tilted power strip. */
+.shared-playmat .player-badge .character-cutout .character-art {mask:none;overflow:visible}
+.shared-playmat .player-badge .character-cutout .player-avatar {transform:scale(1.2);transform-origin:center top}
 .shared-playmat .player-badge .character-avatar::before,
 .shared-playmat .player-badge .character-avatar::after {left:-3%;width:108%;bottom:13px}
 .character-power {

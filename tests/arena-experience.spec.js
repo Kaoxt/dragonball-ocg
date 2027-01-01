@@ -71,6 +71,11 @@ for(const width of [320,390,1440])test(`character HUD, card proportions and neut
   const bounds=await side.evaluate(el=>Object.fromEntries(['player-meta','player-identity','player-badge','mp-readout','character-avatar','badge-stats'].map(cls=>{const r=el.querySelector('.'+cls).getBoundingClientRect();return [cls,{x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height}]})));
   const b=bounds['player-badge'],r=bounds['mp-readout'];
   const art=await side.locator('.character-art').boundingBox(),power=await side.locator('.character-power strong').boundingBox();
+  const portrait=await portraitImage.boundingBox(),strip=await side.locator('.character-power').boundingBox();
+  expect(portrait.y).toBeCloseTo(art.y,0);
+  expect(portrait.y+portrait.height).toBeGreaterThanOrEqual(strip.y+4);
+  expect(portrait.width).toBeLessThanOrEqual(bounds['character-avatar'].right-bounds['character-avatar'].x);
+  await expect(side.locator('.character-art')).toHaveCSS('overflow','visible');
   expect(power.y).toBeGreaterThanOrEqual(art.y+art.height);
   expect(r.x).toBeGreaterThanOrEqual(b.x);expect(r.right).toBeLessThanOrEqual(b.right+1);
   expect(r.y).toBeGreaterThanOrEqual(b.y);expect(r.bottom).toBeLessThanOrEqual(b.bottom+1);
