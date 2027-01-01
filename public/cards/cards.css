@@ -84,11 +84,39 @@ body.database-page #card-detail[data-layout=landscape] .detail-layout {
 
 .database-page [hidden]{display:none!important}
 .cards-breadcrumbs{display:flex;gap:12px;align-items:center;margin:0 0 24px;font-size:14px;color:#b9aeb0}.cards-breadcrumbs a{color:#ff949d;text-decoration:none}.cards-breadcrumbs a:hover{text-decoration:underline}
-.cards-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:24px 0}
-.cards-pagination a,.cards-pagination span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #503338;border-radius:var(--action-radius);font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;color:#dfd6d8;background:#20151b}
-.cards-pagination a:hover{background:#302029;border-color:#c3243a}.cards-pagination a[aria-current="page"]{background:#a91e32;border-color:#cf344c;color:#fff}.cards-pagination a:focus-visible{outline:2px solid #ff949d;outline-offset:3px}.cards-pagination [aria-disabled]{opacity:.45}.cards-pagination .pagination-gap{min-width:12px;padding:0;border:0;background:transparent}
+.cards-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;row-gap:6px;margin:24px 0}
+/* Angle the frame only, keeping labels upright and the full link tappable. */
+#cards-page .cards-pagination :is(a,span[aria-disabled]){
+ display:inline-flex;align-items:center;justify-content:center;position:relative;isolation:isolate;
+ box-sizing:border-box;min-width:52px;min-height:44px;padding:8px 16px;border:0;border-radius:0;
+ font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;color:#dce2e7;background:none;
+}
+#cards-page .cards-pagination :is(a,span[aria-disabled])::before{
+ content:"";position:absolute;inset:0 4px;z-index:-1;pointer-events:none;transform:skewX(-13.5deg);
+ background:#1b2126;border:1px solid #39434b;border-radius:1px;
+}
+#cards-page .cards-pagination a:is(:hover,[aria-current=page]){color:white}
+#cards-page .cards-pagination a:hover::before{background:#373b43;border-color:#636872}
+#cards-page .cards-pagination a[aria-current=page]::before{background:#555b64;border-color:#858b94}
+#cards-page .cards-pagination a:focus-visible{outline:none}
+#cards-page .cards-pagination a:focus-visible::before{outline:2px solid white;outline-offset:1px}
+.cards-pagination [aria-disabled]{opacity:.45}
+.cards-pagination .pagination-gap{min-width:12px;text-align:center;font-size:13px}
+@media(forced-colors:active){
+ #cards-page .cards-pagination a[aria-current=page]::before{border:3px solid Highlight}
+}
 #card-browser{scroll-margin-top:20px}#results-count:focus{outline:none}#pagination-bottom{margin:36px 0 12px}
-@media(max-width:650px){.cards-pagination{gap:5px}.cards-pagination a,.cards-pagination span{min-width:36px;min-height:44px;padding:8px;font-size:12px}}
+@media(max-width:650px){
+ #cards-page .cards-pagination :is(a,span[aria-disabled]){min-width:min(44px,10.5vw);padding-inline:11px;font-size:12px}
+}
+@media(max-width:359px){
+ /* Use chevrons on the smallest phones while preserving the link labels. */
+ #cards-page .cards-pagination :is(a,span[aria-disabled]):is(:first-child,:last-child){font-size:0}
+ #cards-page .cards-pagination :is(:first-child,:last-child)::after{
+  content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(135deg)
+ }
+ #cards-page .cards-pagination :last-child::after{transform:rotate(-45deg)}
+}
 
 /* Same segmented control as the Rulebook's card-type chooser. */
 #card-finish-controls{width:min(100%,300px);margin:12px auto 0}

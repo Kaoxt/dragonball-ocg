@@ -86,8 +86,9 @@ body.deck-builder #deck-workspace {
   color: #c4cbd0; background: transparent;
 }
 .deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid):hover { background: #303940; }
+body.deck-builder #deck-workspace #deck-gallery :is(#gallery-grid,#gallery-list)[aria-pressed=true],
 .deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid)[aria-pressed=true] {
-  background: var(--action-neutral-fill); color: var(--action-neutral-ink);
+  background: #555b64; border-color: #858b94; color: #fff;
 }
 .deck-builder #deck-workspace :is(details, .deck-section) { padding: 12px 0; }
 .deck-builder #deck-workspace #deck-panel summary, .deck-builder #deck-panel .deck-section h2 {
@@ -257,7 +258,6 @@ body.deck-builder #card-preview .deck-action:disabled { opacity:0.6; cursor:not-
 .deck-builder #deck-sort { margin: 0; width: auto; }
 .deck-builder .gallery-view-toggle { display: flex; gap: 4px; }
 .deck-builder .gallery-view-toggle button { display: grid; place-items: center; width: 44px; padding: 8px; }
-body.deck-builder #deck-workspace #deck-gallery :is(#gallery-grid,#gallery-list)[aria-pressed=true] { background: var(--action-neutral-fill); border-color: var(--action-neutral-fill); color: var(--action-neutral-ink); }
 .deck-builder .gallery-heading { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 18px; }
 .deck-builder .gallery-heading h2 { margin: 0; font-size: 23px; }
 .deck-builder #gallery-count { color: #b8c0c6; font-size: 13px; }
