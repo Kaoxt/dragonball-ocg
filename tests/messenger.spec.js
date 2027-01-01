@@ -83,6 +83,12 @@ async function fitsScreen(page) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 }
 
+async function expectStripedConversation(page) {
+  for(const selector of ['.pm-top','.pm-overview','.pm-message']){
+    await expect(page.locator(selector)).toHaveCSS('background-image',/repeating-linear-gradient/);
+  }
+}
+
 const folderButton=page=>page.getByRole('button',{name:'Message folder',exact:true});
 async function chooseFolder(page,name){
   await folderButton(page).click();
@@ -98,6 +104,7 @@ test('phone conversation actions share the row evenly and center each icon with 
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [320,390,700]){
     await page.setViewportSize({width,height:844});
+    await expectStripedConversation(page);
     await expect(page.locator('.pm-list')).toBeHidden();
     const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
       const box=el.getBoundingClientRect(),icon=el.querySelector('svg path').getBoundingClientRect();
@@ -135,8 +142,9 @@ test('tablet conversations fill the inbox with Message List and Options above th
   await expect(back).toHaveCSS('background-color',forumRed);
   await expect(back.locator('svg')).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [768,800,959]){
+  for(const width of [701,768,800,959]){
     await page.setViewportSize({width,height:1100});
+    await expectStripedConversation(page);
     await expect(page.locator('.pm-sidebar')).toBeHidden();
     const top=await page.locator('.pm-top').boundingBox();
     for(const card of ['.pm-overview','.pm-message']){
@@ -161,6 +169,7 @@ test('tablet conversations fill the inbox with Message List and Options above th
   await expect(page).toHaveURL(/#messages\?sort=start$/);
   await expect(page.locator('.pm-reader')).toBeHidden();
   await expect(page.locator('.pm-list .pm-entry')).toBeVisible();
+  await expect(page.locator('.pm-list')).toHaveCSS('background-image',/repeating-linear-gradient/);
 });
 
 test('Inbox opens without a focus box and shows an underline for keyboard navigation',async({page})=>{
@@ -230,6 +239,8 @@ test('the two-pane inbox waits for a selection and keeps the active conversation
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [1280,1024,960]){
     await page.setViewportSize({width,height:900});
+    await expectStripedConversation(page);
+    await expect(page.locator('.pm-sidebar')).toHaveCSS('background-image',/repeating-linear-gradient/);
     await expect(list).toBeVisible();
     await expect(reader.locator('.pm-back')).toBeHidden();
     const sidebar=await list.boundingBox(),pane=await reader.boundingBox();

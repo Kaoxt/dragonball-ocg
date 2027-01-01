@@ -440,11 +440,11 @@ body:has(.pm-dialog[open]) {overflow:hidden}
   .forum-layout .forum-page:has(#messenger) {max-width:1350px;padding-inline:3%}
   #messenger {--pm-pad:20px}
   #messenger .pm-top {
-    padding:15px 28px;background:#171c21;border-radius:8px 8px 0 0;
+    padding:15px 28px;border-radius:8px 8px 0 0;
     border-color:var(--issue-line);
   }
   #messenger .pm-overview,#messenger .pm-message,#messenger .pm-reader .pm-pages {
-    background:#171c21;border:1px solid #ffffff0e;border-radius:7px;
+    border:1px solid #ffffff0e;border-radius:7px;
   }
   #messenger .pm-tools {display:flex;justify-content:space-between}
   #messenger .pm-tools .pm-back {
@@ -466,7 +466,7 @@ body:has(.pm-dialog[open]) {overflow:hidden}
     min-height:460px;background:#20262d;
   }
   #messenger .pm-sidebar {
-    min-width:0;background:#171c21;border-right:1px solid var(--issue-line);border-bottom-left-radius:8px;
+    min-width:0;background:var(--striped-panel);border-right:1px solid var(--issue-line);border-bottom-left-radius:8px;
   }
   #messenger .pm-list {background:none;border:0}
   #messenger .pm-toolbar {grid-template-columns:1fr 1fr 68px 64px;background:#1b2128}
