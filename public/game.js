@@ -1,5 +1,6 @@
+import {deckCopyLimit} from './decks/expanded-rules.js?v=20270101-crd';
 import {randomInt, shuffleLifeDeck} from './arena-shuffle.js?v=20261228-regional-deck';
-import {formats,gtRules,validateFormat} from './arena-formats.js?v=20261231-expanded-rules';
+import {formats,gtRules,validateFormat} from './arena-formats.js?v=20270101-crd';
 import {availableCards, cardCostReason, combatDefense} from './arena-availability.js?v=20261230-arena-reports';
 import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?v=20261230-arena-reports';
 import {alignmentOptions, deckAlignment, prepareStartingPersonality, firstPlayerRule, publicFirstPlayer} from './arena-setup-rules.js?v=20261231-expanded-rules';
@@ -8,10 +9,10 @@ import {validPortraitId} from './arena-portraits.js?v=20261228-avatars';
 import {cardRules,compileCard,arenaCatalog} from './card-rules.js?v=20261231-expanded-rules';
 import {nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20261231-ink';
 import {replaceField, personalityPur, activateTablePower, powerPlan, choose, cardOptions, takePowerChoice, resolvePowerChoice, publicPowerChoice, drainPowers, activeMastery, activeSensei, discardDestination, discardDrillsOnLevelChange, protectedDrills, beginGamePowers, phasePowerTriggers, endTurnPowers, prepareAttackPowers, afterAttackPowers, afterDefensePowers, recordBanishedDamage, controlledPersonality, tableAttackRestrictions, advanceAttackPhase, afterRejuvenation, advanceWithDiscard, canAdvanceWithDiscard, validateTablePlay, moveEffectOptions, afterManualMovement, enqueuePower, moveForPower, note} from './table-powers.js?v=20261231-ink';
-import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20261230-arena-reports';
+import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20270101-crd';
 import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261230-arena-reports';
 import {gtBackers} from './cards/gt-backers.js';
-import { assertDeckEligible, assertPersonalityCharacters, expandedCopyLimit, requiresFusion } from './decks/eligibility.js?v=20261231-expanded-rules';
+import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20270101-crd';
 import { powerChart } from './personality-power.js';
 import {personalityMetadata, personalityCharacter, currentPersonalityStack} from './cards/personality-identity.js';
 const catalogById = new Map(arenaCatalog.map(c => [c.id, c]));
@@ -68,7 +69,7 @@ export function parseDeck(input, {backers = gtBackers, format = input?.format} =
   const warnings = [];
   if (total < 50 || total > max) warnings.push(`Deck size ${total}: Score generally uses 50–${max} including starting cards; verify your format.`);
   const counts = Object.create(null); for (const c of cards) counts[c.id] = (counts[c.id] || 0) + 1;
-  for (const [id,n] of Object.entries(counts)) if (n > (expandedCopyLimit(catalogById.get(id), personalities[0], format) ?? 3)) warnings.push(`${id}: ${n} copies; check Named-card and card-text exceptions.`);
+  for (const [id,n] of Object.entries(counts)) if (n > (deckCopyLimit(catalogById.get(id), personalities[0], format) ?? 3)) warnings.push(`${id}: ${n} copies; check Named-card and card-text exceptions.`);
   const avatarId = validPortraitId(personalities[0], input.avatarId);
   return { advancement, avatarId, alignment:deckAlignment({personalities},input.alignment), personalities, cards, mastery, sensei, senseiDeck, tokui, warnings, backer:backing?{id:backing.id,name:backing.name,image:backing.image}:null };
 }

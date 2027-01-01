@@ -1,9 +1,9 @@
 import {createBackerSystem} from '../cards/gt-backers.js';
 import {isPersonality} from '../cards/card-types.js';
 import {validPortraitId} from '../arena-portraits.js?v=20261228-avatars';
-import {assertDeckEligible} from './eligibility.js';
-import {createDeck, snapshot} from './store.js?v=20261231-folders';
-import {assertBuilderFormat,isDeckFormat} from './format.js?v=20261231-folders';
+import {assertDeckEligible} from './eligibility.js?v=20270101-crd';
+import {createDeck, snapshot} from './store.js?v=20270101-crd';
+import {assertBuilderFormat,isDeckFormat} from './format.js?v=20270101-crd';
 import {codeCardIds} from './code-card-ids.js';
 const compactIds=new Map(codeCardIds.map((id,index)=>[id,index]));
 

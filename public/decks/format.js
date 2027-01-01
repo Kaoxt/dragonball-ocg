@@ -1,5 +1,5 @@
-import {expandedDeckError} from './expanded-rules.js';
-import {formatError, formatPoolError} from '../arena-formats.js?v=20261231-expanded-rules';
+import {deckLimitError, formatBanReason} from './expanded-rules.js?v=20270101-crd';
+import {formatError, formatPoolError} from '../arena-formats.js?v=20270101-crd';
 import {deckFormatLabels} from './format-labels.js';
 
 export const isDeckFormat = value => typeof value === 'string' && Object.hasOwn(deckFormatLabels, value);
@@ -17,15 +17,15 @@ export function builderCards(catalog, deck) {
 }
 
 export function builderFormatError(card, deck) {
-  return isDeckFormat(deck.format) ? formatError(card, deck.format) : '';
+  return isDeckFormat(deck.format) ? formatError(card, deck.format) : formatBanReason(card);
 }
 
 // Check a draft (including the Backer) without requiring a complete deck.
 export function assertBuilderFormat(deck, previous) {
+  const violation = deckLimitError(deck,deck.format,undefined,previous);
+  if (violation) throw new Error(violation);
   if (!isDeckFormat(deck.format)) return;
   if (deck.format === 'z' && deck.advancement === 'discard') throw new Error('Focused Z requires anger advancement.');
-  const expanded = expandedDeckError(deck,deck.format,undefined,previous);
-  if (expanded) throw new Error(expanded);
   for (const card of deckCards(deck)) {
     const reason = formatPoolError(card, deck.format);
     if (reason) throw new Error(reason);

@@ -4,7 +4,10 @@ import {readFileSync} from 'node:fs';
 import {catalog} from '../public/cards/catalog.js';
 import {formatError,validateFormat} from '../public/arena-formats.js';
 import {addCard,createDeck} from '../public/decks/store.js';
-import {parseDeck} from '../public/game.js';
+import {deckAdditionError} from '../public/decks/eligibility.js';
+import {assertBuilderFormat,builderCards} from '../public/decks/format.js';
+import {encodeDeck,decodeDeck} from '../public/decks/deck-code.js';
+import {act,addPlayer,newGame,parseDeck} from '../public/game.js';
 import {cardRules} from '../public/card-rules.js';
 import {attackPower,cardPlayPlan} from '../public/card-play.js';
 import {gtPracticeDeck,playtestDeck} from '../public/practice-deck.js';
@@ -127,7 +130,7 @@ test('Instant Teleportation Drill allows three across both Expanded piles and on
 test('Expanded bans do not disqualify otherwise legal Z or GT Focused printings',()=>{
   for(const [format,printing,fixture] of [
     ['z',card('saiyan-242-dream-machine-battle'),playtestDeck()],
-    ['gt',card('super-17-op31-super-dragon-fist'),gtPracticeDeck()]
+    ['gt',card('shadow-dragon-op41-what-the-heck'),gtPracticeDeck()]
   ]){
     assert.equal(formatError(printing,format),'');
     addCard(createDeck(format),printing,'cards');
@@ -154,4 +157,75 @@ test('the remaining tournament annotations are absent and play uses the Expanded
   assert.equal(attackPower(cage,'hand').damage,'16 life cards');
   assert.equal(cardPlayPlan(cage).afterUse,'removed');
   assert.throws(()=>addCard(deck,cage,'senseiDeck'),limit);
+});
+
+test('Super Dragon Fist is banned site-wide, even in old untagged lists and rooms',async()=>{
+  const fist=card('super-17-op31-super-dragon-fist');
+  const banned=/Super Dragon Fist.*banned/i;
+  assert.equal(cardPlayPlan(fist),null);
+  assert.equal(attackPower(fist,'hand'),null);
+  for(const format of ['expanded','gt','z',undefined]){
+    const draft=createDeck(format);
+    assert.deepEqual(builderCards([fist],draft),[]);
+    if(format)assert.match(formatError(stale(fist),format),banned);
+    const game=newGame(format);
+    const fixture=format==='gt'?gtPracticeDeck():playtestDeck();
+    for(const [seat,pile] of ['cards','senseiDeck'].entries()){
+      addPlayer(game,String(seat),'Player');
+      const saved={...draft,[pile]:[stale(fist)]};
+      assert.throws(()=>addCard(draft,fist,pile),banned);
+      assert.throws(()=>assertBuilderFormat(saved),banned);
+      await assert.rejects(decodeDeck(await encodeDeck(saved),catalog),banned);
+      const deck={...fixture,[pile]:[...(fixture[pile]||[]),stale(fist)]};
+      assert.throws(()=>act(game,seat,{type:'load',deck}),banned);
+      assert.equal(game.players[seat].loaded,false);
+    }
+  }
+});
+
+// Additional limits from the card errata in v11.24.04, pp. 22–43. These
+// titles are independent of the restricted list on p. 2 and in Appendix II.
+test('card-specific limits apply in the builder, saved imports and Arena',()=>{
+  const limits=[
+    [1,'Releasing the Sword'],[1,'Vile Energy'],[2,'Caught Off Guard Drill'],
+    [1,'Fatherly Advice'],[1,'Frieza is Ready'],[1,"Don't You Just Hate That"],
+    [1,'Vegeta Scans The City'],[1,'Orange Leg Drill'],[1,'Captain Ginyu Reversal Drill'],
+    [1,'Power'],[1,"Mommy's Coming Dear"],[1,"It's Just Not Worth It!"],
+    [2,"Goku's Physical Attack"],[1,'Orange Lifting Drill'],[1,'Eyes of the Dragon'],
+    [1,"King Kai's Calming"],[1,"Roshi's Calming"]
+  ];
+  for(const [max,title] of limits){
+    const prints=catalog.filter(c=>key(c.name)===key(title));
+    assert.ok(prints.length,title);
+    for(const printing of prints){
+      const deck=createDeck('expanded');
+      deck.personalities=base.personalities;
+      for(let n=0;n<max;n++)addCard(deck,printing,n?'cards':'senseiDeck');
+      assert.doesNotThrow(()=>assertBuilderFormat(deck),title);
+      for(const other of prints)assert.throws(()=>addCard(deck,other,'cards'),limit,title);
+      const over={...deck,senseiDeck:[{...stale(printing),qty:max+1}]};
+      assert.throws(()=>assertBuilderFormat(over),limit,title);
+      assert.throws(()=>parseDeck({...base,format:'expanded',senseiDeck:over.senseiDeck}),limit,title);
+      const pile=Array(max).fill(stale(printing));
+      validateFormat({...parsed,senseiDeck:pile},'expanded');
+      assert.throws(()=>validateFormat({...parsed,senseiDeck:[...pile,printing]},'expanded'),limit,title);
+    }
+  }
+});
+
+test('Expanded Ally levels are fixed by Appendix II regardless of the length of the MP stack',()=>{
+  const two=card('saiyan-168-krillin'),three=card('saiyan-169-krillin');
+  const mpDeck=createDeck('expanded');
+  assert.equal(deckAdditionError(three,'auto','',mpDeck),'');
+  addCard(mpDeck,three);
+  assert.equal(mpDeck.personalities[2].id,three.id);
+  for(const pile of ['cards','senseiDeck']){
+    const deck=createDeck('expanded');
+    addCard(deck,two,pile);
+    assert.throws(()=>addCard(deck,three,pile),/level 2 Ally/);
+    assert.throws(()=>assertBuilderFormat({...deck,[pile]:[stale(three)]}),/level 2 Ally/);
+    const withAlly=c=>({...parsed,[pile]:[...(parsed[pile]||[]),stale(c)]});
+    validateFormat(withAlly(two),'expanded');
+    assert.throws(()=>validateFormat(withAlly(three),'expanded'),/level 2 Ally/);
+  }
 });

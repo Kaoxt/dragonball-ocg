@@ -114,6 +114,9 @@ test('Expanded CRD opens all 89 PDF pages in the browser and also offers the sam
   await field.press('Enter');
   await page.getByLabel('Next page').click();
   await expect(page.locator('[data-page="21"] canvas')).toBeVisible();
+  await page.getByLabel('Jump to section').selectOption({label:'Compare formats'});
+  await expect(field).toHaveValue('37');
+  await expect(page.locator('[data-page="37"] canvas')).toBeVisible();
   await page.setViewportSize({width:360,height:800});
   await page.getByLabel('Jump to section').selectOption('89');
   await expect(field).toHaveValue('89');
@@ -146,6 +149,29 @@ test('Expanded PDF toolbar centers page controls and keeps section and zoom cont
     expect(layout.fit).toBeGreaterThan(0);
     if(width>740)expect(Math.abs(layout.center)).toBeLessThan(1);
   }
+});
+
+test('CRD compares the three Arena formats on phones and desktop',async({page})=>{
+  await page.route('**/assets/cards/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
+  await page.goto('/rulebook/#deck-building');
+  await page.locator('#deck-building').getByRole('link',{name:'Compare formats'}).click();
+  await expect(page).toHaveURL(/\/rulebook\/expanded\/#compare-formats$/);
+  const entry=page.locator('#compare-formats');
+  await expect(entry).toBeInViewport();
+  await expect(entry.locator('thead th')).toHaveText(['Rule','Expanded','Focused Z','Focused GT']);
+  const row=label=>entry.locator('tbody tr').filter({hasText:label}).locator('td');
+  await expect(row('End of turn')).toHaveText(['Keep up to 2 cards','Keep up to 1 card','Keep up to 2 cards']);
+  await expect(row('Ally levels')).toHaveText(['Levels 1–2','At least 2 levels below your highest MP level','Levels 1–2']);
+  await expect(entry).toContainText('bans Super Dragon Fist in all three formats');
+  for(const width of [320,390,800,900,1280]){
+    await page.setViewportSize({width,height:840});
+    expect(await entry.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.locator('#rule-search').fill('Focused GT draw');
+  await expect(entry).toBeVisible();
+  await page.locator('#rule-search').fill('OP34');
+  await expect(entry).toBeHidden();
+  await expect(page.locator('#super-android-17s-ki-intensity-gt-op-promo-op34')).toBeVisible();
 });
 
 test('Expanded CRD shows current deck limits and supports rulebook searches',async({page})=>{

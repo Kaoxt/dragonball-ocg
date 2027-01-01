@@ -60,6 +60,30 @@ body.rulebook-page .manual.crd-reader .chapter .crd-initial {font-size:28px;bord
 .crd-reader .crd-alpha a:hover {background:var(--news-red)}
 .crd-reader .chapter .crd-cardlist:is(ul) {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:0}
 body.rulebook-page .manual.crd-reader .chapter ul.crd-cardlist li {margin:0;padding:8px 10px;border-bottom:1px solid #ffffff18}
+#compare-formats {container-type:inline-size}
+.crd-formats {width:100%;margin:16px 0 20px;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.5}
+.crd-formats :is(th,td) {padding:12px 14px;text-align:left;vertical-align:top;border:1px solid #41434a;overflow-wrap:normal}
+.crd-formats thead th {color:#fff;background:#34373e;font-weight:700}
+.crd-formats tbody th {color:#fff;background:#1d2026;font-weight:600}
+.crd-formats td {background:#111418a8;color:#dee0e4}
+body.rulebook-page .manual.crd-reader .chapter #compare-formats .crd-source {
+  margin-top:16px;padding-top:14px;border-top:1px solid #ffffff21;color:#c3c7cc;font-size:14px;
+}
+/* On narrow screens each rule gets three labeled lines, in the same order as the columns. */
+@container (max-width:620px) {
+  .crd-formats,.crd-formats :is(tbody,tr,tbody th) {display:block}
+  .crd-formats thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .crd-formats tbody {border:1px solid #41434a}
+  .crd-formats :is(th,td) {border:0;border-bottom:1px solid #41434a;padding:9px 11px;font-size:14px}
+  .crd-formats tbody th {background:#34373e}
+  .crd-formats td {display:grid;grid-template-columns:6.25em 1fr;gap:10px}
+  .crd-formats td::before {content:attr(data-format);color:#fff;font-weight:600}
+  .crd-formats tr:last-child td:last-child {border:0}
+}
+@media print {
+  .crd-formats tr {break-inside:avoid}
+  .crd-formats :is(th,td) {color:black!important;background:white!important}
+}
 .crd-matrix {max-width:100%;overflow-x:auto;margin:20px 0}
 .crd-matrix table {width:100%;border-collapse:collapse;white-space:nowrap;color:#f5f5f5}
 .crd-matrix :is(th,td,caption) {padding:9px;text-align:center;border:1px solid #48494b}

@@ -888,6 +888,30 @@ test('Z Focused deck respects an explicit Expanded override until leaving the ma
   await expect(format).toHaveValue('z');
 });
 
+test('Playtest parses saved and imported decks under the selected format for both seats',async({page})=>{
+  const {playtestDeck}=await import('../public/practice-deck.js');
+  const deck={...playtestDeck(),id:'mine',name:'Goku',format:'expanded',senseiDeck:[]};
+  // Red Whiplash is restricted to one in Expanded, but not in Z Focused.
+  deck.cards.push({id:'fusion-118-red-whiplash',qty:2});
+  await page.route('**/api/decks',r=>r.fulfill({json:{data:{decks:[deck]}}}));
+  await page.goto('/arena/');
+  await page.locator('#open-practice').click();
+  const own=page.locator('#lobby-deck'),cpu=page.locator('#computer-deck');
+  await own.selectOption('mine');
+  await cpu.selectOption('mine');
+  await expect(page.locator('#lobby-deck-status')).toContainText('Red Whiplash');
+  await expect(page.locator('#computer-deck-status')).toContainText('Red Whiplash');
+  await page.selectOption('#arena-format','z');
+  await expect(own).not.toHaveAttribute('aria-invalid','true');
+  await expect(cpu).not.toHaveAttribute('aria-invalid','true');
+  await own.selectOption('@import');
+  await page.locator('#deck-text').fill(JSON.stringify(deck));
+  await page.locator('#submit-deck').click();
+  await expect(own).toHaveValue('@imported');
+  await page.locator('#practice').click();
+  await expect(page.locator('#setup-bar .setup-format')).toHaveText('Z Focused');
+});
+
 test('Playtest loads two independent My Decks and keeps the computer deck through refresh',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});

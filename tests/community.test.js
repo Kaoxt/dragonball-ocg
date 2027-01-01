@@ -3565,7 +3565,11 @@ test('Expanded account saves enforce the CRD and allow older decks to be repaire
  const fist={id:'super-17-op31-super-dragon-fist',name:'Old printing'};
  const drill={id:'lost-episodes-p6-instant-teleportation-drill',name:'Old printing'};
  const banned={...deck,format:'expanded',cards:[fist]};
- assert.match((await save([banned],[])).error,/Super Dragon Fist.*banned/);
+ for(const format of ['expanded','gt','z',undefined]){
+  assert.match((await save([{...banned,format}],[])).error,/Super Dragon Fist.*banned/);
+ }
+ const sword={id:'irwin-toys-ir20-releasing-the-sword',name:'Old printing'};
+ assert.match((await save([{...banned,cards:[sword],senseiDeck:[sword]}],[])).error,/Releasing the Sword.*limited/);
  const allowed={...deck,id:'new',format:'expanded',cards:[{...drill,qty:2}],senseiDeck:[drill]};
  assert.equal((await save([allowed],[])).status,200);
  assert.match((await save([{...allowed,senseiDeck:[drill,drill]}],[])).error,/limited to 3/);

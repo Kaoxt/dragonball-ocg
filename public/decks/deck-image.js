@@ -1,6 +1,6 @@
-import {encodeDeck,decodeDeck} from './deck-code.js?v=20261231-folders';
-import {count,deckSize} from './store.js?v=20261231-folders';
-import {deckFormatLabel,isDeckFormat} from './format.js?v=20261231-folders';
+import {encodeDeck,decodeDeck} from './deck-code.js?v=20270101-crd';
+import {count,deckSize} from './store.js?v=20270101-crd';
+import {deckFormatLabel,isDeckFormat} from './format.js?v=20270101-crd';
 
 const $=id=>document.getElementById(id);
 function drawDragonBall(ctx,x,y,r){

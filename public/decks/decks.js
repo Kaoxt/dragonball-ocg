@@ -6,16 +6,17 @@ import {cardViewImage,isLandscapeCard,thumbnailLayout} from '../cards/card-view.
 import {gtBackers} from '../cards/gt-backers.js';
 import {cardTypeLabel} from '../cards/card-types.js';
 import {personalityStackError, samePersonalityCharacter} from '../cards/personality-identity.js';
-import {expandedRuling, deckAdditionError, hiTechAllies, isHiTechPersonality, startsInSenseiDeck, assertDeckEligible, assertTokuiRestrictions} from './eligibility.js';
+import {expandedRuling, deckAdditionError, hiTechAllies, isHiTechPersonality, startsInSenseiDeck, assertDeckEligible, assertTokuiRestrictions} from './eligibility.js?v=20270101-crd';
 import {openCardPreview} from './card-preview.js?v=20261226-landscape';
-import {setupDeckImages} from './deck-image.js?v=20261231-folders';
+import {setupDeckImages} from './deck-image.js?v=20270101-crd';
 import {catalog} from '../cards/catalog.js';
 import {sortedDecks} from './gallery.js?v=20261228-avatars';
-import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from './format.js?v=20261231-expanded-rules';
+import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from './format.js?v=20270101-crd';
 import {deckAvatars} from './avatars.js?v=20261228-avatars';
 import {portrait,portraitCover} from './presentation.js?v=20261231-deck-views';
-import {parseDeck} from '../game.js?v=20261231-expanded-rules';
-import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20261231-expanded-rules';
+import {validateFormat} from '../arena-formats.js?v=20270101-crd';
+import {parseDeck} from '../game.js?v=20270101-crd';
+import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20270101-crd';
 import {backerOptions, moveToBacker} from './backer-options.js?v=20261231-folders';
 const catalogById = new Map(catalog.map(card => [card.id, card]));
 const $ = id => document.getElementById(id);
@@ -413,8 +414,14 @@ function renderDeck(){
  const last=deck.personalities.findLastIndex(Boolean);
  if(last<2||deck.personalities.slice(0,last+1).some(c=>!c))checks.push('Choose consecutive Main Personality levels starting at level 1 (at least three).');
  if(deck.personalities.some((c,i)=>c?.level&&c.level!==i+1))checks.push('One or more personalities are in the wrong level slot.');
- if(!checks.length){try{checks.push(...parseDeck(exportDeck(deck)).warnings);}catch(e){checks.push(e.message);}}
- else{if(!deck.cards.length)checks.push('Add cards to your Life Deck.');if(deck.senseiDeck.length&&!deck.sensei)checks.push('Choose a Sensei for your Sensei Deck.');}
+ try{assertBuilderFormat(deck);}catch(e){checks.push(e.message);}
+ if(!checks.length){
+  try{
+   const parsed=parseDeck(exportDeck(deck));
+   if(isDeckFormat(deck.format))validateFormat(parsed,deck.format);
+   else checks.push(...parsed.warnings);
+  }catch(e){checks.push(e.message);}
+ }else{if(!deck.cards.length)checks.push('Add cards to your Life Deck.');if(deck.senseiDeck.length&&!deck.sensei)checks.push('Choose a Sensei for your Sensei Deck.');}
  $('checks-summary').textContent=`Deck checks${checks.length?' · '+checks.length+' to review':''}`;
  $('checks').replaceChildren(...(checks.length?checks:['Basic tabletop checks passed. Review card-specific restrictions.']).map(t=>node('li',t)));
 }

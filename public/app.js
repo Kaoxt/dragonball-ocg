@@ -12,15 +12,15 @@ import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
 import {setupTablePowerChoices} from './arena-powers.js?v=20261231-ink';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
-import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20261231-folders';
-import {formats, gtRules, validateFormat} from './arena-formats.js?v=20261231-expanded-rules';
+import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20270101-crd';
+import {formats, gtRules, validateFormat} from './arena-formats.js?v=20270101-crd';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
-import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20261230-arena-reports';
+import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20270101-crd';
 import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261230-arena-reports';
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261231-ink';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-crd';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
@@ -290,7 +290,8 @@ async function join(create, listing = null, joinButton = null) {
   try {
     chosen = listing && sample ? demo(format) : selectedLobbyDeck();
     if(!chosen)throw Error('Choose your deck in the lobby first.');
-    if(create || listing)validateFormat(parseDeck(chosen),format);
+    // A private invite's format is unknown until we join. Its room checks the load.
+    if(create || listing)validateLobbyDeck(chosen,format);
   } catch (e) { return toast(e.message); }
   const name = $('name').value.trim() || 'Player'; localStorage.setItem('score-name', name);
   let path = '/api/rooms', code;
@@ -1319,17 +1320,16 @@ async function savedArenaDecks() {
     throw error;
   }
 }
-function validatedDeck(deck) {
-  parseDeck(deck);
-  return deck;
+function validateLobbyDeck(deck,format) {
+  validateFormat(parseDeck(deck,{format}),format);
 }
 function selectedLobbyDeck() {
   const key=$('lobby-deck').value;
   if(!key)return null;
-  if(key==='@practice')return validatedDeck({name:'Practice Deck',...demo()});
+  if(key==='@practice')return {name:'Practice Deck',...demo()};
   if(key==='@imported') {
     if(!lobbyDeck)throw Error('Import your deck again before starting.');
-    return validatedDeck(lobbyDeck);
+    return lobbyDeck;
   }
   return savedLobbyDeck(key);
 }
@@ -1338,14 +1338,14 @@ function savedLobbyDeck(key) {
   if(!deck)throw Error('Choose a saved deck again.');
   const last=deck.personalities.findLastIndex(Boolean);
   if(last<2||deck.personalities.slice(0,last+1).some(c=>!c))throw Error('Complete consecutive Main Personality levels in the deck builder first.');
-  return validatedDeck(exportDeck(deck));
+  return exportDeck(deck);
 }
 function selectedComputerDeck() {
   const select=$('computer-deck'), hint=$('computer-deck-status');
   try {
     const useDefault=select.value==='@practice';
     const deck=useDefault ? (lobbyFormat()==='gt'?gtPracticeDeck(true):playtestDeck(true)) : savedLobbyDeck(select.value);
-    validateFormat(parseDeck(deck),lobbyFormat());
+    validateLobbyDeck(deck,lobbyFormat());
     select.removeAttribute('aria-invalid');
     if (useDefault) {
       hint.textContent=lobbyDecks.length ? 'Choose a deck from My Decks to play against.' : 'Save a deck in Deck Builder to play against it here.';
@@ -1409,7 +1409,7 @@ function renderLobbyDecks() {
   if(!chosenDeckId && lobbyDecks.length) {
     const latest=lobbyDecks[0];
     try {
-      validateFormat(parseDeck(savedLobbyDeck(latest.id)),formatForDeck(latest));
+      validateLobbyDeck(savedLobbyDeck(latest.id),formatForDeck(latest));
       chosenDeckId=latest.id;
     } catch { /* Leave unfinished or incompatible decks available for manual selection. */ }
   }
@@ -1431,7 +1431,7 @@ async function refreshLobbyDecks() {
 function validateLobbySelection() {
   try {
     const deck=selectedLobbyDeck();
-    if(deck) validateFormat(parseDeck(deck),lobbyFormat());
+    if(deck) validateLobbyDeck(deck,lobbyFormat());
     $('lobby-deck').removeAttribute('aria-invalid');
     $('lobby-deck-status').textContent='';
   } catch(e) { $('lobby-deck').setAttribute('aria-invalid','true'); $('lobby-deck-status').textContent=e.message; }
@@ -1483,7 +1483,7 @@ $('deck-form').onsubmit = e => {
   e.preventDefault(); try {
     const deck = deckInput();
     // Validate locally too so errors stay next to the editor.
-    validatedDeck(deck);
+    parseDeck(deck,{format:editingLobbyDeck ? formatForDeck(deck) : game?.format});
     if(editingLobbyDeck) {
       lobbyDeck=deck;
       chosenDeckId='@imported';
