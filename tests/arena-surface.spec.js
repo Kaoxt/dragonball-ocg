@@ -921,7 +921,7 @@ async function openFocusedPlaytest(page) {
   const other={...gtPracticeDeck(),id:'other',name:'Trunks',format:'gt',senseiDeck:[],updatedAt:'2026-01-01'};
   await page.route('**/api/decks',r=>r.fulfill({json:{data:{active:'mine',decks:[other,mine]}}}));
   await page.goto('/arena/');
-  const deck=page.getByRole('combobox',{name:'Your deck',exact:true});
+  const deck=page.getByRole('combobox',{name:'Change Deck',exact:true});
   await expect(deck).toHaveValue('mine');
   await page.locator('#open-practice').click();
   const format=page.getByRole('combobox',{name:'Rules format',exact:true});
