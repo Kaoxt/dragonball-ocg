@@ -23,10 +23,26 @@ for (const [seat, width, reduced] of [[0, 1440, false], [1, 390, true]]) {
     const board = page.locator('.shared-playmat');
     const layer = board.locator('.turn-playmat');
     await expect(board).toHaveAttribute('data-playmat', mats[seat]);
+    const center = () => board.locator('.player-field.opponent').evaluate(field => {
+      const style = getComputedStyle(field, '::after');
+      return {image:style.backgroundImage, visibility:style.visibility};
+    });
+    const original = await center();
+    expect(original.visibility).toBe('visible');
+    expect(original.image).toContain('dragon-ball-online-logo.webp');
+    expect(original.image).not.toContain('center-line.svg');
     await expect(layer).toHaveCSS('pointer-events','none');
     await expect(layer).not.toHaveAttribute('data-sweeping', /.+/);
     await layer.evaluate(el => {
       window.starts = [];
+      window.centerOnTurn = [];
+      const title = document.getElementById('arena-phase-notice');
+      new MutationObserver(() => {
+        if (!title.hidden && title.dataset.phase === 'Turn') {
+          const field = document.querySelector('#board .player-field.opponent');
+          window.centerOnTurn.push(getComputedStyle(field, '::after').visibility);
+        }
+      }).observe(title, {attributes:true, attributeFilter:['hidden']});
       new MutationObserver(() => {
         if (el.dataset.sweeping) window.starts.push(el.dataset.sweeping);
       }).observe(el, {attributes:true, attributeFilter:['data-sweeping']});
@@ -37,8 +53,10 @@ for (const [seat, width, reduced] of [[0, 1440, false], [1, 390, true]]) {
     await expect(board).toHaveAttribute('data-playmat', mats[1-seat]);
     await expect(layer).not.toHaveAttribute('data-sweeping', /.+/);
     expect(await page.evaluate(() => window.starts)).toEqual(reduced ? [] : ['opponent']);
+    expect(await page.evaluate(() => window.centerOnTurn)).toEqual(['hidden']);
     await page.locator('#switch-seat').evaluate(button => button.click());
     await expect(board).toHaveAttribute('data-playmat', mats[1-seat]);
+    expect(await center()).toEqual(original);
     await expect(board.locator('canvas')).toHaveCount(1);
   });
 }

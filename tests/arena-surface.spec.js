@@ -538,11 +538,13 @@ test('phase and combat banners share one size and stay centered on the field div
         return {cx:x+width/2,cy:y+height/2,width,height};
       };
       const seam=measure(document.querySelector('.mat-controls'));
+      const emblem=()=>getComputedStyle(document.querySelector('#board .player-field.opponent'),'::after');
+      const classic=emblem().backgroundImage;
       const banners=[];
       const capture=()=>{
         const notice=document.querySelector(':is(#arena-phase-notice,#arena-combat-notice):not([hidden])');
         const title=notice.querySelector('strong');
-        banners.push({art:measure(notice.querySelector('svg,.combat-notice-stamp')),
+        banners.push({center:emblem().visibility,art:measure(notice.querySelector('svg,.combat-notice-stamp')),
           title:measure(title),font:getComputedStyle(title).fontSize});
       };
       sync({});
@@ -556,10 +558,15 @@ test('phase and combat banners share one size and stay centered on the field div
         pendingAttack:{uid:'energy',owner:0,from:'hand',label:'Energy attack',name:'A long attack name that wraps on narrow screens'}});
       if (!document.getElementById('arena-combat-notice').hidden) throw Error('An attack must go straight to its card');
       notices.reset();
+      if (!classic.includes('center-line.svg') || !classic.includes('dragon-ball-online-logo.webp') ||
+          emblem().visibility!=='visible' || emblem().backgroundImage!==classic) {
+        throw Error('The Classic divider and center logo should return after an announcement');
+      }
       return {seam,banners};
     });
     expect(banners[0].art.width).toBeGreaterThan(0);
-    for(const {art,title,font} of banners){
+    for(const {art,title,font,center} of banners){
+      expect(center).toBe('hidden');
       for(const box of [art,title]){
         expect(Math.abs(box.cx-seam.cx)).toBeLessThan(1);
         expect(Math.abs(box.cy-seam.cy)).toBeLessThan(1);
