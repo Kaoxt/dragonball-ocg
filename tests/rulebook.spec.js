@@ -162,7 +162,9 @@ test('CRD compares the three Arena formats on phones and desktop',async({page})=
   const row=label=>entry.locator('tbody tr').filter({hasText:label}).locator('td');
   await expect(row('End of turn')).toHaveText(['Keep up to 2 cards','Keep up to 1 card','Keep up to 2 cards']);
   await expect(row('Ally levels')).toHaveText(['Levels 1–2','At least 2 levels below your highest MP level','Levels 1–2']);
-  await expect(entry).toContainText('bans Super Dragon Fist in all three formats');
+  await expect(entry).toContainText('Super Dragon Fist is banned in Expanded.');
+  await expect(entry).toContainText('Focused GT allows one copy across both decks.');
+  await expect(entry).toContainText('Focused Z excludes it because it’s a GT card.');
   for(const width of [320,390,800,900,1280]){
     await page.setViewportSize({width,height:840});
     expect(await entry.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth)).toBe(true);

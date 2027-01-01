@@ -125,11 +125,8 @@ test('Score registration preserves printed restrictions, personality charts and 
   const deck = createDeck();
   for (const card of newCards) {
     if (card.id === 'super-17-op31-super-dragon-fist') {
-      // Keep the historical code registered, but reject playing or importing it.
-      assert.equal(cardPlayPlan(card), null);
-      assert.throws(() => addCard(deck, card, 'cards'), /banned/);
-      await assert.rejects(decodeDeck(await encodeDeck({...deck,cards:[card]}),catalog), /banned/);
-      continue;
+      const expanded = {...createDeck('expanded'),cards:[card]};
+      await assert.rejects(decodeDeck(await encodeDeck(expanded),catalog), /banned in Expanded/);
     }
     assert.ok(cardPlayPlan(card), card.id);
     addCard(deck, card, 'cards');
@@ -147,5 +144,5 @@ test('Score registration preserves printed restrictions, personality charts and 
   assert.deepEqual(newCards.filter(c => c.bannedIn?.includes('Expanded Tournaments')).map(c => c.number), ['L2-5','OP31']);
   assert.deepEqual(newCards.filter(c => c.permittedFormats?.includes('Expanded')).map(c => c.number), ['OP32','OP33','OP34','OP35']);
   const decoded = await decodeDeck(await encodeDeck(deck), catalog);
-  assert.deepEqual(decoded.cards.map(c => c.id), ids.filter(id => id !== 'super-17-op31-super-dragon-fist'));
+  assert.deepEqual(decoded.cards.map(c => c.id), ids);
 });

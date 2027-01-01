@@ -159,26 +159,38 @@ test('the remaining tournament annotations are absent and play uses the Expanded
   assert.throws(()=>addCard(deck,cage,'senseiDeck'),limit);
 });
 
-test('Super Dragon Fist is banned site-wide, even in old untagged lists and rooms',async()=>{
+test('Super Dragon Fist is banned in Expanded, excluded from Z and limited to one in GT',async()=>{
   const fist=card('super-17-op31-super-dragon-fist');
-  const banned=/Super Dragon Fist.*banned/i;
-  assert.equal(cardPlayPlan(fist),null);
-  assert.equal(attackPower(fist,'hand'),null);
-  for(const format of ['expanded','gt','z',undefined]){
-    const draft=createDeck(format);
-    assert.deepEqual(builderCards([fist],draft),[]);
-    if(format)assert.match(formatError(stale(fist),format),banned);
+  assert.ok(cardPlayPlan(fist));
+  assert.equal(attackPower(fist,'hand').type,'physical');
+  for(const [format,error] of [['expanded',/banned in Expanded/],['z',/not eligible for Z Focused/],['gt',null]]){
     const game=newGame(format);
-    const fixture=format==='gt'?gtPracticeDeck():playtestDeck();
+    const fixture=format==='gt'?{...gtPracticeDeck(),sensei:card('shadow-dragon-191-giru-sensei')}:playtestDeck();
     for(const [seat,pile] of ['cards','senseiDeck'].entries()){
       addPlayer(game,String(seat),'Player');
+      const draft=createDeck(format);
       const saved={...draft,[pile]:[stale(fist)]};
-      assert.throws(()=>addCard(draft,fist,pile),banned);
-      assert.throws(()=>assertBuilderFormat(saved),banned);
-      await assert.rejects(decodeDeck(await encodeDeck(saved),catalog),banned);
-      const deck={...fixture,[pile]:[...(fixture[pile]||[]),stale(fist)]};
-      assert.throws(()=>act(game,seat,{type:'load',deck}),banned);
-      assert.equal(game.players[seat].loaded,false);
+      const deck={...fixture,format:'expanded',[pile]:[...(fixture[pile]||[]),stale(fist)]};
+      if(error){
+        assert.deepEqual(builderCards([fist],draft),[]);
+        assert.throws(()=>addCard(draft,fist,pile),error);
+        assert.throws(()=>assertBuilderFormat(saved),error);
+        await assert.rejects(decodeDeck(await encodeDeck(saved),catalog),error);
+        assert.throws(()=>act(game,seat,{type:'load',deck}),error);
+        assert.equal(game.players[seat].loaded,false);
+        continue;
+      }
+      assert.deepEqual(builderCards([fist],draft),[fist]);
+      addCard(draft,fist,pile);
+      const other=seat?'cards':'senseiDeck';
+      assert.throws(()=>addCard(draft,fist,other),limit);
+      const one=await decodeDeck(await encodeDeck(saved),catalog);
+      assert.equal(one[pile][0].id,fist.id);
+      await assert.rejects(decodeDeck(await encodeDeck({...saved,[other]:[fist]}),catalog),limit);
+      const two={...deck,[other]:[...(deck[other]||[]),fist]};
+      assert.throws(()=>act(game,seat,{type:'load',deck:two}),limit);
+      act(game,seat,{type:'load',deck});
+      assert.equal(game.players[seat].loaded,true);
     }
   }
 });

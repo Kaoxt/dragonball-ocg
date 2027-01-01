@@ -1,6 +1,5 @@
-import {formatBanReason} from './decks/expanded-rules.js?v=20270101-crd';
 import { cardRules, compileCard } from './card-rules.js?v=20261230-arena-reports';
-import { isHiTechPersonality } from './decks/eligibility.js?v=20270101-crd';
+import { isHiTechPersonality } from './decks/eligibility.js?v=20261228-regional-deck';
 import { catalog } from './cards/catalog.js';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js?v=20261205-combat-response';
 
@@ -12,7 +11,7 @@ const persistent = {Setup:'noncombat', 'Non-Combat':'noncombat', Drill:'drills',
 // Use current catalog data, including for older saved decks, rather than trusting an imported type.
 export function cardPlayPlan(card) {
   const current = byId.get(card?.id);
-  if (!current || formatBanReason(current) || current.status === 'Banned' || isHiTechPersonality(current)) return null;
+  if (!current || current.banned || current.status === 'Banned' || isHiTechPersonality(current)) return null;
   const rules = cardRules(card);
   const afterUse = /(?:^|[.!?]\s*)Banish after use\.(?:\s|$)/i.test(rules) ? 'removed' : 'discard';
   // Do not throw away repeat-use attacks, attachments, or cards with a conditional destination.
@@ -39,7 +38,7 @@ export function combatCardsIn(player, zone) {
 }
 function combatText(card, zone) {
   const current = byId.get(card?.id);
-  if (!current || card.faceDown || formatBanReason(current) || current.status === 'Banned' || !combatZones.includes(zone)) return '';
+  if (!current || card.faceDown || current.banned || current.status === 'Banned' || !combatZones.includes(zone)) return '';
   if (zone === 'hand' && !['Physical Combat','Energy Combat','Combat','Event'].includes(current.type)) return '';
   return cardRules(card);
 }

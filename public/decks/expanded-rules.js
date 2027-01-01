@@ -6,12 +6,11 @@ import {personalityCharacter, personalityMetadata} from '../cards/personality-id
 
 const printed = new Map(catalog.map(card => [card.id,card]));
 const canonical = card => printed.get(String(card?.id ?? "").trim());
-// Site rule across all formats, separate from v11.24.04 pp. 2 and 45.
-const siteBan = 'Super Dragon Fist';
+// v11.24.04 pp. 2 and 45, plus the site's Expanded-only ban for Super Dragon Fist.
 const banned = new Set([
   'Dream Machine Battle', 'This Too Shall Pass', "Dragon's Glare", 'The Talking Ends Here!',
   "Chiaotzu's Psychic Halt", 'Cosmic Backlash', 'Feeding Frenzy', 'Black Weakness Drill',
-  'What the HECK???'
+  'What the HECK???', 'Super Dragon Fist'
 ]);
 const restricted = new Set([
   "Vegeta's Smirk", "Goku's Lucky Break", "Vegeta's Plans", 'Vegeta’s Physical Stance',
@@ -28,7 +27,6 @@ const restricted = new Set([
 ]);
 
 function bannedTitle(name, format) {
-  if (name === siteBan) return name + ' is banned in all formats.';
   return format === 'expanded' && banned.has(name) ? name + ' is banned in Expanded.' : '';
 }
 

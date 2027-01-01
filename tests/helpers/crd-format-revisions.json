@@ -11,6 +11,6 @@
     "before_file": "tools/site-revisions/crd-three-formats-20270101/before/tests/card-score-z-gt-83.test.js",
     "before_encoding": "raw",
     "before_sha256": "672dd1d635658931f75e753ad394407eebd05299dfc21f306337e080f43a2cca",
-    "after_sha256": "b22fa84bb866363202a191194c1b5486b64ccd951744a917a43ebe6e7969b0ce"
+    "after_sha256": "6c0d2038bce406ee3749863d5d30e57294029568d90cf0de9c84e4424e8b38a3"
   }
 ]
