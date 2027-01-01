@@ -10461,6 +10461,1106 @@
         "size": 2721716,
         "sha256": "b61ca1971a62f79a895c75a4950bd0b52b5d55a9645cc074b9c5cc928db6d640"
       }
+    },
+    {
+      "id": "cell-p1-cells-self-destruct",
+      "display": {
+        "size": 761048,
+        "sha256": "15ede2d70a571901096ba7e41fc742c610728e0cd1837ac73155c8d7f32286d0"
+      },
+      "download": {
+        "size": 2314912,
+        "sha256": "e2d00e77d2ccaf7a606806e72a9161e4fa5e16c326e79a3a97ab914823d9dddf"
+      }
+    },
+    {
+      "id": "cell-p2-cells-domination-drill",
+      "display": {
+        "size": 795036,
+        "sha256": "aaf89661870e8b8ed579fb80f5aa5ce4c754fb33e29b72aa10d3ab9e1085907f"
+      },
+      "download": {
+        "size": 2537806,
+        "sha256": "b190f02534b8eac5fcb951da0846e56815ee706f53837e3041733d03c5117b23"
+      }
+    },
+    {
+      "id": "cell-p3-kamis-idea",
+      "display": {
+        "size": 854692,
+        "sha256": "f5d90f5b74b14ec97a79f79d30fd8a3fe0d2dd1fae23d77e8a5ed18734694c97"
+      },
+      "download": {
+        "size": 2965644,
+        "sha256": "b3483a9a4fa06d55fd4483c8c89ba768f9115c46f7fdbdfa2430a3f03c627a71"
+      }
+    },
+    {
+      "id": "cell-p4-hes-safe",
+      "display": {
+        "size": 826816,
+        "sha256": "0cdd9b9ff984560eec89f1b83c7edc851d8998ffc3c83650c4b65b87a94d767e"
+      },
+      "download": {
+        "size": 2658978,
+        "sha256": "67fd394c9ce5120ee7eb02edf6ec3b3f2f0b946843bd7bf941442f30faa1e768"
+      }
+    },
+    {
+      "id": "cell-p5-just-thinking",
+      "display": {
+        "size": 690468,
+        "sha256": "45ef331a785b682f5815b63e947dfd3235087d0e5404adf3bac03589c286d2df"
+      },
+      "download": {
+        "size": 2060348,
+        "sha256": "a7c59c506e643353c278e93bc92804ef0a4caf043004109ab374041cf260dffb"
+      }
+    },
+    {
+      "id": "cell-p6-land-in-pain",
+      "display": {
+        "size": 700770,
+        "sha256": "452b47df0cef8604fc4c3aa2b0a5bc749af04d91cf3c6f5abbd32766797b198d"
+      },
+      "download": {
+        "size": 2253356,
+        "sha256": "97fa9fd3bb7161af4056656b4b70e90f7385138bb27dd5db4fc6e8472736f6b3"
+      }
+    },
+    {
+      "id": "cell-p7-its-all-about-time",
+      "display": {
+        "size": 772146,
+        "sha256": "941fdaa3bb2f6c8112e6c6e1089f01e84f51fd153189a8f1b32230e093059ae2"
+      },
+      "download": {
+        "size": 2522340,
+        "sha256": "d3c6bf0045d58f7135f4460ff23dafa0ef6c60a669581d7e10bc28021aab57c6"
+      }
+    },
+    {
+      "id": "cell-p8-trunks-thinking",
+      "display": {
+        "size": 887570,
+        "sha256": "1a194f73c0978aaba5dd89ef61395a1a086ae1db39d4e154cdc0935e9e09856b"
+      },
+      "download": {
+        "size": 2968716,
+        "sha256": "448a77f3d074c41aec29ec7e15f642e4d61157d3ef9f67a8d34ad86dc9f952cb"
+      }
+    },
+    {
+      "id": "cell-p9-looking-good",
+      "display": {
+        "size": 748470,
+        "sha256": "98765929a6756039393aea94740617b4fafd9e6fe5a1fc034d4b65471d175f61"
+      },
+      "download": {
+        "size": 2434514,
+        "sha256": "420447808ac4d341c2428836155e9c46823c9eba303fa6170bf55019c5d984b0"
+      }
+    },
+    {
+      "id": "cell-p10-piccolos-fist-block",
+      "display": {
+        "size": 700378,
+        "sha256": "24514e72d25c1d3ab20eae9fa924938e56671c76943df7f14ab9bf6ebade7d81"
+      },
+      "download": {
+        "size": 2169680,
+        "sha256": "c6281c4351d4dce25042f548dfa731083187e0481243e71798e9aa4267edf4a5"
+      }
+    },
+    {
+      "id": "cell-pr1-cells-draining",
+      "display": {
+        "size": 856072,
+        "sha256": "2af718214d6b093da5e033fbad954efbfcf74434335aa8e9d569e01597b13f98"
+      },
+      "download": {
+        "size": 2810528,
+        "sha256": "1caef004925945f9772f3cfc4926ac58dfb74a139c23ad77feb8da999528a27a"
+      }
+    },
+    {
+      "id": "cell-pr2-cells-arena",
+      "display": {
+        "size": 742004,
+        "sha256": "99b42b621816a78738ba5586dc03ff5258a029e6d3a0ad810716c2623c063878"
+      },
+      "download": {
+        "size": 2420844,
+        "sha256": "61cf3b02dc0eba0b5e7ef194a2de231b7d6328ae254ffcbd89a7098ed3debb60"
+      }
+    },
+    {
+      "id": "cell-pr3-cells-last-strike",
+      "display": {
+        "size": 778120,
+        "sha256": "6480269d1e81b33696fb20a659372d246b525bebac03baeefe84a38940f5cc5e"
+      },
+      "download": {
+        "size": 2398598,
+        "sha256": "2809b447b49b9597c1baf16c218587abfa321596ed349d1ee683516672dd523e"
+      }
+    },
+    {
+      "id": "cell-pr4-theyre-all-there",
+      "display": {
+        "size": 772102,
+        "sha256": "1056d7752dc8330ded1118e3b9ea9da27dbee3b2dc4176278032b1235b009aad"
+      },
+      "download": {
+        "size": 2456518,
+        "sha256": "5fbbbaf435bb2182ece1df769c2e30f365454006816ad550903fa9a2005929cb"
+      }
+    },
+    {
+      "id": "cell-pr5-heroes-battleground",
+      "display": {
+        "size": 785214,
+        "sha256": "d9c467f2db250210d576d6159d83973cc5c0840111001afa3393c9ad2792f59d"
+      },
+      "download": {
+        "size": 2635268,
+        "sha256": "b81abe049651947acfc27269964b152bffa5917bc0d18926af5d54b2f8290990"
+      }
+    },
+    {
+      "id": "cell-pr6-cells-style",
+      "display": {
+        "size": 742008,
+        "sha256": "0d6c078525571c6622e6dd25b864ca1374a6c7928f4ea79f246f1ee4877afae6"
+      },
+      "download": {
+        "size": 2331208,
+        "sha256": "65ebd9fa07f4382efa3493fbb3f4ee25d471df009d673c8c7b81febe5c848413"
+      }
+    },
+    {
+      "id": "cell-games-001-black-explosion",
+      "display": {
+        "size": 638346,
+        "sha256": "ce8c37b37c743a7de593eb32bffd460430c075335b3b10cfc346e3d221ea66be"
+      },
+      "download": {
+        "size": 1904502,
+        "sha256": "545a672a3001528fc76e0dc43651c93ce9a61b7301b3a0aa0cb25109f533e99d"
+      }
+    },
+    {
+      "id": "cell-games-002-black-fist-lock",
+      "display": {
+        "size": 807446,
+        "sha256": "c51e175783e7158c07a89eb5ee0de522713f9ac5a98c0f56e434030a3784c32c"
+      },
+      "download": {
+        "size": 2769292,
+        "sha256": "4b99355f6cb9e49140f21ceb1c9ec2de6391b06dee05539939cb346e061fcd28"
+      }
+    },
+    {
+      "id": "cell-games-003-black-preparation",
+      "display": {
+        "size": 795760,
+        "sha256": "c1f1652be9d18ae3dfdbe6f92be511872615880cd1792f61fe6a8afc9b09cdd3"
+      },
+      "download": {
+        "size": 2627894,
+        "sha256": "9208f5de31362bbc9d4376ddc5ec153f1a20afe28ad5af8c3dec3fa04578c172"
+      }
+    },
+    {
+      "id": "cell-games-004-blue-forced-punch",
+      "display": {
+        "size": 804942,
+        "sha256": "5342a2f543b9d7d78bda0717483d86106d570c8e28e789f2951cca8158e7f6b1"
+      },
+      "download": {
+        "size": 2470716,
+        "sha256": "6ed90fbb8660bf7568f7a3a15cf43ccc28391d4bffb27b1c6dfe3e23669b56a6"
+      }
+    },
+    {
+      "id": "cell-games-005-blue-thrusted-blast",
+      "display": {
+        "size": 808264,
+        "sha256": "72e6c0a8e4a59657b765b0ea2158b09257fd5ccc66c24315560b8d44cc049470"
+      },
+      "download": {
+        "size": 2522872,
+        "sha256": "ed4131a07dfb62edcb6d8f9b71a2950c599417c4405c16009dc8214a62245f98"
+      }
+    },
+    {
+      "id": "cell-games-006-deadly-attack",
+      "display": {
+        "size": 900562,
+        "sha256": "439b7cd7699276c2f5b4e46f69a23d6e5f0cbfe3d23cb2aff241c08a07464305"
+      },
+      "download": {
+        "size": 2906804,
+        "sha256": "25d7710494c5b6bb0365e4d28ccffb06c2ace3c8788019256b7a47143cf8780d"
+      }
+    },
+    {
+      "id": "cell-games-007-flashback",
+      "display": {
+        "size": 776790,
+        "sha256": "41432dfa20a9862a3c3450d0ad55683e175a9ce80d7236bca182faad2dec20f4"
+      },
+      "download": {
+        "size": 2423220,
+        "sha256": "74bab34f9d49947001b428e2a89141c336a7e081798610d04493447742d5a3bb"
+      }
+    },
+    {
+      "id": "cell-games-008-gohans-kick",
+      "display": {
+        "size": 833820,
+        "sha256": "47a0293f06629b92442d6c8274ed744aa66cc4a78675130607319c1fd5a88082"
+      },
+      "download": {
+        "size": 2703456,
+        "sha256": "44f1a0b28511111da8f9841a638d32aea948da45d03dc105c0d972f6fd8baccd"
+      }
+    },
+    {
+      "id": "cell-games-009-gohans-strike",
+      "display": {
+        "size": 705860,
+        "sha256": "ac8a286fa7f9427c98d8d38ca39aeecb1ef7fd2fbb93283bf88525b938b963f0"
+      },
+      "download": {
+        "size": 2161182,
+        "sha256": "ee0381045c651ec7464b5dd68ee3b0676624933bf94bba13e884941bb2031fd5"
+      }
+    },
+    {
+      "id": "cell-games-010-namekian-crushing-hold",
+      "display": {
+        "size": 817846,
+        "sha256": "dffec8820fd910f4c0a4c34bb1b8b1b6bc2d74399fe2a4096d02bab95114afae"
+      },
+      "download": {
+        "size": 2521308,
+        "sha256": "8980172278f015a3655239e113124eb1ff41fd5962c578bc20df73ff75488a67"
+      }
+    },
+    {
+      "id": "cell-games-011-namekian-fist-dodge",
+      "display": {
+        "size": 855548,
+        "sha256": "b609fe41b9e613f78e0d9f2198d7be6ed9e1fc72eda54980cd2a6aec3e70b982"
+      },
+      "download": {
+        "size": 2642518,
+        "sha256": "1eb4fca8ae38ea80a2a73f4c74873941cc3eacaef34ce8b1302d67177a763a5c"
+      }
+    },
+    {
+      "id": "cell-games-012-namekian-flying-kick",
+      "display": {
+        "size": 863064,
+        "sha256": "0a326e87016361555369ef299d0597872de3d5047bb6f0bb3b2fcea29c7d71db"
+      },
+      "download": {
+        "size": 2786946,
+        "sha256": "83588d64408cdfbb1717f9bd8542f7ba04bc380ac19b3738ccb7e5e8725872b2"
+      }
+    },
+    {
+      "id": "cell-games-013-namekian-foot-lunge",
+      "display": {
+        "size": 888034,
+        "sha256": "0ebc3111756da52614109d8547a7ffe1f96b6c9cf21ff409d4a37cfb0faf7f85"
+      },
+      "download": {
+        "size": 2954802,
+        "sha256": "eae83409c331ec3f716ce383afc000cdd7c02e5f74bc15c4a6384bb398c03e7d"
+      }
+    },
+    {
+      "id": "cell-games-014-orange-dragon-aid",
+      "display": {
+        "size": 741272,
+        "sha256": "9e99e225be8082ed5937cb577089b32062773856a48b2b3d3585d64a8e23d871"
+      },
+      "download": {
+        "size": 2273892,
+        "sha256": "772542c407bc35b64b25cbc794e3b4dca86d48d1cc63bfade999fdbabca5558d"
+      }
+    },
+    {
+      "id": "cell-games-015-orange-uniting-strike",
+      "display": {
+        "size": 723990,
+        "sha256": "ba0555df7de2222606542f90ca825323acda6e427402cbeea13a8f087eaef4c0"
+      },
+      "download": {
+        "size": 2212104,
+        "sha256": "1134c28f606f67b36227fee5a5f24e31e8c471eec9fdbd79eb59f798bfef2878"
+      }
+    },
+    {
+      "id": "cell-games-016-power-boost",
+      "display": {
+        "size": 795066,
+        "sha256": "bfca0b43084d0ccc2dca4bb75b7d4818ac183563b80459aa1a4ee6e6be75a3bc"
+      },
+      "download": {
+        "size": 2440292,
+        "sha256": "2df28495478776b1fd87159543b398fab66c4b2294f381808fbf2c6b058fc890"
+      }
+    },
+    {
+      "id": "cell-games-017-red-anger-rising",
+      "display": {
+        "size": 840254,
+        "sha256": "6cebe210c461aeec1f703c6f51e004fb3a269342638d4aa1207efd6b9e58604e"
+      },
+      "download": {
+        "size": 2743146,
+        "sha256": "255dc859b6792c141877edeba7ed7218291a88c964e9d39a73b290c2deeba544"
+      }
+    },
+    {
+      "id": "cell-games-018-red-drop-kick",
+      "display": {
+        "size": 903960,
+        "sha256": "a0603fab68ba879855f75f9212cf818cf66a9986f9be15aecbb0d28d52931c7b"
+      },
+      "download": {
+        "size": 2910392,
+        "sha256": "99c4816e806255d63cc86b16176c1ca56bd8c863d54cc49deb8e36c0f84c8734"
+      }
+    },
+    {
+      "id": "cell-games-019-red-duck",
+      "display": {
+        "size": 828960,
+        "sha256": "05467c25d78a24ce8e0f5b5b65058e71527dc82172b6f4a67ff8fb1de76fffab"
+      },
+      "download": {
+        "size": 2595304,
+        "sha256": "3de0b8aedc2463351b4c745999f79fa287dc279b2c696264b110a99272c98d42"
+      }
+    },
+    {
+      "id": "cell-games-020-red-fist-lunge",
+      "display": {
+        "size": 865884,
+        "sha256": "4032d12ea9b05d59c1ff4a94303e78b19c91afe7ae6fd5cf9afa51af307b59c9"
+      },
+      "download": {
+        "size": 2787910,
+        "sha256": "b60073e7fe0dc7b758e9aecd68dd506a7d05cdc5d74da0363815d865541d19f1"
+      }
+    },
+    {
+      "id": "cell-games-021-red-flying-attack",
+      "display": {
+        "size": 740896,
+        "sha256": "b51baecb728fe968de43632e6e31d8e38e354b2c1c85b41c1cb8c99e3842166d"
+      },
+      "download": {
+        "size": 2320898,
+        "sha256": "0347256508b9afe01e3b8216f79afc7aa2d4abe4679f34deb2899b2f60b65d37"
+      }
+    },
+    {
+      "id": "cell-games-022-red-shifty-maneuver",
+      "display": {
+        "size": 750162,
+        "sha256": "066e97c2e2d376aca910fadca99884895f9ff144c41df372cdbeee4168150dba"
+      },
+      "download": {
+        "size": 2339310,
+        "sha256": "c97b5b4286be70f330f71e10727898a9fa9e5cc7ef73476a2c96a883f3351f4f"
+      }
+    },
+    {
+      "id": "cell-games-023-saiyan-ally-strike",
+      "display": {
+        "size": 858144,
+        "sha256": "b9ec63e7b7d06ae394e0e6924f07372a2ebc6f1d8cb4ee4bdd8dbcf981df90cf"
+      },
+      "download": {
+        "size": 2740968,
+        "sha256": "82a752230e55e29ba52820db384678bf45a0e0ffbee6e659c2a0927664d10f0c"
+      }
+    },
+    {
+      "id": "cell-games-024-saiyan-blocking-technique",
+      "display": {
+        "size": 834006,
+        "sha256": "3443cff35a52037960ccfcb374a1ce938ce0afccf1bf514bd393226cef618d32"
+      },
+      "download": {
+        "size": 2600328,
+        "sha256": "500eeff58d8758da5d2e798d3a872d4298dfd4a16d2961c187b086c73f7a970b"
+      }
+    },
+    {
+      "id": "cell-games-025-saiyan-energy-surprise",
+      "display": {
+        "size": 857002,
+        "sha256": "a9f9bfaa7e108c209295b94b55695798e78662deb84070d9196ea7b56c7113cb"
+      },
+      "download": {
+        "size": 2774540,
+        "sha256": "63984080246a01fa27d67a3158690bce0089d0e20362658a387f964fc7e0190d"
+      }
+    },
+    {
+      "id": "cell-games-026-saiyan-fist-attack",
+      "display": {
+        "size": 697708,
+        "sha256": "d4b85719dcfc8ecc80122d2ebdaefca49dd194f0f3503459a3337db1d76dc283"
+      },
+      "download": {
+        "size": 2117112,
+        "sha256": "2c5f5fee71d3ebd596ef6df90b3a189f235a945adc8b85c70fec071fdd8ac62b"
+      }
+    },
+    {
+      "id": "cell-games-027-saiyan-knee-block",
+      "display": {
+        "size": 1017056,
+        "sha256": "6fa018bf1ef81829c09447d09020feed9cc33b399a17b069590a87ac0bb2303c"
+      },
+      "download": {
+        "size": 3392838,
+        "sha256": "ff44cbf01dd087bf462e22b4cf6cd64809e3626c24a041d5f391430ea256dc50"
+      }
+    },
+    {
+      "id": "cell-games-028-saiyan-power-rush",
+      "display": {
+        "size": 917552,
+        "sha256": "8aa851a29741b147b6b60423ca7b89134a65031e7c6fb3773774d0a4b1aaf036"
+      },
+      "download": {
+        "size": 2847482,
+        "sha256": "a86a81d4f979035688852b51c86559ba494fa39f17dbaeec8754636a89e97637"
+      }
+    },
+    {
+      "id": "cell-games-029-saiyan-triple-blast",
+      "display": {
+        "size": 912446,
+        "sha256": "43339037c9d1ff3d67c3127edd1984d75e81e2e074481c485cd4f1480227c46f"
+      },
+      "download": {
+        "size": 3017610,
+        "sha256": "d86be9d5282bb8d9fb2da116920943e2ca62fee1d826bba2c3ceb24423eca0db"
+      }
+    },
+    {
+      "id": "cell-games-030-strength-training",
+      "display": {
+        "size": 646952,
+        "sha256": "1753e93be6854529f3d2d8eba5ea8ff5c645d3165fa14df42f9168406d9e177d"
+      },
+      "download": {
+        "size": 1979684,
+        "sha256": "4288e9e9fe448f6e75c388fdbee18498966fd513d92f76f727cf89ee433b0a2f"
+      }
+    },
+    {
+      "id": "cell-games-031-time-to-party",
+      "display": {
+        "size": 971288,
+        "sha256": "07f669d6994b986c5f3c34f7c8872cb5bd1b76db2ab63b7e37aedf167784c43e"
+      },
+      "download": {
+        "size": 3168294,
+        "sha256": "b7ea731930793d039fffd82259c17a585b9840135e99f537dc8cb45021575a8e"
+      }
+    },
+    {
+      "id": "cell-games-032-black-anticipation-drill",
+      "display": {
+        "size": 784608,
+        "sha256": "f1a86fe3435343b708a5485b621c1adb25f8db74bab0be51fdde4401a075f427"
+      },
+      "download": {
+        "size": 2480266,
+        "sha256": "f721d586fd048b7b2796c015d30427a5f1fd29b206e7d11e38aed567acf81a00"
+      }
+    },
+    {
+      "id": "cell-games-033-black-blasting-beam",
+      "display": {
+        "size": 723498,
+        "sha256": "32ff40b1a315165a4e63767de1aa7c5e6a7e865acda58f0ce445d1e45ff6b628"
+      },
+      "download": {
+        "size": 2149588,
+        "sha256": "723020a3f1670c12563d44614b120e853cf415fa4f18c35fcf3b69b6ec9f2786"
+      }
+    },
+    {
+      "id": "cell-games-034-black-double-attack-drill",
+      "display": {
+        "size": 859772,
+        "sha256": "9c019f2495f390d4ab7c0ee801bc00bd7b7b1861991f817ec5bdc02ffe0c880f"
+      },
+      "download": {
+        "size": 2898876,
+        "sha256": "6778b47c404be4a22c5e62ffb411bedc19be4c1c329e46b5127252e997760b14"
+      }
+    },
+    {
+      "id": "cell-games-035-black-hand-energy-blast",
+      "display": {
+        "size": 855082,
+        "sha256": "2682827a3dcfba9014062b4c426fb1f7a3f587221f32f035dbdf7e0d499f2798"
+      },
+      "download": {
+        "size": 2785810,
+        "sha256": "93390225cfd123f9a490db48eb1d42d266f03b2537b4440bf4e297d69a8a1e47"
+      }
+    },
+    {
+      "id": "cell-games-036-black-face-slap",
+      "display": {
+        "size": 747110,
+        "sha256": "c4dfeb6ff6905263ff2eadddf64fe893c9010185ccdeaa1a77dffceb3e02ae1b"
+      },
+      "download": {
+        "size": 2340726,
+        "sha256": "3805d3c7c45b9fe4dd8d5c7516a6144cca3598869e73a186b6476de4cc6ffbe4"
+      }
+    },
+    {
+      "id": "cell-games-037-black-recovery",
+      "display": {
+        "size": 855034,
+        "sha256": "01ad6cd7709dec954293dcf23bc48e93af237843d8726db486421b1785ae65a3"
+      },
+      "download": {
+        "size": 2765090,
+        "sha256": "638c5be2f258bf80511682d6ecb044196e5fb622ce70c6a20452d497ea067bdc"
+      }
+    },
+    {
+      "id": "cell-games-038-black-saving-drill",
+      "display": {
+        "size": 895602,
+        "sha256": "8531b0677bdb22b8aecada8e3d986bf6281f5d34cc6f9dd2a0c2ecc810242db4"
+      },
+      "download": {
+        "size": 3035374,
+        "sha256": "af38f4c1bbe1873f50dc87149e86662d47272b542a0d76214cff11022a6ab20d"
+      }
+    },
+    {
+      "id": "cell-games-039-black-shifting-drill",
+      "display": {
+        "size": 788580,
+        "sha256": "218ee1d1e1eecf764b69ad94d6a665626513ed0d03caf52f60bd5bef404327ea"
+      },
+      "download": {
+        "size": 2519286,
+        "sha256": "4d0a96a4aa49bdad96deb0f817345206c39d07c323c8b8b96385418877e7afd5"
+      }
+    },
+    {
+      "id": "cell-games-040-black-wrist-block",
+      "display": {
+        "size": 708432,
+        "sha256": "e943e32030188da835963d23f65ae22ebd584d65ea2651c4076ecdf801799de2"
+      },
+      "download": {
+        "size": 2416706,
+        "sha256": "385fd41c397922d33e9b7816c413a4dbbaa2db0d8b98f009fd4dfad845365479"
+      }
+    },
+    {
+      "id": "cell-games-041-blue-arm-blast",
+      "display": {
+        "size": 747340,
+        "sha256": "d2eeb109be48ee254eea55dc3d84b609d0dd862837d1f48006ae1458eb6784c4"
+      },
+      "download": {
+        "size": 2328616,
+        "sha256": "6b4187d2d14e731f669ca431598bd29c150f96ef989c283801ce1bd02f6b1699"
+      }
+    },
+    {
+      "id": "cell-games-042-blue-defensive-effect",
+      "display": {
+        "size": 864954,
+        "sha256": "529cf858b1013ff07ed26024420e2bfdb222bbc2e8d7599e89775f68e8da3a8e"
+      },
+      "download": {
+        "size": 2771110,
+        "sha256": "e7aaa728e26a29921802914a7391ba485c597093a7e7b2de61d95a4258fa87fd"
+      }
+    },
+    {
+      "id": "cell-games-043-blue-energy-arrow",
+      "display": {
+        "size": 719934,
+        "sha256": "64a57986bf1c5f383cd25811afff4a2e97721f2a775eb1c48d3e67818e623ee8"
+      },
+      "download": {
+        "size": 2191658,
+        "sha256": "481bf4b3c69197fce15cb15fe72e263b36c058af8680c2704e1650c234e0ac59"
+      }
+    },
+    {
+      "id": "cell-games-044-blue-energy-blast",
+      "display": {
+        "size": 921366,
+        "sha256": "c1d00fcc38fbc9242bd7ac13065c7521865d65eadadaaff706dfaf4091f6f08d"
+      },
+      "download": {
+        "size": 3061390,
+        "sha256": "3c76be56ed98b1f0efc176e246814d8eba9b99279203a14cc84bb74e2b2be12c"
+      }
+    },
+    {
+      "id": "cell-games-045-blue-prepared-drill",
+      "display": {
+        "size": 851034,
+        "sha256": "20289f89123239bc551bac8970bcad2b5f25f9cf90c7d7f22afa6315d6ea9498"
+      },
+      "download": {
+        "size": 2613694,
+        "sha256": "dd7b3c15073e4e22152f677a31395d3f324db0ee6567f26cc478306795723472"
+      }
+    },
+    {
+      "id": "cell-games-046-blue-recovery-drill",
+      "display": {
+        "size": 790918,
+        "sha256": "8a69c6285960593cf260eba7edaa03aa4a355ebc12f95ec8637a5988616bad7e"
+      },
+      "download": {
+        "size": 2360372,
+        "sha256": "3c3264ce5f57f288a907ddb5defea8acada1dc2cb4c0a01a4018e333b50ce0d6"
+      }
+    },
+    {
+      "id": "cell-games-047-blue-pivot-kick",
+      "display": {
+        "size": 834108,
+        "sha256": "6b74582b2c57db27cbe4508704dbce04aad35fef390cbd0ba56d65fc65380eb3"
+      },
+      "download": {
+        "size": 2625020,
+        "sha256": "3b48a94d65d4f4b46883222fe7bfa1903e587b4138407f7bb3a04c845a8e25dc"
+      }
+    },
+    {
+      "id": "cell-games-048-blue-stamina-drill",
+      "display": {
+        "size": 784006,
+        "sha256": "f41650c277182f9318b700dada2b0aa0892bbe964487efffd330694a073054f1"
+      },
+      "download": {
+        "size": 2392080,
+        "sha256": "4c830458a902363b01f1e101e7daf4f5e4070084462fbbc5cd86fc6a817b2dc5"
+      }
+    },
+    {
+      "id": "cell-games-049-blue-total-resistance",
+      "display": {
+        "size": 919846,
+        "sha256": "f6d0492e48ec050a0c0c920341dd7c797477f1811e77a1c015b699f32c235a36"
+      },
+      "download": {
+        "size": 3061630,
+        "sha256": "28de5eeebe82d4956d6e10bdef53a50eb6c39da3cbd6c5cc174b7e01c1490e2e"
+      }
+    },
+    {
+      "id": "cell-games-050-bracing-for-impact",
+      "display": {
+        "size": 737810,
+        "sha256": "4203d1a123ffd875394a8c2503abeadf584f387d9cd835465cd1b949d7d93685"
+      },
+      "download": {
+        "size": 2303678,
+        "sha256": "409786545ad503669e0fbde9065d2aae013da7eff7ca7b0e4abdd2a6e472ec51"
+      }
+    },
+    {
+      "id": "cell-games-051-caught-in-the-act",
+      "display": {
+        "size": 802870,
+        "sha256": "264fd34dd7b4330b622d47c1adc8f6f19098a475483170b394a8bb00584e48e3"
+      },
+      "download": {
+        "size": 2579954,
+        "sha256": "c931f11b5fab6feb7a2ee66290efa18821ad1ccdb5fa19c976403eed96e572e0"
+      }
+    },
+    {
+      "id": "cell-games-052-cells-power-burst",
+      "display": {
+        "size": 1092288,
+        "sha256": "a637c19be67eea2a1b168ab44edaca930acf1abe5549e7d04888653c76989811"
+      },
+      "download": {
+        "size": 3821454,
+        "sha256": "db5c94aa5b182c1e5684ddbec4b2e636db98f9c7dd45853d3816c7bdf27d03de"
+      }
+    },
+    {
+      "id": "cell-games-053-cells-instant-transmission",
+      "display": {
+        "size": 706002,
+        "sha256": "adfa536ba89b3a417eb75da91971668a97cbe964c98ed7ac720f12d4cd6a4187"
+      },
+      "download": {
+        "size": 2126412,
+        "sha256": "df3e9cedb12e307536bbf2d32deb9d3ee4ea86f00c9f59d0a310dcddfd7b9f6f"
+      }
+    },
+    {
+      "id": "cell-games-054-cells-swift-strike",
+      "display": {
+        "size": 792416,
+        "sha256": "482567d3bc3850c800adca2cafd0f7659a1a5c5f019ea4b77180b60ed78b97f6"
+      },
+      "download": {
+        "size": 2426732,
+        "sha256": "3667b83575266b65fc7b1a4bd24a20e41ca1ff02a98a66e63880765c8bf4053a"
+      }
+    },
+    {
+      "id": "cell-games-055-energy-rush",
+      "display": {
+        "size": 855380,
+        "sha256": "052c3cdb3216fa7860a5fa95a59cfcd76e649806a5c49534a6292441054d63a9"
+      },
+      "download": {
+        "size": 2695838,
+        "sha256": "d1372ed3a88ea8532c7925ab45fe8fb95b65d65cf4a4dcf3b6cc5492e9d17afa"
+      }
+    },
+    {
+      "id": "cell-games-056-everyone-is-attacked",
+      "display": {
+        "size": 889686,
+        "sha256": "fe228c290e928d182de73a635f7c26d6a60e65e7d04d7da08aee6f31d10d04f5"
+      },
+      "download": {
+        "size": 2826168,
+        "sha256": "04e2c2a6f3193a2241cfcbd0e6a6f8707733249430a3f1463af7005183aa00d1"
+      }
+    },
+    {
+      "id": "cell-games-057-fighting-in-cover",
+      "display": {
+        "size": 780736,
+        "sha256": "ccf17f356db612dc656e9234d64fac1b6de2129411f99848534dbf96fbb4e23d"
+      },
+      "download": {
+        "size": 2461142,
+        "sha256": "a4fa7284e7f2d1428b0cc9e1950b6351a19433484205478b56ccf5a9f10e08cd"
+      }
+    },
+    {
+      "id": "cell-games-058-cells-backslap",
+      "display": {
+        "size": 796488,
+        "sha256": "80c417f73ed51f665a91d2e0680478e4e4256e414b419812b24aab5d7f834762"
+      },
+      "download": {
+        "size": 2471428,
+        "sha256": "9243d1161eb08fa39eb2324f357beee46d6731c42aadbaa04d7c4be4ed64d5f7"
+      }
+    },
+    {
+      "id": "cell-games-059-namekian-restoration",
+      "display": {
+        "size": 715898,
+        "sha256": "6c3a750cfeac61522b3cec39f3ea335315db2c02ac72bf9eec5b7880477ed01a"
+      },
+      "download": {
+        "size": 2141220,
+        "sha256": "9b7cd9cfbedf108c3f4214f0b2d364a077771d814e10f9c993efa312c205bd31"
+      }
+    },
+    {
+      "id": "cell-games-060-namekian-dragon-blast",
+      "display": {
+        "size": 893534,
+        "sha256": "6f48c0882dd33ee28b21f4454fa70ca37a9834e60663dc8508f3591f4e450be0"
+      },
+      "download": {
+        "size": 2814586,
+        "sha256": "7781df2c4f2a9a65c866b1da9efc0aa4f07840123f056cac76c1c41c7dd5c182"
+      }
+    },
+    {
+      "id": "cell-games-061-namekian-energy-spike",
+      "display": {
+        "size": 798014,
+        "sha256": "a673ed0d4393204ea7d3c5fc86e4a7c3a24a4fb5929392cb0c9c8fd70763a168"
+      },
+      "download": {
+        "size": 2473548,
+        "sha256": "06b4b0558fafc7d886ceede396886bef18ca2236f06a96b8ffcc2b20d1fa6196"
+      }
+    },
+    {
+      "id": "cell-games-062-namekian-face-smack",
+      "display": {
+        "size": 907342,
+        "sha256": "c4f38d850172e500639dc13853f4da00c8173354d6f57ec1fdc0188ca58887c6"
+      },
+      "download": {
+        "size": 2890542,
+        "sha256": "b7b813b189916e76e6edba2eee1465908add468c4c493a1b55e167cb52c357d9"
+      }
+    },
+    {
+      "id": "cell-games-063-namekian-piercing-beam",
+      "display": {
+        "size": 838156,
+        "sha256": "9263fb1eb080f64849dc7bb32b29f058a81c557c3e3cd3acaed81356796207ef"
+      },
+      "download": {
+        "size": 2697172,
+        "sha256": "ab42cc9b14d7bcda13ba079348ef13a661613c1cf04faed6eab0872f136ece97"
+      }
+    },
+    {
+      "id": "cell-games-064-namekian-power-stance-drill",
+      "display": {
+        "size": 807560,
+        "sha256": "4eb6bafa3d52ecf7e67943a887aeb603595c6c578beac0f1eaeb110da82d7058"
+      },
+      "download": {
+        "size": 2483188,
+        "sha256": "fbb9fb42ecd3e7eb43bd28dc9dc829c3aba605a5bc90f5a5dda28b2cfa98b15f"
+      }
+    },
+    {
+      "id": "cell-games-065-namekian-quick-blast",
+      "display": {
+        "size": 904118,
+        "sha256": "6fd32b03dc60e193af69a82722ca334b00e7b0fe419b066f725403911544a52f"
+      },
+      "download": {
+        "size": 2915350,
+        "sha256": "6ea8f666f81409a1498c423f0234466c6f167148ec234dfff8b6578751046049"
+      }
+    },
+    {
+      "id": "cell-games-066-namekian-ready-drill",
+      "display": {
+        "size": 774206,
+        "sha256": "507f3f8a8a7e586cc1d7283350aa933673a1b3c478e06577f02a8b3a1226c183"
+      },
+      "download": {
+        "size": 2368552,
+        "sha256": "789b4e58e68d3792b77c33c354ed5b7d88dfa9e12388785fe589a097e9857de2"
+      }
+    },
+    {
+      "id": "cell-games-067-namekian-right-cross",
+      "display": {
+        "size": 847712,
+        "sha256": "5aec3af9945eb6c0beaabfd859b9adac7f9f610ed585273d728709271b144968"
+      },
+      "download": {
+        "size": 2645374,
+        "sha256": "e0cf491211e193be1f80ae5e86b616059fdaf9a399852129c25eed4e80208359"
+      }
+    },
+    {
+      "id": "cell-games-068-namekian-scouting",
+      "display": {
+        "size": 680674,
+        "sha256": "6bffb0df2027e4c4a6bc60f5a3e8ce8b9305d7a01002e911c8a0e24369839ee1"
+      },
+      "download": {
+        "size": 2037400,
+        "sha256": "2d88808f43e0ce3504732246d9c8a06ac0d68e1bb1bc960bd0f5dd43faec2ca1"
+      }
+    },
+    {
+      "id": "cell-games-069-orange-beatdown",
+      "display": {
+        "size": 879546,
+        "sha256": "18c096cc6d0a63f40d55839bb8f5eae620fa10c34cca07b28b992a84df4a6fd6"
+      },
+      "download": {
+        "size": 2758376,
+        "sha256": "12f2c178ff155984ce54af4d181b3f65541c3e08fa2bcbbc8948f175730c5dca"
+      }
+    },
+    {
+      "id": "cell-games-070-orange-burning-aura-drill",
+      "display": {
+        "size": 912582,
+        "sha256": "ef670f64a53c7af644895ac02a0dcb1e8ecec48f9fafca6a183eb5e0f3c9d7bd"
+      },
+      "download": {
+        "size": 2828886,
+        "sha256": "6ff212e40a51b13e4a9bcfe38be76f1f654bd23e3b18320fbf37586b85ff6b9f"
+      }
+    },
+    {
+      "id": "cell-games-071-orange-energy-concentration",
+      "display": {
+        "size": 909696,
+        "sha256": "fc1b9835bd1c82ffaa56a2b77640e3a3f59a7aa1837ce84f0b57f19588177212"
+      },
+      "download": {
+        "size": 2928406,
+        "sha256": "d2d4f327a44fb4f3396b55b3de1f55380f11ced304313fc2aaf0361989f53005"
+      }
+    },
+    {
+      "id": "cell-games-072-orange-energy-setup",
+      "display": {
+        "size": 884122,
+        "sha256": "47d00bc2bae88a10ec7198f92e0b3382b787500da5d50ff4a3e7e2f7087b92a3"
+      },
+      "download": {
+        "size": 2713206,
+        "sha256": "1f87f665c04cb18353a356d2c407c3153619152b3d50ac1ef854a78a13f66fc0"
+      }
+    },
+    {
+      "id": "cell-games-073-orange-energy-shot",
+      "display": {
+        "size": 823964,
+        "sha256": "56998395ea683f178cc3a0bba92072ae795621ddc27debdf13366f8c81d31a14"
+      },
+      "download": {
+        "size": 2627540,
+        "sha256": "f6699b9f8b725ef37312a7c2a06f7bcd03fac54087dcafb2b0c3a61ab412d750"
+      }
+    },
+    {
+      "id": "cell-games-074-orange-fateful-attack",
+      "display": {
+        "size": 810916,
+        "sha256": "80918175a1c5ee5f3273d66ab87abd708f36200c64b659a33cbe5d8cb9ae22d2"
+      },
+      "download": {
+        "size": 2503266,
+        "sha256": "2a33000bc79e1d75cfb20c99efc701f25009406b2c52589ceb479133870de258"
+      }
+    },
+    {
+      "id": "cell-games-075-orange-aggressive-technique",
+      "display": {
+        "size": 831550,
+        "sha256": "bf13eca3b5c35979626f71094ce9f5cdfe42cea9b48aa8c399406dc6adf24e87"
+      },
+      "download": {
+        "size": 2582172,
+        "sha256": "7bf01bbf37c5ba579f041a549aa47effe92b022da2736ef8a247764eef3111eb"
+      }
+    },
+    {
+      "id": "cell-games-076-orange-steady-drill",
+      "display": {
+        "size": 838048,
+        "sha256": "1d214f5ca61b45a0f8784b2cf4eb07fea8a441d392488ba548c8c3cb5dba58a6"
+      },
+      "download": {
+        "size": 2639322,
+        "sha256": "4f7bb2b464a6e356652c244653693bf83845c219a1fb4f1e810427970959df4f"
+      }
+    },
+    {
+      "id": "cell-games-077-piccolos-fury",
+      "display": {
+        "size": 828966,
+        "sha256": "1fb9cf0ecbfdc133c95cb0cd36733eeb4c5e16bfc45750e76c6fbe0d47f4f97f"
+      },
+      "download": {
+        "size": 2584822,
+        "sha256": "cf88f493d37817d81377d47a2a31ef364689f08fb3e0ee91143391b6169482c6"
+      }
+    },
+    {
+      "id": "cell-games-078-prepared-dodge",
+      "display": {
+        "size": 834606,
+        "sha256": "d62268965e04b479f53be3f74347ca8b59992dcd9cae17355fe872d6ee278ef4"
+      },
+      "download": {
+        "size": 2824650,
+        "sha256": "0ad01a0cc7717360810cdb99f759f5ebf9e2ae134ceeb2064e8373b57829e9b3"
+      }
+    },
+    {
+      "id": "cell-games-079-protective-shelter",
+      "display": {
+        "size": 887664,
+        "sha256": "f2bb00f4a7eccd5436522c59c000fbd0e16dcd914d1b1d1465f4082991e8bad9"
+      },
+      "download": {
+        "size": 3069100,
+        "sha256": "0d89ba5791bd9ce5aae703e33a80cca606fd94ea6ae7c8cab7258d1376469218"
+      }
+    },
+    {
+      "id": "cell-games-080-quick-combat-drill",
+      "display": {
+        "size": 916600,
+        "sha256": "f8ace62761cd0ae71da7855e5c9d02a63330dc96b07c127615e93e8bfba0f71c"
+      },
+      "download": {
+        "size": 2895874,
+        "sha256": "d5efd8f15b2b56575f2828eaeb0421941dea02ba43d5afe1b8c8e39bb13a7644"
+      }
+    },
+    {
+      "id": "cell-games-081-red-energy-gathering-drill",
+      "display": {
+        "size": 848356,
+        "sha256": "ab92996436efcab47304804fa46f545a2cb92ad91234accd38eb0326dfe4dfdd"
+      },
+      "download": {
+        "size": 2660762,
+        "sha256": "10b117ec8890231304ae4d88e0938090f8d11083b138b7d0d38cc66fc38ad723"
+      }
+    },
+    {
+      "id": "cell-games-082-red-energy-surprise",
+      "display": {
+        "size": 885134,
+        "sha256": "156d89fbcb90cb4b7c66cc33f3950d1afd8d637ad48741cb73983b4c92a77565"
+      },
+      "download": {
+        "size": 2869190,
+        "sha256": "d5adc8b9b3197d250c1cacb2c9a147367885dd35e3694bc4d8fbc2ba50ac9b56"
+      }
+    },
+    {
+      "id": "cell-games-083-red-forward-stance-drill",
+      "display": {
+        "size": 954362,
+        "sha256": "67187d4ff6a3c1305e735a3ca70d664eb5a70367c492bbcf9d39311e54142bae"
+      },
+      "download": {
+        "size": 3201200,
+        "sha256": "478d731888c6d79e94680ba4d3718164f33618765e2cbe8fd93cea6c5d3f4fce"
+      }
+    },
+    {
+      "id": "cell-games-084-red-overhand-slash",
+      "display": {
+        "size": 847498,
+        "sha256": "388c1d2af7a153270e87c0ec75c263ff52560d6819d66df96c164181a122f79f"
+      },
+      "download": {
+        "size": 2643970,
+        "sha256": "dcfe1831f70585ca147d640b38d1ca020a9520cca548ea63bebd396e9ce6a9fb"
+      }
     }
   ]
 }
