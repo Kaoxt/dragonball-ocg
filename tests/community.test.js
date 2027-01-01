@@ -4171,14 +4171,33 @@ test('forum reactions replace old likes, count once per member, and can be withd
  }
  assert.equal((await react('carol','celebrate')).data.likes_received,2);
  assert.equal((await detail(null)).topic.reaction,null);
- assert.equal((await react('alice','thanks','reply',replyId)).status,200);
+ assert.equal((await react('alice','thanks','reply',replyId)).data.liked,true);
  assert.equal((await detail('alice')).replies[0].reaction,'thanks');
+ assert.equal((await react('carol','thanks','reply',replyId)).data.like_count,2);
  const author=(await detail('bob')).topic.member_id;
  const reputation=async()=>(await f.forum(null,null,{view:'member',id:author})).data.member.likes_received;
  assert.equal(await reputation(),2);
- for(let n=0;n<2;n++)assert.equal((await react('bob',null)).data.likes_received,1);
- assert.equal((await detail('bob')).topic.reaction,null);
- assert.equal((await detail('carol')).topic.reaction,'celebrate');
+ // Check both distinct badges on the topic and two identical badges on the reply.
+ for(const [who,kind,post,remaining] of [['bob','topic',id,'celebrate'],['alice','reply',replyId,'thanks']]){
+   const reload=async viewer=>{
+     const page=await detail(viewer);
+     return kind==='topic'?page.topic:page.replies[0];
+   };
+   assert.equal((await reload(who)).liked,true);
+   const removed=await react(who,null,kind,post);
+   assert.equal(removed.status,200);
+   for(const state of [removed.data,await reload(who)]){
+     assert.deepEqual([state.reaction,state.liked,state.like_count,state.likes_received],[null,false,1,1]);
+     assert.deepEqual(state.reactions,[remaining]);
+     assert.deepEqual(state.reactors.map(r=>r.author),['carol']);
+   }
+   assert.equal((await react(who,null,kind,post)).data.like_count,1);
+   assert.equal((await reload('carol')).reaction,remaining);
+ }
+ const last=await react('carol',null,'reply',replyId);
+ for(const state of [last.data,(await detail('carol')).replies[0]]){
+   assert.deepEqual([state.reaction,state.liked,state.like_count,state.reactions,state.reactors],[null,false,0,[],[]]);
+ }
  assert.equal(await reputation(),1);
  f.env.DB.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
  assert.equal(await reputation(),0);
