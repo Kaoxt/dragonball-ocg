@@ -712,7 +712,9 @@ for(const width of [360,1280])test(`listed deck keeps its compact QR below the c
  await expect(page.locator('.pd-intro + .pd-list + .pd-total')).toHaveText('Total 2 cards');
  const qr=page.locator('.pd-total + .pd-grid + .pd-export:last-child img');
  await expect(qr).toBeVisible();
- expect((await qr.boundingBox()).width).toBeLessThanOrEqual(120);
+ // The shared title inset can put this image at a fractional x coordinate.
+ // Read its width directly so Firefox's rounded endpoints don't add a fraction.
+ expect(await qr.evaluate(img=>img.getBoundingClientRect().width)).toBeLessThanOrEqual(120);
  const preview=page.locator('.pd-qr-preview');
  await preview.click();
  const zoom=page.locator('.pd-qr-zoom');
