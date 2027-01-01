@@ -160,6 +160,14 @@ body:has(#forum-follow-dialog[open]) {overflow:hidden}
   @keyframes forum-follow-enter {from {opacity:0;transform:translateY(8px)}}
 }
 
+/* Match the angled New Deck action at each directory breakpoint. */
+html[data-site-variant=v3] .forum-shell :is(#forum-content,#forum-page-actions)
+:is(#new-topic,.forum-create-link,.forum-reply-shortcut) {
+  font:600 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.42px;text-transform:uppercase;
+  @media(max-width:680px) {font-size:17px;letter-spacing:.32px}
+  /* The forum index otherwise drops to 14px below 360px. */
+  @media(max-width:374px) {font-size:15px!important}
+}
 /* Keep creation secondary to the primary reply action within discussions. */
 #forum-content :is(.forum-start-topic,.forum-reply-shortcut,.forum-create-link),
 #forum-page-actions .forum-start-topic {gap:8px}

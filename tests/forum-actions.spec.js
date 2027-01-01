@@ -159,6 +159,11 @@ test('desktop topics align the pin with the title and keep both action groups on
     await page.setViewportSize({width,height:1000});
     await expect(header).toHaveCSS('background-image',/repeating-linear-gradient/);
     await expect(header.locator('.forum-topic-details')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    for(const control of [page.locator('.forum-create-link'),page.locator('#jump-to-reply')]){
+      await expect(control).toHaveCSS('font-family',/Barlow Condensed/);
+      await expect(control).toHaveCSS('text-transform','uppercase');
+    }
+    await expect(page.locator('#reply-form')).toHaveCSS('background-image',/repeating-linear-gradient/);
     const [title,flag,share,follow,author,start,reply]=await Promise.all([
       header.locator('h2'),pin,header.locator('[data-share]'),header.locator('#follow-topic'),
       header.locator('.forum-topic-details'),page.locator('.forum-create-link'),page.locator('#jump-to-reply')

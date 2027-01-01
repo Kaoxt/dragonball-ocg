@@ -1,4 +1,5 @@
 import { IssueError } from './issues.js';
+import { clearProfileVisits } from './profile-visits.js';
 
 // These bits belong to a forum profile, never to the site's administrator role.
 // Existing role-based moderators retain precisely their two previous powers.
@@ -71,6 +72,7 @@ export function updateForumMember(db, session, data) {
       db.prepare(`UPDATE forum_members SET banned=?,about=CASE WHEN ? THEN '' ELSE about END,
         moderator_permissions=CASE WHEN ? OR banned THEN 0 ELSE moderator_permissions END WHERE id=?`)
         .bind(+data.banned,+data.clearAbout,+data.banned,memberId).run();
+      if (data.banned) clearProfileVisits(db,target.id);
       if (!data.banned && !target.banned) return;
     }
     // Retire the old broad grant atomically when setting or revoking individual powers.

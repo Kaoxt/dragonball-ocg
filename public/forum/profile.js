@@ -95,7 +95,64 @@
   document.addEventListener('focusin',dismiss);
   document.addEventListener('keydown',dismiss,true);
 
-  function render(root,data,content,pager,params) {
+  function visitors(data) {
+    const {esc} = window.DragonForum;
+    const rows = (data.recentVisitors || []).map(v => {
+      const avatar = window.DragonIssueMedia.avatar(v.author,v.avatar_url,v.avatar_color);
+      return `<li><a href="#member/${encodeURIComponent(v.member_id)}">${avatar}<span>${esc(v.author)}</span>${timestamp(v.visited_at)}</a></li>`;
+    }).join('');
+    return `<section class="profile-panel profile-visitors" aria-labelledby="visitor-heading">
+      <div class="profile-feed-head">
+        <h2 id="visitor-heading">Recent Profile Visitors</h2>
+        ${data.visitorsEnabled?'<button type="button" class="site-close" aria-label="Turn off profile visits" title="Turn off profile visits"></button>':''}
+      </div>
+      ${!data.visitorsEnabled?`<div class="profile-empty">Profile visits are off.<button type="button" class="visitor-enable">Turn on profile visits</button></div>`
+        :rows?`<ul>${rows}</ul>`:'<p class="profile-empty">There are no recent visitors to show.</p>'}
+      <div role="alert"></div>
+    </section>`;
+  }
+
+  function bindVisitors(root,data) {
+    const panel = root.querySelector('.profile-visitors');
+    const toggle = panel?.querySelector('button');
+    if (!toggle) return;
+    toggle.onclick = async () => {
+      const enabled = !data.visitorsEnabled;
+      const notice = enabled
+        ? 'Turn on profile visits? You can see who visits you, and other members can see when you visit them.'
+        : 'Turn off profile visits? This clears your visitor list and removes you from other members’ lists. New visits won’t be recorded until you turn this back on.';
+      if (!window.confirm(notice)) return;
+      toggle.disabled = true;
+      try {
+        await window.DragonForum.api({}, {action:'profileVisitors',enabled,expectedMemberId:data.myMemberId});
+        if (!panel.isConnected) return;
+        data.visitorsEnabled = enabled;
+        data.recentVisitors = [];
+        panel.outerHTML = visitors(data);
+        bindVisitors(root,data);
+        root.querySelector('.profile-visitors button')?.focus({preventScroll:true});
+      } catch (error) {
+        panel.querySelector('[role=alert]').textContent = error.message;
+        toggle.disabled = false;
+      }
+    };
+  }
+
+  // Keep the member header on screen while the ranked post dates load.
+  function loadingRanks(root,key,params) {
+    const profile = root.querySelector('#member-profile');
+    if (!profile || profile.dataset.member !== key) return;
+    profile.dataset.content = 'loading';
+    profile.querySelector('.profile-body').outerHTML =
+      '<div class="profile-body profile-loading"><div class="page-loader" role="status" aria-label="Loading ranks"></div></div>';
+    const link = profile.querySelector('.profile-switch');
+    link.href = '#member/'+key+(params.get('preview')==='1'?'?preview=1':'');
+    link.innerHTML = icon('member')+'View profile';
+    // Let the cover finish shrinking even when the response is already here.
+    return Promise.allSettled(profile.querySelector('.profile-cover').getAnimations().map(a=>a.finished));
+  }
+
+  function render(root,data,content,pager,params,rankPanel) {
     const {member:m,activity=[]} = data, {esc} = window.DragonForum;
     const mine = !!data.authenticated && data.myMemberId === m.member_id;
     const preview = mine && params.get('preview') === '1';
@@ -110,6 +167,8 @@
     const cover = /^\/api\/covers\/[0-9a-f-]{36}$/.test(m.cover_url || '') ? m.cover_url : '';
     const full = content !== 'recent';
     const topics = Number(m.topic_count)||0, replies = Number(m.reply_count)||0;
+    const ranks = content === 'ranks';
+    const showVisitors = owner && typeof data.visitorsEnabled === 'boolean';
     const filters = {all:'All content',topics:'Topics',replies:'Replies'};
     const heading = {recent:'Recent activity',all:'Everything posted by '+name,topics:'Topics started by '+name,replies:'Replies by '+name}[content];
     const stats = [
@@ -130,8 +189,9 @@
           <div><dt>Joined</dt><dd>${timestamp(m.created_at,true)}</dd></div>
           <div><dt>Last post</dt><dd>${timestamp(m.last_post_at)}</dd></div>
           <div><dt>Status</dt><dd><span class="profile-dot${m.online?' online':''}"></span>${m.online?'Online':'Offline'}</dd></div>`;
-    document.title = m.author+(full?' – Activity':'')+' | Dragon Ball OCG';
-    const body = `<div class="profile-body${full?' profile-full':''}">
+    document.title = m.author+(ranks?' – Rank Progress':full?' – Activity':'')+' | Dragon Ball OCG';
+    const body = ranks ? rankPanel.progress(topics+replies,data.rankDates || [],name,timestamp)
+      : `<div class="profile-body${full?' profile-full':''}">
         ${full?`<div class="profile-panel profile-filter">
           <button type="button" id="profile-filter" aria-expanded="false" aria-controls="profile-filter-options">
             ${icon('filter')}Content type<span>${filters[content]}</span>${icon('down')}
@@ -140,11 +200,13 @@
             ${Object.entries(filters).map(([key,label])=>`<a href="${esc(viewUrl(key))}"${key===content?' aria-current="page"':''}>${icon(key==='all'?'posts':key)}${label}</a>`).join('')}
           </div></div>
         </div>`:''}
-        ${full?'':`<aside>
+        ${full?'':`<aside class="profile-overview${showVisitors?' has-visitors':''}">
           <section class="profile-panel profile-about"><h2>About me</h2>
             ${m.about?`<p>${esc(m.about)}</p>`:owner?'<p><button type="button" data-editor="profile" aria-haspopup="dialog">Add a bio</button></p>':'<p class="profile-muted">No bio yet.</p>'}
           </section>
+          ${rankPanel.overview(topics+replies,esc(viewUrl('ranks')))}
           <div class="profile-panel profile-stats" role="group" aria-label="Forum statistics">${stats}</div>
+          ${showVisitors?visitors(data):''}
         </aside>`}
         <section class="profile-panel profile-feed" aria-labelledby="profile-feed-title">
           <div class="profile-feed-head"><h2 id="profile-feed-title" tabindex="-1">${heading}</h2>
@@ -196,6 +258,18 @@
       const profile = root.querySelector('#member-profile');
       if (profile) profile.identity = identity;
     }
+    if (!full && showVisitors) bindVisitors(root,data);
+    const page = root.querySelector('#member-profile');
+    if (page && data.authenticated && data.myMemberId && !mine) {
+      // A member may land on a rank or activity link first. Count only the
+      // first overview they open, without delaying the page on the visit write.
+      page.visitSent = same && previous.visitSent;
+      if (!full && !page.visitSent) {
+        page.visitSent = true;
+        window.DragonForum.api({}, {action:'profileVisit',id:m.member_id,expectedMemberId:data.myMemberId})
+          .catch(()=>{ page.visitSent=false; });
+      }
+    }
     const camera = root.querySelector('#profile-camera');
     const toggle = root.querySelector('#profile-edit-toggle');
     if (camera) camera.onclick = () => edit(camera,m,'avatar');
@@ -226,9 +300,10 @@
       expand(filter,false);
       filter.focus({preventScroll:true});
     };
+    if (ranks) root.querySelector('#rank-title')?.focus({preventScroll:true});
     if (filterFocused) filter?.focus({preventScroll:true});
     else if (paging) root.querySelector('#profile-feed-title').focus();
     else if (!same) root.querySelector('.profile-crumbs')?.scrollIntoView({block:'nearest'});
   }
-  window.DragonMemberProfile = {render};
+  window.DragonMemberProfile = {render,loadingRanks,loadRanks:()=>import('./rank-panel.js?v=20270101-ranks')};
 })();

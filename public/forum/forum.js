@@ -1134,18 +1134,22 @@
         }
       }
       const requestParams=Object.fromEntries(params);
+      let rankPanel,rankTransition;
       if(!newsPage && view==='member'){
         delete requestParams.preview;
         delete requestParams.edit;
         // Old paged profile links pointed to the member's topics.
-        if(!['all','topics','replies'].includes(requestParams.content))requestParams.content=params.has('page')?'topics':'recent';
+        if(!['all','topics','replies','ranks'].includes(requestParams.content))requestParams.content=params.has('page')?'topics':'recent';
+        if(requestParams.content==='ranks')rankTransition=window.DragonMemberProfile.loadingRanks(root,key,params);
+        if(['recent','ranks'].includes(requestParams.content))rankPanel=window.DragonMemberProfile.loadRanks();
       }
       if(view==='list'&&params.get('lastReply')==='today'){
         const midnight=new Date();
         midnight.setHours(0,0,0,0);
         requestParams.offset=midnight.getTimezoneOffset();
       }
-      const data=await api({...requestParams,view:newsPage?(view==='topic'?'newsTopic':view==='archive'?'newsLegacy':'news'):(view==='topic'||view==='member'||view==='followed'||view==='section'?view:!view?'categories':'list'),...(key?{id:key}:{})},undefined,{reuse:view!=='member'&&(current===1||view!=='topic'&&view!=='archive')});
+      const request=api({...requestParams,view:newsPage?(view==='topic'?'newsTopic':view==='archive'?'newsLegacy':'news'):(view==='topic'||view==='member'||view==='followed'||view==='section'?view:!view?'categories':'list'),...(key?{id:key}:{})},undefined,{reuse:view!=='member'&&(current===1||view!=='topic'&&view!=='archive')});
+      const [data,ranks]=await Promise.all([request,rankPanel,rankTransition]);
       if(current!==version)return;
       if (data.topic) updatePreview(data.topic);
       // Keep the old layout stable until the new route is ready to paint.
@@ -1174,7 +1178,7 @@
         else newsView(data);
       }
       else if(view==='topic')topicView(data,params);
-      else if(view==='member')window.DragonMemberProfile.render(root,data,requestParams.content,pager,params);
+      else if(view==='member')window.DragonMemberProfile.render(root,data,requestParams.content,pager,params,ranks);
       else if(!view||view==='section')categoriesView(data);
       else listView(data,params);
     }catch(e){

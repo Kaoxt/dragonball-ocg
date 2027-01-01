@@ -391,6 +391,143 @@ test('profiles show only published forum activity, even to the author and admini
  assert.equal((await f.forum(null,null,{...params,id:'unknown'})).status,404);
 });
 
+test('rank dates count only published topics and replies, including the first and last thresholds',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ await f.register('alice');await f.register('owner');
+ await f.auth('owner','claim-owner',{code:'test-owner-code'});
+ const id=(await f.auth('alice','session')).data.user.memberId;
+ const at=n=>new Date(Date.UTC(2026,0,1,0,0,n)).toISOString();
+ db.prepare('UPDATE forum_members SET created_at=? WHERE id=?').bind(at(0),id).run();
+ const thread=(await f.forum('alice',topic)).data.id;
+ const hidden=(await f.forum('alice',{...topic,title:'Hidden topic'})).data.id;
+ db.prepare('UPDATE forum_topics SET created_at=?,hidden=(id=?)').bind(at(1),hidden).run();
+ const insert=db.prepare('INSERT INTO forum_replies(topic_id,member_id,body,created_at,hidden) VALUES(?,?,?,?,?)');
+ insert.bind(hidden,id,'Hidden parent',at(1),0).run();
+ insert.bind(thread,id,'Removed reply',at(1),1).run();
+ const add=(first,last)=>{
+   for(let n=first;n<=last;n++)insert.bind(thread,id,'Public reply',at(n),0).run();
+ };
+ const ranks=async who=>{
+   const {status,data}=await f.forum(who,null,{view:'member',id,content:'ranks'});
+   assert.equal(status,200);
+   assert.equal(data.activity,undefined);
+   assert.equal(data.topics,undefined);
+   return data;
+ };
+ add(2,49);
+ assert.deepEqual((await ranks('alice')).rankDates,[at(0)]);
+ add(50,50);
+ const first=await ranks(null);
+ assert.deepEqual([first.member.topic_count,first.member.reply_count],[1,49]);
+ assert.deepEqual(first.rankDates,[at(0),at(50)]);
+ add(51,1049);
+ const milestones=[50,150,250,350,450,550,650,750,850,950,1050];
+ assert.deepEqual((await ranks('owner')).rankDates,[at(0),...milestones.slice(0,-1).map(at)]);
+ add(1050,1051);
+ assert.deepEqual((await ranks('alice')).rankDates,[at(0),...milestones.map(at)]);
+ db.prepare('UPDATE forum_replies SET hidden=1 WHERE created_at=?').bind(at(2)).run();
+ assert.deepEqual((await ranks('owner')).rankDates,[at(0),...milestones.map(n=>at(n+1))]);
+ db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(thread).run();
+ assert.deepEqual((await ranks(null)).rankDates,[at(0)]);
+});
+
+test('recent profile visitors are authenticated, explicitly recorded, private and limited to five distinct members',async t=>{
+ const f=await fixture(),db=f.env.DB,ids={};
+ for(const name of ['alice','bob','carol','dave','emma','frank','grace']){
+   await f.register(name);
+   ids[name]=(await f.auth(name,'session')).data.user.memberId;
+ }
+ await f.auth('grace','claim-owner',{code:'test-owner-code'});
+ const profile=async who=>(await f.forum(who,null,{view:'member',id:ids.alice,content:'recent'})).data;
+ const visit=(who,extra={},origin)=>f.forum(who,{action:'profileVisit',id:ids.alice,expectedMemberId:ids[who],...extra},{},origin);
+ await profile('bob');
+ assert.equal((await visit(null)).status,401);
+ assert.equal((await visit('bob',{},'https://evil.test')).status,403);
+ assert.equal((await visit('bob',{expectedMemberId:ids.dave})).status,409);
+ assert.equal((await visit('alice')).status,200);
+ const initial=await profile('alice');
+ assert.equal(initial.visitorsEnabled,true);
+ assert.deepEqual(initial.recentVisitors,[]);
+ const now=Date.now();
+ t.mock.timers.enable({apis:['Date'],now});
+ assert.deepEqual((await visit('bob',{visitorId:ids.dave,visited_at:'2000-01-01'})).data,{ok:true});
+ const avatarUrl='https://example.com/avatar.png';
+ await f.auth('bob','profile',{displayName:'Dragon fan',avatarUrl});
+ assert.deepEqual((await profile('alice')).recentVisitors,[{
+   member_id:ids.bob,author:'Dragon fan',avatar_url:avatarUrl,avatar_color:'#842a40',visited_at:new Date(now).toISOString()
+ }]);
+ for(const viewer of [null,'bob','grace']){
+   const data=await profile(viewer);
+   assert.equal(data.visitorsEnabled,undefined);
+   assert.equal(data.recentVisitors,undefined);
+   assert.doesNotMatch(JSON.stringify(data),/Dragon fan|visited_at|visitors_enabled/);
+ }
+ // Tied timestamps must still reflect arrival order, including return visits.
+ for(const name of ['carol','dave','emma','frank','grace'])assert.equal((await visit(name)).status,200);
+ const recent=async()=>(await profile('alice')).recentVisitors.map(v=>v.member_id);
+ assert.deepEqual(await recent(),[ids.grace,ids.frank,ids.emma,ids.dave,ids.carol]);
+ await visit('emma');
+ assert.deepEqual(await recent(),[ids.emma,ids.grace,ids.frank,ids.dave,ids.carol]);
+ t.mock.timers.tick(1000);
+ await visit('bob');
+ assert.deepEqual(await recent(),[ids.bob,ids.emma,ids.grace,ids.frank,ids.dave]);
+ assert.equal((await profile('alice')).recentVisitors[0].visited_at,new Date(now+1000).toISOString());
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM forum_profile_visits').first('n'),5);
+});
+
+test('profile visitor opt-out, bans and account or profile removal clear both directions',async()=>{
+ const f=await fixture(),db=f.env.DB,ids={};
+ for(const name of ['alice','bob','owner']){
+   await f.register(name);
+   ids[name]=(await f.auth(name,'session')).data.user.memberId;
+ }
+ await f.auth('owner','claim-owner',{code:'test-owner-code'});
+ const visit=(who,target)=>f.forum(who,{action:'profileVisit',id:ids[target],expectedMemberId:ids[who]});
+ const both=async()=>{
+   for(const [who,target] of [['alice','bob'],['bob','alice']])
+     assert.deepEqual((await visit(who,target)).data,{ok:true});
+ };
+ const count=()=>db.prepare('SELECT COUNT(*) AS n FROM forum_profile_visits').first('n');
+ const profile=async who=>(await f.forum(who,null,{view:'member',id:ids.alice,content:'recent'})).data;
+ const toggle=(enabled,who='alice')=>f.forum(who,{action:'profileVisitors',enabled,expectedMemberId:ids.alice});
+ await both();
+ assert.equal((await toggle(false,'owner')).status,409);
+ assert.equal((await toggle('false')).status,400);
+ assert.equal(count(),2);
+ assert.equal((await toggle(false)).status,200);
+ assert.equal(count(),0);
+ assert.equal((await profile('alice')).visitorsEnabled,false);
+ assert.deepEqual((await profile('alice')).recentVisitors,[]);
+ assert.equal((await profile('bob')).visitorsEnabled,undefined);
+ await both();
+ assert.equal((await toggle(true)).status,200);
+ assert.equal((await profile('alice')).visitorsEnabled,true);
+ assert.equal(count(),0);
+ await both();
+ assert.equal(count(),2);
+ const ban=banned=>f.forum('owner',{action:'memberModerate',id:ids.bob,banned,clearAbout:false});
+ assert.equal((await ban(true)).status,200);
+ assert.equal(count(),0);
+ assert.equal((await visit('bob','alice')).status,403);
+ assert.deepEqual((await visit('alice','bob')).data,{ok:true});
+ assert.equal((await ban(false)).status,200);
+ assert.equal(count(),0);
+ await both();
+ assert.equal(count(),2);
+ await f.auth('bob','logout',{});
+ db.prepare("DELETE FROM auth_accounts WHERE username='bob'").run();
+ assert.equal(count(),0);
+ await visit('alice','bob');
+ assert.equal(count(),0,'orphaned profiles cannot collect visits');
+ await visit('owner','alice');
+ await visit('alice','owner');
+ assert.equal(count(),2);
+ db.prepare('DELETE FROM forum_members WHERE id=?').bind(ids.alice).run();
+ assert.equal(count(),0);
+ assert.equal((await visit('alice','owner')).status,409);
+ assert.equal((await f.auth('alice','session')).data.user.memberId,null);
+});
+
 test('member activity previews five results and pages tied times without duplicates or missing posts',async()=>{
  const f=await fixture(),db=f.env.DB;
  await f.register('alice');

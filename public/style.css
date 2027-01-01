@@ -59,7 +59,13 @@ body button.site-close:not([hidden]) {
   color:#fff!important;box-shadow:none!important;line-height:1;cursor:pointer;
 }
 body button.site-close:hover {background:#ffffff0a!important}
-body button.site-close:focus-visible {outline:2px solid #ffa1ad;outline-offset:2px}
+/* Highlight keyboard focus without framing the white X in a red box. */
+@media (forced-colors:none) {
+  body button.site-close:focus-visible {
+    outline:none!important;
+    background:radial-gradient(circle closest-side,#616873 80%,transparent 85%)!important;
+  }
+}
 body button:is(.site-close,[data-close][aria-label^="Close"],[aria-label="Close follow settings"],
   #cancel-topic,#close-lobby-options,#cancel-concede):not(.pm-folder-menu button) {
   font-size:0!important;

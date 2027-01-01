@@ -1859,6 +1859,40 @@ async function waitForProfileFilter(page) {
   await page.locator('#profile-filter-options').evaluate(settle);
 }
 
+test('profile ranks keep the cover while loading, and visitor history stays out of public preview',async({page})=>{
+  await page.setViewportSize({width:800,height:1000});
+  const user={id:'member',username:'reader',memberId:'reader-profile'};
+  const member={member_id:user.memberId,author:'Reader',created_at:'2026-12-01',topic_count:12,reply_count:75};
+  const recentVisitors=[{member_id:'visitor',author:'Visitor',visited_at:'2026-12-28'}];
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  await page.route('**/api/auth/session',r=>r.fulfill({json:{user}}));
+  await page.route('**/api/forum?**',async r=>{
+    if(new URL(r.request().url()).searchParams.get('content')==='ranks')await pending;
+    await r.fulfill({json:{authenticated:true,myMemberId:user.memberId,member,recentVisitors,
+      visitorsEnabled:true,rankDates:[member.created_at,'2026-12-12']}});
+  });
+  await page.goto('/forums/#member/reader-profile');
+  const rank=page.locator('a.profile-rank');
+  await expect(rank).toContainText('Namekian');
+  await expect(rank.getByRole('progressbar')).toHaveAttribute('aria-valuenow','37');
+  await expect(page.locator('.profile-visitors li')).toContainText('Visitor');
+  const cover=await page.locator('.profile-cover').elementHandle();
+  await rank.press('Enter');
+  try { await expect(page.getByRole('status',{name:'Loading ranks'})).toBeVisible(); }
+  finally { release(); }
+  await expect(page.locator('.rank-progress li')).toHaveCount(12);
+  await expect(page.locator('.rank-progress [aria-current]')).toContainText('Namekian');
+  await expect(page.locator('.rank-collection li')).toHaveCount(2);
+  expect(await cover.evaluate(el=>el.isConnected)).toBe(true);
+  await page.getByRole('link',{name:'View profile'}).click();
+  await expect(rank).toBeVisible();
+  await page.getByText('Public view').click();
+  await expect(page.getByText('Exit preview')).toBeVisible();
+  await expect(page.locator('.profile-visitors')).toHaveCount(0);
+  await expect(rank).toHaveAttribute('href',/#member\/reader-profile\?content=ranks&preview=1/);
+});
+
 test('member activity keeps its header, and profile controls respect motion and keyboard preferences',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});

@@ -5,8 +5,10 @@ import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForu
 import { reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder, messageAvailability } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
+import { profileVisitors, updateProfileVisits } from './profile-visits.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
 import { NEWS_CATEGORIES } from '../../public/forum/format.js';
+import { ranks } from '../../public/forum/ranks.js';
 import { preparePost, mentionInsert, syncMentionVisibility, notifications, unreadNotifications } from './forum-mentions.js';
 import { limitForumWrites, forumHandle, forumInput, releaseUrl, IssueError, textField, id, page, requireAdmin, memberSelect, memberJoin, counts, selfMember, ensureMember, mayPost, validCategory } from './forum.js';
 import { markForumRead, markTopicRead, topicUnreadSql } from './forum-reads.js';
@@ -76,15 +78,36 @@ const topicPages=async(db,from,values,current)=>{
   return paginate(total,current);
 };
 
-// Keep profiles public even for staff and the author. Rank the visible post
-// IDs before loading bodies, topic metadata and reactions for just this page.
-async function memberActivity(db,memberId,content,{page,pageSize}){
+// Ranks and activity use the same public posts, even for staff and the author.
+function memberPostSources(content){
   const sources=[];
   if(content!=='replies')sources.push(`SELECT 'topic' AS kind,id,id AS topic_id,created_at
     FROM forum_topics WHERE member_id=? AND hidden=0`);
   if(content!=='topics')sources.push(`SELECT 'reply' AS kind,r.id AS id,r.topic_id,r.created_at AS created_at
     FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id
     WHERE r.member_id=? AND r.hidden=0 AND t.hidden=0`);
+  return sources;
+}
+
+function memberRankDates(db,member){
+  const total=member.topic_count+member.reply_count;
+  const milestones=ranks.map(rank=>rank.posts).filter(posts=>posts>0&&posts<=total);
+  if(!milestones.length)return [member.created_at];
+  // Only the first posts through the last earned rank need numbering.
+  const sources=memberPostSources();
+  const earned=db.prepare(`WITH posts AS (
+    ${sources.join(' UNION ALL ')} ORDER BY created_at LIMIT ?
+  ), numbered AS (
+    SELECT created_at,ROW_NUMBER() OVER (ORDER BY created_at) AS n FROM posts
+  )
+  SELECT created_at FROM numbered WHERE n IN (SELECT value FROM json_each(?)) ORDER BY n`)
+    .bind(...sources.map(()=>member.member_id),milestones.at(-1),JSON.stringify(milestones)).all().results;
+  return [member.created_at,...earned.map(row=>row.created_at)];
+}
+
+// Page the visible IDs before loading bodies, topic metadata and reactions.
+async function memberActivity(db,memberId,content,{page,pageSize}){
+  const sources=memberPostSources(content);
   return (await db.prepare(`WITH posts AS (
     ${sources.join(' UNION ALL ')}
     ORDER BY created_at DESC,kind,id DESC LIMIT ? OFFSET ?
@@ -105,7 +128,7 @@ async function memberActivity(db,memberId,content,{page,pageSize}){
 
 async function memberPage(db,visitors,q,current){
   const content=q.get('content');
-  if(content!==null&&!['recent','all','topics','replies'].includes(content))throw new IssueError('Invalid activity filter.');
+  if(content!==null&&!['recent','all','topics','replies','ranks'].includes(content))throw new IssueError('Invalid activity filter.');
   const member=await db.prepare(`SELECT ${memberSelect},m.about,m.created_at,${counts},${memberGroup},
     COALESCE((SELECT '/api/covers/'||id FROM forum_covers WHERE member_id=m.id),'') AS cover_url,
     (SELECT MAX(posted) FROM (
@@ -117,6 +140,7 @@ async function memberPage(db,visitors,q,current){
     LEFT JOIN account_avatars a ON a.user_id=m.user_id WHERE m.id=?`).bind(q.get('id')||'').first();
   if(!member)throw new IssueError('Member not found.',404);
   member.online=memberOnline(db,visitors,member.member_id);
+  if(content==='ranks')return {member,rankDates:memberRankDates(db,member)};
   const total=(content==='replies'?0:member.topic_count)+(content==='topics'?0:member.reply_count);
   const pagination=!content||content==='recent'?paginate(total,1,5):paginate(total,current,20);
   const activity=await memberActivity(db,member.member_id,content,pagination);
@@ -263,7 +287,10 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     return reply({...common,categories:await categoryOverview(db,session,me),stats,newestMember});
   }
   if(view==='self'){const stats=me?await db.prepare(`SELECT ${counts} FROM forum_members m WHERE m.id=?`).bind(me.id).first():{topic_count:0,reply_count:0,likes_received:0};const follows=me?await db.prepare(`SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN ${unreadSql}>0 THEN 1 ELSE 0 END),0) AS unread FROM forum_topics t LEFT JOIN forum_follows f ON f.topic_id=t.id AND f.member_id=? LEFT JOIN forum_category_follows cf ON cf.category_id=t.category_id AND cf.member_id=? WHERE (f.member_id IS NOT NULL OR cf.member_id IS NOT NULL) AND t.hidden=0`).bind(me.id,me.id).first():{total:0,unread:0};return reply({...common,about:me?.about||'',stats,follows});}
-  if(view==='member')return reply({...common,...await memberPage(db,context.visitors,q,current)});
+  if(view==='member'){
+    const profile=await memberPage(db,context.visitors,q,current);
+    return reply({...common,...profile,...profileVisitors(db,me,profile.member.member_id,memberSelect)});
+  }
   if(view==='topic'||view==='newsTopic'||view==='newsLegacy'){
     const topic=await db.prepare(`SELECT ${memberGroup},${topicFieldsFrom} WHERE t.id=? ${admin?'':'AND t.hidden=0'} ${isNews?'AND t.category_id='+ANNOUNCEMENTS_ID:''}`).bind(view==='newsLegacy'?legacyId:id(q.get('id'))).first();
     if(!topic)throw new IssueError('Discussion not found.',404);
@@ -358,6 +385,10 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
   if(!admin){
     await limitForumWrites(db,session.id,'writes',120,60);
     if(action==='topicEdit'||action==='replyEdit')await limitForumWrites(db,session.id,'edits',20,600);
+  }
+  if(action==='profileVisit'||action==='profileVisitors'){
+    updateProfileVisits(db,await selfMember(db,session),data);
+    return reply({ok:true});
   }
   if(action==='memberPermissions'||action==='memberModerate'){
     requireAdmin(admin);

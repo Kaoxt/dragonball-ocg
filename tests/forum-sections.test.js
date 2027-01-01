@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import * as DragonForumFormat from '../public/forum/format.js';
 import { notificationLink } from '../public/forum/notification-links.js';
 import vm from 'node:vm';
+import * as rankPanel from '../public/forum/rank-panel.js';
+import {ranks,rankProgress} from '../public/forum/ranks.js';
 
 test('both inboxes label quote and tag alerts and preserve older notifications',()=>{
  const link=(reason,followedForum)=>notificationLink({id:3,actor:{author:'Kai & Jo'},topicTitle:'Deck <ideas>',url:'/forums/topic/2?reply=7',reason,followedForum},DragonForumFormat.esc);
@@ -31,6 +33,7 @@ async function render(hash,data={},admin=false){
  vm.runInContext(fs.readFileSync(new URL('../public/forum/common.js',import.meta.url),'utf8'),context);
  vm.runInContext(fs.readFileSync(new URL('../public/forum/topic-actions.js',import.meta.url),'utf8'),context);
  vm.runInContext(fs.readFileSync(new URL('../public/forum/profile.js',import.meta.url),'utf8'),context);
+ context.window.DragonMemberProfile.loadRanks=async()=>rankPanel;
  context.window.DragonForum.api=async q=>{requests.push(q);return {sections,categories,topics:[],stats:{members:0,topics:0,replies:0,posts:0},members:[],...data};};
  vm.runInContext(fs.readFileSync(new URL(`../public/forum/${admin?'admin':'forum'}.js`,import.meta.url),'utf8'),context);
  await new Promise(resolve=>setImmediate(resolve));
@@ -304,4 +307,45 @@ test('list and discussion creation use the same board permissions and destinatio
  for(const html of await actions({id:3,name:'General',read_only:1}))assert.doesNotMatch(html,noCreate);
  const [,thread]=await actions({id:1,name:'Talk'});
  assert.match(thread,/href="\/forums\/#list\?category=1&amp;new=1"><svg.*Start new topic[\s\S]*id="jump-to-reply"/);
+});
+
+test('forum ranks advance at 50 and every 100 public posts thereafter',()=>{
+ const thresholds=[0,50,150,250,350,450,550,650,750,850,950,1050];
+ assert.deepEqual(ranks.map(rank=>rank.posts),thresholds);
+ assert.deepEqual(ranks.map(rank=>rank.name),['Newbie','Namekian','Saiyan','Super Saiyan','Android','Supreme Kai','Majin','Super Saiyan 4','God','SS God','SS Blue','Ultra Instinct']);
+ for(const [i,threshold] of thresholds.entries()){
+  const current=rankProgress(threshold);
+  assert.equal(current.index,i);
+  assert.equal(current.percent,i===11?100:0);
+  if(i){
+   const before=rankProgress(threshold-1);
+   assert.equal(before.index,i-1);
+   assert.equal(before.remaining,1);
+  }
+ }
+ assert.equal(rankProgress(25).percent,50);
+ assert.equal(rankProgress(108).percent,58);
+ assert.equal(rankProgress(99999).index,11);
+});
+
+test('rank panel and earned milestones coexist with owner-only profile visits',async()=>{
+ const member={member_id:'owner',author:'K & J',created_at:'2026-02-01',topic_count:12,reply_count:137};
+ const data={member,myMemberId:'owner',authenticated:true,visitorsEnabled:true,
+   recentVisitors:[{member_id:'friend',author:'<Visitor>',visited_at:'2026-12-31'}]};
+ const own=await render('#member/owner',data);
+ assert.match(own.html,/Namekian[\s\S]*Current rank \(2\/12\)[\s\S]*1 post until Saiyan/);
+ assert.match(own.html,/Recent Profile Visitors[\s\S]*href="#member\/friend"[\s\S]*&lt;Visitor&gt;/);
+ for(const other of [await render('#member/owner?preview=1',data),await render('#member/owner',{...data,authenticated:false,myMemberId:null})]){
+  assert.doesNotMatch(other.html,/Recent Profile Visitors|&lt;Visitor&gt;/);
+  assert.match(other.html,/Current rank \(2\/12\)/);
+ }
+ const result=await render('#member/owner?content=ranks',{...data,rankDates:[member.created_at,'2026-02-12']});
+ assert.equal(result.requests[0].content,'ranks');
+ assert.match(result.html,/View profile[\s\S]*Rank Progress[\s\S]*K &amp; J has earned 2 of 12 ranks/);
+ assert.match(result.html,/Namekian[\s\S]*Earned <time datetime="2026-02-12"/);
+ assert.equal(result.html.match(/Not yet earned/g).length,10);
+ assert.doesNotMatch(result.html,/Recent Profile Visitors|Recent activity/);
+ const final=await render('#member/owner',{member:{...member,reply_count:1038}});
+ assert.match(final.html,/Ultra Instinct[\s\S]*Current rank \(12\/12\)[\s\S]*Highest rank reached/);
+ assert.doesNotMatch(final.html,/posts until/);
 });

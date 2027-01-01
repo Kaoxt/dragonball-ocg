@@ -349,6 +349,8 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
   padding:clamp(14px,2.5vw,24px);border:1px solid #292e34;border-radius:8px;
   background:#1c2025;color:#f2f4f6;
 }
+/* Topic and private replies share the surrounding posts' texture. */
+.forum-page #reply-form {background:var(--striped-panel,#1c2025)}
 #reply-form .forum-reply-avatar .issue-avatar {
   display:grid;width:var(--avatar-size);height:var(--avatar-size);border-radius:50%;
   background:#414953;font-size:calc(var(--avatar-size) * .47);
