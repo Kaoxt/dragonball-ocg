@@ -1,3 +1,4 @@
+import {gzipSync,gunzipSync} from 'node:zlib';
 import {gatefoldPair,gatefoldStackError} from '../../public/cards/gatefolds.js';
 import {gtBackers} from '../../public/cards/gt-backers.js';
 import {assertNoHiTechAllyAdditions, assertNoBannedCards, assertTokuiRestrictions} from '../../public/decks/eligibility.js';
@@ -6,6 +7,25 @@ import {readSession,assertSameOrigin} from './session.js';
 import {IssueError} from './issues.js';
 import {directoryPage, discussion, normalizeDeckAvatar, ownerTopics, sharedDeck, syncDiscussions} from './deck-discussions.js';
 import {API_SECURITY_HEADERS} from './security.js';
+
+// A full library can exceed the SQLite row limit. Keep small libraries in
+// their existing JSON format and compress larger snapshots only at rest.
+const maxLibraryBytes=4*1024*1024;
+const maxStoredBytes=1024*1024;
+function encodeLibrary(data){
+  const json=JSON.stringify(data);
+  const bytes=Buffer.byteLength(json);
+  if(bytes<=maxStoredBytes)return json;
+  if(bytes>maxLibraryBytes)throw new IssueError('Deck collection exceeds 4 MB.',413);
+  const packed='gzip:'+gzipSync(json,{level:1}).toString('base64');
+  if(packed.length>maxStoredBytes)throw new IssueError('Deck collection is too large to store.',413);
+  return packed;
+}
+function decodeLibrary(value){
+  if(!value.startsWith('gzip:'))return JSON.parse(value);
+  const bytes=Buffer.from(value.slice(5),'base64');
+  return JSON.parse(gunzipSync(bytes,{maxOutputLength:maxLibraryBytes}).toString());
+}
 
 function collectionFolders(data, saved, previous) {
   // Older open tabs omit folder metadata. Preserve the current account's
@@ -57,7 +77,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   db.prepare("CREATE TABLE IF NOT EXISTS account_decks(user_id TEXT PRIMARY KEY,data TEXT NOT NULL,version INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL)").run();
   if(request.method==='GET'){
    const row=db.prepare('SELECT data,version FROM account_decks WHERE user_id=?').bind(user.id).first();
-   const data=row?JSON.parse(row.data):{decks:[],active:null},topics=ownerTopics(db,user.id);
+   const data=row?decodeLibrary(row.data):{decks:[],active:null},topics=ownerTopics(db,user.id);
    data.folders ??= [];
    // Before the directory, share links were the only audience promised.
    for(const deck of data.decks){
@@ -71,7 +91,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   if(!assertSameOrigin(request))throw new IssueError('Invalid request origin.',403);
   if(!request.headers.get('Content-Type')?.includes('application/json'))throw new IssueError('Send JSON.',415);
   const reader=request.body?.getReader();if(!reader)throw new IssueError('Missing deck data.');
-  let size=0;const chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1024*1024){await reader.cancel();throw new IssueError('Deck collection exceeds 1 MB.',413);}chunks.push(value);}
+  let size=0;const chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>maxLibraryBytes){await reader.cancel();throw new IssueError('Deck collection exceeds 4 MB.',413);}chunks.push(value);}
   let body;try{body=JSON.parse(Buffer.concat(chunks).toString());}catch{throw new IssueError('Invalid deck data.');}
   if(body.userId!==user.id)throw new IssueError('Your account changed. Reload before editing decks.',409);
   if(!Number.isSafeInteger(body.version)||body.version<0)throw new IssueError('Invalid deck version.');
@@ -79,6 +99,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   if(!data||!Array.isArray(data.decks)||data.decks.length>100)throw new IssueError('Save up to 100 decks.');
   const ids=new Set();
   for(const d of data.decks){
+   if(size>maxStoredBytes && Buffer.byteLength(JSON.stringify(d))>maxStoredBytes)throw new IssueError('A single deck exceeds 1 MB.',413);
    if(!d||typeof d.id!=='string'||d.id.length>80||ids.has(d.id)||typeof d.name!=='string'||d.name.length>70||typeof d.tokui!=='string'||d.tokui.length>30||!Array.isArray(d.personalities)||![5,6].includes(d.personalities.length)||!Array.isArray(d.cards)||!Array.isArray(d.senseiDeck)||d.cards.length>200||d.senseiDeck.length>200)throw new IssueError('Invalid deck.');
    if(d.cards.some(c=>!c)||d.senseiDeck.some(c=>!c))throw new IssueError('Invalid card.');
    if(d.advancement!==undefined&&!['anger','discard'].includes(d.advancement))throw new IssueError('Invalid advancement method.');
@@ -100,7 +121,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
   const version=db.transaction(()=>{
    const row=db.prepare('SELECT data,version FROM account_decks WHERE user_id=?').bind(user.id).first();
    if((row?.version||0)!==body.version)throw new IssueError('Decks changed on another device. Export your changes, then reload.',409);
-   const saved=row?JSON.parse(row.data):null;
+   const saved=row?decodeLibrary(row.data):null;
    const previous=new Map((saved?.decks ?? []).map(deck=>[deck.id,deck]));
    collectionFolders(data,saved,previous);
    try{
@@ -130,7 +151,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
    for(const deck of data.decks)if(deck.visibility==='public'&&previous.get(deck.id)?.visibility==='public'&&!Object.hasOwn(topics,deck.id)&&body.listPublic!==true)deck.visibility='unlisted';
    syncDiscussions(db,user,data.decks,previous);
    const next=body.version+1;
-   db.prepare('INSERT INTO account_decks(user_id,data,version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data,version=excluded.version,updated_at=excluded.updated_at').bind(user.id,JSON.stringify(data),next,new Date().toISOString()).run();
+   db.prepare('INSERT INTO account_decks(user_id,data,version,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET data=excluded.data,version=excluded.version,updated_at=excluded.updated_at').bind(user.id,encodeLibrary(data),next,new Date().toISOString()).run();
    // Rebuild only this owner's public projection in the same transaction.
    const oldShares=sharesFor(user.id);
    db.prepare('DELETE FROM public_decks WHERE user_id=?').bind(user.id).run();

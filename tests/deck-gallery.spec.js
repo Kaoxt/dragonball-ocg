@@ -487,6 +487,31 @@ test('My Decks replaces a legacy level-one cover and remembers separate Supreme 
  }
 });
 
+test('My Decks accepts the 100th deck and stops further creation or duplication',async({page})=>{
+ await page.setViewportSize({width:800,height:1100});
+ const decks=Array.from({length:99},(_,i)=>({...createDeck('expanded'),name:'Deck '+(i+1)}));
+ const state=await account(page,{active:null,decks});
+ const start=async()=>{
+  await page.locator('#new-menu summary').click();
+  await page.locator('#new-deck').click();
+ };
+ await page.goto('/decks/?view=library');
+ await start();
+ await page.locator('#library-fields [value=expanded]').check();
+ await page.locator('#library-submit').click();
+ await expect(page.locator('#save-status')).toHaveText('Saved to your account');
+ expect(state.data.decks).toHaveLength(100);
+ await page.locator('#library-tab').click();
+ await start();
+ await expect(page.locator('#builder-message')).toContainText('100 decks');
+ await expect(page.locator('#library-dialog')).toBeHidden();
+ await page.locator('.deck-tile-options').first().click();
+ await page.locator('#tile-duplicate').click();
+ await expect(page.locator('#builder-message')).toContainText('before duplicating');
+ await expect(page.locator('.deck-tile')).toHaveCount(100);
+ expect(state.posts).toBe(1);
+});
+
 test('empty accounts create, save, duplicate and delete decks without phantom decks',async({page})=>{
  await page.setViewportSize({width:390,height:850});
  const state=await account(page,{active:null,decks:[]});

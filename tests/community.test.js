@@ -675,6 +675,43 @@ test('account decks are private, persistent, origin-checked and versioned',async
  assert.equal((await call('alice')).data.data.decks.length,0);
 });
 
+test('My Decks saves 100 full decks and rejects a 101st without changing the library',async()=>{
+ const {createDeck,addCard}=await import('../public/decks/store.js');
+ const {collection}=await import('../src/community/official-deck-lists.js');
+ const {catalog}=await import('../public/cards/catalog.js');
+ const byId=new Map(catalog.map(card=>[card.id,card]));
+ const template=collection.find(d=>d.name==='Orange Aura Supreme West Kai');
+ const deck={...createDeck(),tokui:template.tokui,advancement:template.advancement};
+ for(const id of template.starting)addCard(deck,byId.get(id));
+ for(const [zone,pile] of [['cards',template.life],['senseiDeck',template.side]]){
+  for(const [id,qty] of pile)for(let i=0;i<qty;i++)addCard(deck,byId.get(id),zone);
+ }
+ const f=await fixture();
+ await f.register('reader');
+ const call=async body=>{
+  const headers={Cookie:f.cookies.reader,Origin:'https://dragonball.test','Content-Type':'application/json'};
+  return decksRequest(new Request('https://dragonball.test/api/decks',{
+   headers,...(body?{method:'POST',body:JSON.stringify(body)}:{})
+  }),f.env);
+ };
+ const load=async()=>await (await call()).json();
+ const {userId}=await load();
+ const decks=Array.from({length:100},(_,i)=>({...deck,id:crypto.randomUUID(),name:'List '+(i+1)}));
+ const save=(version,items)=>call({userId,version,data:{decks:items,active:items.at(-1).id}});
+ assert.ok(Buffer.byteLength(JSON.stringify(decks))>1024*1024);
+ assert.equal((await save(0,decks.slice(0,99))).status,200);
+ assert.equal((await save(1,decks)).status,200);
+ const full=await load();
+ assert.equal(full.version,2);
+ assert.equal(full.data.active,decks[99].id);
+ assert.deepEqual(full.data.decks,decks);
+ assert.equal((await save(2,[...decks,createDeck()])).status,400);
+ assert.equal((await save(2,[{...deck,name:'x'.repeat(4*1024*1024)}])).status,413);
+ assert.deepEqual(await load(),full);
+ assert.equal((await save(2,[deck])).status,200);
+ assert.deepEqual((await load()).data.decks,[deck]);
+});
+
 test('private messages require login, isolate conversations, and mark only received messages read',async()=>{
  const f=await fixture();for(const name of ['alice','bob','charlie'])await f.register(name);
  const member=async who=>(await f.auth(who,'session')).data.user.memberId;
