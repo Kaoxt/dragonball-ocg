@@ -16,6 +16,7 @@
  const isMobileMenu=()=>mobileMenu.matches;
  // Keep one set of alert links in keyboard order, including when a tablet rotates.
  function syncAccountMode(){
+  closeNotifications();
   const menu=document.querySelector('.account-dropdown');
   if(!menu)return;
   const mobile=isMobileMenu();
@@ -28,6 +29,14 @@
   const messages='<a href="/forums/#messages" title="Messages">'+(mobile?message:envelope)+'<span>Messages</span></a>';
   const notifications='<a href="/forums/#notifications" title="Notifications">'+bell+'<span>Notifications</span></a>';
   shortcuts.innerHTML=mobile?'':notifications+messages;
+  if(!mobile){
+   const button=shortcuts.firstElementChild;
+   button.setAttribute('aria-expanded','false');
+   button.onclick=toggleNotifications;
+   button.onkeydown=event=>{
+    if(!event.repeat&&(event.key==='Enter'||event.key===' '||event.key==='ArrowDown'&&!notificationMenu))toggleNotifications(event);
+   };
+  }
   links.innerHTML=mobile?messages+notifications+rulesLink+searchLink:`
    <a href="${profileUrl}">${person}Profile</a>
    <a href="/account/#community-profile">${edit}Edit Profile</a>
@@ -40,7 +49,7 @@
  mobileMenu.addEventListener('change',syncAccountMode);
  const cacheKey='dragon:nav-preview';
  let identity='', authVersion=0, sessionKnown=false, away=false;
- let sessionPending=false, sessionQueued=false, alertsPending=false, alertsQueued=false;
+ let sessionPending=false, sessionQueued=false, alertsPending=false, alertsQueued=false, visitQueued=false;
  const cachePreview=value=>{try{if(value)sessionStorage.setItem(cacheKey,JSON.stringify(value));else sessionStorage.removeItem(cacheKey);}catch{}};
  const defaultAvatar=name=>window.DragonDefaultAvatar?.(name)||document.documentElement.dataset.defaultAvatar||'/assets/default-avatar-dragonball.webp?v=20261103-card-back';
  const safeAvatar=(value,name)=>{if(/^\/api\/avatars\/[0-9a-f-]{36}$/.test(value||''))return value;try{const url=new URL(value);if(url.protocol==='https:')return url.href;}catch{}return defaultAvatar(name);};
@@ -128,7 +137,7 @@
      catch(e){error.hidden=false;error.textContent=e.message;button.disabled=false;}
     };
    }
-   refreshAlerts();
+   refreshAlerts(true);
   }catch{/* Keep the last usable account menu during a temporary failure. */}
   finally{
    sessionPending=false;
@@ -151,18 +160,28 @@
      if(!badge){badge=document.createElement('span');badge.className='account-badge';link.append(badge);}
      badge.textContent=String(value);
     }else badge?.remove();
-    if(fa)fa.append(link.cloneNode(true));
+    if(fa){
+     const copy=link.cloneNode(true);
+     copy.removeAttribute('aria-expanded');
+     copy.removeAttribute('aria-controls');
+     fa.append(copy);
+    }
    }
    const toggle=document.getElementById('nav-toggle'),total=count(counts.messages)+count(counts.notifications);
    let mobile=document.getElementById('mobile-alert-count');if(toggle&&total){if(!mobile){mobile=document.createElement('span');mobile.id='mobile-alert-count';mobile.className='account-badge';toggle.append(mobile);}mobile.textContent=String(total);}else mobile?.remove();
  }
- async function refreshAlerts(){
-  if(!identity || document.hidden)return;
+ async function refreshAlerts(visit=false){
+  if(!identity)return;
+  // Background badge checks must not reset "once until I visit again".
+  if(visit===true)visitQueued=true;
+  if(document.hidden)return;
   if(alertsPending){alertsQueued=true;return;}
   alertsPending=true;
   const version=authVersion,owner=identity;
+  const headers=visitQueued?{'X-Notification-Visit':'1'}:{};
+  visitQueued=false;
   try{
-   const response=await (window.DragonNetwork?.fetch || fetch)('/api/forum?view=alerts',{credentials:'same-origin',cache:'no-store'});
+   const response=await (window.DragonNetwork?.fetch || fetch)('/api/forum?view=alerts',{headers,credentials:'same-origin',cache:'no-store'});
    if(version!==authVersion || owner!==identity)return;
    if(response.status===401){refreshSession();return;}
    if(!response.ok)return;
@@ -183,8 +202,94 @@
    if(alertsQueued){alertsQueued=false;queueMicrotask(refreshAlerts);}
   }
  }
+ // The bell remains a real link on mobile and for opening in another tab.
+ let notificationMenu;
+ function closeNotifications(){
+  if(!notificationMenu)return;
+  const {panel,button,controller}=notificationMenu;
+  notificationMenu=null;
+  controller.abort();
+  panel.remove();
+  button.setAttribute('aria-expanded','false');
+  button.removeAttribute('aria-controls');
+ }
+ function toggleNotifications(event){
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||isMobileMenu())return;
+  event.preventDefault();
+  if(notificationMenu)return closeNotifications();
+  const button=event.currentTarget,panel=document.createElement('section');
+  panel.id='account-bell-panel';
+  panel.setAttribute('aria-label','Notifications');
+  panel.innerHTML=`<div class="bell-heading"><strong>Notifications</strong>
+    <a href="/forums/#notifications?options=1">${settings}Settings</a></div>
+   <div class="bell-feed" aria-live="polite"></div>
+   <a class="bell-all" href="/forums/#notifications">View all notifications</a>`;
+  button.setAttribute('aria-controls',panel.id);
+  button.setAttribute('aria-expanded','true');
+  button.closest('#account-nav-actions').append(panel);
+  const controller=new AbortController();
+  notificationMenu={panel,button,controller};
+  if(event.type==='keydown'||!event.detail)panel.querySelector('a').focus({preventScroll:true});
+  loadNotifications(panel,controller.signal);
+ }
+ async function loadNotifications(panel,signal){
+  const feed=panel.querySelector('.bell-feed');
+  feed.innerHTML='<div class="bell-loading" role="status" aria-label="Loading notifications"></div>';
+  const request=window.DragonNetwork?.fetch || fetch;
+  const options={credentials:'same-origin',cache:'no-store'};
+  const retry=()=>{
+   if(signal.aborted)return;
+   feed.innerHTML='<div class="bell-empty" role="alert">Could not load notifications. <button type="button">Try again</button></div>';
+   feed.querySelector('button').onclick=()=>loadNotifications(panel,signal);
+  };
+  try{
+   const [links,data]=await Promise.all([
+    import('/forum/notification-links.js?v=20270101-notifications'),
+    request('/api/forum?view=notifications',{...options,signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])})
+     .then(response=>{if(!response.ok)throw Error();return response.json();}),
+    // Keep even a cached response from flashing a single frame of the spinner.
+    new Promise(resolve=>setTimeout(resolve,160))
+   ]);
+   if(signal.aborted)return;
+   const reports=data.unreadReports?`<a class="bell-reports" href="/forums/#notifications?reports=1">Reported posts · ${esc(data.unreadReports)} unread</a>`:'';
+   const rows=data.notifications.map(n=>{
+    const name=n.actor.author,avatar=safeAvatar(n.actor.avatar_url,name);
+    const time=new Date(n.createdAt);
+    const date=time.toDateString()===new Date().toDateString()
+     ?'Today at '+time.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})
+     :time.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+    return `<li class="bell-item${n.readAt?'':' unread'}">
+     <img src="${esc(avatar)}" width="28" height="28" alt="" referrerpolicy="no-referrer">
+     <div>${links.notificationLink(n,esc)}<time datetime="${esc(n.createdAt)}">${date}${n.readAt?'':' · New'}</time></div></li>`;
+   });
+   feed.innerHTML=reports+(rows.length?`<ul>${rows.join('')}</ul>`:reports?'':'<p class="bell-empty">No notifications yet.</p>');
+   feed.querySelectorAll('img').forEach((img,index)=>{
+    img.onerror=()=>{img.onerror=null;img.src=defaultAvatar(data.notifications[index].actor.author);};
+   });
+   links.bindNotificationLinks(feed,async id=>{
+    const response=await request('/api/forum',{...options,method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'notificationsRead',ids:[id]})});
+    if(signal.aborted||!response.ok)throw Error();
+    closeNotifications();
+   },retry);
+  }catch{retry();}
+ }
+ for(const name of ['pagehide','popstate','hashchange','dragon:auth-signed-in'])window.addEventListener(name,closeNotifications);
+ document.addEventListener('focusin',event=>{
+  if(notificationMenu&&!notificationMenu.panel.contains(event.target)&&!notificationMenu.button.contains(event.target))closeNotifications();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&notificationMenu){
+   event.stopImmediatePropagation();
+   const {button}=notificationMenu;
+   closeNotifications();
+   button.focus();
+  }
+ },true);
  function showSignedOut(actions){
+  closeNotifications();
   identity='';
+  visitQueued=false;
   profile=null;
   accountId=lastAlerts=null;
   cachePreview(null);
@@ -198,6 +303,8 @@
   if(alerts){alerts.hidden=true;alerts.replaceChildren();}
  }
  document.addEventListener('click',e=>{
+  if(notificationMenu&&!notificationMenu.button.contains(e.target)
+     &&(!notificationMenu.panel.contains(e.target)||e.target.closest('a:not([data-notification])')))closeNotifications();
   // Forum inbox links can change only the hash, leaving the open menu over the inbox.
   const alert=e.target.closest('.account-dropdown-panel a');
   if(isMobileMenu()){

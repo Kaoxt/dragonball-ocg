@@ -771,3 +771,14 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
     & .forum-report-reason {font-size:14px}
   }
 }
+
+/* The same small, square-ended X on forum dialogs and forms. Keep the
+   full tap target and leave the mobile share sheet's drag handle alone. */
+body:has(#forum-content,.forum-shell) button:is(.site-close,[data-close][aria-label^="Close"],#cancel-topic):not(.pm-folder-menu button) {
+  min-width:44px;min-height:44px;
+  &::before {
+    width:14px;height:14px;
+    background:currentColor;
+    clip-path:polygon(12% 0,50% 38%,88% 0,100% 12%,62% 50%,100% 88%,88% 100%,50% 62%,12% 100%,0 88%,38% 50%,0 12%);
+  }
+}

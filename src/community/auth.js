@@ -5,7 +5,7 @@ import { IssueError, textField } from './issues.js';
 import { forumInput, ensureMember, selfMember } from './forum.js';
 import { OWNER_SETUP_HASH } from './owner-key.js';
 import { API_SECURITY_HEADERS } from './security.js';
-import { emailAddress } from './mail-filter.js';
+import { registrationEmail, rate } from './auth-validation.js';
 import { providerSchema, providerStatus, startProvider, providerCallback, pendingProvider, linkNewAccount } from './auth-providers.js';
 const duration=30*86400000;
 const secret=()=>randomBytes(32).toString('hex');
@@ -14,18 +14,6 @@ export function passwordHash(password,salt=randomBytes(16).toString('hex')){
  const key=scryptSync(password,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024}).toString('hex');return `scrypt:32768:8:3:${salt}:${key}`;
 }
 export function validPassword(password){if(typeof password!=='string'||password.length<8||password.length>128)throw new IssueError('Use a password with 8–128 characters.');return password;}
-function registrationEmail(value){
- // Older clients omitted this field. A password account's email is a private
- // sign-in alias only. Recovery still requires the saved code.
- if(value===undefined)return null;
- const email=typeof value==='string'&&!/[\r\n]/.test(value)?emailAddress(value):'';
- const [local,domain]=email.split('@');
- if(!email||local.length>64||local.startsWith('.')||local.endsWith('.')||email.includes('..')||
-    domain.split('.').some(label=>label.length>63||label.startsWith('-')||label.endsWith('-'))){
-  throw new IssueError('Enter a valid email address.');
- }
- return email;
-}
 export function verifyPassword(password,encoded){
  if(typeof password!=='string'||password.length>128)return false;
  const parts=String(encoded).split(':');if(parts.length!==6)return false;
@@ -59,11 +47,6 @@ export function authSchema(db){
     (SELECT created_at FROM auth_sessions WHERE user_id=s.user_id ORDER BY created_at DESC LIMIT 1 OFFSET 1)
    FROM auth_sessions s GROUP BY s.user_id`).run();
  }
-}
-function rate(db,key,max,seconds){
- const start=Math.floor(Date.now()/1000/seconds)*seconds;
- const result=db.prepare(`INSERT INTO auth_limits(key,window_start,count) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET window_start=excluded.window_start,count=CASE WHEN auth_limits.window_start=excluded.window_start THEN auth_limits.count+1 ELSE 1 END WHERE auth_limits.window_start!=excluded.window_start OR auth_limits.count<?`).bind(key,start,max).run();
- if(!result.meta.changes)throw new IssueError('Too many attempts. Please try again later.',429);
 }
 function cookie(request,value,maxAge=duration/1000){return `dragon_session=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${new URL(request.url).protocol==='https:'?'; Secure':''}`;}
 function issueSession(db,request,account,{login=true}={}){

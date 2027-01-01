@@ -10,6 +10,8 @@ import {ranks,rankProgress} from '../public/forum/ranks.js';
 test('both inboxes label quote and tag alerts and preserve older notifications',()=>{
  const link=(reason,followedForum)=>notificationLink({id:3,actor:{author:'Kai & Jo'},topicTitle:'Deck <ideas>',url:'/forums/topic/2?reply=7',reason,followedForum},DragonForumFormat.esc);
  assert.equal(link('quote','General'),'<a data-notification="3" href="/forums/topic/2?reply=7">Kai &amp; Jo quoted you in <strong>Deck &lt;ideas&gt;</strong></a>');
+ assert.match(link('reaction'),/Kai &amp; Jo reacted to your post in <strong>Deck &lt;ideas&gt;/);
+ assert.match(link('rank'),/You reached the rank of <strong>Deck &lt;ideas&gt;/);
  assert.match(link('mention','General'),/tagged you in/);
  assert.match(link('topic-follow'),/replied in <strong>Deck &lt;ideas&gt;/);
  const digest={id:4,digest:'weekly',digestCount:3,topicTitle:'A & B',url:'/forums/topic/4'};

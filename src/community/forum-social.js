@@ -3,43 +3,96 @@ import { ANNOUNCEMENTS_ID } from './forum-news.js';
 
 const choices = ['like','thanks','haha','agree','celebrate'];
 
-// Return the available badges and the viewer's selection, never the voters' identities.
-// Keep liked and like_count for clients with an older copy of the topic renderer.
-const reactionFields = `COUNT(*) AS like_count, GROUP_CONCAT(DISTINCT reaction) AS badges,
-  MAX(CASE WHEN member_id=? THEN reaction END) AS reaction`;
+const publicReactions = `FROM forum_likes l JOIN forum_members m ON m.id=l.member_id AND m.banned=0`;
+const newest = 'l.created_at DESC,l.rowid DESC';
+
+function reactionTarget(db,kind,post) {
+  if (!['topic','reply'].includes(kind)) throw new IssueError('Invalid post type.');
+  const target = db.prepare(kind==='topic'
+    ? 'SELECT member_id,id AS topic_id FROM forum_topics WHERE id=? AND hidden=0'
+    : 'SELECT r.member_id,r.topic_id FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id WHERE r.id=? AND r.hidden=0 AND t.hidden=0')
+    .bind(post).first();
+  if (!target) throw new IssueError('Post not found.',404);
+  return target;
+}
+
+// Rank only reactions for the requested posts, then load at most two public
+// display names per post. Replies share the same query as the topic.
+function reactionSummaries(db,viewer,condition,values) {
+  return db.prepare(`WITH ranked AS (
+      SELECT l.kind,l.post_id,l.member_id,l.reaction,m.author,m.user_id,
+        ROW_NUMBER() OVER (PARTITION BY l.kind,l.post_id ORDER BY ${newest}) AS position
+      ${publicReactions} WHERE ${condition}
+    )
+    SELECT kind,post_id,COUNT(*) AS like_count,GROUP_CONCAT(DISTINCT reaction) AS badges,
+      MAX(CASE WHEN member_id=? THEN reaction END) AS reaction,
+      json_group_array(json_object('member_id',member_id,'author',COALESCE(NULLIF(p.display_name,''),author))
+        ORDER BY position) FILTER (WHERE position<=2) AS reactors
+    FROM ranked r LEFT JOIN account_preferences p ON position<=2 AND p.user_id=r.user_id
+    GROUP BY kind,post_id`).bind(...values,viewer?.id || '').all().results;
+}
+
 function summary(row) {
   return {reaction:row?.reaction ?? null, reactions:row?.badges?.split(',') || [],
-    liked:!!row?.reaction, like_count:row?.like_count || 0};
+    reactors:row ? JSON.parse(row.reactors) : [],liked:!!row?.reaction,like_count:row?.like_count || 0};
 }
 
 export function postReactions(db, viewer, topic, replies) {
-  const rows = db.prepare(`SELECT kind,post_id,${reactionFields} FROM forum_likes
-    WHERE (kind='topic' AND post_id=?) OR (kind='reply' AND post_id IN (${replies.map(()=>'?').join(',') || 'NULL'}))
-    GROUP BY kind,post_id`).bind(viewer?.id || '',topic.id,...replies.map(r=>r.id)).all().results;
+  const ids=replies.filter(reply=>!reply.hidden).map(reply=>reply.id);
+  const rows=topic.hidden ? [] : reactionSummaries(db,viewer,
+    `(l.kind='topic' AND l.post_id=?) OR (l.kind='reply' AND l.post_id IN (${ids.map(()=>'?').join(',') || 'NULL'}))`,
+    [topic.id,...ids]);
   return (post,kind) => ({...post,...summary(rows.find(r=>r.kind===kind && r.post_id===post.id))});
+}
+
+export function reactionPage(db,kind,post,filter,current) {
+  reactionTarget(db,kind,post);
+  if (filter && filter!=='all' && !choices.includes(filter)) throw new IssueError('Choose a valid reaction.');
+  const counts=Object.fromEntries(choices.map(key=>[key,0]));
+  const scope='WHERE l.kind=? AND l.post_id=?';
+  const groups=db.prepare(`SELECT l.reaction,COUNT(*) AS n ${publicReactions} ${scope} GROUP BY l.reaction`)
+    .bind(kind,post).all().results;
+  let total=0;
+  for (const {reaction,n} of groups) { counts[reaction]=n; total+=n; }
+  const selected=filter && filter!=='all';
+  const pages=Math.max(1,Math.ceil((selected?counts[filter]:total)/20)),page=Math.min(current,pages);
+  const rows=db.prepare(`SELECT ${memberSelect},l.reaction,l.created_at ${publicReactions}
+    LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id
+    ${scope} ${selected?'AND l.reaction=?':''} ORDER BY ${newest} LIMIT 20 OFFSET ?`)
+    .bind(kind,post,...(selected?[filter]:[]),(page-1)*20).all().results;
+  return {counts,total,page,pages,people:rows.map(({member_id,author,avatar_url,reaction,created_at})=>
+    ({member_id,author,avatar:avatar_url,reaction,created_at}))};
 }
 
 export function setReaction(db, member, data, memberLikes) {
   const {kind} = data, post = id(data.id);
-  if (!['topic','reply'].includes(kind)) throw new IssueError('Invalid post type.');
   if (data.action==='like' && typeof data.liked!=='boolean') throw new IssueError('Invalid like.');
   const choice = data.action==='like' ? (data.liked ? 'like' : null) : data.reaction;
   if (choice!==null && !choices.includes(choice)) throw new IssueError('Choose a valid reaction.');
   return db.transaction(()=>{
-    const target = db.prepare(kind==='topic'
-      ? 'SELECT member_id FROM forum_topics WHERE id=? AND hidden=0'
-      : 'SELECT r.member_id FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id WHERE r.id=? AND r.hidden=0 AND t.hidden=0')
-      .bind(post).first();
-    if (!target) throw new IssueError('Post not found.',404);
+    const target=reactionTarget(db,kind,post);
     if (target.member_id===member.id) throw new IssueError('You cannot react to your own post.',403);
+    const replyId = kind==='reply' ? post : null;
     if (choice===null) {
       db.prepare('DELETE FROM forum_likes WHERE kind=? AND post_id=? AND member_id=?').bind(kind,post,member.id).run();
+      db.prepare(`UPDATE forum_notifications SET active=0
+        WHERE kind='reaction' AND actor_id=? AND topic_id=? AND reply_id IS ?`)
+        .bind(member.id,target.topic_id,replyId).run();
     } else {
-      db.prepare(`INSERT INTO forum_likes(kind,post_id,member_id,reaction) VALUES(?,?,?,?)
-        ON CONFLICT(kind,post_id,member_id) DO UPDATE SET reaction=excluded.reaction`)
-        .bind(kind,post,member.id,choice).run();
+      const now=new Date().toISOString();
+      const added=db.prepare('INSERT OR IGNORE INTO forum_likes(kind,post_id,member_id,reaction,created_at) VALUES(?,?,?,?,?)')
+        .bind(kind,post,member.id,choice,now).run();
+      // A voter can change or withdraw a reaction without producing repeated alerts.
+      if(added.meta.changes){
+        db.prepare(`INSERT INTO forum_notifications(recipient_id,actor_id,kind,post_id,topic_id,reply_id,created_at,reason)
+          VALUES(?,?,'reaction',?,?,?,?,'reaction') ON CONFLICT DO UPDATE SET active=1`)
+          .bind(target.member_id,member.id,post,target.topic_id,replyId,now).run();
+      }else{
+        db.prepare('UPDATE forum_likes SET reaction=?,created_at=? WHERE kind=? AND post_id=? AND member_id=? AND reaction!=?')
+          .bind(choice,now,kind,post,member.id,choice).run();
+      }
     }
-    const row = db.prepare(`SELECT ${reactionFields} FROM forum_likes WHERE kind=? AND post_id=?`).bind(member.id,kind,post).first();
+    const [row]=reactionSummaries(db,member,'l.kind=? AND l.post_id=?',[kind,post]);
     const stats = db.prepare(`SELECT ${memberLikes} FROM forum_members m WHERE m.id=?`).bind(target.member_id).first();
     return {...summary(row),likes_received:stats.likes_received};
   });

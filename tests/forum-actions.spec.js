@@ -14,6 +14,11 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
   const defaults={frequency:'weekly',publicly:false};
   const states={follow:{...defaults,follower_count:followerCount},categoryFollow:{...defaults,follower_count:followerCount}};
   const actions=[];
+  const settings={autoTopic:false,autoReply:false,once:false,memberId:'reader-profile',
+    address:null,verified:false,emailAvailable:true,channels:{messenger:{email:false}}};
+  for(const kind of ['following','mentions','reactions','achievements','arena']){
+    settings.channels[kind]={list:true,email:false};
+  }
   const user={id:'member',username:'reader',displayName:'Reader',memberId:'reader-profile',cardView:'v3'};
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:guest?null:user}}));
   await page.route('**/api/forum**',route=>{
@@ -23,9 +28,27 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
       const data=request.postDataJSON();
       actions.push(data);
       if(data.action==='topic')return route.fulfill({status:201,json:{id:topic.id}});
-      if(data.action==='notificationsRead'&&data.all===true){
-        for(const notice of notifications)notice.readAt ||= new Date().toISOString();
+      if(data.action==='notificationsRead'){
+        for(const notice of notifications){
+          if(data.all||data.ids?.includes(notice.id))notice.readAt ||= new Date().toISOString();
+        }
         return route.fulfill({json:{unreadCount:unreadCount()}});
+      }
+      if(data.action==='notificationEmail'){
+        if(data.address){
+          settings.pendingAddress=data.address;
+          return route.fulfill({json:{sent:true,address:data.address}});
+        }
+        if(data.code!=='000042')return route.fulfill({status:400,json:{error:'Incorrect verification code.'}});
+        Object.assign(settings,{address:settings.pendingAddress,pendingAddress:null,verified:true});
+        return route.fulfill({json:{...defaults,...settings}});
+      }
+      if(data.action==='notificationPreferences'){
+        if(data.channels?.arena?.list===false)return route.fulfill({status:403,json:{error:'Unable to save.'}});
+        if(data.stopEmail)for(const channel of Object.values(settings.channels))channel.email=false;
+        for(const [key,value] of Object.entries(data.channels||{}))Object.assign(settings.channels[key],value);
+        for(const key of ['autoTopic','autoReply','once','frequency','publicly'])if(key in data)settings[key]=data[key];
+        return route.fulfill({json:{...defaults,...settings}});
       }
       if(data.action==='followPreferences'){
         Object.assign(defaults,{frequency:data.frequency,publicly:data.publicly});
@@ -47,6 +70,7 @@ async function forums(page,{path='#list?category=1',notifications=[],pinned=fals
       const all=[...(followers||[]),...((categoryScope?states.categoryFollow:states.follow).publicFollowers||[])];
       return route.fulfill({json:{publicFollowers:all.slice((page-1)*20,page*20),page,total:all.length,totalPages:Math.ceil(all.length/20)}});
     }
+    if(query.get('view')==='notificationPreferences')return route.fulfill({json:{...defaults,...settings}});
     if(query.get('view')==='followPreferences')return route.fulfill({json:defaults});
     if(query.get('view')==='notifications')return route.fulfill({json:{notifications,unreadCount:unreadCount(),hasMore:false}});
     return route.fulfill({json:{
@@ -500,13 +524,14 @@ test('mobile notifications show member avatars, save follow defaults and clear u
   await settings.click();
   await expect(inbox.getByRole('heading',{name:'Notification Types Available'})).toBeVisible();
   await inbox.locator('summary').filter({hasText:'Followed Content'}).click();
-  const frequency=inbox.locator('select[name=frequency]'),publicly=inbox.locator('input[name=publicly]');
-  await expect(frequency).toHaveValue('weekly');
+  const publicly=inbox.locator('input[name=publicly]');
+  await expect(inbox.getByLabel('One weekly digest')).toBeChecked();
   await expect(publicly).not.toBeChecked();
-  await frequency.selectOption('daily');
+  await inbox.getByLabel('One daily digest').check();
   await publicly.check();
-  await inbox.getByRole('button',{name:'Save settings'}).click();
-  await expect.poll(()=>actions.at(-1)).toEqual({action:'followPreferences',frequency:'daily',publicly:true});
+  await inbox.getByLabel('Automatically follow topics I start').check();
+  await expect.poll(()=>actions.slice(-3)).toEqual([{frequency:'daily'},{publicly:true},{autoTopic:true}].map(change=>
+    ({action:'notificationPreferences',expectedMemberId:'reader-profile',...change})));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await inbox.locator('nav[aria-label="Breadcrumb"]').getByRole('link',{name:'Notifications',exact:true}).click();
   await expect(title).toBeVisible();
@@ -515,6 +540,65 @@ test('mobile notifications show member avatars, save follow defaults and clear u
   await expect(badge).toHaveCount(0);
   expect(actions.at(-1)).toEqual({action:'notificationsRead',all:true});
   await expect(inbox.locator('[data-notification="12"]')).toBeVisible();
+});
+
+test('notification settings verify an address before opt-in, save each channel and confirm turning email off',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  const actions=await forums(page,{path:'#notifications?options=1'});
+  const center=page.locator('#notification-center');
+  const summary=center.locator('summary').filter({hasText:'Mentions & My Content'});
+  const reactions=center.locator('[data-kind=reactions]');
+  const email=reactions.getByRole('checkbox',{name:'Email',exact:true});
+  const list=reactions.getByRole('checkbox',{name:'Notification List'});
+  const form=center.locator('#notice-email');
+  await expect(center.locator('.notice-panel').first()).toHaveCSS('background-image',/repeating-linear-gradient/);
+  await expect(center.locator('details[open]')).toHaveCount(0);
+  await summary.press('Enter');
+  await expect(list).toBeChecked();
+  await expect(email).toBeDisabled();
+  await reactions.getByRole('button',{name:'Verify email'}).click();
+  await expect(form.getByLabel('Email address')).toBeFocused();
+  await form.getByLabel('Email address').fill('reader@example.org');
+  expect(actions).toEqual([]);
+  await form.getByRole('button',{name:'Send verification code'}).click();
+  const code=form.getByLabel('6-digit code');
+  await expect(code).toBeFocused();
+  expect(actions.at(-1)).toEqual({action:'notificationEmail',expectedMemberId:'reader-profile',address:'reader@example.org'});
+  await code.fill('012345');
+  await code.press('Enter');
+  await expect(form.getByRole('status')).toHaveText('Incorrect verification code.');
+  await expect(email).toBeDisabled();
+  await code.fill('000042');
+  await code.press('Enter');
+  await expect(email).toBeFocused();
+  await expect(email).not.toBeChecked();
+  await email.check();
+  await list.uncheck();
+  await expect(summary).toContainText('Email');
+  await expect.poll(()=>actions.at(-1)).toEqual({action:'notificationPreferences',expectedMemberId:'reader-profile',channels:{reactions:{list:false}}});
+  await center.getByRole('button',{name:'Close Mentions & My Content'}).click();
+  await expect(summary).toBeFocused();
+  await page.reload();
+  await summary.click();
+  await expect(email).toBeChecked();
+  await expect(list).not.toBeChecked();
+  const stop=center.getByRole('button',{name:'Stop all email notifications'});
+  await stop.click();
+  const dialog=center.getByRole('dialog');
+  await dialog.getByRole('button',{name:'Cancel'}).click();
+  await expect(email).toBeChecked();
+  await stop.click();
+  await dialog.getByRole('button',{name:'OK'}).click();
+  await expect(stop).toBeHidden();
+  await expect(summary).not.toContainText('Email');
+  await expect(email).not.toBeChecked();
+  await expect(list).not.toBeChecked();
+  expect(actions.at(-1)).toEqual({action:'notificationPreferences',expectedMemberId:'reader-profile',stopEmail:true});
+  await center.locator('summary').filter({hasText:'Arena'}).click();
+  const arena=center.locator('[data-kind=arena]');
+  await arena.getByLabel('Notification List').press('Space');
+  await expect(arena.getByRole('status')).toHaveText('Unable to save.');
+  await expect(arena.getByLabel('Notification List')).toBeChecked();
 });
 
 test('notification delivery is private and browser alerts need an explicit opt-in',async({page})=>{
@@ -771,6 +855,10 @@ test('compact post reactions keep the full tap area and all five choices',async(
   await expect(badges).toHaveCount(5);
   for(const width of [320,800,1280]){
     await page.setViewportSize({width,height:900});
+    const quote=page.locator('#reply-8 .forum-quote-controls');
+    await expect(quote.locator('[data-quote]')).toHaveCSS('font-size','12px');
+    await expect(quote.locator('[data-multiquote] svg')).toHaveCSS('width','13px');
+    await expect(quote.locator('[data-multiquote]')).toHaveCSS('width','44px');
     await expect(badges.first()).toHaveCSS('width','20px');
     await expect(trigger.locator('svg').first()).toHaveCSS('width','18px');
     const box=await trigger.boundingBox();
@@ -1252,4 +1340,151 @@ test('format buttons can toggle off while typing, and pasted content stays plain
   expect(consumed).toBe(true);
   await expect(form.locator('textarea')).toHaveValue('**Hello** world Pasted');
   await expect(surface.locator('b,[onclick]')).toHaveCount(0);
+});
+
+test('desktop bell opens a loaded dropdown, mobile opens the full inbox',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  const notice={id:9,actor:{author:'Player'},reason:'reaction',topicTitle:topic.title,
+    url:'/forums/#list?category=1',createdAt:topic.created_at,readAt:null};
+  const alerts=()=>page.waitForRequest('**/api/forum?view=alerts');
+  const initial=alerts();
+  const actions=await forums(page,{path:'#topic/15',notifications:[notice]});
+  const bell=page.locator('.account-shortcuts a[title=Notifications]');
+  const panel=page.locator('#account-bell-panel');
+  let resume;
+  const pending=new Promise(resolve=>resume=resolve);
+  await page.route('**/api/forum?view=notifications',async route=>{
+    await pending;
+    return route.fallback();
+  },{times:1});
+  await expect(page.locator('#topic-15')).toBeVisible();
+  expect(await (await initial).headerValue('X-Notification-Visit')).toBe('1');
+  // Test a background refresh without racing a full navigation that cancels it.
+  const poll=alerts();
+  await page.evaluate(()=>window.dispatchEvent(new Event('dragon:alerts')));
+  expect(await (await poll).headerValue('X-Notification-Visit')).toBeNull();
+  await bell.press('Enter');
+  await expect(panel.locator('.bell-loading')).toBeVisible();
+  await expect(panel.getByRole('link',{name:'Settings'})).toBeFocused();
+  resume();
+  await expect(panel.locator('.bell-item.unread a')).toHaveText('Player reacted to your post in '+topic.title);
+  await expect(panel.locator('.bell-all')).toHaveAttribute('href','/forums/#notifications');
+  await page.keyboard.press('Escape');
+  await expect(bell).toBeFocused();
+  await expect(panel).toHaveCount(0);
+  await bell.click();
+  await page.mouse.click(5,180);
+  await expect(panel).toHaveCount(0);
+  await bell.click();
+  await panel.locator('[data-notification]').click();
+  await expect(page).toHaveURL(/#list\?category=1$/);
+  expect(actions).toContainEqual({action:'notificationsRead',ids:[9]});
+  await expect(panel).toHaveCount(0);
+  await bell.click();
+  await panel.getByRole('link',{name:'Settings'}).click();
+  await expect(page.getByRole('heading',{name:'Notification Types Available'})).toBeVisible();
+  await bell.click();
+  await panel.locator('.bell-all').click();
+  await expect(page.locator('#forum-content [data-notification]')).toBeVisible();
+  await bell.click();
+  await page.setViewportSize({width:390,height:840});
+  await expect(panel).toHaveCount(0);
+  await page.goto('/forums/#list?category=1');
+  await page.locator('#nav-toggle').click();
+  await page.locator('#community-nav-alerts a[href$="#notifications"]').click();
+  await expect(page.locator('#forum-content [data-notification]')).toBeVisible();
+  await expect(panel).toHaveCount(0);
+});
+
+test('reaction counts open a filtered list and public member cards on posts and comments',async({page})=>{
+  await page.setViewportSize({width:800,height:1024});
+  const person={author:'Ari & Jo',member_id:'member-two',reaction:'thanks',created_at:'2026-12-31T12:00:00Z'};
+  const other={author:'Rey',member_id:'member-three',reaction:'like',created_at:null};
+  const one={reactions:['thanks'],reaction:'thanks',like_count:1,reactors:[person]};
+  const actions=await forums(page,{path:'#topic/15',replies:[{...topic,id:8,...one}]});
+  let failed=false;
+  await page.route('**/api/forum**',route=>{
+    const request=route.request(),query=new URL(request.url()).searchParams;
+    if(request.method()==='POST'&&request.postDataJSON().action==='react'){
+      const data=request.postDataJSON();
+      actions.push(data);
+      return route.fulfill({json:data.reaction?one:{reactions:[],reaction:null,like_count:0,reactors:[]}});
+    }
+    if(query.get('view')==='reactions'){
+      expect([['reply','8'],['topic','15']]).toContainEqual([query.get('kind'),query.get('id')]);
+      const key=query.get('reaction');
+      if(key==='like'&&!failed){
+        failed=true;
+        return route.fulfill({status:429,json:{error:'Please retry.'}});
+      }
+      const people=[person,other].filter(p=>!key||p.reaction===key);
+      return route.fulfill({json:{counts:{like:1,thanks:1},people,total:2,page:1,pages:1}});
+    }
+    if(query.get('view')==='member'){
+      expect(query.get('id')).toBe(person.member_id);
+      return route.fulfill({json:{member:{...person,reply_count:50,likes_received:10},authenticated:true}});
+    }
+    return route.fallback();
+  });
+  const button=page.locator('#reply-8 .reaction-summary');
+  const list=page.getByRole('dialog',{name:'See who reacted to this'});
+  const card=page.getByRole('dialog',{name:'Member preview'});
+  await button.click();
+  await expect(list.locator('[aria-pressed=true]')).toHaveText('Thanks (1)');
+  await expect(list.locator('time')).toHaveText('December 31, 2026');
+  await list.getByRole('button',{name:'All (2)'}).click();
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(list.locator('time')).toHaveCount(1);
+  await list.getByRole('button',{name:'Like (1)'}).click();
+  await list.getByRole('button',{name:'Try again'}).click();
+  await expect(list.getByRole('listitem').locator('strong')).toHaveText(['Rey']);
+  await list.getByRole('button',{name:'Thanks (1)'}).click();
+  await list.getByRole('button',{name:/Ari & Jo/}).click();
+  await expect(list).toHaveCount(0);
+  await expect(card.getByRole('heading')).toHaveText(person.author);
+  await expect(card.locator('.reactor-rank')).toContainText('Namekian');
+  await expect(card.getByRole('link',{name:'View Profile'})).toHaveAttribute('href','/forums/#member/member-two');
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:390,height:770});
+  const post=page.locator('#topic-15');
+  await post.locator('[data-react]').click();
+  await page.locator('#reaction-picker [data-choice=thanks]').click();
+  await expect(post.locator('.reaction-pill')).toHaveText('1');
+  await post.getByRole('button',{name:person.author}).click();
+  await expect(card.getByRole('link',{name:'Find Content'})).toBeVisible();
+  await card.getByRole('button',{name:'Close member preview'}).click();
+  await post.locator('.reaction-summary').click();
+  await expect(list.locator('[aria-pressed=true]')).toHaveText('Thanks (1)');
+  await page.mouse.click(1,10);
+  await expect(list).toHaveCount(0);
+  await post.locator('[data-react]').click();
+  await page.locator('#reaction-picker [data-choice=""]').click();
+  await expect(post.locator('.reaction-summary')).toHaveCount(0);
+  expect(actions.filter(a=>a.action==='react').map(a=>a.reaction)).toEqual(['thanks',null]);
+});
+
+test('post actions keep Share text only and the compact white forum close icon',async({page})=>{
+  await page.setViewportSize({width:800,height:1050});
+  await forums(page,{path:'#topic/15',replies:[{...topic,id:8}]});
+  await expect(page.locator('.forum-share-control svg')).toHaveCount(1);
+  for(const post of ['#topic-15','#reply-8']){
+    const menu=page.locator(post+' .forum-post-actions');
+    await menu.locator('summary').click();
+    const share=menu.getByRole('button',{name:'Share this post'});
+    await expect(share).toBeVisible();
+    await expect(share.locator('svg')).toHaveCount(0);
+    await menu.getByRole('button',{name:'Report',exact:true}).click();
+    const close=page.getByRole('button',{name:'Close report'});
+    const size=await close.boundingBox();
+    expect(size.width).toBeGreaterThanOrEqual(44);
+    expect(size.height).toBeGreaterThanOrEqual(44);
+    expect(await close.evaluate(el=>{
+      const icon=getComputedStyle(el,'::before');
+      return [icon.width,icon.height,icon.color];
+    })).toEqual(['14px','14px','rgb(255, 255, 255)']);
+    await close.click();
+    await expect(menu.locator('summary')).toBeFocused();
+  }
 });

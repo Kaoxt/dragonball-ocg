@@ -1,12 +1,9 @@
 /* The inbox has its own title. Keep the forum promotion on discussion pages. */
-body.community-page:has(#notification-center) {background:#0e1015}
-html:root[data-site-variant=v3] body.community-page:has(#notification-center)::before {background:#0e1015}
 main.forum-layout .forum-shell:has(#notification-center) {padding-bottom:0}
 body.community-page:has(#notification-center) :is(.forum-deck-promo,.forum-page-heading) {display:none}
-main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;padding:0 24px 36px}
+main.forum-layout .forum-page:has(#notification-center) {max-width:1240px;padding:0 24px 36px}
 #notification-center {
-  --row:#181c20;
-  --line:#2c3137;
+  --line:rgb(255 255 255 / 11%);
   --secondary:#aab3bd;
   --gutter:clamp(18px,6.25vw,28px);
   color:#f5f7fa;font:400 15px/1.4 system-ui,sans-serif;
@@ -17,26 +14,26 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;paddin
   color:inherit;font:700 1em/1.35 system-ui,sans-serif;letter-spacing:normal;
   text-transform:none;text-shadow:none;
 }
-#notification-center :is(a,button,summary,select) {cursor:pointer;letter-spacing:normal;text-transform:none}
+#notification-center :is(a,button,summary) {cursor:pointer;letter-spacing:normal;text-transform:none}
 #notification-center a:any-link {color:inherit;text-decoration:none}
-#notification-center :is(a,button,summary,select,input):focus-visible {outline:2px solid #ff6c80;outline-offset:2px}
+#notification-center :is(a,button,summary,input):focus-visible {outline:2px solid #ff6c80;outline-offset:2px}
 #notification-center svg {flex:none;display:block}
 #notification-center .notice-path {
-  display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:50px;
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:68px;
   color:#e2e5ea;font-size:13px;font-weight:550;
 }
 #notification-center .notice-path a {display:inline-flex;gap:6px;align-items:center;min-height:40px}
 #notification-center .notice-path svg {width:14px;height:14px}
 #notification-center .notice-path a svg {fill:currentColor}
 #notification-center .notice-path>svg {color:#8f97a2;width:12px}
-#notification-center .notice-panel {background:var(--row);border:1px solid var(--line);border-radius:8px}
+#notification-center .notice-panel {background:var(--striped-panel,#181c20);border:1px solid var(--line)}
 #notification-center .notice-panel+.notice-panel {margin-top:20px}
 #notification-center .notice-heading,
 #notification-center .notice-actions {
   display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:12px;
-  padding:14px 20px;
+  padding:22px 24px;
 }
-#notification-center .notice-heading h1 {font-size:22px;line-height:1.25}
+#notification-center .notice-heading h1 {font-size:28px;line-height:1.25}
 #notification-center .notice-action {
   display:inline-flex;justify-content:center;align-items:center;gap:6px;
   margin:0;padding:8px 14px;min-height:36px;border:0;border-radius:var(--action-radius);
@@ -48,13 +45,13 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;paddin
 #notification-center .notice-action:disabled {opacity:.65;cursor:wait}
 #notification-center .notice-row,
 #notification-center .notice-reports,
-#notification-center .notice-empty {display:block;padding:16px 20px;border-top:1px solid var(--line)}
+#notification-center .notice-empty {display:block;padding:18px;border-top:1px solid var(--line)}
 #notification-center .notice-empty {color:var(--secondary);text-align:center;padding:40px 15px}
 #notification-center .notice-row {
-  position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start;
+  position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:18px;align-items:center;
 }
 #notification-center .notice-row .forum-author {display:block;position:relative;z-index:1}
-#notification-center .notice-row .issue-avatar {display:block;width:34px;height:34px;border-radius:50%;overflow:hidden}
+#notification-center .notice-row .issue-avatar {display:grid;width:28px;height:28px;border-radius:50%;overflow:hidden}
 #notification-center .notice-row [data-notification] {font:inherit}
 #notification-center [data-notification]::after {content:"";position:absolute;inset:0}
 #notification-center .notice-when {
@@ -71,48 +68,91 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;paddin
 }
 #notification-center summary {
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  list-style:none;padding:24px var(--gutter);min-height:92px;user-select:none;
+  list-style:none;padding:28px var(--gutter);min-height:106px;user-select:none;
 }
 #notification-center summary::after {content:none}
 #notification-center summary::-webkit-details-marker {display:none}
 #notification-center summary>svg {transform:rotate(90deg);width:16px;height:16px;color:#c8cfd7}
+#notification-center details[open] summary {background:#ffffff0d}
 #notification-center details[open] summary>svg {transform:rotate(-90deg)}
-#notification-center details+details,
-#notification-center .notice-type+.notice-type {border-top:1px solid var(--line)}
+#notification-center details+details,#notification-center .notice-group+.notice-group {border-top:1px solid var(--line)}
 #notification-center .notice-channel {
-  display:flex;align-items:center;gap:11px;margin:8px 0 0 4px;
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 36px;margin:9px 0 0 4px;
   color:#bbc3cd;font-weight:400;font-size:14px;
 }
+#notification-center .notice-channel span {display:flex;align-items:center;gap:11px}
 #notification-center .notice-channel svg {width:15px;height:15px;color:#9aa4ae}
-#notification-center .notice-options {padding:0 var(--gutter) 24px;font-size:14px;color:#c7cfd7}
+#notification-center .notice-options {background:rgb(255 255 255 / 3%)}
+#notification-center .notice-caption {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:18px var(--gutter) 0;
+}
+#notification-center .notice-caption button {
+  display:grid;place-items:center;color:var(--secondary);width:44px;min-height:44px;
+  background:none;border:none;margin:0 -12px 0 0;padding:0;box-shadow:none;
+}
+#notification-center .notice-group {padding:20px var(--gutter)}
+#notification-center .notice-group h3 {margin-bottom:10px}
+#notification-center .notice-group:first-of-type h3:has(+ p) {display:none}
 #notification-center .notice-options a {color:#f5f7fa;text-decoration:underline;text-underline-offset:3px}
-#notification-center .notice-options p {margin-bottom:8px}
-#notification-center .notice-options p:last-child {margin:0}
-#notification-center form {display:grid;gap:16px;margin-bottom:16px;color:#f4f5f7}
+#notification-center .notice-group p {margin:8px 0;font-size:14px;color:#c7cfd7}
+#notification-center .notice-group p:first-of-type {margin-top:0}
+#notification-center .notice-group p:last-child {margin-bottom:0}
 #notification-center label {display:block;margin:0;font:500 14px/1.4 system-ui,sans-serif}
-#notification-center label:has(input) {display:flex;gap:10px;align-items:center}
-#notification-center input[type=checkbox] {width:18px;height:18px;margin:0;flex:none;accent-color:#ca1033}
-#notification-center select {
-  width:100%;max-width:380px;margin:8px 0 0;padding:10px 35px 10px 12px;min-height:44px;
-  border:1px solid #505964;border-radius:6px;display:block;
-  font:400 16px system-ui,sans-serif;background-color:#101318;color:#fff;
+#notification-center .notice-group label {
+  display:flex;gap:11px;align-items:center;min-height:34px;padding-left:5px;
+  cursor:pointer;color:#c7cfd7;
 }
-#forum-content #notification-center form .notice-action {background:#bb1030;color:white;min-height:42px;border-radius:var(--action-radius)}
-#notification-center [data-status] {margin-left:6px;color:var(--secondary)}
+#notification-center .notice-group label:has(input:disabled) {cursor:not-allowed}
+#notification-center input:is([type=checkbox],[type=radio]) {width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:#ca1033}
+#notification-center .notice-email-choice {display:flex;align-items:center;gap:0 16px;flex-wrap:wrap}
+#notification-center :is([data-setup],[data-edit],[data-change]) {
+  display:block;min-height:34px;padding:0;margin:0;background:none;box-shadow:none;
+  font:600 13px/1.35 system-ui,sans-serif;border:none;text-decoration:underline;text-underline-offset:3px;
+}
+#notification-center .notice-types {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #notification-center .notice-type {
-  display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:20px;row-gap:22px;
-  padding:24px var(--gutter);
+  display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:22px;
+  padding:26px var(--gutter);
 }
-#notification-center .notice-type>svg {width:24px;height:24px;color:#bdc6ce;stroke-width:2.1}
+#notification-center .notice-type+.notice-type {border-left:1px solid var(--line)}
+#notification-center .notice-type>svg {width:30px;height:30px;color:#bdc6ce;stroke-width:2.1}
 #notification-center .notice-type p {font:400 14px/1.55 system-ui,sans-serif;color:var(--secondary);margin-top:3px}
-#notification-center .notice-type p:empty,#notification-center [hidden] {display:none}
-#notification-center [data-browser-alerts] {grid-column:1/-1;min-height:40px;background:#157d2d;color:#fff}
-#notification-center [data-browser-alerts].is-enabled {background:#292e34}
+#notification-center p[role=status]:not(:empty) {margin-top:10px;color:#c7cfd7;font-size:13px}
+#notification-center p[role=status].notice-error {color:#ff9dab}
+#notification-center p:empty,#notification-center [hidden] {display:none}
+#notification-center .notice-type .notice-action {margin-top:14px;min-height:38px}
+#notification-center .notice-type:has([data-browser-alerts][hidden]) [data-browser-status]:not(:empty) {
+  background:#cf345022;color:#ffb7bf;padding:10px 12px;border-radius:6px;
+}
+#notification-center [data-stop] svg {fill:none;stroke-width:2}
+#notification-center [data-browser-alerts]:not(.is-enabled),
+#notification-center #notice-email .notice-action,
+#notification-center dialog [data-confirm] {background:var(--news-red,#ca1033);color:white}
+#notification-center form:not([hidden]) {margin-top:14px}
+#notification-center form input {
+  width:100%;margin-top:7px;min-height:44px;border:1px solid #505964;border-radius:6px;
+  font:400 16px system-ui,sans-serif;background:#101318;color:#fff;
+}
+#notification-center dialog {
+  background:var(--account-menu-surface,#15191d);color:#f5f7fa;border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 4px 30px #000a;text-align:center;width:min(480px,calc(100% - 28px));padding:26px 20px 20px;
+}
+#notification-center dialog::backdrop {background:#11161cbf;backdrop-filter:blur(2px)}
+#notification-center dialog>svg {width:44px;height:44px;margin:0 auto;color:#aab3bd}
+#notification-center dialog h3 {margin:20px 0 26px;font-size:17px}
+#notification-center dialog div {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#notification-center dialog button {min-height:40px}
 #notification-center .notice-dock {display:none}
 @media (hover:hover) {
-  #notification-center :is(.notice-row,.notice-reports,summary):hover {background:#20262b}
+  #notification-center :is(.notice-row,.notice-reports,summary):hover {background:#ffffff12}
   #notification-center .notice-action:hover {filter:brightness(1.2)}
   #notification-center :is(.notice-path,.notice-options) a:hover {color:white;text-decoration:underline}
+}
+@media (max-width:920px) {
+  #notification-center .notice-types {grid-template-columns:1fr}
+  #notification-center .notice-type+.notice-type {border-left:0;border-top:1px solid var(--line)}
+  #notification-center .notice-type form {max-width:340px}
 }
 @media (max-width:899px), (max-width:1200px) and (orientation:portrait) {
   body.community-page:has(#notification-center) {padding-bottom:calc(56px + env(safe-area-inset-bottom))}
@@ -127,7 +167,7 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;paddin
     color:inherit;font:500 clamp(9px,2.5vw,11px)/1.3 system-ui,sans-serif;
   }
   #notification-center .notice-dock [aria-current] {color:white}
-  #notification-center :is(a,button,input,summary,select) {scroll-margin-bottom:80px}
+  #notification-center :is(a,button,input,summary) {scroll-margin-bottom:80px}
 }
 @media (max-width:650px) {
   main.forum-layout .forum-page:has(#notification-center) {padding:0 0 18px}
@@ -142,5 +182,11 @@ main.forum-layout .forum-page:has(#notification-center) {max-width:1000px;paddin
   #notification-center .notice-row .issue-avatar {width:26px;height:26px}
   #notification-center .notice-when {font-size:12px;margin-top:2px}
   #notification-center .notice-bar {font-size:14px}
+  #notification-center summary {min-height:88px;padding-block:20px}
+  #notification-center .notice-channel {column-gap:16px;margin-left:0}
+  #notification-center .notice-channel span {gap:7px}
+  #notification-center .notice-group label {min-height:42px;padding:5px 0}
+  #notification-center .notice-type {column-gap:13px;grid-template-columns:24px minmax(0,1fr)}
+  #notification-center .notice-type>svg {width:24px;height:24px}
   #notification-center .notice-channel,#notification-center .notice-type p {font-size:13px}
 }

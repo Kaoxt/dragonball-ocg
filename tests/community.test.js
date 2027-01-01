@@ -18,6 +18,69 @@ import { recordTopicView } from '../src/community/topic-views.js';
 function storage(){const db=new DatabaseSync(':memory:');return {sql:{exec(query,...args){const p=db.prepare(query);let values;try{values=p.all(...args);}catch(e){throw e;}return {toArray:()=>values,[Symbol.iterator]:()=>values.values()};}},transactionSync(fn){db.exec('SAVEPOINT tx');try{const r=fn();db.exec('RELEASE tx');return r;}catch(e){db.exec('ROLLBACK TO tx; RELEASE tx');throw e;}}};}
 async function fixture(){const env={DB:database(storage()),OWNER_SETUP_HASH:hash('test-owner-code')};authSchema(env.DB);await forumDb(env);const cookies={};return {env,cookies,async auth(who,action,data,origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/auth/'+action,{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':who,Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await authRequest(request,env);const cookie=r.headers.get('set-cookie');if(cookie)cookies[who]=cookie.split(';')[0];return {status:r.status,data:await r.json(),cookie};},async forum(who,data,params={},origin='https://dragonball.test'){const request=new Request('https://dragonball.test/api/forum?'+new URLSearchParams(params),{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookies[who]||''},...(data?{body:JSON.stringify(data)}:{})});const r=await(data?onRequestPost:onRequestGet)({env,request});return {status:r.status,data:await r.json()};},async register(who){const r=await this.auth(who,'register',{username:who,password:'My private password 123!'});assert.equal(r.status,201,JSON.stringify(r));return r;}};}
 const topic={action:'topic',categoryId:1,title:'My first Dragon Ball deck',body:'What do you think of this deck?'};
+test('a private, single-use verification code is required to opt into notification mail',async()=>{
+  const f=await fixture(), sent=[];
+  const login={username:'Alice',email:'alice@example.test',password:'An excellent passphrase'};
+  await f.auth('alice','register',login);
+  await f.register('bob');
+  const verify=(who,data)=>f.forum(who,{action:'notificationEmail',...data});
+  const preferences=who=>f.forum(who,null,{view:'notificationPreferences'});
+  const optIn={action:'notificationPreferences',channels:{mentions:{email:true}}};
+  const address='alerts@example.test';
+  assert.equal((await verify('alice',{address})).status,503);
+  f.env.MAIL_SEND_ENABLED='true';
+  f.env.MAIL_OUTBOUND={send:async message=>sent.push(message)};
+  const initial=(await preferences('alice')).data;
+  assert.equal(initial.address,login.email);
+  assert.equal(initial.verified,false);
+  assert.equal((await f.forum('alice',optIn)).status,400);
+  assert.equal((await verify(null,{address})).status,401);
+  assert.equal((await verify('alice',{address:'a@b.test\nbcc: bad@example.test'})).status,400);
+  assert.deepEqual((await verify('alice',{address})).data,{sent:true,address});
+  assert.equal((await verify('alice',{address})).status,429);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].to,address);
+  const code=sent[0].text.match(/\b\d{6}\b/)[0];
+  assert.ok(sent[0].html.includes(code));
+  const pending=(await preferences('alice')).data;
+  assert.equal(pending.pendingAddress,address);
+  assert.equal(pending.verified,false);
+  assert.ok(!JSON.stringify(pending).includes(code));
+  assert.equal((await verify('bob',{code})).status,400);
+  assert.equal((await preferences('bob')).data.pendingAddress,null);
+  const confirmed=(await verify('alice',{code})).data;
+  assert.equal(confirmed.verified,true);
+  assert.equal(confirmed.address,address);
+  assert.equal(confirmed.pendingAddress,null);
+  assert.equal(confirmed.channels.mentions.email,false);
+  assert.equal((await verify('alice',{code})).status,400);
+  assert.equal((await f.forum('alice',optIn)).data.channels.mentions.email,true);
+  assert.equal(f.env.DB.prepare('SELECT email FROM auth_accounts WHERE username=?').bind('alice').first('email'),login.email);
+});
+
+test('expired codes, repeated guesses and provider failures cannot authorize notification mail',async()=>{
+  const f=await fixture(),db=f.env.DB;
+  await f.register('reader');
+  const verify=data=>f.forum('reader',{action:'notificationEmail',...data});
+  const address='alerts@example.test';
+  f.env.MAIL_SEND_ENABLED='true';
+  let code;
+  f.env.MAIL_OUTBOUND={send:async message=>{code=message.text.match(/\b\d{6}\b/)[0];}};
+  await verify({address});
+  for(let i=0;i<5;i++)assert.equal((await verify({code:code==='000000'?'000001':'000000'})).status,400);
+  assert.equal((await verify({code})).status,400);
+  db.prepare("DELETE FROM auth_limits WHERE key LIKE 'verify:minute:%'").run();
+  await verify({address});
+  db.prepare('UPDATE notification_email SET expires_at=1').run();
+  assert.equal((await verify({code})).status,400);
+  db.prepare("DELETE FROM auth_limits WHERE key LIKE 'verify:minute:%'").run();
+  f.env.MAIL_OUTBOUND.send=async()=>{throw Error('Untrusted details');};
+  assert.equal((await verify({address})).status,503);
+  const row=db.prepare('SELECT * FROM notification_email').first();
+  assert.equal(row.address,null);
+  assert.equal(row.code_hash,null);
+});
+
 test('card finish belongs to the account, survives a new session, and rejects foreign writes', async () => {
  const f=await fixture();await f.register('alice');await f.register('bob');
  const initial=await f.auth('alice','card-finish');
@@ -4162,4 +4225,219 @@ test('only the topic starter can select one visible answer from another member',
  assert.ok((await select('alice',first)).status>=400);
  db.prepare('UPDATE forum_topics SET locked=1 WHERE id=?').bind(id).run();
  assert.ok((await select('alice',second)).status>=400);
+});
+
+test('notification preferences are private, validate partial updates and do not replay suppressed alerts',async()=>{
+ const f=await fixture();
+ for(const user of ['alice','bob'])await f.register(user);
+ const prefs=who=>f.forum(who,null,{view:'notificationPreferences'});
+ const save=patch=>f.forum('bob',{action:'notificationPreferences',...patch});
+ const inbox=async()=>(await f.forum('bob',null,{view:'notifications'})).data;
+ assert.equal((await prefs(null)).status,401);
+ assert.equal((await f.forum(null,{action:'notificationPreferences',stopEmail:true})).status,401);
+ assert.equal((await f.forum('bob',{action:'notificationPreferences',autoTopic:true},{},'https://evil.test')).status,403);
+ const initial=(await prefs('bob')).data;
+ assert.deepEqual(initial.channels.mentions,{list:true,email:false});
+ assert.deepEqual(initial.channels.messenger,{email:false});
+ assert.ok(Object.values(initial.channels).every(c=>!c.email));
+ assert.equal((await save({expectedMemberId:(await prefs('alice')).data.memberId,autoTopic:true})).status,409);
+ for(const invalid of [{frequency:'instant'}, {autoTopic:1}, {stopEmail:'true'}, {channels:{unknown:{list:true}}},
+   {channels:{messenger:{list:true}}}, {channels:{mentions:{email:true}}}, {channels:{mentions:{list:'true'}}}])
+   assert.equal((await save(invalid)).status,400);
+ assert.deepEqual((await prefs('bob')).data,initial);
+ assert.equal((await save({channels:{mentions:{list:false}},once:true})).status,200);
+ const post=()=>f.forum('alice',{...topic,body:'Hi @bob, how is your deck?'});
+ await post();
+ assert.deepEqual((await inbox()).notifications,[]);
+ assert.equal((await f.forum('bob',null,{view:'alerts'})).data.notifications,0);
+ assert.equal((await prefs('alice')).data.channels.mentions.list,true);
+ assert.equal((await save({channels:{mentions:{list:true}}})).data.once,true);
+ assert.equal((await inbox()).unreadCount,0);
+ const visible=await post();
+ assert.deepEqual((await inbox()).notifications.map(n=>n.topicId),[visible.data.id]);
+ assert.equal((await save({stopEmail:true})).data.channels.mentions.list,true);
+ const paused=()=>f.env.DB.prepare('SELECT COUNT(*) AS n FROM notification_pause').first('n');
+ f.env.DB.prepare('INSERT INTO notification_pause(member_id) VALUES(?)').bind(initial.memberId).run();
+ await f.forum('bob',null,{view:'alerts'});
+ await f.forum('bob',null,{view:'notifications',summary:1});
+ await f.forum('alice',null,{view:'notifications'});
+ assert.equal(paused(),1);
+ await inbox();
+ assert.equal(paused(),0);
+ f.env.DB.prepare('INSERT INTO notification_pause(member_id) VALUES(?)').bind(initial.memberId).run();
+ const request=new Request('https://dragonball.test/api/forum?view=alerts',
+   {headers:{Cookie:f.cookies.bob,'X-Notification-Visit':'1'}});
+ assert.equal((await onRequestGet({env:f.env,request})).status,200);
+ assert.equal(paused(),0);
+});
+
+test('enabling follow email does not replay overdue digests',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ for(const who of ['alice','bob'])await f.register(who);
+ const id=(await f.forum('alice',topic)).data.id;
+ await f.forum('bob',{action:'follow',id,following:true,frequency:'daily'});
+ const member=(await f.forum('bob',null,{view:'notificationPreferences'})).data.memberId;
+ db.prepare('INSERT INTO notification_email(member_id,address) VALUES(?,?)').bind(member,'bob@example.test').run();
+ f.env.MAIL_SEND_ENABLED='true';
+ f.env.MAIL_OUTBOUND={send:async()=>assert.fail('Unexpected email')};
+ await f.forum('alice',{action:'reply',id,body:'Before opting in'});
+ db.prepare('UPDATE forum_follow_events SET due_at=1 WHERE member_id=?').bind(member).run();
+ const saved=await f.forum('bob',{action:'notificationPreferences',channels:{following:{email:true}}});
+ assert.equal(saved.data.channels.following.email,true);
+ assert.equal((await f.forum('bob',null,{view:'notifications'})).data.notifications[0].digest,'daily');
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM notification_outbox').first('n'),0);
+});
+
+test('automatic follows honor per-post opt-outs and preserve existing subscriptions',async()=>{
+ const f=await fixture();
+ await f.register('alice');await f.register('bob');
+ const save=patch=>f.forum('alice',{action:'notificationPreferences',...patch});
+ const follow=id=>f.env.DB.prepare('SELECT frequency,publicly,last_read_reply FROM forum_follows WHERE topic_id=?').bind(id).first();
+ assert.equal((await save({autoTopic:true,autoReply:true,frequency:'weekly',publicly:true})).status,200);
+ const common=(await f.forum('alice',null,{view:'categories'})).data;
+ assert.ok(common.autoTopic&&common.autoReply);
+ const own=(await f.forum('alice',topic)).data.id;
+ assert.equal(follow(own).frequency,'weekly');
+ assert.equal(follow(own).publicly,1);
+ assert.equal(follow((await f.forum('alice',{...topic,followTopic:false})).data.id),null);
+ const other=(await f.forum('bob',topic)).data.id;
+ const reply=(id,options)=>f.forum('alice',{action:'reply',id,body:'Cool idea!',...options});
+ await reply(other,{followTopic:false});
+ assert.equal(follow(other),null);
+ await save({frequency:'immediate',publicly:false,channels:{following:{list:false}}});
+ const comment=await reply(other);
+ assert.equal(follow(other).last_read_reply,comment.data.id);
+ assert.equal(follow(other).publicly,0);
+ await reply(own);
+ assert.equal(follow(own).frequency,'weekly');
+ assert.equal(follow(own).publicly,1);
+ await f.forum('bob',{action:'reply',id:other,body:'Thanks!'});
+ assert.equal((await f.forum('alice',null,{view:'notifications'})).data.unreadCount,0);
+});
+
+test('reaction notifications show public names and respect withdrawal, visibility and deletion',async()=>{
+ const f=await fixture();
+ for(const user of ['alice','bob','carol'])await f.register(user);
+ const id=(await f.forum('alice',topic)).data.id;
+ const reply=(await f.forum('alice',{action:'reply',id,body:'Here is my deck list.'})).data.id;
+ const inbox=async()=>(await f.forum('alice',null,{view:'notifications'})).data;
+ const react=(who,reaction,kind='reply')=>f.forum(who,{action:'react',reaction,kind,id:kind==='reply'?reply:id});
+ await react('bob','thanks');
+ await react('bob','like');
+ await react('carol','agree');
+ const notices=await inbox();
+ assert.equal(notices.unreadCount,2);
+ assert.ok(notices.notifications.every(n=>n.reason==='reaction'&&n.url==='/forums/topic/'+id+'?reply='+reply));
+ assert.deepEqual(notices.notifications.map(n=>n.actor.author),['carol','bob']);
+ assert.doesNotMatch(JSON.stringify(notices),/user_id|token_hash|password|@example/);
+ await react('carol',null);
+ assert.equal((await inbox()).unreadCount,1);
+ f.env.DB.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(reply).run();
+ assert.equal((await inbox()).unreadCount,0);
+ await react('bob','like','topic');
+ assert.equal((await inbox()).unreadCount,1);
+ await f.auth('alice','claim-owner',{code:'test-owner-code'});
+ assert.equal((await f.forum('alice',{action:'replyDelete',id:reply})).status,200);
+ assert.equal((await inbox()).unreadCount,1);
+});
+
+test('forum rank alerts use published post milestones and do not duplicate regained ranks',async()=>{
+ const f=await fixture();await f.register('alice');
+ const id=(await f.forum('alice',topic)).data.id;
+ const member=(await f.auth('alice','session')).data.user.memberId;
+ const seed=f.env.DB.prepare("INSERT INTO forum_replies(topic_id,member_id,body,created_at) VALUES(?,?,'Historical reply','2020-01-01')");
+ for(let i=0;i<48;i++)seed.bind(id,member).run();
+ const cross=()=>f.forum('alice',{action:'reply',id,body:'One more reply'});
+ const inbox=async()=>(await f.forum('alice',null,{view:'notifications'})).data;
+ const last=await cross();
+ const [notice]=(await inbox()).notifications;
+ assert.equal(notice.reason,'rank');
+ assert.equal(notice.topicTitle,'Namekian');
+ assert.equal(notice.url,'/forums/#member/'+member);
+ f.env.DB.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(last.data.id).run();
+ await cross();
+ assert.equal((await inbox()).unreadCount,1);
+});
+
+test('reaction details and previews show only public profiles, newest first, and honor moderation',async()=>{
+ const f=await fixture(), db=f.env.DB;
+ for(const who of ['alice','bob','carol','dave'])await f.register(who);
+ const avatar='https://example.com/kai.webp';
+ await f.auth('bob','profile',{displayName:'Kai & Jo',avatarUrl:avatar});
+ const bob=(await f.auth('bob','session')).data.user;
+ const id=(await f.forum('alice',topic)).data.id;
+ const replyId=(await f.forum('alice',{action:'reply',id,body:'My reply'})).data.id;
+ const detail=async params=>f.forum(null,null,{view:'reactions',kind:'topic',id,...params});
+ const post=async()=>(await f.forum(null,null,{view:'topic',id})).data;
+ const react=async(who,reaction,kind='topic')=>(await f.forum(who,{action:'react',kind,id:kind==='reply'?replyId:id,reaction})).data;
+ const onReply={kind:'reply',id:replyId};
+ assert.equal((await detail({kind:'message'})).status,400);
+ assert.equal((await detail({reaction:'bad'})).status,400);
+ assert.equal((await detail({id:12345})).status,404);
+ assert.deepEqual((await detail()).data.people,[]);
+ await react('carol','celebrate');
+ await react('dave','like');
+ const saved=await react('bob','thanks');
+ assert.equal(saved.like_count,3);
+ assert.deepEqual(saved.reactors.map(r=>r.author),['Kai & Jo','dave']);
+ assert.deepEqual(saved.reactors[0],{author:'Kai & Jo',member_id:bob.memberId});
+ assert.deepEqual((await post()).topic.reactors,saved.reactors);
+ const all=(await detail()).data;
+ assert.doesNotMatch(JSON.stringify(all),/user_id|token_hash|password|bob/);
+ assert.deepEqual(all.counts,{like:1,thanks:1,celebrate:1,haha:0,agree:0});
+ assert.equal(all.total,3);
+ const person=all.people[0];
+ assert.ok(Number.isFinite(Date.parse(person.created_at)));
+ assert.deepEqual(person,{member_id:bob.memberId,author:'Kai & Jo',avatar,reaction:'thanks',created_at:person.created_at});
+ const filtered=(await detail({reaction:'thanks'})).data;
+ assert.deepEqual(filtered.people,[person]);
+ assert.deepEqual(filtered.counts,all.counts);
+ assert.equal(filtered.total,3);
+ await react('dave','thanks','reply');
+ assert.deepEqual((await post()).replies[0].reactors.map(n=>n.author),['dave']);
+ assert.equal((await detail(onReply)).data.total,1);
+ db.prepare("UPDATE forum_members SET banned=1 WHERE author='dave'").run();
+ assert.equal((await detail()).data.total,2);
+ assert.equal((await detail(onReply)).data.total,0);
+ assert.deepEqual((await post()).topic.reactors.map(r=>r.author),['Kai & Jo','carol']);
+ db.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(replyId).run();
+ assert.equal((await detail(onReply)).status,404);
+ db.prepare('UPDATE forum_replies SET hidden=0 WHERE id=?').bind(replyId).run();
+ db.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
+ assert.equal((await detail()).status,404);
+ assert.equal((await detail(onReply)).status,404);
+});
+
+test('reaction filters page independently without inventing timestamps for legacy reactions',async()=>{
+ const f=await fixture(), db=f.env.DB;
+ await f.register('alice');
+ const id=(await f.forum('alice',topic)).data.id;
+ for(let i=1;i<=25;i++){
+   const user='user'+i;
+   db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES(?,?,?,'now')").bind(user,'private-'+user,user).run();
+   db.prepare("INSERT INTO forum_likes(kind,post_id,member_id,reaction) VALUES('topic',?,?,?)")
+     .bind(id,user,i<=21?'like':'haha').run();
+ }
+ const page=async(reaction,current)=>(await f.forum(null,null,{view:'reactions',kind:'topic',id,page:current,reaction})).data;
+ const first=await page('all',1);
+ assert.equal(first.pages,2);
+ assert.equal(first.people.length,20);
+ assert.equal(first.people[0].author,'user25');
+ assert.ok(first.people.every(user=>user.created_at===null));
+ const last=await page('like',2);
+ assert.equal(last.total,25);
+ assert.equal(last.pages,2);
+ assert.deepEqual(last.people.map(user=>user.author),['user1']);
+ assert.equal((await page('haha',5)).page,1);
+ assert.equal((await page('thanks',1)).people.length,0);
+});
+
+test('public issue reactions do not reveal the private report or its reporter',async()=>{
+ const {db,request,payload,reports,forum}=await reportFixture();
+ arenaReportsSchema(db);
+ const {topicId:id}=await request('player',reports,payload);
+ assert.equal((await forum('other',{action:'react',kind:'topic',id,reaction:'thanks'})).status,200);
+ const list=(await forum(null,null,{view:'reactions',kind:'topic',id})).data;
+ assert.deepEqual(list.people.map(n=>n.author),['other']);
+ assert.doesNotMatch(JSON.stringify(list),/player|Private|report_id|Opponent stayed/i);
 });

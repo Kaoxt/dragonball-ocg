@@ -383,7 +383,8 @@ test('upgrading populated lobby and forum tables preserves alerts, cursors, read
     await forumDb({DB:{...DB}});
     arenaChatSchema(DB);
   }
-  assert.deepEqual(sql.prepare('SELECT * FROM forum_notifications ORDER BY id').all(),prior);
+  assert.deepEqual(sql.prepare('SELECT * FROM forum_notifications ORDER BY id').all(),
+    prior.map(row=>Object.assign(row,{in_list:1})));
   assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='index' AND name LIKE 'forum_notifications_%'").get().n,4);
   assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
   assert.equal((await (await request()).json()).messages[0].text,'Old chat');

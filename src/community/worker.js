@@ -1,3 +1,4 @@
+import { deliverNotificationMail, scheduleNotificationMail } from './notification-mail.js';
 import { mailSchema, mailRequest } from './mail.js';
 import { uploadSchema, uploadRequest } from './uploads.js';
 import { arenaReportsSchema, arenaReportsRequest } from './arena-reports.js';
@@ -20,6 +21,7 @@ import { forumImageRequest } from './forum-images.js';
 import { API_SECURITY_HEADERS } from './security.js';
 export class Community extends DurableObject{
  arenaVisitors = new Map();
+ retryMailSchedule = false;
  constructor(ctx,env){super(ctx,env);this.db=database(ctx.storage);this.communityEnv={...env,DB:this.db};ctx.blockConcurrencyWhile(async()=>{authSchema(this.db);uploadSchema(this.db);await forumDb(this.communityEnv);if(migrateKurtUsername(this.db)==='conflict')console.warn('Requested account rename could not run: username already in use.');if(migrateKaoxtIdentity(this.db)==='conflict')console.warn('Requested Kaoxt identity restore could not run: username already in use.');grantKaoxtAdministrator(this.db);
   if (grantJarrettAdministrator(this.db) === 'applied') console.info('Applied the requested Jarrett administrator grant.');
   // A failed collection import must never take the community service offline.
@@ -28,7 +30,8 @@ export class Community extends DurableObject{
   arenaLobbySchema(this.db);
   arenaLearningSchema(this.db);
   arenaChatSchema(this.db);
-  mailSchema(this.db);});}
+  mailSchema(this.db);
+  await this.#scheduleMail({ifMissing:true});});}
  getPublicTopic(id, news){return publicTopic(this.db,id,news);}
  setArenaTable(id, table){setArenaTable(this.db,id,table);}
  listArenaTables(){return listArenaTables(this.db);}
@@ -38,8 +41,26 @@ export class Community extends DurableObject{
  startArenaPractice(format){return startPractice(this.db,format);}
  finishArenaPractice(ticket,counts){return finishPractice(this.db,ticket,counts);}
  recordArenaMatch(counts,format){return recordMultiplayer(this.db,counts,format);}
+ async alarm(){
+  await deliverNotificationMail(this.communityEnv);
+  await scheduleNotificationMail(this.communityEnv,this.ctx.storage);
+ }
+ async #scheduleMail(options){
+  // A committed post must still succeed if its alarm cannot be scheduled.
+  // Retry on the next request, even if it is a read.
+  this.retryMailSchedule=false;
+  try { await scheduleNotificationMail(this.communityEnv,this.ctx.storage,options); }
+  catch { this.retryMailSchedule=true; console.warn('Could not schedule notification email.'); }
+ }
  async fetch(request){
   const u=new URL(request.url);
+  const response=await this.#route(request,u);
+  const wrote=response.ok && request.method==='POST' &&
+   ['/api/forum','/api/decks','/api/arena-reports','/api/admin/arena-reports','/api/arena-lobby'].includes(u.pathname);
+  if(wrote||this.retryMailSchedule)await this.#scheduleMail();
+  return response;
+ }
+ async #route(request,u){
   if(u.pathname==='/api/arena-lobby'){
    const response=await arenaChatRequest(request,this.communityEnv,this.arenaVisitors);
    // Keep recent check-ins in memory across the object's idle hibernation

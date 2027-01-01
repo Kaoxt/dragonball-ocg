@@ -1,3 +1,4 @@
+import {ranks} from '../../public/forum/ranks.js';
 import {deliverDigests} from './forum-follows.js';
 import { IssueError } from './issues.js';
 import { MENTION, escapedAt } from '../../public/forum/format.js';
@@ -8,10 +9,11 @@ export const notificationSchema = [
     actor_id TEXT NOT NULL REFERENCES forum_members(id), kind TEXT NOT NULL, post_id INTEGER NOT NULL,
     topic_id INTEGER REFERENCES forum_topics(id), reply_id INTEGER REFERENCES forum_replies(id),
     created_at TEXT NOT NULL, read_at TEXT, active INTEGER NOT NULL DEFAULT 1,
-    followed_category_id INTEGER REFERENCES forum_categories(id), reason TEXT,
-    CHECK((kind IN ('topic','reply') AND topic_id IS NOT NULL) OR
-      (kind IN ('arena','arena-report') AND topic_id IS NULL AND reply_id IS NULL AND followed_category_id IS NULL)),
-    UNIQUE(recipient_id,kind,post_id))`,
+    followed_category_id INTEGER REFERENCES forum_categories(id), reason TEXT, in_list INTEGER NOT NULL DEFAULT 1,
+    CHECK((kind IN ('topic','reply','reaction') AND topic_id IS NOT NULL) OR
+      (kind IN ('arena','arena-report','rank') AND topic_id IS NULL AND reply_id IS NULL AND followed_category_id IS NULL)))`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS notification_post ON forum_notifications(recipient_id,kind,post_id) WHERE kind!='reaction'",
+  "CREATE UNIQUE INDEX IF NOT EXISTS notification_reaction ON forum_notifications(actor_id,topic_id,COALESCE(reply_id,0)) WHERE kind='reaction'",
   'CREATE INDEX IF NOT EXISTS forum_notifications_inbox ON forum_notifications(recipient_id,active,id DESC)',
   'CREATE INDEX IF NOT EXISTS forum_notifications_unread ON forum_notifications(recipient_id,read_at,active)',
   'CREATE INDEX IF NOT EXISTS forum_notifications_topic ON forum_notifications(topic_id)',
@@ -20,7 +22,7 @@ export const notificationSchema = [
 
 export async function migrateNotificationSources(db) {
   const schema = await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='forum_notifications'").first('sql');
-  if (schema.includes("'arena-report'")) return;
+  if (schema.includes("'reaction'")) return;
   // SQLite cannot extend the source CHECK in place. Keep inbox IDs,
   // including the high-water mark if the newest forum post was deleted.
   const fields = 'id,recipient_id,actor_id,kind,post_id,topic_id,reply_id,created_at,read_at,active,followed_category_id,reason';
@@ -117,17 +119,21 @@ export function syncMentionVisibility(db, kind, postId, recipients, quoted) {
     WHERE kind=? AND post_id=?`).bind(...targets.values, kind, postId);
 }
 
-const visibleJoins = `FROM forum_notifications n
+export const visibleJoins = `FROM forum_notifications n
   LEFT JOIN forum_topics t ON t.id=n.topic_id AND t.hidden=0
   JOIN forum_members m ON m.id=n.actor_id AND m.banned=0
-  LEFT JOIN forum_replies r ON n.kind='reply' AND r.id=n.reply_id AND r.topic_id=t.id`;
-const visibleWhere = `n.recipient_id=? AND n.active=1 AND (n.kind='arena'
+  LEFT JOIN forum_replies r ON n.kind IN ('reply','reaction') AND r.id=n.reply_id AND r.topic_id=t.id`;
+export const visibleWhere = `n.recipient_id=? AND n.active=1 AND (n.kind IN ('arena','rank')
+  OR (n.kind='reaction' AND t.id IS NOT NULL AND (n.reply_id IS NULL OR r.hidden=0))
   OR (n.kind='arena-report' AND (n.reason='report-update' OR EXISTS (
     SELECT 1 FROM forum_members recipient JOIN auth_accounts a ON a.id=recipient.user_id
     WHERE recipient.id=n.recipient_id AND a.role='admin')))
   OR (n.kind='topic' AND n.post_id=t.id) OR (n.kind='reply' AND r.id=n.post_id AND r.hidden=0))`;
 
-function notificationTarget(row) {
+export function notificationTarget(row) {
+  if (row.kind==='rank') {
+    return {topicTitle:ranks.find(rank=>rank.posts===row.post_id)?.name || 'New rank', url:'/forums/#member/'+row.recipient_id};
+  }
   if (row.frequency === 'daily' || row.frequency === 'weekly') {
     return {digest:row.frequency,digestCount:row.entry_count,topicTitle:row.topic_title,
       url:row.followed_category_id ? '/forums/#list?category='+row.followed_category_id : '/forums/topic/'+row.topic_id+'?reply='+row.reply_id};
@@ -143,19 +149,19 @@ function notificationTarget(row) {
 export async function unreadNotifications(db, member) {
   if (!member || member.banned) return 0;
   deliverDigests(db,member);
-  return (await db.prepare(`SELECT COUNT(*) AS n ${visibleJoins} WHERE ${visibleWhere} AND n.read_at IS NULL`).bind(member.id).first()).n;
+  return (await db.prepare(`SELECT COUNT(*) AS n ${visibleJoins} WHERE ${visibleWhere} AND n.in_list=1 AND n.read_at IS NULL`).bind(member.id).first()).n;
 }
 
 export async function notifications(db, member, cursor) {
   const unreadCount = await unreadNotifications(db, member);
   if (!member || member.banned) return { notifications: [], unreadCount, hasMore: false, nextCursor: null };
-  const rows = (await db.prepare(`SELECT n.id,n.kind,n.post_id,n.topic_id,n.reply_id,n.created_at,n.read_at,n.reason,n.followed_category_id,event.frequency,event.entry_count,t.title AS topic_title,c.name AS followed_forum,
+  const rows = (await db.prepare(`SELECT n.id,n.kind,n.recipient_id,n.post_id,n.topic_id,n.reply_id,n.created_at,n.read_at,n.reason,n.followed_category_id,event.frequency,event.entry_count,t.title AS topic_title,c.name AS followed_forum,
     m.id AS member_id,COALESCE(NULLIF(p.display_name,''),m.author) AS author,
     COALESCE(CASE WHEN a.url!='' THEN a.url WHEN a.id IS NOT NULL THEN '/api/avatars/'||a.id END,m.avatar_url) AS avatar_url,m.avatar_color
     ${visibleJoins} LEFT JOIN forum_categories c ON c.id=n.followed_category_id
     LEFT JOIN forum_follow_events event ON event.member_id=n.recipient_id AND event.kind=n.kind AND event.post_id=n.post_id AND event.due_at=0
     LEFT JOIN account_preferences p ON p.user_id=m.user_id LEFT JOIN account_avatars a ON a.user_id=m.user_id
-    WHERE ${visibleWhere} ${cursor ? 'AND n.id<?' : ''} ORDER BY n.id DESC LIMIT 21`)
+    WHERE ${visibleWhere} AND n.in_list=1 ${cursor ? 'AND n.id<?' : ''} ORDER BY n.id DESC LIMIT 21`)
     .bind(member.id, ...(cursor ? [cursor] : [])).all()).results;
   const page = rows.slice(0, 20);
   return {
