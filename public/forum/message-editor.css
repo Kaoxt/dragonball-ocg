@@ -142,5 +142,5 @@
 #forum-content .pm-table :is(th,td) {border:1px solid #505965;padding:8px;text-align:start}
 #forum-content .pm-table th {background:#272e36}
 #forum-content .forum-rich hr {border:0;border-top:1px solid #505965;margin:16px 0}
-#forum-content .forum-editor .forum-editor-tools button:disabled {opacity:.35;cursor:default}
+#forum-content .forum-editor :is(.forum-editor-tools,.pm-more-panel) button:disabled {opacity:.35;cursor:default}
 #forum-content .forum-editor .pm-format-panel {scroll-margin-block:14px}

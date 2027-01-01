@@ -622,7 +622,9 @@ test('private compose keeps attachments local until send and reuses uploaded IDs
     target.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));
   },[...png]);
   await dialog.getByRole('button',{name:'Remove sample.png'}).click();
-  await dialog.locator('[type=file]').setInputFiles({name:'deck.png',mimeType:'image/png',buffer:png});
+  const chooser=page.waitForEvent('filechooser');
+  await dialog.getByRole('button',{name:'Insert image'}).click();
+  await (await chooser).setFiles({name:'deck.png',mimeType:'image/png',buffer:png});
   await expect(dialog.getByRole('button',{name:'Remove deck.png'})).toBeVisible();
   expect(uploads).toHaveLength(0);
   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -765,7 +767,9 @@ test('private replies keep local images through a failed send, then clear them a
   await picker.setInputFiles(Array(5).fill(file));
   await expect(form).toContainText('Attach up to four images.');
   await expect(form.locator('.pm-images button')).toHaveCount(0);
-  await picker.setInputFiles(file);
+  const chooser=page.waitForEvent('filechooser');
+  await form.getByRole('button',{name:'Insert image'}).click();
+  await (await chooser).setFiles(file);
   await form.getByRole('button',{name:'Remove photo.png'}).click();
   await expect(send).toBeDisabled();
   await form.locator('.pm-attach').evaluate((target,bytes)=>{
@@ -913,7 +917,7 @@ test('Compose New and conversation replies use the topic toolbar and render the 
   await page.keyboard.press('Enter');
   await page.keyboard.type('Two');
   await expect(box.locator('li')).toHaveText(['One','Two']);
-  await expect(dialog.getByRole('button',{name:'Insert image'})).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'Insert image'})).toBeVisible();
   await press('Send');
   await expect(page.locator('.pm-message ol li')).toHaveText(['One','Two']);
   expect(posts.findLast(p=>p.action==='messageSend').body).toBe('1. One\n2. Two');

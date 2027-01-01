@@ -1012,7 +1012,7 @@ test('a shared toolbar edits a topic visually, posts safe source and keeps reply
   await page.locator('#new-topic').click();
   const form=page.locator('#new-topic-form'), box=form.locator('.forum-visual'), input=form.locator('textarea');
   const press=(name,target=form)=>target.getByRole('button',{name,exact:true}).click();
-  const tools=['Paragraph style','Insert','Bold','Italic','Underline','Font size','Text color','Link','Emoji','Clear formatting','More formatting'];
+  const tools=['Paragraph style','Insert','Bold','Italic','Underline','Font size','Text color','Link','Insert image','Emoji','More formatting'];
   const labels=el=>el.locator('.forum-editor-tools button').evaluateAll(items=>items.map(b=>b.getAttribute('aria-label')));
   await expect(form.locator('.forum-reply-attach')).toBeVisible();
   expect(await labels(form)).toEqual(tools);
@@ -1041,6 +1041,51 @@ test('a shared toolbar edits a topic visually, posts safe source and keeps reply
   await page.keyboard.type('Second');
   await expect(reply.locator('.forum-visual li')).toHaveText(['First','Second']);
   await expect(reply.locator('textarea')).toHaveValue('- First\n- Second');
+});
+
+test('Insert image uses the cursor, keeps visual edits and leaves Clear formatting in More',async({page})=>{
+  await page.setViewportSize({width:800,height:1024});
+  await forums(page);
+  const url='/api/forum/images/11111111-1111-4111-8111-111111111111';
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+  await page.route('**/api/forum/images**',route=>route.request().method()==='POST'
+    ? route.fulfill({json:{url},status:201})
+    : route.fulfill({body:png,contentType:'image/png'}));
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form'),box=form.locator('.forum-visual'),input=form.locator('textarea');
+  const press=name=>form.getByRole('button',{name,exact:true}).click();
+  await input.fill('Before after');
+  await press('More formatting');
+  await expect(form.getByRole('button',{name:'Clear formatting'})).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await input.selectText();
+  await press('Bold');
+  await press('More formatting');
+  await press('Clear formatting');
+  await expect(input).toHaveValue('Before after');
+  await box.press('Home');
+  for(let i=0;i<6;i++)await page.keyboard.press('ArrowRight');
+  const chooser=page.waitForEvent('filechooser');
+  await press('Insert image');
+  await (await chooser).setFiles({name:'card.png',mimeType:'image/png',buffer:png});
+  await expect(box.locator('img')).toHaveAttribute('src',url);
+  await expect(input).toHaveValue('Before![card]('+url+') after');
+  await page.keyboard.type('!');
+  await expect(input).toHaveValue('Before![card]('+url+')! after');
+  await form.locator('input[type=file]').setInputFiles({name:'last.png',mimeType:'image/png',buffer:png});
+  await expect(box.locator('img')).toHaveCount(2);
+  await expect(input).toHaveValue('Before![card]('+url+')! after\n![last]('+url+')\n');
+  await form.getByLabel('Title').fill('Cards');
+  await press('Submit Topic');
+  await page.locator('#jump-to-reply').click();
+  const reply=page.locator('#reply-form');
+  await reply.locator('textarea').fill('First photo');
+  await reply.locator('textarea').evaluate(el=>el.setSelectionRange(6,11));
+  const photo=page.waitForEvent('filechooser');
+  await reply.getByRole('button',{name:'Insert image'}).click();
+  await (await photo).setFiles({name:'reply.png',mimeType:'image/png',buffer:png});
+  await expect(reply.locator('.forum-visual img')).toHaveAttribute('src',url);
+  await expect(reply.locator('textarea')).toHaveValue('First ![reply]('+url+')');
 });
 
 test('the mobile editor preserves selections, rejects unsafe links and supports More and symbol search',async({page})=>{

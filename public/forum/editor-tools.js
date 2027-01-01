@@ -13,7 +13,7 @@ const strip = text => text.replace(/^(?:#{1,6} |>\s?|[-*] |\d+\. )/gm,'')
   .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/\*([^*\n]+)\*/g,'$1')
   .replace(/\+\+([^+\n]+)\+\+/g,'$1').replace(/\x60([^\x60\n]+)\x60/g,'$1');
 
-export function formattingTools({input, editor, bar, preview, mention, icon, render, tags, fits, styles}) {
+export function formattingTools({input, editor, bar, preview, mention, insertImage, icon, render, tags, fits, styles}) {
   const draft = visualDraft(input, render);
   const panel = document.createElement('div');
   panel.id = input.id + '-tools';
@@ -248,6 +248,15 @@ export function formattingTools({input, editor, bar, preview, mention, icon, ren
       if (event.key==='Enter') {event.preventDefault();if(el===title&&!url.value)url.focus();else insert.click();}
     };
   },'pm-link-panel');
+  tool('Insert image',()=>{
+    if (draft.blocked()) return;
+    const range=get();
+    const {start,end}=range.text===input.value ? range : {start:input.selectionStart,end:input.selectionEnd};
+    close();
+    insertImage({start,end,show:()=>{
+      if (draft.surface.hidden) draft.show(draft.current());
+    }});
+  });
   dropdown('Emoji',async()=>{
     panel.textContent='Loading…';
     try {
@@ -259,7 +268,7 @@ export function formattingTools({input, editor, bar, preview, mention, icon, ren
       if (active && panel.classList.contains('pm-emoji-panel')) panel.textContent='Could not load the picker. Close and try again.';
     }
   },'pm-emoji-panel');
-  const clear = tool('Clear formatting',()=>{
+  function clearFormatting() {
     const {a,b,body}=lineRange();
     if (selected() && strip(selected())!==selected()) {
       const clean=strip(selected());
@@ -268,13 +277,12 @@ export function formattingTools({input, editor, bar, preview, mention, icon, ren
       const clean=strip(body);
       replace(clean,clean.length,clean.length,a,b);
     }
-  });
+  }
   function reflect() {
     const marks=draft.marks();
     for (const [label,mark] of [['Bold','**'],['Italic','*'],['Underline','++']]) {
       bar.querySelector('[aria-label="'+label+'"]').setAttribute('aria-pressed',String(!!marks[mark]));
     }
-    clear.disabled = !Object.keys(marks).length && strip(input.value)===input.value;
   }
   for (const target of [input,draft.surface]) {
     for (const name of ['input','keyup','pointerup']) target.addEventListener(name,reflect);
@@ -284,6 +292,8 @@ export function formattingTools({input, editor, bar, preview, mention, icon, ren
   reflect();
   dropdown('More formatting',()=>{
     item('Inline Code',()=>wrap('`'),'Code');
+    const clear=item('Clear formatting',clearFormatting,'Clear formatting');
+    clear.disabled=!Object.keys(get().marks || {}).length && strip(input.value)===input.value;
     for (const [label,tag,glyph] of [['Strikethrough','s','Strike'],['Subscript','sub','Sub'],['Superscript','sup','Sup']]) {
       item(label,()=>wrap('['+tag+']','[/'+tag+']'),glyph);
     }
