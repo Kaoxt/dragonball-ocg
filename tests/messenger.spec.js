@@ -195,25 +195,26 @@ test('Inbox opens without a focus box and shows an underline for keyboard naviga
   await expect(folder).toContainText('Drafts');
 });
 
-test('unread conversations use solid forum red across the whole row until marked read',async({page})=>{
+test('unread conversations keep the stripes visible under a red tint and left accent until read',async({page})=>{
   await mockMessenger(page);
   await page.goto('/forums/#messages');
   const row=page.locator('.pm-row');
+  const badge=row.locator('.pm-activity b');
   for(const width of [390,800,1280]){
     await page.setViewportSize({width,height:900});
+    await expect(row).toHaveCSS('background-color','rgba(202, 16, 51, 0.09)');
+    await expect(row).toHaveCSS('box-shadow',/inset.*3px|3px.*inset/);
+    await expect(row.locator('strong')).toHaveCSS('font-weight','700');
+    await expect(badge).toHaveText('1 new');
+    await expect(badge).toHaveCSS('background-color',forumRed);
     await row.hover();
-    await expect(row).toHaveCSS('background-color',forumRed);
-    await expect(row).toHaveCSS('background-image','none');
-    await expect(row).toHaveCSS('box-shadow','none');
-    await expect(row).toHaveCSS('border-left-width','0px');
-    for(const selector of ['strong','.pm-preview','.pm-activity','.pm-replies']){
-      await expect(row.locator(selector)).toHaveCSS('color','rgb(255, 255, 255)');
-    }
+    await expect(row).not.toHaveCSS('background-color',forumRed);
   }
   await page.getByRole('button',{name:'Message list options'}).click();
   await page.getByRole('button',{name:'Mark all read'}).click();
-  await expect(row).not.toHaveCSS('background-color',forumRed);
-  await expect(row.locator('.pm-activity b')).toHaveCount(0);
+  await expect(row).toHaveCSS('box-shadow','none');
+  await expect(row).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(badge).toHaveCount(0);
 });
 
 test('the two-pane inbox waits for a selection and keeps the active conversation red beside the reader',async({page})=>{
@@ -474,6 +475,7 @@ test('Inbox checkboxes keep separate actions for selected conversations',async({
   const row=page.getByRole('checkbox',{name:'Select conversation with Shine'});
   await all.check();
   await expect(row).toBeChecked();
+  await expect(page.locator('.pm-row')).toHaveCSS('background-color',forumRed);
   await gear.click();
   const menu=page.getByRole('dialog');
   await expect(menu.getByRole('button',{name:'Move to Drafts'})).toBeVisible();
@@ -481,6 +483,7 @@ test('Inbox checkboxes keep separate actions for selected conversations',async({
   await menu.getByRole('button',{name:'Clear selection'}).click();
   await expect(all).not.toBeChecked();
   await expect(row).not.toBeChecked();
+  await expect(page.locator('.pm-row')).toHaveCSS('background-color','rgba(202, 16, 51, 0.09)');
   await chooseFolder(page,'All messages');
   await gear.click();
   await menu.getByRole('button',{name:'Empty'}).click();
