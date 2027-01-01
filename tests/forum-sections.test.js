@@ -178,7 +178,7 @@ test('topic and post dates use full months on desktop, compact months on mobile 
    assert.ok(detail.html.includes(`<span class="forum-topic-date">${postDate}</time> in `));
  }
 });
-test('posts use title-case lettering for staff badges only and profiles keep plain member groups', async () => {
+test('only staff receive forum post badges and profiles keep plain member groups', async () => {
  const topic={id:5,member_id:'one',author:'One',member_group:'Administrator',title:'Roles',category_id:1,created_at:'2026-11-02',body:'Topic'};
  const reply={id:7,member_id:'two',author:'Two',member_group:'Member',created_at:'2026-11-03',body:'Reply'};
  const moderator={...reply,id:8,member_id:'three',author:'Three',member_group:'Moderator'};

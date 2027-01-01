@@ -216,10 +216,13 @@ test('topic and reply dates align with the post text while the menu stays on the
 
 test.describe('compact forum controls',()=>{
   test.use({hasTouch:true});
-  test('Share and Follow match across both topic groups and the category heading',async({page})=>{
+  test('Share and Follow appear once in the topic header and match the category controls',async({page})=>{
     await page.setViewportSize({width:800,height:1100});
     await forums(page,{path:'#topic/15',followerCount:5,pinned:true});
-    const top=page.locator('.forum-topic-shortcuts'),bottom=page.locator('.forum-bottom-actions');
+    const top=page.locator('.forum-topic-shortcuts');
+    await expect(page.locator('.forum-share-control')).toHaveCount(1);
+    await expect(page.locator('.forum-follow-group')).toHaveCount(1);
+    await expect(page.locator('.forum-topic-footer button')).toHaveCount(0);
     await expect(top).toBeVisible();
     await page.evaluate(()=>document.fonts.ready);
     async function checkControl(button){
@@ -243,16 +246,14 @@ test.describe('compact forum controls',()=>{
       expect((await count.boundingBox()).x).toBeGreaterThan((await label.boundingBox()).x);
       expect(Math.abs((await group.boundingBox()).width-128)).toBeLessThan(6);
     }
-    for(const group of [top,bottom]){
-      const share=group.locator('.forum-share-control'),follow=group.locator('.forum-follow-group');
-      await checkControl(share);
-      await checkFollow(follow);
-      await expect(share.locator('circle')).toHaveCount(3);
-      await expect(share.locator('circle').first()).toHaveCSS('fill','rgb(185, 195, 205)');
-      const a=await share.boundingBox(),b=await follow.boundingBox();
-      expect(Math.abs(a.width-82)).toBeLessThan(3);
-      expect(b.x-a.x-a.width).toBeCloseTo(7,0);
-    }
+    const share=top.locator('.forum-share-control'),follow=top.locator('.forum-follow-group');
+    await checkControl(share);
+    await checkFollow(follow);
+    await expect(share.locator('circle')).toHaveCount(3);
+    await expect(share.locator('circle').first()).toHaveCSS('fill','rgb(185, 195, 205)');
+    const a=await share.boundingBox(),b=await follow.boundingBox();
+    expect(Math.abs(a.width-82)).toBeLessThan(3);
+    expect(b.x-a.x-a.width).toBeCloseTo(7,0);
     await page.locator('.forum-topic-heading').screenshot({path:test.info().outputPath('compact-topic.png')});
     await top.locator('.forum-share-control').focus();
     await page.keyboard.press('Tab');
@@ -262,11 +263,9 @@ test.describe('compact forum controls',()=>{
       await page.setViewportSize({width,height:844});
       await expect(page.locator('.topic-header-wrap')).toHaveCSS('background-image',/repeating-linear-gradient/);
       await expect(page.locator('.forum-topic-details')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-      for(const group of [top,bottom]){
-        const [share,follow]=await group.locator('.forum-share-control,.forum-follow-group').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect()));
-        expect(share.y).toBeCloseTo(follow.y,0);
-        expect(follow.right).toBeLessThanOrEqual(width);
-      }
+      const [share,follow]=await top.locator('.forum-share-control,.forum-follow-group').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect()));
+      expect(share.y).toBeCloseTo(follow.y,0);
+      expect(follow.right).toBeLessThanOrEqual(width);
     }
     await page.setViewportSize({width:800,height:1100});
     await page.goto('/forums/#list?category=1');
@@ -375,10 +374,8 @@ test('topic followers can update frequency, show their name and unfollow',async(
   await expect(page.locator('#reply-follow')).toBeChecked();
   expect(actions[0]).toEqual({action:'follow',id:15,following:true,frequency:'weekly',publicly:true});
   const list=page.getByRole('dialog',{name:'Who follows this'});
-  for(const control of [button,page.locator('#follow-topic-bottom')]){
-    expect(await actionColors(control)).toEqual(followingColors);
-    await expect(control.locator('svg')).toHaveCSS('fill',followingColors[2]);
-  }
+  expect(await actionColors(button)).toEqual(followingColors);
+  await expect(button.locator('svg')).toHaveCSS('fill',followingColors[2]);
   await button.click();
   await expect(list.getByRole('link',{name:'Reader'})).toHaveAttribute('href','/forums/#member/reader-profile');
   await list.getByRole('button',{name:'Follow settings'}).click();
@@ -563,26 +560,34 @@ test('a private notification link offers sign-in without exposing any settings',
   await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
-test('forum staff logos use the same title-case lettering, outline and shadow at every size',async({page})=>{
+test('forum staff badges use uppercase Barlow Condensed and fit the post layout at every size',async({page})=>{
   const post={...topic,member_group:'Administrator'};
   const moderator={...topic,id:16,member_id:'staff',author:'Moderator name',member_group:'Moderator'};
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
   await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator]}}));
   await page.goto('/forums/#topic/15');
   const badges=page.locator('.forum-post-author .forum-role-badge');
-  await expect(badges).toHaveText(['Administrator','Moderator'],{useInnerText:true});
-  expect(await page.evaluate(async()=>(await document.fonts.load('600 19.8px Teko')).length)).toBeGreaterThan(0);
-  for(const [width,size] of [[320,13.536],[390,16.2],[1280,19.8]]){
+  await expect(badges).toHaveText(['ADMINISTRATOR','MODERATOR'],{useInnerText:true});
+  expect(await page.evaluate(async()=>(await document.fonts.load('600 18px "Barlow Condensed"')).length)).toBeGreaterThan(0);
+  for(const [width,size] of [[320,13.536],[390,16.2],[701,18],[800,18],[1280,18]]){
     await page.setViewportSize({width,height:880});
     const [admin,mod]=await badges.evaluateAll(nodes=>nodes.map(node=>{
       const {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning}=getComputedStyle(node);
       return {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning};
     }));
     expect(admin).toEqual(mod);
-    expect(admin.fontFamily).toMatch(/Teko/);
+    expect(admin.fontFamily).toMatch(/Barlow Condensed/);
     expect(admin.fontWeight).toBe('600');
     expect(parseFloat(admin.fontSize)).toBeCloseTo(size,1);
-    expect(parseFloat(admin.letterSpacing)).toBeCloseTo(size*.01,2);
+    expect(parseFloat(admin.letterSpacing)).toBeCloseTo(.42,2);
+    for(const badge of await badges.all()){
+      const rect=await badge.boundingBox();
+      const author=await badge.locator('..').boundingBox();
+      if(width>700){
+        expect(rect.x).toBeGreaterThan(author.x);
+        expect(rect.x+rect.width).toBeLessThan(author.x+author.width);
+      }
+    }
     expect(admin.textRendering.toLowerCase()).toBe('geometricprecision');
     expect(admin.fontKerning).toBe('normal');
     expect(admin.textShadow).not.toBe('none');
@@ -758,6 +763,29 @@ test('Forum AdminCP keeps reported posts and pagination in the forum layout',asy
   expect(writes).toEqual([{action:'reportRead',id:report.id}]);
 });
 
+test('footer navigation opens the unread discussion and returns to its topic listing',async({page})=>{
+  await page.setViewportSize({width:800,height:600});
+  const replies=Array.from({length:9},(_,i)=>({...topic,id:i+1,body:'Reply '+i}));
+  await forums(page,{path:'#topic/15',replies});
+  await page.route('**/api/forum**',route=>{
+    const query=new URL(route.request().url()).searchParams;
+    if(query.get('id')!=='17')return route.fallback();
+    return route.fulfill({json:{categories:[category],topic:{...topic,id:17,title:'Next discussion'},replies,
+      authenticated:true,postingOpen:true,canPost:true,replyAuthor:topic,nextUnreadTopicId:null}});
+  });
+  const nav=page.getByRole('navigation',{name:'Topic navigation'});
+  await nav.getByRole('link',{name:'Next unread topic'}).click();
+  await expect(page).toHaveURL(/\/forums\/topic\/17$/);
+  const heading=page.locator('.forum-topic-name');
+  await expect(heading).toHaveText('Next discussion');
+  await expect(heading).toBeInViewport();
+  await expect(nav.getByRole('link',{name:'Next unread topic'})).toBeDisabled();
+  await expect(nav.locator('a[href*="/topic/"]')).toHaveCount(0);
+  await nav.getByRole('link',{name:'Go to topic listing'}).click();
+  await expect(page.locator('.forum-list-heading h2')).toHaveText(category.name);
+  await expect(page.locator('.forum-list-heading h2')).toBeInViewport();
+});
+
 for(const width of [320,390,1280])test(`topic and reply footers follow, submit and navigate at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:900});
   const actions=await forums(page);
@@ -790,8 +818,8 @@ for(const width of [320,390,1280])test(`topic and reply footers follow, submit a
   expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThan(3);
   expect(a.x+a.width).toBeLessThan(b.x);
   await follow.check();
-  for(const selector of ['#follow-topic','#follow-topic-bottom'])await expect(page.locator(selector)).toHaveAttribute('aria-pressed','true');
-  await page.locator('#follow-topic-bottom').click();
+  await expect(page.locator('#follow-topic')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#follow-topic').click();
   await page.getByRole('dialog').getByRole('button',{name:'Unfollow'}).click();
   await expect(follow).not.toBeChecked();
   await expect(page.locator('#follow-topic')).toHaveAttribute('aria-pressed','false');
@@ -799,8 +827,13 @@ for(const width of [320,390,1280])test(`topic and reply footers follow, submit a
   const footer=page.locator('.forum-topic-footer');
   await expect(footer.getByRole('link',{name:'Next unread topic'})).toHaveAttribute('href','/forums/topic/17');
   await expect(footer.getByRole('link',{name:'Go to topic listing'})).toHaveAttribute('href','/forums/#list?category=1');
-  await footer.getByRole('button',{name:'Share'}).click();
-  await expect(page.getByRole('dialog',{name:'Share'})).toBeVisible();
+  await expect(footer.locator('button')).toHaveCount(0);
+  const [listing,unread]=await footer.locator('a').evaluateAll(links=>links.map(link=>link.getBoundingClientRect().toJSON()));
+  const row=await reply.boundingBox();
+  expect(listing.x).toBeCloseTo(row.x,0);
+  expect(unread.right).toBeCloseTo(row.x+row.width,0);
+  expect(listing.right).toBeLessThan(unread.x);
+  expect(listing.y).toBeCloseTo(unread.y,0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 

@@ -135,14 +135,13 @@
   }
 
   // Keep the reply editor switch and the header in sync, including on failure.
-  function connect({button,mirror,state,id,title,category=false,toggle,refresh,authenticated}) {
-    const controls=mirror?[button,mirror]:[button];
-    const counters=controls.map(control=>control.nextElementSibling).filter(Boolean);
-    const buttons=[...controls,...counters];
-    function updateCount(control,count){
-      if(!control.nextElementSibling)return;
-      control.nextElementSibling.textContent=count||'';
-      control.nextElementSibling.setAttribute('aria-description',`${count} follower${count===1?'':'s'}`);
+  function connect({button,state,id,title,category=false,toggle,refresh,authenticated}) {
+    const counter=button.nextElementSibling;
+    const buttons=counter?[button,counter]:[button];
+    function updateCount(count){
+      if(!counter)return;
+      counter.textContent=count||'';
+      counter.setAttribute('aria-description',`${count} follower${count===1?'':'s'}`);
     }
     async function save(following,options) {
       for(const control of buttons)control.disabled=true;
@@ -150,11 +149,9 @@
       try{
         const result=await window.DragonForum.api({},{action:category?'categoryFollow':'follow',id,following,...options});
         Object.assign(state,result);
-        for(const control of controls){
-          control.setAttribute('aria-pressed',String(result.following));
-          control.querySelector('[data-follow-label]').textContent=result.following?'Following':'Follow';
-          updateCount(control,result.follower_count);
-        }
+        button.setAttribute('aria-pressed',String(result.following));
+        button.querySelector('[data-follow-label]').textContent=result.following?'Following':'Follow';
+        updateCount(result.follower_count);
         if(button.isConnected)refresh?.();
       }finally{
         for(const control of buttons)control.disabled=false;
@@ -164,17 +161,15 @@
         }
       }
     }
-    for(const control of controls){
-      const showSettings=()=>preferences({button:control,state,title,category,save});
-      const showList=event=>followers(event.currentTarget,{id,category,following:authenticated&&state.following&&!control.disabled,save,showSettings});
-      updateCount(control,Number(state.follower_count)||0);
-      if(control.nextElementSibling)control.nextElementSibling.onclick=showList;
-      control.onclick=event=>{
-        if(!authenticated)location.assign('/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash));
-        else if(state.following)showList(event);
-        else showSettings();
-      };
-    }
+    const showSettings=()=>preferences({button,state,title,category,save});
+    const showList=event=>followers(event.currentTarget,{id,category,following:authenticated&&state.following&&!button.disabled,save,showSettings});
+    updateCount(Number(state.follower_count)||0);
+    if(counter)counter.onclick=showList;
+    button.onclick=event=>{
+      if(!authenticated)location.assign('/account/?next='+encodeURIComponent(location.pathname+location.search+location.hash));
+      else if(state.following)showList(event);
+      else showSettings();
+    };
     if(!authenticated)return;
     if(toggle)toggle.onchange=()=>save(toggle.checked).catch(error=>{
       if(toggle.isConnected)document.getElementById('forum-error').textContent=error.message;
