@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 
 test.use({viewport:{width:390,height:844}});
 const forumRed='rgb(202, 16, 51)';
-const activeDeckTab='rgb(85, 91, 100)';
+const optionsColor='rgb(38, 45, 52)';
 
 async function mockMessenger(page,alerts={notifications:0,messages:0},subject) {
   let messengerDisabled=false;
@@ -107,7 +107,8 @@ test('phone conversation actions share the row evenly and center each icon with 
     await page.setViewportSize({width,height:844});
     await expectStripedConversation(page);
     await expect(page.locator('.pm-list')).toBeHidden();
-    await expect(page.locator('.pm-back')).toHaveCSS('background-color',activeDeckTab);
+    const phoneOptionsColor=await page.locator('.pm-options').evaluate(el=>getComputedStyle(el).backgroundColor);
+    await expect(page.locator('.pm-back')).toHaveCSS('background-color',phoneOptionsColor);
     const [back,options]=await actions.evaluateAll(elements=>elements.map(el=>{
       const box=el.getBoundingClientRect(),icon=el.querySelector('svg path').getBoundingClientRect();
       const range=document.createRange();
@@ -118,6 +119,7 @@ test('phone conversation actions share the row evenly and center each icon with 
     }));
     expect(Math.abs(back.width-options.width)).toBeLessThan(1);
     expect(back.height).toBe(options.height);
+    expect(back.height).toBe(35);
     for(const action of [back,options]){
       expect(action.offset).toBeLessThan(1);
       expect(action.lines).toBe(1);
@@ -141,8 +143,9 @@ test('tablet conversations fill the inbox with Message List and Options above th
   await expect(subject).toBeVisible();
   await expect(folderButton(page)).toHaveText('Inbox');
   await expect(page.getByRole('button',{name:'Compose New'})).toBeVisible();
-  await expect(back).toHaveCSS('background-color',activeDeckTab);
-  await expect(back).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(back).toHaveCSS('background-color',optionsColor);
+  await expect(options).toHaveCSS('background-color',optionsColor);
+  await expect(back).toHaveCSS('color',await options.evaluate(el=>getComputedStyle(el).color));
   await expect(back.locator('svg')).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [701,768,800,959]){
@@ -156,6 +159,8 @@ test('tablet conversations fill the inbox with Message List and Options above th
       expect(box.width).toBeCloseTo(top.width,0);
     }
     const left=await back.boundingBox(),right=await options.boundingBox(),title=await subject.boundingBox();
+    expect(left.height).toBe(35);
+    expect(right.height).toBe(35);
     expect(left.x).toBeCloseTo(title.x,0);
     expect(right.x+right.width).toBeCloseTo(title.x+title.width,0);
     expect(left.y).toBeCloseTo(right.y,0);
@@ -270,6 +275,7 @@ test('the two-pane inbox waits for a selection and keeps the active conversation
     expect(sidebar.x+sidebar.width).toBeLessThanOrEqual(pane.x+1);
     const subject=await reader.locator('.pm-subject').boundingBox();
     const options=await reader.getByRole('button',{name:'Options',exact:true}).boundingBox();
+    expect(options.height).toBe(35);
     expect(subject.x+subject.width).toBeLessThanOrEqual(options.x+1);
     expect(Math.max(subject.y,options.y)).toBeLessThan(Math.min(subject.y+subject.height,options.y+options.height));
     await fitsScreen(page);
