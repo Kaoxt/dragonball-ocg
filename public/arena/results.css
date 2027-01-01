@@ -18,19 +18,37 @@ html:root body.arena-table-page #arena-results.results-celebration.is-defeat[ope
   position:absolute;top:50%;left:50%;translate:-50% -50%;
   width:var(--scene-width);aspect-ratio:16/9;pointer-events:none;
 }
-.result-scene picture,.result-field,.result-shade,.result-energy,
+.result-scene > picture,.result-field,.result-shade,.result-energy,
 .result-scene .result-subject {
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 }
-.result-scene picture img {display:block;object-fit:contain;max-width:none}
+.result-scene > picture img {display:block;object-fit:contain;max-width:none}
 .result-scene .result-field {
-  background-image:url('results/aura.webp'),radial-gradient(ellipse at 66% 50%,#ffffed,#fbcc36 28%,#101027 64%);
-  background-position:66% center;background-size:100% 100%;filter:hue-rotate(var(--energy-hue));
+  overflow:hidden;
+  background:radial-gradient(ellipse at 66% 52%,var(--energy-color),#060917 54%);
 }
+.result-scene .result-field::before {
+  position:absolute;content:"";inset:-6%;
+  background:var(--field-paint) center/cover;
+  filter:blur(15px) brightness(.42);
+  mask-image:linear-gradient(90deg,transparent,black 46%);
+}
+.result-scene .result-environment {
+  position:absolute;display:block;top:0;left:66%;translate:-50% 0;
+  height:100%;width:68%;max-width:none;opacity:0;
+  mask-image:linear-gradient(90deg,transparent,black 15%);
+}
+.result-scene .is-painted .result-environment {opacity:1}
+.result-scene .result-field:is(:empty,.is-missing) {
+  background:url('results/aura.webp') center/cover;
+}
+.result-scene .result-field:not(.is-painted) picture {display:none}
+.result-scene .result-field:not(.is-painted) .result-environment {visibility:hidden}
+.result-scene .result-foreground {position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .result-scene > img.result-subject,.result-scene > strong {
   position:absolute;inset:49% auto auto 66%;translate:-50% -50%;
   object-fit:contain;width:61%;height:90%;max-width:none;
-  filter:var(--figure-tones,) drop-shadow(0 3px 1px #0a030850);
+  filter:var(--figure-tones,) drop-shadow(0 0 1px #fffc) drop-shadow(0 0 4px var(--energy-color)) drop-shadow(0 3px 1px #0a030850);
 }
 .result-scene > strong {
   font:italic 900 min(6vw,9vh)/1 var(--arena-headline);
@@ -130,7 +148,16 @@ html:root[data-site-design=v2] body.arena-table-page #arena-results.results-cele
   .result-scene > img.result-subject,.result-scene > strong {inset:50% auto auto 50%;height:67%;width:96%}
   .result-scene[data-style=portrait] > img,.result-scene[data-style=card] > img {height:57%}
   #arena-results.results-celebration .result-scene:not([data-style=painting]) {height:min(177.78vw,90.66dvh);width:100vw}
-  .result-scene .result-field {background-size:auto 79%;background-position:74% 54%;background-repeat:no-repeat;mask:linear-gradient(transparent 11.5%,black 24% 81%,transparent 90%)}
+  .result-scene .result-field {
+    inset:6% 0 auto;height:86%;background-position:center;
+    mask-image:linear-gradient(transparent,black 13% 88%,transparent);
+  }
+  .result-scene .result-field::before {mask:none}
+  .result-scene .result-environment {
+    left:50%;width:auto;
+    mask-image:linear-gradient(90deg,transparent,black 10% 90%,transparent);
+  }
+  .result-scene .result-field:is(:empty,.is-missing) {background-position:74% center}
   #arena-results.results-celebration .result-shade,#arena-results.results-celebration.is-defeat .result-shade {
     background:linear-gradient(180deg,#02071377,transparent 16%,transparent 75%,#04071278 84%,#02040e7a),
       radial-gradient(ellipse 70% 17% at 50% 2%,color-mix(in srgb,var(--result-glow) 22%,transparent),transparent);
@@ -154,6 +181,6 @@ html:root[data-site-design=v2] body.arena-table-page #arena-results.results-cele
   .results-celebration h2 img {animation:result-title .34s ease-out both}
   .results-celebration .results-proceed {animation:result-enter .24s .22s backwards}
 }
-@keyframes result-ki {from{opacity:.88}to{opacity:1}}
+@keyframes result-ki {from{opacity:.93}to{opacity:1}}
 @keyframes result-title {from{opacity:0;transform:scale(1.32)}75%{transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @keyframes result-enter {from{opacity:0}to{opacity:1}}

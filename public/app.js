@@ -4,7 +4,7 @@ import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20261230-
 import {setupLobbyChat} from './arena-lobby-chat.js?v=20261230-post-actions';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
-import {setupMatchResults} from './arena-results.js?v=20270101-splashes';
+import {setupMatchResults} from './arena-results.js?v=20270101-aura3';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';

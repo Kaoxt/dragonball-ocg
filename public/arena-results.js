@@ -1,4 +1,4 @@
-import {mountResultScene} from './arena-result-scene.js?v=20270101-splashes';
+import {mountResultScene} from './arena-result-scene.js?v=20270101-aura3';
 import {characterHTML, styleCharacterPortraits} from './arena-character.js?v=20261228-avatars';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 

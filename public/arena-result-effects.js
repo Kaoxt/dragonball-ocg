@@ -1,228 +1,335 @@
-// The illustration stays still. All light, sparks and debris live on one transparent
-// layer, using the illustration's box even when the dialog has extra space.
+// Each scene has two paths traced from the painting. Animate a rear energy
+// layer and a restricted foreground pass. The actual illustration never moves.
 const tau = Math.PI * 2;
 const {sin, cos} = Math;
-
-// Quadratic sweeps around the outside of the silhouette, in artwork coordinates.
-// Keep the top clear in portrait and the left third quiet in landscape.
-const wide = [
-  [.30,.57, .15,.27, .53,-.08],
-  [.25,.82, .18,.61, .41,.46],
-  [.49,1.04, .93,.90, 1.06,.61],
-  [1.06,.58, 1.01,.20, .84,-.08]
-];
-const tall = [
-  [.17,.52, -.21,.41, .32,.18],
-  [.84,.42, 1.17,.15, .61,.21],
-  [.20,.81, 1.11,.66, 1.02,.48],
-  [.42,.73, -.24,.70, .19,.51]
-];
-
-// Move paired streaks up the flanks of the aura, following the painted
-// flare from the ground outwards. These stay behind the figure.
-const risingWide = [
-  [.58,.92, .40,.70, .35,.24],
-  [.73,.91, .88,.64, .97,.18],
-  [.57,.93, .47,.59, .48,.06],
-  [.72,.93, .86,.62, .83,.03]
-];
-const risingTall = [
-  [.42,.80, .13,.63, .02,.35],
-  [.58,.79, .87,.60, .98,.29],
-  [.41,.78, .20,.55, .22,.20],
-  [.58,.79, .76,.53, .79,.19]
-];
+const clamp = n => Math.max(0, Math.min(1,n));
+const fallback = [50,88,34,28,20,24,32,66,73,80,77,67];
 
 function lightSprite(tint) {
-  const image = document.createElement('canvas');
-  image.width = image.height = 128;
-  const ctx = image.getContext('2d');
-  const glow = ctx.createRadialGradient(64,64,0,64,64,64);
-  glow.addColorStop(0, '#fff');
-  glow.addColorStop(.17, tint + 'c8');
-  glow.addColorStop(.49, tint + '45');
-  glow.addColorStop(1, tint + '00');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0,0,128,128);
-  return image;
-}
-
-// A narrow, tapered crescent travels along a fixed arc. Draw its halo from
-// the same path, rather than blurring the frame on mobile.
-function sweep(ctx, curve, phase, w, h, size, tint, sprite) {
-  if (phase >= 1) return;
-  const [x0,y0,x1,y1,x2,y2] = curve;
-  const head = Math.min(1, phase * 1.6), tail = Math.max(0, phase * 1.6 - .6);
-  const x = t => w * ((1-t)**2*x0 + 2*t*(1-t)*x1 + t*t*x2);
-  const y = t => h * ((1-t)**2*y0 + 2*t*(1-t)*y1 + t*t*y2);
-  const startX = x(tail), startY = y(tail), endX = x(head), endY = y(head);
-  const mid = (head+tail)/2;
-  const cx = 2*x(mid) - .5*(startX+endX), cy = 2*y(mid) - .5*(startY+endY);
-  const angle = Math.atan2(endY-startY, endX-startX);
-  const dx = -sin(angle)*size, dy = cos(angle)*size;
-  const strength = sin(Math.PI*phase);
-  ctx.beginPath();
-  ctx.moveTo(startX,startY);
-  ctx.quadraticCurveTo(cx+dx,cy+dy,endX,endY);
-  ctx.quadraticCurveTo(cx-dx,cy-dy,startX,startY);
-  ctx.closePath();
-  ctx.strokeStyle = tint;
-  ctx.globalAlpha = strength*.12;
-  ctx.lineWidth = 5*size;
-  ctx.stroke();
-  ctx.globalAlpha = strength*.53;
-  ctx.lineWidth = 1.6*size;
-  ctx.stroke();
-  ctx.fillStyle = '#ffffff';
-  ctx.globalAlpha = strength*.95;
-  ctx.fill();
-  const radius = 14*size;
-  ctx.drawImage(sprite,endX-radius,endY-radius,2*radius,2*radius);
-}
-
-function shard(ctx, tint) {
-  // Three facets with a narrow reflected edge facing the light.
-  ctx.fillStyle = '#0a1226';
-  ctx.beginPath();
-  ctx.moveTo(-.71,-.28); ctx.lineTo(.22,-1); ctx.lineTo(.66,.32);
-  ctx.lineTo(.18,.84); ctx.lineTo(-.5,.47); ctx.fill();
-  ctx.fillStyle = '#273653';
-  ctx.beginPath();
-  ctx.moveTo(-.71,-.28); ctx.lineTo(.22,-1); ctx.lineTo(-.07,.23);
-  ctx.lineTo(-.5,.47); ctx.fill();
-  ctx.fillStyle = tint;
-  ctx.beginPath();
-  ctx.moveTo(.22,-1); ctx.lineTo(.66,.32); ctx.lineTo(.4,.21); ctx.fill();
-}
-
-function draw(ctx, box, t, colors, glows, motes) {
-  const {x,y,w,h,portrait} = box;
-  const unit = Math.min(w,h);
-  const center = portrait ? .50 : .65;
-  const radius = portrait ? .46 : .34;
-  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.lineJoin = 'round';
-
-  // Offset the pulses so light rolls up both sides of the aura.
-  for (let i=0; i<6; i++) {
-    const phase = 3*t + i*1.2;
-    const r = unit*(.17 + .022*sin(phase));
-    const px = center + (i%2 ? 1 : -1)*radius*(.79 + .08*sin(phase*.5));
-    const py = .72 - Math.floor(i/2)*.23 + .045*cos(phase*.5);
-    ctx.globalAlpha = .19 + .12*sin(phase);
-    ctx.drawImage(glows[0],px*w-r,py*h-r,2*r,2*r);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 96;
+  const c = canvas.getContext('2d');
+  const gradient = c.createRadialGradient(48,48,0,48,48,48);
+  for (const [position,color] of [[0,'#ffffff'],[.14,tint+'de'],[.45,tint+'46'],[1,tint+'00']]) {
+    gradient.addColorStop(position,color);
   }
-  const curves = portrait ? tall : wide;
-  for (let i=0; i<curves.length; i++) {
-    sweep(ctx,curves[i],(t*(.72+i*.063)+i*.57+.31)%2,w,h,unit*.003,colors[1],glows[1]);
+  c.fillStyle = gradient;
+  c.fillRect(0,0,96,96);
+  return canvas;
+}
+
+// Taper a quadratic section at both ends. The broad translucent stroke
+// and thin white center are batched without full-canvas bloom or blur.
+function brush(c,x,y,mx,my,ex,ey,r,color,alpha) {
+  const angle = Math.atan2(ey-y,ex-x);
+  const dx = -sin(angle)*r, dy = cos(angle)*r;
+  c.beginPath();
+  c.moveTo(x,y);
+  c.quadraticCurveTo(mx+dx,my+dy,ex,ey);
+  c.quadraticCurveTo(mx-dx,my-dy,x,y);
+  c.strokeStyle=color;
+  c.globalAlpha=alpha*.16; c.lineWidth=r*3; c.stroke();
+  c.globalAlpha=alpha*.77; c.lineWidth=r*.74; c.stroke();
+  c.fillStyle='#fffdf3'; c.globalAlpha=alpha; c.fill();
+}
+
+function trail(c,curve,t,width,tint,glow,opacity=1) {
+  if (t>=1) return;
+  const start=Math.max(0,t*1.64-.64), end=Math.min(t*1.64,1);
+  const [x,y]=curve(start), [ex,ey]=curve(end), [px,py]=curve((start+end)/2);
+  const k=sin(Math.PI*t)*opacity;
+  brush(c,x,y,2*px-(x+ex)/2,2*py-(y+ey)/2,ex,ey,width,tint,k);
+  const r=width*10;
+  c.globalAlpha=.88*k; c.drawImage(glow,ex-r,ey-r,r*2,r*2);
+}
+
+// All local coordinates are fractions of the active aura area. Keep the
+// asymmetry of the silhouette and of the two painted edges.
+function pathsFor(track) {
+  const lanes=[-1,1].map((side,i) => {
+    const start=2+5*i;
+    const points=[[track[0],track[1]],...[74,59,43,28,13].map((y,j)=>[track[start+j],y])];
+    return (t,offset=0) => {
+      const a=clamp(t)*5, j=Math.min(4,Math.floor(a)), f=a-j;
+      const at=k=>points[Math.min(5,Math.max(0,k))][0];
+      const a0=at(j),a1=at(j+1);
+      const x=a0+(a1-a0)*f+f*(1-f)*((a0-at(j-1))*(1-f)+(a1-at(j+2))*f)*.42;
+      return [x/100+offset*side, (points[j][1]*(1-f)+points[j+1][1]*f)/100];
+    };
+  });
+  return lanes;
+}
+
+function bolt(c,track,seed,color,phase,alpha) {
+  if (phase>.48) return;
+  const end=Math.min(1,phase*5.2);
+  const amp=alpha*sin(phase*Math.PI/.48);
+  const forks=[];
+  c.beginPath();
+  for (let i=0;i<=Math.floor(end*26);i++) {
+    const step=(i+.32*sin(i*9.78))/26;
+    const [x,y]=track(step,.025*sin(seed+17*i)+.018*sin(7*i));
+    const py=y+.011*sin(i*5);
+    c.lineTo(x,py);
+    if (i%7===4) forks.push([x,py]);
   }
-  if (ctx.canvas.parentElement?.classList.contains('result-scene')) {
-    const rise = portrait ? risingTall : risingWide;
-    for (let i=0; i<rise.length; i++) {
-      sweep(ctx,rise[i],(t*(1.12+i*.07)+i*.73+.19)%2.8,w,h,unit*.0045,colors[0],glows[0]);
+  c.strokeStyle=color; c.globalAlpha=amp*.22; c.lineWidth=.018; c.stroke();
+  c.globalAlpha=amp*.80; c.lineWidth=.006; c.stroke();
+  c.strokeStyle='#fff'; c.globalAlpha=amp; c.lineWidth=.0023; c.stroke();
+  for (const [x,y] of forks) {
+    const dx=(x<.5 ? -1 : 1)*(.052+.02*cos(y*31));
+    const dy=.071+.04*sin(x*17+seed);
+    c.beginPath(); c.moveTo(x,y);
+    c.lineTo(x+dx*.72,y-dy*.43);
+    c.lineTo(x+dx*.38,y-dy*.52);
+    c.lineTo(x+dx,y-dy);
+    c.lineTo(x+dx*.27,y-dy*.55);
+    c.lineTo(x+dx*.59,y-dy*.44);
+    c.fillStyle='#fff'; c.globalAlpha=amp*.83; c.fill();
+  }
+}
+
+function currents(c,front,t,fx) {
+  const {motion,paths,track,colors,lights,particle}=fx;
+  const x=track[0]/100, y=track[1]/100;
+  const tilt=(track[3]+track[8]-100)*.005;
+  const speed=(track[8]-track[3])*.01;
+  const energy=(.5-.5*cos(t*tau));
+  c.save();
+  c.globalCompositeOperation='lighter';
+  c.globalAlpha=.38+.27*energy;
+  c.drawImage(lights[0],x-.26,y-.085,.52,.17);
+  for(let i=0;i<2;i++) {
+    const side=i?1:-1;
+    const at=paths[i], offset=(t+i*.38+track[6+i]*.019);
+    const [px,py]=at(.5+.235*sin(offset*tau));
+    c.globalAlpha=.25+.13*cos(t*tau*2+i);
+    c.drawImage(lights[i],px-.165,py-.156,.33,.312);
+    // Light moves up the exact painted rim, leaving the dark ink intact.
+    for (let j=0;j<4;j++){
+      const k=(offset*(1.31+.12*j)+j*.251)%1;
+      const [gx,gy]=at(k);
+      const w=.042+.018*sin(k*11);
+      c.globalAlpha=.54*sin(k*Math.PI);
+      c.drawImage(lights[j%2],gx-w,gy-.082,w*2,.164);
+    }
+    if (particle==='lightning'||motion==='storm') {
+      bolt(c,at,Math.floor(offset*1.55)*3+i,colors[1],(offset*1.55)%1,.93);
+    }
+    const f=(offset*1.65)%1.65;
+    switch(motion){
+      case 'storm':
+        trail(c,v=>at(1-v,.075),f,.004,colors[0],lights[0]);
+        break;
+      case 'rush':
+      case 'rays':
+      case 'flare': {
+        const count=motion==='rays'?6:4;
+        for(let j=0;j<count;j++) {
+          const a=(j/count)*.41+.04;
+          trail(c,v=>[x+side*(a*v+(motion==='flare'?.095*sin(v*4):0))+tilt*v,
+            y-v*(motion==='rays'?1-a:.8)],(offset*(1.95+j*.1)+j*.71)%1.84,
+            motion==='flare'?.010:.0035,colors[j%2],lights[j%2]);
+        }
+        break;
+      }
+      case 'slash':
+        for(let j=0;j<3;j++) {
+          trail(c,v=>[.5+side*(.58-v*1.16),.23+j*.31+(.72-v)*(.21+speed*.34)],
+            (offset*1.74+.08*j)%2.24,j===1?.012:.0045,colors[i],lights[i]);
+        }
+        break;
+      case 'pulse':
+        for(let j=0;j<3;j++){
+          const age=(offset+j/3)%1;
+          const radius=.08+age*.60;
+          c.beginPath(); c.ellipse(x,y-age*.55,radius,radius*.17,tilt,.09,tau-.09);
+          c.strokeStyle=colors[j%2]; c.globalAlpha=.52*sin(age*Math.PI);
+          c.lineWidth=.006*(1-age); c.stroke();
+        }
+        break;
+      case 'wave':
+        for(let j=0;j<3;j++){
+          trail(c,v=>[.5+side*(.55-v),y-v*.46-.12*j+.095*sin(v*5+tilt*10)],
+            (offset*1.25+j*.22)%1.7,.007-j*.001,colors[i],lights[i]);
+        }
+        break;
+      case 'vortex':
+      case 'orbit':
+      case 'spiral': {
+        const spiral=motion==='spiral', spin=motion==='vortex'?-1:1;
+        const age=(t+.5*i)%1;
+        const a=spin*age*tau*(spiral?2:1);
+        const radius=motion==='vortex'?.46-.28*age:.405;
+        const cy=spiral?.92-age*.8:.51;
+        const curve=v=>{
+          const angle=a+v*1.94;
+          const x=cos(angle)*radius;
+          return [.5+x,cy+sin(angle)*(spiral?.09:radius*.9)-(tilt+.28)*x];
+        };
+        const fade=motion==='orbit' ? 1 : clamp(Math.min(age,1-age)*9);
+        trail(c,curve,.44+.15*cos(t*tau),.0075,colors[i],lights[i],fade);
+        break;
+      }
+      default:
+        trail(c,v=>at(v),f,.005,colors[0],lights[1]);
     }
   }
-  for (const p of motes) {
-    // Fixed paths with a smooth envelope keep the loop continuous on slow devices.
-    const age = (p.offset+t*p.speed)%1;
-    const rise = age*(.65+.35*age);
-    const py = portrait ? .83-.68*rise : 1.02-1.06*rise;
-    const drift = sin(p.offset*tau+age*5)*.08;
-    const px = center + p.side*radius*(p.lane+drift+.11*rise);
-    const r = unit*p.size;
-    const alpha = Math.min(1,age*6,(1-age)*5);
-    ctx.save();
-    ctx.translate(px*w,py*h);
-    if (p.rock) {
-      ctx.globalAlpha = alpha*.87;
-      ctx.rotate(p.offset*tau + p.side*age*4);
-      ctx.scale(r,r*p.depth);
-      shard(ctx,colors[0]);
-    } else {
-      ctx.globalAlpha = alpha*(.67+.32*sin(t*5+p.offset*70));
-      ctx.drawImage(glows[p.tone],-6*r,-6*r,12*r,12*r);
-      ctx.rotate(.36*p.side + drift);
-      ctx.fillStyle = '#fffde7';
-      ctx.beginPath();
-      ctx.moveTo(0,-r*p.depth); ctx.lineTo(r,0);
-      ctx.lineTo(0,r*p.depth); ctx.lineTo(-r,0);
-      ctx.fill();
-    }
-    ctx.restore();
+  c.restore();
+
+  // A separate brush pass crosses the lower legs. Side-only foreground
+  // glints stay below the neckline even on a compact pose.
+  const sweep=(t+track[3]/41)%1;
+  const s=track[3]%2===0?1:-1;
+  if (front) {
+    const base=motion==='orbit'?.84:.80;
+    const curve=v=>[.50+s*(v-.5)*1.06,base-.18*v+tilt*.4-.06*sin(4*v+speed)];
+    trail(front,curve,sweep*1.57,.0046,colors[1],lights[1]);
   }
-  ctx.restore();
 }
 
-export function startResultEffects(canvas, {color,accent} = {}) {
+function mote(c,kind,color,light,spin) {
+  if(kind==='bubbles') {
+    c.beginPath(); c.arc(0,0,1,0,tau); c.lineWidth=.12;
+    c.strokeStyle=color; c.stroke(); c.fillStyle='#fff';
+    c.beginPath();c.arc(-.39,-.46,.21,0,tau);c.fill();
+  } else if(kind==='petals'){
+    c.fillStyle=color; c.beginPath();c.moveTo(0,1.4);c.quadraticCurveTo(-1.5,0,-.3,-1.1);
+    c.lineTo(.04,-.7);c.lineTo(.5,-1);c.quadraticCurveTo(1.3,.14,0,1.4);c.fill();
+  } else if(kind==='shards'||kind==='stones') {
+    c.fillStyle=kind==='stones'?'#121526':'#39344f';c.beginPath();
+    c.moveTo(-.9,-.33);c.lineTo(.18,-1.14);c.lineTo(.76,.28);
+    c.lineTo(.14,.9);c.lineTo(-.53,.47);c.fill();
+    c.fillStyle=color;c.beginPath();c.moveTo(.18,-1.14);c.lineTo(.76,.28);
+    c.lineTo(.31,.06);c.lineTo(-.55,-.03);c.fill();
+    c.fillStyle='#fffd';c.beginPath();c.moveTo(.18,-1.14);c.lineTo(.7,.21);c.lineTo(.24,-.1);c.fill();
+  } else {
+    c.drawImage(light,-4,-4,8,8);
+    if(kind==='dust')return;
+    c.fillStyle='#fffce7';c.beginPath();
+    const long=kind==='comets'?8:kind==='stars'?3:1.7;
+    c.moveTo(0,-long);c.lineTo(.34,-.37);c.lineTo(kind==='stars'?2:.72,0);
+    c.lineTo(.28,.34);c.lineTo(0,long*(1+spin*.24));c.lineTo(-.32,.24);
+    c.lineTo(kind==='stars'?-2:-.78,0);c.lineTo(-.29,-.38);c.fill();
+  }
+}
+
+function renderFrame(c,front,box,time,fx) {
+  const {x,y,w,h}=box;
+  const {lights,colors,paths,particle,motion,period,fragments}=fx;
+  const t=time/period;
+  for (const ctx of [c,front]) {
+    if (!ctx) continue;
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.save();ctx.translate(x,y);ctx.scale(w,h);ctx.lineJoin='round';
+  }
+  currents(c,front,t,fx);
+  for (const p of fragments) {
+    const phase=(p.offset+t*p.rate)%1;
+    const swing=sin(phase*5+p.offset*26);
+    const near=p.index<9;
+    const kind=p.index<24?particle:'embers';
+    const age=kind==='snow'?1-phase:phase;
+    const fade=clamp(Math.min(age*7,(1-age)*6));
+    let [px,py]=paths[p.side](age,.06*swing+p.lane);
+    if (motion==='slash'||kind==='comets')px+=(age-.5)*.45*(p.side?1:-1);
+    if (motion==='vortex'||kind==='petals')px+=.082*sin(p.offset*9+age*10);
+    const target=near&&front&&py>.55?front:c;
+    const crossover=near&&front ? clamp(Math.abs(py-.55)*28) : 1;
+    const scale=p.radius*(near?1.5:1);
+    target.save();target.translate(px,py);
+    target.scale(scale,scale*w/h);
+    target.globalAlpha=(.52+.33*sin(t*6+p.index))*fade*crossover;
+    target.rotate(p.index<24?phase*4+p.index:swing*.48);
+    mote(target,kind,colors[p.tone],lights[p.tone],swing);
+    target.restore();
+  }
+  c.restore();front?.restore();
+}
+
+export function startResultEffects(canvas, art = {}) {
   const scene = canvas?.closest('.result-scene') || canvas?.parentElement?.querySelector('.result-scene');
   const ctx = canvas?.getContext('2d');
   if (!scene || !ctx) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const colors = [color,accent].map(c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffd569');
-  const glows = colors.map(lightSprite);
-  const motes = Array.from({length:100}, (_,i) => {
-    const rock = i < 8;
-    const depth = Math.random();
-    return {
-      rock, side:i%2 ? -1 : 1, offset:Math.random(), tone:i%3 ? 0 : 1,
-      lane:rock ? .85+Math.random()*.1 : .47+Math.random()*.59,
-      speed:rock ? .105+depth*.07 : .17+depth*.37,
-      size:rock ? .005+depth*.013 : .0009+depth*depth*.0021,
-      depth:rock ? .7+Math.random()*.85 : 1+depth**4*6
-    };
+  const environment = scene.querySelector('.result-environment');
+  const colors = [art.color,art.accent].map(c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#ffd569');
+  const track=art.track||fallback;
+  const overlay=document.createElement('canvas');
+  overlay.className='result-foreground';
+  overlay.setAttribute('aria-hidden','true');
+  const behind=scene.contains(canvas);
+  const front=behind?overlay.getContext('2d'):null;
+  if(front) scene.append(overlay);
+  const fragments=Array.from({length:80},(_,index)=>{
+    const depth=.5+.5*sin(37.5*index+track[index%12]);
+    const large=index<24&&['stones','petals','bubbles','shards'].includes(art.particle);
+    return {index,offset:(index*.618034+.007*track[(index+1)%12])%1,
+      tone:index%3?0:1,side:index%2,lane:depth*.22-.07,
+      rate:(.56+.79*depth)*(large?.51:1), radius:large?.005+depth*.007:.0012+.0021*depth};
   });
-  let box, frame, last, seconds = 0, stopped = false;
-
+  const fx={...art,track,period:art.period||3.4,paths:pathsFor(track),colors,
+    lights:colors.map(lightSprite),fragments};
+  let box, frame, last, seconds=0, stopped=false;
   function tick(now) {
-    if (stopped) return;
-    if (!canvas.isConnected) return stop();
-    if (last != null) seconds += Math.min(now-last,64)/1000;
-    last = now;
-    draw(ctx,box,seconds,colors,glows,motes);
-    frame = requestAnimationFrame(tick);
+    if(stopped) return;
+    if(!canvas.isConnected) return stop();
+    if(last!=null) seconds+=Math.min(now-last,64)/1000;
+    last=now;
+    renderFrame(ctx,front,box,seconds,fx);
+    frame=requestAnimationFrame(tick);
   }
-
+  function clear(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    front?.clearRect(0,0,overlay.width,overlay.height);
+  }
   function sync() {
     cancelAnimationFrame(frame);
-    last = null;
+    last=null;
     if (stopped) return;
-    const rect = canvas.getBoundingClientRect();
-    const art = scene.getBoundingClientRect();
-    if (document.hidden || motion.matches || !rect.width || !rect.height || !art.width || !art.height) {
-      ctx.clearRect(0,0,canvas.width,canvas.height);
-      return;
+    const rect=canvas.getBoundingClientRect(), stage=scene.getBoundingClientRect();
+    if(document.hidden||motion.matches||!rect.width||!rect.height||!stage.width||!stage.height) {
+      clear();return;
     }
-    // Bound the fill rate on large tablets and high-density Android screens.
-    const scale = Math.min(devicePixelRatio || 1,2,Math.sqrt(1600000/(rect.width*rect.height)));
-    const width = Math.round(rect.width*scale), height = Math.round(rect.height*scale);
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-    // The stacked tablet layout can have a wide canvas. Follow the figure
-    // anchor from CSS so the streams stay centered through rotation.
-    const stacked = getComputedStyle(scene).getPropertyValue('--result-layout').trim() === 'tall';
-    box = {x:(art.left-rect.left)*scale,y:(art.top-rect.top)*scale,
-      w:art.width*scale,h:art.height*scale,portrait:stacked || art.height>art.width};
-    frame = requestAnimationFrame(tick);
+    // Both passes share a resolution cap on high-density mobile displays.
+    const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(1600000/(rect.width*rect.height)));
+    for(const layer of front?[canvas,overlay]:[canvas]) {
+      const width=Math.round(rect.width*scale),height=Math.round(rect.height*scale);
+      if(layer.width!==width)layer.width=width;
+      if(layer.height!==height)layer.height=height;
+    }
+    const portrait=getComputedStyle(scene).getPropertyValue('--result-layout').trim()==='tall'||stage.height>stage.width;
+    const paint=environment?.getBoundingClientRect();
+    if (paint?.width && paint.height && environment.naturalWidth) {
+      box={x:(paint.left-rect.left)*scale,y:(paint.top-rect.top)*scale,
+        w:paint.width*scale,h:paint.height*scale};
+    } else {
+      const w=Math.min(stage.height,stage.width*(portrait?1.15:.68));
+      const h=stage.height*(portrait?.86:1);
+      box={x:(stage.left-rect.left+stage.width*(portrait?.5:.66)-w/2)*scale,
+        y:(stage.top-rect.top+stage.height*(portrait?.06:0))*scale,w:w*scale,h:h*scale};
+    }
+    frame=requestAnimationFrame(tick);
   }
-
-  const observer = globalThis.ResizeObserver && new ResizeObserver(sync);
-  observer?.observe(canvas);
-  observer?.observe(scene);
+  const observer=globalThis.ResizeObserver&&new ResizeObserver(sync);
+  observer?.observe(canvas);observer?.observe(scene);
+  if(environment)observer?.observe(environment);
+  environment?.addEventListener('load',sync);
+  environment?.addEventListener('error',sync);
   window.addEventListener('resize',sync);
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',sync);
   sync();
   function stop() {
-    if (stopped) return;
-    stopped = true;
-    cancelAnimationFrame(frame);
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(frame);
     observer?.disconnect();
+    environment?.removeEventListener('load',sync);
+    environment?.removeEventListener('error',sync);
     window.removeEventListener('resize',sync);
     document.removeEventListener('visibilitychange',sync);
     motion.removeEventListener('change',sync);
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    clear();overlay.remove();
   }
   return stop;
 }

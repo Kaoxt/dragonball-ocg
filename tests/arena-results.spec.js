@@ -42,33 +42,80 @@ async function energyState(canvas) {
   });
 }
 
-test('energy moves around the full-body figure, resizes and follows live motion preferences', async ({page}) => {
+async function expectGokuField(result, file) {
+  const field = result.locator('.result-field.is-painted');
+  const image = field.locator('.result-environment');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveCSS('opacity', '1');
+  // A picture may still show its previous source during rotation. Check the
+  // selected, decoded asset as well as the blurred fill behind it.
+  await expect.poll(() => image.evaluate(img =>
+    img.complete && img.naturalWidth > 0 && new URL(img.currentSrc, location.href).pathname
+  )).toBe('/arena/results/fields/' + file);
+  await image.evaluate(img => img.decode());
+  await expect.poll(() => field.evaluate(el => el.style.getPropertyValue('--field-paint')))
+    .toContain('/arena/results/fields/' + file);
+  await expect(field).not.toHaveCSS('background-image', /aura\.webp/);
+}
+
+async function expectEnergyLayers(result, state) {
+  // A fallback can replace the figure and detach a canvas that is still being
+  // painted. Check both live layers, on their respective sides of the image.
+  for (const selector of ['.result-field + .result-energy', '.result-subject ~ .result-foreground']) {
+    const layer = result.locator('.result-scene > ' + selector);
+    await expect(layer).toHaveCount(1);
+    await expect(layer).toBeVisible();
+    await expect.poll(() => energyState(layer)).toBe(state);
+  }
+}
+
+test('Goku switches painted fields on rotation and both energy layers follow motion preferences', async ({page}) => {
   const result = await openResults(page, 0);
   const subject = result.locator('.result-subject');
   const field = result.locator('.result-field');
   const canvas = result.locator('.result-energy');
   await expect(subject).toHaveAttribute('src', '/arena/results/figures/goku.webp');
   await subject.evaluate(img => img.decode());
-  await expect(field).toHaveCSS('background-image', /aura\.webp/);
-  await expect(field).toHaveCSS('filter', /hue-rotate/);
+  await expect(field).not.toHaveCSS('filter', /hue-rotate/);
   await expect(subject).not.toHaveCSS('filter', /hue-rotate/);
   await expect(subject).toHaveCSS('filter', /result-finish-goku/);
-  await expect(result.locator('.result-field + .result-energy')).toHaveCount(1);
   await expect(result.locator('#result-finish-goku feFlood')).toHaveAttribute('width', /^0\.\d+/);
-  for (const size of [landscape, portrait]) {
+  for (const [size, file] of [[landscape,'goku-wide.webp'], [portrait,'goku.webp']]) {
     await page.setViewportSize(size);
+    await expectGokuField(result, file);
     const box = await result.locator('.result-scene').boundingBox();
     await expect.poll(() => canvas.evaluate(({width,height}) => ({width,height}))).toEqual({
       width:Math.round(box.width), height:Math.round(box.height)
     });
-    await expect.poll(() => energyState(canvas)).toBe('moving');
+    await expectEnergyLayers(result, 'moving');
     await expect(subject).toBeInViewport({ratio:1});
   }
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect.poll(() => energyState(canvas)).toBe('clear');
+  await expectEnergyLayers(result, 'clear');
   await expect(field).toHaveCSS('animation-name', 'none');
+  await expectGokuField(result, 'goku.webp');
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await expect.poll(() => energyState(canvas)).toBe('moving');
+  await expectEnergyLayers(result, 'moving');
+  await result.locator('.results-proceed').click();
+  await expect(result.locator('.results-details')).toBeVisible();
+  await expect(result.locator('.result-energy, .result-foreground')).toHaveCount(0);
+});
+
+test('a failed wide Goku field uses the fallback aura and recovers on rotation', async ({page}) => {
+  const url = '**/arena/results/fields/goku-wide.webp';
+  await page.route(url, route => route.fulfill({status:404}));
+  const missing = page.waitForResponse(url);
+  const result = await openResults(page, 0);
+  expect((await missing).status()).toBe(404);
+  const fallback = result.locator('.result-field.is-missing');
+  await expect(fallback).toHaveCSS('background-image', /aura\.webp/);
+  await expect(fallback).not.toHaveClass(/\bis-painted\b/);
+  await expect(result.locator('.result-subject')).toHaveAttribute('src','/arena/results/figures/goku.webp');
+  await expectEnergyLayers(result, 'moving');
+  await page.setViewportSize(portrait);
+  await expectGokuField(result, 'goku.webp');
+  await expect(fallback).toHaveCount(0);
+  await expectEnergyLayers(result, 'moving');
 });
 
 test('reduced motion keeps the painting visible and switches artwork on rotation', async ({page}) => {
@@ -136,5 +183,11 @@ for (const [kind, winner, file, avatar] of [
     await image.evaluate(img => img.decode());
     await expect(image).toBeInViewport({ratio:1});
     await expect(result.locator('.result-field')).toBeVisible();
+    if (kind === 'figure') {
+      await expectGokuField(result, 'goku.webp');
+      await expectEnergyLayers(result, 'moving');
+    } else {
+      await expect.poll(() => energyState(result.locator('.result-energy'))).toBe('moving');
+    }
   });
 }

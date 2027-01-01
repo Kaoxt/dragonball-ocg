@@ -1,33 +1,53 @@
-import {resultArtFor} from './arena-result-art.js?v=20270101-splashes';
-import {startResultEffects} from './arena-result-effects.js?v=20270101-splashes';
-import {finishFigure} from './arena-result-finish.js?v=20270101-splashes';
+import {resultArtFor} from './arena-result-art.js?v=20270101-aura3';
+import {startResultEffects} from './arena-result-effects.js?v=20270101-aura3';
+import {finishFigure} from './arena-result-finish.js?v=20270101-aura3';
+import {cueFor} from './arena-result-cues.js?v=20270101-aura3';
 
 const base = '/arena/results/';
-
-// The painted battlefield has a yellow core. Tint only the environment so
-// the cel colors of each figure, its outfit and its skin stay unchanged.
-function rotation(hex) {
-  const [r,g,b] = hex.slice(1).match(/../g).map(c => parseInt(c,16));
-  const hue = Math.atan2(Math.sqrt(3)*(g-b),2*r-g-b)*180/Math.PI;
-  return Math.round(hue - 55) + 'deg';
-}
-
-function paletteFor({id, color, accent}) {
-  if (id === 'broly') return {color:'#b0ff25', accent:'#31e9ff'};
-  if (id?.includes('ssj4') || id === 'goku-kaioken') return {color:'#ff3238',accent:'#ffb929'};
-  if (/ssj|^majin-vegeta|^gohan$|^gotenks$|ape-gt$|baby-vegeta-ape/.test(id)) return {color:'#ffdd23',accent:'#52dfff'};
-  if (id === 'goku') return {color:'#ff8526', accent:'#ffe292'};
-  return {color, accent:'#' + [0,2,4].map(offset =>
-    Math.round(120 + parseInt(accent.slice(1+offset,3+offset),16)*.52).toString(16)).join('')};
-}
 
 export function resultSceneFor(winner) {
   const art = resultArtFor(winner);
   const id = art.figureId;
   const painted = id === 'broly';
   const figure = id && !painted ? base+'figures/'+id+'.webp' : null;
-  const palette = paletteFor({...art, id});
-  return {...art, ...palette, painted, figure, rotation:rotation(palette.color)};
+  const cue = cueFor(id);
+  const background = cue && figure ? base+'fields/'+id+'.webp' : null;
+  return {...art, ...cue, painted, figure, background};
+}
+
+// Only the current form's environment is fetched. The same decoded image
+// provides the full-bleed color at the edges of wide and square screens.
+function environment(art) {
+  const field = document.createElement('div');
+  field.className = 'result-field';
+  if (art.background) {
+    const painting = new Image();
+    painting.alt = '';
+    painting.draggable = false;
+    painting.className = 'result-environment';
+    if (art.figureId === 'goku') {
+      const source = document.createElement('source');
+      source.media = '(min-aspect-ratio: 1101/1000)';
+      source.srcset = base+'fields/goku-wide.webp';
+      const picture = document.createElement('picture');
+      picture.append(source,painting);
+      field.append(picture);
+    } else {
+      field.append(painting);
+    }
+    painting.onload = () => {
+      field.style.setProperty('--field-paint','url("'+painting.currentSrc+'")');
+      field.classList.remove('is-missing');
+      field.classList.add('is-painted');
+    };
+    painting.onerror = () => {
+      field.style.removeProperty('--field-paint');
+      field.classList.remove('is-painted');
+      field.classList.add('is-missing');
+    };
+    painting.src = art.background;
+  }
+  return field;
 }
 
 // The active personality may change while a deck portrait remains the same.
@@ -37,8 +57,10 @@ export function mountResultScene(dialog, winner, cardArt) {
   const scene = dialog.querySelector('.result-scene');
   const canvas = dialog.querySelector('.result-energy');
   let resetFinish;
+  let stop;
   const card = winner.personalities[winner.level-1];
-  scene.style.setProperty('--energy-hue', art.rotation);
+  scene.style.setProperty('--energy-color', art.color || '#ffac2b');
+  scene.style.setProperty('--energy-accent', art.accent || '#ffe775');
   const img = new Image();
   img.draggable = false;
   img.alt = 'Winning Personality · ' + (card?.name || winner.name);
@@ -49,6 +71,7 @@ export function mountResultScene(dialog, winner, cardArt) {
   if (art.portrait) layers.push(['portrait', art.portrait]);
   if (cardArt) layers.push(['card', cardArt]);
   function next() {
+    stop?.();
     resetFinish?.();
     img.onload = null;
     const layer = layers.shift();
@@ -70,17 +93,14 @@ export function mountResultScene(dialog, winner, cardArt) {
       picture.append(source, img);
       scene.replaceChildren(picture);
     } else {
-      const field = document.createElement('div');
-      field.className = 'result-field';
-      // Place all transient light behind the cutout. Do not wash out the
-      // painted highlights when a spark or a bright sweep crosses the body.
-      scene.replaceChildren(field,canvas,img);
+      // The pose, skin, armor and clothing stay on a separate, unwarped layer.
+      scene.replaceChildren(environment(art),canvas,img);
       if (kind === 'figure') img.onload = () => { resetFinish = finishFigure(img, art.figureId); };
     }
     img.src = src;
+    stop = startResultEffects(canvas,art);
   }
   img.onerror = next;
   next();
-  const stop = startResultEffects(canvas,art);
-  return () => { img.onload = img.onerror = null; resetFinish?.(); stop(); };
+  return () => { img.onload = img.onerror = null; resetFinish?.(); stop?.(); };
 }

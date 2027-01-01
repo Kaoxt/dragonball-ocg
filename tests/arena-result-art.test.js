@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {catalog} from '../public/cards/catalog.js';
 import {isPersonality} from '../public/cards/card-types.js';
@@ -9,27 +10,44 @@ import {resultSceneFor} from '../public/arena-result-scene.js';
 
 const art = (id, avatarId) => resultArtFor({level:1, personalities:[{id}], avatarId});
 
-test('every personality and selectable avatar has local full-body art and a valid aura', () => {
-  const assets = new Set(['broly.webp', 'broly-tall.webp', 'aura.webp']);
+test('every reachable form has its own painting and energy path', () => {
+  const assets = new Set(['broly.webp', 'broly-tall.webp', 'aura.webp', 'fields/goku-wide.webp']);
+  const forms = new Set(), paths = new Set(), paintings = new Set();
   for (const card of catalog.filter(isPersonality)) {
-    for (const {id} of portraitChoices(card)) {
-      if (id !== 'broly') assets.add('figures/'+id+'.webp');
-    }
-    const result = resultSceneFor({level:1, personalities:[{id:card.id}]});
-    assert.match(result.rotation, /^-?\d+deg$/, card.id);
-    if (result.painted) {
-      assert.equal(result.figureId, 'broly');
-    } else {
-      assert.ok(result.figureId, card.id);
-      const file = 'figures/'+result.figureId+'.webp';
-      assert.equal(result.figure, '/arena/results/'+file);
-      assets.add(file);
+    for (const avatarId of [null, ...portraitChoices(card).map(c => c.id)]) {
+      const scene = resultSceneFor({level:1, personalities:[{id:card.id}], avatarId});
+      const id = scene.figureId;
+      assert.ok(id, card.id);
+      if (forms.has(id)) continue;
+      forms.add(id);
+      if (id === 'broly') {
+        assert.ok(scene.painted);
+      } else {
+        for (const [type, folder] of [['figure','figures'], ['background','fields']]) {
+          const file = folder+'/'+id+'.webp';
+          assert.equal(scene[type], '/arena/results/'+file);
+          assets.add(file);
+        }
+      }
+      assert.match(scene.color, /^#[0-9a-f]{6}$/i);
+      assert.match(scene.accent, /^#[0-9a-f]{6}$/i);
+      assert.ok(scene.period > 0 && scene.motion && scene.particle, id);
+      assert.equal(scene.track.length,12,id);
+      assert.ok(scene.track.every(value => value > 0 && value < 100),id);
+      const path = scene.track.join(',');
+      assert.ok(!paths.has(path), 'Duplicate animation path for '+id);
+      paths.add(path);
     }
   }
+  assert.ok(forms.size >= 271);
   for (const file of assets) {
     const data = readFileSync(new URL('../public/arena/results/'+file, import.meta.url));
     assert.equal(data.toString('ascii',8,12), 'WEBP', file);
     assert.equal(data.readUInt32LE(4)+8, data.length, file);
+    if (file.startsWith('figures/')) continue;
+    const digest = createHash('sha256').update(data).digest('hex');
+    assert.ok(!paintings.has(digest), 'Duplicate painting for '+file);
+    paintings.add(digest);
   }
 });
 
