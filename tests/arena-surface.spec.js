@@ -34,6 +34,33 @@ for(const width of [390,1440])test(`only the current navigation link is underlin
   await expect.poll(underlines).toEqual(['Cards']);
 });
 
+test('mobile navigation stays closed on Back, including restored and same-page history',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/cards/');
+  const toggle=page.locator('#nav-toggle'),nav=page.locator('#site-navigation');
+  const expectClosed=async()=>{
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await expect(toggle).toHaveAccessibleName('Open navigation');
+    await expect(nav).not.toHaveClass(/\bis-open\b/);
+    await expect(nav).toBeHidden();
+  };
+  await toggle.click();
+  await nav.getByRole('link',{name:'Circuit',exact:true}).click();
+  await page.waitForURL('**/circuit/');
+  await page.goBack();
+  await expect(page).toHaveURL('/cards/');
+  await expectClosed();
+  // Playwright can disable the browser's back/forward cache.
+  await toggle.click();
+  await expect(nav).toBeVisible();
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  await expectClosed();
+  await page.evaluate(()=>history.pushState(null,'','#list'));
+  await toggle.click();
+  await page.goBack();
+  await expectClosed();
+});
+
 async function expectRulesShortcut(menu){
   const rules=menu.locator('#community-nav-alerts').getByRole('link',{name:'Rules',exact:true});
   await expect(rules).toHaveAttribute('href','/rulebook/');
