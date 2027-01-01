@@ -148,7 +148,7 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
 
 /* Cards heading, live total and set logo */
 body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-serif}
-#cards-page .database-intro{gap:20px;padding:0 0 clamp(18px,3.2vw,30px)}
+#cards-page .database-intro{gap:20px;height:var(--heading-art-height);padding:0;margin-bottom:calc(var(--section-top) - 4px)}
 #cards-page #cards-page-title{align-self:flex-start;margin:0;flex-shrink:0}
 #cards-page .collection-brand{flex-basis:228px}
 #cards-page .collection-brand img{width:100%;height:auto;max-height:100%;max-width:100%}

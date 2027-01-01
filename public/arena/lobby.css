@@ -50,7 +50,8 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
      itself begins exactly at the shared page inset. */
   --hero:clamp(144px,13.2vw,190px);
   --online-height:27px;
-  --hero-inset:calc((var(--hero) - var(--heading-art-height) - var(--online-height)) / 2);
+  /* Keep the card fan below the navigation even on wide displays. */
+  --hero-inset:min(var(--section-top,66px), (var(--hero) - var(--heading-art-height) - var(--online-height)) / 2);
   & .lobby-banner {
     position:relative;isolation:isolate;grid-area:hero;display:flex;align-items:center;justify-content:space-between;
     height:var(--hero);margin-top:calc(-1 * var(--hero-inset));

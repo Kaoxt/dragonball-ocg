@@ -66,24 +66,47 @@ for(const width of [390,1440])test(`public decks reload at ${width}px independen
  }finally{directory.resolve();session.resolve();}
 });
 
-for(const width of [320,390,768,960,1440])test(`Cards and Decks titles line up with Circuit and Arena at ${width}px`,async({page})=>{
+for(const width of [320,390,768,800,820,821,960,1280,1440])test(`Arena, Circuit and all Decks tabs keep the Cards title position at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await account(page);
  await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
- let reference;
- for(const path of ['/circuit/','/arena/','/cards/','/cards/saiyan-saga/','/decks/?view=public','/decks/?view=library']){
-  await page.goto(path);
-  if(path.includes('library'))await expect(page.locator('.deck-tile')).toHaveCount(3);
-  if(path.includes('public'))await expect(page.locator('.directory-toolbar')).toBeVisible();
-  const title=page.locator('h1.page-wordmark img');
+ const title=page.locator('h1.page-wordmark img');
+ async function position(){
   await expect(title).toBeVisible();
   const {x,y,height}=await title.boundingBox();
-  reference??={x,y,height};
-  expect({x,y,height},path).toEqual(reference);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  return {x,y,height};
  }
- const columns=await page.locator('#deck-tiles').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
- expect(columns).toBe(width<=680?2:width<=1100?3:4);
+ await page.goto('/cards/');
+ const reference=await position();
+ // The portrait and landscape Cards captures use 800 and 1280 CSS pixels.
+ if(width===800||width===1280){
+  const header=await page.locator('.site-header').boundingBox();
+  const viewport=await page.evaluate(()=>document.documentElement.clientWidth);
+  expect(reference.x).toBeCloseTo(viewport*(width===800 ? 0.03 : 0.045),1);
+  expect(reference.y-header.y-header.height).toBeCloseTo(width===800 ? 30.21 : 35.63,1);
+  expect(reference.height).toBeCloseTo(width===800 ? 52.58 : 66.74,1);
+ }
+ for(const path of ['/cards/saiyan-saga/','/arena/','/circuit/','/decks/?view=public']){
+  await page.goto(path);
+  expect(await position(),path).toEqual(reference);
+ }
+ await expect(page.locator('.directory-new')).toBeVisible();
+ const tabs=page.locator('.deck-view-nav'),bounds=await tabs.boundingBox();
+ for(const view of ['library','builder','library','public']){
+  const tab=page.locator('#'+view+'-tab');
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-current','page');
+  if(view==='library')await expect(page.locator('.deck-tile')).toHaveCount(3);
+  if(view==='builder')await expect(page.locator('#builder-view')).toBeVisible();
+  if(view==='public')await expect(page.locator('.directory-new')).toBeVisible();
+  expect(await position(),view).toEqual(reference);
+  expect(await tabs.boundingBox(),view).toEqual(bounds);
+  if(view==='library'){
+   const columns=await page.locator('#deck-tiles').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+   expect(columns).toBe(width<=680?2:width<=1100?3:4);
+  }
+ }
 });
 
 for(const width of [390,800,1280])test(`Cards and Public Decks use one red field edge at ${width}px`,async({page})=>{
