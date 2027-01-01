@@ -29,7 +29,7 @@ import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
-import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-cell-prepare';
+import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
 import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-card-events';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
@@ -224,7 +224,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20270101-cell-prepare').catch(() => null);
+  const ready = import('./arena-computer.js?v=20270101-turn-ink').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||

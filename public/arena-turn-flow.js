@@ -14,7 +14,7 @@ const stepArt = {
   Declare:'declare', Combat:'combat', Discard:'discard', Rejuvenation:'rejuvenation'
 };
 const stampDuration = 900;
-const artFile = '/arena/notice-art.svg?v=20261231-ink#';
+const artFile = '/arena/notice-art.svg?v=20270101-turn-ink#';
 
 // Responses change the action below Combat, without rotating the steps.
 export function phaseWindow(game, phases) {

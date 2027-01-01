@@ -576,6 +576,8 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await page.emulateMedia({reducedMotion:'reduce'});
   await openPracticeTable(page);
   const counts=page.locator('[data-zone=deck] [data-pile-count]:visible');
+  const matLayers=()=>page.locator('#board .player-field.opponent').evaluate(field=>getComputedStyle(field,'::after').backgroundSize);
+  const idleLayers=await matLayers();
   await expect(counts).toHaveText(['50','50']);
   const notice=page.locator('#arena-phase-notice');
   await page.clock.install({time:new Date('2026-12-09T11:59:00Z')});
@@ -584,6 +586,9 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await page.clock.runFor(1500);
   await expect(notice).toHaveText('Your Turn');
   await expect(notice).toHaveAttribute('data-side','self');
+  expect(await matLayers()).toMatch(/^0px 0px, 100% 100%$/);
+  await expect(notice.locator('use')).toHaveAttribute('href',/#turn$/);
+  await expect(page.locator('.turn-commands > [role=status]')).toHaveCSS('opacity','0');
   await expect(notice).toHaveCSS('pointer-events','none');
   await expect(notice).toHaveCSS('animation-name','none');
   await expect(counts).toHaveText(['50','50']);
@@ -594,6 +599,7 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
   await expect(counts).toHaveText(['50','47']);
   await expect(notice).toBeHidden();
+  expect(await matLayers()).toBe(idleLayers);
   await page.clock.runFor(600);
   await expect(notice).toHaveText('Planning Phase');
   await expect(notice).toBeVisible();
@@ -622,6 +628,11 @@ for(const width of [390,844,1440])test(`phase titles follow the draw and leave c
   await expect(notice).toHaveText('Declare Step');
   await expect(notice).toBeVisible();
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Declare');
+  if(width < 900) {
+    const banner=await notice.boundingBox();
+    const commands=await page.locator('.turn-commands').boundingBox();
+    expect(banner.x+banner.width).toBeLessThan(commands.x);
+  }
   await page.clock.runFor(900);
   await expect(notice).toBeHidden();
   await expect(counts).toHaveText(['50','47']);
@@ -647,6 +658,10 @@ test('turn changes precede the draw once, even on the other seat and during a fa
   const notice=page.locator('#arena-phase-notice');
   await expect(notice).toHaveText('Opponent’s Turn');
   await expect(notice).toHaveAttribute('data-side','opponent');
+  await expect(notice.locator('use')).toHaveAttribute('href',/#turn$/);
+  const clipped = await notice.locator('svg').evaluate(svg =>
+    svg.getAnimations().some(animation => animation.effect.getKeyframes().some(frame => frame.clipPath && frame.clipPath !== 'none')));
+  expect(clipped).toBe(false);
   await page.clock.runFor(450);
   await page.evaluate(()=>{window.transition({});window.transition({phase:'Planning'})});
   await page.clock.runFor(500);
