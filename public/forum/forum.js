@@ -191,16 +191,30 @@
   const quoteControls=(post,kind)=>`<div class="forum-quote-controls">
     <button type="button" data-multiquote="${kind}" data-id="${post.id}" aria-label="Select post by ${esc(post.author)} to quote" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="quote-plus" d="M10 3v14M3 10h14"/><path class="quote-check" d="m3 10 4.5 4.5L17 5"/></g></svg></button>
     <button type="button" data-quote="${kind}" data-id="${post.id}"><svg viewBox="0 0 20 16" width="15" height="12" fill="currentColor" aria-hidden="true"><path d="M8 1C3.6 2.6 1 5.7 1 10v4h7V7H5c.3-1.9 1.6-3.3 3.8-4.2Zm10 0c-4.4 1.6-7 4.7-7 9v4h7V7h-3c.3-1.9 1.6-3.3 3.8-4.2Z"/></svg> Quote</button></div>`;
+  // Keep the same art in the 32px picker and the smaller badges below each post.
   const reactions = {
-    like:['Like','#c93450','<path d="M16 25 7.8 17a5.4 5.4 0 0 1 8.2-7 5.4 5.4 0 0 1 8.2 7Z"/>'],
-    thanks:['Thanks','#9063c1','<path d="M10 7h12v6c0 3.1-1.9 5.6-4.7 6.3V23H21v2H11v-2h3.7v-3.7C11.9 18.6 10 16.1 10 13Z"/><path d="M11 10H6q0 7 7 7m8-7h5q0 7-7 7" fill="none" stroke="white" stroke-width="2"/>'],
-    haha:['Haha','#ffca37','<path d="M6 14q3.6-7 7.2 0m5.6 0q3.6-7 7.2 0" stroke="#43261b" stroke-width="2.2" stroke-linecap="round" fill="none"/><path fill="#43261b" d="M5.5 17q10.5 3.4 21 0C25 31 7 31 5.5 17"/><path fill="#ff6474" d="M10.8 25q5.2-3.8 10.4 0a9 9 0 0 1-10.4 0"/>'],
-    agree:['Agree','#419653','<path d="M6 16h10m-5-5v10m7-8 4.5-3v12" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'],
-    celebrate:['Celebrate','#352746','<circle cx="16" cy="16" r="15" fill="none" stroke="#ffb835" stroke-width="2"/><path d="m6 26 5-15 10 10Z" fill="#ffbf35"/><path d="m10 15 7 7-3 1-5-5Z" fill="#ef4868"/><path d="M16 12q4-2 1-6m3.5 10q2-4 6-1M13 9l-2-2" fill="none" stroke="#57dcff" stroke-width="2" stroke-linecap="round"/><path d="m23 5 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ffca39"/><circle cx="24" cy="19" r="1.7" fill="#fc5876"/>']
+    like:['Like',120,`
+      <circle cx="60" cy="60" r="58" fill="#2678a6" stroke="#195e83" stroke-width="4"/>
+      <path d="M60.5 96 29 65Q23 59 23 52V49C23 37 30 31 41 31Q50 31 60.5 40.5 71 31 80 31C91 31 98 37 98 49V52Q98 59 92 65Z"/>`],
+    thanks:['Thanks',120,`
+      <circle cx="60" cy="60" r="58" fill="#9c62ad" stroke="#764388" stroke-width="4"/>
+      <path d="M42 41H28Q25 41 25 46C25 57 37 64 48 64M78 41H92Q95 41 95 46C95 57 83 64 72 64" fill="none" stroke="white" stroke-width="5.5"/>
+      <path d="M40 32Q40 26 46 26H74Q80 26 80 32C80 52 77 63 69 68L66 71Q65 73 65 77Q65 84 72 84C77 84 80 87 80 92Q80 95 77 95H43Q40 95 40 92C40 87 43 84 48 84Q55 84 55 77Q55 73 54 71L51 68C43 63 40 52 40 32Z"/>`],
+    haha:['Haha',120,`
+      <circle cx="60" cy="60" r="58" fill="#ffcd23" stroke="#92711e" stroke-width="4"/>
+      <path d="M24 40Q34 27 40 27T56 40M64 40Q74 27 80 27T96 40" fill="none" stroke="#322312" stroke-width="5.5" stroke-linecap="round"/>
+      <path fill="#322312" d="M17 64Q15 55 27 58Q60 64 93 58Q105 55 103 64C99 91 81 107 60 107S21 91 17 64Z"/>
+      <path fill="#ff5559" d="M25 86Q60 80 95 86C86 100 74 107 60 107S34 100 25 86Z"/>`],
+    agree:['Agree',660,`
+      <circle cx="330" cy="330" r="330" fill="#659f43"/>
+      <path d="M163 313H225V252H266V313H328V355H266V416H225V355H163ZM368 273C397 262 426 241 435 213H472V450H426V280Q402 303 368 314Z"/>`],
+    celebrate:['Celebrate',100,`
+      <circle cx="50" cy="50" r="47.4" stroke="#f5b700" stroke-width="5" fill="#1b2a4a"/>
+      <text text-anchor="middle" dominant-baseline="central" font-size="56" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, emoji, sans-serif" x="50" y="50">🎉</text>`]
   };
   function reactionIcon(key){
-    const [,color,art]=reactions[key];
-    return `<svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="white"><circle cx="16" cy="16" r="16" fill="${color}"/>${art}</svg>`;
+    const [,size,art]=reactions[key];
+    return `<svg aria-hidden="true" viewBox="0 0 ${size} ${size}" width="32" height="32" fill="white">${art}</svg>`;
   }
   const myReaction=post=>post.reaction ?? (post.liked?'like':null);
   function reactionContent(post,d,kind){
@@ -214,8 +228,8 @@
     return `
       ${summary?`<span class="reaction-badges" role="img" aria-label="Reactions: ${summary}" title="${summary}">${badges.map(reactionIcon).join('')}</span>`:''}
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
-        <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor"><rect x="8.75" width="4.5" height="22" rx="1.1"/><rect y="8.75" width="22" height="4.5" rx="1.1"/></svg>
-        <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true" fill="currentColor"><path d="M.3 1.5A.85.85 0 0 1 1 .1h7a.85.85 0 0 1 .7 1.4L5.2 5.2a1 1 0 0 1-1.4 0Z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 1.3v15.4M1.3 9h15.4"/></svg>
+        <svg width="7" height="4" viewBox="0 0 7 4" aria-hidden="true" fill="currentColor"><path d="M.6 0h5.8q1 0 .3.8L4 3.7q-.5.6-1 0L.3.8Q-.4 0 .6 0Z"/></svg>
       </button>`;
   }
 

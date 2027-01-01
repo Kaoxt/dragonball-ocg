@@ -3,7 +3,7 @@
   display:flex;align-items:center;gap:4px;margin-inline-start:auto;flex:none;
 }
 body #forum-content .post-reactions .reaction-trigger[data-react] {
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
   min-width:48px;min-height:44px;padding:0 4px;border:0;background:transparent;
   color:#bac3cd;box-shadow:none;transform:none;clip-path:none;cursor:pointer;
 }
@@ -17,7 +17,7 @@ body #forum-content .post-reactions .reaction-trigger[data-react]:disabled {opac
 body #forum-content .post-reactions .reaction-trigger[data-react][aria-busy=true] {opacity:.6;cursor:progress}
 #forum-content .reaction-badges {display:flex;align-items:center;isolation:isolate}
 #forum-content .reaction-badges svg {
-  width:22px;height:22px;box-sizing:content-box;border:2px solid #101115;border-radius:50%;
+  width:20px;height:20px;box-sizing:content-box;border:2px solid #101115;border-radius:50%;
 }
 #forum-content .reaction-badges svg+svg {margin-left:-7px}
 #forum-content .solution-badge:not([hidden]) {
@@ -52,7 +52,6 @@ body #forum-content .post-reactions .reaction-trigger[data-react][aria-busy=true
   outline:2px solid #fff;outline-offset:-2px;
 }
 @media(max-width:420px) {
-  #forum-content .reaction-badges svg {width:18px;height:18px}
   #forum-content .reaction-badges svg+svg {margin-left:-9px}
   #forum-content .news-comment-actions .reaction-badges {display:none}
 }

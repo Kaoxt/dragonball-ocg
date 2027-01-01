@@ -763,6 +763,32 @@ test('Forum AdminCP keeps reported posts and pagination in the forum layout',asy
   expect(writes).toEqual([{action:'reportRead',id:report.id}]);
 });
 
+test('compact post reactions keep the full tap area and all five choices',async({page})=>{
+  const reactions=['like','thanks','haha','agree','celebrate'];
+  await forums(page,{path:'#topic/15',replies:[{...topic,id:8,reactions}]});
+  const trigger=page.locator('[data-react="reply"]');
+  const badges=page.locator('#reply-8 .reaction-badges svg');
+  await expect(badges).toHaveCount(5);
+  for(const width of [320,800,1280]){
+    await page.setViewportSize({width,height:900});
+    await expect(badges.first()).toHaveCSS('width','20px');
+    await expect(trigger.locator('svg').first()).toHaveCSS('width','18px');
+    const box=await trigger.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(48);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x+box.width).toBeLessThanOrEqual(width);
+    await trigger.click({position:{x:3,y:22}});
+    const picker=page.getByRole('group',{name:'Choose a reaction'});
+    for(const choice of reactions){
+      const name=choice[0].toUpperCase()+choice.slice(1);
+      await expect(picker.locator(`[data-choice="${choice}"]`)).toHaveAccessibleName(name);
+    }
+    await expect(picker.locator('svg')).toHaveCount(5);
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test('footer navigation opens the unread discussion and returns to its topic listing',async({page})=>{
   await page.setViewportSize({width:800,height:600});
   const replies=Array.from({length:9},(_,i)=>({...topic,id:i+1,body:'Reply '+i}));
