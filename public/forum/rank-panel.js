@@ -10,7 +10,7 @@ function meter({index, current, next, remaining, percent}) {
     ${badge(index)}
   </span>
   <span class="rank-track" role="progressbar" aria-label="Rank progress" aria-valuenow="${Math.round(percent)}" aria-valuetext="${hint}">
-    <span style="width:${percent}%"></span>
+    <svg aria-hidden="true" width="100%" height="8"><rect width="${percent}%" height="8" rx="4"/></svg>
   </span>
   <span class="rank-hint">${hint}</span>`;
 }

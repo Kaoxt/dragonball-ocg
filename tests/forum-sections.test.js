@@ -208,6 +208,13 @@ test('profile overview and filtered activity use public post links and owner-onl
  const data={member,activity,authenticated:true,myMemberId:'me',totalPages:2,page:1,hasMore:true};
  const own=await render('#member/me',data);
  assert.equal(own.requests[0].content,'recent');
+ assert.match(own.html,/Posts<small>Find content<\/small><\/span><strong>26<\/strong>/);
+ assert.match(own.html,/Reputation[\s\S]*?data-profile-reputation>5<\/strong>/);
+ assert.match(own.html,/href="#member\/me\?content=solutions"/);
+ assert.doesNotMatch(own.html,/profile-likes|Likes received|id="profile-follow"/);
+ const answers=await render('#member/me?content=solutions',data);
+ assert.equal(answers.requests[0].content,'solutions');
+ assert.match(answers.html,/Solutions by Kai &lt;One&gt;/);
  assert.match(own.html,/Edit profile[\s\S]*Edit avatar[\s\S]*See my activity/);
  assert.match(own.html,/Online[\s\S]*&lt;b&gt;Bio&lt;\/b&gt;[\s\S]*Recent activity/);
  assert.match(own.html,/href="\/forums\/topic\/2\?reply=45">Decks &amp; tips/);
@@ -226,6 +233,17 @@ test('profile overview and filtered activity use public post links and owner-onl
  assert.equal(guest.requests[0].content,'topics');
  assert.match(guest.html,/No topics yet/);
  assert.doesNotMatch(guest.html,/Edit profile|Edit avatar|Message member/);
+});
+
+test('the reaction picker and multi-quote stay separate without visible like counts',async()=>{
+ const topic={id:8,title:'A question',category_id:1,member_id:'me',body:'Question',created_at:'2026-12-23',reply_count:1};
+ const reply={id:9,member_id:'you',body:'Answer',created_at:'2026-12-23',reaction:'thanks',reactions:['thanks'],like_count:3};
+ const {html}=await render('#topic/8',{topic,replies:[reply],authenticated:true,postingOpen:true,canPost:true,myMemberId:'me'});
+ assert.match(html,/data-react="topic"[^>]*disabled/);
+ assert.match(html,/data-multiquote="reply"/);
+ assert.match(html,/data-react="reply"[^>]*Change reaction \(Thanks\)/);
+ assert.match(html,/data-solution="9">Mark as solution/);
+ assert.doesNotMatch(html,/data-like-count|data-author-likes|class="forum-like"/);
 });
 
 test('Message List renders escaped previews and keeps folder, search and filters on links',async()=>{

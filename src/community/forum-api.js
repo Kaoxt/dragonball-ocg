@@ -5,6 +5,7 @@ import { adminMembers, forumPermissions, memberGroup, moderatorCount, updateForu
 import { reportPage, reportPost, unreadReports, readReport } from './forum-reports.js';
 import { unreadMessages, messageMembers, messageView, sendMessage, markMessagesRead, messageOptions, messageBulk, messageFolder, messageAvailability } from './forum-messages.js';
 import { recordTopicView } from './topic-views.js';
+import { postReactions, setReaction, memberFollowers, setMemberFollow, visibleSolution, setSolution } from './forum-social.js';
 import { profileVisitors, updateProfileVisits } from './profile-visits.js';
 import { ANNOUNCEMENTS_ID, importLegacyNews } from './forum-news.js';
 import { NEWS_CATEGORIES } from '../../public/forum/format.js';
@@ -79,8 +80,12 @@ const topicPages=async(db,from,values,current)=>{
 };
 
 // Ranks and activity use the same public posts, even for staff and the author.
+const solutionPosts = `SELECT 'reply' AS kind,r.id AS id,r.topic_id,r.created_at AS created_at
+  FROM forum_replies r JOIN forum_solutions s ON s.reply_id=r.id JOIN forum_topics t ON t.id=r.topic_id
+  WHERE r.member_id=? AND r.hidden=0 AND t.hidden=0`;
 function memberPostSources(content){
   const sources=[];
+  if(content==='solutions')return [solutionPosts];
   if(content!=='replies')sources.push(`SELECT 'topic' AS kind,id,id AS topic_id,created_at
     FROM forum_topics WHERE member_id=? AND hidden=0`);
   if(content!=='topics')sources.push(`SELECT 'reply' AS kind,r.id AS id,r.topic_id,r.created_at AS created_at
@@ -128,7 +133,7 @@ async function memberActivity(db,memberId,content,{page,pageSize}){
 
 async function memberPage(db,visitors,q,current){
   const content=q.get('content');
-  if(content!==null&&!['recent','all','topics','replies','ranks'].includes(content))throw new IssueError('Invalid activity filter.');
+  if(content!==null&&!['recent','all','topics','replies','solutions','ranks'].includes(content))throw new IssueError('Invalid activity filter.');
   const member=await db.prepare(`SELECT ${memberSelect},m.about,m.created_at,${counts},${memberGroup},
     COALESCE((SELECT '/api/covers/'||id FROM forum_covers WHERE member_id=m.id),'') AS cover_url,
     (SELECT MAX(posted) FROM (
@@ -139,9 +144,10 @@ async function memberPage(db,visitors,q,current){
     FROM forum_members m LEFT JOIN account_preferences p ON p.user_id=m.user_id
     LEFT JOIN account_avatars a ON a.user_id=m.user_id WHERE m.id=?`).bind(q.get('id')||'').first();
   if(!member)throw new IssueError('Member not found.',404);
+  member.solution_count=db.prepare(`SELECT COUNT(*) AS n FROM (${solutionPosts})`).bind(member.member_id).first('n');
   member.online=memberOnline(db,visitors,member.member_id);
   if(content==='ranks')return {member,rankDates:memberRankDates(db,member)};
-  const total=(content==='replies'?0:member.topic_count)+(content==='topics'?0:member.reply_count);
+  const total=content==='solutions'?member.solution_count:(content==='replies'?0:member.topic_count)+(content==='topics'?0:member.reply_count);
   const pagination=!content||content==='recent'?paginate(total,1,5):paginate(total,current,20);
   const activity=await memberActivity(db,member.member_id,content,pagination);
   if(content)return {member,activity,...pagination};
@@ -289,6 +295,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
   if(view==='self'){const stats=me?await db.prepare(`SELECT ${counts} FROM forum_members m WHERE m.id=?`).bind(me.id).first():{topic_count:0,reply_count:0,likes_received:0};const follows=me?await db.prepare(`SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN ${unreadSql}>0 THEN 1 ELSE 0 END),0) AS unread FROM forum_topics t LEFT JOIN forum_follows f ON f.topic_id=t.id AND f.member_id=? LEFT JOIN forum_category_follows cf ON cf.category_id=t.category_id AND cf.member_id=? WHERE (f.member_id IS NOT NULL OR cf.member_id IS NOT NULL) AND t.hidden=0`).bind(me.id,me.id).first():{total:0,unread:0};return reply({...common,about:me?.about||'',stats,follows});}
   if(view==='member'){
     const profile=await memberPage(db,context.visitors,q,current);
+    Object.assign(profile.member,memberFollowers(db,profile.member.member_id,me));
     return reply({...common,...profile,...profileVisitors(db,me,profile.member.member_id,memberSelect)});
   }
   if(view==='topic'||view==='newsTopic'||view==='newsLegacy'){
@@ -319,8 +326,8 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
       await markTopicRead(db,session.id,topic.id,through,follow.following?me?.id:null);
     }
 
-    const likes=(await db.prepare(`SELECT kind,post_id,COUNT(*) AS n,MAX(CASE WHEN member_id=? THEN 1 ELSE 0 END) AS liked FROM forum_likes WHERE (kind='topic' AND post_id=?) OR (kind='reply' AND post_id IN (${visible.length?visible.map(()=>'?').join(','):'NULL'})) GROUP BY kind,post_id`).bind(me?.id||'',topic.id,...visible.map(r=>r.id)).all()).results;
-    const reaction=(p,kind)=>{const l=likes.find(l=>l.kind===kind&&l.post_id===p.id);return {...p,like_count:l?.n||0,liked:!!l?.liked};};
+    const reaction=postReactions(db,me,topic,visible);
+    topic.solution_id=topic.hidden?null:visibleSolution(db,topic.id);
     const replyAuthor=session ? {
       author:session.display_name||me?.author||session.username,
       avatar_url:session.avatar_url||me?.avatar_url||''
@@ -474,18 +481,15 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     if(action==='followPreferences')return reply(followPreferences(db,member,data));
     return reply(updateFollow(db,member,id(data.id),action==='categoryFollow',data));
   }
-  if(action==='like'){
-    if(!['topic','reply'].includes(data.kind)||typeof data.liked!=='boolean')throw new IssueError('Invalid like.');
-    const postId=id(data.id),target=await db.prepare(data.kind==='topic'?'SELECT member_id,hidden FROM forum_topics WHERE id=?':'SELECT r.member_id,MAX(r.hidden,t.hidden) AS hidden FROM forum_replies r JOIN forum_topics t ON t.id=r.topic_id WHERE r.id=?').bind(postId).first();
-    if(!target||target.hidden)throw new IssueError('Post not found.',404);
+  if(['like','react','memberFollow','solution'].includes(action)){
     const member=await ensureMember(db,session,context.env,data.profileId);
     if(member.banned&&!admin)throw new IssueError('Posting is disabled for this account.',403);
-    if(target.member_id===member.id)throw new IssueError('You cannot like your own post.',403);
-    if(data.liked)await db.prepare('INSERT OR IGNORE INTO forum_likes(kind,post_id,member_id) VALUES(?,?,?)').bind(data.kind,postId,member.id).run();
-    else await db.prepare('DELETE FROM forum_likes WHERE kind=? AND post_id=? AND member_id=?').bind(data.kind,postId,member.id).run();
-    const count=await db.prepare('SELECT COUNT(*) AS n FROM forum_likes WHERE kind=? AND post_id=?').bind(data.kind,postId).first();
-    const stats=await db.prepare(`SELECT ${memberLikes} FROM forum_members m WHERE m.id=?`).bind(target.member_id).first();
-    return reply({liked:data.liked,like_count:count.n,likes_received:stats.likes_received});
+    if(action==='memberFollow')return reply(setMemberFollow(db,member,data));
+    if(action==='solution'){
+      await mayPost(db,member,admin);
+      return reply(setSolution(db,member,data));
+    }
+    return reply(setReaction(db,member,data,memberLikes));
   }
   if(action==='topicEdit'||action==='replyEdit'){
     const targetId=id(data.id),isTopic=action==='topicEdit';

@@ -66,6 +66,15 @@ export async function forumDb(env) {
     db.prepare("CREATE INDEX IF NOT EXISTS forum_category_follows_member ON forum_category_follows(member_id,category_id)"),
     db.prepare("CREATE INDEX IF NOT EXISTS forum_follows_member ON forum_follows(member_id,topic_id)"),
     db.prepare("CREATE TABLE IF NOT EXISTS forum_likes (kind TEXT NOT NULL CHECK(kind IN ('topic','reply')),post_id INTEGER NOT NULL,member_id TEXT NOT NULL REFERENCES forum_members(id),PRIMARY KEY(kind,post_id,member_id))"),
+    db.prepare(`CREATE TABLE IF NOT EXISTS forum_solutions (
+      topic_id INTEGER PRIMARY KEY REFERENCES forum_topics(id) ON DELETE CASCADE,
+      reply_id INTEGER NOT NULL UNIQUE REFERENCES forum_replies(id) ON DELETE CASCADE)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS forum_member_follows (
+      profile_id TEXT NOT NULL REFERENCES forum_members(id) ON DELETE CASCADE,
+      follower_id TEXT NOT NULL REFERENCES forum_members(id) ON DELETE CASCADE,
+      publicly INTEGER NOT NULL DEFAULT 0 CHECK(publicly IN (0,1)),
+      PRIMARY KEY(profile_id,follower_id), CHECK(profile_id<>follower_id))`),
+    db.prepare('CREATE INDEX IF NOT EXISTS forum_member_follows_by_follower ON forum_member_follows(follower_id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS forum_topics_list ON forum_topics(hidden, pinned DESC, updated_at DESC, id DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS forum_topics_category ON forum_topics(category_id, hidden, pinned DESC, updated_at DESC)'),
     db.prepare('CREATE INDEX IF NOT EXISTS forum_topics_news ON forum_topics(category_id,hidden,created_at DESC,id DESC)'),
@@ -95,6 +104,10 @@ export async function forumDb(env) {
       visitors_enabled:"INTEGER NOT NULL DEFAULT 1 CHECK (visitors_enabled IN (0,1))"
     });
     await addColumns(db,'forum_categories',{section_id:'INTEGER NOT NULL DEFAULT 1'});
+    // Keep the existing unique vote and give every pre-upgrade row its original meaning.
+    await addColumns(db,'forum_likes',{
+      reaction:"TEXT NOT NULL DEFAULT 'like' CHECK(reaction IN ('like','thanks','haha','agree','celebrate'))"
+    });
     await migrateSubforums(db);
     await addColumns(db,'forum_messages',{subject:"TEXT NOT NULL DEFAULT ''"});
     await addColumns(db,'deck_discussions',{title_override:'INTEGER NOT NULL DEFAULT 0',body_override:'INTEGER NOT NULL DEFAULT 0'});

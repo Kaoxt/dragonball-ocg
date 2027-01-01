@@ -81,15 +81,45 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     padding:0;min-height:0;border:0;color:#ff859b;background:transparent;font-weight:600;
   }
   & .profile-about button:hover {text-decoration:underline}
-  & .profile-stats>* {
-    display:flex;align-items:center;gap:12px;padding:14px var(--space);
-    font-weight:600;font-size:14px;min-height:54px;
+  & .profile-stats {
+    grid-area:stats;align-self:start;
+    & >:not(.profile-follow-controls) {
+      display:flex;align-items:center;gap:14px;padding:15px var(--space);
+      font-weight:700;font-size:15px;line-height:1.35;min-height:76px;
+    }
+    & >*+* {border-top:var(--edge)}
+    & >a:hover {background:#ffffff09}
+    & >a:focus-visible {outline-offset:-3px}
+    & >*>svg {color:#dc5266}
+    & small {display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
+    & strong {margin-left:auto;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums;color:#c1c6d0}
+    & [data-profile-reputation] {color:#00c780}
   }
-  & .profile-stats>*+* {border-top:var(--edge)}
-  & .profile-stats>a:hover {background:#ffffff09}
-  & .profile-stats svg {color:var(--muted)}
-  & .profile-stats strong {margin-left:auto;font-size:17px;font-variant-numeric:tabular-nums}
-  & .profile-stats>div :is(strong,svg),& .profile-likes svg {color:#ff607c}
+  & .profile-followers {flex-wrap:wrap}
+  & .profile-follower-avatars {
+    display:flex;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;
+    & a {display:flex;border-radius:50%}
+    & a+a {margin-left:-5px}
+    & a:is(:hover,:focus-visible) {position:relative;z-index:1}
+    & .issue-avatar {width:30px;height:30px;flex-basis:30px;border:2px solid #111216}
+  }
+  & .profile-follow-controls {
+    padding:12px var(--space);
+    & button {
+      display:flex;align-items:center;justify-content:center;gap:7px;
+      background:#292c34;border:0;border-radius:var(--action-radius);
+      min-height:36px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:none;
+    }
+    & #profile-follow {margin-left:auto;background:var(--red)}
+    & #profile-follow[aria-pressed="true"] {background:#535761}
+    & #profile-follow-options:not([inert]) {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    & #profile-follow-options[inert] {display:none}
+    & #profile-follow-options button {flex:auto}
+    & button:disabled {background:#424650;color:#e1e4ea;cursor:default;opacity:1}
+    & button:disabled::after {content:'✓'}
+    & button:enabled:hover {filter:brightness(1.2)}
+    & [role=alert]:not(:empty) {margin-top:10px;color:#ff859b}
+  }
   & .profile-feed-head>a {display:flex;gap:4px;align-items:center;font-size:12px;flex:none}
   & .profile-feed-head>a svg {width:14px;color:#ff607c}
   & .profile-edit {position:relative;z-index:2}
@@ -142,13 +172,9 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     grid-template-areas:"about rank" "stats visits";
   }
   & .profile-about {grid-area:about}
-  & .profile-stats {grid-area:stats}
   & .profile-visitors {grid-area:visits}
   & .profile-overview:not(.has-visitors) {
-    grid-template-areas:"about rank" "stats stats";
-    & .profile-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-    & .profile-stats>*+* {border-top:0;border-left:var(--edge)}
-    & .profile-stats>* {padding-inline:12px;gap:8px}
+    grid-template-areas:"about stats" "rank stats";
   }
   & .profile-visitors {
     & .profile-feed-head {padding-block:4px}
@@ -171,7 +197,7 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     & strong {display:block;font-size:17px;color:#fff;font-weight:700}
     & .profile-rank-badge {height:46px;width:46px}
     & .rank-track {display:block;margin:16px 0 8px;background:#292d35;border-radius:5px;overflow:hidden}
-    & .rank-track span {display:block;height:8px;background:var(--red);border-radius:inherit}
+    & .rank-track svg {display:block;fill:var(--red)}
     & .rank-total {margin-top:12px;color:white;font-weight:650}
   }
   & a.profile-rank[href] {font-weight:400;color:var(--muted)}
@@ -201,10 +227,9 @@ body.community-page:has(#member-profile) .forum-deck-promo,
   & .profile-loading .page-loader {min-height:clamp(210px,24vh,320px)}
   & .profile-loading .page-loader::before {width:46px;height:46px;border-color:#ffffff28;border-top-color:#fff;animation-delay:0s}
   @media(max-width:900px) {
-    & .profile-overview:not(.has-visitors) .profile-stats>* {flex-direction:column-reverse;gap:0;padding:10px 3px;font-size:12px}
-    & .profile-overview:not(.has-visitors) .profile-stats strong {margin:0}
-    & .profile-overview:not(.has-visitors) .profile-stats svg {display:none}
-    & .profile-stats>* {padding:10px 16px;min-height:44px}
+    & .profile-stats>:not(.profile-follow-controls) {gap:10px;padding:12px 14px;min-height:70px}
+    & .profile-stats strong {font-size:21px}
+    & .profile-follower-avatars .issue-avatar {width:26px;height:26px;flex-basis:26px}
     & .profile-portrait .issue-avatar {width:88px;height:88px}
     & .profile-portrait {margin-top:-40px}
   }
@@ -232,11 +257,6 @@ body.community-page:has(#member-profile) .forum-deck-promo,
     & .rank-progress li span span,& .rank-progress small {font-size:11px}
     & .profile-about h2 {min-height:0;padding:13px 14px 0;background:none;border:none}
     & .profile-about p {font-size:13px;padding:6px 14px 14px}
-    & .profile-stats {display:grid;grid-template-columns:repeat(4,1fr)}
-    & .profile-stats>* {flex-direction:column-reverse;justify-content:flex-end;padding:11px 2px;gap:2px;font-size:11px;text-align:center}
-    & .profile-stats>*+* {border-top:none;border-left:var(--edge)}
-    & .profile-stats svg {display:none}
-    & .profile-stats strong {margin:0}
     & .profile-feed-head {min-height:48px}
     & .profile-full .profile-feed-head {flex-wrap:wrap}
     & .profile-entry {gap:10px}

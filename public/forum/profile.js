@@ -11,11 +11,18 @@
     posts:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
     topics:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8M8 13h5',
     replies:'M10 5l-7 7 7 7v-4c6 0 9 1 11 5 0-7-3-11-11-11Z',
-    likes:'M12 21 3.8 13A5.6 5.6 0 0 1 12 5.3 5.6 5.6 0 0 1 20.2 13Z',
+    solutions:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 7h6V5a3 3 0 0 0-6 0ZM8 14l3 3 5-6',
     time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
     filter:'M3 6h18M6 12h12M9 18h6'
   };
   const icon = key => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
+  const statIcons = {
+    posts:'M12 3C6 3 1.5 6.9 1.5 11.6c0 2.1.9 4 2.5 5.5-.3 1.4-1.2 2.7-2.4 3.9a.5.5 0 0 0 .4.8c2.7-.1 4.8-.8 6.5-1.9 1.1.3 2.3.5 3.5.5 6 0 10.5-4 10.5-8.8S18 3 12 3Z',
+    solutions:'M8 4a4.2 4.2 0 0 1 8 0h1.5A2.5 2.5 0 0 1 20 6.5v14a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 20.5v-14A2.5 2.5 0 0 1 6.5 4ZM13.4 5a1.4 1.4 0 1 0-2.8 0 1.4 1.4 0 1 0 2.8 0ZM7 14l4 4 6.5-6.5L16 10l-5 5-2.5-2.5Z',
+    reputation:'M2 10h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Zm6 0c2.7-2.1 4-4 4-6.4A1.6 1.6 0 0 1 13.6 2c3 0 3.2 3.3 1.7 6.5H21a2.2 2.2 0 0 1 1 4.2c.9 1.5.3 3.1-1.2 3.6.8 1.4.1 3-1.4 3.4A2.1 2.1 0 0 1 17.3 22H14c-2.5 0-4.3-1-6-2Z',
+    followers:'M7.5 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm15 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM16 10a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM0 15a5 5 0 0 1 6.6-4.8c0 1.5.7 3 1.7 4H8a8 8 0 0 0-2.7 1.7H1a1 1 0 0 1-1-.9Zm24 0a5 5 0 0 0-6.6-4.8c0 1.5-.7 3-1.7 4h.3a8 8 0 0 1 2.7 1.7H23a1 1 0 0 0 1-.9ZM5 20.8c0-3.2 3-5.4 7-5.4s7 2.2 7 5.4A1.2 1.2 0 0 1 17.8 22H6.2A1.2 1.2 0 0 1 5 20.8Z'
+  };
+  const statIcon = key => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="${statIcons[key]}"/></svg>`;
   const calendar = new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
   const relative = new Intl.RelativeTimeFormat(undefined,{numeric:'auto'});
   function timestamp(value,joined=false) {
@@ -39,7 +46,7 @@
     const html = render(post.body);
     // Show what the member wrote first, even if the reply starts with a long quote.
     const excerpt = summary(html.replace(/<blockquote>[\s\S]*?<\/blockquote>/g,''),full?480:155) || summary(html) || 'Shared an image';
-    const replies = Number(post.reply_count)||0, likes = Number(post.like_count)||0;
+    const replies = Number(post.reply_count)||0;
     return `<li class="profile-entry">
       ${window.DragonIssueMedia.avatar(member.author,member.avatar_url)}
       <div>
@@ -49,7 +56,6 @@
         <div class="profile-meta">
           <a href="${href}">${icon('time')}${timestamp(post.created_at)}</a>
           <span>${icon('topics')}${replies} ${replies===1?'reply':'replies'}</span>
-          ${likes?`<span class="profile-likes">${icon('likes')}${likes} ${likes===1?'like':'likes'}</span>`:''}
         </div>
       </div>
     </li>`;
@@ -94,6 +100,54 @@
   document.addEventListener('click',dismiss);
   document.addEventListener('focusin',dismiss);
   document.addEventListener('keydown',dismiss,true);
+
+  function followerSummary(member) {
+    const {esc} = window.DragonForum;
+    const total = Number(member.follower_count)||0, hidden = Number(member.anonymous_count)||0;
+    const avatars = (member.public_followers||[]).slice(0,6).map(f =>
+      `<a href="#member/${encodeURIComponent(f.member_id)}" title="${esc(f.author)}" aria-label="${esc(f.author)}">${window.DragonIssueMedia.avatar(f.author,f.avatar_url,f.avatar_color)}</a>`
+    ).join('');
+    return `${statIcon('followers')}<span>${total.toLocaleString()} ${total===1?'Follower':'Followers'}${hidden?`<small>(${hidden.toLocaleString()} Anonymous)</small>`:''}</span>
+      ${avatars?`<span class="profile-follower-avatars">${avatars}</span>`:''}`;
+  }
+
+  function followControls(member) {
+    const {following,following_publicly:visible} = member;
+    return `<button type="button" id="profile-follow" aria-controls="profile-follow-options" aria-expanded="false" aria-pressed="${!!following}">${following?'Following':'Follow'}${icon('down')}</button>
+      <div id="profile-follow-options" inert>
+        <button type="button" data-member-follow="private" ${following&&!visible?'disabled':''}>Follow privately</button>
+        <button type="button" data-member-follow="public" ${following&&visible?'disabled':''}>Follow publicly</button>
+        ${following?'<button type="button" data-member-follow="off">Unfollow</button>':''}
+      </div><div role="alert"></div>`;
+  }
+
+  function bindFollow(root,member) {
+    const controls = root.querySelector('.profile-follow-controls');
+    if (!controls) return;
+    const toggle = controls.querySelector('#profile-follow');
+    toggle.onclick = () => expand(toggle,toggle.getAttribute('aria-expanded')!=='true');
+    for (const button of controls.querySelectorAll('[data-member-follow]')) {
+      button.onclick = async () => {
+        if (controls.hasAttribute('aria-busy')) return;
+        controls.setAttribute('aria-busy','true');
+        const option = button.dataset.memberFollow;
+        try {
+          const state = await window.DragonForum.api({}, {
+            action:'memberFollow',id:member.member_id,following:option!=='off',publicly:option==='public'
+          });
+          if (!controls.isConnected) return;
+          const refocus = controls.contains(document.activeElement);
+          Object.assign(member,state);
+          root.querySelector('.profile-followers').innerHTML = followerSummary(member);
+          controls.innerHTML = followControls(member);
+          bindFollow(root,member);
+          if (refocus) controls.querySelector('#profile-follow').focus({preventScroll:true});
+        } catch (error) {
+          controls.querySelector('[role=alert]').textContent = error.message;
+        } finally { controls.removeAttribute('aria-busy'); }
+      };
+    }
+  }
 
   function visitors(data) {
     const {esc} = window.DragonForum;
@@ -169,15 +223,8 @@
     const topics = Number(m.topic_count)||0, replies = Number(m.reply_count)||0;
     const ranks = content === 'ranks';
     const showVisitors = owner && typeof data.visitorsEnabled === 'boolean';
-    const filters = {all:'All content',topics:'Topics',replies:'Replies'};
-    const heading = {recent:'Recent activity',all:'Everything posted by '+name,topics:'Topics started by '+name,replies:'Replies by '+name}[content];
-    const stats = [
-      ['posts','Posts',topics+replies,'all'],['topics','Topics',topics,'topics'],
-      ['replies','Replies',replies,'replies'],['likes','Likes received',Number(m.likes_received)||0]
-    ].map(([key,label,count,filter])=>{
-      const row = `${icon(key)}<span>${label}</span><strong>${count.toLocaleString()}</strong>`;
-      return filter ? `<a href="${esc(viewUrl(filter))}">${row}</a>` : `<div>${row}</div>`;
-    }).join('');
+    const filters = {all:'All content',topics:'Topics',replies:'Replies',solutions:'Solutions'};
+    const heading = {recent:'Recent activity',all:'Everything posted by '+name,topics:'Topics started by '+name,replies:'Replies by '+name,solutions:'Solutions by '+name}[content];
     const previous = root.querySelector('#member-profile');
     const same = previous?.dataset.member === id && previous.dataset.viewer === (data.myMemberId || '');
     const identity = JSON.stringify([!!data.authenticated,preview,m.author,m.member_group,m.avatar_url,cover]);
@@ -205,7 +252,13 @@
             ${m.about?`<p>${esc(m.about)}</p>`:owner?'<p><button type="button" data-editor="profile" aria-haspopup="dialog">Add a bio</button></p>':'<p class="profile-muted">No bio yet.</p>'}
           </section>
           ${rankPanel.overview(topics+replies,esc(viewUrl('ranks')))}
-          <div class="profile-panel profile-stats" role="group" aria-label="Forum statistics">${stats}</div>
+          <div class="profile-panel profile-stats" role="group" aria-label="Forum statistics">
+            <a href="${esc(viewUrl('all'))}">${statIcon('posts')}<span>Posts<small>Find content</small></span><strong>${(topics+replies).toLocaleString()}</strong></a>
+            <a href="${esc(viewUrl('solutions'))}">${statIcon('solutions')}<span>Solutions<small>See all answers</small></span><strong>${(Number(m.solution_count)||0).toLocaleString()}</strong></a>
+            <div>${statIcon('reputation')}<span>Reputation<small>Reactions received</small></span><strong data-profile-reputation>${(Number(m.likes_received)||0).toLocaleString()}</strong></div>
+            <div class="profile-followers">${followerSummary(m)}</div>
+            ${!mine && data.authenticated && data.canPost?`<div class="profile-follow-controls">${followControls(m)}</div>`:''}
+          </div>
           ${showVisitors?visitors(data):''}
         </aside>`}
         <section class="profile-panel profile-feed" aria-labelledby="profile-feed-title">
@@ -213,7 +266,7 @@
             ${!full && data.hasMore?`<a href="${esc(viewUrl('all'))}">View all ${icon('arrow')}</a>`:''}
           </div>
           ${activity.length?`<ul>${activity.map(post=>entry(post,m,full)).join('')}</ul>`:
-            `<p class="profile-empty">${content==='topics'?'No topics yet.':content==='replies'?'No replies yet.':'No public posts yet.'}</p>`}
+            `<p class="profile-empty">${content==='topics'?'No topics yet.':content==='replies'?'No replies yet.':content==='solutions'?'No accepted answers yet.':'No public posts yet.'}</p>`}
           ${full && data.totalPages>1?pager(data,p=>viewUrl(content)+'&page='+p):''}
         </section>
       </div>`;
@@ -289,7 +342,8 @@
         edit(trigger,m,button.dataset.editor);
       };
     }
-    for (const button of root.querySelectorAll('button[aria-controls^="profile-"]')) {
+    if (!full) bindFollow(root,m);
+    for (const button of root.querySelectorAll('#profile-edit-toggle, #profile-filter')) {
       button.onclick = () => expand(button,button.getAttribute('aria-expanded')!=='true');
     }
     const filter = root.querySelector('#profile-filter');
@@ -305,5 +359,5 @@
     else if (paging) root.querySelector('#profile-feed-title').focus();
     else if (!same) root.querySelector('.profile-crumbs')?.scrollIntoView({block:'nearest'});
   }
-  window.DragonMemberProfile = {render,loadingRanks,loadRanks:()=>import('./rank-panel.js?v=20270101-flat-badges')};
+  window.DragonMemberProfile = {render,loadingRanks,loadRanks:()=>import('./rank-panel.js?v=20270101-reactions')};
 })();

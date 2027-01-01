@@ -4056,3 +4056,110 @@ test('message availability is an account opt-out for both directions with readab
  f.env.DB.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(a).run();
  assert.equal((await change('alice',a,false)).status,403);
 });
+
+test('forum reactions migrate existing likes once and keep later changes on restart',async()=>{
+ const backing=storage(),db=database(backing);
+ authSchema(db);
+ db.prepare('CREATE TABLE forum_likes(kind TEXT,post_id INTEGER,member_id TEXT,PRIMARY KEY(kind,post_id,member_id))').run();
+ db.prepare("INSERT INTO forum_likes VALUES('topic',1,'legacy'),('reply',1,'legacy')").run();
+ await forumDb({DB:db});
+ const choices=()=>db.prepare('SELECT reaction FROM forum_likes ORDER BY kind').all().results.map(r=>r.reaction);
+ assert.deepEqual(choices(),['like','like']);
+ db.prepare("UPDATE forum_likes SET reaction='thanks' WHERE kind='reply'").run();
+ await forumDb({DB:database(backing)});
+ assert.deepEqual(choices(),['thanks','like']);
+});
+
+test('forum reactions replace old likes, count once per member, and can be withdrawn',async()=>{
+ const f=await fixture();
+ for(const who of ['alice','bob','carol'])await f.register(who);
+ const id=(await f.forum('alice',topic)).data.id;
+ const replyId=(await f.forum('bob',{action:'reply',id,body:'Interesting deck!'})).data.id;
+ const react=(who,reaction,kind='topic',post=id)=>f.forum(who,{action:'react',kind,id:post,reaction});
+ const detail=async who=>(await f.forum(who,null,{view:'topic',id})).data;
+ assert.equal((await react(null,'like')).status,401);
+ assert.equal((await react('alice','like')).status,403);
+ assert.equal((await react('bob','thanks','reply',replyId)).status,403);
+ for(const invalid of [undefined,'',true,'angry',['like']])assert.equal((await react('bob',invalid)).status,400);
+ assert.equal((await f.forum('bob',{action:'like',kind:'topic',id,liked:true})).status,200);
+ assert.equal((await detail('bob')).topic.reaction,'like');
+ for(const choice of ['thanks','haha','agree','celebrate','like','like']){
+   const {status,data}=await react('bob',choice);
+   assert.equal(status,200);
+   assert.deepEqual([data.reaction,data.like_count,data.likes_received],[choice,1,1]);
+   assert.equal((await detail('bob')).topic.reaction,choice);
+ }
+ assert.equal((await react('carol','celebrate')).data.likes_received,2);
+ assert.equal((await detail(null)).topic.reaction,null);
+ assert.equal((await react('alice','thanks','reply',replyId)).status,200);
+ assert.equal((await detail('alice')).replies[0].reaction,'thanks');
+ const author=(await detail('bob')).topic.member_id;
+ const reputation=async()=>(await f.forum(null,null,{view:'member',id:author})).data.member.likes_received;
+ assert.equal(await reputation(),2);
+ for(let n=0;n<2;n++)assert.equal((await react('bob',null)).data.likes_received,1);
+ assert.equal((await detail('bob')).topic.reaction,null);
+ assert.equal((await detail('carol')).topic.reaction,'celebrate');
+ assert.equal(await reputation(),1);
+ f.env.DB.prepare('UPDATE forum_topics SET hidden=1 WHERE id=?').bind(id).run();
+ assert.equal(await reputation(),0);
+ assert.equal((await react('bob','agree')).status,404);
+ assert.equal((await react('carol','agree','reply',replyId)).status,404);
+});
+
+test('profile followers count private follows without exposing their identities',async()=>{
+ const f=await fixture();
+ for(const who of ['alice','bob','carol'])await f.register(who);
+ const memberId=async who=>(await f.auth(who,'session')).data.user.memberId;
+ const id=await memberId('alice'),bob=await memberId('bob'),carol=await memberId('carol');
+ const follow=(who,publicly,following=true)=>f.forum(who,{action:'memberFollow',id,following,publicly});
+ const profile=async who=>(await f.forum(who,null,{view:'member',id,content:'recent'})).data.member;
+ assert.equal((await follow(null,true)).status,401);
+ assert.ok((await follow('alice',true)).status>=400);
+ assert.equal((await follow('bob','false')).status,400);
+ assert.equal((await follow('bob',false)).data.following,true);
+ assert.equal((await follow('bob',false)).data.follower_count,1);
+ assert.equal((await follow('carol',true)).data.following_publicly,true);
+ for(const who of [null,'alice','carol']){
+   const m=await profile(who);
+   assert.deepEqual([m.follower_count,m.anonymous_count],[2,1]);
+   assert.deepEqual(m.public_followers.map(v=>v.member_id),[carol]);
+   assert.ok(!JSON.stringify(m).includes(bob));
+   assert.doesNotMatch(JSON.stringify(m),/bob|user_id|token_hash/);
+ }
+ assert.equal((await profile('bob')).following_publicly,false);
+ assert.equal((await follow('bob',true)).data.anonymous_count,0);
+ assert.equal((await follow('bob',false,false)).data.following,false);
+ assert.equal((await profile(null)).follower_count,1);
+});
+
+test('only the topic starter can select one visible answer from another member',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ for(const who of ['alice','bob','carol'])await f.register(who);
+ const id=(await f.forum('alice',topic)).data.id;
+ const reply=async who=>(await f.forum(who,{action:'reply',id,body:'Here is my answer.'})).data.id;
+ const own=await reply('alice'),first=await reply('bob'),second=await reply('carol');
+ const select=(who,answer,accepted=true)=>f.forum(who,{action:'solution',id:answer,accepted});
+ const check=async(who,expected)=>{
+   const member=(await f.auth(who,'session')).data.user.memberId;
+   const {data}=await f.forum(null,null,{view:'member',id:member,content:'solutions'});
+   assert.deepEqual([data.member.solution_count,data.total,data.activity.map(p=>p.id)],[expected.length,expected.length,expected]);
+ };
+ assert.equal((await select(null,first)).status,401);
+ assert.equal((await select('bob',second)).status,403);
+ assert.ok((await select('alice',own)).status>=400);
+ assert.equal((await select('alice',first)).status,200);
+ assert.equal((await f.forum(null,null,{view:'topic',id})).data.topic.solution_id,first);
+ await check('bob',[first]);
+ assert.equal((await select('alice',second)).status,200);
+ await check('bob',[]);
+ await check('carol',[second]);
+ assert.equal((await select('alice',second,false)).status,200);
+ await check('carol',[]);
+ assert.equal((await select('alice',first)).status,200);
+ db.prepare('UPDATE forum_replies SET hidden=1 WHERE id=?').bind(first).run();
+ await check('bob',[]);
+ assert.ok(!(await f.forum(null,null,{view:'topic',id})).data.topic.solution_id);
+ assert.ok((await select('alice',first)).status>=400);
+ db.prepare('UPDATE forum_topics SET locked=1 WHERE id=?').bind(id).run();
+ assert.ok((await select('alice',second)).status>=400);
+});
