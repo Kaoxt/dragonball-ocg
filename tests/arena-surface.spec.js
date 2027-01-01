@@ -136,6 +136,12 @@ for(const width of [390,800,1280])test(`compact account menu before and after si
   if(width===800){
     expect(shortcuts.height).toBe(75);
     expect(await links.locator('svg').evaluateAll(icons=>icons.map(icon=>icon.getBoundingClientRect().width))).toEqual([20,20,20,20]);
+  }else{
+    const dividers=menu.locator('#community-nav-alerts a:nth-child(even)');
+    expect(await dividers.evaluateAll(cells=>cells.map(cell=>{
+      const line=getComputedStyle(cell,'::before');
+      return line.content!=='none' && line.top==='0px' && line.bottom==='0px';
+    }))).toEqual([true,true]);
   }
   if(width===1280)expect(shortcuts.height).toBeLessThanOrEqual(100);
   const compact=async control=>{

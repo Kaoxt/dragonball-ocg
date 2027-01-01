@@ -968,7 +968,7 @@
     position:relative;justify-content:flex-start;gap:6px;
     min-height:46px;padding:8px 10px;font-size:14px;border-radius:0;
    }
-   & a::before {position:absolute;inset:12px auto 12px 0;width:1px;background:var(--menu-line)}
+   & a::before {position:absolute;inset:0 auto 0 0;width:1px;background:var(--menu-line)}
    & a:nth-child(even)::before {content:""}
    & a:nth-child(n+3) {border-top:1px solid var(--menu-line)}
    & svg {width:20px;height:20px;stroke-width:1.7;flex:none}
