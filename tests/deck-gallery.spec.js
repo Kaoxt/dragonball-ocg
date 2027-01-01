@@ -740,21 +740,21 @@ test('restored deck views retire old Score URLs without changing saved decks',as
  await expect(page.getByAltText(next.name,{exact:true})).toHaveJSProperty('src',new URL(next.image,page.url()).href);
 });
 
-test('deck advancement saves per deck and travels from Deck Builder into an Arena table',async({page})=>{
+test('advancement stays in Arena and editing a deck preserves the saved choice',async({page})=>{
  const {practiceDeck}=await import('../public/practice-deck.js');
  const data=sample(), first=data.decks[0];
  const cards=practiceDeck();
- Object.assign(first,cards,{name:'Goku Test',personalities:[...cards.personalities,null].map(c=>c?snapshot(byId.get(c.id)):null)});
+ Object.assign(first,cards,{name:'Goku Test',advancement:'discard',personalities:[...cards.personalities,null].map(c=>c?snapshot(byId.get(c.id)):null)});
  await page.route('**/assets/cards/**',route=>route.fulfill({status:204}));
  const state=await account(page,data);
  await page.goto('/decks/?deck='+first.id);
- const advancement=page.getByLabel('Advance with');
- await expect(advancement).toHaveValue('anger');
- await advancement.selectOption('discard');
- await expect.poll(()=>state.data.decks[0].advancement).toBe('discard');
+ await expect(page.locator('.starting-details #tokui')).toBeVisible();
+ await expect(page.getByLabel('Advance with')).toHaveCount(0);
+ await page.locator('#deck-name').fill('Updated Goku');
+ await page.getByRole('button',{name:'Back to My Decks'}).click();
+ await expect.poll(()=>state.data.decks[0].name).toBe('Updated Goku');
+ expect(state.data.decks[0].advancement).toBe('discard');
  expect(state.data.decks[1].advancement).toBe('anger');
- await page.reload();
- await expect(advancement).toHaveValue('discard');
  await page.goto('/arena/');
  await page.locator('#lobby-deck').selectOption(first.id);
  await page.locator('#open-practice').click();
@@ -762,6 +762,33 @@ test('deck advancement saves per deck and travels from Deck Builder into an Aren
  await expect(page.locator('#setup-bar button')).toHaveText('Start');
  const players=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.players);
  expect(players.map(player=>player.advancement)).toEqual(['discard','anger']);
+ await expect(page.locator('#advancement-choice')).toHaveValue('discard');
+ await page.locator('#advancement-choice').selectOption('anger');
+ await expect(page.locator('#advancement-choice')).toHaveValue('anger');
+ expect(state.data.decks[0].advancement).toBe('discard');
+});
+
+test('Back to My Decks returns to the current folder without losing a pending Tokui-Waza edit',async({page})=>{
+ await page.setViewportSize({width:800,height:1100});
+ const deck=createDeck('expanded');
+ deck.folderId='league';
+ const state=await account(page,{active:deck.id,decks:[deck],folders:[{id:'league',name:'League'}]});
+ await page.goto('/decks/?view=builder&deck='+deck.id);
+ const back=page.getByRole('button',{name:'Back to My Decks'});
+ await back.click();
+ await expect(page).toHaveURL(/view=library&folder=league$/);
+ await expect(page.locator('#gallery-title')).toBeFocused();
+ await expect(back).toBeHidden();
+ expect(state.posts).toBe(0);
+ await page.locator('.deck-tile-open').click();
+ await page.locator('#tokui').selectOption('Orange');
+ await back.click();
+ await expect(page.locator('#gallery-title')).toHaveText('League');
+ await expect.poll(()=>state.data.decks[0].tokui).toBe('Orange');
+ expect(state.posts).toBe(1);
+ await page.reload();
+ await page.locator('.deck-tile-open').click();
+ await expect(page.locator('#tokui')).toHaveValue('Orange');
 });
 
 test('forum deck puts the format beside the count and preserves the share link',async({page})=>{

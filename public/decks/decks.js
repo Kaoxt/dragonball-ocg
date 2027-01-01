@@ -113,6 +113,7 @@ function showView(view,updateURL=true){
   return;
  }
  closeMenus();
+ $('back-to-decks').hidden=view!=='builder';
  $('deck-gallery').hidden=view!=='library';$('builder-view').hidden=view!=='builder';
  for(const name of ['public','library','builder'])$(name+'-tab').setAttribute('aria-current',name===view?'page':'false');
  document.title=(view==='library'?'My Decks':deck.name||'Untitled deck')+' | Dragon Ball OCG';
@@ -413,11 +414,6 @@ function renderDeck(){
  const emblem=$('tokui-icon');
  emblem.hidden=!$('tokui').value;
  if(!emblem.hidden)emblem.src='/assets/deck-covers/'+$('tokui').value.toLowerCase()+'.webp';
- const advancement=$('deck-advancement');
- advancement.disabled=advancement.options[1].hidden=advancement.options[1].disabled=deck.format==='z';
- advancement.options[0].textContent=deck.format==='gt'?'Anger':'Anger (Z)';
- advancement.options[1].textContent=deck.sensei?.id==='shadow-dragon-234-vegeta-sensei'?'6 or 10 discards (GT)':'10 discards (GT)';
- advancement.value=deck.format==='z'?'anger':deck.advancement ?? 'anger';
  const total=deckSize(deck),life=count(deck.cards),starting=total-life;
  $('deck-total').textContent=`${total} ${total===1?'card':'cards'}`;
  $('life-count').textContent=life;
@@ -489,10 +485,6 @@ const shareURL=()=>location.origin+'/decks/shared.html?id='+encodeURIComponent(s
 $('share-deck').onclick=async()=>{if($('share-deck').disabled)return;try{await navigator.clipboard.writeText(shareURL());message('Share link copied');}catch{window.prompt('Copy your public deck link',shareURL());}closeMenus();};
 $('native-share').onclick=async()=>{if($('native-share').disabled)return;try{await navigator.share({title:deck.name,url:shareURL()});}catch(e){if(e.name!=='AbortError')message('Unable to share. Use Copy share link instead.');}closeMenus();};
 $('export-deck').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(exportDeck(deck),null,2)],{type:'application/json'}));const link=node('a');link.href=url;link.download=(deck.name.replace(/[^a-z0-9_-]+/gi,'-')||'deck')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);closeMenus();};
-$('deck-advancement').onchange=()=>{
- deck.advancement=deck.format==='z'?'anger':$('deck-advancement').value;
- changed();
-};
 $('tokui').onchange=()=>{
  const next=$('tokui').value;
  try { assertTokuiRestrictions(deck,next); }
@@ -523,7 +515,14 @@ for(const view of ['cards','deck'])$(view+'-tab').onclick=()=>{
  for(const v of ['cards','deck'])$(v+'-tab').setAttribute('aria-pressed',String(v===view));
  if(window.matchMedia?.('(max-width: 1100px)').matches)window.scrollTo(0,0);
 };
-$('library-tab').onclick=e=>{e.preventDefault();showView('library');};
+function backToLibrary(){
+ // Leave through the same workspace so a pending autosave keeps its draft.
+ if(syncDirty&&!syncBusy&&!syncBlocked){clearTimeout(syncTimer);void syncDecks();}
+ showView('library');
+ $('gallery-title').focus({preventScroll:true});
+}
+$('back-to-decks').onclick=backToLibrary;
+$('library-tab').onclick=e=>{e.preventDefault();backToLibrary();};
 $('builder-tab').onclick=e=>{e.preventDefault();showView('builder');};
 $('empty-new-deck').onclick=()=>$('new-deck').click();
 $('gallery-import').onclick=()=>$('import-deck-image').click();

@@ -70,8 +70,6 @@ async function builder(deck=store.createDeck(),browserDecks=[]){
  }
  const elements=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,new Element()]));
  for(const key of ['set','style','type'])elements[key].options=[{value:''}];
- const advancement=html.match(/id="deck-advancement">([\s\S]*?)<\/select>/)[1];
- elements['deck-advancement'].options=[...advancement.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(([,value,textContent])=>({value,textContent}));
  elements.destination.value='auto';
  elements.filters.reset=()=>{for(const key of ['query','set','style','type'])elements[key].value='';};
  const layout=new Element(),note=new Element();layout.dataset.view='deck';
@@ -285,7 +283,7 @@ test('deck format uses printed IDs in every zone, including older decks without 
  assert.equal(deckFormatLabel({...deck,cards:[z,{id:'tuff-enuff-tf1-black-smackdown'}]}),'Expanded');
 });
 
-test('each selected format limits search, filter options and advancement using Arena printings',async()=>{
+test('each selected format limits search and filter options and leaves advancement to Arena',async()=>{
  for(const [format,label] of [['expanded','Expanded'],['z','Focused Z'],['gt','Focused GT']]){
   const deck=store.createDeck(format),b=await builder(deck);
   assert.equal(deckFormatLabel(deck),label);
@@ -304,9 +302,8 @@ test('each selected format limits search, filter options and advancement using A
    b.elements.query.oninput();
    assert.equal(b.cards().some(c=>c.id===id),expected.some(c=>c.id===id),format+' '+name);
   }
-  assert.equal(b.elements['deck-advancement'].options[1].disabled,format==='z');
-  b.select('deck-advancement','discard');
-  assert.equal(deck.advancement,format==='z'?'anger':'discard');
+  assert.equal(b.elements['deck-advancement'],undefined);
+  assert.equal(deck.advancement,'anger');
  }
 });
 

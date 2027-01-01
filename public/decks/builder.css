@@ -25,9 +25,20 @@
   #builder-view .mobile-tabs button {gap:9px}
 }
 
+/* Use the same heading slot as New Deck without moving the tabs. */
+html[data-site-variant=v3] body #deck-workspace #back-to-decks {
+  min-height:44px;gap:5px;padding-inline:10px;font-size:16px;letter-spacing:.3px;
+  background:transparent!important;
+}
+#deck-workspace #back-to-decks[hidden] {display:none!important}
+#back-to-decks svg {flex:none}
+@media(max-width:374px) {
+  #back-to-decks span span {display:none}
+}
+
 /* Keep the tools outside the angled faces so the popovers are never clipped. */
 #deck-workspace #builder-view .builder-topbar {
-  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;position:relative;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;position:relative;
   gap:18px;padding:18px 18px 17px;margin:0;border:1px solid #393b42;border-top:0;
   background:linear-gradient(109deg,#27293025,#11121659),repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 6px),#17191d;
   box-shadow:0 9px 16px #0002;
@@ -65,23 +76,21 @@
 #builder-view :is(#builder-format,#save-status) {margin:0;font:400 13px/1.3 var(--font-ui);color:#c7cbd4}
 #builder-view #builder-format:empty,#builder-view #builder-format::after {display:none}
 #builder-view :is(#builder-format,#save-status)::before {content:"•";font-size:10px;margin-right:8px;color:#929aa6}
-#builder-view .builder-settings {display:flex;gap:14px}
-#builder-view .builder-settings label {margin:0;font:600 13px/1.3 var(--font-ui);color:#d9dce3;min-width:0}
-#builder-view .style-choice {display:block;min-width:0;position:relative}
+#builder-view #deck-panel .tokui-label {
+  display:flex;align-items:center;gap:12px;margin:10px 0 0;white-space:nowrap;
+  color:#d9dce3;min-width:0;font:600 14px/1.3 var(--font-ui);
+}
+#builder-view .style-choice {display:block;min-width:0;position:relative;flex:1}
 #builder-view .style-choice img {
   position:absolute;top:50%;left:25px;transform:translate(-50%,-50%);width:62px;height:62px;max-width:none;clip-path:circle(21%);
   object-fit:contain;object-position:center;border-radius:50%;pointer-events:none;
 }
-#deck-workspace #builder-view .builder-settings select {
-  margin-top:7px;min-height:42px;min-width:0;border-radius:6px;background-color:#202229;
+#deck-workspace #builder-view #tokui {
+  margin:0;min-height:44px;min-width:0;border-radius:6px;background-color:#202229;
   color:#f5f6fa;border:1px solid #444751;width:100%;font:400 14px/1.3 var(--font-ui);
   text-overflow:ellipsis;box-shadow:inset 0 1px 3px #0003;
 }
-#builder-view .style-choice {margin-top:7px}
-#deck-workspace #builder-view #tokui {margin-top:0}
 #deck-workspace #builder-view #tokui-icon:not([hidden]) + select {padding-left:46px}
-#builder-view .builder-settings label:first-child {width:164px}
-#builder-view .builder-settings label:last-child {width:182px}
 #deck-workspace #builder-view .builder-toolbar {gap:9px;margin:0;padding:0 4px}
 #deck-workspace #builder-view .builder-toolbar :is(#save-deck,summary) {
   display:flex;justify-content:center;align-items:center;gap:7px;min-height:42px;
@@ -101,10 +110,7 @@
 #builder-view .builder-toolbar :is(summary,#save-deck:enabled):hover,#builder-view #deck-panel button:enabled:hover {filter:brightness(1.2)}
 #builder-view .builder-toolbar .action-popover {max-width:calc(100vw - 56px)}
 @media(max-width:1379px){
-  #deck-workspace #builder-view .builder-topbar {grid-template-columns:minmax(0,1fr) auto;gap:15px;padding-inline:17px}
-  #builder-view .builder-settings {display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1.1fr;gap:26px;border-top:var(--builder-line);padding-top:15px}
-  #builder-view .builder-settings label:nth-child(n) {width:auto;display:flex;gap:12px;align-items:center;white-space:nowrap;font-size:14px}
-  #builder-view .builder-settings .style-choice,#deck-workspace #builder-view .builder-settings select {flex:1;margin:0}
+  #deck-workspace #builder-view .builder-topbar {gap:15px;padding-inline:17px}
   #deck-workspace #builder-view .builder-name :is(#deck-name,.name-copy) {font-size:22px}
 }
 @media(max-width:1100px){
@@ -117,9 +123,6 @@
 @media(max-width:770px){
   #deck-workspace #builder-view .builder-topbar {grid-template-columns:minmax(0,1fr);padding:16px 14px 15px;gap:14px}
   #deck-workspace #builder-view #choose-cover {flex-basis:76px}
-  #builder-view .builder-settings {padding-top:0;border:0;gap:12px}
-  #builder-view .builder-settings label:nth-child(n) {display:block;font-size:13px}
-  #builder-view .builder-settings .style-choice,#deck-workspace #builder-view .builder-settings select {margin-top:6px}
   #deck-workspace #builder-view .builder-toolbar {position:relative}
   #deck-workspace #builder-view .builder-toolbar>* {flex:1;min-width:0}
   #deck-workspace #builder-view .builder-toolbar details.action-menu {position:static}
@@ -129,9 +132,8 @@
   #builder-view :is(#builder-format,#save-status),#builder-view .builder-meta strong {font-size:12px}
 }
 @media(max-width:470px){
-  #deck-workspace #builder-view .builder-settings select {padding:8px 22px 8px 6px;background-position:right 5px center;font-size:13px}
+  #deck-workspace #builder-view #tokui {padding:8px 22px 8px 6px;background-position:right 5px center;font-size:13px}
   #deck-workspace #builder-view #tokui-icon:not([hidden]) + select {padding-left:34px}
-  #builder-view .builder-settings {grid-template-columns:1fr 1.2fr;gap:8px}
   #builder-view .style-choice img {width:52px;height:52px;left:18px}
 }
 
@@ -161,6 +163,12 @@
 #builder-view #deck-panel .starting-details>summary {padding-right:149px}
 #builder-view #deck-panel .deck-section>summary {padding-right:169px}
 #builder-view #deck-panel .gallery-view-toggle,#deck-workspace #deck-panel #add-life {position:absolute;right:43px;top:2px;gap:5px}
+/* Leave the disclosure and view buttons separate from the select. */
+@container (min-width:680px) {
+  #builder-view #deck-panel .starting-details[open]>summary {padding-right:434px;min-height:44px}
+  #builder-view #deck-panel .tokui-label {position:absolute;right:150px;top:0;width:274px;margin:0}
+  #builder-view #deck-panel .gallery-view-toggle {top:4px}
+}
 #deck-workspace #deck-panel #add-life {
   background:transparent;border:0;font:600 15px/1 var(--builder-font);height:36px;min-height:36px;
   padding-inline:17px;letter-spacing:.4px;
