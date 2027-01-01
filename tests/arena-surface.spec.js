@@ -98,6 +98,8 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with under
     const {x,y,height}=await title.boundingBox();
     return {x,y,height};
   };
+  // Firefox can scroll on a #notifications reload. Compare all three pages from the top.
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   const settingsTitle=await titlePosition();
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{...user,isAdmin:true}}}));
   await page.goto('/admin/');
@@ -933,6 +935,11 @@ test('Playtest loads two independent My Decks and keeps the computer deck throug
   await expect(own).toHaveValue('mine');
   await expect(cpu.locator('option')).toHaveText(['Vegeta Red','Goku Red','Vegeta · Practice Deck']);
   await cpu.selectOption('cpu');
+  // These two decks use different advancement methods. Only Expanded accepts both.
+  await expect(cpu).toHaveAttribute('aria-invalid','true');
+  await expect(page.locator('#computer-deck-status')).toContainText('Focused Z requires anger advancement.');
+  await page.selectOption('#arena-format','expanded');
+  await expect(cpu).not.toHaveAttribute('aria-invalid','true');
   await expect(page.locator('#computer-deck-status')).toContainText('49 Life Deck cards');
   const refreshed=page.waitForResponse('**/api/decks');
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
@@ -945,6 +952,7 @@ test('Playtest loads two independent My Decks and keeps the computer deck throug
   const game=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game);
   const loaded=await game();
   expect(loaded.computerSeat).toBe(1);
+  expect(loaded.format).toBe('expanded');
   expect(loaded.players.map(p=>p.zones.deck.length)).toEqual([50,49]);
   expect(loaded.players.map(p=>p.advancement)).toEqual(['anger','discard']);
   expect(loaded.players.map(p=>p.avatarId)).toEqual([mine.avatarId,opponent.avatarId]);
@@ -959,6 +967,8 @@ test('Playtest loads two independent My Decks and keeps the computer deck throug
     const field=page.locator(side==='self'?'.player-field:not(.opponent)':'.player-field.opponent');
     await expect(field.locator('.player-avatar')).toHaveAttribute('src',`/arena/portraits/${deck.avatarId}.webp`);
   }
+  await expect(page.locator('.draw-order button')).toHaveCount(6,{timeout:12000});
+  await page.getByRole('button',{name:'Draw 3',exact:true}).click();
   await expect(page.locator('#turn-bar .phase-name')).toHaveText('Planning');
   const playing=await game();
   expect(playing.players[1].zones.senseiDeck.map(c=>c.id)).toEqual(['frieza-013-empowerment']);
