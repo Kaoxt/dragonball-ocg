@@ -380,6 +380,29 @@ export function compileCard(card) {
   // except when the card explicitly orders the remaining cards.
   const search=(filter,to='hand',extra={})=>({op:'search',from:'deck',amount:1,filter,to,...extra});
   switch(d.id){
+    case 'shadow-dragon-118-gohan-the-father':
+      // His permission to use the underlying card is not a separate action.
+      // Keep the printed +6 energy modifier on the active personality.
+      result.immediate=[];
+      break;
+    case 'saiyan-164-gohan':
+      // Offered only after a successful energy attack against Gohan.
+      result.immediate=[];
+      break;
+    case 'majin-buu-161-gohan':
+    case 'babidi-098-gohan-energized':
+      // Check hand discard and Endurance when the effect occurs. Neither
+      // is an action to spend during the player's Attack Phase.
+      result.immediate=[];
+      break;
+    case 'cosmic-anthology-ca15-caterpy-the-tenacious':
+      // A waived payment must still reveal the card that determines the search type.
+      result.immediate[0].sameType=true;
+      break;
+    case 'cell-164-gohan-the-champion':
+      result.immediate=[{op:'draw',amount:1}];
+      result.opponentDeclared=true;
+      break;
     case 'league-l3-team-work-kamehameha':
       // Attack setup collects the modified cost from one Ally, not the performer.
       result.allyPaysAttack=true;

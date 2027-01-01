@@ -2,9 +2,9 @@ import {gatefoldPair, gatefoldLabel} from '../cards/gatefolds.js';
 import {gtBackers} from '../cards/gt-backers.js';
 import {isPersonality} from '../cards/card-types.js';
 import {personalityMetadata, currentPersonalityStack, samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
-import {deckAdditionError, startsInSenseiDeck} from './eligibility.js';
+import {deckAdditionError, startsInSenseiDeck} from './eligibility.js?v=20270101-crd';
 import {validPortraitId} from '../arena-portraits.js?v=20261228-avatars';
-import {builderFormatError, isDeckFormat} from './format.js?v=20261231-expanded-rules';
+import {builderFormatError, isDeckFormat} from './format.js?v=20270101-crd';
 
 export const STORAGE_KEY = 'score-builder-v1';
 export function createDeck(format) {

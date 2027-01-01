@@ -1,11 +1,11 @@
 import {gatefoldStackError} from '../cards/gatefolds.js';
 import {cardRules} from '../card-rules.js';
-import {expandedCopyLimit, expandedDeckError} from './expanded-rules.js';
+import {deckLimitError, formatBanReason, requiresFusion} from './expanded-rules.js?v=20270101-crd';
 import {catalog} from '../cards/catalog.js';
 import {isPersonality} from '../cards/card-types.js';
 import {samePersonalityCharacter, personalityStackError} from '../cards/personality-identity.js';
 
-export {expandedCopyLimit};
+export {requiresFusion};
 const byId = new Map(catalog.map(card => [card.id, card]));
 const allyZones = ['cards', 'senseiDeck'];
 export const HI_TECH_ALLY_ERROR = 'Hi-Tech Personality cards cannot be used as Allies. Add them to the Main Personality stack instead.';
@@ -103,12 +103,6 @@ export function assertTokuiRestrictions(deck, tokui = deck.tokui) {
   }
 }
 
-// A reprint and the original share the printed limit across both deck zones.
-const printedLimits = new Map(catalog.filter(card => Number.isInteger(card.limitPerDeck))
-  .map(card => [card.name, card.limitPerDeck]));
-printedLimits.set('Saiyan Discovery', 1);
-printedLimits.set('Caught Off Guard Drill', 2);
-export const requiresFusion = card => card?.id === 'shadow-dragon-192-gogeta-super-saiyan-4';
 export function startsInSenseiDeck(card) {
   const current = currentCard(card);
   // Preserve existing saved decks for earlier releases.
@@ -155,28 +149,6 @@ export function expandedRuling(card, deck) {
   }
 }
 
-function printedLimitError(deck, addition, format = deck.format) {
-  const expanded = expandedDeckError(deck,format,addition);
-  if (expanded) return expanded;
-  const adding = byId.get(addition?.id)?.name;
-  if (addition && !printedLimits.has(adding)) return '';
-  const counts = new Map();
-  for (const zone of allyZones) {
-    for (const card of deck[zone] || []) {
-      const name = byId.get(card?.id)?.name;
-      if (!printedLimits.has(name) || (addition && adding !== name)) continue;
-      const count = (counts.get(name) ?? (addition ? 1 : 0)) + Number(card.qty ?? 1);
-      if (expandedCopyLimit(card, deck.personalities?.find(Boolean), format) !== undefined) continue;
-      const limit = printedLimits.get(name);
-      if (count > limit) {
-        return name + ' is limited to ' + (limit === 1 ? 'one' : limit) + ' per deck.';
-      }
-      counts.set(name, count);
-    }
-  }
-  return '';
-}
-
 export function deckAdditionError(card, destination, tokui, deck) {
   const placement = placementError(card, destination) || (deck && westKaiError(deck, card, destination));
   if (placement) return placement;
@@ -184,11 +156,12 @@ export function deckAdditionError(card, destination, tokui, deck) {
     const limit = tokuiCopyLimit(deck, tokui, card);
     if (limit) return limit;
   }
-  if (deck && ['auto','cards','senseiDeck'].includes(destination)) {
-    const limit = printedLimitError(deck, card);
+  const automaticMP = destination === 'auto' && isPersonality(currentCard(card)) && !startsInSenseiDeck(card);
+  if (deck && !automaticMP && ['auto','cards','senseiDeck'].includes(destination)) {
+    const limit = deckLimitError(deck, deck.format, card);
     if (limit) return limit;
   }
-  const banned=banReason(card);
+  const banned=formatBanReason(card,deck?.format);
   if(banned)return banned;
   if(destination==='personalities'&&!isPersonality(card))return 'Only Personality cards can go in the starting stack.';
   if(destination==='mastery'&&card?.type!=='Mastery')return 'Only Mastery cards can go in the Mastery slot.';
@@ -216,7 +189,7 @@ export function assertDeckEligible(deck, format = deck.format) {
   }
   const conflict = westKaiError(deck);
   if (conflict) throw new Error(conflict);
-  const limit = printedLimitError(deck, undefined, format);
+  const limit = deckLimitError(deck, format);
   if (limit) throw new Error(limit);
   assertNoBannedCards(deck);
   assertNoHiTechAllies(deck);

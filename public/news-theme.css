@@ -52,6 +52,12 @@
   html[data-site-variant=v3] {
     --site-header-texture:linear-gradient(105deg,#050507f0,#0d0e10e8),url('/assets/legends-x-background.webp') center/cover;
     --news-red: #ca1033;
+    /* Keep the red faces and halftone corners identical across the directory and search actions. */
+    --action-red-border:#fa3556;
+    --action-red-shadow:0 4px 16px #d00c343b;
+    --action-red-face:linear-gradient(134deg,#ff5f792e 0 18%,transparent 18.3% 72%,#5e001f36 72.4%),linear-gradient(#e2103b,#c70932);
+    --action-red-dots:radial-gradient(circle,#78001e59 0 1.12px,transparent 1.45px) 0 0/4px 4px;
+    --action-red-mask:radial-gradient(ellipse 37px 27px at 0 0,#000 10%,transparent 97%),radial-gradient(ellipse 40px 31px at right bottom,#000 8%,transparent 97%);
     --tab-active-text: #ff4b64;
     --news-line: #68717b;
     --panel-stripes: repeating-linear-gradient(135deg, transparent 0 3px, rgb(255 255 255 / 6%) 3.5px 4.5px, transparent 5px);
@@ -59,6 +65,17 @@
     --account-menu-surface: var(--panel-stripes) rgb(0 0 0 / 85%);
     --forum-row-gloss: radial-gradient(ellipse at 90% 100%, rgb(255 255 255 / 16%), transparent 60%);
     --heading-art-height:clamp(38.4px,5.96vw,74px);
+  }
+  /* Cards and Decks use one solid shape so the tab meets the line at any zoom. */
+  #card-tools::after, #public-gallery .directory-toolbar::after,
+  #builder-view :is(.builder-topbar, .search-tools)::after {
+    --unit:clamp(.5px,.0625vw,1px);
+    content:"";position:absolute;inset:0 -1px auto;pointer-events:none;
+    height:calc(16 * var(--unit));background:#d71036;
+    clip-path:polygon(0 0, 100% 0,
+      calc(100% - 2 * var(--unit)) 37.5%, calc(100% - 30 * var(--unit)) 37.5%,
+      calc(100% - 40 * var(--unit)) 100%, calc(100% - 88 * var(--unit)) 100%,
+      calc(100% - 98 * var(--unit)) 37.5%, calc(2 * var(--unit)) 37.5%);
   }
   html[data-site-variant=v3] body .site-header {
     --nav-wordmark-height:19px;
@@ -908,18 +925,12 @@
   }
   html[data-site-variant=v3] .home-page .latest-carousel [hidden],.latest-more[hidden] {display:none}
   @media(min-width:900px) and (orientation:landscape),(min-width:1201px) {
-    html[data-site-variant=v3] body .site-header {--nav-wordmark-height:clamp(17px,1.6vw,25px);height:64px;justify-content:flex-start;padding-inline:clamp(12px,calc(15vw - 135px),96px);gap:clamp(8px,1.4vw,22px)}
+    html[data-site-variant=v3] body .site-header {--nav-wordmark-height:clamp(15.5px,1.6vw,25px);height:64px;justify-content:flex-start;padding-inline:clamp(12px,calc(15vw - 135px),96px);gap:clamp(8px,1.4vw,22px)}
     html[data-site-variant=v3] body .site-header .brand-logo {width:clamp(108px,12vw,152px);height:52px}
     html[data-site-variant=v3] body .site-header #site-navigation {flex:1;justify-content:flex-start;gap:clamp(3px,.65vw,11px)}
-    html[data-site-variant=v3] body .site-header .brand,
     html[data-site-variant=v3] body .site-header #site-navigation>.account-nav-actions,
-    html[data-site-variant=v3] body .site-header #site-navigation:not(:has(> .account-nav-actions))::after {
-      border-color:transparent;
-      background:linear-gradient(#58585b,#58585b) left center / 1px 34px no-repeat;
-    }
-    html[data-site-variant=v3] body .site-header #site-navigation>.account-nav-actions,
-    html[data-site-variant=v3] body .site-header #site-navigation:not(:has(> .account-nav-actions))::after {margin-inline-start:auto}
-    html[data-site-variant=v3] body .site-header .brand {padding-right:clamp(8px,1.3vw,20px);border-right:1px solid transparent;background-position:right center}
+    html[data-site-variant=v3] body .site-header #site-navigation:not(:has(> .account-nav-actions))::after {margin-inline-start:auto;border-left:0;padding-left:0}
+    html[data-site-variant=v3] body .site-header .brand {padding-right:clamp(8px,1.3vw,20px)}
     html[data-site-variant=v3] body .site-header #site-navigation>a:has(.nav-wordmark) {min-height:48px;padding-inline:clamp(3px,.5vw,8px)}
   }
   @media(max-width:800px) {
@@ -941,7 +952,7 @@
   }
 }
 
-/* Shared account menu. The dropdown and narrow phones use two shortcut columns. */
+/* Shared account menu surface. */
 @media screen {
  html:root[data-site-variant=v3] body .site-header #site-navigation .account-dropdown-panel {
   background:var(--account-menu-surface);border:1px solid #393a40;border-radius:0;
@@ -960,26 +971,22 @@
   & .account-menu-tools a {gap:6px;min-height:44px;padding:0 8px;white-space:nowrap}
   & .account-menu-footer {grid-column:1/-1;margin:0;padding:7px 0 0;border:0}
   & #account-menu-error {grid-column:1/-1}
-  & #community-nav-alerts {
-   grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
-   background:#141519db;border:1px solid #303136;
-   & a {
-    position:relative;justify-content:flex-start;gap:6px;
-    min-height:46px;padding:8px 10px;font-size:14px;border-radius:0;
+  @media(max-width:899px),(max-width:1200px) and (orientation:portrait) {
+   & .account-shortcuts, & .account-menu-profile small {display:none}
+   & #community-nav-alerts {
+    grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+    background:#141519db;border:1px solid #303136;
+    & a {
+     position:relative;justify-content:flex-start;gap:6px;
+     min-height:46px;padding:8px 10px;font-size:14px;border-radius:0;
+    }
+    & a::before {position:absolute;inset:0 auto 0 0;width:1px;background:var(--menu-line)}
+    & a:nth-child(even)::before {content:""}
+    & a:nth-child(n+3) {border-top:1px solid var(--menu-line)}
+    & svg {width:20px;height:20px;stroke-width:1.7;flex:none}
+    & span {flex:none}
+    & .account-badge {background:var(--news-red);font-size:11px;font-weight:750}
    }
-   & a::before {position:absolute;inset:0 auto 0 0;width:1px;background:var(--menu-line)}
-   & a:nth-child(even)::before {content:""}
-   & a:nth-child(n+3) {border-top:1px solid var(--menu-line)}
-   & svg {width:20px;height:20px;stroke-width:1.7;flex:none}
-   & span {flex:none}
-   & .account-badge {background:var(--news-red);font-size:11px;font-weight:750}
-  }
- }
- @media(min-width:900px) and (orientation:landscape),(min-width:1201px) {
-  html[data-site-variant=v3] .site-header #site-navigation #account-nav-actions {
-   & .account-dropdown-panel {width:368px;padding:3px 12px 7px}
-   & .account-menu-profile {min-height:60px;padding:8px 6px}
-   & .account-menu-profile img {width:36px;height:36px}
   }
  }
  @media(max-width:899px),(max-width:1200px) and (orientation:portrait){
@@ -1043,19 +1050,98 @@
  html:root[data-site-variant=v3] body .site-header #site-navigation :is(.account-menu-admin,#nav-logout,a.account-nav-link),
  html:root[data-site-variant=v3] body .site-header #site-navigation :is(.account-menu-admin,#nav-logout,a.account-nav-link):is(:hover,:focus-visible) {
   display:inline-flex;position:relative;isolation:isolate;align-items:center;justify-content:center;
-  min-width:0;width:auto;min-height:44px;padding:0 9px;gap:5px;white-space:nowrap;
-  border:0;border-radius:var(--action-radius);box-shadow:none;
+  min-width:0;width:auto;min-height:44px;padding:0 15px;gap:5px;white-space:nowrap;
+  border:0;border-radius:0;box-shadow:none;
   background:transparent;color:var(--button-ink,#fff);
   font:750 12px/1 var(--font-ui),sans-serif;text-transform:none;
   & svg {width:14px;height:14px;stroke-width:2}
   &::before {
-   content:"";position:absolute;inset:5px 0;z-index:-1;
-   border-radius:inherit;background:var(--button-fill,var(--news-red));
+   content:"";position:absolute;inset:5px 4px;z-index:-1;pointer-events:none;
+   transform:skewX(-11.3deg);border-radius:2px;background:var(--button-fill,var(--news-red));
   }
   &:hover::before {filter:brightness(1.1)}
   &:focus-visible {outline:2px solid white;outline-offset:-2px}
  }
  html:root[data-site-variant=v3] body .site-header #site-navigation :is(#nav-logout,a.account-nav-link) {
   --button-fill:var(--action-neutral-fill);--button-ink:var(--action-neutral-ink);
+ }
+
+ /* Desktop account controls and the menu anchored to their right edge. */
+ @media(min-width:900px) and (orientation:landscape),(min-width:1201px) {
+  html[data-site-variant=v3] body .site-header #site-navigation #account-nav-actions {
+   gap:4px;position:relative;flex:0 1 auto;
+   & .account-dropdown {position:static}
+   & :is(.account-dropdown>summary,.account-loading-preview) {
+    min-height:38px;padding:6px 12px 6px 7px;gap:8px;max-width:min(160px,13vw);
+    color:#f2f2f4;background:transparent;border-radius:5px;
+    & img {width:25px;height:25px;flex:0 0 25px}
+    & span {font-size:14px;letter-spacing:-.15px}
+    & svg {display:none}
+   }
+   & :is(summary,.account-loading-preview,.account-shortcuts a):is(:hover,:focus-visible),
+   & .account-dropdown[open]>summary {background:#ffffff15;color:#fff}
+   & .account-shortcuts {display:flex;flex:none}
+   & .account-shortcuts a {
+    position:relative;justify-content:center;min-height:40px;width:40px;
+    border:0;border-radius:5px;padding:0;color:#d9dbe0;
+    & svg {width:18px;height:18px}
+    & span:not(.account-badge) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & .account-badge {position:absolute;top:-1px;right:-2px;background:var(--news-red)}
+   }
+   & .account-dropdown-panel {
+    display:block;top:calc(100% + 18px);right:0;width:340px;max-height:calc(100dvh - 82px);
+    padding:0;overscroll-behavior:contain;border-top:3px solid var(--news-red);
+   }
+   & .account-menu-tools {display:none}
+   & .account-menu-profile {
+    min-height:70px;padding:10px 20px;gap:12px;border-radius:0;
+    & img {width:36px;height:36px}
+    & strong {font:700 17px/1.15 var(--font-ui);letter-spacing:-.3px}
+    & small {margin-top:3px;font:600 12px/1.2 var(--font-ui);color:#b7bbc3}
+   }
+   & #community-nav-alerts,& .account-menu-footer {
+    display:grid;grid-template-columns:1fr;gap:0;padding:6px 12px;
+    background:transparent;border:0;border-top:1px solid var(--menu-line);
+   }
+   & #community-nav-alerts hr {margin:6px 0;border:0;border-top:1px solid var(--menu-line)}
+   & :is(#community-nav-alerts a,.account-menu-admin,#nav-logout) {
+    display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;width:100%;
+    margin:0;padding:8px 10px;border:0;border-radius:4px;background:transparent;box-shadow:none;
+    color:#ebecf0;font:600 14px/1.3 var(--font-ui);letter-spacing:-.1px;
+    & svg {width:18px;height:18px;color:#aeb3be;stroke-width:1.8;flex:none}
+    &::before {content:none}
+   }
+   & .account-menu-profile:is(:hover,:focus-visible),
+   & :is(#community-nav-alerts a,.account-menu-admin,#nav-logout):is(:hover,:focus-visible) {
+    background:#ffffff15;color:#fff;
+    & svg {color:inherit}
+   }
+   & #account-menu-error {margin:0 20px 12px}
+  }
+ }
+
+ /* Skew only the painted face, keeping the text, icons and touch area straight. */
+ html:root[data-site-variant=v3] body.community-page .forum-shell :is(#forum-content,#forum-page-actions)
+ :is(#new-topic,.forum-create-link,.forum-reply-shortcut):not([hidden],:disabled) {
+  position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;
+  padding-inline:23px;background:transparent;color:#fff;text-decoration:none;
+  &::before,&::after {
+   content:"";position:absolute;inset:0 5px;pointer-events:none;z-index:-1;
+   transform:skewX(-11.3deg);border-radius:2px;
+  }
+  &::before {
+   background:var(--action-red-face);border:1px solid var(--action-red-border);box-shadow:var(--action-red-shadow);
+  }
+  &::after {margin:1px;background:var(--action-red-dots);mask-image:var(--action-red-mask)}
+  /* In a discussion, Reply is the primary action. */
+  &.forum-create-link::before {
+   background:linear-gradient(161deg,#2c2f37,#24262d 94%);border-color:#41444f;box-shadow:none;
+  }
+  &.forum-create-link::after {content:none}
+  @media(max-width:359px) {
+   #forum-page-actions & {padding-inline:15px;gap:6px;font-size:14px;white-space:nowrap}
+  }
+  &:hover {filter:brightness(1.14)}
+  &:focus-visible {outline:2px solid white;outline-offset:2px}
  }
 }

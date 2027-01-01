@@ -3,8 +3,7 @@ import {dragonBallKey} from './dragon-ball-effects.js';
 import {isPersonality} from './cards/card-types.js';
 import {cardRules, namedForPersonality} from './card-rules.js?v=20261231-expanded-rules';
 import {personalityCharacter, personalityMetadata} from './cards/personality-identity.js';
-import {expandedCopyLimit, expandedDeckError, expandedBanReason} from './decks/expanded-rules.js';
-import {requiresFusion} from './decks/eligibility.js?v=20261231-expanded-rules';
+import {deckCopyLimit, deckLimitError, formatBanReason, requiresFusion} from './decks/expanded-rules.js?v=20270101-crd';
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 export const formats = {
@@ -17,7 +16,7 @@ export const gtRules = format => format === 'expanded' || format === 'gt';
 // Classify the published printing. A saved deck cannot override its set, rules or game.
 // Expanded includes both the Tuff Enuff series and Tuff Enuff promos from other sets.
 export function formatError(card, format) {
-  return formatPoolError(card, format) || (format === 'expanded' ? expandedBanReason(card) : '');
+  return formatBanReason(card, format) || formatPoolError(card, format);
 }
 
 export function formatPoolError(card, format) {
@@ -38,8 +37,6 @@ export function formatPoolError(card, format) {
 }
 
 function copyLimit(card, mp, format) {
-  const override = expandedCopyLimit(card, mp, format);
-  if (override !== undefined) return override;
   if (card.type === 'Dragon Ball') return 1;
   if (isPersonality(card)) {
     const ally = personalityCharacter(card);
@@ -47,17 +44,7 @@ function copyLimit(card, mp, format) {
       throw new Error('Cell Jr. can only be an Ally when Cell is your Main Personality.');
     return ally === 'saibaimen' || ally.startsWith('cell jr.') ? 3 : 1;
   }
-  const printed = cardRules(card).match(/(?:^|[.!?]\s*)\(?limit (\d+) per deck\b(?: unless ([^.]+))?/i);
-  const standard = namedForPersonality(mp, card) ? 4 : 3;
-  if (!printed) return standard;
-  if (printed[2]) {
-    // Style exceptions are checked against the combined piles by assertDeckEligible.
-    if (/Tokui/i.test(printed[2])) return standard;
-    const character = personalityCharacter(mp).replace(/\.$/, '');
-    const exception = printed[2].toLowerCase().replace(/^your (?:main personality|mp) is | is your mp$/g, '');
-    if (character && exception === character) return standard;
-  }
-  return Number(printed[1]);
+  return deckCopyLimit(card,mp,format) ?? (namedForPersonality(mp, card) ? 4 : 3);
 }
 
 export function validateFormat(deck, format) {
@@ -78,8 +65,7 @@ export function validateFormat(deck, format) {
     if (printed.senseiDeckOnly || /\bSensei Deck only\b/i.test(cardRules(printed)))
       throw new Error(printed.name + ' must start in the Sensei Deck.');
   }
-  const expanded = expandedDeckError(deck,format);
-  if (expanded) throw new Error(expanded);
+  if (format === 'z' && deck.advancement === 'discard') throw new Error('Focused Z requires anger advancement.');
   const count = deck.cards.length + deck.personalities.length + Number(!!deck.mastery) + Number(!!deck.sensei);
   const mp = deck.personalities[0];
   const namekian = deck.tokui?.toLowerCase() === 'namekian';
@@ -88,12 +74,12 @@ export function validateFormat(deck, format) {
   const max = namekian ? 90 : 85;
   if (count < 50 || count > max)
     throw new Error(formats[format].name + ' requires 50–' + max + ' cards including starting cards. This deck has ' + count + '. The Sensei Deck is separate.');
-  const limit = gtRules(format) ? 2 : deck.personalities.length - 2;
+  const limit = deck.personalities.length - 2;
   const counts = new Map();
   let ballSet;
   for (const card of piles) {
     const printed = byId.get(card.id);
-    if (isPersonality(printed) && !requiresFusion(card) && personalityMetadata(printed).level > limit)
+    if (format === 'z' && isPersonality(printed) && !requiresFusion(card) && personalityMetadata(printed).level > limit)
       throw new Error(printed.name + ' exceeds the level ' + limit + ' Ally limit for this ' + formats[format].name + ' deck.');
     if (['Mastery','Sensei'].includes(printed.type)) throw new Error(printed.name + ' belongs in its starting slot.');
     let key = isPersonality(printed) ? printed.id : printed.name;
@@ -110,4 +96,6 @@ export function validateFormat(deck, format) {
     if (copies.count > copies.limit)
       throw new Error(printed.name + ' is limited to ' + copies.limit + ' across the Life Deck and Sensei Deck combined.');
   }
+  const violation = deckLimitError(deck,format);
+  if (violation) throw new Error(violation);
 }

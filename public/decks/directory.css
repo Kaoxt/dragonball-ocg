@@ -45,13 +45,13 @@ html[data-site-variant=v3] body #deck-workspace .directory-action {padding-inlin
 #deck-workspace .directory-action::after {content:none}
 html[data-site-variant=v3] body #deck-workspace :is(.directory-new,#directory-toggle) {color:white}
 #deck-workspace :is(.directory-new,#directory-toggle)::before {
-  border-color:#fa3556;box-shadow:0 4px 16px #d00c343b;
-  background:linear-gradient(134deg,#ff5f792e 0 18%,transparent 18.3% 72%,#5e001f36 72.4%),linear-gradient(#e2103b,#c70932);
+  border-color:var(--action-red-border);box-shadow:var(--action-red-shadow);
+  background:var(--action-red-face);
 }
 #deck-workspace :is(.directory-new,#directory-toggle)::after {
   content:"";border:0;margin:1px;
-  background:radial-gradient(circle,#78001e59 0 1.12px,transparent 1.45px) 0 0/4px 4px;
-  mask-image:radial-gradient(ellipse 37px 27px at 0 0,#000 10%,transparent 97%),radial-gradient(ellipse 40px 31px at right bottom,#000 8%,transparent 97%);
+  background:var(--action-red-dots);
+  mask-image:var(--action-red-mask);
 }
 html[data-site-variant=v3] body #deck-workspace .directory-new {min-height:var(--deck-height);margin-left:7px;padding:0}
 #deck-workspace .directory-new svg {flex:none;width:21px;height:21px;stroke-width:2.4}
@@ -67,14 +67,10 @@ html:root[data-site-variant=v3] body.deck-builder .site-header #site-navigation 
 #public-gallery button.directory-action {background:transparent!important}
 .directory-toolbar {
   display:grid;grid-template-columns:minmax(0,1fr) 174px 62px 166px;
-  align-items:center;position:relative;padding:20px 21px 21px;
-  border:1px solid #383b3f;border-top:4px solid #d01036;
+  align-items:center;position:relative;padding:24px 21px 21px;
+  border:1px solid #383b3f;border-top:0;
   background:linear-gradient(90deg,#21252a24,transparent 28%,#14151990),repeating-linear-gradient(135deg,#ffffff04 0 2px,transparent 2px 6px),#17181b;
   box-shadow:0 12px 22px #0002;
-}
-.directory-toolbar::after {
-  content:"";position:absolute;top:0;right:23px;height:5px;width:59px;background:#d01036;
-  clip-path:polygon(0 0,64% 0,59% 100%,9% 100%,0 0,70% 0,78% 0,74% 100%,66% 100%,70% 0,84% 0,100% 0,92% 100%,80% 100%,84% 0);
 }
 #deck-workspace #public-gallery :where(.directory-search,select) {
   display:flex;align-items:center;box-sizing:border-box;min-width:0;width:100%;margin:0;
@@ -232,7 +228,7 @@ html[data-site-variant=v3] body #deck-workspace .directory-views .directory-acti
   html[data-site-variant=v3] body #deck-workspace .deck-view-nav {grid-column:1/-1;grid-row:2}
   html[data-site-variant=v3] body #deck-workspace .directory-new {width:149px;margin:0}
   :is(.pd-results,#deck-tiles)[data-layout=grid]:not(:empty) {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .directory-toolbar {grid-template-columns:minmax(0,1fr) 168px 56px 142px;padding:15px 14px}
+  .directory-toolbar {grid-template-columns:minmax(0,1fr) 168px 56px 142px;padding:19px 14px 15px}
   #public-gallery {--control-height:46px}
   #directory-toggle:has(span:not([hidden])) svg:first-child {display:none}
   #deck-workspace #public-gallery #directory-sort {font-size:14px;padding-left:10px;padding-right:28px}
@@ -248,8 +244,7 @@ html[data-site-variant=v3] body #deck-workspace .directory-views .directory-acti
   html[data-site-variant=v3] body #deck-workspace .directory-new {min-height:42px;width:123px;gap:7px}
   #deck-workspace .directory-new svg {width:19px;height:19px}
   #public-gallery {--control-height:44px}
-  .directory-toolbar {grid-template-columns:minmax(0,1fr) 55px 141px;row-gap:10px;padding:12px}
-  .directory-toolbar::after {width:48px;right:14px;height:4px}
+  .directory-toolbar {grid-template-columns:minmax(0,1fr) 55px 141px;row-gap:10px;padding:16px 12px 12px}
   #deck-workspace #public-gallery .directory-search {grid-column:1/-1;width:100%;gap:9px;padding-inline:11px}
   .directory-search svg {width:19px;height:19px}
   #deck-workspace #public-gallery #directory-sort {width:calc(100% - 15px)}

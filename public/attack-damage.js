@@ -1,7 +1,7 @@
-import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20261230-arena-reports';
-import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20261230-arena-reports';
+import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20261231-gohan-crd';
+import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20261231-gohan-crd';
 import {dragonBallKey} from './dragon-ball-effects.js';
-import {isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20261230-arena-reports';
+import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20261231-gohan-crd';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { personalityPower, powerChart } from './personality-power.js';
 import { personalityCharacter } from './cards/personality-identity.js';
@@ -185,7 +185,10 @@ const typeMatches = (text, attack) => !/physical|energy/i.test(text) || new RegE
 const passiveZones = ['mp','mastery','sensei','drills','dragonballs'];
 function passiveCards(p,g=null,seat=null) {
   const zones=g&&personalityPowersDisabled(g,seat)?passiveZones.filter(z=>z!=='mp'):passiveZones;
-  return zones.flatMap(zone => (zone==='mp'?[g?controlledPersonality(g,seat):mp(p)]:zone==='mastery'?[p.mastery]:zone==='sensei'?[p.sensei]:p.zones[zone]).filter(c=>c&&!c.faceDown&&(zone!=='mastery'||!g||activeMastery(g,seat))&&(zone!=='dragonballs'||c.ballPowerActive!==false)&&(!g||c.blankTurn!==g.turnNumber&&!isNamedByGuard(g,c))).map(card=>({card,zone})));
+  const actor=g?controlledPersonality(g,seat):mp(p);
+  const personalities=[actor];
+  if(g && actor===mp(p) && zones.includes('mp'))personalities.push(inheritedGohan(g,seat));
+  return zones.flatMap(zone => (zone==='mp'?personalities:zone==='mastery'?[p.mastery]:zone==='sensei'?[p.sensei]:p.zones[zone]).filter(c=>c&&!c.faceDown&&(zone!=='mastery'||!g||activeMastery(g,seat))&&(zone!=='dragonballs'||c.ballPowerActive!==false)&&(!g||c.blankTurn!==g.turnNumber&&!isNamedByGuard(g,c))).map(card=>({card,zone})));
 }
 export function automaticReduction(card, zone) {
   if (!card || !passiveZones.includes(zone)) return false;

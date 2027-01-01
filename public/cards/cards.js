@@ -23,7 +23,8 @@ const seriesOf=set=>setSeries.get(set)||setSeries.get(promos.parentOf(set))||'';
 const cardSeries=new Map(catalog.map(card=>[card,promos.includes(card,'GT Promotional Cards')?'Dragon Ball GT':seriesOf(card.set)]));
 // The URL selects the set; older browser-saved searches never override it.
 try{localStorage.removeItem('dbocg:cards:filters:v1');}catch{}
-const PAGE_SIZE=52;
+// Keep page URLs stable across the 2-, 3- and 6-column layouts.
+const PAGE_SIZE=54;
 const DEFAULT_SORT='number';
 const numberOrder=new Intl.Collator(undefined,{numeric:true});
 let activeSet='';

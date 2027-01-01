@@ -57,8 +57,7 @@ function collectionFolders(data, saved, previous) {
 // Always resolve eligibility by catalog ID across every starting and draw pile.
 function checkFormat(deck, prior) {
   if (deck.format===undefined && isDeckFormat(prior?.format)) deck.format=prior.format;
-  if (deck.format===undefined) return;
-  if (!isDeckFormat(deck.format)) throw new Error('Choose Expanded, Focused Z or Focused GT.');
+  if (deck.format!==undefined && !isDeckFormat(deck.format)) throw new Error('Choose Expanded, Focused Z or Focused GT.');
   assertBuilderFormat(deck,prior);
 }
 

@@ -1,9 +1,9 @@
 import {catalog} from './cards/catalog.js';
-import {cardPlayPlan, attackPower, defensePower, combatZones, combatCardsIn} from './card-play.js?v=20261230-arena-reports';
-import {compileCard} from './card-rules.js?v=20261230-arena-reports';
-import {nextBlockAttack, attackPhasePlacement, canPlaceInAttackPhase, validateCardUse, validateCardPlacement, setupUseCost, cardPowerPlan, allyControlPlan} from './card-effects.js?v=20261230-arena-reports';
-import {powerPlan, validateTablePlay, tableAttackRestrictions, controlledPersonality, attackStageCost, attackStagePayers, blackFocusedDefense} from './table-powers.js?v=20261230-arena-reports';
-import {damageTraits, sameDragonBall} from './attack-damage.js?v=20261230-arena-reports';
+import {cardPlayPlan, attackPower, defensePower, combatZones, combatCardsIn} from './card-play.js?v=20270101-crd';
+import {compileCard} from './card-rules.js?v=20261231-gohan-crd';
+import {canWaiveGohanCost, nextBlockAttack, attackPhasePlacement, canPlaceInAttackPhase, validateCardUse, validateCardPlacement, setupUseCost, cardPowerPlan, allyControlPlan} from './card-effects.js?v=20261231-gohan-crd';
+import {powerPlan, validateTablePlay, tableAttackRestrictions, controlledPersonality, attackStageCost, attackStagePayers, blackFocusedDefense} from './table-powers.js?v=20261231-gohan-crd';
+import {damageTraits, sameDragonBall} from './attack-damage.js?v=20261231-gohan-crd';
 const byId = new Map(catalog.map(c => [c.id,c]));
 const attempt = check => { try { return check() !== false; } catch { return false; } };
 
@@ -33,7 +33,7 @@ export function cardCostReason(game,seat,card,zone,attack) {
     if (op.optional) continue;
     if (op.op === 'stages' && op.cost && op.target === 'mp' && mpStages < -op.amount) return stagesNeeded;
     if (op.op === 'stages' && op.cost && op.target === 'performer' && stages < -op.amount) return stagesNeeded;
-    if (op.op === 'move' && op.cost && op.from === 'hand' && player.zones.hand.length - (zone === 'hand' ? 1 : 0) < op.amount) return 'Not enough cards in hand to pay this cost.';
+    if (op.op === 'move' && op.cost && op.from === 'hand' && player.zones.hand.length - (zone === 'hand' ? 1 : 0) < op.amount && !canWaiveGohanCost(game,seat,op)) return 'Not enough cards in hand to pay this cost.';
     if (op.op === 'fixedLifeCost' && player.zones.deck.length <= op.amount) return 'Not enough Life Deck cards to pay this cost.';
   }
   return '';

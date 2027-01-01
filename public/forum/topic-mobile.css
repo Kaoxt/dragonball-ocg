@@ -2,6 +2,19 @@
 .forum-topic-page #forum-content .topic-header-wrap {display:contents}
 .forum-topic-page #forum-content :is(.mobile-topic-only,.topic-action-icon) {display:none}
 
+/* Line the timestamp up with the post text across the two-column layout. */
+@media (width > 700px){
+  .forum-topic-page #forum-content .forum-post-bar {
+    display:grid;grid-template-columns:subgrid;column-gap:0;
+  }
+  .forum-topic-page #forum-content .forum-post-bar .forum-post-meta {
+    margin:0;justify-content:flex-start;
+  }
+  .forum-topic-page #forum-content .forum-post :is(.forum-post-meta,.forum-post-main) {
+    padding-inline-start:24px;
+  }
+}
+
 /* Keep multi-quote within thumb reach without a persistent navigation bar. */
 .forum-topic-page #reply-form .forum-multiquote-tray:not([hidden]) {
   border-radius:var(--action-radius);border:1px solid #ffffff26;background:#30353b;
