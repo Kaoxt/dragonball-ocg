@@ -170,6 +170,8 @@ function showDirectory(directory){
  $('card-browser').hidden=directory;
  $('cards-breadcrumbs').hidden=directory;
  $('breadcrumb-current').textContent=activeSet||'All cards';
+ const totalRow=$(activeSet?'cards-breadcrumbs':'cards-heading');
+ if($('card-total').parentElement!==totalRow)totalRow.append($('card-total'));
  if(directory){
   $('filters').setAttribute('data-promotional','false');
   $('subset-field').hidden=$('subset').disabled=true;

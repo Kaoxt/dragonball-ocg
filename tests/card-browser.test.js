@@ -765,6 +765,7 @@ test('Rarity, type and direction survive pagination, card details and removal fr
  const choose=(key,value)=>b.click(el[key+'-choices'].children.find(button=>button.value===value));
  choose('rarity','Rare');
  choose('type','Main Personality');
+ assert.ok(el['cards-breadcrumbs'].children.includes(el['card-total']));
  assert.equal(el['card-count'].textContent,'6');
  assert.equal(el['card-count-label'].textContent,'of 216 cards');
  assert.equal(el['filter-count'].textContent,'3');
@@ -782,6 +783,7 @@ test('Rarity, type and direction survive pagination, card details and removal fr
  assert.equal(el['filter-count'].textContent,'2');
  b.click(el['filter-chips'].children.find(chip=>chip['aria-label']==='Remove Trunks Saga'));
  assert.equal(b.location.pathname,'/cards/all/');
+ assert.ok(el['cards-heading'].children.includes(el['card-total']));
  assert.equal(el.series.value,'');
  b.click(pageLink(b,2));
  assert.equal(b.location.search,'?rarity=Rare&order=desc&page=2');
