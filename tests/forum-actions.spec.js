@@ -746,8 +746,8 @@ for(const [width,admin] of [[390,false],[1280,true]])test('staff can edit a link
     if(route.request().method()==='POST'){
       const data=route.request().postDataJSON();
       calls.push(data);
-      Object.assign(post,{title:data.title.trim(),body:data.body.trim(),deck_body_override:1,edited_at:'2026-12-31T00:00:00Z',edit_hidden:false});
-      return route.fulfill({json:{title:post.title,body:post.body,deck_body_override:1,edited_at:post.edited_at,edit_hidden:false}});
+      Object.assign(post,{title:data.title.trim(),body:data.body.trim(),deck_body_override:1,edited_at:new Date(2026,11,22,12).toISOString(),edited_by:user.displayName,edit_hidden:false});
+      return route.fulfill({json:{title:post.title,body:post.body,deck_body_override:1,edited_at:post.edited_at,edited_by:post.edited_by,edit_hidden:false}});
     }
     if(new URL(route.request().url()).searchParams.get('view')==='alerts')return route.fulfill({json:{}});
     return route.fulfill({json:{categories:[category],topic:post,replies:[],isAdmin:admin,isStaff:true,authenticated:true,canPost:true,postingOpen:true,replyAuthor:topic}});
@@ -784,6 +784,10 @@ for(const [width,admin] of [[390,false],[1280,true]])test('staff can edit a link
     await expect(page.locator('.forum-topic-name')).toHaveText('Buu Regeneration');
     await expect(page.locator('.forum-breadcrumbs [aria-current]')).toHaveText('Buu Regeneration');
     await expect(article.locator('[data-deck-message] strong')).toHaveText('updated');
+    const note=article.locator('.forum-edited-note');
+    await expect(note).toHaveText('Edited December 22, 2026 by Staff');
+    await expect(note.locator('svg')).toBeVisible();
+    await expect(note.locator('svg')).toHaveCSS('fill','rgb(189, 189, 189)');
     await expect(article.locator('.pd-list')).toContainText('Black Combat Defense');
     await expect(article.getByRole('link',{name:'View deck'})).toHaveAttribute('href','/decks/shared.html?id=owner-deck');
     await expect(article.locator('.pd-title strong')).toHaveText('Buu');

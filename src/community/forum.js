@@ -144,7 +144,11 @@ export async function forumDb(env) {
     if(!columns.results.some(c=>c.name==='view_count'))await db.prepare('ALTER TABLE forum_topics ADD COLUMN view_count INTEGER NOT NULL DEFAULT 0').run();
     if(!columns.results.some(c=>c.name==='github_release_url'))await addColumns(db,'forum_topics',{github_release_url:"TEXT NOT NULL DEFAULT ''"});
     for(const table of ['forum_topics','forum_replies']){
-      await addColumns(db,table,{edited_at:'TEXT',edit_hidden:'INTEGER NOT NULL DEFAULT 0'});
+      await addColumns(db,table,{
+        edited_at:'TEXT',edit_hidden:'INTEGER NOT NULL DEFAULT 0',
+        // Older notes have no reliable record of who made the edit.
+        editor_id:'TEXT REFERENCES forum_members(id) ON DELETE SET NULL'
+      });
     }
   }).catch(e => { schemas.delete(db); throw e; }));
   await schemas.get(db); return db;

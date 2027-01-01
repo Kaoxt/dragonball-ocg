@@ -279,7 +279,12 @@ html[data-theme=light] .forum-action-menu{color:#20212b}
   .forum-post-author > .forum-author-stats { grid-area: stats; margin-top: 0; }
 }
 
-.forum-edited-note{margin:16px 0 0;color:var(--issue-muted);font-size:12px;line-height:1.5}
+.forum-edited-note{margin:16px 0 0}
+#forum-content .forum-edited-note{
+  display:flex;align-items:flex-start;gap:10px;color:#bdbdbd;
+  font:700 13px/20px var(--font-ui);overflow-wrap:anywhere;
+}
+.forum-edited-note svg{flex:none;margin-top:3px}
 .forum-shell .forum-hide-edit{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--issue-muted)}
 .forum-status-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--issue-field);color:var(--issue-muted);vertical-align:middle}
 .forum-shell :is(.forum-topic-title,.forum-topic-row) .forum-status-icon[aria-label=Pinned]{

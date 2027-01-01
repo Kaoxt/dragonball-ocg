@@ -653,6 +653,85 @@ test('forum profiles read current online state without exposing or recording sit
  assert.equal(await profile(),false);
 });
 
+test('edit notes show the actual editor after save and reload, including News comments',async()=>{
+ const f=await fixture(),db=f.env.DB;
+ for(const who of ['owner','helper','author'])await f.register(who);
+ await f.auth('owner','claim-owner',{code:'test-owner-code'});
+ db.prepare("UPDATE auth_accounts SET role='moderator' WHERE username='helper'").run();
+ await f.auth('author','profile',{displayName:'Topic Starter'});
+ await f.auth('helper','profile',{displayName:'Bonaparte'});
+ const helper=(await f.auth('helper','session')).data.user;
+ const id=(await f.forum('author',topic)).data.id;
+ const news=(await f.forum('owner',{...topic,categoryId:4})).data.id;
+ const respond=async id=>(await f.forum('author',{action:'reply',id,body:'First reply'})).data.id;
+ const reply=await respond(id),comment=await respond(news);
+ const read=async(view,id)=>(await f.forum(null,null,{view,id})).data;
+ const posts=async()=>{
+   const thread=await read('topic',id),article=await read('newsTopic',news);
+   return [thread.topic,thread.replies[0],article.replies[0]];
+ };
+ const edits=[{action:'topicEdit',id,title:'Corrected title'},{action:'replyEdit',id:reply},{action:'replyEdit',id:comment}];
+ const noEditorIds=data=>{
+   const json=JSON.stringify(data);
+   assert.doesNotMatch(json,/editor_id|edited_by_id/);
+   assert.ok(!json.includes(helper.memberId)&&!json.includes(helper.id));
+ };
+ for(const [who,name] of [['author','Topic Starter'],['helper','Bonaparte']]){
+   const saved=[];
+   for(const edit of edits){
+     const {status,data}=await f.forum(who,{...edit,body:'Edited by '+who,editor_id:'forged',edited_by:'Spoofed'});
+     assert.equal(status,200);
+     assert.equal(data.edited_by,name);
+     assert.ok(Date.parse(data.edited_at));
+     noEditorIds(data);
+     saved.push(data.edited_at);
+   }
+   const current=await posts();
+   noEditorIds(current);
+   assert.deepEqual(current.map(post=>post.edited_at),saved);
+   for(const post of current){
+     assert.equal(post.author,'Topic Starter');
+     assert.equal(post.edited_by,name);
+   }
+ }
+ await f.auth('helper','profile',{displayName:'Updated Name'});
+ for(const post of await posts())assert.equal(post.edited_by,'Updated Name');
+ await f.forum('author',{action:'follow',id,following:true});
+ for(const view of ['list','news','followed']){
+   const {data}=await f.forum(view==='followed'?'author':null,null,{view});
+   assert.ok((data.articles||data.topics).length);
+   noEditorIds(data);
+   assert.doesNotMatch(JSON.stringify(data),/edited_by|Updated Name/);
+ }
+ const move={action:'topicModerate',id,pinned:false,locked:false,hidden:false,categoryId:4};
+ assert.equal((await f.forum('owner',move)).status,200);
+ assert.equal((await read('newsTopic',id)).topic.edited_by,null);
+ const announcement=await f.forum('owner',{...edits[0],id:news,body:'Updated News'});
+ assert.equal(announcement.data.edit_hidden,1);
+ assert.equal(announcement.data.edited_by,null);
+ assert.equal((await read('newsTopic',news)).topic.edited_by,null);
+ db.prepare('UPDATE forum_members SET banned=1 WHERE id=?').bind(helper.memberId).run();
+ assert.equal((await read('newsTopic',news)).replies[0].edited_by,null);
+});
+
+test('legacy edit timestamps survive the editor migration without guessing who edited',async()=>{
+ const backing=storage(),db=database(backing);
+ authSchema(db);
+ await forumDb({DB:db});
+ for(const table of ['forum_topics','forum_replies'])db.prepare(`ALTER TABLE ${table} DROP COLUMN editor_id`).run();
+ db.prepare("INSERT INTO forum_members(id,user_id,author,created_at) VALUES('user','account','Original','2026-01-01')").run();
+ db.prepare(`INSERT INTO forum_topics(id,member_id,category_id,title,body,created_at,updated_at,edited_at)
+   VALUES(1,'user',1,'Discussion','Post','2026-01-01','2026-01-01','2026-01-02')`).run();
+ db.prepare(`INSERT INTO forum_replies(topic_id,member_id,body,created_at,edited_at)
+   VALUES(1,'user','Reply','2026-01-01','2026-01-03')`).run();
+ for(let restart=0;restart<2;restart++){
+   const request=new Request('https://dragonball.test/api/forum?view=topic&id=1');
+   const {topic,replies}=await (await onRequestGet({env:{DB:database(backing)},request})).json();
+   assert.deepEqual([topic.edited_at,replies[0].edited_at],['2026-01-02','2026-01-03']);
+   assert.deepEqual([topic.edited_by,replies[0].edited_by],[null,null]);
+ }
+});
+
 test('only authorized staff edits can hide the note and the next normal edit restores it',async()=>{
  const f=await fixture();
  for(const who of ['owner','helper','author'])await f.register(who);
@@ -663,7 +742,8 @@ test('only authorized staff edits can hide the note and the next normal edit res
  const edit={action:'topicEdit',id,title:'Title correction',body:'Corrected text',hideEdit:true};
  const replyEdit={action:'replyEdit',id:replyId,body:'A corrected reply',hideEdit:true};
  assert.equal((await f.forum('author',edit)).status,403);
- assert.equal((await f.forum('helper',edit)).status,200);
+ assert.equal((await f.forum('helper',{...edit,hideEdit:false})).data.edited_by,'helper');
+ assert.equal((await f.forum('helper',edit)).data.edited_by,null);
  assert.equal((await f.forum('owner',edit)).status,200);
  assert.equal((await f.forum('helper',replyEdit)).status,200);
  const detail=async who=>(await f.forum(who,null,{view:'topic',id})).data;
@@ -672,10 +752,15 @@ test('only authorized staff edits can hide the note and the next normal edit res
  assert.equal((await detail('author')).isStaff,false);
  for(const item of [post,replies[0]]){
    assert.equal(item.edit_hidden,1);
+   assert.equal(item.edited_by,null);
    assert.ok(Date.parse(item.edited_at));
  }
+ const guest=await detail(null);
+ assert.equal(guest.topic.edited_by,null);
+ assert.equal(guest.replies[0].edited_by,null);
  assert.equal((await f.forum('author',{...edit,hideEdit:false})).status,200);
  assert.equal((await detail(null)).topic.edit_hidden,0);
+ assert.equal((await detail(null)).topic.edited_by,'author');
  f.env.DB.prepare("UPDATE forum_members SET banned=1 WHERE author='helper'").run();
  assert.equal((await detail('helper')).isStaff,false);
  assert.equal((await f.forum('helper',replyEdit)).status,403);

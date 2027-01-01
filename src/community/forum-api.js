@@ -57,8 +57,18 @@ const latestFields = `lm.id AS latest_member_id,COALESCE(NULLIF(lp.display_name,
 const lastReplyJoin = `LEFT JOIN forum_replies last_reply ON last_reply.id=${latestReply}`;
 const latestJoins = `${lastReplyJoin} JOIN forum_members lm ON lm.id=COALESCE(last_reply.member_id,t.member_id) LEFT JOIN account_preferences lp ON lp.user_id=lm.user_id LEFT JOIN account_avatars la ON la.user_id=lm.user_id`;
 const memberLikes = counts.slice(counts.indexOf('(SELECT COUNT(*) FROM forum_likes'));
-const topicFieldsFrom = `t.*,${issueStatus} AS issue_status,${memberLikes},${latestFields},c.name AS category_name,${memberSelect},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count,${replyCount} AS reply_count FROM forum_topics t JOIN forum_categories c ON c.id=t.category_id ${memberJoin} ${latestJoins}`;
+// Keep the internal editor ID off all responses. Lists omit names from edit notes.
+const topicFieldsFrom = `t.id,t.category_id,t.title,t.body,t.github_release_url,t.pinned,t.locked,t.hidden,
+  t.created_at,t.updated_at,t.news_category,t.view_count,t.edited_at,t.edit_hidden,${issueStatus} AS issue_status,${memberLikes},${latestFields},c.name AS category_name,${memberSelect},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count,${replyCount} AS reply_count FROM forum_topics t JOIN forum_categories c ON c.id=t.category_id ${memberJoin} ${latestJoins}`;
 const topicSelect = `SELECT ${topicFieldsFrom}`;
+function editedBy(topic=false){
+  const visible='t.edit_hidden=0'+(topic?' AND t.category_id!='+ANNOUNCEMENTS_ID:'');
+  return `CASE WHEN ${visible} AND t.edited_at IS NOT NULL THEN (
+    SELECT COALESCE(NULLIF(ep.display_name,''),editor.author)
+    FROM forum_members editor LEFT JOIN account_preferences ep ON ep.user_id=editor.user_id
+    WHERE editor.id=t.editor_id AND editor.banned=0
+  ) END AS edited_by`;
+}
 // Use the same read positions as the topic list. Guests get the News
 // seven-day window, measured from visible posts rather than moderation updates.
 async function categoryOverview(db,session,me,parentId=null){
@@ -322,7 +332,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     return reply({...common,...profile,...profileVisitors(db,me,profile.member.member_id,memberSelect)});
   }
   if(view==='topic'||view==='newsTopic'||view==='newsLegacy'){
-    const topic=await db.prepare(`SELECT ${memberGroup},${topicFieldsFrom} WHERE t.id=? ${admin?'':'AND t.hidden=0'} ${isNews?'AND t.category_id='+ANNOUNCEMENTS_ID:''}`).bind(view==='newsLegacy'?legacyId:id(q.get('id'))).first();
+    const topic=await db.prepare(`SELECT ${memberGroup},${editedBy(true)},${topicFieldsFrom} WHERE t.id=? ${admin?'':'AND t.hidden=0'} ${isNews?'AND t.category_id='+ANNOUNCEMENTS_ID:''}`).bind(view==='newsLegacy'?legacyId:id(q.get('id'))).first();
     if(!topic)throw new IssueError('Discussion not found.',404);
     // Issue status tracks resolution, independently of discussion permissions.
     if(topic.issue_status){
@@ -341,7 +351,7 @@ export const onRequestGet = context => forumHandle(context,false,async({db,sessi
     if(linked&&!q.has('after'))topic.deck=discussion(db,{topic:topic.id});
     if(!topic.hidden&&!q.has('after'))topic.view_count=recordTopicView(db,context.request,session,topic.id);
     const after=q.get('reply')?id(q.get('reply'))-1:Math.max(0,Number(q.get('after'))||0);
-    const rows=(await db.prepare(`SELECT t.id,t.body,t.created_at,t.edited_at,t.edit_hidden,t.hidden,${memberSelect},${memberGroup},${memberLikes},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count FROM forum_replies t ${memberJoin} WHERE t.topic_id=? AND t.id>? ${admin?'':'AND t.hidden=0'} ORDER BY t.id LIMIT 21`).bind(topic.id,after).all()).results;
+    const rows=(await db.prepare(`SELECT t.id,t.body,t.created_at,t.edited_at,t.edit_hidden,${editedBy()},t.hidden,${memberSelect},${memberGroup},${memberLikes},((SELECT COUNT(*) FROM forum_topics ft WHERE ft.member_id=m.id AND ft.hidden=0)+(SELECT COUNT(*) FROM forum_replies fr JOIN forum_topics ft ON ft.id=fr.topic_id WHERE fr.member_id=m.id AND fr.hidden=0 AND ft.hidden=0)) AS post_count FROM forum_replies t ${memberJoin} WHERE t.topic_id=? AND t.id>? ${admin?'':'AND t.hidden=0'} ORDER BY t.id LIMIT 21`).bind(topic.id,after).all()).results;
     const visible=rows.slice(0,20);
     const follow=followState(db,me,topic.id,false);
     if(session&&!topic.hidden&&(!q.has('after')||visible.length)){
@@ -547,7 +557,10 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
     const added=recipients.filter(recipient=>!previous.has(recipient));
     const editedAt=new Date().toISOString();
     const editHidden=data.hideEdit===true||(isTopic&&target.category_id===ANNOUNCEMENTS_ID);
-    const statements=[],result={ok:true,body,edited_at:editedAt,edit_hidden:+editHidden};
+    const actor=member||await ensureMember(db,session,context.env,data.profileId);
+    const editorId=editHidden?null:actor.id;
+    const statements=[],result={ok:true,body,edited_at:editedAt,edit_hidden:+editHidden,
+      edited_by:editHidden?null:session.display_name||actor.author};
     // Keep the original publication/activity dates: edits never reorder News.
     if(isTopic){
       const title=textField(data.title,'Title',linked?1:5,160);
@@ -561,13 +574,12 @@ export const onRequestPost = context => forumHandle(context,true,async({db,sessi
       if(data.releaseUrl!==undefined&&!admin)requireAdmin(admin);
       if(url&&target.category_id!==ANNOUNCEMENTS_ID)throw new IssueError('GitHub release links are only available for Announcements.');
       const label=categoryForPost(data.newsCategory,target.category_id,admin,target.news_category);
-      statements.push(db.prepare('UPDATE forum_topics SET title=?,body=?,github_release_url=?,news_category=?,edited_at=?,edit_hidden=? WHERE id=?').bind(title,body,url,label,editedAt,+editHidden,targetId));
+      statements.push(db.prepare('UPDATE forum_topics SET title=?,body=?,github_release_url=?,news_category=?,edited_at=?,edit_hidden=?,editor_id=? WHERE id=?').bind(title,body,url,label,editedAt,+editHidden,editorId,targetId));
     }
-    else statements.push(db.prepare('UPDATE forum_replies SET body=?,edited_at=?,edit_hidden=? WHERE id=?').bind(body,editedAt,+editHidden,targetId));
+    else statements.push(db.prepare('UPDATE forum_replies SET body=?,edited_at=?,edit_hidden=?,editor_id=? WHERE id=?').bind(body,editedAt,+editHidden,editorId,targetId));
     const kind=isTopic?'topic':'reply';
     statements.push(syncMentionVisibility(db,kind,targetId,recipients,quoted));
     if(added.length){
-      const actor=member||await ensureMember(db,session,context.env,data.profileId);
       statements.push(mentionInsert(db,{kind,postId:targetId,actorId:actor.id,recipients:added,quoted,createdAt:new Date().toISOString()}));
     }
     await db.batch(statements);

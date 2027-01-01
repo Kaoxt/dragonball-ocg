@@ -159,10 +159,15 @@ test('existing topics and replies turn plain web addresses into links at display
  assert.ok(html.includes('My list is at <a href="https://www.example.org/deck"'));
 });
 test('the Edited note only appears on posts with a visible edit',async()=>{
- const post={id:1,title:'An edited topic',category_id:1,body:'Read this',created_at:'2026-12-21',edited_at:'2026-12-22'};
- const detail=async edit_hidden=>(await render('#topic/1',{topic:{...post,edit_hidden},replies:[{...post,edit_hidden}]})).html;
- assert.equal(((await detail(0)).match(/class="forum-edited-note"/g)||[]).length,2);
+ const post={id:1,title:'An edited topic',category_id:1,body:'Read this',author:'Author',created_at:'2026-12-21',edited_at:new Date(2026,11,22,12).toISOString()};
+ const detail=async(edit_hidden,edited_by='Kai & Jo')=>(await render('#topic/1',{topic:{...post,edit_hidden,edited_by},replies:[{...post,edit_hidden,edited_by}]})).html;
+ const visible=await detail(0);
+ assert.equal((visible.match(/class="forum-edited-note"/g)||[]).length,2);
+ assert.equal((visible.match(/December 22, 2026<\/time> by <bdi>Kai &amp; Jo<\/bdi>/g)||[]).length,2);
  assert.doesNotMatch(await detail(1),/forum-edited-note/);
+ const legacy=await detail(0,null);
+ assert.match(legacy,/Edited <time [^>]+>December 22, 2026<\/time>/);
+ assert.doesNotMatch(legacy,/<\/time> by /);
 });
 test('topic and post dates use full months on desktop, compact months on mobile and preserve timestamps', async () => {
  const year=new Date().getFullYear();

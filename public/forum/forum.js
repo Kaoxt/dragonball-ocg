@@ -169,7 +169,19 @@
     if(menu&&event.key==='Escape'){event.preventDefault();menu.open=false;menu.querySelector('summary').focus();}
   });
   document.addEventListener('focusin',event=>closeMenus(event.target.closest(menuSelector)));
-  const editedNote=(post,kind)=>post.edited_at&&!post.edit_hidden&&!(kind==='topic'&&post.category_id===4)?`<p class="forum-edited-note">Edited <time datetime="${esc(post.edited_at)}">${esc(new Date(post.edited_at).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</time></p>`:'';
+  function editedNote(post,kind){
+    if(!post.edited_at||post.edit_hidden||(kind==='topic'&&post.category_id===4))return '';
+    const day=new Date(post.edited_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    // Older posts only record a timestamp. The editor may have been a moderator.
+    const byline=post.edited_by?` by <bdi>${esc(post.edited_by)}</bdi>`:'';
+    return `<p class="forum-edited-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path d="M9.5 4.5H5a3.5 3.5 0 0 0-3.5 3.5v11A3.5 3.5 0 0 0 5 22.5h11a3.5 3.5 0 0 0 3.5-3.5v-4.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <path d="m16.5 3.7 3.8 3.8-8.6 8.6-4.1 1a.8.8 0 0 1-1-1l1-4.1Zm1.1-1.1L19 .9a2 2 0 0 1 2.8 0l1.3 1.3a2 2 0 0 1 0 2.8l-1.7 1.4Z"/>
+      </svg>
+      <span>Edited <time datetime="${esc(post.edited_at)}" title="${esc(date(post.edited_at))}">${day}</time>${byline}</span>
+    </p>`;
+  }
   function roleBadge({member_group}) {
     if(member_group!=='Administrator' && member_group!=='Moderator')return '';
     return `<span class="forum-role-badge">${member_group}</span>`;
@@ -453,7 +465,7 @@
     }
     form.querySelector('[data-cancel-edit]').onclick=closeEditor;
     bindPost(form,f=>({...f,hideEdit:f.hideEdit==='on',action:kind+'Edit',id:post.id}),async result=>{
-      Object.assign(post,Object.fromEntries(new FormData(form)),{edited_at:result.edited_at,edit_hidden:result.edit_hidden});
+      Object.assign(post,Object.fromEntries(new FormData(form)),{edited_at:result.edited_at,edited_by:result.edited_by,edit_hidden:result.edit_hidden});
       if(result.body!==undefined)post.body=result.body;
       if(result.title!==undefined)post.title=result.title;
       if(post.deck)post.deck_body_override=result.deck_body_override;
