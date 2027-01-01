@@ -45,13 +45,13 @@ html[data-site-variant=v3] body #deck-workspace .directory-action {padding-inlin
 #deck-workspace .directory-action::after {content:none}
 html[data-site-variant=v3] body #deck-workspace :is(.directory-new,#directory-toggle) {color:white}
 #deck-workspace :is(.directory-new,#directory-toggle)::before {
-  border-color:#fa3556;box-shadow:0 4px 16px #d00c343b;
-  background:linear-gradient(134deg,#ff5f792e 0 18%,transparent 18.3% 72%,#5e001f36 72.4%),linear-gradient(#e2103b,#c70932);
+  border-color:var(--action-red-border);box-shadow:var(--action-red-shadow);
+  background:var(--action-red-face);
 }
 #deck-workspace :is(.directory-new,#directory-toggle)::after {
   content:"";border:0;margin:1px;
-  background:radial-gradient(circle,#78001e59 0 1.12px,transparent 1.45px) 0 0/4px 4px;
-  mask-image:radial-gradient(ellipse 37px 27px at 0 0,#000 10%,transparent 97%),radial-gradient(ellipse 40px 31px at right bottom,#000 8%,transparent 97%);
+  background:var(--action-red-dots);
+  mask-image:var(--action-red-mask);
 }
 html[data-site-variant=v3] body #deck-workspace .directory-new {min-height:var(--deck-height);margin-left:7px;padding:0}
 #deck-workspace .directory-new svg {flex:none;width:21px;height:21px;stroke-width:2.4}

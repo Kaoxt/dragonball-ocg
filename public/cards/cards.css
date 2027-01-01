@@ -221,8 +221,20 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
 #clear-query:not([hidden]) + kbd{display:none}
 #card-tools #order{height:var(--ctl);width:var(--arrow);margin-left:calc(var(--action-gap) - var(--field-gap) + var(--join));margin-right:calc(var(--toggle) + 2 * var(--join))}
 #order[aria-pressed=true] .up,#order[aria-pressed=false] .down{display:none}
-#card-tools #filter-toggle{position:absolute;right:calc(var(--pad) + var(--join));top:var(--top);height:var(--ctl);width:var(--toggle)}
-#card-tools #filter-toggle .ink{gap:10px;font-size:17px;font-weight:700}
+#card-tools #filter-toggle{
+ position:absolute;right:var(--pad);top:var(--top);height:var(--ctl);width:calc(var(--toggle) + 2 * var(--join));
+ transform:none;background:none;color:white;
+}
+#card-tools #filter-toggle::before,#card-tools #filter-toggle::after{
+ content:"";position:absolute;inset:0 var(--join);z-index:-1;pointer-events:none;
+ transform:skewX(-11.3deg);border-radius:2px;
+}
+#card-tools #filter-toggle::before{background:var(--action-red-face);border:1px solid var(--action-red-border);box-shadow:var(--action-red-shadow)}
+#card-tools #filter-toggle::after{
+ /* Override the generic summary chevron's 18px square so both corners get the pattern. */
+ width:auto;height:auto;margin:1px;background:var(--action-red-dots);mask-image:var(--action-red-mask);
+}
+#card-tools #filter-toggle .ink{transform:none;gap:10px;font-size:17px;font-weight:700}
 #filter-count{width:21px;height:21px;color:#c4092c;background:white;display:grid;place-items:center;border-radius:50%;font:700 14px/1 var(--ui);margin-left:-3px}
 #card-tools .caret{flex:none;stroke-width:2.5}
 #search-options[open]>summary .caret,#card-tools .filter-group[open] .caret,#more-rarities[aria-expanded=true] .caret{transform:rotate(180deg)}
@@ -231,12 +243,13 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
 #card-tools .slope{display:block;position:relative;isolation:isolate;transform:skewX(calc(-1 * var(--slope)));color:#eef0f5;background:linear-gradient(170deg,#50535d,#3b3e46);padding:1px;border-radius:2px}
 #card-tools .slope::before{position:absolute;content:"";inset:1px;z-index:-1;background:linear-gradient(178deg,#2c2e35,#24272e);border-radius:1px}
 #card-tools .ink{transform:skewX(var(--slope));display:flex;align-items:center;justify-content:center;position:relative;gap:6px;height:100%;font:600 15px/1.18 var(--ui);white-space:nowrap;letter-spacing:-.12px}
-#card-tools :is(#filter-toggle,.choices [aria-pressed=true]){background:#fa3556;color:white;box-shadow:0 3px 12px #d9062c32}
-#card-tools :is(#filter-toggle,.choices [aria-pressed=true])::before{background:linear-gradient(132deg,#fff2,transparent 24%),linear-gradient(135deg,transparent 68%,#5f021923 68%),linear-gradient(177deg,#e5103a,#c60930)}
-#card-tools :is(#filter-toggle,.choices [aria-pressed=true])::after{content:"";position:absolute;inset:1px;z-index:-1;background:radial-gradient(circle at 50% 50%,#730116 0 1.1px,transparent 1.4px) 0 0/4px 4px;opacity:.35;mask-image:linear-gradient(135deg,#000,transparent 21%,transparent 78%,#000)}
+#card-tools .choices [aria-pressed=true]{background:#fa3556;color:white;box-shadow:0 3px 12px #d9062c32}
+#card-tools .choices [aria-pressed=true]::before{background:linear-gradient(132deg,#fff2,transparent 24%),linear-gradient(135deg,transparent 68%,#5f021923 68%),linear-gradient(177deg,#e5103a,#c60930)}
+#card-tools .choices [aria-pressed=true]::after{content:"";position:absolute;inset:1px;z-index:-1;background:radial-gradient(circle at 50% 50%,#730116 0 1.1px,transparent 1.4px) 0 0/4px 4px;opacity:.35;mask-image:linear-gradient(135deg,#000,transparent 21%,transparent 78%,#000)}
 @media(hover:hover){
  #card-tools :is(button,summary,select):hover{filter:brightness(1.18)}
- #card-tools .slope:hover{outline:1px solid #fff7}
+ #card-tools .slope:not(#filter-toggle):hover{outline:1px solid #fff7}
+ #card-tools #filter-toggle:hover{filter:brightness(1.14)}
 }
 
 #card-tools #filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 26px;margin-top:20px;padding-top:16px;border-top:1px solid #37393f}

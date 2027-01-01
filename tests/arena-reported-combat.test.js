@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,addPlayer,act,view} from '../public/game.js';
 import {catalog} from '../public/cards/catalog.js';
+import {enduranceValue} from '../public/attack-damage.js';
 import {computerActions} from '../public/arena-computer.js';
 import {practiceDeck} from '../public/practice-deck.js';
 import {finishFirstPlayer} from './arena-setup-fixture.js';
@@ -542,4 +543,168 @@ test('Straining Defense Move retains search and counter timing across the V3 Eve
     answer(search,'yes');
     assert.ok(search.pendingPower.options.some(option=>option.value===target.uid));
   }
+});
+
+const fatherId='shadow-dragon-118-gohan-the-father';
+function fatherTable(seat,id='baby-133-gohan') {
+  const g=table(seat),p=g.players[seat];
+  p.personalities=[card(id),card(fatherId),card('shadow-dragon-117-gohan-super-saiyan')];
+  for (const c of p.personalities) c.maxStages=c.powerLevels?.length-1||10;
+  p.level=2;
+  return g;
+}
+function useMP(g,seat) {
+  const p=g.players[seat],c=p.personalities[p.level-1];
+  act(g,seat,{type:'usePower',key:'card',from:'mp',uid:c.uid,previousUse:c.lastPowerVersion||0});
+}
+test('Gohan the Father borrows the actual Level 1 energy attack, preserving its cost and his own +6',()=>{
+  for(const seat of [0,1]){
+    const g=fatherTable(seat),p=g.players[seat],[lower,father]=p.personalities;
+    p.stages=3;
+    assert.ok(!offered(g,seat,father,'mp'));
+    p.stages=8;
+    const v=view(g,seat),power=v.players[seat].cardPowers[father.uid];
+    assert.ok(offered(g,seat,father,'mp'));
+    assert.match(power.actions[0].label,/Level 1.*Energy attack/);
+    assert.deepEqual(power.exceptions,[]);
+    assert.match(v.attackPreviews[father.uid],/18 life cards/);
+    assert.ok(!p.cardEffects?.gohanLevelOneTurn);
+    const move=computer(g,seat).find(a=>a.uid===father.uid);
+    assert.ok(move);
+    act(g,seat,move);
+    assert.equal(p.stages,4);
+    assert.equal(g.pendingAttack.cardId,lower.id);
+    assert.equal(g.pendingAttack.performerUid,father.uid);
+    defend(g);
+    assert.equal(g.lastDamage.life,18);
+    act(g,1-seat,{type:'passAttack'});
+    assert.ok(!offered(g,seat,father,'mp'));
+    assert.throws(()=>useMP(g,seat),/already been used/i);
+    assert.throws(()=>act(g,seat,{type:'attack',uid:father.uid,from:'mp'}),/already|processed/i);
+    assert.equal(p.stages,4);
+  }
+});
+test('Shadow Dragons #118 carries the Level 1 use across advancement, returning to a level and a second Combat, not into the next turn',()=>{
+  for (const seat of [0,1]) {
+    const g=fatherTable(seat,'trunks-170-gohan-the-furious'),p=g.players[seat],[lower,father]=p.personalities;
+    p.level=1;
+    act(g,seat,{type:'attack',from:'mp',uid:lower.uid});
+    defend(g);
+    act(g,1-seat,{type:'passAttack'});
+    const level=delta=>act(g,seat,{type:'counter',counter:'level',delta});
+    level(1);
+    assert.ok(!offered(g,seat,father,'mp'));
+    assert.throws(()=>useMP(g,seat),/already been used/i);
+    level(-1);
+    level(1);
+    g.combatId++;
+    assert.ok(!offered(g,seat,father,'mp'));
+    assert.throws(()=>useMP(g,seat),/Level 1 power has already been used this turn/);
+    assert.throws(()=>act(g,seat,{type:'usePower',key:'card',from:'mp',uid:lower.uid,previousUse:lower.lastPowerVersion}),/current Main Personality/);
+    g.turnNumber++;
+    g.turn=1-g.turn;
+    g.combatId++;
+    assert.ok(offered(g,seat,father,'mp'));
+    useMP(g,seat);
+    assert.equal(g.pendingAttack.type,'physical');
+    assert.equal(g.pendingAttack.uid,lower.uid);
+  }
+});
+test('Gohan the Father respects the timing and usage of Gohan the Champion and cannot borrow an unrelated card',()=>{
+  for(const seat of [0,1]){
+    const g=fatherTable(seat,'cell-164-gohan-the-champion'),p=g.players[seat],father=p.personalities[1];
+    g.turn=seat;
+    assert.ok(!offered(g,seat,father,'mp'));
+    assert.throws(()=>useMP(g,seat),/opponent declared/);
+    g.turn=1-seat;
+    assert.ok(offered(g,seat,father,'mp'));
+    useMP(g,seat);
+    assert.equal(p.zones.hand.length,1);
+    assert.equal(g.combatActor,1-seat);
+    act(g,1-seat,{type:'passAttack'});
+    assert.ok(!offered(g,seat,father,'mp'));
+    const other=fatherTable(seat,'saiyan-160-goku');
+    assert.ok(!offered(other,seat,other.players[seat].personalities[1],'mp'));
+    assert.throws(()=>useMP(other,seat),/no available activated power/);
+  }
+});
+test('Gohan the Father forwards entering powers without spending a declined option or repeating an accepted one',()=>{
+  const g=fatherTable(0,'irwin-toys-ir2-super-saiyan-gohan'),p=g.players[0];
+  const enter=()=>{
+    g.phase='Declare';
+    act(g,0,{type:'phase',combat:true});
+  };
+  enter();
+  assert.match(g.pendingPower.prompt,/draw a card/i);
+  answer(g,'no');
+  assert.equal(p.zones.hand.length,0);
+  enter();
+  answer(g,'yes');
+  assert.equal(p.zones.hand.length,1);
+  enter();
+  assert.ok(!g.pendingPower);
+  assert.equal(p.zones.hand.length,1);
+});
+test('Gohan the Father retains Gohan’s constant hand protection after spending his Level 1 discard waiver',()=>{
+  const champion='scoring-zone-sz3-champion-drill';
+  for(const seat of [0,1]){
+    const g=fatherTable(seat,'majin-buu-161-gohan'),p=g.players[seat],q=g.players[1-seat];
+    p.level=1;
+    const drill=card(champion);
+    p.zones.drills.push(drill);
+    assert.ok(offered(g,seat,drill,'drills'));
+    act(g,seat,{type:'usePower',from:'drills',uid:drill.uid,key:'card',previousUse:0});
+    assert.match(g.pendingPower.prompt,/Gohan/);
+    answer(g,'yes');
+    assert.equal(p.zones.hand.length,2);
+    act(g,seat,{type:'counter',counter:'level',delta:1});
+    assert.equal(p.level,2);
+    q.tokui='Black';
+    play(g,blackBody);
+    assert.equal(p.zones.hand.length,2);
+    defend(g);
+    const another=card(champion);
+    p.zones.drills.push(another);
+    act(g,seat,{type:'usePower',from:'drills',uid:another.uid,key:'card',previousUse:0});
+    assert.match(g.pendingPower.prompt,/Pay the cost/);
+    answer(g,g.pendingPower.options[0].value);
+    assert.equal(p.zones.hand.length,3);
+    g.turnNumber++;
+    g.combatId++;
+    g.combatActor=seat;
+    act(g,seat,{type:'usePower',from:'drills',uid:another.uid,key:'card',previousUse:another.lastPowerVersion});
+    assert.match(g.pendingPower.prompt,/Gohan/);
+    answer(g,'yes');
+    assert.equal(p.zones.hand.length,5);
+  }
+});
+test('Gohan the Father inherits the Level 1 Endurance constant only when his personality powers are active',()=>{
+  const g=fatherTable(0,'babidi-098-gohan-energized'),p=g.players[0];
+  p.mastery=card('shadow-dragon-231-saiyan-tactical-mastery');
+  p.tokui='Saiyan';
+  const named=card('saiyan-026-gohans-physical-attack');
+  assert.equal(enduranceValue(named,p,g,0),3);
+  assert.ok(!offered(g,0,p.personalities[1],'mp'));
+  p.cardEffects={personalityDisabled:g.combatId};
+  assert.equal(enduranceValue(named,p,g,0),0);
+  delete p.cardEffects.personalityDisabled;
+  p.level=3;
+  assert.equal(enduranceValue(named,p,g,0),0);
+});
+test('Saiyan #164 can trigger after an energy hit and advancing into Gohan the Father cannot grant it again',()=>{
+  const g=fatherTable(1,'saiyan-164-gohan'),p=g.players[1];
+  p.level=1;p.anger=4;p.advancement='anger';p.sensei=card('kid-buu-102-goku-sensei');
+  assert.ok(!offered(g,1,p.personalities[0],'mp'));
+  g.combatActor=0;
+  play(g,energy);
+  defend(g);
+  assert.match(g.pendingPower.prompt,/Raise Gohan/);
+  answer(g,'yes');
+  assert.equal(p.level,2);
+  assert.ok(!offered(g,1,p.personalities[1],'mp'));
+  g.combatId++;
+  g.combatActor=0;
+  play(g,energy);
+  defend(g);
+  assert.ok(!g.pendingPower);
 });

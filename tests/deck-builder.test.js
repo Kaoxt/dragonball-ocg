@@ -24,6 +24,7 @@ import * as backerOptions from '../public/decks/backer-options.js';
 import * as gallery from '../public/decks/gallery.js';
 import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, isDeckFormat} from '../public/decks/format.js';
 import {formatError} from '../public/arena-formats.js';
+import {setupBuilderSearch} from '../public/decks/builder-search.js';
 import {deckAvatars} from '../public/decks/avatars.js';
 
 test('Broly as MP unlocks the fourth Legendary Ki Explosion across both deck zones',async()=>{
@@ -85,13 +86,13 @@ async function builder(deck=store.createDeck(),browserDecks=[]){
   cover.append(portrait(deck));
   return cover;
  };
- const context=vm.createContext({...gatefolds,renderGatefoldDetail,renderPersonalityRules,...store,...backerOptions,...eligibility,...personalityIdentity,...gallery,deckFormatLabel,deckAvatars,portrait,portraitCover,catalog,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,gtBackers,document,navigator:{},history:{pushState(){}},
+ const context=vm.createContext({...gatefolds,renderGatefoldDetail,renderPersonalityRules,...store,...backerOptions,...eligibility,...personalityIdentity,...gallery,deckFormatLabel,deckAvatars,setupBuilderSearch,portrait,portraitCover,catalog,cardViewImage,isLandscapeCard,thumbnailLayout,cardTypeLabel,gtBackers,document,navigator:{},history:{pushState(){}},
   window:{addEventListener(){},scrollTo(){}},localStorage:{getItem(){return null;}},
   location:{pathname:'/decks/',search:'?view=builder'},URLSearchParams,structuredClone,
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
   account:{userId:'test-user',version:1,data},assertBuilderFormat,builderCards,builderFormatError,isDeckFormat,
   readDecks:()=>({decks:browserDecks}),setupLibrary(){return {id:null,url:'/decks/?view=library',list:()=>data.decks}},
-  setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),setupDeckImages(){},setupDeckTools(){}});
+  setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),validateFormat(){},setupDeckImages(){},setupDeckTools(){}});
  await vm.runInContext(`(async()=>{${source} await initialize(account,()=>{});})()`,context);
  assert.equal(elements['deck-workspace'].hidden,false);
  const select=(id,value)=>{elements[id].value=value;elements[id].onchange();};

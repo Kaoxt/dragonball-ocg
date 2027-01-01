@@ -77,25 +77,10 @@ body.deck-builder #deck-workspace {
 .deck-builder .deck-title #save-status { font-size: 11px; margin-top: 10px; line-height: 1.5; }
 /* Both layouts use the same deck rows, quantity controls and preview actions. */
 .deck-builder #deck-panel { container-type: inline-size; }
-.deck-builder .deck-display {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding-bottom: 12px; font-size: 16px; font-variant-numeric: tabular-nums;
-}
-.deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid) {
-  min-height: 40px; width: 40px; border-radius: var(--action-radius); border: 1px solid transparent;
-  color: #c4cbd0; background: transparent;
-}
-.deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid):hover { background: #303940; }
-body.deck-builder #deck-workspace #deck-gallery :is(#gallery-grid,#gallery-list)[aria-pressed=true],
-.deck-builder #deck-workspace #deck-panel :is(#builder-list,#builder-grid)[aria-pressed=true] {
+body.deck-builder #deck-workspace #deck-gallery :is(#gallery-grid,#gallery-list)[aria-pressed=true] {
   background: #555b64; border-color: #858b94; color: #fff;
 }
 .deck-builder #deck-workspace :is(details, .deck-section) { padding: 12px 0; }
-.deck-builder #deck-workspace #deck-panel summary, .deck-builder #deck-panel .deck-section h2 {
-  display: block; margin: 0; min-height: 24px; font-size: 15px; font-weight: 600; line-height: 24px;
-}
-.deck-builder #deck-panel :is(summary,h2) span { font: inherit; color: inherit; }
-.deck-builder :is(.deck-groups,.starting-lineup) { margin-top: 10px; }
 .deck-builder .starting-lineup { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
 .deck-builder .deck-category { break-inside: avoid; min-width: 0; }
 .deck-builder .deck-category + .deck-category { margin-top: 12px; }
@@ -144,23 +129,6 @@ body.deck-builder #deck-workspace #deck-gallery :is(#gallery-grid,#gallery-list)
 }
 
 /* The card face opens the preview. Keep edits outside of the artwork. */
-/* Size each group to its cards so that short categories share a row. */
-.deck-builder #deck-panel[data-layout=grid] .deck-groups,
-.deck-builder #deck-panel[data-layout=grid] .category-cards {
-  display: flex; flex-wrap: wrap; align-items: start; gap: 10px;
-}
-.deck-builder #deck-panel[data-layout=grid] .deck-groups .deck-category { flex: 1 1 auto; margin: 0; }
-.deck-builder #deck-panel[data-layout=grid] .category-cards > .deck-row {
-  width: calc((100cqi + 10px) / var(--columns,2) - 10px); flex: none;
-}
-@container (min-width: 314px) { .deck-groups { --columns: 3; } }
-@container (min-width: 422px) { .deck-groups { --columns: 4; } }
-@container (min-width: 530px) { .deck-groups { --columns: 5; } }
-@container (min-width: 638px) { .deck-groups { --columns: 6; } }
-@container (min-width: 746px) { .deck-groups { --columns: 7; } }
-.deck-builder #deck-panel[data-layout=grid] #personalities {
-  grid-template-columns: repeat(auto-fill,minmax(min(100%,96px),1fr)); gap: 10px;
-}
 .deck-builder #deck-panel[data-layout=grid] :is(.category-cards,#personalities) { padding-top: 10px; }
 .deck-builder #deck-panel[data-layout=grid] #starting-extras { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .deck-builder #deck-panel[data-layout=grid] .extra-row { gap: 10px; }
@@ -306,11 +274,6 @@ body.deck-builder #deck-workspace .builder-toolbar .deck-action { padding: 10px 
 .deck-builder .action-menu summary svg { flex: 0 0 18px; }
 .deck-builder .action-menu summary .menu-chevron { display: block; }
 .deck-builder .action-menu[open] summary .menu-chevron { transform: rotate(180deg); }
-.deck-builder #deck-panel > details > summary { position: relative; list-style: none; padding-right: 28px; }
-.deck-builder #deck-panel > details > summary::-webkit-details-marker { display: none; }
-.deck-builder #deck-panel > details > summary::marker { content: ''; }
-.deck-builder #deck-panel > details > summary::after { content: ''; display: block; position: absolute; top: 50%; right: 0; width: 18px; height: 18px; background: url('/assets/icons/chevron-down.svg') center/contain no-repeat; transform: translateY(-50%); }
-.deck-builder #deck-panel > details[open] > summary::after { transform: translateY(-50%) rotate(180deg); }
 .deck-builder .action-menu[open] summary { border-color: #929da6; }
 .deck-builder .action-popover { position: absolute; top: calc(100% + 3px); left: 0; width: 280px; z-index: 40; display: grid; gap: 6px; padding: 14px; background: #20262b; border: 1px solid #65717a; border-radius: 9px; box-shadow: 0 12px 32px #0008; }
 .deck-builder .builder-toolbar .action-popover { left: auto; right: 0; }
@@ -349,7 +312,7 @@ body.deck-builder #cover-dialog #cover-options .cover-choice[aria-pressed=true] 
 .deck-builder .tile-dialog-actions button { min-height: 48px; text-align: left; }
 .deck-builder #tile-actions-dialog { width: min(380px,94vw); }
 @media (max-width: 1200px) { .deck-builder .deck-tiles { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .deck-builder #builder-view { padding-bottom: 64px; }
   .deck-builder #deck-workspace .mobile-tabs { display: flex; position: fixed; z-index: 30; inset: auto 0 0; width: 100%; max-width: none; gap: 0; margin: 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: 0; background: #101113; }
   .deck-builder #deck-workspace .mobile-tabs :is(#cards-tab,#deck-tab) {

@@ -20,7 +20,7 @@ import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=202612
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-crd';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261231-gohan-crd';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';

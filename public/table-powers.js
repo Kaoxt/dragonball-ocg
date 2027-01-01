@@ -1,8 +1,8 @@
 import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=20261228-regional-deck';
-import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20261231-expanded-rules';
+import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20261231-gohan-crd';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20261231-ink';
+import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20261231-gohan-crd';
 import {
   personalityCharacter,
   personalityMetadata,
@@ -66,6 +66,7 @@ export function nonDamageProtection(g, seat, from, to, job) {
   // Discarding down, discard advancement and parity are game rules.
   if (!job.source.id || job.key==='gt-advance') return '';
   if (crescentProtected(g, seat)) return "Hercule's Crescent Punch";
+  if (from==='hand' && to==='discard' && job.owner===1-seat && gohanProtectsHand(g,seat)) return 'Gohan';
   if (from === 'deck' && hasDrill(g, seat, 'kid-buu-071-recoome-s-vogue-drill') &&
       (seat !== job.owner || to === 'discard' && /Personality/.test(data(job.source).type)))
     return "Recoome's Vogue Drill";

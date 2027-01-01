@@ -1,12 +1,12 @@
 import {randomInt} from './arena-shuffle.js?v=20261228-regional-deck';
 import {runEventEffect, returnTrainedCards} from './arena-event-effects.js?v=20261230-arena-reports';
 import {gtRules} from './arena-formats.js?v=20261231-expanded-rules';
-import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20261231-expanded-rules';
-import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20261230-arena-reports';
-import { endsCombat } from './decks/eligibility.js?v=20261231-expanded-rules';
+import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20261231-gohan-crd';
+import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20270101-crd';
+import { endsCombat } from './decks/eligibility.js?v=20270101-crd';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261231-ink';
+import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20261231-gohan-crd';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -46,6 +46,38 @@ export function hasSwordOfTrunks(g,attack,card){
 }
 const state=p=>p.cardEffects||(p.cardEffects={uses:{},modifiers:[]});
 const period=(g,limit)=>limit==='game'?0:limit==='turn'?g.turnNumber:g.combatId??g.turnNumber;
+// Expanded CRD, Shadow Dragons #118. The source remains the physical Level 1
+// card. The active Level 2 is the performer and supplies its own constants.
+const father = 'shadow-dragon-118-gohan-the-father';
+function fatherStack(p) {
+  const first=p.personalities[0];
+  return p.personalities[1]?.id===father && first && personalityMetadata(first).level===1 &&
+    personalityCharacter(first)==='gohan';
+}
+export function inheritedGohan(g,seat) {
+  const p=g.players[seat];
+  if(p.level!==2 || !fatherStack(p) || !faceUp(g,mp(p)) || !faceUp(g,p.personalities[0]) ||
+      personalityPowersDisabled(g,seat))return null;
+  return p.personalities[0];
+}
+function levelOneSpent(g,p,c) {
+  return c.uid===p.personalities[0]?.uid && fatherStack(p) && p.cardEffects?.gohanLevelOneTurn===g.turnNumber;
+}
+// Majin Buu #161 is the first level of the Saiyan Tactical Gohan deck.
+// Protecting the hand is continuous. Waiving one's own discard is optional.
+export function gohanProtectsHand(g,seat) {
+  const player=g.players[seat], actor=controlledPersonality(g,seat);
+  if(!actor || personalityPowersDisabled(g,seat) || !faceUp(g,actor))return false;
+  const power=actor===mp(player) ? inheritedGohan(g,seat)||actor : actor;
+  return power.id==='majin-buu-161-gohan';
+}
+export function canWaiveGohanCost(g,seat,op,proofAvailable=false) {
+  return op.op==='move' && op.cost && op.from==='hand' && op.to==='discard' &&
+    op.target==='self' && !op.filter && !op.optional && (!op.sameType || proofAvailable) &&
+    g.players[seat].cardEffects?.gohanLevelOneTurn!==g.turnNumber && gohanProtectsHand(g,seat);
+}
+const gohanSpentReason='Gohan’s Level 1 power has already been used this turn.';
+const opponentDeclaredReason='Use this power in a Combat your opponent declared.';
 export function crescentProtected(g,seat) {
   return (g.players[seat].cardEffects?.crescentUntil||0)>g.turnNumber;
 }
@@ -257,7 +289,7 @@ function drillUseReason(g,seat,c,program,freeAttack=false) {
     if(lifeCost && g.players[seat].zones.drills.some(d=>d.id==='frieza-072-black-energy-stamina-drill'&&faceUp(g,d)))continue;
     if(!lifeCost && !(op.op==='move' && op.cost && op.target!=='opponent')) continue;
     const protection=nonDamageProtection(g,seat,lifeCost?'deck':op.from,lifeCost?'discard':op.to,job);
-    if(protection)return protection+' prevents paying this cost.';
+    if(protection && !canWaiveGohanCost(g,seat,op))return protection+' prevents paying this cost.';
   }
   return '';
 }
@@ -290,7 +322,12 @@ export function validateCardUse(g,seat,c,zone,{defense=false,attackType='',previ
     require(c.blankTurn !== g.turnNumber, 'This power is disabled for the rest of the turn.');
     const u=p.cardEffects?.uses?.[c.uid],limit=useLimit(g,seat,program,u);
     require(!u||u.period!==period(g,program.limit)||u.count<limit,'This power has already been used '+(limit===1?'once':limit+' times')+' this '+program.limit+'.');
-    if(zone==='mp')require(c.uid===mp(p).uid&&controlledPersonality(g,seat).uid===c.uid,'Use the Personality currently controlling Combat.');
+    if(zone==='mp'){
+      require(!levelOneSpent(g,p,c),gohanSpentReason);
+      require((c.uid===mp(p).uid || c.uid===inheritedGohan(g,seat)?.uid) &&
+        controlledPersonality(g,seat).uid===mp(p).uid,'Use the Personality currently controlling Combat.');
+    }
+    if(program.opponentDeclared)require(g.turn!==seat,opponentDeclaredReason);
     if(zone==='allies') {
       if(controlledPersonality(g,seat).uid!==c.uid) {
         require(!defense,'Only the Ally controlling Combat can use this defensive power.');
@@ -310,12 +347,35 @@ export function markCardUse(g,seat,c,zone) {
   // A change of performer or board later in Combat cannot revoke an extra use.
   if(program.remainCondition)s.uses[c.uid].limit=useLimit(g,seat,program,old?.period===n?old:null);
   s.actedSequence=g.combatSequence;c.lastPowerVersion=g.version+1;
+  if(zone==='mp' && c.uid===p.personalities[0].uid && fatherStack(p)){
+    // Returning to a level can refresh the ordinary per-combat use counter.
+    // This independent turn stamp must survive both leveling and a new Combat.
+    s.gohanLevelOneTurn=g.turnNumber;
+    mp(p).lastPowerVersion=c.lastPowerVersion;
+  }
 }
 function canUsePlanningPower(g,seat,zone) {
   return zone==='noncombat'&&g.turn===seat&&['Planning','Non-Combat'].includes(g.phase);
 }
 export function cardPowerPlan(g,seat,c,zone) {
   if(!c||c.faceDown||!['mp','allies','noncombat','drills','dragonballs','combat'].includes(zone))return null;
+  const player=g.players[seat];
+  const lower=zone==='mp' && c.id===father && c.uid===mp(player).uid && inheritedGohan(g,seat);
+  if(lower){
+    const plan=cardPowerPlan(g,seat,lower,zone), attack=attackPower(lower,zone);
+    let reason=plan.attackReason;
+    if(!reason)try{
+      validateCardUse(g,seat,lower,zone,{preview:true,attackType:attack?.type});
+      if(attack){
+        tableAttackRestrictions(g,seat,lower);
+        const cost=attackStageCost(g,seat,lower,c,attack.type==='energy',true);
+        if(!attackStagePayers(player,lower,c,cost).length)reason='Not enough power stages to pay this cost.';
+      }
+    }catch(error){reason=error.message;}
+    const actions=attack?[{key:'card',label:attack.label}]:plan.actions;
+    return {...plan,attackReason:reason,actions:actions.map(a=>({...a,reason:reason||a.reason,
+      label:'Level 1 · '+a.label,previousUse:c.lastPowerVersion||0}))};
+  }
   const program=compileCard(c),actions=[];
   const active=program.immediate.some(op=>op.op!=='require')&&zone!=='dragonballs';
   let reason='';
@@ -326,6 +386,8 @@ export function cardPowerPlan(g,seat,c,zone) {
   else if(g.phase!=='Combat'||(g.combatActor??g.turn)!==seat)reason='Use during your Attack Phase.';
   else if((zone==='mp'||zone==='allies')&&personalityPowersDisabled(g,seat))reason=disabledPersonalityReason;
   const u=g.players[seat].cardEffects?.uses?.[c.uid];
+  if(!reason&&zone==='mp'&&levelOneSpent(g,player,c))reason=gohanSpentReason;
+  if(!reason&&program.opponentDeclared&&g.turn===seat)reason=opponentDeclaredReason;
   if(!reason)reason=combatRestriction(g,seat,c);
   if(zone==='combat'){
     if(program.followUp && nextBlockAttack(g,seat)?.uid===c.uid)return {actions:[],repeats:1,followUp:true,attackReason:reason};
@@ -337,7 +399,7 @@ export function cardPowerPlan(g,seat,c,zone) {
   if(!reason)reason=drillUseReason(g,seat,c,program)||setupCostReason(g,seat,setupUseCost(g,seat,c,zone));
   if(!reason&&program.immediate.some(op=>op.cost&&op.from==='table'&&targetsForMove(g,{owner:seat,source:c},op).length<op.amount))
     reason='No eligible Setup or Drill to pay the cost.';
-  if(!reason&&program.immediate.some(op=>op.cost&&op.from==='hand'&&g.players[seat].zones.hand.length<op.amount))
+  if(!reason&&program.immediate.some(op=>op.cost&&op.from==='hand'&&g.players[seat].zones.hand.length<op.amount&&!canWaiveGohanCost(g,seat,op)))
     reason='Not enough cards in hand to pay this cost.';
   if(!reason&&c.id===guardianDrill&&!g.players[seat].zones.hand.some(card=>['noncombat','drills'].includes(searchPlayZone(g,seat,card))))
     reason='No eligible Setup or Drill in hand.';
@@ -357,8 +419,10 @@ export function cardPowerPlan(g,seat,c,zone) {
   return {actions,exceptions,attackReason:reason,note:unsupported?'Supported effects resolve automatically. Printed exceptions are shown for table resolution.':zone==='dragonballs'?'Powers resolve when played or captured. Continuous powers apply while controlled.':'Effects and target choices resolve automatically.'};
 }
 export function activateCardPower(g,seat,a) {
-  const c=find(g,seat,a.from,a.uid);require(c,'Choose a card you control.');
-  require(a.previousUse===(c.lastPowerVersion||0),'This activation has already been processed.');
+  const shown=find(g,seat,a.from,a.uid);require(shown,'Choose a card you control.');
+  if(a.from==='mp')require(shown===mp(g.players[seat]),'Use the current Main Personality.');
+  require(a.previousUse===(shown.lastPowerVersion||0),'This activation has already been processed.');
+  const c=(a.from==='mp'&&inheritedGohan(g,seat))||shown;
   if(a.key==='control'){takeAllyControl(g,seat,c);return;}
   if(a.key==='endBallCombat') {
     const action=cardPowerPlan(g,seat,c,a.from)?.actions.find(x=>x.key===a.key);require(action&&!action.reason,action?.reason||'This power is not available.');
@@ -397,6 +461,16 @@ export function queueCardEffects(g,owner,c,zone,phase='immediate',context={}) {
     else if(g.pendingAttack?.pureDefense)ops.splice(0,ops.length,...ops.filter(declarationCost));
   }
   if(context.optional&&!ops.length)return;
+  if(phase==='entry' && zone==='mp' && c===g.players[owner].personalities[0] && fatherStack(g.players[owner])){
+    if(!ops.length || levelOneSpent(g,g.players[owner],c))return;
+    // Declining an optional entering power does not spend it.
+    if(c===inheritedGohan(g,owner) && ops[0].op!=='optional'){
+      const entry=ops.splice(0);
+      ops.push({op:'optional',text:'Use the Level 1 power of '+cardName(c)+'?',ops:entry});
+    }
+    if(ops[0].op==='optional')ops[0].gohanLevelOne=true;
+    else state(g.players[owner]).gohanLevelOneTurn=g.turnNumber;
+  }
   if(context.optional)ops.unshift(...structuredClone(program.immediate.filter(x=>x.op==='require')));
   if(context.cleanup)ops.push({op:'cleanup'});
   if(context.optional){const chosen=ops.splice(0);ops.push({op:'optional',setupUse:zone==='noncombat',text:'Use '+cardName(c)+' now?',ops:chosen});}
@@ -430,7 +504,7 @@ export function sphereChoice(g, owner, card, declaration) {
   // Countering an Event cannot spend the original Event's last payment.
   if (declaration.owner===seat) {
     const event=player.zones.hand.find(c=>c.uid===declaration.uid);
-    if (compileCard(event).immediate.some(op=>op.cost && op.from==='hand' && player.zones.hand.length-2<op.amount))
+    if (compileCard(event).immediate.some(op=>op.cost && op.from==='hand' && player.zones.hand.length-2<op.amount && !canWaiveGohanCost(g,seat,op)))
       return false;
   }
   const counters=[];
@@ -576,6 +650,24 @@ function performMove(g,job,op,key) {
   }
   let candidates=targetsForMove(g,job,op),selected;if(op.amount===0)return true;
   if(op.bottomChoices)candidates=candidates.slice(0,op.bottomChoices);
+  if(canWaiveGohanCost(g,job.owner,op,candidates.length>0)){
+    const choices=[{value:'yes',label:'Use Gohan’s Level 1 power'}];
+    if(candidates.length>=op.amount)choices.push({value:'no',label:'Discard normally'});
+    const answer=choose(g,job,key+'Gohan','Use Gohan to skip this hand discard?',choices);
+    if(answer===null)return false;
+    if(answer[0]==='yes'){
+      if(op.sameType){
+        const proof=pick(g,job,key+'Proof','Reveal the card that sets your search type.',candidates.map(x=>x.c));
+        if(proof===null)return false;
+        job.paidCardType=cardData(proof[0]).type;
+        event(g,job).revealed=cardOptions(proof)[0].card;
+        note(g,job,'Revealed '+cardName(proof[0])+' for the search.');
+      }
+      state(g.players[job.owner]).gohanLevelOneTurn=g.turnNumber;
+      note(g,job,'Gohan waived the hand discard.');
+      return true;
+    }
+  }
   if(op.cost)require(candidates.length>=op.amount,'Not enough cards to pay this cost.');
   if(op.random){const pool=[...candidates];selected=[];while(pool.length&&selected.length<op.amount)selected.push(pool.splice(randomInt(pool.length),1)[0]);}
   else if(op.choose) {
@@ -879,7 +971,7 @@ export function runCardEffectJob(g,job) {
         if((actor===mp(p)?p.stages:actor.stages)<-payment.amount){job.pc++;continue;}
       }
       if(op.minimumDiscard&&p.zones.discard.length<op.minimumDiscard||
-          payment?.op==='move'&&payment.cost&&targetsForMove(g,job,payment).length<payment.amount||
+          payment?.op==='move'&&payment.cost&&targetsForMove(g,job,payment).length<payment.amount&&!canWaiveGohanCost(g,job.owner,payment)||
           op.requiresPermanent&&!targetsForMove(g,job,op.ops[0]).length){job.pc++;continue;}
       const cost=op.setupUse?setupUseCost(g,job.owner,job.source,job.source.zone):0;
       if(!setupCostReason(g,job.owner,cost)){
@@ -888,6 +980,8 @@ export function runCardEffectJob(g,job) {
           : {value:'yes',label:'Use effect'};
         const r=choose(g,job,key,op.text,[use,{value:'no',label:'Skip'}]);if(r===null)return false;
         if(r[0]==='yes'){
+          if(op.gohanLevelOne)state(p).gohanLevelOneTurn=g.turnNumber;
+          if(op.afterEnergy)state(p).uses[job.source.uid]={period:period(g,'combat'),count:1};
           paySetupCost(g,job,cost);
           job.ops.splice(job.pc+1,0,...op.ops);
         }
@@ -1242,6 +1336,17 @@ export function afterCardAttack(g,attack,blocked) {
   const seat=attack.owner,c=find(g,seat,attack.zone,attack.uid)||{id:attack.cardId,uid:attack.uid};
   if(!blocked){queuePassiveTriggers(g,seat,'afterHit',attack);if((attack.resolution?.stages||0)+(attack.resolution?.dealt||0)>0)queuePassiveTriggers(g,1-seat,'afterDamaged',attack);}
   else queuePassiveTriggers(g,1-seat,'afterBlock',attack);
+  if(!blocked && attack.type==='energy'){
+    const target=1-seat,p=g.players[target],actor=controlledPersonality(g,target);
+    const power=(actor===mp(p) && inheritedGohan(g,target)) || actor;
+    if(power?.id==='saiyan-164-gohan' && attack.resolution?.targetUid===actor.uid &&
+        faceUp(g,power) && !personalityPowersDisabled(g,target) && p.advancement!=='discard' &&
+        p.cardEffects?.uses?.[power.uid]?.period!==period(g,'combat') && !levelOneSpent(g,p,power)){
+      enqueuePower(g,{kind:'cardEffect',key:'card-effect',owner:target,source:source(power,actor===mp(p)?'mp':'allies'),
+        trigger:'afterHit',context:{},ops:[{op:'optional',afterEnergy:true,gohanLevelOne:power===p.personalities[0] && fatherStack(p),
+          text:'Raise Gohan’s anger by 1 after this energy attack?',ops:[{op:'anger',amount:1}]}]});
+    }
+  }
   const ops=blocked||attack.hitAsSecondary?[]:hitEffects(c,attack);
   if(!blocked&&attack.pureDefense)ops.unshift(...structuredClone(compileCard(c).immediate.filter(op=>
     !declarationCost(op)&&(!attack.empowered||op.index<attack.empowerIndex))));
@@ -1373,7 +1478,7 @@ export function cardPhaseTriggers(g,previous) {
       if(faceUp(g,c)&&(seat===g.turn||compileCard(c).entryPlayers!=='attacker'))
         queueCardEffects(g,seat,c,'location','entry');
     }
-    for(const [zone,cards] of [['mp',[mp(p)]],['noncombat',p.zones.noncombat],['drills',p.zones.drills],['dragonballs',p.zones.dragonballs]])for(const c of cards.filter(c=>c&&!c.faceDown)) {
+    for(const [zone,cards] of [['mp',[mp(p),inheritedGohan(g,seat)]],['noncombat',p.zones.noncombat],['drills',p.zones.drills],['dragonballs',p.zones.dragonballs]])for(const c of cards.filter(c=>c&&!c.faceDown)) {
       if(!faceUp(g,c)||zone==='dragonballs'&&c.ballPowerActive===false)continue;
       const program=compileCard(c);if(which==='turnStart'&&program.ownTurn&&seat!==g.turn)continue;
       if(program[which].length){

@@ -73,6 +73,28 @@ for(const width of [320,390,768,1280])test(`set banners and global search at ${w
  expect(errors).toEqual([]);
 });
 
+for(const width of [390,1280])test(`Cards and Decks share the full Filters background at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+ await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
+ const background=selector=>page.locator(selector).evaluate(button=>{
+  const face=getComputedStyle(button,'::before'),dots=getComputedStyle(button,'::after');
+  // A generic summary chevron used to limit the texture to 18px in one corner.
+  return {gradient:face.backgroundImage,border:face.borderColor,shadow:face.boxShadow,angle:face.transform,
+   pattern:dots.backgroundImage,mask:dots.maskImage,
+   fullSize:parseFloat(dots.width)>button.clientWidth*.8&&parseFloat(dots.height)>button.clientHeight*.8};
+ });
+ await page.goto('/decks/?view=public');
+ const expected=await background('#directory-toggle');
+ expect(expected.fullSize).toBe(true);
+ expect(expected.pattern).toContain('radial-gradient');
+ await page.goto('/cards/');
+ expect(await background('#filter-toggle')).toEqual(expected);
+ await page.locator('#filter-toggle').click();
+ await expect(page.locator('#filters')).toBeVisible();
+ expect(await background('#filter-toggle')).toEqual(expected);
+});
+
 test('set links and global search remain available before JavaScript loads',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});
  const page=await context.newPage();

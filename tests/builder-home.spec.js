@@ -19,6 +19,51 @@ async function signedIn(page, decks=[]){
  return state;
 }
 
+test('builder filters, sorts and edits exact search results while keeping the destination',async({page})=>{
+ await signedIn(page,[createDeck('expanded')]);
+ await page.route('**/assets/cards/**',route=>route.fulfill({path:'public/apple-touch-icon.png'}));
+ await page.setViewportSize({width:800,height:1100});
+ await page.goto('/decks/?view=builder');
+ await page.locator('#cards-tab').click();
+ const panel=page.locator('#browse-panel');
+ const filter=panel.locator('#filter-toggle');
+ await expect(panel.locator('#search-filters')).toBeHidden();
+ await filter.click();
+ await panel.locator('#destination').selectOption('cards');
+ await panel.locator('#set').selectOption('Saiyan Saga');
+ await panel.locator('#style').selectOption('Orange');
+ await panel.locator('#type').selectOption('Drill');
+ await expect(panel.locator('.rarity-option svg')).toHaveCount(7);
+ await panel.locator('[value="Uncommon"]').click();
+ await expect(panel.locator('#results')).toHaveText('7 cards');
+ await expect(panel.locator('.card-art').first()).toHaveAttribute('aria-label',/Orange Lifting Drill/);
+ await panel.locator('#search-order').click();
+ await expect(panel.locator('.card-art').first()).toHaveAttribute('aria-label',/Orange Joint Restraint Drill/);
+ await filter.click();
+ await panel.getByRole('button',{name:'Remove Uncommon filter'}).click();
+ await expect(panel.locator('#results')).toHaveText('8 cards');
+ await panel.locator('#search-list').click();
+ await expect(panel.locator('.browse-card h2').first()).toHaveText('Orange Focusing Drill');
+ await panel.locator('#query').fill('#126');
+ await expect(panel.locator('.add-card')).toHaveCount(1);
+ await panel.locator('.add-card').click();
+ await expect(panel.locator('.remove-card')).toHaveText('1 in deck');
+ await panel.locator('.remove-card').click();
+ await expect(panel.locator('.remove-card')).toHaveText('0 in deck');
+ await expect(panel.locator('.remove-card')).toBeDisabled();
+ await panel.locator('#clear-search-filters').click();
+ await expect(panel.locator('#destination')).toHaveValue('cards');
+ await expect(panel.locator('#query')).toHaveValue('');
+ await expect(panel.locator('#applied-filters')).toBeHidden();
+ await panel.locator('#search-grid').click();
+ await expect(panel.locator('#card-grid')).toHaveAttribute('data-layout','grid');
+ for(const width of [320,390,800,1101,1440]){
+  await page.setViewportSize({width,height:900});
+  await expect(panel).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+});
+
 test('deck name and dropdowns show one red focus edge inside the field',async({page})=>{
  await page.route('**/assets/cards/**',route=>route.fulfill({path:'public/apple-touch-icon.png'}));
  await signedIn(page,[{...createDeck(),name:'Saiyan Goku Deck'}]);
@@ -47,6 +92,7 @@ test('deck name and dropdowns show one red focus edge inside the field',async({p
   await page.setViewportSize({width,height:900});
   await checkEdge(name,()=>name.click());
  }
+ await page.locator('#filter-toggle').click();
  for(const id of ['set','style','type','destination']){
   const dropdown=page.locator('#filters #'+id);
   await checkEdge(dropdown,()=>dropdown.focus());

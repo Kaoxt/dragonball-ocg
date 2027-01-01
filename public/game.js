@@ -1,16 +1,16 @@
 import {deckCopyLimit} from './decks/expanded-rules.js?v=20270101-crd';
 import {randomInt, shuffleLifeDeck} from './arena-shuffle.js?v=20261228-regional-deck';
 import {formats,gtRules,validateFormat} from './arena-formats.js?v=20270101-crd';
-import {availableCards, cardCostReason, combatDefense} from './arena-availability.js?v=20261230-arena-reports';
+import {availableCards, cardCostReason, combatDefense} from './arena-availability.js?v=20261231-gohan-crd';
 import {passiveDefense, consumePassiveDefense} from './arena-passive-defense.js?v=20261230-arena-reports';
 import {alignmentOptions, deckAlignment, prepareStartingPersonality, firstPlayerRule, publicFirstPlayer} from './arena-setup-rules.js?v=20261231-expanded-rules';
 import {arenaAvatar} from './arena-identity.js';
 import {validPortraitId} from './arena-portraits.js?v=20261228-avatars';
-import {cardRules,compileCard,arenaCatalog} from './card-rules.js?v=20261231-expanded-rules';
-import {nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20261231-ink';
-import {replaceField, personalityPur, activateTablePower, powerPlan, choose, cardOptions, takePowerChoice, resolvePowerChoice, publicPowerChoice, drainPowers, activeMastery, activeSensei, discardDestination, discardDrillsOnLevelChange, protectedDrills, beginGamePowers, phasePowerTriggers, endTurnPowers, prepareAttackPowers, afterAttackPowers, afterDefensePowers, recordBanishedDamage, controlledPersonality, tableAttackRestrictions, advanceAttackPhase, afterRejuvenation, advanceWithDiscard, canAdvanceWithDiscard, validateTablePlay, moveEffectOptions, afterManualMovement, enqueuePower, moveForPower, note} from './table-powers.js?v=20261231-ink';
+import {cardRules,compileCard,arenaCatalog} from './card-rules.js?v=20261231-gohan-crd';
+import {inheritedGohan,nextBlockAttack,attackPhasePlacement,canPlaceInAttackPhase,useAttackPhasePlacement,cardPowerPlan,activateCardPower,validateCardUse,validateCardPlacement,markCardUse,queueCardEffects,queueWestKaiDefense,sphereChoice,dragonBallPlayed,cardPhaseTriggers,cardEndTurnPowers, cardHandLimit,queuePassiveTriggers,revealedHand,afterDefenderDraw,checkAttachments} from './card-effects.js?v=20261231-gohan-crd';
+import {replaceField, personalityPur, activateTablePower, powerPlan, choose, cardOptions, takePowerChoice, resolvePowerChoice, publicPowerChoice, drainPowers, activeMastery, activeSensei, discardDestination, discardDrillsOnLevelChange, protectedDrills, beginGamePowers, phasePowerTriggers, endTurnPowers, prepareAttackPowers, afterAttackPowers, afterDefensePowers, recordBanishedDamage, controlledPersonality, tableAttackRestrictions, advanceAttackPhase, afterRejuvenation, advanceWithDiscard, canAdvanceWithDiscard, validateTablePlay, moveEffectOptions, afterManualMovement, enqueuePower, moveForPower, note} from './table-powers.js?v=20261231-gohan-crd';
 import { attackPower, cardPlayPlan, combatCardName, combatCardsIn } from './card-play.js?v=20270101-crd';
-import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261230-arena-reports';
+import { mainPowerRating, attackDamage, damageLabel, damageTraits, canUseEndurance, enduranceValue, retainsEnduranceCard, isDragonBall, sameDragonBall } from './attack-damage.js?v=20261231-gohan-crd';
 import {gtBackers} from './cards/gt-backers.js';
 import { assertDeckEligible, assertPersonalityCharacters, requiresFusion } from './decks/eligibility.js?v=20270101-crd';
 import { powerChart } from './personality-power.js';
@@ -381,6 +381,7 @@ function declareAttack(g, seat, action, from, card, power, say, skipReaction=fal
   if (!skipReaction && interruptEvent(g,seat,card,from,'attack')) return;
   markCardUse(g,seat,card,from);
   const zone = useCombatCard(g, seat, card, from, {kind:'attack', label:power.label, detail:power.damage});
+  if(from==='mp' && card===inheritedGohan(g,seat))g.players[seat].personalities[1].lastCombatUse=card.lastCombatUse;
   g.pendingAttack = {effectId:crypto.randomUUID(),version:g.version+1, owner:seat, uid:card.uid, cardId:card.id, zone, from, name:card.name, ...power};
   if (compileCard(card).masked && from==='hand') {
     // Masked attacks reveal their identity and resolve their secondary
@@ -800,7 +801,18 @@ function applyAction(g, seat, a) {
       case 'power': check(Number.isSafeInteger(a.value) && a.value >= 0 && a.value <= 999999999, 'Enter a whole power rating from 0 to 999,999,999.'); p.power = a.value; say(`set power to ${a.value.toLocaleString()} (manual).`); break;
       case 'position': { check(!['mp','mastery','sensei'].includes(a.from), 'Main Personality, Mastery and Sensei stay in their starting areas.'); check(PUBLIC.includes(a.from), 'Choose a card on the table.'); const c = p.zones[a.from].find(c=>c.uid===a.uid); check(c && c.uid === a.uid, 'Card not found.'); check(validPosition(a.position), 'Invalid table position.'); c.position = {x:a.position.x,y:a.position.y}; break; }
       case 'useMastery': activateTablePower(g,seat,{...a,from:'mastery'}); break;
-      case 'usePower': if(['mastery','sensei'].includes(a.from))activateTablePower(g,seat,a);else activateCardPower(g,seat,a); break;
+      case 'usePower': {
+        if(['mastery','sensei'].includes(a.from)){activateTablePower(g,seat,a);break;}
+        const lower=a.from==='mp' && inheritedGohan(g,seat);
+        const attack=lower && attackPower(lower,'mp');
+        if(attack){
+          const current=p.personalities[p.level-1];
+          check(a.uid===current.uid && a.key==='card' && a.previousUse===(current.lastPowerVersion||0),
+            'Choose the current Main Personality power.');
+          declareAttack(g,seat,{previousUse:lower.lastCombatUse||0},'mp',lower,attack,say);
+        }else activateCardPower(g,seat,a);
+        break;
+      }
       case 'powerChoice': {
         if (g.pendingPower?.job.key === 'draw-order') finishOrder(g,seat,a);
         else if (g.pendingPower?.job.key === 'energy-sphere') answerSphere(g,seat,a);
@@ -855,10 +867,14 @@ function applyAction(g, seat, a) {
       case 'powerUp': powerUpStep(g,seat,say); break;
       case 'respond': answerAttack(g, seat, a, say); break;
       case 'attack': {
-        const card = combatCardsIn(p, a.from).find(c => c.uid === a.uid);
+        const shown = combatCardsIn(p, a.from).find(c => c.uid === a.uid);
+        const card = (shown && a.from==='mp' && inheritedGohan(g,seat)) || shown;
         const power = attackPower(card, a.from);
         check(power, 'Choose an attack printed on your card.');
-        declareAttack(g, seat, a, a.from, card, power, say);
+        if(card!==shown){
+          check((a.previousUse??0)===(shown.lastCombatUse||0),'This use of the card was already processed.');
+          declareAttack(g,seat,{previousUse:card.lastCombatUse||0},a.from,card,power,say);
+        }else declareAttack(g,seat,a,a.from,card,power,say);
         break;
       }
       case 'play': case 'resolve': {
@@ -1047,13 +1063,13 @@ function attackPreviews(g, seat, available) {
   if (g.phase !== 'Combat' || g.pendingAttack || g.pendingPower) return previews;
   for (const key of available) {
     const [from, uid] = key.split(':');
-    const card = combatCardsIn(g.players[seat], from).find(c => c.uid === uid);
+    const card = (from==='mp' && inheritedGohan(g,seat)) || combatCardsIn(g.players[seat], from).find(c => c.uid === uid);
     const power = attackPower(card, from);
     if (!power) continue;
     let label = 'Damage depends on card effects';
     try {
       const copy = forecastBoard(g, seat);
-      const source = combatCardsIn(copy.players[seat], from).find(c => c.uid === uid);
+      const source = (from==='mp' && inheritedGohan(copy,seat)) || combatCardsIn(copy.players[seat], from).find(c => c.uid === uid);
       declareAttack(copy, seat, {previousUse:source.lastCombatUse || 0}, from, source, power, () => {}, true);
       // Show the current damage bonus without searching or choosing targets in the preview.
       if (copy.pendingPower?.key === 'swordplay')
