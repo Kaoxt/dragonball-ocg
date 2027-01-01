@@ -44,7 +44,7 @@ async function syncDecks(){
  syncBusy=true;syncDirty=false;$('save-status').textContent='Saving to account…';
  renderSharing();
  let succeeded=false,retry=true;
- try{const response=await (window.DragonNetwork?.fetch || fetch)('/api/decks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:syncUser,version:syncVersion,data,listPublic:true})});const result=await response.json();if(response.status===401){lockBuilder();return;}if(!response.ok){retry=response.status>=500;if([400,401,409,413].includes(response.status))syncBlocked=true;throw Error(result.error||'Unable to sync decks.');}syncVersion=result.version;shares=result.shares||{};topics=result.topics||{};succeeded=true;renderSharing();$('save-status').textContent=syncDirty?'Saving to account…':'Saved to your account';}
+ try{const response=await (window.DragonNetwork?.fetch || fetch)('/api/decks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:syncUser,version:syncVersion,data,listPublic:true})});const result=await response.json();if(response.status===401){lockBuilder();return;}if(!response.ok){retry=response.status>=500;if([400,401,409,413].includes(response.status))syncBlocked=true;throw Error(result.error||'Unable to sync decks.');}syncVersion=result.version;shares=result.shares||{};topics=result.topics||{};succeeded=true;renderSharing();$('save-status').textContent=syncDirty?'Saving to account…':'Saved';}
  catch(e){syncDirty=true;$('save-status').textContent=e.message+' Your edits remain here; export a backup.';message(e.message+' Your edits remain here; open Builder to export a backup.');}
  finally{syncBusy=false;renderSharing();if(syncDirty&&!syncBlocked&&retry)syncTimer=setTimeout(syncDecks,succeeded?0:5000);}
 }
@@ -113,7 +113,6 @@ function showView(view,updateURL=true){
   return;
  }
  closeMenus();
- $('back-to-decks').hidden=view!=='builder';
  $('deck-gallery').hidden=view!=='library';$('builder-view').hidden=view!=='builder';
  for(const name of ['public','library','builder'])$(name+'-tab').setAttribute('aria-current',name===view?'page':'false');
  document.title=(view==='library'?'My Decks':deck.name||'Untitled deck')+' | Dragon Ball OCG';
@@ -515,14 +514,13 @@ for(const view of ['cards','deck'])$(view+'-tab').onclick=()=>{
  for(const v of ['cards','deck'])$(v+'-tab').setAttribute('aria-pressed',String(v===view));
  if(window.matchMedia?.('(max-width: 1100px)').matches)window.scrollTo(0,0);
 };
-function backToLibrary(){
+$('library-tab').onclick=e=>{
+ e.preventDefault();
  // Leave through the same workspace so a pending autosave keeps its draft.
  if(syncDirty&&!syncBusy&&!syncBlocked){clearTimeout(syncTimer);void syncDecks();}
  showView('library');
  $('gallery-title').focus({preventScroll:true});
-}
-$('back-to-decks').onclick=backToLibrary;
-$('library-tab').onclick=e=>{e.preventDefault();backToLibrary();};
+};
 $('builder-tab').onclick=e=>{e.preventDefault();showView('builder');};
 $('empty-new-deck').onclick=()=>$('new-deck').click();
 $('gallery-import').onclick=()=>$('import-deck-image').click();

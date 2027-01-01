@@ -568,14 +568,10 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
    padding:0;margin:0;border:0;background:none;box-shadow:none;
  }
  .arena-table-page .mat-controls :is(#turn-bar,#setup-bar)[hidden] {display:none}
- .mat-controls #setup-bar>:last-child {margin-inline-start:auto}
- .mat-controls .turn-status,.mat-controls #setup-bar :is(span,label) {
-   max-width:32%;padding:4px 8px;border-radius:6px;
-   background:#121317e8;color:#fff;font:600 12px/1.25 var(--font-ui,sans-serif);
- }
- .mat-controls #setup-bar select {width:100%;margin:3px 0 0;min-height:32px;padding:3px}
  .mat-controls .turn-status {
-   background:transparent;padding:0;display:grid;gap:2px;justify-items:center;
+   max-width:32%;display:grid;gap:2px;justify-items:center;
+   background:transparent;padding:0;border-radius:6px;
+   color:#fff;font:600 12px/1.25 var(--font-ui,sans-serif);
  }
  .mat-controls .turn-status:has(.phase-strip:not([hidden])) {
    width:clamp(136px,20.5cqw,224px);max-width:40%;
@@ -1228,13 +1224,55 @@ body.arena-table-page #hand-attack-picker .turn-confirm-actions button {min-widt
 
 /* Arena format and private draw order. */
 .arena-table-page .lobby-deck-picker #format-description {font-size:12px;line-height:1.4;margin:5px 0 14px;text-wrap:pretty}
-.arena-table-page .mat-controls #setup-bar:has(label) {
-  display:grid;grid-template-columns:minmax(0,min(34%,148px)) 1fr;gap:3px
+/* Leave the center of the mat clear for the logo. */
+.arena-table-page .mat-controls #setup-bar {
+  display:grid;grid-template-columns:36% 36%;justify-content:space-between;
 }
-.mat-controls #setup-bar:has(label) :is(.setup-format,label) {grid-column:1;max-width:100%;display:block}
-.mat-controls #setup-bar:has(label) button {grid-column:2;grid-row:1/4;justify-self:end;max-width:53%;white-space:normal}
-.mat-controls #setup-bar:has(label) select {display:block;font-size:12px;min-height:36px}
-.mat-controls #setup-bar .setup-format {width:max-content}
+#setup-bar>:last-child {grid-column:2;justify-self:end}
+#setup-bar .arena-command {white-space:normal}
+#setup-bar .setup-options:empty {display:none}
+#setup-bar :is(.setup-options,[role=status]) {
+  width:fit-content;max-width:100%;padding:7px 10px;
+  background:var(--panel-stripes) #0b0c0f;border:1px solid #ffffff30;
+  border-left:3px solid var(--news-red);border-radius:3px;
+  color:white;font:600 12px/1.3 var(--font-ui),sans-serif;
+}
+#setup-bar .setup-options {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:6px}
+#setup-bar .setup-format {
+  white-space:nowrap;font:600 19px/1 var(--arena-title-family);text-transform:uppercase;
+}
+#setup-bar .setup-format:has(+label) {grid-column:1/-1;border-bottom:1px solid #ffffff30;padding-bottom:5px}
+#setup-bar label {
+  display:block;margin:0;color:#c1c6cf;font:700 10px/1.2 var(--font-ui),sans-serif;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+#setup-bar select {
+  display:block;width:116px;max-width:100%;margin:3px 0 0;min-height:44px;padding:0 19px 0 6px;
+  color:white;border:1px solid #4e555f;border-radius:4px;cursor:pointer;
+  font:500 clamp(11px,3.6cqw,13px)/1.2 var(--font-ui),sans-serif;text-transform:none;letter-spacing:0;
+  appearance:none;background:#1b1e24 url('/assets/icons/chevron-down.svg') right 3px center/16px no-repeat;
+}
+#setup-bar select:hover {border-color:#969ca6}
+@media (forced-colors:active) {
+  #setup-bar select {appearance:auto;background-image:none;padding-right:0}
+}
+@container (width < 310px) {
+  #setup-bar .setup-options {padding-inline:4px}
+  #setup-bar select {padding-inline:4px 17px;background-position:right 1px center}
+}
+@container (width >= 680px) {
+  #setup-bar .setup-options:has(label+label) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  #setup-bar .setup-options:not(:has(label+label)) {display:flex;align-items:center;gap:12px;padding:7px 10px}
+  #setup-bar .setup-format {font-size:22px}
+  #setup-bar .setup-format:has(+label:last-child) {border:0;border-right:1px solid #ffffff30;padding:6px 12px 6px 0}
+}
+/* Reserve just the space the setup controls need beside the center emblem. */
+#board:has(#setup-bar label) .free-table {
+  min-height:max(var(--arena-field-min-height,2px),calc(var(--setup-clearance,58px) - var(--emblem-height) * .47));
+}
+@container (width < 680px) {
+  #board:has(#setup-bar label+label) {--setup-clearance:88px}
+}
 #power-response.draw-order-panel {
   position:fixed;z-index:50;inset:0;margin:auto;width:min(840px,94vw);height:max-content;
   max-height:94dvh;overflow:auto;overscroll-behavior:contain;

@@ -1,8 +1,9 @@
 import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=20261228-regional-deck';
+import {gtRules} from './arena-formats.js?v=20270101-crd';
 import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20261231-gohan-crd';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20261231-gohan-crd';
+import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20270101-cell-prepare';
 import {
   personalityCharacter,
   personalityMetadata,
@@ -560,6 +561,8 @@ export function publicPowerChoice(g, seat) {
     sourceName: q.seat!==seat && q.job.source.zone==='deck' ? 'Life Deck' :
       q.seat!==seat && q.job.source.zone==='senseiDeck' ? 'Sensei Deck' : name(q.job.source),
     sourceType: q.job.source.zone,
+    ...(g.phase==='Combat' && (g.defenderDraw!==undefined || q.job.key==='draw-order' ||
+      q.job.trigger==='entry' || q.job.confirm) ? {preparing:true} : {}),
     manual:!!q.manual,
     ...(q.ruling ? {ruling:true} : {}),
     canDraw: !!q.job.confirm && q.job.key !== 'saiyan-cell' && q.seat === seat,
@@ -571,6 +574,8 @@ export function publicPowerChoice(g, seat) {
       distinctNames: q.distinctNames,
       ...(q.shuffle ? {shuffle:true} : {}),
       ...(q.job.key==='draw-order'?{drawOrder:true}:{}),
+      ...(q.job.key==='draw-order' && !q.job.defender && q.options.length>3 &&
+        has(g,seat,'cell-130-saiyan-style-mastery') && !crescentProtected(g,seat) ? {setupSaiyan:true} : {}),
       ...(q.ordered?{ordered:true}:{})
     } : {
       prompt: 'Waiting for ' + g.players[q.seat].name + (q.job.key==='draw-order' ? ' to arrange their draw.' : ' to resolve this power.')
@@ -1487,12 +1492,16 @@ export function recordBanishedDamage(g, attack, count) {
 }
 export function queueEntryMastery(g, seat) {
   const entry = tablePowerRegistry[activeMastery(g, seat)]?.actions.find(a => a.when === 'entry');
+  const defending = seat !== g.turn;
+  const timing = defending && gtRules(g.format) ? 'Before looking at your top six cards, discard' :
+    defending ? 'Before your defender draw, discard' : 'As the attacker, discard';
   if (entry && !(crescentCosts.has(entry.key) && crescentProtected(g, seat))) enqueuePower(g, {
     key: entry.key,
     owner: seat,
     source: source(g, seat),
     limit: entry.limit,
     confirm: true,
+    ...(entry.key==='saiyan-cell' ? {prompt:timing+' the top card of your Life Deck. Draw 2 cards if it is Saiyan Style, otherwise draw 1.'} : {}),
     optional: ['namekian-trunks', 'red-cell', 'freestyle-buu'].includes(entry.key)
   });
 }

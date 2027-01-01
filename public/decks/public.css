@@ -111,7 +111,7 @@ html:root body .forum-shell .forum-breadcrumbs a,html:root body .forum-shell .fo
 .pd-art {display:block;overflow:hidden;position:absolute;left:-14%;bottom:-1%;width:128%;height:105%;
   mask:url('/arena/portrait-paint.svg') center/100% 100% no-repeat,radial-gradient(ellipse 43% 55% at 50% 46%,#000 98%,transparent 100%)}
 html body .pd-face .pd-art img {display:block;position:absolute;width:85%;left:7.5%;top:0;height:auto;max-width:none;max-height:none;border:0;border-radius:0;margin:0;box-shadow:none}
-/* The ball keeps its full rim above the cover strip, without the character fade. */
+/* Center the ball at portrait scale. Grid covers apply the shared fade. */
 html body .pd-face img.pd-placeholder {
  display:block;position:absolute;inset:0;margin:auto;width:94%;height:94%;
  object-fit:contain;filter:drop-shadow(0 2px 4px #0009);

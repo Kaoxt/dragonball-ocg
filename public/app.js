@@ -9,7 +9,7 @@ import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
-import {setupTablePowerChoices} from './arena-powers.js?v=20261231-ink';
+import {setupTablePowerChoices} from './arena-powers.js?v=20270101-cell-prepare';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {readDecks, exportDeck, count as countCards} from './decks/store.js?v=20270101-crd';
@@ -20,7 +20,7 @@ import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=202612
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20261231-gohan-crd';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-cell-prepare';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
@@ -29,7 +29,7 @@ import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
-import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20261231-reveal';
+import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-cell-prepare';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
 import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-card-events';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
@@ -224,7 +224,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20261231-table').catch(() => null);
+  const ready = import('./arena-computer.js?v=20270101-cell-prepare').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -607,11 +607,16 @@ function renderSetupBar(p) {
   bar.replaceChildren();
   bar.hidden = game.status!=='setup';
   if (bar.hidden) return;
+  const settings = document.createElement('div');
+  settings.className = 'setup-options';
+  settings.setAttribute('role','group');
+  settings.setAttribute('aria-label','Match setup');
+  bar.append(settings);
   if (Object.hasOwn(formats,game.format)) {
     const format = document.createElement('span');
     format.className = 'setup-format';
     format.textContent = formats[game.format].name;
-    bar.append(format);
+    settings.append(format);
   }
   function command(label, action, parent=bar) {
     const button = document.createElement('button');
@@ -634,7 +639,7 @@ function renderSetupBar(p) {
     select.id = id;
     select.append(...options);
     field.append(label,select);
-    bar.append(field);
+    settings.append(field);
   }
   if (game.firstPlayer?.method==='rps') {
     const flip = document.createElement('div');

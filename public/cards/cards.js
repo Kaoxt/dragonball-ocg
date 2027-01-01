@@ -171,8 +171,13 @@ function showDirectory(directory){
  $('card-browser').hidden=directory;
  $('cards-breadcrumbs').hidden=directory;
  $('breadcrumb-current').textContent=activeSet||'All cards';
- const totalRow=$(activeSet?'cards-breadcrumbs':'cards-heading');
- if($('card-total').parentElement!==totalRow)totalRow.append($('card-total'));
+ const grid=$('set-grid');
+ if(directory&&!grid.firstElementChild)grid.innerHTML=setDirectoryHTML(collections);
+ const total=$('card-total');
+ const row=directory?grid.querySelector('.set-directory-heading'):$('cards-breadcrumbs');
+ if(total.parentElement!==row)row.append(total);
+ // The results status already announces the count outside the directory.
+ total.setAttribute('aria-hidden',String(!directory));
  if(directory){
   $('filters').setAttribute('data-promotional','false');
   $('subset-field').hidden=$('subset').disabled=true;
@@ -209,7 +214,6 @@ function syncRoute(){
  $('clear-query').hidden=!$('query').value;
  if(directory){
   updatePanel('',catalog.length,catalog.length);
-  $('set-grid').innerHTML=setDirectoryHTML(collections);
   $('card-grid').replaceChildren();
   renderCollectionBrand();
   if($('card-detail').open)$('card-detail').close();

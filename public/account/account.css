@@ -160,7 +160,7 @@ body .account-page .account-card .avatar-crop-zoom{display:grid;grid-template-co
 body .account-page .account-card .avatar-crop-zoom input{grid-column:1/-1;min-height:32px;padding:0;accent-color:#c14954;cursor:pointer}
 @media(max-width:420px){body .account-page .account-avatar-form{grid-template-columns:1fr}.avatar-crop-frame{max-width:none}}
 
-/* Settings shares the Admin panel width and the More News tab treatment. */
+/* Settings shares the Admin panel width and angled tabs. */
 body #account-content.account-page:has(> .settings-heading) {
  width:92%;max-width:980px;padding:0;margin:clamp(24px,4vw,44px) auto;
  --settings-gap:clamp(14px,2vw,20px);
@@ -168,19 +168,20 @@ body #account-content.account-page:has(> .settings-heading) {
 body .account-page .settings-heading { margin:0 0 clamp(20px,3vw,30px); }
 body .account-page .settings-heading h1 { margin:0;min-width:0;--heading-art-height:clamp(34px,5.6vw,56px); }
 body .account-page #logout { flex:none;width:auto;min-height:40px;margin:0;padding:8px 16px;font-size:13px; }
-.settings-nav { display:flex;margin-bottom:var(--settings-gap); }
-.settings-nav a {
- display:grid;place-items:center;flex:1 1 auto;min-width:0;text-align:center;text-decoration:none;
+.settings-nav {
+ display:grid;grid-template-columns:1fr .85fr 1fr 1fr 1.25fr;
+ gap:6px;padding-inline:6px;margin-bottom:var(--settings-gap);
 }
-@media (max-width:799px) {
- .settings-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.settings-nav a {
+ display:grid;place-items:center;min-width:0;text-align:center;text-decoration:none;
+}
+@media (max-width:680px) {
+ .settings-nav {--tab-size:clamp(14px,4vw,17px);gap:4.5px;padding-inline:5.5px}
+}
+@media (max-width:599px) {
+ .settings-nav {grid-template-columns:repeat(6,minmax(0,1fr))}
  .settings-nav a {grid-column:span 2}
- .settings-nav a:nth-child(-n+2) {grid-column:span 3}
- html[data-site-variant=v3] body #account-content .settings-nav a { font-size:clamp(15px,3.72vw,1.15rem); }
- html[data-site-variant=v3] body #account-content .settings-nav a:nth-child(n+3) {
-  font-size:clamp(12px,3.45vw,16px);min-height:44px;white-space:normal;
-  background:#121316;padding:4px 2px;
- }
+ .settings-nav a:nth-child(n+4) {grid-column:span 3}
 }
 #account-content .settings-content > .account-card {
  margin:0;padding:clamp(16px,3vw,30px);scroll-margin-top:260px;
@@ -217,7 +218,7 @@ body .account-page .settings-identity p {margin:4px 0 0;color:#bcc4ca;font-size:
 .settings-shortcuts a:nth-child(even) {border-left:var(--line)}
 .settings-shortcuts a:nth-child(n+3) {border-top:var(--line)}
 .settings-shortcuts svg {flex:none;color:#d5d8e0}
-.settings-shortcuts svg:last-child {margin-left:auto;width:16px;color:#ff5573}
+.settings-shortcuts svg:last-child {margin-left:auto;width:16px;color:inherit}
 #account-content .settings-cover {display:inline-block;margin-bottom:18px;color:white;font-size:14px;text-underline-offset:4px}
 #account-content .settings-cover:hover {color:#ff8198}
 @media (max-width:720px) {
@@ -340,6 +341,55 @@ body .account-page #follow-preferences .follow-default-visibility {display:flex;
 #signup #signup-match:empty {display:none}
 #signup #signup-match {color:#71e4ac}
 #signup #signup-confirm[aria-invalid=true]+#signup-match {color:#ff96ab}
+#signup .signup-agreement {
+  display:flex;gap:10px;align-items:baseline;color:#dce2e7;font:400 14px/1.75 var(--font-ui);
+}
+#signup .signup-agreement input {width:18px;height:18px;min-height:18px;padding:0;align-self:flex-start;margin:4px 0 0}
+#signup .signup-agreement .signup-required {margin-left:auto}
+#signup-agreement-text {min-width:0}
+#signup .signup-agreement label {display:inline;font:inherit;cursor:pointer}
+#signup .signup-agreement button {
+  display:inline-block;vertical-align:baseline;margin:0;padding:0;min-height:0;background:none;border:none;
+  color:white;font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;
+}
+#signup .signup-agreement button:hover,#account-content .signup-policy a:hover {color:#ff718d}
+html:has(.signup-policy[open]) {overflow:hidden}
+#account-content .signup-policy {
+  --policy-pad:clamp(16px,3vw,24px);
+  --policy-gap:clamp(10px,5dvh,60px);
+  box-sizing:border-box;width:min(780px,100% - 20px);max-width:none;padding:0;
+  margin:var(--policy-gap) auto auto;max-height:calc(100dvh - 2 * var(--policy-gap));overflow:hidden;
+  background:var(--panel-stripes) #0b0c0d;color:#e1e5eb;
+  border:1px solid #393b42;border-radius:0;box-shadow:0 16px 56px #0009;
+}
+#account-content .signup-policy[open] {display:flex;flex-direction:column}
+.signup-policy::backdrop {background:#08090cd9;backdrop-filter:blur(2px)}
+#account-content .signup-policy header {
+  display:flex;flex:none;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:12px;
+  height:auto;min-height:0;padding:8px 8px 8px var(--policy-pad);
+  background:#17191d80;border-bottom:1px solid #ffffff21;box-shadow:none;
+}
+#account-content .signup-policy h2 {margin:0;font:700 18px/1.3 var(--font-ui);text-transform:none;color:white}
+#account-content .signup-policy button {
+  display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;
+  background:none;border:0;box-shadow:none;transform:none;color:white;
+}
+#account-content .signup-policy :focus-visible {outline:2px solid white;outline-offset:-2px}
+#account-content .policy-body {
+  overflow:auto;overscroll-behavior:contain;padding:var(--policy-pad);overflow-wrap:anywhere;
+  text-align:left;font:400 15px/1.65 var(--font-ui);
+}
+#account-content .policy-body :is(p,ul) {margin:0 0 14px;color:inherit;font:inherit}
+#account-content .policy-body ul {padding-left:1.5em;list-style:disc}
+#account-content .policy-body li+li {margin-top:5px}
+#account-content .policy-body a {color:white;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#account-content .policy-body :is(h3,h4,.policy-name) {
+  display:block;margin:24px 0 10px;color:white;font:700 18px/1.35 var(--font-ui);text-transform:none;
+}
+#account-content .policy-body .policy-name {font-size:22px;margin-top:0}
+#account-content .policy-body .policy-parties {padding-top:20px;border-top:1px solid #ffffff21}
+#account-content .policy-body h4 {margin-top:16px;font-size:16px}
+#account-content .policy-body :last-child {margin-bottom:0}
 #signup .signup-actions {border-top:1px solid #ffffff21;padding:20px var(--signup-pad)}
 #signup .account-status {padding-inline:var(--signup-pad)}
 :is(#signup,#signin) #credentials-form button[type=submit] {

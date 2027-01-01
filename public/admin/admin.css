@@ -40,7 +40,7 @@
 .admincp-shortcuts a:nth-child(even) {border-left:1px solid #ffffff20}
 .admincp-shortcuts a::after {
   content:"";display:block;width:8px;height:8px;transform:rotate(45deg);margin-right:4px;
-  border:solid var(--tab-active-text,#ff4b64);border-width:2px 2px 0 0;
+  border:solid currentColor;border-width:2px 2px 0 0;
 }
 .admincp-shortcuts svg {
   width:24px;height:24px;fill:none;color:#d7dce3;stroke:currentColor;

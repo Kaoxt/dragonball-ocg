@@ -25,17 +25,6 @@
   #builder-view .mobile-tabs button {gap:9px}
 }
 
-/* Use the same heading slot as New Deck without moving the tabs. */
-html[data-site-variant=v3] body #deck-workspace #back-to-decks {
-  min-height:44px;gap:5px;padding-inline:10px;font-size:16px;letter-spacing:.3px;
-  background:transparent!important;
-}
-#deck-workspace #back-to-decks[hidden] {display:none!important}
-#back-to-decks svg {flex:none}
-@media(max-width:374px) {
-  #back-to-decks span span {display:none}
-}
-
 /* Keep the tools outside the angled faces so the popovers are never clipped. */
 #deck-workspace #builder-view .builder-topbar {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;position:relative;

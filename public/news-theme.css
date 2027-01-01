@@ -863,13 +863,11 @@
   }
   html[data-site-variant=v3] #forum-content .archive-tabs,
   html[data-site-variant=v3] #admin-tools .admin-tabs,
-  html[data-site-variant=v3] #account-content .settings-nav,
   html[data-site-variant=v3] body #deck-workspace .deck-view-nav {
     background:#000;border:0;border-radius:0;box-shadow:none;
   }
   html[data-site-variant=v3] #forum-content .archive-tabs button,
   html[data-site-variant=v3] #admin-tools .admin-tabs a,
-  html[data-site-variant=v3] #account-content .settings-nav a,
   html[data-site-variant=v3] body #deck-workspace .deck-view-nav a {
     background:transparent;color:#f4f4f6;border:0;border-radius:0;box-shadow:none;
     min-height:clamp(50px,6vw,66px);
@@ -878,24 +876,21 @@
   }
   html[data-site-variant=v3] #forum-content .archive-tabs button[aria-selected=true],
   html[data-site-variant=v3] #admin-tools .admin-tabs a[aria-current=page],
-  html[data-site-variant=v3] #account-content .settings-nav a[aria-current=page],
   html[data-site-variant=v3] body #deck-workspace .deck-view-nav a[aria-current=page] {
     color:var(--tab-active-text);box-shadow:inset 0 -4px var(--news-red);
   }
   html[data-site-variant=v3] #forum-content .archive-tabs button:not([aria-selected=true]):hover,
   html[data-site-variant=v3] #admin-tools .admin-tabs a:not([aria-current=page]):hover,
-  html[data-site-variant=v3] #account-content .settings-nav a:not([aria-current=page]):hover,
   html[data-site-variant=v3] body #deck-workspace .deck-view-nav a:not([aria-current=page]):hover {
     color:var(--tab-active-text);
   }
   html[data-site-variant=v3] body #deck-workspace .deck-view-nav a:focus-visible,
   html[data-site-variant=v3] #admin-tools .admin-tabs a:focus-visible,
-  html[data-site-variant=v3] #account-content .settings-nav a:focus-visible,
   html[data-site-variant=v3] .home-page .news-archive :is(button,a,#news-results):focus-visible {
     outline:2px solid white;outline-offset:-2px;
   }
   /* Keep the angled faces separate from the label and rectangular tap target. */
-  html[data-site-variant=v3] :is(.admin-main #admin-tools>.admin-tabs,#mail-app #mail-folders) {
+  html[data-site-variant=v3] :is(.admin-main #admin-tools>.admin-tabs,#account-content .settings-nav,#mail-app #mail-folders) {
     background:none;border:0;box-shadow:none;
     & > :is(a,button) {
       display:flex;align-items:center;justify-content:center;gap:6px;
