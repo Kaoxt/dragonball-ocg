@@ -215,22 +215,30 @@ test('desktop topics align the pin with the title and keep both action groups on
   }
 });
 
-test('topic and reply dates align with the post text while the menu stays on the right',async({page})=>{
+test('topic and reply bylines sit above full-width posts without moving the actions menu',async({page})=>{
   const reply={...topic,id:16,author:'Player with a longer display name',body:'A reply'};
   await forums(page,{path:'#topic/15',replies:[reply]});
   const posts=page.locator('.forum-post');
   await expect(posts).toHaveCount(2);
+  await expect(posts.locator('.forum-author-stats,.forum-role-badge')).toHaveCount(0);
   await page.evaluate(()=>document.fonts.ready);
-  for(const width of [701,800,1280]){
+  for(const width of [320,390,700,701,800,1280]){
     await page.setViewportSize({width,height:1000});
     for(const post of await posts.all()){
-      const [name,date,body,menu,bar]=await Promise.all([
+      const [name,date,body,menu,avatar]=await Promise.all([
         '.forum-post-bar-author','.forum-post-date','.forum-post-main>.forum-rich',
-        '.forum-post-actions summary','.forum-post-bar'
+        '.forum-post-actions summary','.forum-post-author .issue-avatar'
       ].map(selector=>post.locator(selector).boundingBox()));
-      expect(date.x).toBeCloseTo(body.x,1);
-      expect(name.x+name.width).toBeLessThan(date.x);
-      expect(bar.x+bar.width-menu.x-menu.width).toBeLessThan(24);
+      const box=await post.boundingBox();
+      expect(date.x).toBeCloseTo(name.x,1);
+      expect(date.y).toBeGreaterThanOrEqual(name.y+name.height-0.1);
+      expect(body.y).toBeGreaterThan(date.y+date.height);
+      expect(body.x).toBeCloseTo(avatar.x,1);
+      expect(menu.width).toBe(44);
+      expect(menu.height).toBe(44);
+      const right=width>700?19:Math.min(22,Math.max(14,width*.04))-8;
+      expect(menu.y-box.y).toBeCloseTo(width>700?1:12.5,1);
+      expect(box.x+box.width-menu.x-menu.width).toBeCloseTo(right,1);
     }
   }
   const last=posts.last();
@@ -675,38 +683,35 @@ test('a private notification link offers sign-in without exposing any settings',
   await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
-test('forum staff badges use uppercase Barlow Condensed and fit the post layout at every size',async({page})=>{
+test('small staff wordmarks sit beside names and wrap safely for long names',async({page})=>{
   const post={...topic,member_group:'Administrator'};
-  const moderator={...topic,id:16,member_id:'staff',author:'Moderator name',member_group:'Moderator'};
+  const moderator={...topic,id:16,member_id:'staff',author:'MajinVegeta',member_group:'Moderator'};
+  const long={...moderator,id:17,author:'LongModeratorName'.repeat(3)};
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
-  await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator]}}));
+  await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator,long]}}));
   await page.goto('/forums/#topic/15');
-  const badges=page.locator('.forum-post-author .forum-role-badge');
-  await expect(badges).toHaveText(['ADMINISTRATOR','MODERATOR'],{useInnerText:true});
-  expect(await page.evaluate(async()=>(await document.fonts.load('600 18px "Barlow Condensed"')).length)).toBeGreaterThan(0);
-  for(const [width,size] of [[320,13.536],[390,16.2],[701,18],[800,18],[1280,18]]){
+  const badges=page.locator('.forum-post-author img.forum-role-badge');
+  await expect(badges).toHaveCount(3);
+  await expect(badges.first()).toHaveAttribute('alt','Administrator');
+  await expect(badges.nth(1)).toHaveAttribute('alt','Moderator');
+  await badges.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+  await page.evaluate(()=>document.fonts.ready);
+  for(const [width,height,gap] of [[320,14,12],[390,15,14],[700,15,14],[701,17,18],[1280,17,18]]){
     await page.setViewportSize({width,height:880});
-    const [admin,mod]=await badges.evaluateAll(nodes=>nodes.map(node=>{
-      const {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning}=getComputedStyle(node);
-      return {fontFamily,fontWeight,fontSize,color,letterSpacing,textShadow,webkitTextStroke,paintOrder,textRendering,fontKerning};
-    }));
-    expect(admin).toEqual(mod);
-    expect(admin.fontFamily).toMatch(/Barlow Condensed/);
-    expect(admin.fontWeight).toBe('600');
-    expect(parseFloat(admin.fontSize)).toBeCloseTo(size,1);
-    expect(parseFloat(admin.letterSpacing)).toBeCloseTo(.42,2);
-    for(const badge of await badges.all()){
-      const rect=await badge.boundingBox();
-      const author=await badge.locator('..').boundingBox();
-      if(width>700){
-        expect(rect.x).toBeGreaterThan(author.x);
-        expect(rect.x+rect.width).toBeLessThan(author.x+author.width);
+    for(const [index,badge] of (await badges.all()).entries()){
+      const box=await badge.boundingBox();
+      const name=await badge.locator('..').locator('.forum-post-bar-author').boundingBox();
+      const post=page.locator('.forum-post').nth(index);
+      const menu=await post.locator('.forum-post-actions summary').boundingBox();
+      const date=await post.locator('.forum-post-date').boundingBox();
+      expect(box.height).toBe(height);
+      expect(box.x+box.width).toBeLessThanOrEqual(menu.x);
+      expect(box.y+box.height).toBeLessThanOrEqual(date.y);
+      if(index<2){
+        expect(box.x-name.x-name.width).toBeCloseTo(gap,1);
+        expect(box.y+box.height/2).toBeCloseTo(name.y+name.height/2,1);
       }
     }
-    expect(admin.textRendering.toLowerCase()).toBe('geometricprecision');
-    expect(admin.fontKerning).toBe('normal');
-    expect(admin.textShadow).not.toBe('none');
-    expect(admin.webkitTextStroke).toContain('1px');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });

@@ -169,20 +169,21 @@ test('the Edited note only appears on posts with a visible edit',async()=>{
  assert.match(legacy,/Edited <time [^>]+>December 22, 2026<\/time>/);
  assert.doesNotMatch(legacy,/<\/time> by /);
 });
-test('topic and post dates use full months on desktop, compact months on mobile and preserve timestamps', async () => {
+test('topic dates stay responsive while post bylines show the full date and local time', async () => {
  const year=new Date().getFullYear();
  const topic={id:5,member_id:'one',author:'One',title:'Dates',category_id:1,body:'Topic'};
  for(const y of [year,year-1]){
    const date=new Date(y,11,2,12);
    const detail=await render('#topic/5',{topic:{...topic,created_at:date.toISOString()},replies:[]});
    const short=date.toLocaleDateString(undefined,y===year?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
-   const postDate=detail.html.match(/<span class="forum-post-date">(.*?)<\/time>/)[1];
-   assert.ok(postDate.includes(`<span class="mobile-topic-only">${short}</span>`));
-   assert.ok(postDate.includes(`datetime="${date.toISOString()}"`));
+   const heading=detail.html.match(/<span class="forum-topic-date">(.*?)<\/time>/)[1];
+   assert.ok(heading.includes(`<span class="mobile-topic-only">${short}</span>`));
+   assert.ok(heading.includes(`datetime="${date.toISOString()}"`));
    const desktop='December 2'+(y===year?'':', '+y);
-   assert.ok(postDate.includes(`<span class="topic-full-date">${desktop}</span>`));
-   assert.ok(postDate.includes('title="'));
-   assert.ok(detail.html.includes(`<span class="forum-topic-date">${postDate}</time> in `));
+   assert.ok(heading.includes(`<span class="topic-full-date">${desktop}</span>`));
+   assert.ok(heading.includes('title="'));
+   const timestamp=date.toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+   assert.ok(detail.html.includes(`<time class="forum-post-date" datetime="${date.toISOString()}">${timestamp}</time>`));
  }
 });
 test('only staff receive forum post badges and profiles keep plain member groups', async () => {
@@ -190,18 +191,19 @@ test('only staff receive forum post badges and profiles keep plain member groups
  const reply={id:7,member_id:'two',author:'Two',member_group:'Member',created_at:'2026-11-03',body:'Reply'};
  const moderator={...reply,id:8,member_id:'three',author:'Three',member_group:'Moderator'};
  const detail=await render('#topic/5',{topic,replies:[reply,moderator]});
- const badges=[...detail.html.matchAll(/<aside class="forum-post-author">([\s\S]*?)<\/aside>/g)];
- assert.equal(badges.length,3);
+ const headers=[...detail.html.matchAll(/<header class="forum-post-bar">([\s\S]*?)<\/header>/g)];
+ assert.equal(headers.length,3);
+ assert.doesNotMatch(detail.html,/forum-author-stats|<aside class="forum-post-author"/);
  for (const [index,member] of [topic,reply,moderator].entries()) {
    const profile=await render('#member/'+member.member_id,{member,isAdmin:true});
    assert.ok(profile.html.includes(`<span>${member.member_group}</span>`));
    assert.doesNotMatch(profile.html,/forum-role-badge/);
-   const sidebar=badges[index][1];
-   assert.match(sidebar,/forum-author-stats/);
-   if(member.member_group==='Member')assert.doesNotMatch(sidebar,/forum-role-badge/);
+   const header=headers[index][1];
+   assert.ok(header.includes(`href="/forums/#member/${member.member_id}">${member.author}</a>`));
+   if(member.member_group==='Member')assert.doesNotMatch(header,/forum-role-badge/);
    else {
-     const badge=`<span class="forum-role-badge">${member.member_group}</span>`;
-     assert.ok(sidebar.indexOf(badge)>sidebar.indexOf('forum-author-stats'));
+     const role=member.member_group==='Administrator'?'admin':'mod';
+     assert.ok(header.includes(`<img class="forum-role-badge" src="/forum/staff-${role}.svg" alt="${member.member_group}">`));
    }
    assert.doesNotMatch(profile.html,/<dt>Member group<\/dt>/);
  }

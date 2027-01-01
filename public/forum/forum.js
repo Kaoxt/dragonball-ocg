@@ -182,9 +182,28 @@
       <span>Edited <time datetime="${esc(post.edited_at)}" title="${esc(date(post.edited_at))}">${day}</time>${byline}</span>
     </p>`;
   }
-  function roleBadge({member_group}) {
-    if(member_group!=='Administrator' && member_group!=='Moderator')return '';
-    return `<span class="forum-role-badge">${member_group}</span>`;
+  function postHeader(post,d,kind){
+    const name=`<a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a>`;
+    const avatar=author(post,{avatarOnly:true});
+    const actions=postActions(post,d,kind);
+    const role=post.member_group==='Administrator'?'admin':post.member_group==='Moderator'?'mod':'';
+    // The legacy News article has its own two-column layout.
+    if(newsPage){
+      return `<header class="forum-post-bar">${name}<div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${actions}</div></header><aside class="forum-post-author">${avatar}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${role?`<span class="forum-role-badge">${post.member_group}</span>`:''}</aside>`;
+    }
+    const badge=role?`<img class="forum-role-badge" src="/forum/staff-${role}.svg" alt="${post.member_group}">`:'';
+    const posted=new Date(post.created_at).toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+    return `<header class="forum-post-bar">
+      <div class="forum-post-author">
+        ${avatar}
+        <div class="forum-post-byline">
+          <div class="forum-post-name">${name}${badge}</div>
+          <time class="forum-post-date" datetime="${esc(post.created_at)}">${esc(posted)}</time>
+          ${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}
+        </div>
+      </div>
+      ${actions}
+    </header>`;
   }
   function manageTopic(post,d){
     if(!d.isAdmin&&!post.can_manage_topics)return '';
@@ -196,7 +215,7 @@
         ${status}<button class="forum-management-save">Save changes</button>
       </form></section>`;
   }
-  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${roleBadge(post)}</aside><div class="forum-post-main">${kind==='topic'?manageTopic(post,d):''}
+  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}">${postHeader(post,d,kind)}<div class="forum-post-main">${kind==='topic'?manageTopic(post,d):''}
     ${kind==='reply'?`<span class="solution-badge" ${d.topic.solution_id===post.id?'':'hidden'}>✓ Solution</span>`:''}
     <div class="forum-rich">${rich(post.body)}</div>${kind==='topic'?`<div data-release-link>${releaseLink(post)}</div>`:''}<div data-edited-note>${editedNote(post,kind)}</div>${socialFooter(post,d,kind)}</div></article>`;
   const postUrl=(kind,id,topicId)=>location.origin+'/forums/topic/'+topicId+(kind==='reply'?'?reply='+id:'');
