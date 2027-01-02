@@ -15,7 +15,7 @@ html:root[data-site-variant=v3] body.arena-page main#deck-workspace {
     @media(max-width:600px) {
       margin-bottom:16px;
       & .deck-view-nav {gap:clamp(9px,3vw,16px)}
-      & .deck-view-nav a {font-size:clamp(12px,3.35vw,14px)}
+      & .deck-view-nav a {font-size:clamp(12px,3.35vw,14px);font-size:round(nearest,clamp(12px,3.35vw,14px),1px)}
       & .directory-new {font-size:13px; padding-inline:14px; gap:3px; min-height:38px}
       & .directory-new svg {width:15px}
       & #builder-back:not([hidden]) {font-size:0; width:48px; gap:0}
@@ -31,6 +31,9 @@ html:root[data-site-variant=v3] body.arena-page main#deck-workspace {
     & #directory-sort {width:100%}
     & select {background-color:var(--ocg-panel); border-color:var(--ocg-stroke); color:var(--ocg-copy); box-shadow:none}
     & button {font:600 14px/1.2 var(--font-ui); letter-spacing:0; text-transform:none; color:var(--ocg-copy)}
+    @media(min-width:801px) {
+      & #directory-sort, & #directory-toggle {font:600 15px/20px var(--font-ui)}
+    }
     & button::before {background:var(--ocg-panel); border:1px solid var(--ocg-stroke); transform:none; inset:0; border-radius:7px; box-shadow:none}
     & button::after {content:none}
     & button:is([aria-pressed=true],[aria-expanded=true])::before {background:var(--ocg-field); border-color:var(--ocg-dim)}
@@ -49,7 +52,11 @@ html:root[data-site-variant=v3] body.arena-page main#deck-workspace {
     }
   }
   & #public-gallery .pd-results[data-layout=list] {overflow:hidden}
-  & #public-gallery .pd-row .pd-open {color:var(--ocg-copy)}
+  & #public-gallery .pd-row .pd-open {color:var(--ocg-copy);letter-spacing:normal}
+  @media(min-width:801px) {
+    & #public-gallery .pd-head {font-size:14px;line-height:20px}
+    & #public-gallery .pd-row .pd-by {font-size:15px;line-height:20px}
+  }
   & :is(#public-gallery,#deck-gallery) [data-layout=grid]:not(:empty) {
     max-width:none; gap:clamp(12px,1.6vw,22px);
     --tile-pad:clamp(12px,1.35vw,18px);

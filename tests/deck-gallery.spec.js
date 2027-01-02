@@ -247,9 +247,14 @@ for(const signedIn of [false,true])test(`Decks opens the public directory first 
  await expect(current).toHaveText('Public Decks');
  await current.hover();
  await expect(current).toHaveCSS('color','rgb(255, 255, 255)');
- await expect(current).toHaveCSS('text-transform','uppercase');
- await expect(current).toHaveCSS('font-family',/Barlow Condensed/);
- expect(await current.evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(85, 91, 100)');
+ await expect(current).toHaveCSS('text-transform','none');
+ await expect(current).toHaveCSS('font-family',/JetBrains Sans/);
+ await expect(current).toHaveCSS('font-weight','600');
+ await expect(current).toHaveCSS('letter-spacing','normal');
+ expect(await current.evaluate(el=>{
+   const style=getComputedStyle(el),line=getComputedStyle(el,'::after');
+   return [Number.isInteger(parseFloat(style.fontSize)),line.height,line.backgroundColor];
+ })).toEqual([true,'3px','rgb(255, 74, 94)']);
  await expect(page.locator('.directory-new')).toHaveAttribute('href','/decks/?view=builder&new=1');
  await expect(page.locator('#public-gallery .pd-status')).toContainText('No public decks yet');
  await expect(page.locator('#deck-access')).toBeHidden();

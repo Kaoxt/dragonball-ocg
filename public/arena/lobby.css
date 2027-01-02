@@ -57,7 +57,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & :where(.lobby-deck,.lobby-surface) p {margin:0;text-align:left;line-height:1.45}
   & p:empty {display:none}
   & h2 {display:flex;align-items:center;font:var(--arena-section-title);letter-spacing:0;color:var(--ocg-copy);margin:0;white-space:nowrap}
-  & h2 img {display:block;width:auto;height:clamp(42px,3.7vw,57px);max-width:100%;object-fit:contain;object-position:left}
+  & h2 img {display:block;width:auto;height:clamp(42px,3.7vw,57px);height:round(nearest,clamp(42px,3.7vw,57px),1px);max-width:100%;object-fit:contain;object-position:left}
   & .lobby-banner {grid-area:hero;--ocg-copy:white}
   & .lobby-online {display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ocg-copy)}
   & .lobby-online::before {
@@ -258,6 +258,14 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & #lobby-chat #lobby-send {padding:0}
   & #lobby-send svg {width:16px}
   & :is(#lobby-messages,#lobby-members,#open-tables) {scrollbar-width:thin;scrollbar-color:#555960 transparent}
+  @media(min-width:751px) {
+    & #lobby-members li, & #lobby-chat #lobby-input, & #lobby-input::placeholder {font-size:14px;line-height:20px}
+    & #lobby-chat :is(#lobby-members-toggle,#lobby-send), & .sender b {font:600 15px/20px var(--font-ui)}
+    & #lobby-members b {font-weight:600}
+    & .sender, & .lobby-online {line-height:20px}
+    & .message time, & .edited {font-size:13px;line-height:18px}
+    & .message p {font-size:15px;line-height:22px}
+  }
   @media(max-width:440px) {
     & #lobby-chat .lobby-compose button {width:30px}
     & #lobby-chat #lobby-send {width:47px}

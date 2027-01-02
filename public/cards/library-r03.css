@@ -41,7 +41,8 @@ html:root[data-site-variant=v3] body.arena-page main:is(#cards-page,#deck-worksp
     & a {
       display:flex; align-items:center; position:relative; width:auto; height:auto;
       margin:0; padding:0; min-height:var(--library-bar);
-      font:700 clamp(14px,1.15vw,17px)/1.2 var(--font-ui); letter-spacing:-.02em;
+      font:600 15px/20px var(--font-ui); letter-spacing:normal;
+      font-size:round(nearest,clamp(14px,1.15vw,17px),1px);
       text-decoration:none; white-space:nowrap; text-transform:none;
       color:var(--ocg-dim); background:none; box-shadow:none; border:0;
     }
