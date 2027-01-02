@@ -76,20 +76,22 @@ const front = Buffer.from('UklGRmgAAABXRUJQVlA4TFwAAAAvI8RyAQfQ//73v/8BA2nbzL/97
   run + 'P//5z3/+85///Oc///nPf/7zn/9VAQ==', 'base64');
 const full = Buffer.from('UklGRpQBAABXRUJQVlA4TIcBAAAvw8lqAwfQ//73v/8BAUnS//9kRP8z/vOf//zn' +
   run.repeat(10) + 'P//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf/1cBAA==', 'base64');
+const replacementFull = Buffer.from('UklGRiwBAABXRUJQVlA4TCABAAAvR8jlAgfQ//73v/8BIUHi//U2Ivqf8Z///Oc///nPf/7zn//85z//+c9//vOf//zn' +
+  run.repeat(7) + 'P//5z3/+bwE=', 'base64');
 const display = '/assets/cards/restored/Saiyan-201_A.webp';
 const download = '/assets/cards/restored/downloads/Saiyan-201_A.webp';
 const checkpoint = '_migration/verified-v1.json';
 const assetFor = bytes => ({ sha256: hash(bytes), size: bytes.length, key: `sha256/${hash(bytes)}.webp` });
 
-function extendedFront() {
+function extendedWebP(image = front, width = 1060, height = 1484) {
   const canvas = Buffer.alloc(18);
   canvas.write('VP8X');
   canvas.writeUInt32LE(10, 4);
   canvas[8] = 4; // XMP metadata with an odd chunk length and padding.
-  canvas.writeUIntLE(1059, 12, 3);
-  canvas.writeUIntLE(1483, 15, 3);
+  canvas.writeUIntLE(width - 1, 12, 3);
+  canvas.writeUIntLE(height - 1, 15, 3);
   const metadata = Buffer.from('XMP \x05\0\0\0<x/> \0');
-  const bytes = Buffer.concat([front.subarray(0, 12), canvas, front.subarray(12), metadata]);
+  const bytes = Buffer.concat([image.subarray(0, 12), canvas, image.subarray(12), metadata]);
   bytes.writeUInt32LE(bytes.length - 8, 4);
   return bytes;
 }
@@ -128,7 +130,7 @@ test('only matched, unique restored paths from the release inventory can use R2 
 });
 
 test('restored WebPs must have the exact digest, size, static lossless chunk and matching canvas', () => {
-  const extended = extendedFront();
+  const extended = extendedWebP();
   for (const [path, bytes] of [[display, front], [display, extended], [download, full]]) {
     assert.doesNotThrow(() => verifyRestoredImage(path, bytes, assetFor(bytes)));
     assert.throws(() => verifyRestoredImage(path, bytes, { ...assetFor(bytes), size: 1 }), /checksum/);
@@ -194,11 +196,11 @@ test('unchanged restored pairs skip downloads, while changes, rollbacks and re-a
   await sync();
   manifest.sourceCommit = 'b'.repeat(40);
   assert.deepEqual(await sync(), []);
-  const changed = extendedFront();
+  const changed = extendedWebP();
   stage(display, changed);
-  assert.deepEqual(await sync(), [assetFor(changed).key]);
+  assert.deepEqual(await sync(), [assetFor(changed).key, assetFor(full).key]);
   stage(display, front);
-  assert.deepEqual(await sync(), [assetFor(front).key]);
+  assert.deepEqual(await sync(), [assetFor(front).key, assetFor(full).key]);
   delete manifest.restored;
   delete manifest.assets[display];
   delete manifest.assets[download];
@@ -207,4 +209,49 @@ test('unchanged restored pairs skip downloads, while changes, rollbacks and re-a
   stage(display, front);
   stage(download, full);
   assert.deepEqual(await sync(), [assetFor(front).key, assetFor(full).key]);
+});
+
+test('an HD-only template update checks the display too, preserving other legacy pairs', async () => {
+  const { manifest, objects, storage, reads, stage } = restoredFixture();
+  const [small, large] = [display, download].map(path => path.replace('Saiyan-', 'original-template-Saiyan-'));
+  manifest.restored.push(small, large);
+  const template = extendedWebP();
+  stage(small, template);
+  stage(large, full);
+  const sync = () => syncAssets(manifest, storage, options);
+  await sync();
+  const legacy = JSON.parse(objects.get(checkpoint));
+  for (const record of Object.values(legacy.restored)) delete record.pairedWith;
+  objects.set(checkpoint, Buffer.from(JSON.stringify(legacy)));
+  reads.length = 0;
+  await sync();
+  assert.deepEqual(reads, []);
+  manifest.sourceCommit = 'b'.repeat(40);
+  const hd = extendedWebP(full, 2500, 3500);
+  stage(large, hd);
+  objects.delete(assetFor(template).key);
+  await assert.rejects(sync(), /Missing restored image/);
+  assert.deepEqual(reads, [assetFor(template).key, assetFor(hd).key]);
+  assert.equal(objects.has(`_releases/${manifest.sourceCommit}.json`), false);
+  stage(small, template);
+  reads.length = 0;
+  await sync();
+  assert.deepEqual(reads, [assetFor(template).key], 'resume the same pair without re-reading the successful HD export');
+});
+
+test('a display-only replacement rejects corrupt HD data despite the previous checkpoint', async () => {
+  const { manifest, objects, storage, reads, stage } = restoredFixture();
+  const small = '/assets/cards/foil/b.webp', large = '/assets/cards/downloads/foil/b.webp';
+  manifest.replacements = [small, large];
+  stage(small, front);
+  stage(large, replacementFull);
+  await syncAssets(manifest, storage, options);
+  reads.length = 0;
+  manifest.sourceCommit = 'b'.repeat(40);
+  const changed = extendedWebP();
+  stage(small, changed);
+  objects.set(assetFor(replacementFull).key, Buffer.alloc(replacementFull.length));
+  await assert.rejects(syncAssets(manifest, storage, options), /replacement image checksum mismatch/);
+  assert.deepEqual(reads, [assetFor(changed).key, assetFor(replacementFull).key]);
+  assert.equal(objects.has(`_releases/${manifest.sourceCommit}.json`), false);
 });

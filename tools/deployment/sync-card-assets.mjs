@@ -17,6 +17,12 @@ export function replacementShape(path, landscape = false) {
   };
 }
 
+export function companionPath(path) {
+  const match = typeof path === 'string' && restoredPath.exec(path);
+  if (match) return '/assets/cards/restored/' + (match[1] ? '' : 'downloads/') + match[2];
+  return replacementShape(path)?.companion;
+}
+
 function validDigest(asset) {
   return typeof asset?.sha256 === 'string' && /^[a-f0-9]{64}$/.test(asset.sha256) &&
     Number.isSafeInteger(asset.size) && asset.size > 0 && asset.size <= 25 * 1024 * 1024;
@@ -45,8 +51,7 @@ export function validateManifest(manifest) {
     for (const path of paths) {
       const match = typeof path === 'string' && restoredPath.exec(path);
       if (!match || !Object.hasOwn(manifest.assets, path)) throw new Error('Invalid restored image path');
-      const companion = '/assets/cards/restored/' + (match[1] ? '' : 'downloads/') + match[2];
-      if (!paths.has(companion)) throw new Error(`Missing restored image pair: ${path}`);
+      if (!paths.has(companionPath(path))) throw new Error(`Missing restored image pair: ${path}`);
     }
   }
   const registered = new Set(manifest.restored);
@@ -162,6 +167,15 @@ export async function syncAssets(manifest, storage, {
         removed = true;
       }
     }
+    // A changed export needs a fresh read of its other size too. Complete
+    // legacy pairs remain valid. On retry, keep a successful read only if
+    // it was made for the same pair, even when its companion failed.
+    for (const path of paths) {
+      if (!Object.hasOwn(checked, path)) continue;
+      const other = companionPath(path);
+      const pairedWith = checked[path].pairedWith ?? checked[other]?.sha256;
+      if (pairedWith !== manifest.assets[other].sha256) delete checked[path];
+    }
   }
   const unique = new Map();
   for (const [path, asset] of Object.entries(manifest.assets)) {
@@ -192,7 +206,8 @@ export async function syncAssets(manifest, storage, {
               else verifyReplacementImage(url, bytes, asset, landscape.has(url));
             }
             for (const url of reviewed) reviews.get(url)[url] = {
-              sha256:asset.sha256, size:asset.size, ...(landscape.has(url) ? {landscape:true} : {}),
+              sha256:asset.sha256, size:asset.size, pairedWith:manifest.assets[companionPath(url)].sha256,
+              ...(landscape.has(url) ? {landscape:true} : {}),
             };
             completed++;
             continue;

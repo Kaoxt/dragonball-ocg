@@ -1,0 +1,140 @@
+name: Card image batch
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/deployment/original-template.json
+      - tools/deployment/restored-score.json
+      - tools/deployment/card-replacements.json
+
+# The normal Security checks workflow continues to verify and publish all of
+# main. Only isolate an image push when earlier application work is pending.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: read
+    outputs:
+      eligible: ${{ steps.batch.outputs.eligible }}
+      base: ${{ steps.production.outputs.base }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: production
+          ref: cloudflare-production
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Require a previously verified production package
+        id: production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(git -C production rev-parse HEAD)
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/commits/$base/statuses?per_page=100" \
+            --jq 'map(select(.context=="Verified on dragonballocg.com")) | first | .state=="success" and .creator.login=="github-actions[bot]"')
+          if [[ "$verified" == true ]]; then
+            echo "base=$base" >> "$GITHUB_OUTPUT"
+          else
+            echo 'No verified baseline. The normal release checks will handle this batch.'
+          fi
+      - name: Check the image pairs and prepare only the card files
+        id: batch
+        if: steps.production.outputs.base != ''
+        working-directory: source
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ steps.production.outputs.base }}
+        run: node tools/deployment/card-image-release.mjs prepare "$GITHUB_SHA" "$BASE" ../production "$BEFORE"
+      - name: Check the updated production package
+        if: steps.batch.outputs.eligible == 'true'
+        working-directory: production
+        run: |
+          npm ci --ignore-scripts --include=dev
+          npm audit --audit-level=high
+          npm test
+          npm run check
+      - uses: actions/upload-artifact@v4
+        if: steps.batch.outputs.eligible == 'true'
+        with:
+          name: image-files
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            production/deployment/card-assets.json
+            production/src/card-assets-manifest.json
+            production/public/cards/catalog.js
+            production/public/cards/card-view.js
+            production/public/release-version.json
+
+  publish:
+    needs: check
+    if: needs.check.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      package: ${{ steps.push.outputs.package }}
+    env:
+      BASE: ${{ needs.check.outputs.base }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: source
+          filter: blob:none
+          sparse-checkout: tools/deployment
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: production
+          ref: ${{ needs.check.outputs.base }}
+          sparse-checkout: |
+            deployment
+            src
+            public/cards
+          filter: blob:none
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-files
+          path: production
+      - name: Confirm the batch is current and the previous package is still live
+        id: tip
+        working-directory: source
+        run: node tools/deployment/card-image-release.mjs check-tip "$GITHUB_SHA" "$BASE" ../production
+      - name: Publish only on the exact tested parent
+        id: push
+        if: steps.tip.outputs.current == 'true'
+        working-directory: production
+        run: |
+          git add -- deployment/card-assets.json src/card-assets-manifest.json public/cards/catalog.js public/cards/card-view.js public/release-version.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish verified image pairs from $GITHUB_SHA on $BASE"
+          if [[ "$(git ls-remote --exit-code origin refs/heads/cloudflare-production | cut -f1)" != "$BASE" ]]; then
+            echo 'Production advanced. Leaving the current release in place.'
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/cloudflare-production
+          echo "package=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  live:
+    needs: publish
+    if: needs.publish.outputs.package != '' && vars.CLOUDFLARE_CONNECTED != 'false'
+    permissions:
+      contents: read
+      checks: read
+      statuses: write
+    uses: ./.github/workflows/verify-production.yml
+    with:
+      package: ${{ needs.publish.outputs.package }}

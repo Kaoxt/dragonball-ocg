@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
+import {companionPath} from './sync-card-assets.mjs';
 
 const origin = 'https://dragonballocg.com';
 const marker = '/release-version.json';
@@ -36,10 +37,25 @@ export async function plan(root, previous) {
   if (manifest.sourceCommit !== version.cardSource) throw new Error('Card and site revision mismatch');
   const prior = previous ? JSON.parse(git(root, 'show', previous+':deployment/card-assets.json')).assets : {};
   const changed = new Set();
+  // A change to either size requires the whole pair. The original archive
+  // also has standalone files outside the card catalog.
+  function includePair(path) {
+    if (!manifest.assets[path]) throw new Error('Missing image: ' + path);
+    const companion = companionPath(path);
+    for (const url of [path, companion]) {
+      if (!manifest.assets[url]) continue;
+      changed.add(url);
+      checks.set(url, {url, sha256:manifest.assets[url].sha256});
+    }
+  }
   for (const [path, image] of Object.entries(manifest.assets)) {
     if (prior[path]?.sha256 === image.sha256) continue;
-    changed.add(path);
-    checks.set(path,{url:path, sha256:image.sha256});
+    includePair(path);
+  }
+  for (const path of Object.keys(prior)) {
+    if (path.startsWith('/assets/cards/restored/') && !manifest.assets[path]) {
+      checks.set(path,{url:path, removed:true});
+    }
   }
   const {catalog} = await import(pathToFileURL(full('public/cards/catalog.js')));
   const {cardPath} = await import(pathToFileURL(full('public/cards/card-links.js')));
@@ -48,10 +64,14 @@ export async function plan(root, previous) {
   const assets = {fetch: async () => new Response(shell, {headers:{'content-type':'text/html'}})};
   const routes = new Set(['/cards/']);
   for (const card of catalog) {
-    if (changed.has('/assets/cards/restored/original-template-' + card.id + '.webp') ||
-        changed.has('/assets/cards/restored/downloads/original-template-' + card.id + '.webp') ||
-        changed.has('/assets/cards/restored/' + card.id + '.webp') ||
-        changed.has('/assets/cards/restored/downloads/' + card.id + '.webp')) routes.add(cardPath(card));
+    const score = '/assets/cards/restored/' + card.id + '.webp';
+    const template = '/assets/cards/restored/original-template-' + card.id + '.webp';
+    const classic = '/assets/cards/classic/' + card.id + '.webp';
+    // When reverting a conversion, exercise the fallback visitors will see.
+    if (checks.get(template)?.removed || checks.get(score)?.removed) {
+      includePair(manifest.assets[score] ? score : new URL(card.image, origin).pathname);
+    }
+    if (changed.has(score) || changed.has(template) || changed.has(classic)) routes.add(cardPath(card));
     for (const address of [card.image, card.downloadImage, card.foilImage, card.foilDownloadImage].filter(Boolean)) {
       const url = new URL(address, origin);
       if (url.origin !== origin || !changed.has(url.pathname)) continue;

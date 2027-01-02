@@ -49,6 +49,16 @@ node tools/deployment/upload-original-template.mjs --verify /private/kit
 
 The uploader checks both files before writing, leaves existing objects untouched and verifies R2 readbacks. After verification, publish through the normal workflow. Check both sizes and the V3 switch on the live site, including an unconverted card. To revert a conversion, remove the affected conversion registry entry and release again. Preserve both sets of assets.
 
+## Card image batches
+
+Keep a routine batch in its own push to main. After reviewing every changed card and verifying its display and HD exports with the appropriate uploader, commit only the affected entries in `original-template.json`, `restored-score.json` or `card-replacements.json` under `tools/deployment/`. The automated checks verify IDs, paths, formats and bytes. A reviewer still needs to compare the artwork, printed name, number, rules and layout with the approved references.
+
+When the last artwork audit still applies, the ordinary release reuses it. If earlier application work is waiting for a full audit, **Card image batch** can publish the new pairs on the verified live site. It checks the previous registries, shared card files, production verification status and public release marker. It tests the live package with just the regenerated card manifests, catalog, viewer and marker. A newer registry or production revision stops the pending publication. Unrelated application updates continue through **Security checks**.
+
+Mixed pushes, removals, changes to shared card inputs, and releases without a verified live baseline stay with the ordinary workflow. Changes to the source catalog, shared templates or engine still need their full checks. The weekly audit stays in place. The first release that installs new deployment tooling also needs a full audit.
+
+For a separate image release, `public/release-version.json` retains the verified application commit in `source`, gives the image commit in `cardSource` and sets `imageOnly` to true. This release cannot certify pending application changes. R2 checks both files of a changed pair before deployment, including a previously unchanged companion. **Verify production URLs** checks both public image sizes and the affected card page. Confirm this job succeeded before reporting the batch as live.
+
 ## Routine site changes
 
 Push to main as usual. To check a local commit before pushing, compare it with a previous source revision.
@@ -109,6 +119,6 @@ Use the existing `dragonball` Worker. Keep the production domain, routes, Durabl
 
 Preserve the existing account ID and Workers Builds token with Worker deployment and private R2 access. The deployment validates immutable assets and records verification checkpoints and releases. The generated Worker uses the existing CARD_ASSETS binding. Do not expose the source archive through the Worker.
 
-By default a successful Cloudflare build check triggers URL verification. Set the GitHub Actions repository variable `CLOUDFLARE_CONNECTED` to `true` to wait for the Worker in the publishing workflow instead. The first verification uses the last verified backup package from migration. The optional `CLOUDFLARE_MIGRATION_BASE` variable selects a different verified backup package. Run **Verify production URLs** on main for the first build. Confirm the actual domain serves the new release marker, catalog and expected images. A successful package publication alone does not establish this.
+Both publishers call **Verify production URLs** by default and wait for the Worker build of the exact package. An explicit `CLOUDFLARE_CONNECTED=false` disables automatic verification. The first verification uses the last verified backup package from migration. The optional `CLOUDFLARE_MIGRATION_BASE` variable selects a different verified backup package. Run **Verify production URLs** on main to recheck a build manually. Confirm the actual domain serves the new release marker, catalog and expected images. A successful package publication alone does not establish this.
 
 If the deployment fails, keep or restore the last verified Worker version and reconnect the previous production branch if needed. Preserve both repositories and all previous R2 keys until live verification and rollback checks are complete.
