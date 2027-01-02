@@ -1,3 +1,4 @@
+import {watchPickerViewport} from './arena-picker.js?v=20270102-viewport';
 import {renderDrawOrder} from './arena-draw-order.js?v=20270101-cell-prepare';
 import {isLandscapeCard} from './cards/card-view.js';
 const $ = id => document.getElementById(id);
@@ -10,24 +11,13 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
   const mat = document.querySelector('.shared-playmat');
   const controls = mat.querySelector('.mat-controls');
   mat.before(panel);
-  // The visual viewport can pan or shrink independently of the playmat and
-  // 100dvh during pinch zoom, fullscreen changes and on-screen keyboard use.
-  const viewport = window.visualViewport;
-  function fitPicker() {
-    if (!viewport || !panel.querySelector('.arena-power-options')) return;
-    const zoom = panel.currentCSSZoom || 1;
-    panel.toggleAttribute('data-short-picker', viewport.height / zoom < 280);
-    panel.style.setProperty('--picker-width', viewport.width / zoom + 'px');
-    panel.style.setProperty('--picker-height', viewport.height / zoom + 'px');
-    panel.style.setProperty('--picker-x', (viewport.offsetLeft + viewport.width / 2) / zoom + 'px');
-    panel.style.setProperty('--picker-y', (viewport.offsetTop + viewport.height / 2) / zoom + 'px');
-  }
+  const fitPicker = watchPickerViewport(panel, {
+    isOpen: () => !panel.hidden && panel.querySelector('.arena-power-options')
+  });
   function revealPrompt() {
     if (panel.classList.contains('power-prompt')) panel.scrollIntoView({block:'nearest'});
   }
-  viewport?.addEventListener('resize', fitPicker);
-  viewport?.addEventListener('resize', revealPrompt);
-  viewport?.addEventListener('scroll', fitPicker);
+  window.visualViewport?.addEventListener('resize', revealPrompt);
   let discard = null;
   function markHand() {
     for (const card of document.querySelectorAll('#hand [data-card]')) {

@@ -1,4 +1,8 @@
 import {test, expect} from '@playwright/test';
+import {newGame,addPlayer,act} from '../public/game.js';
+import {catalog} from '../public/cards/catalog.js';
+import {practiceDeck} from '../public/practice-deck.js';
+import {finishFirstPlayer} from './arena-setup-fixture.js';
 
 test.use({viewport:{width:390, height:844}, hasTouch:true});
 
@@ -764,4 +768,154 @@ test('Arena report defaults to an explained public topic and keeps private edits
   await expect(status).toContainText('Report #6 sent to the admins');
   await expect(status).toContainText('No public topic was created.');
   await expect(status.getByRole('link')).toHaveCount(0);
+});
+
+test('Final Physical Attack keeps its last card and confirmation reachable when the screen shrinks', async ({page,browserName}) => {
+  await resumeHand(page,Array(9).fill('saiyan-006-red-lunge-punch'));
+  const dialog=page.locator('#hand-attack-picker');
+  const confirm=dialog.locator('#hand-attack-confirm');
+  await page.locator('#turn-bar [data-action=finalPhysicalAttack]').tap();
+  await expect(dialog).toBeVisible();
+  // A programmatic click can scroll a clipped footer into view and mask the bug.
+  const fits=()=>expect.poll(()=>dialog.evaluate(el=>{
+    const view=visualViewport,box=el.getBoundingClientRect();
+    const button=el.querySelector('#hand-attack-confirm').getBoundingClientRect();
+    return box.left>=view.offsetLeft && box.right<=view.offsetLeft+view.width &&
+      box.top>=view.offsetTop && box.bottom<=view.offsetTop+view.height &&
+      button.bottom<=box.bottom && el.scrollWidth<=el.clientWidth+1;
+  })).toBe(true);
+  if (browserName==='chromium') {
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
+    await expect.poll(()=>page.evaluate(()=>visualViewport.scale)).toBeCloseTo(2);
+    await fits();
+    await page.setViewportSize({width:320,height:568});
+    await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:3});
+    await expect.poll(()=>page.evaluate(()=>visualViewport.scale)).toBeCloseTo(3);
+    await fits();
+    await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+  }
+  await page.setViewportSize({width:582,height:278});
+  await fits();
+  const last=dialog.locator('[data-discard-uid]').last();
+  await last.tap();
+  await expect(last).toHaveAttribute('aria-pressed','true');
+  await fits();
+  await confirm.tap();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#combat-response-name')).toHaveText('Final Physical Attack');
+});
+
+test.describe('Combat picker',()=>{
+  function searchGame(){
+    const game=newGame('z');
+    for(const seat of [0,1]){
+      addPlayer(game,'player'+seat,seat?'Computer':'Alice');
+      act(game,seat,{type:'load',deck:practiceDeck()});
+    }
+    act(game,0,{type:'start'});
+    for(const seat of [0,1])act(game,seat,{type:'ready'});
+    finishFirstPlayer(game);
+    Object.assign(game,{phase:'Combat',turnNumber:15,turn:0,combatActor:0,combatId:1,combatSequence:0});
+    const p=game.players[0];
+    p.mastery=p.sensei=null;
+    const card=id=>({...catalog.find(c=>c.id===id),uid:crypto.randomUUID(),maxStages:10,stages:3});
+    const setup=card('z-judge-j1-fatherly-advice');
+    p.zones.noncombat=[setup];
+    p.zones.deck=Array.from({length:22},()=>card('saiyan-026-gohans-physical-attack'));
+    p.zones.deck.push(card('saiyan-111-gohans-energy-defense'));
+    act(game,0,{type:'usePower',from:'noncombat',uid:setup.uid,key:'card',previousUse:0});
+    act(game,0,{type:'powerChoice',id:game.pendingPower.id,values:['deck']});
+    return game;
+  }
+
+  test.use({
+    isMobile:async({browserName},use)=>use(browserName!=='firefox'),
+  });
+
+  async function openSearch(page,viewport) {
+    await page.setViewportSize(viewport);
+    await page.addInitScript(game=>sessionStorage.setItem('score-arena-session-v1',
+      JSON.stringify({kind:'practice',version:1,seat:0,game})),searchGame());
+    await page.goto('/arena/');
+    const panel=page.locator('#power-response');
+    await expect(panel.getByRole('radio')).toHaveCount(23);
+    await page.evaluate(()=>document.fonts.ready);
+    return panel;
+  }
+
+  async function fits(panel) {
+    await expect.poll(()=>panel.evaluate(el=>{
+      const r=el.getBoundingClientRect(),v=visualViewport;
+      const list=el.querySelector('.arena-choice-content');
+      return r.left>=v.offsetLeft && r.right<=v.offsetLeft+v.width &&
+        r.top>=v.offsetTop && r.bottom<=v.offsetTop+v.height &&
+        list.scrollWidth<=list.clientWidth+1 && list.clientHeight>=44;
+    })).toBe(true);
+  }
+
+  // A Playwright click would automatically scroll a clipped control into view.
+  async function tapVisible(page,locator) {
+    const point=await locator.evaluate(el=>{
+      const r=el.getBoundingClientRect(),v=visualViewport;
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      if (r.left<v.offsetLeft || r.top<v.offsetTop || r.right>v.offsetLeft+v.width ||
+          r.bottom>v.offsetTop+v.height || !el.contains(document.elementFromPoint(x,y))) return null;
+      return {x:x-v.offsetLeft,y:y-v.offsetTop};
+    });
+    expect(point).not.toBeNull();
+    await page.touchscreen.tap(point.x,point.y);
+  }
+
+  async function chooseLast(page,panel) {
+    await panel.locator('.arena-choice-content').evaluate(el=>el.scrollTop=el.scrollHeight);
+    const last=panel.getByRole('radio',{name:/Energy Defense/});
+    await tapVisible(page,last);
+    await expect(last).toBeChecked();
+  }
+
+  async function confirm(page,panel) {
+    const button=panel.getByRole('button',{name:'Confirm Choice'});
+    await expect(button).toBeEnabled();
+    await tapVisible(page,button);
+    await expect(panel).toBeHidden();
+    const hand=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.players[0].zones.hand);
+    expect(hand.some(card=>card.id==='saiyan-111-gohans-energy-defense')).toBe(true);
+  }
+
+  test('refits after rotation even without visual viewport events',async({page})=>{
+    // Reproduce a missed visualViewport notification during orientation change.
+    await page.addInitScript(()=>{
+      for(const event of ['resize','scroll'])visualViewport.addEventListener(event,e=>{
+        if(window.rotating) e.stopImmediatePropagation();
+      });
+    });
+    const panel=await openSearch(page,{width:844,height:390});
+    await fits(panel);
+    await page.evaluate(()=>window.rotating=true);
+    await page.setViewportSize({width:320,height:568});
+    await fits(panel);
+    await chooseLast(page,panel);
+    await confirm(page,panel);
+  });
+
+  test('keeps the last card and confirmation reachable after pinch, pan and rotation',async({page,browserName})=>{
+    test.skip(browserName!=='chromium','Touch panning and pinch zoom use Chromium CDP.');
+    const panel=await openSearch(page,{width:390,height:844});
+    const session=await page.context().newCDPSession(page);
+    await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:165,y:380}]});
+    for(const x of [140,110,85])await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:380}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(()=>page.evaluate(()=>visualViewport.offsetLeft)).toBeGreaterThan(20);
+    await fits(panel);
+    await chooseLast(page,panel);
+    await page.setViewportSize({width:844,height:390});
+    await expect.poll(()=>page.evaluate(()=>visualViewport.offsetLeft)).toBeGreaterThan(20);
+    await fits(panel);
+    await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:3});
+    await expect.poll(()=>page.evaluate(()=>visualViewport.scale)).toBeCloseTo(3);
+    await fits(panel);
+    await confirm(page,panel);
+  });
 });

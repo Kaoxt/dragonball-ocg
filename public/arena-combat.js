@@ -1,3 +1,4 @@
+import {watchPickerViewport} from './arena-picker.js?v=20270102-viewport';
 import { combatCardName, combatCardsIn, combatZones, defensePower } from './card-play.js?v=20270101-crd';
 
 import { damageLabel } from './attack-damage.js?v=20270102-trunks-pausing';
@@ -9,6 +10,7 @@ const zones = {hand:'Hand', mp:'Main Personality', mastery:'Mastery', noncombat:
 // private until confirmation and cancel it if the table changes underneath it.
 export function setupHandAttack(send, current, imageFor) {
   const dialog = $('hand-attack-picker'), options = $('hand-attack-options'), confirm = $('hand-attack-confirm');
+  const fitPicker = watchPickerViewport(dialog, {shortHeight:480});
   let pending;
   function close() {
     pending = null;
@@ -66,14 +68,16 @@ export function setupHandAttack(send, current, imageFor) {
         choice.append(name);
         return choice;
       }));
+      fitPicker();
       dialog.showModal();
-      options.firstElementChild?.focus();
+      options.firstElementChild?.focus({preventScroll:true});
     }
   };
 }
 
 export function setupCombatResponse(send, switchSeat, imageFor) {
   const tray = $('combat-response'), picker = $('defense-picker'), list = $('defense-options');
+  const fitPicker = watchPickerViewport(picker);
   const art = $('combat-response-art');
   art.addEventListener('error', () => { art.hidden = true; });
   let current, defending, player, lastOptions;
@@ -129,7 +133,7 @@ export function setupCombatResponse(send, switchSeat, imageFor) {
     list.replaceChildren(...buttons);
     $('defense-empty').hidden = buttons.length > 0;
   }
-  $('choose-defense').onclick = () => { if (current && defending && !player.finalPhysicalUsed && !current.resolution) { renderOptions(); picker.showModal(); } };
+  $('choose-defense').onclick = () => { if (current && defending && !player.finalPhysicalUsed && !current.resolution) { renderOptions(); fitPicker(); picker.showModal(); } };
   $('take-hit').onclick = () => respond(!current?.passiveStop && current?.damageEstimate?.reason ? 'manual' : 'take');
   $('use-endurance').onclick = () => respond('endurance');
   $('skip-endurance').onclick = () => respond('skipEndurance');

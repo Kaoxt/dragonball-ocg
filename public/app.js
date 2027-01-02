@@ -12,7 +12,7 @@ import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20270102-enamel';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
-import {setupTablePowerChoices} from './arena-powers.js?v=20270102-prompts';
+import {setupTablePowerChoices} from './arena-powers.js?v=20270102-viewport';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {setupTurnPlaymat} from './arena-playmat-transition.js';
@@ -20,7 +20,7 @@ import {readDecks, exportDeck, deckSize, count as countCards} from './decks/stor
 import {formats, gtRules, validateFormat} from './arena-formats.js?v=20270101-crd';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20270101-crd';
-import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20270102-trunks-pausing';
+import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20270102-viewport';
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-trunks-pausing';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20270102-trunks-pausing';
@@ -61,12 +61,16 @@ if (playmat) new ResizeObserver(([entry]) => {
   // Keep the far edge at a consistent inset as the table grows during play.
   if (height) playmat.style.setProperty('--mat-perspective', `${Math.max(1500, height * 2.5)}px`);
 }).observe(playmat);
-// Reserve the local badge's actual footprint, including when the name wraps.
+// Reserving space for the badge changes the observed hand width. Apply it
+// outside this ResizeObserver delivery so rotation can't interrupt the layout.
 const selfPanelSize = new ResizeObserver(([entry]) => {
   const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
   const width = entry.borderBoxSize?.[0]?.inlineSize ?? entry.target.offsetWidth;
-  playmat.style.setProperty('--self-panel-height', `${height}px`);
-  playmat.style.setProperty('--self-panel-width', `${width}px`);
+  requestAnimationFrame(() => {
+    if (!entry.target.isConnected) return;
+    playmat.style.setProperty('--self-panel-height', `${height}px`);
+    playmat.style.setProperty('--self-panel-width', `${width}px`);
+  });
 });
 const renderCombat = setupCombatResponse(send, () => $('switch-seat').click(), cardImage);
 const powerChoices = setupTablePowerChoices(send, () => $('switch-seat').click(), cardImage);

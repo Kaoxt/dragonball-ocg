@@ -722,20 +722,27 @@ body.arena-table-page #defense-picker {width: min(500px, 94vw); max-height: 84dv
 .arena-power-response[hidden]{display:none}.arena-power-response h3{margin:0 0 8px}.arena-power-response p{margin:8px 0}
 /* A play animation may scroll the mat while a deck choice is open. Keep
    the picker in the visible viewport and its actions outside the scroll area. */
-.arena-power-response:has(.arena-power-options){
+.arena-power-response:has(.arena-power-options),body.arena-table-page dialog:is(#hand-attack-picker,#defense-picker){
   --gutter-x:max(8px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   --gutter-y:max(6px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
-  position:fixed;z-index:50;left:var(--picker-x,50%);top:var(--picker-y,50%);translate:-50% -50%;
-  margin:0;padding:0;width:min(820px,calc(var(--picker-width,100vw) - 2 * var(--gutter-x)));
-  background:var(--panel-stripes,none) #141518;border:1px solid #5c5c63;border-top:4px solid var(--news-red,#ca1033);
-  border-radius:6px;box-shadow:0 10px 36px #000b;container-type:inline-size
+  --available-height:calc(min(var(--picker-height,100dvh),100dvh) - 2 * var(--gutter-y));
+  position:fixed;inset:var(--picker-y,50%) auto auto var(--picker-x,50%);translate:-50% -50%;
+  width:min(var(--picker-limit,820px),min(var(--picker-width,100vw),100vw) - 2 * var(--gutter-x));
+  margin:0;box-sizing:border-box;container-type:inline-size;overflow-wrap:anywhere;
 }
+.arena-power-response:has(.arena-power-options){
+  z-index:50;padding:0;
+  background:var(--panel-stripes,none) #141518;border:1px solid #5c5c63;border-top:4px solid var(--news-red,#ca1033);
+  border-radius:6px;box-shadow:0 10px 36px #000b
+}
+/* The activity tab lives in the top layer, above even a fixed picker. */
+body:has(#power-response .arena-power-options):not(:has(#arena-play-reveal:not([hidden]))) #arena-effect-notice{visibility:hidden}
 .arena-power-response form{
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
-  max-height:min(670px,calc(var(--picker-height,100dvh) - 2 * var(--gutter-y) - 5px));
+  max-height:min(670px,var(--available-height) - 5px);
   box-sizing:border-box;padding:clamp(6px,calc(var(--picker-height,100dvh) * .025),16px);gap:8px
 }
-.arena-choice-content{position:relative;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.arena-choice-content{position:relative;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 .arena-choice-content h3{margin:0;font-size:18px;line-height:1.2}
 .arena-choice-content p{margin:5px 0 10px;line-height:1.35;font-size:14px}
 .arena-power-response:not([data-short-picker]) .arena-choice-content:has(input[type=search]){scroll-padding-top:58px}
@@ -749,11 +756,11 @@ body.arena-table-page #defense-picker {width: min(500px, 94vw); max-height: 84dv
 #power-response[data-short-picker] .arena-power-options label{padding-block:4px}
 #power-response[data-short-picker] .arena-power-options img{width:30px;height:42px}
 .arena-choice-actions{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px solid #ffffff26;padding-top:6px}
-.arena-choice-actions .fine{margin:0;font-size:12px;line-height:1.3}
+.arena-choice-actions .fine{margin:0;min-width:0;font-size:12px;line-height:1.3}
 #power-response .arena-choice-actions button{margin:0 0 0 auto;min-width:0;max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .arena-power-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
 @container (max-width:290px){
-  .arena-choice-actions{display:grid;gap:3px;text-align:center}
+  .arena-choice-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;text-align:center}
   #power-response .arena-choice-actions button{width:100%}
   .arena-choice-content .arena-power-options label{gap:5px;padding:5px;font-size:12px}
 }
@@ -765,7 +772,25 @@ body.arena-table-page #defense-picker {width: min(500px, 94vw); max-height: 84dv
 .arena-power-options input{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:#cb2137;cursor:pointer}
 .arena-power-options span{min-width:0;overflow-wrap:anywhere}
 .piccolo-swap-options{max-height:220px;overflow:auto}.arena-power-counter{z-index:5}.arena-power-response .toolbar{flex-wrap:wrap}
-@media(max-width:650px){.arena-power-options{grid-template-columns:1fr}.arena-power-response{padding:12px}.arena-power-response button{min-height:44px}}
+@container (max-width:148px){
+  #power-response .arena-power-options img{display:none}
+  #power-response .arena-power-options label{padding-inline:3px}
+}
+#power-response[data-compact-picker] form{padding:4px;gap:3px}
+#power-response[data-compact-picker] .arena-choice-actions{padding-top:2px}
+/* Override the shared angled buttons' wide insets at high zoom. */
+#power-response[data-compact-picker] .arena-choice-actions button[type=submit]{padding:5px 9px!important}
+@container (min-width:200px){
+  #power-response[data-compact-picker] .arena-choice-actions{display:flex}
+  #power-response[data-compact-picker] .arena-choice-actions button{width:auto;flex:none}
+}
+@container (max-width:145px){
+  #power-response[data-compact-picker] .arena-choice-actions button[type=submit]{font-size:12px!important}
+}
+/* On an exceptionally short screen let the whole form scroll, so neither
+   a tall action nor the keyboard can leave a zero-height card list. */
+#power-response[data-compact-picker] form:has(.arena-power-options){overflow:auto;grid-template-rows:minmax(52px,1fr) auto}
+@media(max-width:650px){.arena-power-options{grid-template-columns:minmax(0,1fr)}.arena-power-response{padding:12px}.arena-power-response button{min-height:44px}}
 
 /* Avatar, name and hand count share one brush stroke on the mat. */
 @font-face{font-family:'Arena Navigation';src:url('/assets/fonts/db-ocg-navigation.ttf') format('truetype');font-display:swap}
