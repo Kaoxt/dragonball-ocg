@@ -298,17 +298,33 @@ html[data-theme=light] .forum-action-menu{color:#20212b}
 .forum-shell .issue-row h3 a{min-width:0;overflow-wrap:anywhere}
 
 .forum-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin:20px 0;padding:14px 16px;border:1px solid var(--issue-line);border-radius:12px;background:var(--issue-panel)}
-.forum-page-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.forum-shell .forum-page-links a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:44px;padding:6px 12px;border-radius:var(--action-radius);color:inherit;font-size:13px;font-weight:600;box-sizing:border-box}
-.forum-shell .forum-page-links a:hover{background:var(--issue-field)}
-.forum-shell .forum-page-links a[aria-current=page]{background:#f4f4f6;color:#151518}
-html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{background:#20212b;color:#fff}
+/* Compact Card Library frames, with full-height hit areas and upright text. */
+.forum-page-links{display:flex;align-items:center;flex-wrap:wrap;max-width:100%}
+#forum-content .forum-page-links :is(a,span[aria-disabled]){
+  display:inline-flex;align-items:center;justify-content:center;position:relative;isolation:isolate;
+  min-width:40px;min-height:44px;box-sizing:border-box;padding:0 12px;
+  background:none;border:0;border-radius:0;box-shadow:none;color:#dce2e7;
+  font:600 12px/1.2 var(--font-ui);text-transform:none;text-decoration:none;
+}
+#forum-content .forum-page-links :is(a,span[aria-disabled])::before{
+  content:"";position:absolute;inset:5px 3px;z-index:-1;pointer-events:none;transform:skewX(-13.5deg);
+  background:#1b2126;border:1px solid #39434b;border-radius:1px;
+}
+#forum-content .forum-page-links a:hover::before{background:#373b43;border-color:#636872}
+#forum-content .forum-page-links a[aria-current=page]{color:white}
+#forum-content .forum-page-links a[aria-current=page]::before{background:#555b64;border-color:#858b94}
+#forum-content .forum-page-links a:focus-visible{outline:none}
+#forum-content .forum-page-links a:focus-visible::before{outline:2px solid var(--ocg-copy,currentColor);outline-offset:1px}
+.forum-page-links [aria-disabled]{opacity:.45}
+.forum-page-gap{min-width:12px;text-align:center;font-size:12px}
+@media(forced-colors:active){
+  #forum-content .forum-page-links a[aria-current=page]::before{border:3px solid Highlight}
+}
 .forum-page-select{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;color:var(--issue-muted);font-size:13px}
 .forum-page-select::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-4px}
 .forum-shell .forum-page-select select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .forum-page-select:focus-within{outline:2px solid var(--issue-muted);outline-offset:4px;border-radius:4px}
-@media(max-width:600px){.forum-pagination{padding:10px;gap:8px 16px}.forum-shell .forum-page-links a{min-width:36px;padding-inline:9px}}
-
+@media(max-width:600px){.forum-pagination{padding:10px;gap:8px 16px}}
 
 /* Larger icon tools stay together in one swipeable row on small screens. */
 .forum-shell .forum-editor-tools{
@@ -553,14 +569,7 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
 #forum-content .forum-topic-toolbar .forum-pagination {
   min-width:0;gap:2px 16px;margin:0;padding:0;border:0;border-radius:0;background:none;
 }
-.forum-topic-toolbar .forum-page-links {gap:1px}
-#forum-content .forum-topic-toolbar .forum-page-links a {
-  min-width:34px;min-height:36px;padding:6px 8px;border-radius:var(--action-radius);
-  color:inherit;font:inherit;white-space:nowrap;
-}
-#forum-content .forum-topic-toolbar .forum-page-links a:is(:hover,[aria-current=page],:focus-visible) {color:white}
-#forum-content .forum-topic-toolbar .forum-page-links a:hover:not([aria-current]) {background:#ffffff14}
-.forum-topic-toolbar .forum-page-select {min-height:36px;margin:0;padding:0 6px;font:inherit;color:inherit;white-space:nowrap}
+.forum-topic-toolbar .forum-page-select {margin:0;padding:0 6px;font:inherit;color:inherit;white-space:nowrap}
 .forum-topic-tools {display:flex;align-items:center;gap:4px;margin-inline-start:auto}
 #forum-content .forum-mark-read,#forum-content .forum-sort summary {
   display:flex;align-items:center;justify-content:center;gap:7px;
@@ -594,16 +603,10 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
 #forum-content .forum-sort-options button:focus-visible {outline:2px solid white;outline-offset:-3px}
 .forum-unread {display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#ff3359;vertical-align:middle}
 
-/* Keep the page jump and both actions reachable on phones. */
 @media(max-width:880px){
   #forum-content .forum-topic-toolbar .forum-pagination {column-gap:8px}
-  #forum-content .forum-topic-toolbar .forum-page-links a {min-width:32px;padding:6px}
+  #forum-content .forum-page-links :is(a,span[aria-disabled]) {min-width:36px;padding-inline:10px}
   #forum-content .forum-mark-read,#forum-content .forum-sort summary {padding-inline:9px}
-  .forum-topic-toolbar .forum-page-prev span {display:none}
-  .forum-topic-toolbar .forum-page-prev::before {content:"Prev"}
-}
-@media(max-width:790px){
-  #forum-content .forum-topic-toolbar .forum-page-links a.forum-page-extra {display:none}
 }
 @media(max-width:760px){
   .forum-topic-toolbar {row-gap:0}
@@ -612,16 +615,6 @@ html[data-theme=light] .forum-shell .forum-page-links a[aria-current=page]{backg
     justify-content:space-between;
   }
   #forum-content .forum-mark-read,#forum-content .forum-sort summary {min-height:40px}
-}
-@media(max-width:560px){
-  #forum-content .forum-topic-toolbar .forum-pagination {column-gap:4px}
-  .forum-topic-toolbar .forum-page-next span {display:none}
-  .forum-topic-toolbar .forum-page-prev::before {content:"‹";font-size:18px}
-  .forum-topic-toolbar .forum-page-next::before {content:"›";font-size:18px}
-  .forum-topic-toolbar .forum-page-select {padding-inline:4px}
-}
-@media(max-width:395px){
-  #forum-content .forum-topic-toolbar .forum-page-links a.forum-page-end {display:none}
 }
 
 /* Custom Sort uses the same modal frame as Report. */

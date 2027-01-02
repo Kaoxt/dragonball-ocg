@@ -646,15 +646,19 @@
   const pager=(data,link)=>{
     if(!data.totalPages)return `<nav class="issue-pagination" aria-label="Discussion pages">${data.page>1?`<a href="${link(data.page-1)}">← Previous</a>`:''}<span>Page ${data.page}</span>${data.hasMore?`<a href="${link(data.page+1)}">Next →</a>`:''}</nav>`;
     if(data.totalPages<=1)return '';
-    const current=data.page,total=data.totalPages,start=Math.max(1,Math.min(current-2,total-5));
-    const mobileStart=Math.max(1,Math.min(current-1,total-2));
+    const current=Number(data.page),total=Number(data.totalPages);
     const pageLink=(p,label,description,style='')=>`<a href="${esc(link(p))}" aria-label="${description}"${style?` class="${style}"`:''}${p===current?' aria-current="page"':''}>${label}</a>`;
-    const numbers=Array.from({length:Math.min(6,total)},(_,i)=>{
-      const p=start+i;
-      return pageLink(p,p,'Page '+p,p<mobileStart||p>mobileStart+2?'forum-page-extra':'');
-    });
-    const previous=current>1?pageLink(1,'«','First page','forum-page-end')+pageLink(current-1,'<span>Previous</span>','Previous page','forum-page-prev'):'';
-    const next=current<total?pageLink(current+1,'<span>Next</span>','Next page','forum-page-next')+pageLink(total,'»','Last page','forum-page-end'):'';
+    // Match the Card Library window, keeping both ends reachable on long lists.
+    const start=Math.max(1,Math.min(current-1,total-2));
+    const numbers=[];
+    let last=0;
+    for(const p of new Set([1,start,start+1,Math.min(total,start+2),total])){
+      if(p>last+1)numbers.push('<span class="forum-page-gap" aria-hidden="true">…</span>');
+      numbers.push(pageLink(p,p,'Page '+p));
+      last=p;
+    }
+    const previous=current>1?pageLink(current-1,'Previous','Previous page','forum-page-prev'):'<span aria-disabled="true">Previous</span>';
+    const next=current<total?pageLink(current+1,'Next','Next page','forum-page-next'):'<span aria-disabled="true">Next</span>';
     return `<nav class="forum-pagination" aria-label="Topic pages">
       <div class="forum-page-links">${previous}${numbers.join('')}${next}</div>
       <label class="forum-page-select"><span>Page ${current} of ${total}</span><select aria-label="Go to topic page">${Array.from({length:total},(_,i)=>`<option value="${esc(link(i+1))}" ${i+1===current?'selected':''}>Page ${i+1} of ${total}</option>`).join('')}</select></label>
