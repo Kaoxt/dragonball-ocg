@@ -14,17 +14,39 @@ export function setupArenaAttackTable() {
     return allyPowerRating(ally);
   }
 
+  let closing;
+  function hide() {
+    if (!dialog.open || closing) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return dialog.close();
+    closing = dialog.animate(
+      [{transform:'translateX(-100%)',clipPath:'inset(0 0 0 100%)'}],
+      {duration:180,easing:'ease-in',fill:'forwards'}
+    );
+    closing.onfinish = () => dialog.close();
+  }
   button.addEventListener('click', () => {
     reference.follow(match);
     dialog.showModal();
+    button.setAttribute('aria-expanded', 'true');
     dialog.scrollTop = 0;
   });
-  dialog.querySelector('.site-close').addEventListener('click', () => dialog.close());
+  const collapse = dialog.querySelector('.site-close');
+  collapse.setAttribute('aria-label', 'Hide Physical Attack Table');
+  collapse.addEventListener('click', hide);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    hide();
+  });
+  dialog.addEventListener('close', () => {
+    closing?.cancel();
+    closing = null;
+    if (!dialog.open) button.setAttribute('aria-expanded', 'false');
+  });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        event.clientY < rect.top || event.clientY > rect.bottom) hide();
   });
 
   return function sync(game) {

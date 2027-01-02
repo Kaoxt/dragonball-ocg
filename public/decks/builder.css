@@ -386,8 +386,8 @@
 #accessory-options[data-slot=playmat] img {width:calc(100% - 5px);height:calc(100% - 5px);object-fit:cover;border-radius:5px}
 .accessory-choice:hover>span {border-color:#80848e}
 #accessory-options .accessory-choice[aria-pressed=true]>span {border-color:#f10936}
-.accessory-choice[aria-pressed=true]>span::after {
-  content:"";position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;border:1px solid #160c10;
+.accessory-choice[aria-pressed=true]::after {
+  content:"";position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;border:1px solid #160c10;
   background:#dc0d35 url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 12 5 5 11-11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 #deck-workspace #builder-view #accessory-options .accessory-star {

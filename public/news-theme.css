@@ -482,7 +482,7 @@
   }
   html[data-site-variant=v3] .shared-playmat .arena-mat:not(:has(.free-table [data-card])) {row-gap:0;padding-block:1px}
   html[data-site-variant=v3] .shared-playmat .arena-mat:has(.free-table [data-card]) {row-gap:18px}
-  html[data-site-variant=v3] .shared-playmat .free-table:not(.manual-drop):not(:has([data-card])) {min-height:var(--arena-field-min-height,2px)}
+  html[data-site-variant=v3] .shared-playmat .free-table:not(.manual-drop):not(:has([data-card])) {min-height:2px}
   html[data-site-variant=v3] .arena-table-page .shared-playmat .arena-dock :is(.card,.pile-cover,.pile,.pile-open) {max-width:100%}
   html[data-site-variant=v3] .arena-table-page .shared-playmat .arena-dock [data-zone=mp] :is(.card,.pile-cover) {max-width:100%}
   /* A shallow fan stays on the near rim while the active card lifts within it. */
@@ -493,11 +493,11 @@
     --hand-headroom:calc(var(--hand-rise) + var(--fan-card-width) * .06);
   }
   @media(orientation:portrait) {
-    /* Keep the field stable as cards enter and leave the hand. */
-    html[data-site-variant=v3] .shared-playmat {
+    /* Reserve room independently on each side, only for cards in play or a drag target. */
+    html[data-site-variant=v3] .shared-playmat .free-table:is(.manual-drop,:has([data-card])) {
       --arena-field-min-height:clamp(34px,min(25cqw,calc(45svh - 160px)),240px);
+      min-height:var(--arena-field-min-height);
     }
-    html[data-site-variant=v3] .shared-playmat .free-table:not(.manual-drop) {min-height:var(--arena-field-min-height)}
     html[data-site-variant=v3] .shared-playmat .arena-mat .free-table.manual-drop {min-height:max(112px,var(--arena-field-min-height))}
   }
   @media(orientation:landscape) and (max-height:500px) {

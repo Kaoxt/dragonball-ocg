@@ -45,6 +45,6 @@ if(view==='library'||view==='builder'||(!view&&accountAction)){
   heading.nextElementSibling.textContent='Organize your decks, import a QR code or start a new deck.';
   await openWorkspace();
 }else{
-  const {showDirectory}=await import('./directory.js?v=20270102-gallery-r03');
+  const {showDirectory}=await import('./directory.js?v=20270102-public-list');
   showDirectory(params);
 }
