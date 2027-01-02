@@ -107,7 +107,7 @@ test('section banners follow Forums height and keep their own artwork',async({pa
   rooms:[],players:[],online:0,messages:[]
  }}));
  for(const [path,art] of [
-  ['/forums/','frieza-goku'],['/','vegeta-goku'],['/cards/','vegito-super-buu'],
+  ['/forums/','frieza-goku'],['/cards/','vegito-super-buu'],
   ['/decks/','trunks-cell'],['/arena/','piccolo-gohan']
  ]){
   await page.goto(path,{waitUntil:'domcontentloaded'});

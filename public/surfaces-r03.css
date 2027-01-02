@@ -409,7 +409,6 @@ html:root[data-site-variant=v3] body .ocg-hero {
       linear-gradient(56deg,transparent 36%,#f71b430d 36%,transparent 49%),
       linear-gradient(-56deg,transparent 36%,#f71b430d 36%,transparent 49%);
   }
-  &[data-page=news] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/vegeta-goku.webp); transform:scaleX(-1) }
   &[data-page=forums] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/frieza-goku.webp); transform:scaleX(-1) }
   &[data-page=cards] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/vegito-super-buu.webp) }
   &[data-page=arena] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/piccolo-gohan.webp) }
