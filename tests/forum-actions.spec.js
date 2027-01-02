@@ -222,9 +222,15 @@ test('topic and reply bylines keep the three dots in the same corner even when n
   await expect(posts).toHaveCount(2);
   await expect(posts.locator('.forum-author-stats,.forum-role-badge')).toHaveCount(0);
   await page.evaluate(()=>document.fonts.ready);
+  const center=box=>box.y+box.height/2;
+  const byline=page.locator('.forum-topic-byline');
   for(const width of [320,390,700,701,800,1280]){
     await page.setViewportSize({width,height:1000});
-    for(const post of await posts.all()){
+    const starter=await byline.locator('.issue-avatar').boundingBox();
+    expect(starter.width).toBeCloseTo(21,2);
+    expect(starter.height).toBeCloseTo(21,2);
+    expect(center(starter)).toBeCloseTo(center(await byline.boundingBox()),1);
+    for(const [index,post] of (await posts.all()).entries()){
       const [name,date,body,menu,avatar]=await Promise.all([
         '.forum-post-bar-author','.forum-post-date','.forum-post-main>.forum-rich',
         '.forum-post-actions summary','.forum-post-author .issue-avatar'
@@ -234,6 +240,10 @@ test('topic and reply bylines keep the three dots in the same corner even when n
       expect(date.y).toBeGreaterThanOrEqual(name.y+name.height-0.1);
       expect(body.y).toBeGreaterThan(date.y+date.height);
       expect(body.x).toBeCloseTo(avatar.x,1);
+      expect(avatar.width).toBeCloseTo(36,2);
+      expect(avatar.height).toBeCloseTo(36,2);
+      expect(center(avatar)).toBeCloseTo((name.y+date.y+date.height)/2,1);
+      if(index===0)expect(Math.abs(center(avatar)-center(menu))).toBeLessThan(2);
       expect(menu.width).toBe(44);
       expect(menu.height).toBe(44);
       expect(menu.y+menu.height/2-box.y).toBeCloseTo(37,1);
