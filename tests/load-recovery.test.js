@@ -90,9 +90,22 @@ test('successful, replaced, cross-origin and application-managed assets are left
  s.listeners.error({target:css});css.href='https://example.com/new.css';s.flush();
  assert.equal(css.href,'https://example.com/new.css');
 });
+const directory=new URL('../public/',import.meta.url);
+const pages=fs.readdirSync(directory,{recursive:true}).filter(x=>x.endsWith('.html') && x!=='footer.html');
+test('each site page uses a single shared footer slot and stylesheet',()=>{
+ const footer=fs.readFileSync(new URL('footer.html',directory),'utf8').trim();
+ assert.match(footer,/^<footer class="site-footer"[^>]*>[\s\S]+<\/footer>$/);
+ for(const entry of pages){
+  const html=fs.readFileSync(new URL(entry,directory),'utf8');
+  if(entry==='foil-test/index.html')continue; // standalone artwork test
+  assert.equal(html.match(/<footer class="site-footer"/g)?.length,1,entry);
+  assert.ok(html.includes('<footer class="site-footer" data-shared-footer></footer>'),entry);
+  assert.match(html,/href="\/footer\.css\?/,entry);
+  assert.match(html,/src="\/navigation\.js\?/,entry);
+ }
+});
 test('every HTML entry loads recovery before styles and application scripts',()=>{
- const directory=new URL('../public/',import.meta.url);
- for(const entry of fs.readdirSync(directory,{recursive:true}).filter(x=>x.endsWith('.html'))){const html=fs.readFileSync(new URL(entry,directory),'utf8');const i=html.indexOf('/load-recovery.js');assert.ok(i>=0,entry);assert.ok(i<html.indexOf('rel="stylesheet"'),entry);}
+ for(const entry of pages){const html=fs.readFileSync(new URL(entry,directory),'utf8');const i=html.indexOf('/load-recovery.js');assert.ok(i>=0,entry);assert.ok(i<html.indexOf('rel="stylesheet"'),entry);}
 });
 test('Rules fallback styles are authorized by the deployed content security policy',()=>{
  const html=fs.readFileSync(new URL('../public/rulebook/index.html',import.meta.url),'utf8');
@@ -102,8 +115,7 @@ test('Rules fallback styles are authorized by the deployed content security poli
  for(const [,css] of styles){const hash=createHash('sha256').update(css).digest('base64');assert.ok(headers.includes(`'sha256-${hash}'`),'Inline fallback must work under the production CSP');}
 });
 test('every page renders the permanent theme before JavaScript runs',()=>{
- const directory=new URL('../public/',import.meta.url);
- for(const entry of fs.readdirSync(directory,{recursive:true}).filter(x=>x.endsWith('.html'))){
+ for(const entry of pages){
   const html=fs.readFileSync(new URL(entry,directory),'utf8');
   const head=html.slice(0,html.indexOf('</head>'));
   assert.match(html,/<html\b[^>]*data-site-design="v2"/,entry);
@@ -117,8 +129,7 @@ test('every page renders the permanent theme before JavaScript runs',()=>{
  }
 });
 test('navigation images stay small with every stylesheet unavailable',()=>{
- const directory=new URL('../public/',import.meta.url);
- for(const entry of fs.readdirSync(directory,{recursive:true}).filter(x=>x.endsWith('.html'))){
+ for(const entry of pages){
   const html=fs.readFileSync(new URL(entry,directory),'utf8');
   const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
   assert.ok(header,entry);

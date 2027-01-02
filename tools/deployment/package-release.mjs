@@ -16,6 +16,25 @@ const git = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'ut
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const blobHash = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 
+// Expand the verified source fragment before the production tree is written.
+// This also covers card, news and forum routes built from these HTML shells.
+function includeSiteFooter(files) {
+  const partial = 'public/footer.html';
+  const slot = '<footer class="site-footer" data-shared-footer></footer>';
+  const footer = files.get(partial)?.toString('utf8').trim();
+  files.delete(partial);
+  for (const [path, bytes] of files) {
+    if (!path.startsWith('public/') || !path.endsWith('.html')) continue;
+    const html = bytes.toString('utf8');
+    if (!html.includes('data-shared-footer')) continue;
+    if (!footer) throw new Error(`Missing ${partial} for ${path}`);
+    if (!html.includes(slot) || html.indexOf('data-shared-footer') !== html.lastIndexOf('data-shared-footer')) {
+      throw new Error(`Invalid shared footer placeholder in ${path}`);
+    }
+    files.set(path, Buffer.from(html.replace(slot, () => footer)));
+  }
+}
+
 // The audited source stays readable. In the deployed module, repeated SVG
 // outlines can share a string literal without changing any card or image.
 function compactCatalog(bytes, registry, extras, replacements) {
@@ -92,6 +111,7 @@ export async function packageRelease(root, output, sourceCommit, { audit, requir
       manifest.assets[path.slice('public'.length)] = { sha256: digest, key: `sha256/${digest}.webp`, size: bytes.length };
     } else included.set(path, path === 'public/cards/catalog.js' ? compactCatalog(bytes, registry, extras, replacements) : bytes);
   }
+  includeSiteFooter(included);
   manifest = addRestored(addReplacements(manifest, replacements), registry);
   if (registry && !included.has('public/cards/catalog.js')) throw new Error('Missing Restored Score catalog');
   if (extras.length) {

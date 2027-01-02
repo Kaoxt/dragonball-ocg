@@ -94,6 +94,26 @@ async function fixture(t) {
   return { directory, root, source, full, auditPath, audit, git, write, commit };
 }
 
+test('publishing embeds one shared footer in every requested HTML shell', async t => {
+  const f = await fixture(t);
+  const slot = '<footer class="site-footer" data-shared-footer></footer>';
+  const footer = '<footer class="site-footer"><a href="/rules/">Rules $& FAQ</a></footer>';
+  const pages = ['public/index.html', 'public/decks/index.html', 'public/rulebook/expanded/pdf/index.html'];
+  for (const path of pages) await f.write(path, `<body><main></main>${slot}</body>`);
+  await assert.rejects(packageRelease(f.root, join(f.directory, 'missing'), f.commit()), /Missing public\/footer.html/);
+  await f.write('public/footer.html', footer + '\n');
+  await f.write('public/foil-test/index.html', '<body>Preview</body>');
+  const output = join(f.directory, 'embedded');
+  await packageRelease(f.root, output, f.commit());
+  for (const path of pages) {
+    assert.equal(await readFile(join(output, path), 'utf8'), `<body><main></main>${footer}</body>`);
+  }
+  assert.equal(await readFile(join(output, 'public/foil-test/index.html'), 'utf8'), '<body>Preview</body>');
+  await assert.rejects(readFile(join(output, 'public/footer.html')), {code:'ENOENT'});
+  await f.write(pages[0], slot + slot);
+  await assert.rejects(packageRelease(f.root, join(f.directory, 'duplicate'), f.commit()), /Invalid shared footer/);
+});
+
 test('packaging compacts only the catalog JSON and preserves text, order and nested data', async t => {
   const f = await fixture(t);
   const path = 'public/cards/catalog.js';

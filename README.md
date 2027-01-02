@@ -53,6 +53,12 @@ npm run dev
 
 Open the local URL. Use two different browser profiles (or one private window) for multiplayer testing. A seat is remembered in that browser for seven days. Reopen the same invite and choose **Join / resume this table**. One active tab per seat; a new connection closes the previous tab's connection. Rooms expire after seven days without gameplay/join activity. Practice is local and is not saved.
 
+## Shared site footer
+
+Edit [public/footer.html](public/footer.html) once to change the footer across the site. Keep the outer `<footer class="site-footer">` element and use root-relative links so they work on nested pages. Shared styles live in [public/footer.css](public/footer.css).
+
+New pages should include `<footer class="site-footer" data-shared-footer></footer>` directly under `body` and load the shared navigation module and footer stylesheet. Local previews load the fragment from the source tree. Publishing embeds it in each page, including the shells used for individual cards, news articles and forum topics.
+
 ## Deploy on Cloudflare
 
 The existing `dragonball` Worker serves [dragonballocg.com](https://dragonballocg.com). It uses static assets, Durable Objects and private R2 card storage. Keep Cloudflare connected to the generated `cloudflare-production` branch. The source archive is stored separately from `main`.
