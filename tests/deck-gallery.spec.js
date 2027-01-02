@@ -1543,6 +1543,35 @@ for(const width of [320,390,800,960,1440])test(`public deck lists, tiles, search
  await expect(page.locator('#directory-order')).toHaveAttribute('aria-pressed','true');
 });
 
+test('Builder keeps the active Deck or Search line at the bottom through scrolling and resizing',async({page})=>{
+  const deck=createDeck('expanded');
+  deck.cards=catalog.filter(c=>c.type==='Energy Combat').slice(0,20).map(c=>({...snapshot(c),qty:1}));
+  await account(page,{active:deck.id,decks:[deck]});
+  await page.route('**/assets/cards/**',route=>route.fulfill({path:'public/apple-touch-icon.png'}));
+  await page.setViewportSize({width:800,height:1000});
+  await page.goto('/decks/?view=builder');
+  const bar=page.locator('#builder-view .mobile-tabs');
+  await expect(bar).toBeVisible();
+  for(const [tab,width,height,inset] of [['deck',800,1000,10],['cards',800,1090,30],['deck',390,750,34]]){
+    await page.setViewportSize({width,height});
+    await bar.evaluate((el,px)=>el.style.setProperty('--tab-bottom',px+'px'),inset);
+    const button=page.locator('#'+tab+'-tab');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed','true');
+    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    const {bottom,line,offset}=await bar.evaluate(el=>{
+      const style=getComputedStyle(el,'::after');
+      return {bottom:el.getBoundingClientRect().bottom,line:[style.position,style.bottom,style.height],offset:parseFloat(style.left)};
+    });
+    expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+    expect(bottom).toBeCloseTo(height,1);
+    expect(line).toEqual(['absolute','0px','4px']);
+    expect(offset).toBeCloseTo(tab==='deck'?0:width/2,1);
+    const bounds=await button.boundingBox();
+    expect(bounds.y+bounds.height).toBeLessThanOrEqual(height-inset);
+  }
+});
+
 test('Builder fills consecutive rows across card types in both decks under the site security policy',async({page})=>{
   const policy=(await readFile(new URL('../public/_headers',import.meta.url),'utf8')).match(/Content-Security-Policy: (.+)/)[1];
   await page.route('**/decks/?view=builder',async route=>{

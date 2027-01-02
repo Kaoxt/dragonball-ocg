@@ -21,10 +21,20 @@
 @media(max-width:1100px){
   #builder-view .builder-layout {display:block}
   #builder-view [data-view=deck] #browse-panel,#builder-view [data-view=cards] #deck-panel {display:none}
+  #builder-view {
+    --tab-bottom:max(10px,env(safe-area-inset-bottom,0px));
+    padding-bottom:calc(1px + 10px + 44px + var(--tab-bottom));
+  }
   #deck-workspace #builder-view .mobile-tabs {
-    box-sizing:border-box;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-sizing:border-box;padding:10px 14px var(--tab-bottom);
     border-top:1px solid #303136;box-shadow:0 -4px 20px #0004;
   }
+  /* The buttons clear the gesture area. The active line stays at the viewport edge. */
+  #builder-view .mobile-tabs::after {
+    content:"";position:absolute;bottom:0;left:0;width:50%;height:4px;
+    background:var(--news-red,#ca1033);pointer-events:none;
+  }
+  #builder-view .mobile-tabs:has(#cards-tab[aria-pressed=true])::after {left:50%}
   #deck-workspace #builder-view .mobile-tabs :is(#deck-tab,#cards-tab) {
     gap:8px;font:600 16px/1 var(--builder-font);height:44px;min-height:44px;color:white;box-shadow:none;
   }
