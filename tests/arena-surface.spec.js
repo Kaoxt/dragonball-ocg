@@ -138,7 +138,7 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with angle
     const {x,y,height}=await title.boundingBox();
     return {x,y,height};
   };
-  // Firefox can scroll on a #notifications reload. Compare all three pages from the top.
+  // Firefox can scroll on a #notifications reload. Compare Settings and Admin from the top.
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   const settingsTitle=await titlePosition();
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:{...user,isAdmin:true}}}));
@@ -147,11 +147,15 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with angle
   await expect(admin).toBeVisible();
   await expect(admin.getByRole('link',{name:'Forum AdminCP'})).toHaveAttribute('href','/forums/admin/');
   expect(await admin.evaluate(el=>el.offsetWidth)).toBe(settingsWidth);
-  const adminTitle=await titlePosition();
+  expect(await titlePosition()).toEqual(settingsTitle);
+  // Cards now uses a centered text heading in its full-width banner.
   await page.goto('/cards/');
-  const cardsTitle=await titlePosition();
-  expect(adminTitle).toEqual(cardsTitle);
-  expect(settingsTitle).toEqual(cardsTitle);
+  const cardsTitle=page.locator('#cards-heading').getByRole('heading',{name:'Card Library',level:1});
+  await expect(cardsTitle).toBeVisible();
+  await expect(cardsTitle).toHaveCSS('text-align','center');
+  const titleBox=await cardsTitle.boundingBox(),header=await page.locator('.site-header').boundingBox();
+  expect(titleBox.x+titleBox.width/2).toBeCloseTo(width/2,0);
+  expect(titleBox.y).toBeGreaterThanOrEqual(header.y+header.height);
 });
 
 async function expectWhiteMenuIcons(menu){
@@ -168,9 +172,20 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   await page.goto('/arena/');
   const toggle=page.locator('#nav-toggle');
   await expect(toggle).toBeVisible();
-  expect(await toggle.evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(255, 255, 255)');
-  await toggle.click();
+  const toggleIcon=()=>toggle.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+  const hamburger=await toggleIcon();
+  expect(hamburger).toContain('image/svg+xml');
   const menu=page.locator('#account-nav-actions');
+  const sections=page.locator('#ocg-section-links');
+  await toggle.click();
+  await expect(sections).toBeVisible();
+  await expect(menu.locator('.account-dropdown-panel')).toBeHidden();
+  expect(await toggleIcon()).not.toBe(hamburger);
+  await menu.locator('summary#account-nav').click();
+  await expect(sections).toBeHidden();
+  await expect(menu.locator('.account-dropdown-panel')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  expect(await toggleIcon()).toBe(hamburger);
   const links=menu.locator('#community-nav-alerts a');
   await expect(links).toHaveCount(4);
   await expectRulesShortcut(menu);
@@ -219,10 +234,18 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   await expect(signIn).toHaveAttribute('href','/account/');
   await expect(menu.locator('a[href="/mail/"]')).toHaveCount(0);
   await expect(links).toHaveCount(0);
-  expect(await compact(signIn)).toBe(padding);
+  // The signed-out action is a separate angled button beside the hamburger.
+  await expect(signIn.locator('svg')).toBeVisible();
+  await expect(signIn).toHaveCSS('background-color','rgb(52, 54, 63)');
+  await expect(signIn).toHaveCSS('clip-path',/^polygon\(/);
+  await expect(signIn).toHaveCSS('padding-inline-start',width===800?'26px':'14px');
+  await expect(signIn).toHaveCSS('height',width===800?'45px':'38px');
+  expect(await signIn.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
   await expectWhiteMenuIcons(menu);
   const button=await signIn.boundingBox(),footer=await menu.boundingBox();
   expect(button.x+button.width).toBeCloseTo(footer.x+footer.width,0);
+  expect(button.x+button.width).toBeLessThanOrEqual((await toggle.boundingBox()).x);
+  expect(await signIn.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 
 test('account menu and settings show short staff labels without giving moderators admin controls',async({page})=>{
@@ -1030,7 +1053,8 @@ test('Expanded setup keeps both choices together and clear of the cards and logo
   await page.locator('#practice').press('Enter');
   const panel=page.getByRole('group',{name:'Match setup'});
   await expect(panel.locator('.setup-format')).toHaveText('Expanded');
-  await expect(panel).toHaveCSS('background-image',/repeating-linear-gradient/);
+  await expect(panel).toHaveCSS('background-image','none');
+  await expect(panel).toHaveCSS('background-color','rgb(30, 31, 37)');
   const alignment=panel.getByRole('combobox',{name:/Alignment/i});
   await alignment.selectOption('villain');
   const advance=panel.getByRole('combobox',{name:/Advance/i});
@@ -2153,7 +2177,7 @@ for(const width of [390,1440])test(`account menu username opens a public preview
   await page.goto('/account/');
   await expect(page.locator('#overview .settings-public')).toHaveAttribute('href','/forums/#member/member-id?preview=1');
   await expect(page.locator('#overview .settings-shortcuts a')).toHaveCount(5);
-  await page.locator(width===390?'#nav-toggle':'summary#account-nav').click();
+  await page.locator('summary#account-nav').click();
   await page.locator('.account-menu-profile').click();
   await expect(page.locator('.profile-name h1')).toHaveText('Player');
   await expect(page.locator('#profile-edit-toggle, #profile-camera, [data-editor]')).toHaveCount(0);
@@ -2171,7 +2195,7 @@ for(const width of [390,1440])test(`account menu username opens a public preview
   await page.keyboard.press('Escape');
   await expect(page.locator('#profile-cover-dialog')).toHaveCount(0);
   await expect(page.locator('#profile-edit-toggle')).toBeFocused();
-  await page.locator(width===390?'#nav-toggle':'summary#account-nav').click();
+  await page.locator('summary#account-nav').click();
   await page.locator('.account-menu-profile').click();
   await expect(page.locator('#profile-feed-title')).toHaveText('Recent activity');
   await expect(page.locator('.account-menu-profile')).toBeHidden();

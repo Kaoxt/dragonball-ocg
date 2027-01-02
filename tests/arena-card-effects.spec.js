@@ -424,8 +424,11 @@ for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before ei
    if (owner===1) expect(await cue.locator('div').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
   }));
   // Another client can send the first attack even while this browser is reading the declaration.
+  // Hold the attacker's 1.65-second caption while checking its layout on both clients.
+  await pauseArenaClock(run.pages[owner]);
   act(run.game,owner,{type:'attack',uid:attacking.uid,from:'hand'});run.broadcast();
   await Promise.all(run.pages.map((page,seat)=>checkDiskPlay(page,seat===owner)));
+  await run.pages[owner].clock.resume();
   const defender=run.pages[1-owner];
   await defender.reload();
   await expect(defender.locator('#arena-combat-notice')).toBeHidden();
@@ -433,7 +436,13 @@ for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before ei
   const art=defender.locator('#combat-response-art'),block=defender.locator('#choose-defense'),hit=defender.locator('#take-hit');
   await expect(art).toBeVisible();
   await expect(art).toHaveAttribute('src',/red-energy-disk/);
-  await expect(block).toHaveCSS('background-color','rgb(243, 102, 43)');
+  // The action card is opaque. Its full-table container must leave the playmat visible.
+  const response=defender.locator('#combat-response');
+  await expect(response).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(response).toHaveCSS('background-image',/linear-gradient.*transparent|linear-gradient.*rgba\(0, 0, 0, 0\)/);
+  await expect(response.locator('.combat-response-choice')).toHaveCSS('background-color','rgb(33, 34, 40)');
+  await expect(block).toBeVisible();
+  await expect(block).toHaveCSS('background-image','linear-gradient(108deg, rgb(230, 19, 56), rgb(189, 9, 45))');
   await expect(block).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(hit).toHaveCSS('background-color','rgb(213, 214, 216)');
   await expect(hit).toHaveCSS('color','rgb(21, 21, 24)');
