@@ -473,9 +473,11 @@
   }
   html[data-site-variant=v3] .shared-playmat>.player-hand {isolation:isolate;margin-top:0;padding-top:0}
   html[data-site-variant=v3] .arena-table-page .shared-playmat .arena-dock {
-    --dock-gap:clamp(7px,2.5cqw,24px);
+    /* Leave both edge tabs clear of the cards without offsetting the rows. */
+    --dock-inset:max(0px,28px - var(--mat-gutter));
+    --dock-gap:clamp(6px,2.5cqw - var(--dock-inset) * .15,24px);
     --dock-card:min(88px,calc((100cqw - 5 * var(--dock-gap)) / 6.3));
-    width:100%;max-width:calc(6.3 * var(--dock-card) + 5 * var(--dock-gap));
+    width:calc(100% - 2 * var(--dock-inset));max-width:calc(6.3 * var(--dock-card) + 5 * var(--dock-gap));
     grid-template-areas:"banished discard life mp mastery sensei";
     grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) repeat(2,minmax(0,1fr));
     gap:var(--dock-gap);padding-block:2px;

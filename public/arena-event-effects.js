@@ -1,13 +1,71 @@
 // Effects that choose a play from another zone are resolved by the standard
 // declaration path after the source's cleanup. A pending command never comes
 // from a client, and a saved power choice contains only stable card IDs.
-import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20261231-gohan-crd';
+import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20270102-automatic-effects';
 import {attackPower, cardPlayPlan} from './card-play.js?v=20270101-crd';
-import {cardCostReason} from './arena-availability.js?v=20261231-gohan-crd';
-import {searchPlayZone, validateCardUse, validateCardPlacement, queuePassiveTriggers,
-  queueCardEffects, cardPowerPlan} from './card-effects.js?v=20270101-cell-prepare';
+import {cardCostReason} from './arena-availability.js?v=20270102-automatic-effects';
+import {matches, canWaiveGohanCost, searchPlayZone, validateCardUse, validateCardPlacement, queuePassiveTriggers,
+  queueCardEffects, cardPowerPlan} from './card-effects.js?v=20270102-automatic-effects';
 import {cardOptions, choose, pick, event, note, levelUp, discardDrillsOnLevelChange,
-  moveForPower, tableAttackRestrictions, nonDamageProtection} from './table-powers.js?v=20270101-cell-prepare';
+  activeMastery, protectedDrills, moveForPower, tableAttackRestrictions, nonDamageProtection} from './table-powers.js?v=20270102-automatic-effects';
+
+const tacticalMastery='shadow-dragon-231-saiyan-tactical-mastery';
+const shiftCost={op:'move',target:'self',from:'hand',to:'discard',amount:1,cost:true};
+const effectsFor=p=>p.cardEffects||={uses:{},modifiers:[]};
+
+function shiftCosts(g,job,op) {
+  const {owner}=job, {zones}=g.players[owner];
+  if (!zones.deck.some(c=>matches(c,op.filter))) return [];
+  const costs=nonDamageProtection(g,owner,'hand','discard',job)
+    ? [] : zones.hand.map(card=>({zone:'hand',card}));
+  // Saiyan Tactical Mastery substitutes a card in play for the hand discard.
+  if (activeMastery(g,owner)===tacticalMastery) {
+    for (const zone of ['noncombat','drills']) for (const card of zones[zone]) {
+      if (card.faceDown || cardData(card).style!=='Saiyan') continue;
+      if (zone==='drills' && protectedDrills(g,owner,card)) continue;
+      costs.push({zone,card});
+    }
+  }
+  if (canWaiveGohanCost(g,owner,shiftCost)) costs.push({waive:true});
+  return costs;
+}
+
+export function canShift(g,job,op) {
+  return shiftCosts(g,job,op).length>0;
+}
+
+function shift(g,job,op,key) {
+  const costs=shiftCosts(g,job,op);
+  if (!costs.length) return true;
+  let payment=costs[0];
+  if (costs.length>1) {
+    const options=costs.map(({zone,card,waive})=>waive
+      ? {value:'gohan',label:'Use Gohan’s Level 1 power'}
+      : {...cardOptions([card])[0],label:(zone==='hand'?'Discard from hand':'Discard from play')+' · '+cardName(card)});
+    const selected=choose(g,job,key,'Pay the cost to Shift a '+op.filter+'.',options);
+    if (!selected) return false;
+    payment=costs[options.findIndex(o=>o.value===selected[0])];
+  }
+  if (payment.waive) {
+    effectsFor(g.players[job.owner]).gohanLevelOneTurn=g.turnNumber;
+    note(g,job,'Gohan waived the hand discard.');
+  } else if (!moveForPower(g,job,job.owner,payment.zone,'discard',payment.card)) return true;
+  // Run the normal reveal and shuffle as a separate step so resuming a
+  // pending search cannot charge the player twice.
+  job.ops.splice(job.pc+1,0,{op:'search',from:'deck',to:'hand',filter:op.filter,amount:1,shift:true});
+  return true;
+}
+
+export function afterShift(g,job,card) {
+  if (activeMastery(g,job.owner)===tacticalMastery) {
+    const p=g.players[job.owner];
+    effectsFor(p).modifiers.push({style:'Saiyan',unit:'stages',amount:3,combat:g.combatId??g.turnNumber,
+      sourceName:cardName(p.mastery)});
+  }
+  // This effect triggers only when the card is revealed by a Shift.
+  if (card.id==='shadow-dragon-088-saiyan-warped-kamehameha')
+    job.ops.splice(job.pc+1,0,{op:'move',target:'opponent',from:'deck',to:'removed',edge:'top',amount:2});
+}
 
 function playable(g, owner, card, borrow) {
   const data=cardData(card);
@@ -107,6 +165,7 @@ export function runEventEffect(g,job,op,key) {
     }
     case 'borrowHand': return choosePlay(g,job,key,true);
     case 'senseiAttack': return choosePlay(g,job,key,false);
+    case 'shift': return shift(g,job,op,key);
     case 'recoverPermanent': {
       // The top of the discard pile is the last card. Skip duplicates and
       // incompatible Drills, illegal Allies, and cards under a naming effect.

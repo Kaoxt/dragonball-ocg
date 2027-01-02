@@ -45,6 +45,7 @@ export function setupAccessories({getDeck, userId, save, closeMenus}) {
       const slot = tile.dataset.slot;
       const chosen = item(slot, current[slot]);
       const image = tile.querySelector('img');
+      if (slot === 'coin') image.parentElement.dataset.coin = chosen.id;
       if (image.getAttribute('src') !== chosen.src) image.src = chosen.src;
       tile.querySelector('span span').textContent = chosen.name;
       tile.setAttribute('aria-expanded', String(!!draft && slot === category));
@@ -77,6 +78,7 @@ export function setupAccessories({getDeck, userId, save, closeMenus}) {
       choice.className = 'accessory-choice';
       choice.value = id;
       const frame = document.createElement('span');
+      if (category === 'coin') frame.dataset.coin = id;
       const image = new Image();
       image.src = src;
       image.alt = '';

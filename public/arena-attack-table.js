@@ -19,7 +19,7 @@ export function setupArenaAttackTable() {
     if (!dialog.open || closing) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return dialog.close();
     closing = dialog.animate(
-      [{transform:'translateX(-100%)',clipPath:'inset(0 0 0 100%)'}],
+      [{transform:'translateX(100%)',clipPath:'inset(0 100% 0 0)'}],
       {duration:180,easing:'ease-in',fill:'forwards'}
     );
     closing.onfinish = () => dialog.close();

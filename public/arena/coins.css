@@ -1,12 +1,9 @@
-/* Share the same lighting across the deck thumbnail, picker and opening flip.
-   The original Arena coin and the reverse already have reflections. */
-#accessory-strip .coin-finish {
-  position:relative;
-  flex:none;
-}
+/* Same enamel face in the accessory picker, deck summary and opening flip. */
+#accessory-strip .coin-finish {position:relative;flex:none}
 #accessory-options[data-slot=coin] .accessory-choice>span {
   container-type:size;
   isolation:isolate;
+  height:clamp(74px,22cqi,115px);
 }
 #accessory-options[data-slot=coin] .accessory-choice>span img,
 #accessory-options[data-slot=coin] .accessory-choice>span::before,
@@ -14,32 +11,23 @@
   width:calc(min(100cqw,100cqh) - 2px);
   height:calc(min(100cqw,100cqh) - 2px);
 }
-
-:is(.coin-finish,#accessory-options[data-slot=coin] .accessory-choice>span) {
-  filter:saturate(1.38) contrast(1.12);
-  &::before, &::after {
-    content:"";
-    position:absolute;
-    inset:0;
-    margin:auto;
-    border-radius:50%;
-    pointer-events:none;
-    z-index:1;
-  }
-  /* Curved enamel, with a softbox reflected at the top and warm bounce below. */
-  &::before {
-    background:
-      radial-gradient(ellipse 13% 7% at 27% 21%,white 7%,#ffffffa3 36%,transparent 97%),
-      radial-gradient(ellipse 63% 52% at 34% -7%,#ffffffcf,#ffffff26 81%,transparent 83%),
-      linear-gradient(130deg,transparent 17%,#fff5 24%,transparent 33% 64%,#ffefbc24 74%,transparent 85%),
-      radial-gradient(ellipse 21% 9% at 68% 85%,#ffefbb99,transparent 92%),
-      radial-gradient(closest-side at 50% 49%,transparent 36%,#290a0038 73%,#110305db 83%,#000 86%,transparent 89%);
-  }
-  /* Alternate bright and dark reflections only on the milled edge. */
-  &::after {
-    background:
-      radial-gradient(closest-side,transparent 82%,#000d 83%,#fff4 85%,transparent 88% 94%,#0006 95%,#fff4 96%,#0b0912 98%),
-      conic-gradient(from -45deg,#fff,#71717ac9 6%,#11121de8 14%,#bdbac4cb 22%,#16151fd9 29%,#494452a6 40%,#fff 48%,#524f588f 54%,#151517ed 64%,#aba9b6bd 73%,#12121adb 81%,#625d6a96 88%,#fff);
-    mask-image:radial-gradient(closest-side,transparent 82%,#000 84%);
-  }
+/* Cover the printed borders on both sides with a polished black rim. */
+:is([data-coin],.coin-face)::before,
+[data-coin]::after {
+  content:""; position:absolute; inset:0; margin:auto;
+  border-radius:50%; pointer-events:none; z-index:1;
 }
+:is([data-coin],.coin-face)::before {
+  background:
+    radial-gradient(closest-side,#000 87%,transparent 90% 96%,#000 99%),
+    conic-gradient(from -45deg,#363639,#080809 12%,#000 46%,#27272a 53%,#000 62% 90%,#363639);
+  mask-image:radial-gradient(closest-side,transparent 80%,#000 82%);
+}
+[data-coin] {filter:saturate(1.32) contrast(1.23)}
+[data-coin]::after {
+  background:
+    linear-gradient(138deg,transparent 10%,#ffffff39 24%,transparent 38% 62%,#ffffff15 74%,transparent 82%),
+    radial-gradient(closest-side at 47% 43%,transparent 64%,#0002 89%,#0005 100%);
+}
+[data-coin]:not(.coin-face)::after {box-shadow:0 2px #232326,0 4px #000,2px 6px 7px #0008}
+.coin-rotor .coin-edge {background:#050505}

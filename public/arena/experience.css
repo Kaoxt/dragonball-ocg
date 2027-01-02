@@ -545,7 +545,6 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
   min-height:40px;padding:9px 12px;
  }
  .arena-table-page #lobby form button {justify-content:center;gap:8px;text-align:center}
- .arena-table-page #lobby #practice {margin-top:8px}
  #defense-picker .defense-option :is(small,.defense-option-area) {color:inherit}
  #arena-matchup .matchup-skip {position:absolute}
 }
@@ -963,17 +962,19 @@ html[data-site-design=v2] #card-zoom .level-arrow:not([hidden]) {
   font:500 var(--tab-size)/1.18 var(--font-ui,sans-serif);
 }
 #table #open-attack-table:not([hidden]) {
-  position:fixed;z-index:45;left:var(--notice-x,0px);top:calc(var(--tab-top) + var(--tab-body) + 8px);
-  font-size:var(--tab-size);width:calc(var(--notice-width) * .105);height:calc(var(--tab-body) + 2px);
+  --pat-height:calc(var(--tab-body) + 2px);
+  position:fixed;z-index:45;right:var(--pat-right,0px);
+  top:clamp(var(--pat-top,0px),var(--pat-y,100dvh) - var(--pat-height)/2,var(--pat-end,100dvh) - var(--pat-height));
+  font-size:var(--tab-size);width:calc(var(--notice-width) * .105);height:var(--pat-height);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  box-sizing:border-box;margin:0;padding:0;min-width:0;border:1px solid #fffd;border-inline-start:none;
-  border-radius:0 5px 5px 0;box-shadow:0 3px 9px #0004;background:var(--action-red-face,#c91035);color:white;
+  box-sizing:border-box;margin:0;padding:0;min-width:0;border:1px solid #fffd;border-inline-end:none;
+  border-radius:5px 0 0 5px;box-shadow:0 3px 9px #0004;background:var(--action-red-face,#c91035);color:white;
 }
 #open-attack-table span {font:600 clamp(13px,1.8vw,17px)/1 'Teko',sans-serif;letter-spacing:0}
 #open-attack-table b {font:600 22px/1 'Teko',sans-serif}
 #open-attack-table svg {width:16px;height:16px}
-/* Widen the tap target only into the margin before the first pile counter. */
-#open-attack-table::before {content:"";position:absolute;inset:0 auto 0 0;width:max(100%,min(36px,7.5vw))}
+/* Extend the touch target away from the Sensei, into the page margin. */
+#open-attack-table::before {content:"";position:absolute;inset:0 auto 0 0;width:calc(100% + min(12px,var(--pat-right,0px)))}
 #open-attack-table:hover {filter:brightness(1.2)}
 #open-attack-table:focus-visible {outline:2px solid white;outline-offset:2px}
 @container (max-width:760px) {

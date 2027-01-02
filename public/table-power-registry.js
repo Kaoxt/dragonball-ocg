@@ -72,7 +72,7 @@ const rows = [
   ['baby-238-saiyan-blitz-mastery', []],
   ['baby-239-saiyan-supreme-mastery', []],
   ['shadow-dragon-167-black-concealed-mastery', [],
-    'Freestyle attacks gain Masked when played. Resolve the Masked keyword at the table. The Arena applies the bonus damage and HIT effect.'],
+    'Freestyle attacks from hand are concealed until the opponent responds. The Arena applies the Masked damage bonus and offers the HIT effect.'],
   ['shadow-dragon-175-black-smoke-dragon-sensei', [
     action('black-smoke-dragon', 'attack', 'Banish 10 opposing discards', 'game', [
       {op:'move', target:'opponent', from:'discard', to:'removed', amount:10, choose:true}

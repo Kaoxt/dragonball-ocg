@@ -46,18 +46,31 @@
         &:focus-visible {outline:2px solid white;outline-offset:2px}
       }
     }
+    /* Skew only the faces so the type, icons and 44px tap targets stay upright.
+       Sound and Menu already use ::before for their icons. */
+    & .arena-table-tools button::after,
+    & #battle-log-toggle .battle-log-menu::after {
+      content:"";position:absolute;inset:0 5px;z-index:-1;pointer-events:none;
+      transform:skewX(-12deg);border:1px solid #41444f;border-radius:2px;
+      background:linear-gradient(161deg,#2c2f37,#24262d 94%);
+    }
     & .arena-table-tools {
-      gap:8px;
+      gap:2px;
       & button:is(#arena-sound,#concede,#report-error,.arena-fullscreen-toggle) {
-        display:inline-flex;align-items:center;justify-content:center;gap:7px;
-        min-width:44px;min-height:44px;margin:0;padding:0 14px;
-        font:650 14px/1.2 var(--font-ui);letter-spacing:0;text-transform:none;
-        border:1px solid var(--ocg-stroke);border-radius:9px;box-shadow:none;
-        color:var(--ocg-copy);background:var(--ocg-panel);
-        &.arena-fullscreen-toggle {background:var(--news-red);border-color:transparent}
+        position:relative;isolation:isolate;box-sizing:border-box;
+        display:inline-flex;align-items:center;justify-content:center;gap:6px;
+        min-width:44px;min-height:44px;margin:0;padding:0 18px;
+        font:600 17px/1 "Barlow Condensed",var(--arena-title-family);
+        letter-spacing:.32px;text-transform:uppercase;white-space:nowrap;
+        border:0;border-radius:0;box-shadow:none;text-shadow:none;
+        color:#f7f8fb;background:none;
+        &.arena-fullscreen-toggle::after {
+          background:var(--action-red-face);border-color:var(--action-red-border);
+          box-shadow:var(--action-red-shadow);
+        }
       }
       & button#concede {color:#ff98a8}
-      & button#report-error svg {color:var(--ocg-dim);width:18px;height:18px}
+      & button#report-error svg {width:18px;height:18px;color:inherit}
       & button:enabled:hover {filter:brightness(1.22)}
       & button:focus-visible {outline:2px solid white;outline-offset:2px}
       & button#arena-sound::before {
@@ -69,7 +82,6 @@
       }
     }
     & #battle-log-toggle {font:700 15px var(--font-ui);color:var(--ocg-copy)}
-    & #battle-log-toggle:hover .battle-log-menu {background:var(--ocg-field)}
     & #battle-log #battle-log-content {
       box-sizing:border-box;border:1px solid var(--ocg-stroke);padding:0;gap:0;
       overflow:hidden;box-shadow:0 10px 32px #0003;
@@ -101,11 +113,18 @@
     @media(min-width:1001px) {
       & #battle-log-toggle {--log-toggle-padding:4px 4px 4px 16px;border:1px solid var(--ocg-stroke)}
       & #battle-log-toggle .battle-log-menu {border:0}
+      & #battle-log-toggle .battle-log-menu::after {content:none}
+      & #battle-log-toggle:hover .battle-log-menu {background:var(--ocg-field)}
       & #battle-log #battle-log-content {max-height:calc(100dvh - 102px)}
     }
     @media(max-width:1000px) {
       & #battle-log {--log-disc-size:44px}
-      & #battle-log-toggle {--log-toggle-surface:transparent}
+      & #battle-log-toggle {--log-toggle-surface:transparent;--log-toggle-radius:0}
+      & #battle-log-toggle .battle-log-menu {
+        position:relative;isolation:isolate;
+        border:0;border-radius:0;color:#f7f8fb;background:none;
+      }
+      & #battle-log-toggle:hover .battle-log-menu {filter:brightness(1.22)}
       & .arena-table-tools {min-height:44px}
       & #battle-log #battle-log-content {
         /* Leave the playmat’s effect and attack table tabs reachable. */
@@ -113,19 +132,20 @@
         left:var(--log-inset);
         width:min(390px,calc(100vw - 24px - var(--log-inset) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
         box-shadow:0 10px 36px #0009;
+        /* Keep the log's top controls below the header on a short, empty playmat. */
+        & #log {max-height:min(38dvh,60vw,300px)}
       }
     }
     @media(max-width:620px) {
       & .arena-table-tools button:is(#arena-sound,#concede,#report-error,.arena-fullscreen-toggle) {
-        padding-inline:10px;font-size:13px;
+        padding-inline:13px;font-size:15px;
       }
       & .arena-table-tools button#report-error {padding:0;width:44px}
       & #report-error span {display:none}
     }
     @media(max-width:460px) {
-      & .arena-table-tools {gap:6px}
-      & .arena-table-tools button#arena-sound {font-size:0;gap:0;padding:0;width:44px}
-      & .arena-table-tools button#concede {padding-inline:8px}
+      & .arena-table-tools button#arena-sound {font-size:0;letter-spacing:0;gap:0;padding:0;width:44px}
+      & .arena-table-tools button#concede {padding-inline:12px}
     }
     @media(max-width:379px) {
       & .arena-table-tools button.arena-fullscreen-toggle {width:44px;padding:0}

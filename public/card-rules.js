@@ -110,6 +110,9 @@ export function compileClause(input) {
   if(/^Remain:? \d+$|^Remains in play to be used \d+ more times this Combat$/i.test(text))return [];
   if(/^Stops? an? (?:physical|energy) attack, even if (?:it|the attack) cannot be stopped$/i.test(text))return [];
   if (/^Empower(?: |: )\d+$/i.test(text)) return [];
+  if (/^Shift a Saiyan Energy Combat card$/i.test(text))
+    return [{op:'shift',filter:'Saiyan Energy Combat card'}];
+  if (/^Train an Ability$/i.test(text)) return [{op:'trainAbility'}];
   if((m=text.match(/^Choose any cards in your discard pile and banish them$/i)))return [{op:'move',target:'self',from:'discard',to:'removed',choose:true,optional:true,amount:99}];
   if((m=text.match(/^Energy attack costing X life cards, where X is (\d+)-(\d+)$/i)))return [{op:'lifeCost',min:Number(m[1]),max:Number(m[2])}];
   if((m=text.match(/^(Saiyan|Namekian) Heritage only$/i)))return [{op:'require',condition:m[1].toLowerCase()+'Heritage',text}];
@@ -123,6 +126,8 @@ export function compileClause(input) {
   if((m=text.match(/^Gain (\d+) anger$/i)))return [{op:'anger',target:'self',amount:Number(m[1])}];
   if((m=text.match(/^Gain up to (\d+) stages?$/i)))return [{op:'stageChoice',amount:Number(m[1])}];
   if ((m=text.match(/^Gain (\d+) (?:power )?stages?$/i))) return [{op:'stages',target:'performer',amount:Number(m[1])}];
+  if ((m=text.match(/^Your opponent's (?:MP|Main Personality) loses (\d+) (?:power )?stages?,? to a minimum of 0$/i)))
+    return [{op:'stages',target:'opponent',amount:-Number(m[1])}];
   if (/^(?:Raise|Set) your (?:Main Personality|MP) to (?:its|his|her|their) highest (?:power )?stage$/i.test(text)) return [{op:'stages',target:'mp',full:true}];
   if ((m=text.match(/^(?:Raise|Lower) (your Main Personality|your MP|your opponent's (?:Main Personality|MP|Personality)|an opponent's Personality|1 of your personalities) (\d+) (?:power )?stages?(?:,? to a minimum of 0)?$/i))) return [{op:'stages',target:m[1].startsWith('1 ')?'ownPersonality':/opponent/.test(m[1])?'opponentPersonality':'mp',amount:Number(m[2])*(/^Lower/i.test(text)?-1:1)}];
   if (/^Raise (?:1|one|any one) of your personalities to (?:its|his|her|their) highest (?:power )?stage$/i.test(text)) return [{op:'stages',target:'ownPersonality',full:true}];
@@ -308,6 +313,14 @@ export function compileCard(card) {
   const sentences=rules.replace(/\(Limit ([^)]*)\)/gi,'Limit $1.').split(/\.\s+(?=[A-Z(])|\n/).map(x=>x.replace(/\.$/,'').trim()).filter(Boolean);
   for(let index=0;index<sentences.length;index++) {
     let text=sentences[index],m;
+    // These are printed keywords, not separate actions. Focused is read by
+    // attackPower and Ability is a trait used by Train and other card filters.
+    if (/^Masked$/i.test(text)) {result.masked=true;continue;}
+    if (/^(?:Focused|Ability|Use when needed)$/i.test(text)) continue;
+    if (/^If stopped, end all floating effects that stop your attacks this Combat$/i.test(text)) {
+      result.endsFloatingStops=true;
+      continue;
+    }
     // The format check runs when the deck loads. Only the character part
     // of a combined restriction still needs to be checked during play.
     if (/^(?:League|Tuff Enuff|League and Tuff Enuff) only$/i.test(text)) continue;
@@ -564,7 +577,6 @@ export function compileCard(card) {
     case 'shadow-dragon-t4-old-school-beatdown':
       // Expanded CRD: no Remain, Banish after use. Empower deletes the
       // subsequent text, including Banish, when the attacker chooses it.
-      result.masked=true;
       result.immediate=[
         {op:'shiftUltraRare',index:9},
         {op:'augmentZ',index:10},

@@ -196,6 +196,12 @@ body.arena-table-page .hand-panel {padding: 18px; border-radius: 14px}
 :is(#pile-cards,#search-cards) .card[data-orientation="landscape"] {
   align-self: center; min-height: 0; height: auto; aspect-ratio: 7 / 5;
 }
+/* Match the hand's portrait slots. Score artwork is already sideways.
+   Independent rotation keeps the opposing pile's 180-degree turn intact. */
+:is(.arena-dock,#pile-cards) [data-orientation="sideways"] > img:not([src*="/assets/cards/restored/"]) {
+  position: absolute; inset: 50% auto auto 50%; width: 140%; height: calc(100% / 1.4);
+  max-width: none; object-fit: contain; translate: -50% -50%; rotate: -90deg;
+}
 .arena-table-page .card[data-orientation="landscape"] > img[src*="/assets/cards/restored/"] {
   position: absolute; left: 50%; top: 50%; width: calc(100% / 1.4); height: 140%;
   object-fit: contain; transform: translate(-50%, -50%) rotate(90deg);

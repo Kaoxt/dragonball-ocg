@@ -10,21 +10,24 @@
 
 html:has(#attack-table-drawer[open]) {overflow:hidden}
 body.arena-table-page #attack-table-drawer {
-  position:fixed;inset:0 auto 0 min(var(--notice-x,0px),max(0px,100vw - 640px));
+  position:fixed;inset:0 clamp(0px,var(--pat-right,0px),max(0px,100vw - 640px)) auto auto;
   width:min(640px,100vw);height:fit-content;max-width:none;max-height:100vh;max-height:100dvh;
-  margin:auto 0;padding:0;border:0;outline:1px solid #55565b;border-radius:0;
+  /* Align the bottom to the mat when the drawer fits. On shorter screens
+     use the entire viewport, keeping the sticky Hide control in reach. */
+  translate:0 max(0px,100dvh - 100% - max(0px,var(--pat-bottom,0px)));
+  box-sizing:border-box;margin:0;padding:0;border:0;outline:1px solid #55565b;border-radius:0;
   background:var(--panel-stripes) #0e0f11;color:white;overflow:auto;overscroll-behavior:contain;
-  box-shadow:14px 0 48px #0009;
+  box-shadow:-14px 0 48px #0009;
 }
 #attack-table-drawer::backdrop {background:rgb(2 3 6 / 58%)}
 #attack-table-drawer .at-heading .site-close::before {
-  width:10px;height:10px;background:none;border:solid currentColor;border-width:0 0 2px 2px;
-  transform:translate(2px,3px) rotate(45deg);
+  width:10px;height:10px;background:none;border:solid currentColor;border-width:2px 2px 0 0;
+  transform:translate(-2px,3px) rotate(45deg);
 }
 #attack-table-drawer .site-close::after {content:"Hide";font:600 16px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference) {
   #attack-table-drawer[open] {animation:at-slide-in .25s ease-out}
-  @keyframes at-slide-in {from {transform:translateX(-100%);clip-path:inset(0 0 0 100%)} to {transform:translateX(0);clip-path:inset(0)}}
+  @keyframes at-slide-in {from {transform:translateX(100%);clip-path:inset(0 100% 0 0)} to {transform:translateX(0);clip-path:inset(0)}}
 }
 
 .attack-lookup {

@@ -10,7 +10,7 @@ import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-charact
 import {setupMatchResults} from './arena-results.js?v=20270102-series12';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
-import {setupMatchup} from './arena-matchup.js?v=20270102-polish';
+import {setupMatchup} from './arena-matchup.js?v=20270102-enamel';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
 import {setupTablePowerChoices} from './arena-powers.js?v=20270102-prompts';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
@@ -24,19 +24,19 @@ import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=202701
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-trunks-pausing';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20270102-trunks-pausing';
-import { PHASES, newGame, rematchGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-series12';
+import { PHASES, newGame, rematchGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-automatic-effects';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20270102-accessories';
 import {setupMatchChat} from './arena-match-chat.js?v=20270102-accessories';
-import {setupArenaAttackTable} from './arena-attack-table.js?v=20270102-slide';
+import {setupArenaAttackTable} from './arena-attack-table.js?v=20270102-sensei';
 import { setupBattleLog } from './arena-battle-log.js?v=20270102-log-fit';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-attack-table';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-sensei';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
 import { handCardType } from './arena-hand-types.js?v=20270101-clean-hand';
 const $ = id => document.getElementById(id);
@@ -462,12 +462,15 @@ function cardHTML(c, owner, zone, onMat = false) {
   const canPlace = available && zone === 'hand' && game.turn === seat && ['Planning','Non-Combat'].includes(game.phase);
   const hint = disabled ? ' · ' + disabled : response ? ' · Can ' + response.toLowerCase() + ' this attack' : repeat ? ' · Can attack again' : canAttack ? ' · Can attack' : canPlace ? ' · Can put into play' : '';
   const type = mine && zone === 'hand' && !hidden ? handCardType(c) : null;
-  const sideways = landscape && type?.category === 'field';
+  const sideways = landscape && (type?.category === 'field' || isPileFieldCard(c, zone));
   const orientation = landscape ? ` data-orientation="${sideways ? 'sideways' : 'landscape'}"` : '';
   const description = [type?.label, canAttack && 'Press Shift+Enter to play this attack.'].filter(Boolean).join('. ');
   const scouter = !hidden && (zone === 'mp' && game?.players[owner]?.personalities[game.players[owner].level-1]?.uid === c.uid || zone === 'allies' && onMat) ? scouterHTML(c, zone === 'mp' ? game.players[owner].stages : c.stages) : '';
   const position = onMat && Number.isFinite(Number(c.position?.x)) && Number.isFinite(Number(c.position?.y)) ? ` data-x="${esc(c.position.x)}" data-y="${esc(c.position.y)}"` : '';
   return `<button class="card ${available ? 'is-available' : ''} ${response ? 'can-defend' : canAttack ? 'can-attack' : canPlace ? 'can-place' : ''} ${c.rested ? 'rested' : ''} ${selected === key ? 'selected' : ''} ${hidden ? 'back' : ''} ${c.image && !hidden ? 'has-image' : ''}" data-card="${esc(key)}"${orientation}${position} ${mine && !['mp','mastery','sensei'].includes(zone) ? 'data-movable="true"' : ''} ${canAttack ? 'aria-keyshortcuts="Shift+Enter"' : ''}${description ? ` aria-description="${esc(description)}"` : ''} title="${esc(hidden ? 'Face-down card' : c.name + (disabled ? hint : ''))}" aria-label="${esc(hidden ? 'Face-down card' : c.name + hint)}">${disabled ? disabledMark : ''}${badge ? `<span class="hand-defense-label">${badge}</span>` : ''}${hidden ? '' : `${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer">` : ''}<strong>${esc(c.name)}</strong><small>${esc(c.id)}${c.faceDown ? ' · Face down' : ''}${c.rested ? ' · Used' : ''}${zone === 'allies' ? `<br>Stages: ${c.stages}` : ''}</small>${scouter}${zone === 'allies' && onMat ? `<span class="ally-stage-counter" aria-label="${c.stages} stages above zero">${powerIcon}<b>${c.stages}</b></span>` : ''}${c.image&&(c.faceDown||c.rested)?`<span class="card-state">${c.faceDown?'Face down':''}${c.rested?' · Used':''}</span>`:''}`}</button>`;
+}
+function isPileFieldCard(card, zone) {
+  return (zone === 'discard' || zone === 'removed') && handCardType(card)?.category === 'field';
 }
 function zoneHTML(p, owner, zone) {
   const data = p.zones[zone], hidden = !Array.isArray(data), count = hidden ? data.count : data.length;
@@ -486,7 +489,9 @@ function zoneHTML(p, owner, zone) {
   } else {
     const top = !hidden && data.at(-1), concealed = top?.faceDown && owner !== seat;
     const image = concealed ? arenaCardBack(undefined,p.cardBack) : top && cardImage(top);
-    cover = `<span class="pile-cover ${count > 1 ? 'stacked' : ''} ${count ? '' : 'empty-cover'}">${image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top?.name || 'Empty')}</span>`}</span>`;
+    const wide = !concealed && top && isLandscapeCard(top);
+    const sideways = wide && isPileFieldCard(top, zone);
+    cover = `<span class="pile-cover ${count > 1 ? 'stacked' : ''} ${count ? '' : 'empty-cover'}"${sideways ? ' data-orientation="sideways"' : ''}>${image ? `<img${wide && !sideways ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top?.name || 'Empty')}</span>`}</span>`;
   }
   return `<div class="zone ${isDeck ? '' : 'compact-pile'}" data-zone="${zone}" data-owner="${owner}">
     <button type="button" class="pile-open${isDeck ? ' pile' : ''}" ${canInspect ? `data-pile="${key}" aria-haspopup="dialog"` : ''} aria-label="${name}, ${count} ${count === 1 ? 'card' : 'cards'}.">${cover}</button>
@@ -961,7 +966,8 @@ function renderInspector() {
   const responding = combat?.action.type === 'respond';
   const handAttack = inHand && !responding && attackPower(c, zone);
   const handPreview = inHand && (handAttack || responding || powerChoices.discardId() || isHandDefense(c));
-  dialog.classList.toggle('table-card-preview', !!handPreview || tableCard || zone === 'mp' || zone === 'allies');
+  const repeat = zone === 'combat' && game.players[owner].cardPowers?.[c.uid]?.repeats;
+  dialog.classList.toggle('table-card-preview', !!handPreview || !!repeat || tableCard || zone === 'mp' || zone === 'allies');
   dialog.ariaLabel = hidden ? 'Face-down card' : c.name;
   const fixed = zone === 'mp' || tableCard;
   const scouter = $('card-zoom-scouter');
@@ -978,6 +984,14 @@ function renderInspector() {
   renderGatefoldDetail($('arena-gatefold'),zone==='mp' && !hidden ? c : null,document);
   if (tableCard) {
     renderTableCardActions(owner, zone, c);
+    return;
+  }
+  if (repeat) {
+    // A Remain card uses the same validated combat action as its first attack.
+    $('inspect').hidden = !combat;
+    $('inspect').innerHTML = combat
+      ? `<div class="inspect-actions"><button type="button" class="primary arena-play-card" data-card-action="combatPower" ${combat.reason ? `disabled title="${esc(combat.reason)}"` : ''}>${esc(combat.label)}</button></div>`
+      : '';
     return;
   }
   if (handAttack && combat?.preview) {
@@ -997,12 +1011,11 @@ function renderInspector() {
   const locked = game.players[owner].finalPhysicalUsed;
   const plan = mine && !locked && game.status === 'playing' ? cardPlayPlan(c) : null;
   const handRestriction = zone === 'hand' ? handAttackRestriction(game,c) : '';
-  const repeat = zone === 'combat' && game.players[owner].cardPowers?.[c.uid]?.repeats;
   const legalPlay = !game.format || zone !== 'hand' || game.players[owner].availableCards.includes('hand:'+c.uid) ||
     !attackPower(c,zone) && ['combat','removed','discard'].includes(plan?.to);
-  const quick = legalPlay && !repeat && !handRestriction && !game.pendingAttack && plan && (zone === 'hand' || plan.resolve && ['noncombat','combat'].includes(zone));
+  const quick = legalPlay && !handRestriction && !game.pendingAttack && plan && (zone === 'hand' || plan.resolve && ['noncombat','combat'].includes(zone));
   const target = zone === 'hand' ? plan?.to : plan?.afterUse;
-  const powers = mine && !locked && isCurrent && !repeat ? game.players[owner].cardPowers?.[c.uid] : null;
+  const powers = mine && !locked && isCurrent ? game.players[owner].cardPowers?.[c.uid] : null;
   const mastery = !combat || (!responding && powers?.actions.some(power=>power.insteadOfAttack)) ? powers : null;
   if (level) dialog.ariaLabel = c.name + ', Level ' + level + ' of ' + stack.length;
   const showDetails = !source || (zone !== 'mp' && zone !== 'allies');
