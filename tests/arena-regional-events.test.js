@@ -292,3 +292,116 @@ test('If all cards in the revealed hand are illegal, the CPU can continue withou
   assert.equal(q.zones.hand.length,3);
   assert.equal(g.combatActor,1);
 });
+
+function playMasked(g,id='shadow-dragon-082-saiyan-overhead-pound') {
+  const card=extra(id),owner=g.combatActor;
+  g.players[owner].zones.hand.push(card);
+  act(g,owner,{type:'play',uid:card.uid});
+  const opposing=view(g,1-owner);
+  assert.equal(opposing.pendingAttack.masked,true);
+  assert.equal(opposing.pendingAttack.damageEstimate,null);
+  assert.equal(opposing.players[owner].zones.combat.at(-1).faceDown,true);
+  assert.ok(!JSON.stringify(opposing).includes(card.id));
+  assert.ok(!JSON.stringify(opposing).includes(card.name));
+  assert.equal(g.pendingPower,undefined);
+  return card;
+}
+
+test('Overhead Pound conceals the attack and automatically clears only opposing floating stops when blocked',()=>{
+  for(const owner of [0,1])for(const useBlock of [false,true]){
+    const g=table(owner);
+    const p=g.players[owner],q=g.players[1-owner];
+    const stops=[{uid:'wall',name:'Stop',attackType:'physical',combat:g.combatId},
+      {uid:'shield',name:'Stop',attackType:'energy',combat:g.combatId}];
+    for(const player of [p,q])player.cardEffects={uses:{},modifiers:[],floatingStops:structuredClone(stops)};
+    p.zones.hand.push(punch());
+    p.zones.deck.push(extra('shadow-dragon-088-saiyan-warped-kamehameha'));
+    const attack=playMasked(g);
+    defend(g,useBlock?extra('frieza-p9-red-blocking-hand'):null);
+    assert.ok(g.lastDamage.blocked);
+    assert.ok(!g.pendingPower&&!g.pendingAttack);
+    assert.equal(q.cardEffects.floatingStops.length,0);
+    assert.deepEqual(p.cardEffects.floatingStops,stops);
+    assert.equal(p.zones.discard.at(-1).uid,attack.uid);
+  }
+});
+
+test('Overhead Pound only asks to Shift on a successful hit with a legal payment and target',()=>{
+  for (const choice of ['no cost','no target','no','yes']) {
+    const g=table(),[p,q]=g.players;
+    const payment=punch(),target=extra('shadow-dragon-088-saiyan-warped-kamehameha');
+    if(choice!=='no cost')p.zones.hand.push(payment);
+    if(choice!=='no target')p.zones.deck.push(target);
+    playMasked(g);
+    defend(g);
+    assert.equal(g.lastDamage.blocked,false);
+    const remaining=q.zones.deck.length;
+    if(['no','yes'].includes(choice)){
+      assert.match(g.pendingPower.prompt,/Shift a Saiyan Energy Combat card/);
+      assert.deepEqual(g.pendingPower.options.map(x=>x.label),['Use effect','Skip']);
+      answer(g,choice);
+    }
+    assert.ok(!g.pendingPower&&!g.pendingAttack);
+    assert.equal(p.zones.hand.includes(target),choice==='yes');
+    assert.equal(p.zones.discard.includes(payment),choice==='yes');
+    assert.equal(q.zones.deck.length,remaining-(choice==='yes'?2:0));
+  }
+});
+
+test('Shift resumes with private choices, pays once, and applies Tactical Mastery to later Saiyan attacks',()=>{
+  let g=table();
+  const p=g.players[0],setup=extra('saiyan-080-saiyan-training'),target=extra('saiyan-092-saiyan-energy-defense');
+  p.mastery=extra('shadow-dragon-231-saiyan-tactical-mastery');
+  p.tokui='Saiyan';
+  p.zones.noncombat.push(setup);
+  p.zones.hand.push(punch());
+  p.zones.deck.push(target,extra('shadow-dragon-088-saiyan-warped-kamehameha'));
+  playMasked(g);
+  defend(g);
+  answer(g,'yes');
+  assert.equal(view(g,1).pendingPower.options,undefined);
+  answer(g,setup.uid);
+  assert.equal(view(g,1).pendingPower.options,undefined);
+  assert.equal(g.pendingPower.options.length,2);
+  g=JSON.parse(JSON.stringify(g));
+  answer(g,target.uid);
+  const player=g.players[0];
+  assert.equal(player.zones.discard.filter(c=>c.uid===setup.uid).length,1);
+  assert.ok(player.zones.hand.some(c=>c.id===target.id));
+  assert.ok(!g.pendingPower);
+  assert.ok(player.cardEffects.modifiers.some(m=>m.style==='Saiyan'&&m.amount===3));
+});
+
+test('Masked energy attacks pay on reveal and return the block if defense drained too many stages',()=>{
+  for(const stages of [3,4,7]) {
+    const g=table(),[p,q]=g.players;
+    p.stages=stages;
+    const play=()=>playMasked(g,'shadow-dragon-108-blue-sewer-tactics');
+    if(stages===3){
+      assert.throws(play,/Not enough power stages/);
+      assert.ok(!g.pendingAttack);
+      continue;
+    }
+    const attack=play(),block=extra('baby-005-saiyan-soaring-swerve');
+    assert.equal(p.stages,stages);
+    defend(g,block);
+    assert.equal(p.stages,stages===4?1:0);
+    assert.equal(q.zones.hand.includes(block),stages===4);
+    assert.equal(q.zones.discard.includes(block),stages===7);
+    assert.equal(p.zones.discard.at(-1).uid,attack.uid);
+    assert.ok(!g.pendingPower&&!g.pendingAttack&&!g.cardResponse);
+    assert.equal(g.combatActor,1);
+  }
+});
+
+test('a defense that shuffled itself into the deck returns to hand if a Masked attack can no longer be paid',()=>{
+  const g=table(),[p,q]=g.players;
+  p.stages=4;
+  playMasked(g,'shadow-dragon-108-blue-sewer-tactics');
+  act(g,0,{type:'counter',counter:'stages',delta:-1});
+  const block=extra('fusion-020-saiyan-neutralization');
+  defend(g,block);
+  assert.equal(q.zones.hand.at(-1)?.id,block.id);
+  assert.equal(q.zones.deck.length,18);
+  assert.ok(!g.pendingPower&&!g.pendingAttack&&!g.cardResponse);
+});

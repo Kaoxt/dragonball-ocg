@@ -444,14 +444,24 @@ test('both seats retain private hand descriptions without type icons, including 
   }
 });
 
-test('Battlegrounds and Locations turn sideways only in hand and stay wide on the table and in piles', () => {
+test('Battlegrounds and Locations fill the hand, discard and banished slots and stay wide in play', () => {
   const a = arena();
   for (const id of ['android-008-gravity-chamber', 'cell-pr2-cells-arena', 'fusion-061-majin-buus-stomach']) {
     a.context.c = {uid:'wide',id,name:'Wide card'};
     const hand = vm.runInContext("cardHTML(c,0,'hand')",a.context);
     assert.match(hand,/data-orientation="sideways"/);
     assert.match(hand,/aria-description="(Battleground|Location)"/);
-    for (const [zone,onMat] of [['location',true],['discard',false],['senseiDeck',false],['deck',false]]) {
+    for (const zone of ['discard','removed']) {
+      for (const owner of [0,1]) {
+        const markup = vm.runInContext(`cardHTML(c,${owner},'${zone}')`,a.context);
+        assert.match(markup,/data-orientation="sideways"/);
+        assert.doesNotMatch(markup,/aria-description=/);
+        const pile = vm.runInContext(`zoneHTML({zones:{${zone}:[c]}},${owner},'${zone}')`,a.context);
+        assert.match(pile,/data-orientation="sideways"/);
+        assert.doesNotMatch(pile,/arena-landscape-thumb/);
+      }
+    }
+    for (const [zone,onMat] of [['location',true],['senseiDeck',false],['deck',false]]) {
       const markup = vm.runInContext(`cardHTML(c,0,'${zone}',${onMat})`,a.context);
       assert.match(markup,/data-orientation="landscape"/);
       assert.doesNotMatch(markup,/sideways|hand-type/);
@@ -459,6 +469,7 @@ test('Battlegrounds and Locations turn sideways only in hand and stay wide on th
     a.context.c.faceDown = true;
     const hidden = vm.runInContext("cardHTML(c,1,'discard')",a.context);
     assert.doesNotMatch(hidden,/data-orientation|<img|Wide card/);
+    assert.doesNotMatch(vm.runInContext("zoneHTML({zones:{removed:[c]}},1,'removed')",a.context),/data-orientation|arena-landscape-thumb|Wide card/);
   }
   a.context.c = {uid:'regular',id:'frieza-013-empowerment',name:'Regular card'};
   assert.doesNotMatch(vm.runInContext("cardHTML(c,0,'hand')",a.context),/data-orientation/);

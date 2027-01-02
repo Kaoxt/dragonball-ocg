@@ -1,5 +1,76 @@
 import { test, expect } from '@playwright/test';
+import { newGame, addPlayer, act } from '../public/game.js';
+import { practiceDeck } from '../public/practice-deck.js';
+import { catalog } from '../public/cards/catalog.js';
+
+async function expectPileFace(slot, rotation, opponent = false) {
+  const image = slot.locator('img');
+  await expect(image).toHaveCSS('rotate', rotation);
+  const face = await image.evaluate(img => {
+    const frame = img.parentElement.getBoundingClientRect(), art = img.getBoundingClientRect();
+    const transform = getComputedStyle(img).transform;
+    return {
+      aspect: frame.height / frame.width,
+      offset: Math.max(...['left','top','right','bottom'].map(edge => Math.abs(frame[edge] - art[edge]))),
+      facing: transform === 'none' ? 1 : new DOMMatrix(transform).a
+    };
+  });
+  expect(face.aspect).toBeCloseTo(7/5, 1);
+  expect(face.offset).toBeLessThan(1);
+  expect(face.facing).toBeCloseTo(opponent ? -1 : 1);
+}
+
 for (const width of [390, 1280]) {
+  test(`field cards fill portrait pile slots and open landscape at ${width}px`, async ({page}) => {
+    const game = newGame();
+    for (const seat of [0, 1]) {
+      addPlayer(game, String(seat), seat ? 'Opponent' : 'You');
+      act(game, seat, {type:'load', deck:practiceDeck(seat === 1)});
+    }
+    act(game, 0, {type:'start'});
+    for (const seat of [0, 1]) act(game, seat, {type:'ready'});
+    game.phase = 'Planning';
+    const field = {discard:'android-007-blasted-land', removed:'android-008-gravity-chamber'};
+    const card = id => ({...catalog.find(c => c.id === id), uid:crypto.randomUUID()});
+    for (const player of game.players) {
+      for (const [zone, id] of Object.entries(field)) {
+        player.zones[zone] = [card('saiyan-006-red-lunge-punch'), card(id)];
+      }
+    }
+    await page.setViewportSize({width, height:900});
+    await page.addInitScript(game => sessionStorage.setItem('score-arena-session-v1',
+      JSON.stringify({kind:'practice', version:1, game, seat:0})), game);
+    // The browser suite runs without the full artwork archive.
+    await page.route('**/assets/cards/**', route => {
+      const path = new URL(route.request().url()).pathname;
+      const wide = Object.values(field).some(id => path === '/assets/cards/' + id + '.webp');
+      const [w,h] = wide ? [1484,1060] : [1060,1484];
+      return route.fulfill({contentType:'image/svg+xml', body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`});
+    });
+    await page.goto('/arena/');
+    for (const [zone, id] of Object.entries(field)) {
+      for (const seat of [0, 1]) {
+        const cover = page.locator(`[data-pile="${seat}:${zone}"] .pile-cover`);
+        await expect(cover.locator('img')).toHaveAttribute('src', new RegExp(id));
+        await expectPileFace(cover, '-90deg', seat === 1);
+      }
+      await page.locator(`[data-pile="0:${zone}"]`).click();
+      const cards = page.locator('#pile-cards .card');
+      await expect(cards).toHaveCount(2);
+      await expectPileFace(cards.first(), '-90deg');
+      await expectPileFace(cards.last(), 'none');
+      await cards.first().click();
+      const zoom = page.locator('#card-zoom-image');
+      await expect(zoom).toHaveAttribute('src', new RegExp(id));
+      await expect.poll(() => zoom.evaluate(img => img.clientWidth / img.clientHeight)).toBeCloseTo(7/5, 1);
+      await page.locator('#close-card-zoom').click();
+      // Original Template images are already printed sideways.
+      const cover = page.locator(`[data-pile="1:${zone}"] .pile-cover`);
+      await cover.locator('img').evaluate((img,id) => { img.src = '/assets/cards/restored/original-template-' + id + '.webp'; }, id);
+      await expectPileFace(cover, 'none', true);
+    }
+  });
+
   test(`piles stay compact and let cards be inspected and moved at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height:900});
     await page.goto('/arena/');
@@ -62,6 +133,7 @@ for (const width of [390, 1280]) {
     const initialHeight = (await removed.boundingBox()).height;
     await expect(removed.locator('.zone-label')).toContainText('3');
     await expect(removed.locator('.pile-cover')).toHaveCount(1);
+    await expectPileFace(removed.locator('.pile-cover'), 'none');
     await inspectPile(removed);
     await expect(page.locator('#pile-dialog')).toBeVisible();
     await expect(page.locator('#pile-cards .card')).toHaveCount(3);
@@ -77,6 +149,7 @@ for (const width of [390, 1280]) {
     await expect(removedCounts).toHaveText(['0', '2']);
     expect((await removed.boundingBox()).height).toBe(initialHeight);
     await expect(discardCounts).toHaveText(['0', '1']);
+    await expectPileFace(discard.locator('.pile-cover'), 'none');
     await expect(page.locator('#card-zoom')).toBeHidden();
     await discard.locator('[data-pile]').press('Enter');
     await expect(page.locator('#pile-cards .card')).toHaveCount(1);

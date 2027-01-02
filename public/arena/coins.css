@@ -1,12 +1,9 @@
-/* Share the same lighting across the deck thumbnail, picker and opening flip.
-   The original Arena coin and the reverse already have reflections. */
-#accessory-strip .coin-finish {
-  position:relative;
-  flex:none;
-}
+/* Same enamel face in the accessory picker, deck summary and opening flip. */
+#accessory-strip .coin-finish {position:relative;flex:none}
 #accessory-options[data-slot=coin] .accessory-choice>span {
   container-type:size;
   isolation:isolate;
+  height:clamp(74px,22cqi,115px);
 }
 #accessory-options[data-slot=coin] .accessory-choice>span img,
 #accessory-options[data-slot=coin] .accessory-choice>span::before,
@@ -14,32 +11,35 @@
   width:calc(min(100cqw,100cqh) - 2px);
   height:calc(min(100cqw,100cqh) - 2px);
 }
-
+[data-coin=one-star] {--rim:#ff8322}
+[data-coin=four-star] {--rim:#ffba25}
+[data-coin=turtle] {--rim:#ff6916}
+[data-coin=shenron] {--rim:#15db86}
+[data-coin=capsule] {--rim:#23b9ff}
+[data-coin=majin] {--rim:#ffce48}
+[data-coin=saiyan] {--rim:#447eff}
+[data-coin=ribbon] {--rim:#ff354e}
+[data-coin=ape] {--rim:#ba6ffa}
 :is(.coin-finish,#accessory-options[data-slot=coin] .accessory-choice>span) {
-  filter:saturate(1.38) contrast(1.12);
+  --edge:var(--rim,#ffa427);
+  filter:saturate(1.32) contrast(1.23);
   &::before, &::after {
-    content:"";
-    position:absolute;
-    inset:0;
-    margin:auto;
-    border-radius:50%;
-    pointer-events:none;
-    z-index:1;
+    content:""; position:absolute; inset:0; margin:auto;
+    border-radius:50%; pointer-events:none; z-index:1;
   }
-  /* Curved enamel, with a softbox reflected at the top and warm bounce below. */
+  /* Black keyline, raised colored lip and the dark edge underneath. */
   &::before {
     background:
-      radial-gradient(ellipse 13% 7% at 27% 21%,white 7%,#ffffffa3 36%,transparent 97%),
-      radial-gradient(ellipse 63% 52% at 34% -7%,#ffffffcf,#ffffff26 81%,transparent 83%),
-      linear-gradient(130deg,transparent 17%,#fff5 24%,transparent 33% 64%,#ffefbc24 74%,transparent 85%),
-      radial-gradient(ellipse 21% 9% at 68% 85%,#ffefbb99,transparent 92%),
-      radial-gradient(closest-side at 50% 49%,transparent 36%,#290a0038 73%,#110305db 83%,#000 86%,transparent 89%);
+      radial-gradient(closest-side,transparent 80%,#070810 82% 88%,transparent 90% 97%,#090b1599 100%),
+      conic-gradient(from -45deg,color-mix(in srgb,var(--edge),white 58%),var(--edge) 14% 31%,
+        color-mix(in srgb,var(--edge),black 31%) 55%,var(--edge) 78%,color-mix(in srgb,var(--edge),white 58%));
+    mask-image:radial-gradient(closest-side,transparent 80%,#000 82%);
   }
-  /* Alternate bright and dark reflections only on the milled edge. */
   &::after {
     background:
-      radial-gradient(closest-side,transparent 82%,#000d 83%,#fff4 85%,transparent 88% 94%,#0006 95%,#fff4 96%,#0b0912 98%),
-      conic-gradient(from -45deg,#fff,#71717ac9 6%,#11121de8 14%,#bdbac4cb 22%,#16151fd9 29%,#494452a6 40%,#fff 48%,#524f588f 54%,#151517ed 64%,#aba9b6bd 73%,#12121adb 81%,#625d6a96 88%,#fff);
-    mask-image:radial-gradient(closest-side,transparent 82%,#000 84%);
+      linear-gradient(138deg,transparent 10%,#ffffff39 24%,transparent 38% 62%,#ffffff15 74%,transparent 82%),
+      radial-gradient(closest-side at 47% 43%,transparent 64%,#0002 89%,#0005 100%);
+    box-shadow:0 2px #30303a,0 4px #101116,2px 6px 7px #0008;
   }
 }
+.coin-front.coin-finish::after {box-shadow:inset 0 1px 1px #fff4}

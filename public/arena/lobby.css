@@ -68,7 +68,8 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & .lobby-actions {display:flex;justify-content:center;gap:8px;margin:26px auto 0}
   /* Keep the hero buttons angled, with upright labels and full hit areas. */
   & .lobby-actions button, & .lobby-actions button.lobby-primary {
-    padding-inline:24px;font:700 15px/1.2 var(--font-ui);color:white;background:none;border:0;
+    padding-inline:24px;font:600 17px/1 "Barlow Condensed",var(--arena-title-family);
+    text-transform:uppercase;color:white;background:none;border:0;
     &::before {
       content:"";position:absolute;inset:0 5px;z-index:-1;pointer-events:none;
       transform:skewX(-12deg);background:linear-gradient(161deg,#393b44,#25262e);
@@ -76,7 +77,6 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     &.lobby-primary::before {background:var(--news-red)}
     &:hover:not(:disabled), &[aria-expanded=true] {background:none}
     &:hover:not(:disabled)::before, &[aria-expanded=true]::before {filter:brightness(1.24)}
-    &[aria-expanded=true]::before {box-shadow:inset 0 -2px white}
   }
   & #open-create svg {stroke-width:2.5}
   & .lobby-surface {
@@ -104,7 +104,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   & #options-title {font:750 18px/1.2 var(--font-ui);letter-spacing:-.025em}
 
 
-  & .option-fields {display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(185px,224px)}
+  & .option-fields {display:grid;align-items:start;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(185px,224px)}
   & [data-mode=create] .option-fields {grid-template-columns:repeat(3,minmax(0,1fr)) minmax(185px,224px)}
   & .option-fields label {display:grid;gap:6px;margin:0;color:var(--dim);font:600 13px/18px var(--font-ui)}
   & .option-fields :is(input,select) {height:44px;font-size:14px}
@@ -267,7 +267,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   }
   @media(max-width:1050px){
     --in:16px;--gutter:3%;--columns:minmax(0,1.35fr) 1fr .84fr 78px;--row:74px;
-    & .lobby-actions button, & .lobby-actions button.lobby-primary {padding-inline:17px;font-size:14px}
+    & .lobby-actions button, & .lobby-actions button.lobby-primary {padding-inline:17px}
     & .lobby-deck {column-gap:12px}
     & #open-tables strong {gap:9px}
     & #open-tables .avatar {width:36px;height:36px}
@@ -322,7 +322,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     & .option-fields button {margin-top:0}
     & .lobby-actions svg {display:none}
     & .lobby-actions {display:grid;grid-template-columns:.85fr 1fr 1fr;width:94%}
-    & .lobby-actions button, & .lobby-actions button.lobby-primary {padding:0;font-size:clamp(12px,3.3vw,15px)}
+    & .lobby-actions button, & .lobby-actions button.lobby-primary {padding:0;font-size:clamp(14px,4vw,17px)}
     & #lobby-members-toggle {padding-inline:10px;gap:6px;font-size:13px}
     & #tables-count {font-size:15px}
     & label.filter-format {width:116px;font-size:13px}

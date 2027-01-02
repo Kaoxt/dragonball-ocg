@@ -307,6 +307,49 @@ test('combat offers gray Pass and orange Final Physical Attack alongside hand at
   await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.pendingAttack?.name)).toBe('Red Energy Disk');
 });
 
+for (const width of [390,800]) test('a restored Remain card shows just the artwork and repeat action at '+width+'px', async ({page}) => {
+  test.slow(); // Restore the table twice, including after the first defense.
+  await page.setViewportSize({width,height:width===390?844:1100});
+  const id='baby-162-saiyan-destiny', block='frieza-p9-red-blocking-hand';
+  await resumeHand(page,[id],{opponent:[block,block]});
+  const defend=async()=>{
+    await page.locator('#combat-switch-seat').click();
+    await page.locator('#choose-defense').click();
+    await page.getByRole('button',{name:/Block with Red Blocking Hand/}).first().click();
+    await expect(page.locator('#combat-response')).toBeHidden();
+  };
+  await page.locator('#hand .can-attack').press('Shift+Enter');
+  await defend();
+  await page.locator('#turn-bar [data-action=passAttack]').click();
+  await page.locator('#battle-log-toggle').click();
+  await page.locator('#switch-seat').click();
+  await page.reload();
+
+  const card=page.getByRole('button',{name:'Saiyan Destiny · Can attack again'});
+  await card.tap();
+  const dialog=page.locator('#card-zoom'), image=dialog.locator('#card-zoom-image');
+  const inspect=dialog.locator('#inspect'), repeat=inspect.getByRole('button',{name:'Use Saiyan Destiny again'});
+  await expect(dialog).toHaveClass(/table-card-preview/);
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute('src',await card.locator('img').getAttribute('src'));
+  await image.evaluate(img=>img.decode());
+  await expect(image).toBeInViewport({ratio:0.99});
+  await expect(inspect).toHaveText('Use Saiyan Destiny again');
+  await expect(inspect.locator('button,select,input')).toHaveCount(1);
+  await expect(repeat).toBeEnabled();
+  await expect(repeat).toBeInViewport({ratio:1});
+  const art=await image.boundingBox(), button=await repeat.boundingBox();
+  expect(button.y).toBeGreaterThanOrEqual(art.y+art.height-1);
+  expect(Math.abs(button.x+button.width/2-art.x-art.width/2)).toBeLessThan(2);
+  await repeat.tap();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#combat-response-name')).toHaveText('Saiyan Destiny');
+  await defend();
+  const zones=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game.players[0].zones);
+  expect(zones.combat).toHaveLength(0);
+  expect(zones.discard.at(-1).id).toBe(id);
+});
+
 test('Final Physical Attack confirms a hand discard and gives up defenses even if blocked', async ({page}) => {
   const block='frieza-p9-red-blocking-hand', setup='frieza-013-empowerment', punch='saiyan-006-red-lunge-punch';
   await resumeHand(page, [block,setup,punch], {opponent:[block,punch]});

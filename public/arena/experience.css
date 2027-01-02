@@ -545,7 +545,6 @@ body.arena-table-page .shared-playmat :is(.arena-dock .pile-count-badge,.player-
   min-height:40px;padding:9px 12px;
  }
  .arena-table-page #lobby form button {justify-content:center;gap:8px;text-align:center}
- .arena-table-page #lobby #practice {margin-top:8px}
  #defense-picker .defense-option :is(small,.defense-option-area) {color:inherit}
  #arena-matchup .matchup-skip {position:absolute}
 }

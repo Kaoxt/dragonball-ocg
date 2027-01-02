@@ -1348,10 +1348,19 @@ test('chat-first lobby, flat player panels and Arena controls at '+viewport.widt
  expect(await page.locator('#lobby').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await expect(page.locator('#lobby [data-playmat],#lobby #playmats')).toHaveCount(0);
  for(const [action,button] of [['create','#create'],['join','#join-form button'],['practice','#practice']]){
-   await page.locator('#open-'+action).press('Enter');
+   const trigger=page.locator('#open-'+action);
+   await expect(trigger).toHaveCSS('font-family',/Barlow Condensed/);
+   await trigger.press('Enter');
    const submit=page.locator(button);
    await expect(submit).toBeVisible();
+   expect(await trigger.evaluate(el=>getComputedStyle(el,'::before').boxShadow)).toBe('none');
    const bounds=await submit.boundingBox();
+   if(viewport.width>750) {
+     const tops=await page.locator('.option-fields :is(input,select):visible').evaluateAll(
+       fields=>fields.map(el=>el.getBoundingClientRect().top));
+     expect(tops.length).toBeGreaterThan(1);
+     for(const y of tops) expect(y).toBeCloseTo(bounds.y,0);
+   }
    expect(bounds.width).toBeLessThanOrEqual(224);
    expect(Math.round(bounds.height)).toBeGreaterThanOrEqual(44);
    await expect(page.locator('#lobby-deck')).toBeVisible();
@@ -1378,9 +1387,19 @@ test('chat-first lobby, flat player panels and Arena controls at '+viewport.widt
  expect(command.border).toBe('rgb(19, 19, 21)');
  const full=page.locator('#table .arena-fullscreen-toggle');
  await expect(full).toHaveAccessibleName('Full Screen');
- await expect(full).toHaveCSS('background-color','rgb(202, 16, 51)');
- await expect(full).toHaveCSS('border-radius','9px');
- await expect(full).toHaveCSS('background-image','none');
+ const face=button=>button.evaluate(el=>{
+   const style=getComputedStyle(el,'::after');
+   return {skew:new DOMMatrix(style.transform).c,fill:style.backgroundImage};
+ });
+ for(const selector of ['#arena-sound','#concede','#report-error','.arena-fullscreen-toggle']){
+   const button=page.locator('.arena-table-tools '+selector);
+   await expect(button).toHaveCSS('font-family',/Barlow Condensed/);
+   await expect(button).toHaveCSS('text-transform','uppercase');
+   await expect(button).toHaveCSS('border-radius','0px');
+   const {skew,fill}=await face(button);
+   expect(skew).toBeCloseTo(Math.tan(-12*Math.PI/180));
+   expect(fill).toContain(selector==='.arena-fullscreen-toggle'?'rgb(226, 16, 59)':'rgb(44, 47, 55)');
+ }
  const icon=await full.locator('svg').boundingBox(),label=await full.locator('span').boundingBox();
  expect(label.x).toBeGreaterThanOrEqual(icon.x+icon.width);
  const mat=await page.locator('.shared-playmat').boundingBox(),action=await start.boundingBox();
@@ -1399,10 +1418,12 @@ test('chat-first lobby, flat player panels and Arena controls at '+viewport.widt
    const mat=await page.locator('.shared-playmat').boundingBox(),disc=await menu.boundingBox();
    expect(disc.y-mat.y-mat.height).toBeGreaterThanOrEqual(14);
    expect(disc.y-mat.y-mat.height).toBeLessThanOrEqual(24);
+   expect(await face(menu)).toEqual(await face(page.locator('#arena-sound')));
+   expect(disc.x+disc.width).toBeLessThanOrEqual((await page.locator('#arena-sound').boundingBox()).x);
  }
  const menuStyle=()=>menu.evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,shadow:getComputedStyle(el).boxShadow,mask:getComputedStyle(el,'::before').maskImage,width:el.offsetWidth,height:el.offsetHeight}));
  const closed=await menuStyle();
- expect(closed.radius).toBe('10px');
+ expect(closed.radius).toBe(viewport.width<=1000?'0px':'10px');
  expect(closed.shadow).toBe('none');
  expect(closed.mask).toBe('none');
  expect(closed.width).toBe(closed.height);

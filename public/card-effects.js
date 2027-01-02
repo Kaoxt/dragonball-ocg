@@ -1,12 +1,12 @@
 import {randomInt} from './arena-shuffle.js?v=20261228-regional-deck';
-import {runEventEffect, returnTrainedCards} from './arena-event-effects.js?v=20261230-arena-reports';
+import {runEventEffect, returnTrainedCards, canShift, afterShift} from './arena-event-effects.js?v=20270102-automatic-effects';
 import {gtRules} from './arena-formats.js?v=20261231-expanded-rules';
-import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20270102-trunks-pausing';
+import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20270102-automatic-effects';
 import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20270101-crd';
 import { endsCombat } from './decks/eligibility.js?v=20270101-crd';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20270102-trunks-pausing';
+import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20270102-automatic-effects';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -193,7 +193,7 @@ function discardsOpposingHand(c) {
   // than the opponent. Do not match cards merely reacting to a hand discard.
   return /(?:^|[.,:]\s*)(?:you may )?(?:(?:randomly )?discard (?:a|one|\d+) (?:random )?cards? from (?:your opponent's|the defender's) hand|(?:your opponent|they) (?:must )?discards? (?:down to \d+ cards in hand|(?:(?:a|one|\d+) )?(?:random )?cards? from their hand))/i.test(program.rules);
 }
-function matches(c,filter) {
+export function matches(c,filter) {
   const d=cardData(c), f=filter.toLowerCase().replace(/ style/g,'').replace(/ cards?$/,'').replace(/^(?:a|an|one) /,'');
   const title=f.match(/^(non-personality card|card|ally) with (["'])(.+?)\2(?: or "([^"]+)")? in its title$/);
   if(title){
@@ -518,7 +518,7 @@ export function sphereChoice(g, owner, card, declaration) {
   }
   if(!counters.length)return false;
   const counterName=counters.map(c=>c.id===energySphere?'Trunks’ Energy Sphere':cardName(c)).join(' or ');
-  const masked=compileCard(card).masked;
+  const masked=(declaration.masked && declaration.uid===card.uid) || compileCard(card).masked;
   const declared=masked?'a Masked Event':cardName(card);
   choose(g,{key:'energy-sphere',owner,source:masked?{name:'Masked Event',zone:'hand'}:{...card,zone:'hand'},
       declaration,sphereUid:counters[0].uid,breakoutUid:counters[1]?.uid},
@@ -630,6 +630,10 @@ export function finishCardUse(g,job) {
   const uid=c.uid,owner=c.borrowedFrom??job.owner;
   if(!moveForPower(g,job,job.owner,zone,to,c,{bottom:bottomForPinpoint || !!destination?.bottom}))return;
   if(destination?.shuffle && !bottomForPinpoint)shuffle(g,owner);
+  // A private destination (including a reshuffle) replaces the UID. Keep
+  // this server-side reference only until the Masked attack pays its cost.
+  if(g.pendingAttack?.masked && g.cardResponse?.uid===uid && uid!==c.uid)
+    g.cardResponse.returnUid=c.uid;
   if(g.lastPlay?.uid===uid&&g.lastPlay.version===g.version+1)g.lastPlay.to=to;
 }
 function targetsForMove(g,job,op) {
@@ -736,7 +740,8 @@ function searchCards(g,job,op,key) {
   const label=op.amount===1?op.filter.replace(/Allies$/,'Ally').replace(/Drills$/,'Drill').replace(/,$/,''):op.filter;
   const prompt=op.top ? 'Choose a '+op.filter+' from the top '+op.top+' cards of your Life Deck.'
     : 'Choose '+(op.optional?'up to ':'')+op.amount+' '+label+' from your '+from+(sequential?', one at a time.':'.');
-  const selected=pick(g,job,key,prompt,candidates,{min:op.optional?0:Math.min(amount,candidates.length),max:amount});
+  const selected=op.shift && candidates.length===1 ? candidates :
+    pick(g,job,key,prompt,candidates,{min:op.optional?0:Math.min(amount,candidates.length),max:amount});
   if(selected===null)return false;
   if(op.top&&!selected.length)note(g,job,'No eligible card in the top '+pool.length+' cards.'+(op.order?'':' Shuffled the Life Deck.'));
   else if(!candidates.length)note(g,job,'No eligible cards in your '+from+'.');
@@ -762,6 +767,7 @@ function searchCards(g,job,op,key) {
     if((op.from==='deck'||op.reveal)&&to==='hand')event(g,job).revealed=cardOptions([c])[0].card;
     note(g,job,'Found '+cardName(c)+'.');
     moveForPower(g,job,job.owner,op.from,to,c);
+    if(op.shift)afterShift(g,job,c);
     if(play) {
       if(to==='allies')c.stages=op.full?(c.maxStages||10):Math.min(op.stages??3,c.maxStages||10);
       if(op.supremeKai&&to==='allies'){
@@ -957,7 +963,7 @@ export function runCardEffectJob(g,job) {
   }
   while(job.pc<job.ops.length) {
     const op=job.ops[job.pc],key='op'+job.pc,seat=['opponent','opponentPerformer'].includes(op.target)?1-job.owner:job.owner;
-    if(['opponentLevel','forcePasses','borrowHand','senseiAttack','shiftUltraRare','augmentZ','trainAbility','discardSenseiCards','recoverPermanent'].includes(op.op)){
+    if(['opponentLevel','forcePasses','borrowHand','senseiAttack','shift','shiftUltraRare','augmentZ','trainAbility','discardSenseiCards','recoverPermanent'].includes(op.op)){
       if(!runEventEffect(g,job,op,key))return false;
     } else if(op.op==='westKai'){if(!westKaiDefense(g,job))return false;}
     else if(op.op==='manual'){if(!manualChoice(g,job,key,op.text))return false;note(g,job,'Resolved printed exception on the table.');}
@@ -965,6 +971,7 @@ export function runCardEffectJob(g,job) {
       // A declined cost must not be the only legal answer. Check the live
       // board here because an earlier effect can spend the last eligible card.
       const payment=op.ops.find(effect=>effect.op!=='require');
+      if(payment?.op==='shift' && !canShift(g,job,payment)){job.pc++;continue;}
       if(op.ops.some(x=>x.op==='reflex') && g.pendingAttack?.uid!==job.source.uid){job.pc++;continue;}
       if(payment?.op==='stages' && payment.cost){
         const actor=payment.target==='performer'?controlledPersonality(g,job.owner):mp(p);
@@ -1334,6 +1341,12 @@ export function afterCardAttack(g,attack,blocked) {
   const defender=g.players[1-attack.owner].cardEffects;
   if (defender?.reductions) defender.reductions=defender.reductions.filter(r=>!r.next);
   const seat=attack.owner,c=attack.copy?.source||find(g,seat,attack.zone,attack.uid)||{id:attack.cardId,uid:attack.uid};
+  // Only the final defense result can establish "If stopped", including
+  // stops from a floating effect or shield rather than a played block.
+  if(blocked && defender?.floatingStops && compileCard(c).endsFloatingStops) {
+    const combat=g.combatId??g.turnNumber;
+    defender.floatingStops=defender.floatingStops.filter(stop=>stop.combat!==combat);
+  }
   // A copied Remain attack is a floating permission. It never enters a pile.
   if (attack.copy) {
     const p=g.players[seat], program=compileCard(c), use=p.cardEffects.uses[c.uid];
@@ -1543,7 +1556,8 @@ export function supportedConstant(text) {
 }
 export function cardDamageModifiers(g,attack,card={id:attack.cardId}) {
   const p=g.players[attack.owner],mods=p.cardEffects?.modifiers||[];
-  const active=mods.filter(x=>(x.duration==='turn'?x.turn===g.turnNumber:x.combat===(g.combatId??g.turnNumber))&&(!x.attackType||x.attackType===attack.type)&&(!x.next||x.afterAttack!==(attack.effectId||attack.version)));
+  const active=mods.filter(x=>(x.duration==='turn'?x.turn===g.turnNumber:x.combat===(g.combatId??g.turnNumber))&&
+    (!x.style||x.style===cardData(card).style)&&(!x.attackType||x.attackType===attack.type)&&(!x.next||x.afterAttack!==(attack.effectId||attack.version)));
   const out={stages:0,life:attack.empower||0,notes:attack.empower?['Empower +'+attack.empower+' life cards']:[]};
   const bonus=card?.id&&compileCard(card).conditionalLife;
   if(bonus&&condition(g,attack.owner,bonus.condition)){

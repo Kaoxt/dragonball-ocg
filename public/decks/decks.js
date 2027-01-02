@@ -18,7 +18,7 @@ import {portrait,portraitCover} from './presentation.js?v=20270101-deck-ball';
 import {validateFormat} from '../arena-formats.js?v=20270101-crd';
 import {parseDeck} from '../game.js?v=20270102-accessories';
 import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20270102-accessories';
-import {setupAccessories} from './accessories.js';
+import {setupAccessories} from './accessories.js?v=20270102-enamel';
 import {backerOptions, moveToBacker} from './backer-options.js?v=20261231-folders';
 const catalogById = new Map(catalog.map(card => [card.id, card]));
 const $ = id => document.getElementById(id);

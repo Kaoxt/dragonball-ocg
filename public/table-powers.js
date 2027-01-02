@@ -1,9 +1,9 @@
 import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=20261228-regional-deck';
 import {gtRules} from './arena-formats.js?v=20270101-crd';
-import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20270102-trunks-pausing';
+import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20270102-automatic-effects';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20270102-trunks-pausing';
+import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20270102-automatic-effects';
 import {
   personalityCharacter,
   personalityMetadata,
@@ -14,7 +14,7 @@ import {
 } from './personality-power.js';
 import {
   tablePowerRegistry
-} from './table-power-registry.js';
+} from './table-power-registry.js?v=20270102-automatic-effects';
 const byId = new Map(catalog.map(c => [c.id, c]));
 const data = c => byId.get(c?.id) || c || {};
 const name = c => data(c).name || c?.name || 'Card';

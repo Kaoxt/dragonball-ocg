@@ -1,7 +1,7 @@
-import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20270102-trunks-pausing';
-import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20270102-trunks-pausing';
+import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20270102-automatic-effects';
+import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20270102-automatic-effects';
 import {dragonBallKey} from './dragon-ball-effects.js';
-import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20270102-trunks-pausing';
+import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20270102-automatic-effects';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { personalityPower, powerChart } from './personality-power.js';
 import { personalityCharacter } from './cards/personality-identity.js';

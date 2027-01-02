@@ -512,7 +512,10 @@ html:root[data-site-variant=v3] body .ocg-hero {
       & .at-grid td:not(.is-column,.is-active,.is-result):not(.is-row td) {border-color:var(--ocg-stroke)}
       @media(max-width:640px) {border-radius:0}
     }
-    & #card-zoom #inspect:empty {background:none;border:none;box-shadow:none}
+    & #card-zoom #inspect:empty,
+    & #card-zoom.table-card-preview #inspect:has(> .inspect-actions:only-child > .arena-play-card:only-child) {
+      background:none;border:none;box-shadow:none
+    }
     & #arena-report-context, & #arena-report-status {color:#ff8192}
     & #arena-report-form #arena-report-audience:not(.public) {background:var(--ocg-inset);border-color:#8e96a3}
   }

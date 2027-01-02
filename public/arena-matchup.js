@@ -97,7 +97,10 @@ export function setupMatchup(imageFor) {
           surface.className = 'coin-face coin-' + side;
           const art = coinSrc(game.players[seat].coin, side === 'front' ? 'heads' : 'tails');
           if (art) {
-            if (side === 'front') surface.classList.add('coin-finish');
+            if (side === 'front') {
+              surface.classList.add('coin-finish');
+              surface.dataset.coin = game.players[seat].coin;
+            }
             surface.style.backgroundImage = `url("${art}")`;
             surface.style.backgroundSize = '100% 100%';
           }
