@@ -1,4 +1,4 @@
-import {assess, count, mp} from './arena-computer-plan.js?v=20261231-table';
+import {assess, count, mp} from './arena-computer-plan.js?v=20270102-north-kai';
 import {powerChoice} from './arena-computer-choices.js?v=20270101-cell-prepare';
 import {defenseActions} from './arena-computer-defense.js?v=20261231-choices';
 import {protectedDrills} from './table-powers.js?v=20270101-cell-prepare';
@@ -121,7 +121,7 @@ function planning(game,seat,options,plan,step,memory) {
   }
   for (const action of [...tablePowers(p,'planning'),...tablePowers(p,'anyPlanning')]) {
     // Reserve limited-use powers until their targets or resources matter.
-    if (action.key==='north-kai' && (!combat || !q.mastery || q.masteryDisabled)) continue;
+    if (action.key==='north-kai' && (!combat || !plan.useNorthKai())) continue;
     if (action.key==='east-kai' && mp(p).maxStages-plan.afterPowerUp<3) continue;
     if (action.key==='supreme-kai' && p.zones.discard.length<5 && p.zones.deck.count>6) continue;
     if (action.key==='eternal-dragon' && !p.zones.discard.some(c=>cardPlayPlan(c)?.to==='allies')) continue;

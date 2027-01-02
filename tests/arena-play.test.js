@@ -379,7 +379,7 @@ test('computer budgets for two efficient attacks but prioritizes a finishing blo
   act(g,1,next);
 });
 
-test('computer passes with an unaffordable hand and saves a limited Sensei power for a real combat',()=>{
+test('computer can enter Combat on turn one without wasting North Kai on an empty discard',()=>{
   const g=computerTable();
   Object.assign(g,{phase:'Planning',turn:1});
   g.players[1].stages=0;
@@ -392,12 +392,81 @@ test('computer passes with an unaffordable hand and saves a limited Sensei power
   g.players[1].stages=7;
   give(g,1,'frieza-004-red-energy-suspension');
   give(g,1,'android-008-gravity-chamber');
-  const action=choose();
-  assert.equal(action.key,'north-kai');
-  act(g,1,action);
+  assert.ok(view(g,1).players[1].senseiPower.actions.some(a=>a.key==='north-kai' && !a.reason));
   assert.equal(choose().type,'turnAction');
   act(g,1,choose());act(g,1,choose());
   assert.equal(choose().combat,true);
+  act(g,1,choose());
+  assert.equal(g.players[1].sensei.lastPowerVersion,undefined);
+  assert.equal(g.players[0].masteryDisabledTurn,undefined);
+});
+
+test('North Kai weighs the top discard, anger threshold and real advancement risk before spending a use',()=>{
+  const g=computerTable(), [human,cpu]=g.players;
+  Object.assign(g,{phase:'Planning',turn:1,turnNumber:5});
+  cpu.stages=9;
+  give(g,1,'frieza-005-red-energy-disk');
+  give(g,1,'frieza-004-red-energy-suspension');
+  const choose=()=>computerActions(view(g,1),1)[0];
+  const save=()=>assert.equal(choose().type,'turnAction');
+  human.anger=4;
+  save(); // No card to banish, even late in the game.
+  give(g,0,'saiyan-006-red-lunge-punch','discard');
+  human.anger=2;
+  save();
+  human.anger=3;
+  assert.equal(choose().key,'north-kai');
+  give(g,0,'frieza-030-time-is-a-warriors-tool','discard');
+  save(); // Only the top card pays the cost.
+  human.anger=4;
+  assert.equal(choose().key,'north-kai');
+  human.advancement='discard';
+  save();
+  human.advancement='anger';
+  human.zones.discard.pop();
+  human.anger=3;
+  const field=give(g,0,'android-093-winter-countryside','location');
+  save();
+  field.faceDown=true;
+  const red=cpu.mastery;
+  cpu.mastery={...lookup('trunks-149-blue-style-mastery'),uid:crypto.randomUUID()};
+  save();
+  human.anger=4;
+  assert.equal(choose().key,'north-kai');
+  cpu.mastery=red;
+  Object.assign(human,{anger:3,level:3});
+  const action=choose();
+  assert.equal(action.key,'north-kai');
+  act(g,1,action);
+  assert.ok(view(g,1).players[0].masteryDisabled);
+  save(); // Never spend the second use in the same turn.
+  act(g,1,choose());act(g,1,choose());
+  assert.equal(choose().combat,true);
+});
+
+test('North Kai checks visible entry costs and can still stop a useful opening Mastery',()=>{
+  const g=computerTable(), [human,cpu]=g.players;
+  Object.assign(g,{phase:'Planning',turn:1});
+  cpu.stages=9;
+  give(g,1,'frieza-005-red-energy-disk');
+  give(g,1,'frieza-004-red-energy-suspension');
+  const choose=id=>{
+    human.mastery={...lookup(id),uid:crypto.randomUUID()};
+    return computerActions(view(g,1),1)[0];
+  };
+  for (const id of ['trunks-147-namekian-style-mastery','cell-131-red-style-mastery',
+      'cell-141-namekian-style-mastery','world-games-126-freestyle-mastery',
+      'world-games-119-black-style-mastery','baby-221-orange-technique-mastery',
+      'majin-buu-142-orange-style-mastery','trunks-145-black-style-mastery'])
+    assert.equal(choose(id).type,'turnAction',id);
+  assert.equal(choose('world-games-148-saiyan-style-mastery').key,'north-kai');
+  give(g,0,'saiyan-006-red-lunge-punch','discard');
+  assert.equal(choose('trunks-147-namekian-style-mastery').key,'north-kai');
+  assert.equal(choose('world-games-126-freestyle-mastery').type,'turnAction');
+  cpu.zones.deck.length=6;
+  assert.equal(choose('trunks-145-black-style-mastery').key,'north-kai');
+  g.fieldPlayedTurn=g.forcedDeclarationTurn=g.turnNumber;
+  assert.equal(choose('world-games-148-saiyan-style-mastery').type,'turnAction');
 });
 
 test('computer declines Combat when its only attacks are barred by a Drill or a Personality requirement',()=>{
@@ -926,6 +995,10 @@ test('a close Combat decision uses our own table in both Planning and Declare, w
   give(g,0,'saiyan-006-red-lunge-punch');
   const choose=memory=>computerActions(view(g,1),1,memory)[0];
   const enter=tableMemory(5,1), skip=tableMemory(5,-1);
+  assert.equal(choose().type,'turnAction');
+  assert.equal(choose(enter).type,'turnAction');
+  give(g,0,'saiyan-006-red-lunge-punch','discard');
+  g.players[0].anger=3;
   assert.equal(choose().type,'turnAction');
   assert.equal(choose(enter).key,'north-kai');
   g.phase='Declare';
