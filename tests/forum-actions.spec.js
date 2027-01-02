@@ -717,7 +717,7 @@ test('a private notification link offers sign-in without exposing any settings',
   await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
-test('full staff banners use the original white lettering and wrap safely beside names',async({page})=>{
+test('ADMIN and MODERATOR banners use the original white lettering and wrap safely beside names',async({page})=>{
   const post={...topic,member_group:'Administrator'};
   const moderator={...topic,id:16,member_id:'staff',author:'MajinVegeta',member_group:'Moderator'};
   const long={...moderator,id:17,author:'LongModeratorName'.repeat(3)};
@@ -725,7 +725,7 @@ test('full staff banners use the original white lettering and wrap safely beside
   await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator,long]}}));
   await page.goto('/forums/#topic/15');
   const badges=page.locator('.forum-post-author .forum-role-badge');
-  await expect(badges).toHaveText(['ADMINISTRATOR','MODERATOR','MODERATOR'],{useInnerText:true});
+  await expect(badges).toHaveText(['ADMIN','MODERATOR','MODERATOR'],{useInnerText:true});
   expect(await page.evaluate(async()=>(await document.fonts.load('600 18px "Barlow Condensed"')).length)).toBeGreaterThan(0);
   await page.evaluate(()=>document.fonts.ready);
   for(const badge of await badges.all()){
