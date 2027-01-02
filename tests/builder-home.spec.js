@@ -99,6 +99,33 @@ test('deck name and dropdowns show one red focus edge inside the field',async({p
  }
 });
 
+test('section banners follow Forums height and keep their own artwork',async({page})=>{
+ const widths=[320,390,430,700,701,800,1440];
+ const reference=new Map();
+ await page.route('**/api/**',r=>r.fulfill({json:{
+  user:null,articles:[],categories:[],sections:[],decks:[],page:1,hasMore:false,
+  rooms:[],players:[],online:0,messages:[]
+ }}));
+ for(const [path,art] of [
+  ['/forums/','frieza-goku'],['/','vegeta-goku'],['/cards/','vegito-super-buu'],
+  ['/decks/','trunks-cell'],['/arena/','piccolo-gohan']
+ ]){
+  await page.goto(path,{waitUntil:'domcontentloaded'});
+  const hero=page.locator('.ocg-hero');
+  await expect(hero).toBeVisible();
+  await expect(hero.locator('.ocg-hero-art')).toHaveCSS('background-image',new RegExp(art+'[.]webp'));
+  await page.evaluate(()=>document.fonts.ready);
+  for(const width of widths){
+   await page.setViewportSize({width,height:850});
+   const size=await hero.evaluate(el=>[el.clientHeight,el.scrollHeight,el.clientWidth,el.scrollWidth]);
+   if(path==='/forums/')reference.set(width,size[0]);
+   expect(size[0],path+' at '+width).toBe(reference.get(width));
+   expect(size[1]).toBe(size[0]);
+   expect(size[3]).toBe(size[2]);
+  }
+ }
+});
+
 for(const width of [390,1280])test(`home and builder work at ${width}`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});
  const state=await signedIn(page);

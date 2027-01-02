@@ -20,6 +20,36 @@ async function forum(page,guest=false) {
   return searches;
 }
 
+test('the forum banner and results use one focus edge and leave room for the search prompt',async({page})=>{
+  const queries=await forum(page,true);
+  await page.goto('/forums/');
+  for(const selector of ['#forum-directory-search','#community-search .search-entry']){
+    const field=page.locator(selector), input=field.getByRole('searchbox');
+    await input.fill('');
+    await expect(input).toHaveCSS('outline-style','none');
+    await expect(field).toHaveCSS('outline-color','rgb(202, 16, 51)');
+    await expect(field).toHaveCSS('outline-offset','-2px');
+    await expect(field.getByRole('button')).toHaveCSS('height','44px');
+    await page.evaluate(()=>document.fonts.ready);
+    for(const width of [320,360,768,1440]){
+      await page.setViewportSize({width,height:850});
+      await expect(input).toHaveCSS('height',width<=700?'44px':'48px');
+      expect(await input.evaluate(element=>{
+        const ctx=document.createElement('canvas').getContext('2d');
+        const style=getComputedStyle(element,'::placeholder');
+        ctx.font=style.fontSize+' '+style.fontFamily;
+        return element.clientWidth-ctx.measureText(element.placeholder).width;
+      })).toBeGreaterThan(16);
+    }
+    if(selector==='#forum-directory-search'){
+      await input.fill('anger + drill');
+      await field.getByRole('button',{name:'Search forums'}).click();
+      await expect(page.locator('#search-count')).toHaveText('Found 27 results');
+      expect(queries[0]).toMatchObject({q:'anger + drill',advanced:'1'});
+    }
+  }
+});
+
 for (const width of [360,800,1440])test('Forum Search menu, filters and results at '+width,async({page})=>{
   await page.setViewportSize({width,height:900});
   const queries=await forum(page);
