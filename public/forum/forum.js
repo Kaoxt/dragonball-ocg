@@ -7,6 +7,28 @@
   const newsModule = './alternate-news.js?v=' + encodeURIComponent(pageKey || '20261210-saiyan-news-banner');
   const forumPage=newsPage?null:root.closest('.secondary-page');
   const pageActions=$('forum-page-actions');
+  const directoryBar=newsPage?null:$('forum-directory-bar');
+  if(directoryBar){
+    $('forum-directory-search').onsubmit=event=>{
+      event.preventDefault();
+      const query=event.currentTarget.elements.q.value.trim();
+      location.hash=query?'search?'+new URLSearchParams({q:query}):'search';
+    };
+  }
+  function showDirectory(view,params){
+    if(!directoryBar)return;
+    const visible=!view||view==='followed'||(view==='list'&&!params.has('category'));
+    $('forum-directory-hero').hidden=directoryBar.hidden=!visible;
+    for(const tab of directoryBar.querySelectorAll('[data-view]')){
+      if(visible&&tab.dataset.view===view)tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
+  }
+  function directoryActions(d){
+    if(!directoryBar)return;
+    $('forum-following').href=d.authenticated?'#followed':'/account/?next='+encodeURIComponent('/forums/#followed');
+    pageActions.innerHTML=newTopicButton(d);
+  }
   const pagePath=newsPage?'/':'/forums/';
   let version=0;
   let alternateView;
@@ -587,16 +609,36 @@
     </header>`;
   }
   const memberStatistics=d=>`<section class="issue-results forum-member-statistics" aria-labelledby="member-statistics-heading"><div class="forum-section-title"><h2 id="member-statistics-heading">Member Statistics</h2></div><div class="forum-member-statistics-body"><dl class="forum-community-totals">${[['members','Total Members'],['topics','Topics'],['posts','Posts']].map(([key,label])=>`<div><dt>${label}</dt><dd>${(Number(d.stats?.[key])||0).toLocaleString()}</dd></div>`).join('')}</dl><div class="forum-newest-member">${d.newestMember?`<a class="forum-newest-avatar" href="#member/${encodeURIComponent(d.newestMember.member_id)}" aria-label="${esc(d.newestMember.author)}">${window.DragonIssueMedia.avatar(d.newestMember.author,d.newestMember.avatar_url,d.newestMember.avatar_color)}</a><div><p class="forum-newest-label">Newest Member</p><a class="forum-newest-name" href="#member/${encodeURIComponent(d.newestMember.member_id)}">${esc(d.newestMember.author)}</a><p class="issue-note">Joined <time datetime="${esc(d.newestMember.created_at)}">${date(d.newestMember.created_at)}</time></p></div>`:'<p class="issue-note">No members yet.</p>'}</div></div></section>`;
-  const categoryRow=(c,childActivity)=>`<article class="forum-category"><div class="forum-category-icon" aria-hidden="true"><img src="/favicon.svg?v=20261029-optical-star" width="36" height="36" alt=""></div><div class="forum-category-main"><h3><a href="#list?category=${c.id}">${forumName(c,childActivity)}</a>${c.archived?' <span class="issue-badge">Archived</span>':''}</h3><p>${esc(c.description)}</p></div><div class="forum-category-count"><strong>${c.topic_count+c.reply_count}</strong><span>posts</span></div>${c.latest_id?`<div class="forum-latest forum-category-activity"><a href="/forums/topic/${c.latest_id}" title="${esc(c.latest_title)}">${esc(c.latest_title)}</a><span>${date(c.latest_at)}</span></div>`:'<span class="issue-note forum-category-activity">No discussions yet</span>'}</article>`;
+  // New, renamed or admin-defined boards keep a discussion icon by default.
+  const boardIcons={
+    talk:'M21 11.5a9 9 0 0 1-13 8.1L3 21l1.4-5.1A9 9 0 1 1 21 11.5Z',
+    announce:'M3 10h4l12-5v14L7 14H3Z M7 10v4m-2 0 2 6h3l-2-5m14-5v4',
+    cards:'M10 4h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM6 6l-4 1 3 14h1m6-8 2.5-3.5L17 13l-2.5 3Z',
+    help:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0Zm-12.4-3a3 3 0 1 1 4.1 2.8c-1 .5-1.2.9-1.2 2.1M12 17h.01',
+    users:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 20v-1c0-3 3-4.5 8-4.5s8 1.5 8 4.5v1M18 5a3.5 3.5 0 0 1 0 6m2 4c2 1 2 2 2 4',
+    flag:'M5 21V4m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0',
+    coffee:'M3 7h14v7a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 8h2a3 3 0 0 1 0 6h-2M6 2v2m4-2v2m4-2v2',
+  };
+  function boardIcon(c){
+    const type=c.is_issue_forum?'flag':c.id===4?'announce':c.id===2?'cards':
+      /introduc|welcome/i.test(c.name)?'users':/off[ -]?topic/i.test(c.name)?'coffee':
+      /feedback|issues/i.test(c.name)?'flag':/questions|rulings/i.test(c.name)?'help':'talk';
+    return `<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${boardIcons[type]}"/></svg>`;
+  }
+  function sectionTitle(name){
+    const art=name==='Dragon Ball OCG'?'ocg':name==='Community'?'people':null;
+    return art?`<img src="/assets/news/ocg-r03/${art}.svg" alt="${esc(name)}" width="${art==='ocg'?417:287}" height="60">`:esc(name);
+  }
+  const categoryRow=(c,childActivity)=>`<article class="forum-category"><div class="forum-category-icon" aria-hidden="true">${boardIcon(c)}</div><div class="forum-category-main"><h3><a href="#list?category=${c.id}">${forumName(c,childActivity)}</a>${c.archived?' <span class="issue-badge">Archived</span>':''}</h3><p>${esc(c.description)}</p></div><div class="forum-category-count"><strong>${c.topic_count+c.reply_count}</strong><span>posts</span></div>${c.latest_id?`<div class="forum-latest forum-category-activity"><a href="/forums/topic/${c.latest_id}" title="${esc(c.latest_title)}">${esc(c.latest_title)}</a><span>${date(c.latest_at)}</span></div>`:'<span class="issue-note forum-category-activity">No discussions yet</span>'}</article>`;
   function categoriesView(d){
     const activeParents=new Set(d.categories.filter(c=>c.parent_id&&c.has_new).map(c=>c.parent_id));
     const groups=d.section?[d.section]:(d.sections||[{id:1,name:'Dragon Ball OCG'}]);
     if(d.section)document.title=d.section.name+' | Forums | Dragon Ball OCG';
     const heading=d.section||!pageActions?forumHeader(d,null,d.section?.name||'Forums',d.section?.description):'';
-    if(!d.section&&pageActions)pageActions.innerHTML=newTopicButton(d);
-    root.innerHTML=`${forumNavigation(d)}${heading}${d.authenticated&&note(d)?`<p class="issue-note">${note(d)}</p>`:''}<div id="forum-list" class="forum-sections">${groups.map(section=>{
+    if(!d.section)directoryActions(d);
+    root.innerHTML=`${d.section?forumNavigation(d):''}${heading}${d.authenticated&&note(d)?`<p class="issue-note">${note(d)}</p>`:''}<div id="forum-list" class="forum-sections">${groups.map(section=>{
       const forums=d.categories.filter(c=>!c.parent_id&&(c.section_id||1)===section.id);
-      return `<section class="issue-results forum-group" aria-label="${esc(section.name)}">${d.section?'':`<div class="forum-section-title"><h2><a class="forum-section-link" href="#section/${section.id}">${esc(section.name)}</a></h2>${section.description?`<p class="forum-section-description">${esc(section.description)}</p>`:''}</div>`}${forums.map(c=>categoryRow(c,activeParents.has(c.id))).join('')||'<p class="forum-section-empty issue-note">No forums in this section yet.</p>'}</section>`;
+      return `<section class="issue-results forum-group" aria-label="${esc(section.name)}">${d.section?'':`<div class="forum-section-title"><h2><a class="forum-section-link" href="#section/${section.id}">${sectionTitle(section.name)}</a></h2>${section.description?`<p class="forum-section-description">${esc(section.description)}</p>`:''}</div>`}${forums.map(c=>categoryRow(c,activeParents.has(c.id))).join('')||'<p class="forum-section-empty issue-note">No forums in this section yet.</p>'}</section>`;
     }).join('')}</div>${d.section?'':memberStatistics(d)}`;
     if($('new-topic'))$('new-topic').onclick=()=>newTopic(d);
   }
@@ -798,20 +840,23 @@
   }
   function listView(d,params){
     const category=d.categories.find(c=>c.id===Number(params.get('category')));d.selectedCategory=category?.id;
+    const directory=directoryBar&&!directoryBar.hidden;
+    if(directory)directoryActions(d);
     const previousToolbar=root.querySelector('.forum-topic-toolbar');
     const fromBottom=previousToolbar&&previousToolbar.getBoundingClientRect().bottom<0;
     const pageParams=new URLSearchParams(params);
     pageParams.delete('new');
     const link=p=>(d.followingView?'#followed?':'#list?')+new URLSearchParams({...Object.fromEntries(pageParams),page:p});
     const pages=d.totalPages>1?pager(d,link):'';
-    const title=d.followingView?'Followed topics':category?.name||'All topics';
+    const title=d.followingView?'Followed topics':category?.name||'Recent topics';
     const toolbar=d.followingView?'':topicToolbar(d,category,params,pages);
     const topics=!d.topics.length&&params.has('issue')
       ?`<div class="issue-empty">No issues match these filters. <a href="#list?category=${category?.id||''}">Show all issues</a></div>`
       :!d.topics.length&&customSort(params)
       ?`<div class="issue-empty">No topics match these filters. <a href="${esc(sortLink(params,{sort:'updated'}))}">Clear filters</a></div>`
       :rows(d.topics);
-    root.innerHTML=`${forumNavigation(d,category,category?'':title)}${forumHeader(d,category,title,d.followingView?'Topics you follow, including topics in followed forums.':category?.description||'The latest conversations from every category.')}${d.authenticated&&note(d)?`<p class="issue-note">${note(d)}</p>`:''}${params.get('q')?`<p class="issue-note">Search results for “${esc(params.get('q'))}”</p>`:''}
+    const heading=directory?`<h2 class="forum-feed-title">${esc(title)}</h2>`:forumHeader(d,category,title,category?.description||'The latest conversations from every category.');
+    root.innerHTML=`${directory?'':forumNavigation(d,category,category?'':title)}${heading}${d.authenticated&&note(d)?`<p class="issue-note">${note(d)}</p>`:''}${params.get('q')?`<p class="issue-note">Search results for “${esc(params.get('q'))}”</p>`:''}
       <div id="forum-list" class="issue-results forum-topic-list">${toolbar}${topics}</div>${pages}`;
     if(category?.is_issue_forum){
       const historyButton=$('report-history');
@@ -1309,6 +1354,7 @@
     if(!newsPage)document.querySelectorAll?.('#forum-share-sheet[open],#forum-follow-dialog[open],#deck-card-lightbox[open]').forEach(dialog=>dialog.close());
     $('forum-error').textContent='';
     let {view,key,params}=readRoute(location);
+    if(current===1)showDirectory(view,params);
     if(view!=='topic' && view!=='archive')updatePreview(null);
     const busyRegion=newsHome && !view && newsHome.isConnected ? newsHome.querySelector('.latest-track') : root;
     root.removeAttribute('aria-busy');
@@ -1323,6 +1369,7 @@
       }
     }
     const applyLayout=()=>{
+      showDirectory(view,params);
       forumPage?.classList.toggle('forum-topic-page',view==='topic');
       forumPage?.classList.toggle('forum-list-page',view==='list'||view==='followed'||view==='search');
       if(newsPage)document.body.classList.toggle('news-detail-page',view==='topic'||view==='archive');

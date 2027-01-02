@@ -1,0 +1,108 @@
+/* The playmat owns its own grid. Keep all controls in the existing tool row
+   and leave the seat indicators, card layout and match effects untouched. */
+@media screen and (forced-colors:none) {
+  html:root[data-site-variant=v3] body.arena-table-page #table {
+    & .arena-table-tools {
+      gap:8px;
+      & button:is(#arena-sound,#concede,#report-error,.arena-fullscreen-toggle) {
+        display:inline-flex;align-items:center;justify-content:center;gap:7px;
+        min-width:44px;min-height:44px;margin:0;padding:0 14px;
+        font:650 14px/1.2 var(--font-ui);letter-spacing:0;text-transform:none;
+        border:1px solid var(--ocg-stroke);border-radius:9px;box-shadow:none;
+        color:var(--ocg-copy);background:var(--ocg-panel);
+        &.arena-fullscreen-toggle {background:var(--news-red);border-color:transparent}
+      }
+      & button#concede {color:#ff98a8}
+      & button#report-error svg {color:var(--ocg-dim);width:18px;height:18px}
+      & button:enabled:hover {filter:brightness(1.22)}
+      & button:focus-visible {outline:2px solid white;outline-offset:2px}
+      & button#arena-sound::before {
+        content:"";width:19px;height:19px;flex:none;background:currentColor;
+        mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' fill='none'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat;
+      }
+      & button#arena-sound[aria-pressed=false]::before {
+        mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' fill='none'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3zm13 0 6 6m-6 0 6-6'/%3E%3C/svg%3E");
+      }
+    }
+    & #battle-log-toggle {font:700 15px var(--font-ui);color:var(--ocg-copy)}
+    & #battle-log-toggle:hover .battle-log-menu {background:var(--ocg-field)}
+    & #battle-log #battle-log-content {
+      box-sizing:border-box;border:1px solid var(--ocg-stroke);padding:0;gap:0;
+      overflow:hidden;box-shadow:0 10px 32px #0003;
+      & .arena-log-tools {
+        padding:12px 14px;gap:8px;flex-wrap:wrap;
+        border-bottom:1px solid var(--ocg-stroke);background:var(--ocg-bar);
+      }
+      & .arena-log-tools strong {font-size:15px}
+      & :is(#open-match-chat,#switch-seat,#chat-form button):not([hidden]) {
+        color:white;background:var(--ocg-field);border-radius:7px;
+        min-height:44px;padding-inline:12px;text-transform:none;letter-spacing:0;
+        font:650 13px/1.2 var(--font-ui);
+        &::before {content:none}
+        &:hover {filter:brightness(1.2)}
+        &:focus-visible {outline:2px solid white;outline-offset:1px}
+      }
+      & #log .battle-entry {padding:11px 14px}
+      & #log .battle-entry-kind {font:650 10px/1.2 var(--font-ui);letter-spacing:.04em}
+      & #log .battle-turn {padding:10px 14px;font:700 13px/1.3 var(--font-ui);text-transform:none}
+      & #chat-form {
+        display:flex;gap:8px;background:var(--ocg-bar);
+        border-top:1px solid var(--ocg-stroke);padding:10px;
+      }
+      & #chat {flex:1;height:44px;border:1px solid #474951;background:var(--ocg-inset);border-radius:7px}
+      & #chat:focus {border-color:#ec7285;outline:0}
+      & #chat-form button:not([hidden]) {padding:0;width:44px;background:var(--news-red)}
+      & #chat-form button svg {height:19px;width:19px}
+    }
+    @media(min-width:1001px) {
+      & #battle-log-toggle {--log-toggle-padding:4px 4px 4px 16px;border:1px solid var(--ocg-stroke)}
+      & #battle-log-toggle .battle-log-menu {border:0}
+      & #battle-log #battle-log-content {max-height:calc(100dvh - 102px)}
+    }
+    @media(max-width:1000px) {
+      & #battle-log {--log-disc-size:44px}
+      & #battle-log-toggle {--log-toggle-surface:transparent}
+      & .arena-table-tools {min-height:44px}
+      & #battle-log #battle-log-content {
+        /* Leave the playmat’s effect and attack table tabs reachable. */
+        --log-inset:clamp(28px,3.9vw,40px);
+        left:var(--log-inset);
+        width:min(390px,calc(100vw - 24px - var(--log-inset) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+        box-shadow:0 10px 36px #0009;
+      }
+    }
+    @media(max-width:620px) {
+      & .arena-table-tools button:is(#arena-sound,#concede,#report-error,.arena-fullscreen-toggle) {
+        padding-inline:10px;font-size:13px;
+      }
+      & .arena-table-tools button#report-error {padding:0;width:44px}
+      & #report-error span {display:none}
+    }
+    @media(max-width:460px) {
+      & .arena-table-tools {gap:6px}
+      & .arena-table-tools button#arena-sound {font-size:0;gap:0;padding:0;width:44px}
+      & .arena-table-tools button#concede {padding-inline:8px}
+    }
+    @media(max-width:379px) {
+      & .arena-table-tools button.arena-fullscreen-toggle {width:44px;padding:0}
+    }
+  }
+
+  html:root[data-site-variant=v3] body.arena-table-page #match-panel {
+    & :is(#match-chat,#match-deck) {padding-inline:clamp(10px,2vw,18px);padding-bottom:14px}
+    & .match-heading {min-height:54px;padding-inline:0}
+    & .match-heading h2 {font:800 17px/1.25 var(--font-ui);letter-spacing:-.025em}
+    & :is(#match-messages,#match-deck-cards,#match-invite,#chat,#invite-input) {
+      background:var(--ocg-inset);border-color:var(--ocg-stroke);border-radius:8px;
+    }
+    & #match-invite {border-left-color:var(--news-red)}
+    & #match-messages li:not(.match-note,.match-self) {background:var(--ocg-field)}
+    & #match-messages li.match-note {background:none;color:var(--ocg-dim)}
+    & :is(#chat-form,#match-actions,#match-invite) button, & #open-deck-image {
+      border:1px solid transparent;border-radius:8px;
+    }
+    & :is(#open-deck-image,#leave-match,#change-invite,#cancel-invite) {
+      background:var(--ocg-field);border-color:var(--ocg-stroke);
+    }
+  }
+}

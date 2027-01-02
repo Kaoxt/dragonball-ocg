@@ -1702,7 +1702,7 @@ test('desktop bell opens a loaded dropdown, mobile opens the full inbox',async({
   await page.setViewportSize({width:390,height:840});
   await expect(panel).toHaveCount(0);
   await page.goto('/forums/#list?category=1');
-  await page.locator('#nav-toggle').click();
+  await page.locator('summary#account-nav').click();
   await expect(shortcuts).toHaveCount(2);
   expect(await iconPaths()).toEqual(desktopIcons);
   const mobileIcons=page.locator('#community-nav-alerts a svg');

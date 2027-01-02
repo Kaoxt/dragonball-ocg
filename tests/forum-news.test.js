@@ -201,7 +201,9 @@ test('public article links have escaped, story-specific previews and usable firs
  assert.ok(topic.includes('data-topic-retry href="/forums/#topic/42?reply=10&amp;comments=1"'));
  assert.match(topic,/class="secondary-page forum-layout forum-topic-page"/);
  assert.match(topic,/<div data-forum-loading[^>]*><\/div><article data-topic-intro/);
- assert.match(topic,/<img loading="lazy" src="\/assets\/news\/forum-banners\//);
+ assert.match(topic,/<section [^>]*id="forum-directory-hero"[^>]* hidden>/);
+ assert.match(topic,/<div id="forum-directory-bar" hidden>/);
+ assert.doesNotMatch(topic,/\/assets\/news\/forum-banners\//);
  assert.equal(await (await page('/forums/topic/42','HEAD')).text(),'');
  assert.equal((await page('/news/42','POST')).status,405);
  const absent=await page('/news/99');assert.equal(absent.status,404);

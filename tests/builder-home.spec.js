@@ -106,10 +106,10 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await page.route('**/api/forum?view=news*',route=>route.fulfill({json:{articles:[story],page:1,hasMore:false}}));
  await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
  await page.goto('/');
- await expect(page.locator('h1')).toHaveText('News');
+ await expect(page.locator('#welcome')).toHaveText('Build your deck.Battle online.');
  const homeStory=page.locator('#latest-track a.latest-story');
  await expect(homeStory.locator('h3')).toHaveText(story.title);
- await page.getByRole('link',{name:'More News'}).click();
+ await page.getByRole('link',{name:'View all news'}).click();
  await expect(page.locator('.latest-archive-grid h3')).toHaveText(story.title);
  await page.getByRole('link',{name:'Back to Latest News'}).click();
  await expect(page.locator('.news-archive')).toBeHidden();

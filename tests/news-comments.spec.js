@@ -244,7 +244,7 @@ test('an article and its forum topic read and write the same replies',async({pag
 });
 
 for(const width of [390,800,1280]){
-  test(`the home carousel shows only the five newest stories and More News keeps older stories at ${width}px`,async({page})=>{
+  test(`the home carousel shows only the five newest stories and View all news keeps older stories at ${width}px`,async({page})=>{
     const articles=Array.from({length:6},(_,i)=>({id:10-i,title:'Story '+(10-i),author:'Editor',body:'New post',
       created_at:'2026-10-08T07:00:00Z',news_category:'game-design',reply_count:2}));
     await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
@@ -260,25 +260,32 @@ for(const width of [390,800,1280]){
     await expect(cards.first().locator('.latest-category')).toHaveText('Game Design');
     await expect(cards.first().getByRole('link',{name:'2 Comments on Story 10'})).toHaveAttribute('href','/news/10?comments=1');
     await expect(page.locator('#news-home :is(.latest-divider,.latest-dots,.latest-learn)')).toHaveCount(0);
-    await expect(page.locator('#news-home .latest-panel + .latest-arena')).toBeVisible();
+    await expect(page.locator('#news-home .hero .actions a')).toHaveCount(2);
+    await expect(page.locator('.sagaRow a')).toHaveCount(15);
+    const arenaTab=page.locator('#tab-arena');
+    await expect(arenaTab).toHaveAttribute('aria-selected','true');
+    await arenaTab.press('ArrowRight');
+    await expect(page.locator('#builder a')).toHaveAttribute('href','/decks/?view=builder');
+    await expect(page.locator('#builder')).toBeVisible();
+    await expect(page.locator('#home-arena')).toBeHidden();
     const heading=page.getByRole('heading',{name:'Latest News',exact:true});
-    const more=page.getByRole('link',{name:'More News',exact:true});
-    // Only the black face has clipped corners. Keep a rectangular focus target.
-    await expect(more).toHaveCSS('border-radius','0px');
-    expect(await more.evaluate(link=>getComputedStyle(link,'::before').clipPath)).toContain('polygon(18px');
-    expect(await more.evaluate(link=>getComputedStyle(link).filter)).toContain('drop-shadow');
+    const more=page.getByRole('link',{name:'View all news',exact:true});
+    await expect(more).toHaveAttribute('href','#all-news');
+    await expect(page.locator('.hero h1')).toHaveCSS('text-transform','none');
+    await expect(page.locator('.hero .art')).toHaveCSS('transform','matrix(-1, 0, 0, 1, 0, 0)');
     await page.evaluate(()=>document.fonts.ready);
     const titleBox=await heading.locator('img').boundingBox(), moreBox=await more.boundingBox();
     const trackBox=await track.boundingBox();
-    expect(titleBox.x).toBeLessThan(width/4);
+    expect(titleBox.x + titleBox.width/2).toBeCloseTo(width/2,0);
     expect(moreBox.y).toBeGreaterThanOrEqual(trackBox.y+trackBox.height);
-    expect(moreBox.x+moreBox.width/2).toBeCloseTo(width/2,0);
-    const perPage=width===1280?3:1;
+    if(width>760)expect(moreBox.x+moreBox.width/2).toBeCloseTo(width/2,0);
+    const perPage=width===1280?3:width===800?2:1;
     const visible=await cards.evaluateAll((cards,{x,width})=>cards.filter(card=>{
       const rect=card.getBoundingClientRect();
       return rect.left>=x-1 && rect.right<=x+width+1;
     }).length,trackBox);
     expect(visible).toBe(perPage);
+    await track.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
     const next=page.getByRole('button',{name:'Next story'});
     await expect(next).toBeEnabled();
     await expect(page.getByRole('button',{name:'Previous story'})).toBeDisabled();
@@ -323,7 +330,7 @@ test('forum and account notifications distinguish new topics from mentions and m
     const notifications=page.locator('#community-nav-alerts a[href$="#notifications"]');
     await expect(notifications.locator('.account-badge')).toHaveText('2');
     if(path==='/forums/'){
-      await page.locator('#nav-toggle').click();
+      await page.locator('summary#account-nav').click();
       await notifications.click();
       await expect(page.locator('#nav-toggle')).toHaveAttribute('aria-expanded','false');
     }

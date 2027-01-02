@@ -14,25 +14,39 @@ test.beforeEach(async({page})=>{
   await page.route('**/api/auth/session',r=>r.fulfill({json:{user:{displayName:'Kaoxt',avatarUrl:''}}}));
 });
 
-for(const width of [390,1440])test(`only the current navigation link is underlined at ${width}px`,async({page})=>{
+for(const width of [390,1440])test(`navigation uses chevrons on compact screens and interactive underlines on wide screens at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.goto('/arena/');
-  const nav=page.locator('#site-navigation');
-  const underlines=()=>nav.locator('a:has(>.nav-wordmark)').evaluateAll(links=>links
-    .filter(link=>getComputedStyle(link,'::after').content!=='none')
-    .map(link=>link.getAttribute('aria-label')));
-  if(width===390)await page.locator('#nav-toggle').click();
+  const nav=page.locator('#site-navigation'),toggle=page.locator('#nav-toggle');
+  const links=nav.locator('a:has(>.nav-wordmark)');
+  const underlines=()=>links.evaluateAll(items=>items.filter(link=>{
+    const style=getComputedStyle(link,'::after');
+    return style.content!=='none' && new DOMMatrixReadOnly(style.transform).a===1;
+  }).map(link=>link.getAttribute('aria-label')));
+  const showLinks=async()=>{
+    if(width===390){
+      await toggle.click();
+      await expect(nav.locator('#ocg-section-links')).toBeVisible();
+      await expect(links).toHaveCount(7);
+      expect(await links.evaluateAll(items=>items.every(link=>{
+        const style=getComputedStyle(link,'::after');
+        return style.content!=='none' && style.borderRightWidth==='2px' && style.borderBottomWidth==='2px'
+          && new DOMMatrixReadOnly(style.transform).b<0;
+      }))).toBe(true);
+    }
+  };
+  await showLinks();
+  await expect(nav.locator('a[aria-current=page]')).toHaveAttribute('aria-label','Arena');
   const cards=nav.getByRole('link',{name:'Cards',exact:true});
   await cards.hover();
-  await cards.focus();
-  await expect.poll(underlines).toEqual(['Arena']);
+  await expect.poll(underlines).toEqual(width===390?[]:['Cards']);
   await cards.press('Enter');
   await page.waitForURL('**/cards/',{waitUntil:'load'});
-  await expect(nav.locator('a[aria-label=Circuit]')).toHaveCount(1);
-  await expect(nav.locator('[aria-current=page]')).toHaveAttribute('aria-label','Cards');
-  if(width===390)await page.locator('#nav-toggle').click();
+  await showLinks();
+  await expect(nav.locator('a[aria-current=page]')).toHaveAttribute('aria-label','Cards');
+  await page.mouse.move(1,1);
   await nav.getByRole('link',{name:'Circuit',exact:true}).focus();
-  await expect.poll(underlines).toEqual(['Cards']);
+  await expect.poll(underlines).toEqual(width===390?[]:['Circuit']);
 });
 
 test('mobile navigation stays closed on Back, including restored and same-page history',async({page})=>{
@@ -43,7 +57,8 @@ test('mobile navigation stays closed on Back, including restored and same-page h
     await expect(toggle).toHaveAttribute('aria-expanded','false');
     await expect(toggle).toHaveAccessibleName('Open navigation');
     await expect(nav).not.toHaveClass(/\bis-open\b/);
-    await expect(nav).toBeHidden();
+    await expect(nav.locator('#ocg-section-links')).toBeHidden();
+    await expect(nav.locator('#ocg-theme')).toBeVisible();
   };
   await toggle.click();
   await nav.getByRole('link',{name:'Circuit',exact:true}).click();
@@ -53,7 +68,7 @@ test('mobile navigation stays closed on Back, including restored and same-page h
   await expectClosed();
   // Playwright can disable the browser's back/forward cache.
   await toggle.click();
-  await expect(nav).toBeVisible();
+  await expect(nav.locator('#ocg-section-links')).toBeVisible();
   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await expectClosed();
   await page.evaluate(()=>history.pushState(null,'','#list'));
@@ -76,7 +91,7 @@ for(const width of [360,1440])test(`Arena account menu opens Settings with angle
   await page.route('**/api/forum?view=alerts',route=>route.fulfill({json:{messages:2,notifications:1}}));
   await page.route('**/api/forum?view=notifications',route=>route.fulfill({json:{notifications:[]}}));
   await page.goto('/arena/');
-  await page.locator(width===360?'#nav-toggle':'summary#account-nav').click();
+  await page.locator('summary#account-nav').click();
   const profile=page.locator('.account-menu-profile');
   await expect(profile).toBeVisible();
   await expect(profile.locator('strong')).toHaveText('Reader');
@@ -1277,24 +1292,30 @@ for(const width of [390,844,1440])test('all six dock cards use consistent spacin
 });
 
 for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440,height:900}])
-test('compact lobby commands, striped player panels and Arena controls at '+viewport.width+'px',async({page},testInfo)=>{
+test('chat-first lobby, flat player panels and Arena controls at '+viewport.width+'px',async({page},testInfo)=>{
  await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/arena/');
  await expect(page.locator('#lobby-options')).toBeHidden();
- await expect(page.locator('.lobby-banner img')).toHaveCount(1);
- await expect(page.locator('.lobby-title img[alt="Arena"]')).toBeVisible();
- const title=await page.locator('.lobby-title').boundingBox();
+ const hero=page.locator('.lobby-banner[data-page=arena]');
+ await expect(hero.locator('.ocg-hero-art')).toHaveCSS('background-image',/piccolo-gohan\.webp/);
+ await expect(hero.getByRole('heading',{name:'Battle Arena'})).toBeVisible();
+ const title=await hero.locator('h1').boundingBox();
  const actions=await page.locator('.lobby-actions').boundingBox();
- if(viewport.width<=750) expect(title.y+title.height).toBeLessThan(actions.y);
- else expect(title.x+title.width).toBeLessThan(actions.x);
- await expect.poll(()=>page.locator('#open-create').evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(202, 16, 51)');
+ expect(title.y+title.height).toBeLessThan(actions.y);
+ await expect.poll(()=>page.locator('#open-practice').evaluate(el=>getComputedStyle(el,'::before').backgroundColor)).toBe('rgb(202, 16, 51)');
  for(const selector of ['#open-create','#open-join','#open-practice','#lobby-deck','#lobby-deck-edit','#tables-filter','#tables-refresh']){
    const button=page.locator(selector);
    await expect(button).toHaveCSS('height','44px');
  }
  const list=await page.locator('#public-tables').boundingBox();
  const deck=await page.locator('.lobby-deck').boundingBox();
- expect(deck.y+deck.height).toBeLessThan(list.y);
+ const chat=await page.locator('#lobby-chat').boundingBox();
+ await expect(page.locator('#lobby-chat ~ #public-tables')).toHaveCount(1);
+ await expect(page.locator('#lobby-chat h2')).toHaveAccessibleName('Lobby Chat');
+ expect(deck.y+deck.height).toBeLessThan(chat.y);
+ expect(chat.y+chat.height).toBeLessThan(list.y);
+ expect(chat.width).toBe(list.width);
+ expect(await page.locator('#lobby').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await expect(page.locator('#lobby [data-playmat],#lobby #playmats')).toHaveCount(0);
  for(const [action,button] of [['create','#create'],['join','#join-form button'],['practice','#practice']]){
    await page.locator('#open-'+action).press('Enter');
@@ -1306,9 +1327,10 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
    await expect(page.locator('#lobby-deck')).toBeVisible();
  }
  const lobbyPanel=page.locator('#lobby .lobby-panel');
- const stripes=await lobbyPanel.evaluate(el=>getComputedStyle(el).backgroundImage);
+ await expect(lobbyPanel).toHaveCSS('background-image','none');
+ await expect(page.locator('#lobby-chat')).toHaveCSS('background-image','none');
  const shade=await lobbyPanel.evaluate(el=>getComputedStyle(el).backgroundColor);
- expect(stripes).toContain('repeating-linear-gradient');
+ expect(shade).toBe('rgb(33, 34, 40)');
  await expect(page.locator('#practice')).toHaveAccessibleName('Start Playtest');
  await page.locator('#practice').press('Enter');
  const start=page.locator('#start-practice-match');
@@ -1328,7 +1350,7 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  await expect(full).toHaveAccessibleName('Full Screen');
  await expect(full).toHaveCSS('background-color','rgb(202, 16, 51)');
  await expect(full).toHaveCSS('border-radius','9px');
- expect(await full.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('radial-gradient');
+ await expect(full).toHaveCSS('background-image','none');
  const icon=await full.locator('svg').boundingBox(),label=await full.locator('span').boundingBox();
  expect(label.x).toBeGreaterThanOrEqual(icon.x+icon.width);
  const mat=await page.locator('.shared-playmat').boundingBox(),action=await start.boundingBox();
@@ -1339,7 +1361,7 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
  expect(action.x).toBeGreaterThan(mat.x+mat.width/2);
  expect(Math.abs(action.y+action.height/2-farField.y-farField.height)).toBeLessThan(2);
  for(const badge of await page.locator('.player-badge').all()){
-   await expect(badge).toHaveCSS('background-image',stripes);
+   await expect(badge).toHaveCSS('background-image','none');
    await expect(badge).toHaveCSS('background-color',shade);
  }
  const menu=page.locator('#battle-log-toggle .battle-log-menu');
@@ -1349,8 +1371,26 @@ test('compact lobby commands, striped player panels and Arena controls at '+view
    expect(disc.y-mat.y-mat.height).toBeLessThanOrEqual(24);
  }
  const menuStyle=()=>menu.evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,shadow:getComputedStyle(el).boxShadow,mask:getComputedStyle(el,'::before').maskImage,width:el.offsetWidth,height:el.offsetHeight}));
- const closed=await menuStyle();expect(closed.radius).toBe('50%');expect(closed.shadow).not.toBe('none');expect(closed.mask).toContain('data:image/svg+xml');expect(closed.width).toBe(closed.height);
- await page.locator('#battle-log-toggle').click();const opened=await menuStyle();expect(opened.radius).toBe('50%');expect(opened.shadow).toBe(closed.shadow);
+ const closed=await menuStyle();
+ expect(closed.radius).toBe('10px');
+ expect(closed.shadow).toBe('none');
+ expect(closed.mask).toBe('none');
+ expect(closed.width).toBe(closed.height);
+ expect(closed.width).toBeGreaterThanOrEqual(44);
+ if(viewport.width<=1000){
+   // Open with the trigger halfway down a phone in landscape.
+   await menu.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ }
+ await page.locator('#battle-log-toggle').click();
+ const opened=await menuStyle();
+ expect(opened.radius).toBe(closed.radius);
+ expect(opened.shadow).toBe(closed.shadow);
+ if(viewport.width<=1000){
+   const panel=await page.locator('#battle-log-content').boundingBox();
+   expect(panel.y).toBeGreaterThanOrEqual(-1);
+   expect(panel.y+panel.height).toBeLessThanOrEqual(viewport.height+1);
+   expect(panel.x+panel.width).toBeLessThanOrEqual(viewport.width);
+ }
  await expectCloseIcon(menu);
  await page.locator('#battle-log-toggle').click();
  await page.screenshot({path:testInfo.outputPath('arena-polished-controls-'+viewport.width+'.png'),animations:'disabled'});
@@ -1599,7 +1639,7 @@ for(const width of [360,1280])test(`public table list follows the host format an
   await page.route('**/api/room/*/join',route=>route.fulfill({status:409,json:{error:'Table already filled.'}}));
   await page.goto('/arena/');
   await expect(page.locator('#lobby-options')).toBeHidden();
-  await expect(page.locator('#public-tables h2')).toHaveText('Open Tables');
+  await expect(page.locator('#public-tables h2')).toHaveAccessibleName('Open Tables');
   await expect(page.locator('#tables-count')).toHaveText('1');
   await expect(page.locator('#open-tables time')).toHaveText('2:05');
   const join=page.locator('#open-tables button');
@@ -1630,7 +1670,7 @@ for(const width of [360,1280])test(`public table list follows the host format an
   }
   await page.locator('#lobby-options').screenshot({path:info.outputPath('room-form.png')});
   await expect(page.locator('#open-tables li strong')).toHaveText(host);
-  await expect(page.locator('#public-tables h2')).toHaveCSS('font-family',/^["']?Teko/);
+  await expect(page.locator('#public-tables h2 img')).toHaveAttribute('src','/assets/news/ocg-r03/open-tables.svg');
   await expect(page.locator('#open-tables li strong')).toHaveCSS('font-family',/JetBrains Sans/);
   await expect(page.locator('#open-tables li span')).toHaveText('Focused GT');
   await expect(page.locator('#open-tables i')).toHaveCount(0);
@@ -1947,10 +1987,7 @@ test('lobby match chat and private deck image follow the player through reconnec
     await expect(page.locator('[data-action=start]')).toBeHidden();
     await expect(chat).toBeVisible();
     await expect(list).toBeVisible();
-    for(const selector of ['#match-chat-title','#match-deck-title']){
-      await expect(page.locator(selector)).toHaveCSS('font-family',/^["']?Teko/);
-    }
-    for(const selector of ['.match-sender strong','#match-deck h3']){
+    for(const selector of ['#match-chat-title','#match-deck-title','.match-sender strong','#match-deck h3']){
       await expect(page.locator(selector).first()).toHaveCSS('font-family',/JetBrains Sans/);
     }
   };

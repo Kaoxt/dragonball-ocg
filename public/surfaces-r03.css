@@ -1,0 +1,506 @@
+/* Dragon Ball Online · content surfaces
+   Load after the per-page sheets. Keep print output, forced colors, game
+   controls, portraits and the user's chosen playmat independent of this layer. */
+@media screen and (forced-colors: none) {
+  html:root[data-site-variant=v3] {
+    --ocg-page:#15161a;
+    --ocg-panel:#212228;
+    --ocg-bar:#1e1f25;
+    --ocg-inset:#101115;
+    --ocg-field:#34363f;
+    --ocg-stroke:#33353b;
+    --ocg-hover:#292b31;
+    --ocg-copy:#fff;
+    --ocg-dim:#bfc1c9;
+    --ocg-accent:#ff4a5e;
+    --ocg-corner:12px;
+    --ocg-top:var(--ocg-corner) var(--ocg-corner) 0 0;
+
+    /* The bundled CSS uses these values in three different grammars.
+       --panel-stripes is an image, --striped-panel is the final fill. */
+    --panel-stripes:none;
+    --striped-panel:var(--ocg-panel);
+    --forum-row-gloss:none;
+    --news-red:#ca1033;
+    background-color:var(--ocg-page);
+  }
+
+  html:root[data-site-variant=v3][data-theme=light] {
+    --ocg-page:#f5f6f9;
+    --ocg-panel:#fff;
+    --ocg-bar:#f6f7fa;
+    --ocg-inset:#edf0f5;
+    --ocg-field:#edf0f5;
+    --ocg-stroke:#dfe1e6;
+    --ocg-hover:#f2f3f6;
+    --ocg-copy:#15171c;
+    --ocg-dim:#565e6b;
+    --ocg-accent:#cd1233;
+  }
+
+  html:root[data-site-variant=v3] body {
+    --surface-panel:var(--ocg-panel);
+    --surface-inset:var(--ocg-inset);
+    --surface-raised:var(--ocg-field);
+    --surface-border:var(--ocg-stroke);
+    --content-copy:var(--ocg-copy);
+    background:var(--ocg-page);
+    color:var(--ocg-copy);
+  }
+  /* This is the fixed page brush in surfaces-design.css. The mat lives inside #board. */
+  html:root[data-site-variant=v3] body::before {background:none;filter:none}
+
+  /* Publication cards and the archive. Inset outlines keep slide widths exact. */
+  html:root[data-site-variant=v3] .home-page :is(
+    #latest-track > .latest-story,.latest-tiles > a,.latest-discord,
+    .archive-row,.archive-spotlight .latest-feature,.story-detail,.story-discussion
+  ) {
+    background-color:var(--ocg-panel);
+    border-color:var(--ocg-stroke);
+    border-radius:var(--ocg-corner);
+    box-shadow:inset 0 0 0 1px var(--ocg-stroke);
+  }
+  html:root[data-site-variant=v3] .home-page :is(#latest-track > .latest-story,.latest-tiles > a) :is(picture,img) {
+    border-radius:var(--ocg-top);
+  }
+  html:root[data-site-variant=v3] .home-page :is(
+    #latest-track > .latest-story,.latest-tiles > a,.latest-discord,
+    .archive-row,.archive-spotlight .latest-feature
+  ):is(:hover,:focus-within) {background-color:var(--ocg-hover)}
+
+  /* Directory, category, topic, posts, nested comments, and management panels. */
+  html:root[data-site-variant=v3] body.arena-page :is(.forum-shell,.issues-shell,.story-discussion) {
+    --issue-panel:var(--ocg-panel);
+    --issue-line:var(--ocg-stroke);
+    --issue-muted:var(--ocg-dim);
+    --issue-field:var(--ocg-bar);
+    --topic-rule:1px solid var(--ocg-stroke);
+    color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3] body.arena-page .forum-shell :is(
+    .issue-results,.issue-card:not(.forum-list-heading),.forum-navigation-row,
+    .forum-topic-heading,.forum-post,#reply-form,#pm-compose,
+    .forum-dialog,.forum-action-menu,.forum-sort-options,.forum-management,
+    .forum-mention-picker,.forum-editor-preview,.forum-report-fields
+  ) {
+    --forum-post-radius:var(--ocg-corner);
+    --forum-post-inner-radius:calc(var(--ocg-corner) - 1px);
+    background:var(--ocg-panel);
+    border-color:var(--ocg-stroke);
+    border-radius:var(--ocg-corner);
+    border-image:none;
+  }
+  html:root[data-site-variant=v3] .forum-shell :is(
+    .forum-post-bar,.forum-post-main,.forum-post-author,.forum-post-meta
+  ) {background:transparent;border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] body.arena-page .forum-shell :is(
+    .forum-post-bar,.forum-post-author,.forum-section-title
+  )::before {background:none;box-shadow:none}
+  html:root[data-site-variant=v3] body.arena-page .forum-shell :is(
+    .forum-section-title,.forum-topic-toolbar,.forum-pagination,.forum-category-follow-row
+  ) {background:var(--ocg-bar);border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] .forum-shell .forum-category-icon {
+    background:var(--ocg-field);color:var(--ocg-copy);border-radius:10px;
+  }
+  html:root[data-site-variant=v3] .forum-shell :is(.forum-category,.issue-row,.forum-topic-row,.forum-post-footer) {
+    border-color:var(--ocg-stroke);
+  }
+  html:root[data-site-variant=v3] body.arena-page .forum-shell :is(
+    .forum-category,.issue-row,.forum-topic-row,.post-reports .post-report
+  ):is(:hover,:has(:focus-visible)) {background:var(--ocg-hover)}
+  html:root[data-site-variant=v3] .forum-shell .forum-rich blockquote {
+    background:var(--ocg-inset);border-color:var(--ocg-stroke);
+    border-inline-start:3px solid var(--news-red);border-radius:5px;
+  }
+  html:root[data-site-variant=v3] #forum-content :is(
+    .forum-composer,.forum-editor,.forum-reply-field,.pm-writing,.forum-mention-picker
+  ) {background-color:var(--ocg-bar);border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] #forum-content :is(
+    #new-topic-form,#reply-form,#pm-compose,.forum-edit-form
+  ) :is(textarea,input[type=text]) {background-color:var(--ocg-inset);color:var(--ocg-copy)}
+
+  /* Inbox, profiles, notifications, search, reactions and share sheets.
+     Never clip dropdowns on the container, or repaint a member's cover. */
+  html:root[data-site-variant=v3] :is(#notification-center,#community-search,#member-profile,#messenger) {
+    --notice-surface:var(--ocg-panel);
+    --line:var(--ocg-stroke);
+    --edge:1px solid var(--ocg-stroke);
+    --muted:var(--ocg-dim);
+    --secondary:var(--ocg-dim);
+    --field:var(--ocg-inset);
+    color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3] #notification-center,
+  html:root[data-site-variant=v3] #notification-center :is(h1,h2,h3,strong,label,.notice-action) {
+    font-family:var(--font-ui),sans-serif;
+  }
+  html:root[data-site-variant=v3] :is(
+    #notification-center .notice-panel,#community-search form,#member-profile .profile-panel,
+    #messenger .pm-message,#messenger .pm-overview,#message-thread .pm-empty,
+    #message-thread .pm-pages,#forum-share-sheet .share-panel,#reaction-picker,
+    #reaction-details,#reactor-profile,#arena-details-dialog
+  ) {background:var(--ocg-panel);border-color:var(--ocg-stroke);border-radius:var(--ocg-corner)}
+  html:root[data-site-variant=v3] #messenger :is(.pm-top,.pm-list,.pm-sidebar) {
+    background:var(--ocg-panel);border-color:var(--ocg-stroke);
+  }
+  html:root[data-site-variant=v3] #messenger .pm-top {border-radius:var(--ocg-top)}
+  html:root[data-site-variant=v3] #messenger .pm-row.pm-unread:not(.pm-current,:has(input:checked)) {
+    background:var(--ocg-bar);
+  }
+  html:root[data-site-variant=v3] #messenger .pm-row:not(.pm-current,:has(input:checked)):is(:hover,:focus-within),
+  html:root[data-site-variant=v3] #notification-center :is(.notice-row,.notice-reports,summary):is(:hover,:focus-within) {
+    background:var(--ocg-hover);
+  }
+  /* Preserve the edge-to-edge topic layout on narrow displays. */
+  @media (max-width:760px) {
+    html:root[data-site-variant=v3] :is(.forum-list-page,.forum-topic-page) #forum-content :is(
+      .forum-navigation-row,.topic-header-wrap,.forum-post,.forum-topic-toolbar,.forum-list-heading
+    ) {border-radius:0;border-color:var(--ocg-stroke)}
+  }
+
+  /* Cards, Decks and Mail paint their own gradients, separate from --panel-stripes. */
+  html:root[data-site-variant=v3] :is(
+    #card-tools,#public-gallery .directory-toolbar,#mail-app .mail-topbar,
+    #deck-workspace #builder-view .builder-topbar,
+    #deck-workspace #builder-view #browse-panel .search-tools,
+    #deck-workspace #builder-view .accessory-catalog
+  ) {
+    background:var(--ocg-panel);
+    border:1px solid var(--ocg-stroke);border-radius:var(--ocg-corner);box-shadow:none;
+  }
+  html:root[data-site-variant=v3] #card-tools::before,
+  html:root[data-site-variant=v3] :is(
+    #card-tools,#public-gallery .directory-toolbar,#mail-app .mail-topbar,
+    #deck-workspace #builder-view .builder-topbar,
+    #deck-workspace #builder-view #browse-panel .search-tools
+  )::after,
+  html:root[data-site-variant=v3] #builder-view .accessory-catalog::before {content:none;background:none}
+
+  html:root[data-site-variant=v3] body.arena-page :is(
+    #deck-panel,.set-search,.filters,.collection-progress,.deck-tile,.pd-surface,.pd-status:not(:empty),
+    #public-gallery .pd-results[data-layout=list]:not(:empty),.pd-qr-zoom,
+    #account-content .signup-policy,.account-card,.admin-panel,.admin-dialog,
+    .mail-workspace,.mail-panel,.chapter-nav,.chapter,.crd-feature,.pat-calculator
+  ) {
+    background:var(--ocg-panel);border-color:var(--ocg-stroke);
+    border-radius:var(--ocg-corner);box-shadow:none;
+  }
+  html:root[data-site-variant=v3] :is(
+    #deck-tool-dialog .deck-tool-heading,.pd-detail .pd-export,.pd-detail .pd-total,
+    .manual .pdf-toolbar:not([hidden]),.manual .chapter .attack-reference,
+    .manual .chapter .table-scroll,.manual .chapter .pat-calculator
+  ) {background:var(--ocg-bar);border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] body.database-page #card-detail {background:var(--ocg-inset)}
+  html:root[data-site-variant=v3] .manual .table-scroll {border-radius:8px}
+  html:root[data-site-variant=v3] .manual .table-scroll :is(td,th) {border-color:var(--ocg-stroke)}
+
+  html:root[data-site-variant=v3] .manual :is(.crd-formats,.crd-matrix) {
+    background:var(--ocg-panel);color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3] .manual :is(.crd-formats,.crd-matrix) :is(table,th,td,caption) {
+    color:var(--ocg-copy);border-color:var(--ocg-stroke);
+  }
+  html:root[data-site-variant=v3] .manual :is(.crd-formats,.crd-matrix) :is(th,caption) {
+    background:var(--ocg-field);
+  }
+  html:root[data-site-variant=v3] .manual .crd-formats td {background:var(--ocg-bar)}
+  html:root[data-site-variant=v3] .manual .crd-formats td::before {color:var(--ocg-copy)}
+  html:root[data-site-variant=v3] .manual .crd-matrix tbody tr:hover {background:var(--ocg-hover)}
+  /* Lobby and in-game UI. The table, card art, selected controls, active-player
+     indicator, revealed-card images and result scenes retain their original art. */
+  html:root[data-site-variant=v3] body.arena-table-page #lobby.arena-lobby {
+    --line:var(--ocg-stroke);--edge:var(--ocg-stroke);--dim:var(--ocg-dim);
+  }
+  html:root[data-site-variant=v3] body.arena-table-page #lobby.arena-lobby .lobby-surface,
+  html:root[data-site-variant=v3] body.arena-table-page :is(
+    #arena-resume,.side-panel:not(#battle-log),.table-management,.turn-bar,.setup-bar,
+    #match-panel > section,#arena-report-dialog,#attack-table-drawer,
+    #battle-log #battle-log-content,#arena-results.results-stage .result-menu[data-results-pane=log],
+    #power-response.draw-order-panel,.arena-power-response:has(.arena-power-options)
+  ) {
+    background:var(--ocg-panel);border-color:var(--ocg-stroke);
+    border-radius:var(--ocg-corner);box-shadow:none;
+  }
+  html:root[data-site-variant=v3] body.arena-table-page #lobby.arena-lobby .lobby-surface::after {content:none}
+  html:root[data-site-variant=v3] body.arena-table-page #lobby.arena-lobby #open-tables li:is(:hover,:has(:focus-visible)) {
+    background-color:var(--ocg-hover);
+  }
+  html:root[data-site-variant=v3] body.arena-table-page :is(
+    #match-deck-image .match-heading,#setup-bar :is(.setup-options,[role=status]),
+    #arena-results .results-log-heading,#arena-results.results-stage .results-card
+  ) {background:var(--ocg-bar);border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] body.arena-table-page :is(#battle-log #log,#arena-results ol.results-log) .battle-entry:nth-child(n) {
+    background:var(--ocg-panel);border-color:var(--ocg-stroke);
+  }
+  html:root[data-site-variant=v3] body.arena-table-page :is(#battle-log #log,#arena-results ol.results-log) .battle-turn {
+    background:var(--ocg-field);
+  }
+
+  /* Light content, with image overlays, active rows, badges and CTA labels
+     retaining their contrast. Real match elements stay dark against the mat. */
+  html:root[data-site-variant=v3][data-theme=light] body.arena-table-page :is(
+    #table,#arena-results,#match-panel,#match-deck-image,#table-chat,
+    #arena-report-dialog,#attack-table-drawer,#power-response,.arena-power-response
+  ) {
+    --ocg-panel:#212228;--ocg-bar:#1e1f25;--ocg-field:#34363f;--ocg-inset:#101115;
+    --ocg-stroke:#33353b;--ocg-copy:#fff;--ocg-dim:#bfc1c9;
+    --striped-panel:var(--ocg-panel);color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3][data-theme=light] :is(
+    .home-page #news-home,.forum-shell,.manual,.admin-main,.mail-main,
+    #account-content,#lobby.arena-lobby,#deck-workspace,#cards-page,.news-archive
+  ) :is(h1,h2,h3,h4,.lobby-online,.lobby-columns,.deck-description,.directory-toolbar,
+     .latest-story,.pd-title,.pd-row,.notice-path,.forum-rich,.forum-category,.forum-post,
+     .forum-post-main,.forum-author,.forum-post-bar-author,.issue-row,.forum-topic-title,
+     .forum-category-link,.issue-title,.forum-latest,.profile-panel,.pm-entry,.notice-row,
+     .admin-panel,.mail-panel,.chapter,.table-scroll,.pd-surface,.account-card,
+     .latest-discord-copy,.latest-tiles strong,.latest-arena-copy,.latest-story-meta,
+     .profile-panel a:not(.profile-action),#open-tables li,#open-tables strong) {
+    color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3][data-theme=light] :is(
+    #lobby.arena-lobby,.forum-shell,.manual,.mail-main,.home-page #news-home,#deck-workspace
+  ) :is(.issue-note,.pm-preview,.notice-when,.time,.pd-by,small,.latest-story-meta time,.profile-crumbs) {
+    color:var(--ocg-dim);
+  }
+  html:root[data-site-variant=v3][data-theme=light] :is(#messenger .pm-row:is(.pm-current,:has(input:checked)),#messenger .pm-row:is(.pm-current,:has(input:checked)) *) {color:white}
+}
+
+/* Menus often live outside their opening panel (dialog/top layer, portal,
+   or a lazy component). Select their roots, never global overlays or popovers. */
+@media screen and (forced-colors:none) {
+  html:root[data-site-variant=v3] body {
+    --ocg-shadow:0 12px 32px #0005;
+    --account-menu-surface:var(--ocg-panel);
+  }
+
+  /* Category, thread, News comments, sorting, moderation and editor popups.
+     Keep the existing stacking, dimensions, placement, focus and hidden rules. */
+  html:root[data-site-variant=v3] body :is(
+    #forum-content .forum-action-menu,#forum-content .forum-sort-options,
+    #forum-content .forum-mention-picker,#forum-content .forum-editor .pm-format-panel,
+    #member-profile #profile-edit-options,#reactor-profile details > div,
+    #messenger #member-results,#messenger .forum-action-menu,
+    #deck-workspace .action-menu .action-popover,#deck-workspace .action-popover,
+    #lobby.arena-lobby #lobby-emojis,#lobby.arena-lobby #lobby-mention-picker
+  ) {
+    background:var(--ocg-panel);color:var(--ocg-copy);
+    border:1px solid var(--ocg-stroke);border-radius:10px;box-shadow:var(--ocg-shadow);
+  }
+  html:root[data-site-variant=v3] body #forum-content :is(
+    .pm-submenu,.forum-editor .forum-editor-tools,.pm-emoji-panel .pm-symbol-tabs,
+    .pm-emoji-panel .pm-symbol-heading,.forum-sort-dialog label,
+    .forum-report-fields,.forum-editor .forum-editor-preview,.forum-rich .pm-table th
+  ) {
+    background:var(--ocg-bar);color:var(--ocg-copy);border-color:var(--ocg-stroke);
+  }
+  html:root[data-site-variant=v3] body #forum-content :is(.pm-submenu,.forum-sort-dialog label) {border-radius:6px}
+  html:root[data-site-variant=v3] body #member-profile :is(#profile-filter-options,#profile-follow-options) {
+    background:var(--ocg-panel);border-radius:8px;
+  }
+  html:root[data-site-variant=v3] body #member-profile #profile-filter {
+    background:var(--ocg-field);color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3] body #forum-content :is(
+    .forum-visual,.pm-recipient,#pm-subject,.forum-composer textarea,.pm-writing
+  ) {color:var(--ocg-copy);border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] body :is(
+    #messenger #pm-compose .pm-heading,#messenger .pm-toolbar,#messenger #pm-add-folder footer,
+    #messenger :is(#pm-list-options,#pm-options).pm-folder-menu .pm-heading,
+    #profile-edit-dialog :is(header,footer),#profile-avatar-dialog :is(header,footer),
+    #profile-cover-dialog :is(header,footer),#forum-follow-dialog :is(header,footer),
+    #arena-details-dialog header,#reactor-profile summary
+  ) {background:var(--ocg-bar);border-color:var(--ocg-stroke);color:var(--ocg-copy)}
+  html:root[data-site-variant=v3] body :is(
+    #messenger .pm-workspace,#messenger :is(#pm-list-options,#pm-options).pm-folder-menu form
+  ) {background:var(--ocg-panel);border-color:var(--ocg-stroke)}
+  html:root[data-site-variant=v3] body :is(
+    #messenger #pm-compose .pm-recipient,#messenger #pm-compose #pm-subject,
+    #messenger #pm-compose .pm-writing,#forum-share-sheet .share-copy,#forum-share-sheet .share-copy input
+  ) {background-color:var(--ocg-inset);color:var(--ocg-copy);border-color:var(--ocg-stroke)}
+
+  /* Explicit dialog allowlist. Full-bleed card viewers, action backdrops and
+     animated match effects use transparent wrappers and must stay transparent. */
+  html:root[data-site-variant=v3] body :is(
+    #forum-content .forum-dialog,.forum-dialog,#forum-follow-dialog,#issue-dialog,
+    #profile-edit-dialog,#profile-avatar-dialog,#profile-cover-dialog,
+    #notification-center dialog,#arena-details-dialog,
+    #messenger .pm-dialog,#messenger #pm-compose,#messenger #pm-availability,
+    #messenger #pm-list-options,#messenger #pm-options,#messenger #pm-folders,
+    #messenger #pm-choices,#messenger #pm-select-rows,#messenger #pm-search-fields,#messenger #pm-add-folder,
+    #deck-tool-dialog,#cover-dialog,#tile-actions-dialog,#deck-image-dialog,#library-dialog,
+    #compose-dialog,#delete-dialog,#mailboxes-dialog,#blocks-dialog,.admin-dialog,
+    #account-content .signup-policy,#deck-dialog,#pile-dialog,#sensei-setup,
+    #arena-turn-confirm,#concede-dialog,#defense-picker,#hand-attack-picker,#table-chat,#match-deck-image
+  ) {
+    background:var(--ocg-panel);color:var(--ocg-copy);border-color:var(--ocg-stroke);
+    border-radius:var(--ocg-corner);box-shadow:var(--ocg-shadow);
+  }
+  html:root[data-site-variant=v3] body :is(
+    #messenger #pm-list-options,#messenger #pm-options
+  ):is(.pm-popover,.pm-folder-menu) {background:var(--ocg-panel)}
+  html:root[data-site-variant=v3] body #builder-view #accessory-picker[open] {
+    background:var(--ocg-panel);border-radius:var(--ocg-corner);
+  }
+  html:root[data-site-variant=v3] body.admin-page :is(.forum-stats > div,.admin-shortcuts a) {
+    background:var(--ocg-panel);border-color:var(--ocg-stroke);border-radius:var(--ocg-corner);
+  }
+  /* Preserve native selection behavior and chevron artwork on select fields. */
+  html:root[data-site-variant=v3] body :is(main,dialog) select option {
+    background-color:var(--ocg-panel);color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3] body :is(
+    #forum-content .forum-action-menu,#forum-content .forum-sort-options,
+    #member-profile #profile-edit-options,#member-profile #profile-filter-options,
+    #deck-workspace .action-menu .action-popover,#messenger #member-results,
+    #reactor-profile details > div,#messenger .pm-popover
+  ) :is(a,button,[role=option]):not(:disabled,[aria-selected=true],[aria-current],[aria-pressed=true]):is(:hover,:focus-visible) {
+    background-color:var(--ocg-hover);color:var(--ocg-copy);border-radius:6px;
+  }
+  /* The in-game Arena button has its own separate two-stroke brush mask. */
+  html:root[data-site-variant=v3] body.arena-table-page #battle-log-toggle {
+    --log-toggle-surface:var(--ocg-panel);--log-toggle-radius:10px;
+  }
+  html:root[data-site-variant=v3] body.arena-table-page #battle-log-toggle .battle-log-menu {
+    background:var(--ocg-panel);color:var(--ocg-copy);box-shadow:none;
+    border:1px solid var(--ocg-stroke);border-radius:10px;
+  }
+  html:root[data-site-variant=v3] body.arena-table-page #battle-log-toggle[aria-expanded=false] .battle-log-menu::before {
+    mask:none;-webkit-mask:none;width:20px;height:2px;background:currentColor;
+    border-radius:2px;box-shadow:0 -6px currentColor,0 6px currentColor;
+  }
+  html:root[data-site-variant=v3] body.arena-table-page #battle-log-toggle[aria-expanded=true] .battle-log-menu::before {
+    mask:none;-webkit-mask:none;box-shadow:none;width:20px;height:20px;
+    background:linear-gradient(45deg,transparent 46%,currentColor 47% 53%,transparent 54%),
+      linear-gradient(-45deg,transparent 46%,currentColor 47% 53%,transparent 54%);
+  }
+
+  html:root[data-site-variant=v3][data-theme=light] body :is(
+    #forum-content .forum-action-menu,#forum-content .forum-sort-options,
+    #member-profile #profile-edit-options,#member-profile #profile-filter-options,
+    #deck-workspace .action-menu .action-popover,#messenger #member-results,
+    #reactor-profile details > div,#messenger .pm-popover,#messenger .pm-folder-menu,
+    #forum-content .forum-editor .pm-format-panel,#forum-content .forum-editor-tools
+  ) :is(a,button,[role=option]):not([aria-selected=true],[aria-current],[aria-pressed=true]) {
+    color:var(--ocg-copy);
+  }
+  html:root[data-site-variant=v3][data-theme=light] body.arena-table-page :is(
+    #deck-dialog,#pile-dialog,#sensei-setup,#arena-turn-confirm,#concede-dialog,
+    #defense-picker,#hand-attack-picker
+  ) {
+    --ocg-panel:#212228;--ocg-bar:#1e1f25;--ocg-field:#34363f;--ocg-inset:#101115;
+    --ocg-stroke:#33353b;--ocg-copy:#fff;--ocg-dim:#bfc1c9;
+  }
+}
+
+/* Shared section banners. Mirror only the original artwork, never the controls. */
+html:root[data-site-variant=v3] body .ocg-hero {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr);
+  place-items:center; min-height:clamp(295px,23vw,430px); background:#050304;
+  color:white; text-align:center; overflow:hidden; border:0; border-radius:0;
+  & .ocg-hero-art, & .ocg-hero-art::after { position:absolute; inset:0; z-index:-1 }
+  & .ocg-hero-art { background:no-repeat center 47%/cover }
+  & .ocg-hero-art::after {
+    content:""; background:radial-gradient(ellipse 42% 90% at 50% 122%,#99001f78,transparent),
+      linear-gradient(56deg,transparent 36%,#f71b430d 36%,transparent 49%),
+      linear-gradient(-56deg,transparent 36%,#f71b430d 36%,transparent 49%);
+  }
+  &:is([data-page=forums],[data-page=cards]) .ocg-hero-art { background-image:url(/assets/news/ocg-r03/frieza-goku.webp); transform:scaleX(-1) }
+  &[data-page=arena] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/piccolo-gohan.webp) }
+  &[data-page=decks] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/trunks-cell.webp) }
+  & .ocg-hero-content { box-sizing:border-box; padding:38px 0 43px; width:100% }
+  & .ocg-hero-content>h1.page-wordmark {
+    display:block; margin:0; padding:0; font:900 clamp(40px,4.15vw,70px)/1.065 "M PLUS 1 Heading",sans-serif;
+    letter-spacing:-.048em; text-align:center; text-transform:none; transform:none; color:white;
+    text-shadow:none; -webkit-text-stroke:0; max-inline-size:none; background:none;
+  }
+  & .ocg-hero-content>h1.page-wordmark span { font:inherit; color:#ff3a56 }
+  @supports (background-clip:text) {
+    & .ocg-hero-content>h1.page-wordmark span { background:linear-gradient(115deg,#ff846e,#ff3750 53%,#ea0e39); background-clip:text; color:transparent }
+  }
+  & .ocg-hero-content>p {
+    font-size:clamp(16px,1.27vw,21px); line-height:1.55; margin:11px auto 0; color:#e2dfe3;
+    text-align:center; text-wrap:balance; max-width:53%;
+  }
+  @media(max-width:700px) {
+    min-height:0;
+    & .ocg-hero-art { height:33.333vw; mask-image:linear-gradient(#000 66%,transparent) }
+    & .ocg-hero-content { padding:clamp(90px,26.5vw,196px) 0 27px }
+    & .ocg-hero-content>h1.page-wordmark { font-size:clamp(26px,7.6vw,46px) }
+    & .ocg-hero-content>p { max-width:91%; font-size:15px }
+  }
+}
+
+/* In-match dialogs use the same charcoal surfaces, angled actions and focus colors
+   as the lobby. Do not touch the playmat, full-screen result scene or card art. */
+@media screen and (forced-colors:none) {
+  html:root[data-site-variant=v3] body.arena-table-page {
+    & :is(#deck-dialog,#pile-dialog,#sensei-setup,#arena-turn-confirm,#concede-dialog,
+          #arena-report-dialog,#match-deck-image,#attack-table-drawer,#hand-attack-picker,#defense-picker,
+          #combat-response,#power-response,.arena-power-response,#card-zoom #inspect) {
+      --ocg-panel:#212228;--ocg-stroke:#393b43;--ocg-copy:#fff;--ocg-dim:#c4c6cf;
+      --ocg-field:#34363f;--ocg-inset:#15161a;--ocg-accent:#ff4a5e;
+      --panel-stripes:none;--striped-panel:var(--ocg-panel);
+      color-scheme:dark;color:var(--ocg-copy);background:var(--ocg-panel);
+      border:1px solid var(--ocg-stroke);border-radius:12px;
+      box-shadow:0 14px 48px #0006;
+    }
+    & dialog:is(#deck-dialog,#pile-dialog,#sensei-setup,#arena-turn-confirm,#concede-dialog,
+          #arena-report-dialog,#hand-attack-picker,#defense-picker,#match-deck-image) {
+      box-sizing:border-box;max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);
+      overscroll-behavior:contain;
+    }
+    & dialog:not(#arena-matchup,#arena-results,#card-zoom)::backdrop {background:rgb(4 5 9 / 72%)}
+    & :is(#arena-turn-confirm,#concede-dialog,#arena-report-dialog,#deck-dialog,#sensei-setup,#pile-dialog,
+          #defense-picker,#hand-attack-picker) h2, & .arena-choice-content h3 {
+      font:900 clamp(18px,4vw,23px)/1.27 "M PLUS 1 Heading",var(--font-ui),sans-serif;
+      letter-spacing:-.028em;text-transform:none;text-shadow:none;color:white;overflow-wrap:anywhere;
+    }
+    & :is(#arena-turn-confirm,#concede-dialog,#arena-report-dialog,#sensei-setup,#deck-dialog,
+          #pile-dialog,#defense-picker,#hand-attack-picker) h2::before, & .arena-choice-content h3::before {
+      content:"";display:inline-block;width:.2em;height:.95em;margin-right:.36em;transform:skewX(-16deg);
+      vertical-align:-.08em;background:var(--news-red,#ca1033);
+    }
+    & #concede-title {max-width:none;padding-inline:4px;text-wrap:balance}
+    & #arena-turn-confirm p, & #defense-against, & #sensei-setup-detail {font:400 15px/1.5 var(--font-ui);color:var(--ocg-dim)}
+    & :is(#defense-options .defense-option,#sensei-setup .sensei-setup-options label,
+       #power-response .arena-power-options label,#hand-attack-options label,
+       #arena-report-form #arena-report-log,#arena-report-form textarea,#arena-report-form input[type=text],
+       #power-response input[type=search],#deck-dialog :is(select,textarea,input[type=text])) {
+      background:var(--ocg-inset);color:white;border:1px solid #454751;border-radius:8px;box-shadow:none
+    }
+    & :is(#sensei-setup .sensei-setup-options label,#power-response .arena-power-options label,
+          #hand-attack-options label):has(:checked), & #defense-options .defense-option:is(:hover,:focus-visible) {
+      background:#381f2a;border-color:var(--ocg-accent)
+    }
+    & :is(#arena-turn-confirm,#concede-dialog,#hand-attack-picker,#sensei-setup,#arena-report-dialog,
+          #defense-picker,#combat-response,#power-response,#card-zoom #inspect)
+      :is(.turn-confirm-actions button,#confirm-concede,.sensei-setup-actions button,.arena-report-actions button,
+          #defense-manual,#choose-defense,.arena-choice-actions button,.inspect-actions button,.arena-play-card) {
+      min-height:44px;border:0;box-shadow:none;border-radius:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+      padding:9px 18px;white-space:normal;overflow-wrap:anywhere;font:700 14px/1.2 var(--font-ui),sans-serif;
+      color:white;background:var(--ocg-field);
+      &:is(.primary,#confirm-concede,#arena-report-send,[data-confirm-turn],[data-confirm-sensei],
+            #choose-defense,.arena-play-card,.arena-choice-actions button) {background:linear-gradient(108deg,#e61338,#bd092d)}
+      &:enabled:hover {filter:brightness(1.18)}
+      &:focus-visible {outline:2px solid white;outline-offset:-5px}
+      &:disabled {background:#34363f;color:#aeb0ba;opacity:.8}
+    }
+    & :is(#arena-report-form .arena-report-actions,#arena-turn-confirm .turn-confirm-actions,#hand-attack-picker .turn-confirm-actions) {
+      gap:8px;flex-wrap:wrap
+    }
+    & #attack-table-drawer {
+      outline:none;box-sizing:border-box;border-radius:0 12px 12px 0;
+      & .at-heading {background:var(--ocg-panel);border-color:var(--ocg-stroke)}
+      & .at-heading::before {content:none}
+      & .at-main {background:var(--ocg-inset)}
+      & #at-formats {background:var(--ocg-panel);border-color:var(--ocg-stroke)}
+      & #at-formats button[aria-selected=true] {background:var(--ocg-field)}
+      & .at-grid td:not(.is-column,.is-active,.is-result):not(.is-row td) {border-color:var(--ocg-stroke)}
+      @media(max-width:640px) {border-radius:0}
+    }
+    & #card-zoom #inspect:empty {background:none;border:none;box-shadow:none}
+    & #arena-report-context, & #arena-report-status {color:#ff8192}
+    & #arena-report-form #arena-report-audience:not(.public) {background:var(--ocg-inset);border-color:#8e96a3}
+  }
+}
