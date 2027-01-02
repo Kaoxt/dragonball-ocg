@@ -89,7 +89,7 @@ jobs:
         run: |
           python3 tools/deployment/restore-archive.py --check-manifest
           python3 tests/restore-archive.test.py
-          node --test tests/site-release.test.mjs
+          node --test tests/site-release.test.mjs tests/card-image-release.test.mjs tests/card-image-live.test.mjs
       - name: Keep artwork outside Git and compare the published image registry
         run: |
           python3 - <<'PY'

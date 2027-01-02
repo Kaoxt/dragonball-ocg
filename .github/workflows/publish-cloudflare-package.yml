@@ -54,7 +54,7 @@ jobs:
 
   live:
     needs: publish
-    if: needs.publish.outputs.package != '' && vars.CLOUDFLARE_CONNECTED == 'true'
+    if: needs.publish.outputs.package != '' && vars.CLOUDFLARE_CONNECTED != 'false'
     permissions:
       contents: read
       checks: read

@@ -170,6 +170,9 @@ export async function recoverProductionAudit(root, production, output) {
   if (marker.schema !== 1 || !sha(marker.source) || marker.cardSource !== manifest.sourceCommit) {
     throw new Error('Production release marker and image manifest disagree');
   }
+  // A registry-only deployment checked the live application with new images.
+  // Its registry commit can also contain pending, unaudited changes to main.
+  if (marker.imageOnly === true) return false;
   fetchSourceIfMissing(root, marker.cardSource);
   const audited = sourceRecords(root, marker.cardSource);
   const current = sourceRecords(root);
