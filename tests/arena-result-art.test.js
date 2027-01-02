@@ -7,6 +7,7 @@ import {isPersonality} from '../public/cards/card-types.js';
 import {portraitCharacter, portraitChoices} from '../public/arena-portraits.js';
 import {resultArtFor} from '../public/arena-result-art.js';
 import {resultSceneFor} from '../public/arena-result-scene.js';
+import {lighting, mainCutouts} from '../public/arena-result-lighting.js';
 
 const art = (id, avatarId) => resultArtFor({level:1, personalities:[{id}], avatarId});
 
@@ -152,4 +153,35 @@ test('custom data cannot choose assets or replace a missing active card with ano
   }
   assert.deepEqual(art('saiyan-158-goku', '../../other'), art('saiyan-158-goku'));
   assert.deepEqual(art('saiyan-158-goku', 'https://example.com'), art('saiyan-158-goku'));
+});
+
+test('the MP display roster links each new painting to one resolved form and one light profile', () => {
+  const forms = new Set();
+  for (const card of catalog.filter(isPersonality)) {
+    for (const id of [null, ...portraitChoices(card).map(c => c.id)]) {
+      forms.add(art(card.id, id).figureId);
+    }
+  }
+  const supported = new Set(['broly', ...mainCutouts, ...lighting.keys()]);
+  assert.equal(supported.size, 1 + mainCutouts.size + lighting.size);
+  assert.ok(supported.size >= 232);
+  for (const id of supported) assert.ok(forms.has(id), id);
+  const files = new Set();
+  assert.ok(lighting.size >= 37);
+  for (const [id, profile] of lighting) {
+    assert.match(id, /^[a-z0-9-]+$/);
+    assert.ok(profile.hot[0] >= 0 && profile.hot[0] <= 750, id);
+    assert.ok(profile.hot[1] >= 0 && profile.hot[1] <= 1000, id);
+    if (id !== 'goku') {
+      assert.ok(profile.beat > 0 && profile.intensity > 0, id);
+      assert.ok(profile.paths.length && profile.arcs.length, id);
+    }
+    const file = new URL('../public/arena/results/hd/'+id+'.webp', import.meta.url);
+    const data = readFileSync(file);
+    assert.equal(data.toString('ascii',8,12), 'WEBP', id);
+    assert.equal(data.readUInt32LE(4)+8, data.length, id);
+    const hash = createHash('sha256').update(data).digest('hex');
+    assert.ok(!files.has(hash), 'Repeated MP painting for '+id);
+    files.add(hash);
+  }
 });

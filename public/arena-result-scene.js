@@ -2,6 +2,8 @@ import {resultArtFor} from './arena-result-art.js?v=20270101-aura3';
 import {startResultEffects} from './arena-result-effects.js?v=20270101-kamehameha';
 import {finishFigure} from './arena-result-finish.js?v=20270101-aura3';
 import {cueFor} from './arena-result-cues.js?v=20270101-kamehameha';
+import {samplePainting} from './arena-result-sampling.js?v=20270101-result-hd';
+import {lighting, mainCutouts} from './arena-result-lighting.js?v=20270101-result-hd';
 
 const base = '/arena/results/';
 
@@ -56,7 +58,7 @@ export function mountResultScene(dialog, winner, cardArt) {
   const art = resultSceneFor(winner);
   const scene = dialog.querySelector('.result-scene');
   const canvas = dialog.querySelector('.result-energy');
-  let resetFinish;
+  let resetFinish, releaseDisplay;
   let stop;
   const card = winner.personalities[winner.level-1];
   scene.style.setProperty('--energy-color', art.color || '#ffac2b');
@@ -66,13 +68,21 @@ export function mountResultScene(dialog, winner, cardArt) {
   img.alt = 'Winning Personality · ' + (card?.name || winner.name);
   img.fetchPriority = 'high';
   const layers = [];
+  const profile = lighting.get(art.figureId);
+  if (profile) layers.push(['hd', base+'hd/'+art.figureId+'.webp']);
   if (art.painted) layers.push(['painting', base+'broly.webp']);
   if (art.figure) layers.push(['figure', art.figure]);
   if (art.portrait) layers.push(['portrait', art.portrait]);
   if (cardArt) layers.push(['card', cardArt]);
+  let disposed = false;
+  let attempt = 0;
   function next() {
+    if (disposed) return;
+    const current = ++attempt;
     stop?.();
+    stop = null;
     resetFinish?.();
+    releaseDisplay?.();
     img.onload = null;
     const layer = layers.shift();
     if (!layer) {
@@ -85,6 +95,35 @@ export function mountResultScene(dialog, winner, cardArt) {
     const [kind,src] = layer;
     scene.dataset.style = kind;
     img.className = 'result-subject';
+    if (kind === 'hd') {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'result-illustration';
+      scene.style.setProperty('--light-color', profile.tint);
+      wrapper.append(img);
+      let shade;
+      if (art.figureId === 'goku') {
+        shade = document.createElement('canvas');
+        shade.className = 'result-attenuation';
+        shade.setAttribute('aria-hidden','true');
+        wrapper.append(shade);
+      }
+      wrapper.append(canvas);
+      scene.replaceChildren(wrapper);
+      // Neither the module nor the bitmap should delay initial Arena startup.
+      // Continue, Escape and another match can all win this race.
+      img.onload = async () => {
+        releaseDisplay = samplePainting(img);
+        try {
+          const {startPaintingLights} = await import('./arena-result-beams.js?v=20270101-result-hd');
+          if (disposed || attempt !== current) return;
+          stop = startPaintingLights(canvas, art.figureId, profile, shade);
+        } catch {
+          if (attempt === current) next();
+        }
+      };
+      img.src = src;
+      return;
+    }
     if (kind === 'painting') {
       const picture = document.createElement('picture');
       const source = document.createElement('source');
@@ -95,12 +134,15 @@ export function mountResultScene(dialog, winner, cardArt) {
     } else {
       // The pose, skin, armor and clothing stay on a separate, unwarped layer.
       scene.replaceChildren(environment(art),canvas,img);
-      if (kind === 'figure') img.onload = () => { resetFinish = finishFigure(img, art.figureId); };
+      if (kind === 'figure') img.onload = () => {
+        resetFinish = finishFigure(img, art.figureId);
+        if (mainCutouts.has(art.figureId)) releaseDisplay = samplePainting(img);
+      };
     }
     img.src = src;
     stop = startResultEffects(canvas,art);
   }
   img.onerror = next;
   next();
-  return () => { img.onload = img.onerror = null; resetFinish?.(); stop?.(); };
+  return () => { disposed = true; img.onload = img.onerror = null; resetFinish?.(); releaseDisplay?.(); stop?.(); };
 }

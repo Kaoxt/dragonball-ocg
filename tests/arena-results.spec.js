@@ -26,20 +26,20 @@ async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Gok
 }
 
 // Compare actual painted pixels across frames, independently of CSS motion.
-async function energyState(canvas) {
-  return canvas.evaluate(async node => {
+async function energyState(canvas, frames = 1) {
+  return canvas.evaluate(async (node, frames) => {
     const ctx = node.getContext('2d');
     const pixels = () => ctx.getImageData(0, 0, node.width, node.height).data;
     const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
     await frame();
     const before = pixels();
-    await frame();
+    for (let i = 0; i < frames; i++) await frame();
     const after = pixels();
     const painted = [before, after].filter(data => data.some(Boolean)).length;
     if (painted === 0) return 'clear';
     if (painted !== 2 || before.length !== after.length) return 'changing';
     return before.some((value, i) => value !== after[i]) ? 'moving' : 'still';
-  });
+  }, frames);
 }
 
 async function expectGokuField(result, file) {
@@ -69,9 +69,140 @@ async function expectEnergyLayers(result, state) {
   }
 }
 
-test('the Kamehameha stays between Goku’s hands on rotation, including with reduced motion', async ({page}) => {
+const illustrationSelector = '.result-scene[data-style="hd"] .result-illustration';
+
+async function expectIllustrationMotion(illustration, state) {
+  for (const selector of ['canvas.result-attenuation', 'canvas.result-energy']) {
+    const layer = illustration.locator(selector);
+    await expect(layer).toHaveCount(1);
+    // The lighting pass can be throttled below the display refresh rate.
+    await expect.poll(() => energyState(layer, 4)).toBe(state);
+  }
+}
+
+test('HD Goku keeps the whole painting and both beam layers aligned through rotation', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const result = await openResults(page, 0);
+  const illustration = result.locator(illustrationSelector);
+  const image = illustration.locator('img.result-subject');
+  await expect(image).toHaveAttribute('src', '/arena/results/hd/goku.webp');
+  await image.evaluate(img => img.decode());
+  await expect(image).toHaveCSS('opacity', '1');
+  await expect(image).not.toHaveCSS('filter', /blur|result-finish/);
+  await expect(result.locator('canvas')).toHaveCount(2);
+  for (const size of [landscape, portrait]) {
+    await page.setViewportSize(size);
+    await expect(image).toBeInViewport({ratio:1});
+    await expect(result.locator('.results-proceed')).toBeInViewport({ratio:1});
+    await expect.poll(() => illustration.evaluate(wrapper => {
+      const img = wrapper.querySelector('img.result-subject');
+      const box = img.getBoundingClientRect();
+      const {naturalWidth:w, naturalHeight:h} = img;
+      // The decoded painting and the two light passes share a 3:4 plane.
+      if (w < box.width || h < box.height || w * 4 !== h * 3) return false;
+      if (Math.abs(box.width - box.height * w/h) > 1) return false;
+      return [wrapper, ...wrapper.querySelectorAll('canvas')].every(layer => {
+        const bounds = layer.getBoundingClientRect();
+        return ['left','top','width','height'].every(k => Math.abs(bounds[k] - box[k]) < 1);
+      });
+    })).toBe(true);
+    await expectIllustrationMotion(illustration, 'clear');
+  }
+});
+
+test('HD beam lighting responds to motion and tab visibility and stops on Continue', async ({page}) => {
+  const result = await openResults(page, 0);
+  const illustration = result.locator(illustrationSelector);
+  await expect(illustration.locator('img.result-subject')).toBeVisible();
+  for (const size of [landscape, portrait]) {
+    await page.setViewportSize(size);
+    await expect(illustration.locator('canvas.result-energy')).toBeVisible();
+    await expect(illustration.locator('canvas.result-attenuation')).toBeVisible();
+    await expectIllustrationMotion(illustration, 'moving');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expectIllustrationMotion(illustration, 'clear');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expectIllustrationMotion(illustration, 'moving');
+
+  // Simulate a background tab without suppressing the test's own frame callbacks.
+  const setHidden = hidden => page.evaluate(hidden => {
+    Object.defineProperties(document, {
+      hidden: {configurable:true, value:hidden},
+      visibilityState: {configurable:true, value:hidden ? 'hidden' : 'visible'}
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await setHidden(true);
+  await expectIllustrationMotion(illustration, 'clear');
+  await setHidden(false);
+  await expectIllustrationMotion(illustration, 'moving');
+  const layers = await illustration.locator('canvas').elementHandles();
+  await result.locator('.results-proceed').click();
+  await expect(result.locator('.results-details')).toBeVisible();
+  await expect(result.locator('canvas, .result-illustration')).toHaveCount(0);
+  // A detached canvas can still be painted if a frame callback leaked.
+  for (const layer of layers) {
+    expect(await energyState(layer, 4)).toBe('clear');
+    await layer.dispose();
+  }
+});
+
+// Keep the original composition and its own error recovery under test even
+// for forms that now have a dedicated HD painting.
+async function openLegacyResults(page, winner, card) {
+  await page.route('**/arena/results/hd/*.webp', route => route.fulfill({status:404}));
+  const missingGoku = winner === 0 && !card && page.waitForResponse('**/arena/results/hd/goku.webp');
+  const result = await openResults(page, winner, card);
+  if (missingGoku) expect((await missingGoku).status()).toBe(404);
+  await expect(result.locator('.result-scene')).toHaveAttribute('data-style', /^(figure|painting|portrait)$/);
+  return result;
+}
+
+for (const [card, style, file] of [
+  [{id:'majin-buu-152-goku-super-saiyan-3', name:'Super Saiyan 3 Goku'}, 'hd', 'hd/goku-ssj3-z.webp'],
+  [{id:'majin-buu-168-kid-trunks', name:'Kid Trunks'}, 'figure', 'figures/kid-trunks-ssj.webp']
+]) {
+  test(`${card.name} keeps a 2× display surface and live energy on tablet rotation`, async ({page, browserName}) => {
+    test.slow(browserName === 'firefox', 'Software rendering of two large canvases can take several frames.');
+    await page.setViewportSize({width:960, height:1376});
+    const open = style === 'hd' ? openResults : openLegacyResults;
+    const result = await open(page, 0, card);
+    const scene = result.locator(`.result-scene[data-style="${style}"]`);
+    const image = scene.locator('img.result-subject');
+    const surface = scene.locator('canvas.result-sampling');
+    await expect(image).toHaveAttribute('src', '/arena/results/' + file);
+    await image.evaluate(img => img.decode());
+    await expect(surface).toBeVisible();
+    await expect(image).toHaveCSS('opacity', '0');
+    const native = await image.evaluate(img => [img.naturalWidth, img.naturalHeight]);
+    const sample = await surface.evaluate(canvas => {
+      const {width, height} = canvas;
+      const {data} = canvas.getContext('2d').getImageData(0, 0, width, height);
+      return {size:[width, height], painted:data.some(value => value !== 0)};
+    });
+    expect(sample).toEqual({size:native.map(n => 2*n), painted:true});
+
+    // The legacy cutout has its own framing transform. Check that its new
+    // surface follows the original when the available width changes.
+    const drift = () => surface.evaluate(canvas => {
+      const source = canvas.previousElementSibling.getBoundingClientRect();
+      const box = canvas.getBoundingClientRect();
+      return Math.max(...['left','top','width','height'].map(k => Math.abs(source[k] - box[k])));
+    });
+    await expect.poll(drift).toBeLessThan(1);
+    await page.setViewportSize({width:1376, height:960});
+    await expect.poll(drift).toBeLessThan(1);
+    const energy = scene.locator('canvas.result-energy');
+    await expect.poll(() => energyState(energy), {timeout:12000}).toBe('moving');
+    await result.locator('.results-proceed').click();
+    await expect(result.locator('.result-sampling')).toHaveCount(0);
+  });
+}
+
+test('the Kamehameha stays between Goku’s hands on rotation, including with reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const result = await openLegacyResults(page, 0);
   await result.locator('.result-subject').evaluate(img => img.decode());
   for (const size of [portrait, {width:960,height:1376}, landscape, {width:1024,height:768}]) {
     await page.setViewportSize(size);
@@ -92,7 +223,7 @@ test('the Kamehameha stays between Goku’s hands on rotation, including with re
 });
 
 test('Goku switches painted fields on rotation and both energy layers follow motion preferences', async ({page}) => {
-  const result = await openResults(page, 0);
+  const result = await openLegacyResults(page, 0);
   const subject = result.locator('.result-subject');
   const field = result.locator('.result-field');
   const canvas = result.locator('.result-energy');
@@ -127,7 +258,7 @@ test('a failed wide Goku field uses the fallback aura and recovers on rotation',
   const url = '**/arena/results/fields/goku-wide.webp';
   await page.route(url, route => route.fulfill({status:404}));
   const missing = page.waitForResponse(url);
-  const result = await openResults(page, 0);
+  const result = await openLegacyResults(page, 0);
   expect((await missing).status()).toBe(404);
   const fallback = result.locator('.result-field.is-missing');
   await expect(fallback).toHaveCSS('background-image', /aura\.webp/);
@@ -142,7 +273,7 @@ test('a failed wide Goku field uses the fallback aura and recovers on rotation',
 
 test('reduced motion keeps the painting visible and switches artwork on rotation', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  const result = await openResults(page, 1);
+  const result = await openLegacyResults(page, 1);
   const painting = result.locator('picture .result-subject');
   for (const [size, file] of [[landscape,'broly.webp'], [portrait,'broly-tall.webp']]) {
     await page.setViewportSize(size);
@@ -155,7 +286,7 @@ test('reduced motion keeps the painting visible and switches artwork on rotation
 });
 
 test('LOSE animates on phones and tablets and stops on Continue', async ({page}) => {
-  const result = await openResults(page, 1);
+  const result = await openLegacyResults(page, 1);
   const canvas = result.locator('.result-energy');
   await expect(result.locator('h2')).toHaveText('LOSE');
   for (const size of [portrait, {width:1000,height:999}, {width:400,height:352}]) {
@@ -169,7 +300,7 @@ test('LOSE animates on phones and tablets and stops on Continue', async ({page})
 });
 
 test('off-center cutouts stay centered in their slot through rotation', async ({page}) => {
-  const result = await openResults(page, 0, {id:'majin-buu-168-kid-trunks',name:'Kid Trunks'});
+  const result = await openLegacyResults(page, 0, {id:'majin-buu-168-kid-trunks',name:'Kid Trunks'});
   const image = result.locator('.result-subject');
   await expect(image).toHaveAttribute('src', '/arena/results/figures/kid-trunks-ssj.webp');
   await image.evaluate(img => img.decode());
@@ -197,7 +328,7 @@ for (const [kind, winner, file, avatar] of [
     const url = '**/arena/results/' + file;
     await page.route(url, route => route.fulfill({status:404}));
     const missing = page.waitForResponse(url);
-    const result = await openResults(page, winner);
+    const result = await openLegacyResults(page, winner);
     expect((await missing).status()).toBe(404);
     const image = result.locator('.result-scene[data-style=portrait] > img');
     await expect(image).toHaveAttribute('src', '/arena/portraits/hd/' + avatar + '.webp');

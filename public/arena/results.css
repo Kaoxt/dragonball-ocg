@@ -45,7 +45,7 @@ html:root body.arena-table-page #arena-results.results-celebration.is-defeat[ope
 .result-scene .result-field:not(.is-painted) picture {display:none}
 .result-scene .result-field:not(.is-painted) .result-environment {visibility:hidden}
 .result-scene .result-foreground {position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
-.result-scene > img.result-subject,.result-scene > strong {
+.result-scene > :is(img.result-subject,canvas.result-sampling),.result-scene > strong {
   position:absolute;inset:49% auto auto 66%;translate:-50% -50%;
   object-fit:contain;width:61%;height:90%;max-width:none;
   filter:var(--figure-tones,) drop-shadow(0 0 1px #fffc) drop-shadow(0 0 4px var(--energy-color)) drop-shadow(0 3px 1px #0a030850);
@@ -133,7 +133,7 @@ html:root[data-site-design=v2] body.arena-table-page #arena-results.results-cele
 @media (max-aspect-ratio: 17/10) and (min-aspect-ratio: 11/10) {
   #arena-results.results-celebration .result-scene:not([data-style=painting]) {height:100dvh}
   #arena-results.results-celebration .result-scene[data-style=painting] {mask:linear-gradient(180deg,transparent,#000 2.5% 97.5%,transparent)}
-  .result-scene > img.result-subject,.result-scene > strong {height:min(90dvh,59vw)}
+  .result-scene > :is(img.result-subject,canvas.result-sampling),.result-scene > strong {height:min(90dvh,59vw)}
 }
 @media (max-aspect-ratio:11/10) {
   html:root body.arena-table-page #arena-results.results-celebration[open] {
@@ -145,7 +145,7 @@ html:root[data-site-design=v2] body.arena-table-page #arena-results.results-cele
     mask:linear-gradient(180deg,transparent,#000 6% 87%,transparent);
   }
   .result-brand {display:none}
-  .result-scene > img.result-subject,.result-scene > strong {inset:50% auto auto 50%;height:67%;width:96%}
+  .result-scene > :is(img.result-subject,canvas.result-sampling),.result-scene > strong {inset:50% auto auto 50%;height:67%;width:96%}
   .result-scene[data-style=portrait] > img,.result-scene[data-style=card] > img {height:57%}
   #arena-results.results-celebration .result-scene:not([data-style=painting]) {height:min(177.78vw,90.66dvh);width:100vw}
   .result-scene .result-field {
@@ -184,3 +184,39 @@ html:root[data-site-design=v2] body.arena-table-page #arena-results.results-cele
 @keyframes result-ki {from{opacity:.93}to{opacity:1}}
 @keyframes result-title {from{opacity:0;transform:scale(1.32)}75%{transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @keyframes result-enter {from{opacity:0}to{opacity:1}}
+
+/* Full paintings and their registered highlights share an uncut 3:4 box. */
+#arena-results.results-celebration .result-scene[data-style=hd] {
+  height:100dvh;
+  background:radial-gradient(ellipse 42% 72% at 66% 49%, var(--light-color),
+    color-mix(in srgb,var(--light-color) 29%,#060917) 58%,#020814 100%);
+}
+.result-illustration {
+  position:absolute;left:66%;top:50%;translate:-50% -50%;
+  height:min(100%,84vw);aspect-ratio:3/4;isolation:isolate;
+  mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent);
+}
+.result-illustration .result-subject {
+  display:block;object-fit:contain;max-width:none;
+}
+.result-illustration canvas {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  mix-blend-mode:screen;
+}
+.result-illustration canvas.result-attenuation {mix-blend-mode:multiply}
+.result-illustration canvas.result-sampling {mix-blend-mode:normal}
+.result-scene > canvas.result-sampling {pointer-events:none}
+.result-scene .result-subject:has(+ canvas.result-sampling) {opacity:0}
+@media (max-aspect-ratio:11/10) {
+  #arena-results.results-celebration .result-scene[data-style=hd] {
+    top:50%;translate:-50% -50%;mask:none;
+    background:radial-gradient(ellipse 65% 53% at 50% 46%,
+      color-mix(in srgb,var(--light-color) 65%,#060917),#020814);
+  }
+  .result-illustration {
+    top:46.5%;left:50%;height:min(66dvh,133.333vw);
+    mask-image:linear-gradient(transparent,#000 3% 97%,transparent),
+      linear-gradient(90deg,transparent,#000 4% 96%,transparent);
+    mask-composite:intersect;
+  }
+}
