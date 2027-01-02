@@ -604,6 +604,41 @@ test('mobile topic shortcuts, post links and share sheet stay on the current dis
   expect(writes).toEqual([]);
 });
 
+test('forum pagination uses compact Card Library frames and keeps sorting when changing pages',async({page})=>{
+  const category={id:1,name:'General Discussion',section_id:1};
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
+  await page.route('**/api/forum?*',route=>{
+    const query=new URL(route.request().url()).searchParams;
+    return route.fulfill({json:{authenticated:true,canPost:true,postingOpen:true,
+      sections:[{id:1,name:'Dragon Ball OCG'}],categories:[category],topics:[],
+      totalPages:query.has('category')?66:3,page:Number(query.get('page'))||1}});
+  });
+  await page.setViewportSize({width:800,height:1000});
+  await page.goto('/forums/#list');
+  const pager=page.locator('.forum-topic-toolbar .forum-pagination');
+  const links=pager.locator('.forum-page-links');
+  await expect(links.locator('> *')).toHaveText(['Previous','1','2','3','Next']);
+  await expect(links.locator('[aria-disabled]')).toHaveText('Previous');
+  const current=links.locator('[aria-current=page]');
+  const frame=await current.evaluate(el=>{
+    const s=getComputedStyle(el,'::before');
+    return [s.backgroundColor,s.transform,el.offsetHeight-parseFloat(s.top)-parseFloat(s.bottom)];
+  });
+  expect(frame[0]).toBe('rgb(85, 91, 100)');
+  expect(frame[1]).not.toBe('none');
+  expect(frame[2]).toBe(34);
+  await page.setViewportSize({width:390,height:850});
+  await expect(current).toBeVisible();
+  await links.getByRole('link',{name:'Page 3'}).click();
+  await expect(links.locator('[aria-disabled]')).toHaveText('Next');
+  await page.setViewportSize({width:800,height:1000});
+  await page.goto('/forums/#list?category=1&sort=title&page=32');
+  await expect(links.locator('> *')).toHaveText(['Previous','1','…','31','32','33','…','66','Next']);
+  await links.getByRole('link',{name:'Page 66'}).click();
+  await expect(current).toHaveText('66');
+  await expect(page).toHaveURL(/category=1&sort=title&page=66/);
+});
+
 test('mobile forum lists put topic creation above sorting and center the page picker',async({page})=>{
   const category={id:1,name:'General Discussion',description:'Talk about the game.',section_id:1};
   const topic={id:8,category_id:1,title:'Test topic',author:'Player',member_id:'a',created_at:'2026-12-24T11:10:00Z'};

@@ -353,19 +353,23 @@ test.describe('compact forum controls',()=>{
   });
 });
 
-test('forum category titles and descriptions share a striped panel beside Follow',async({page})=>{
+test('forum category titles and Follow share a solid panel above a transparent topic action row',async({page})=>{
   await forums(page);
   const trail=page.locator('.forum-navigation-row');
   const panel=page.locator('.forum-category-heading .forum-list-title-row');
-  await expect(panel).toHaveCSS('background-image',/repeating-linear-gradient/);
+  const actions=page.locator('.forum-category-follow-row');
+  await expect(panel).toHaveCSS('background-image','none');
+  await expect(panel).toHaveCSS('background-color','rgb(33, 34, 40)');
   await expect(panel.locator('h2')).toHaveText(category.name);
   await expect(panel.locator('p')).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [320,390,700,701,800,1280]){
     await page.setViewportSize({width,height:900});
     await expect(trail).toHaveCSS('background-image','none');
-    await expect(trail).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(trail).toHaveCSS('background-color','rgb(33, 34, 40)');
     await expect(trail).toHaveCSS('border-bottom-width','0px');
+    await expect(actions).toHaveCSS('background-image','none');
+    await expect(actions).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     const bounds=await panel.boundingBox(),copy=await panel.locator('.forum-category-copy').boundingBox();
     const follow=await panel.locator('.forum-follow-group').boundingBox();
     expect(Math.abs(copy.y+copy.height/2-follow.y-follow.height/2)).toBeLessThan(1);

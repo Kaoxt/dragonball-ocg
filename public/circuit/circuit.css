@@ -1,0 +1,70 @@
+html[data-site-variant=v3] body.circuit-page main#circuit {
+  --heading-art-height:clamp(32px,8vw,42px);
+  width:min(92%,1296px);
+  padding-top:clamp(24px,4vw,42px);
+}
+
+#circuit .page-wordmark {
+  margin:0 0 24px;
+  padding:0;
+  border:0;
+}
+
+.circuit-panel {
+  position:relative;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:24px;
+  min-height:300px;
+  overflow:hidden;
+  border:1px solid var(--ocg-stroke);
+  border-radius:12px;
+  background:var(--ocg-panel);
+  color:var(--ocg-copy);
+}
+
+.circuit-panel img {
+  position:absolute;
+  bottom:0;
+  width:min(24%,160px);
+  height:auto;
+  pointer-events:none;
+}
+
+.circuit-goku {left:0}
+.circuit-vegeta {right:0}
+
+#circuit .circuit-panel p {
+  margin:0;
+  color:var(--ocg-copy);
+  font:900 24px/1.2 "M PLUS 1 Heading",sans-serif;
+  letter-spacing:-.045em;
+}
+
+#circuit .circuit-visit {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  height:44px;
+  padding-inline:28px;
+  background:linear-gradient(115deg,#ed103b,#bc0626);
+  clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
+  color:#fff;
+  font:900 14px/1 "M PLUS 1 Heading",sans-serif;
+  text-decoration:none;
+  text-transform:uppercase;
+}
+
+#circuit .circuit-visit:hover {filter:brightness(1.12)}
+#circuit .circuit-visit:focus-visible {outline:2px solid white;outline-offset:-8px}
+
+@media (max-width:520px) {
+  .circuit-panel {
+    align-content:start;
+    padding-top:44px;
+  }
+  .circuit-panel img {width:min(40%,136px)}
+}

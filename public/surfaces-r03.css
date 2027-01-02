@@ -97,7 +97,7 @@
     .forum-post-bar,.forum-post-author,.forum-section-title
   )::before {background:none;box-shadow:none}
   html:root[data-site-variant=v3] body.arena-page .forum-shell :is(
-    .forum-section-title,.forum-topic-toolbar,.forum-pagination,.forum-category-follow-row
+    .forum-section-title,.forum-topic-toolbar,.forum-pagination
   ) {background:var(--ocg-bar);border-color:var(--ocg-stroke)}
   html:root[data-site-variant=v3] .forum-shell .forum-category-icon {
     background:var(--ocg-field);color:var(--ocg-copy);border-radius:10px;
@@ -411,7 +411,7 @@ html:root[data-site-variant=v3] body .ocg-hero {
   }
   &[data-page=forums] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/frieza-goku.webp); transform:scaleX(-1) }
   &[data-page=cards] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/vegito-super-buu.webp) }
-  &[data-page=arena] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/piccolo-gohan.webp) }
+  &[data-page=arena] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/piccolo-gohan.webp?v=20270102-cell-games) }
   &[data-page=decks] .ocg-hero-art { background-image:url(/assets/news/ocg-r03/trunks-cell.webp) }
   & .ocg-hero-content { box-sizing:border-box; padding:38px 0 43px; width:100% }
   & .ocg-hero-content>h1.page-wordmark {

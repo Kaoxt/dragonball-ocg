@@ -133,7 +133,7 @@ for(const width of [390,1280])test(`home and builder work at ${width}`,async({pa
  await page.route('**/api/forum?view=news*',route=>route.fulfill({json:{articles:[story],page:1,hasMore:false}}));
  await page.route('**/api/decks?list=1*',route=>route.fulfill({json:{decks:[],page:1,hasMore:false}}));
  await page.goto('/');
- await expect(page.locator('#welcome')).toHaveText('Build your deck.Battle online.');
+ await expect(page.locator('#welcome')).toHaveText('Build Your DeckBattle Online');
  const homeStory=page.locator('#latest-track a.latest-story');
  await expect(homeStory.locator('h3')).toHaveText(story.title);
  await page.getByRole('link',{name:'View all news'}).click();
