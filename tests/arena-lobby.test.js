@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {newGame, addPlayer, act, view, log, cardImage} from '../public/game.js';
+import {newGame, addPlayer, act, view, log, cardImage, rematchGame} from '../public/game.js';
 import {gtPracticeDeck, practiceDeck, playtestDeck} from '../public/practice-deck.js';
 import {catalog} from '../public/cards/catalog.js';
 import {observeMatch,recordBattle,tableVotes,tableContexts} from '../public/arena-learning.js';
@@ -68,7 +68,7 @@ const source = readFileSync(new URL('../src/worker.js',import.meta.url),'utf8')
   .replace(/^export \{ Community \}[^\n]*\n/m,'').replace(/^import [^\n]*\n/gm,'')
   .replace('export default {','const worker = {').replace('export class GameRoom','class GameRoom');
 const context=vm.createContext({
-  crypto,TextEncoder,TextDecoder,Request,URL,structuredClone,newGame,addPlayer,act,view,API_SECURITY_HEADERS,inviteCode,inviteLifetime,recordBattle,observeHandChoice,observeTableChoice,tableVotes,
+  crypto,TextEncoder,TextDecoder,Request,URL,structuredClone,newGame,addPlayer,act,view,rematchGame,API_SECURITY_HEADERS,inviteCode,inviteLifetime,recordBattle,observeHandChoice,observeTableChoice,tableVotes,
   Response:class extends Response {
     constructor(body,init) {if(init?.status===101)return init;super(body,init);}
   },
@@ -85,7 +85,7 @@ const physical = {...empty, physical:1};
 const mixed = {physical:3, energy:1, physicalFaced:2, physicalBlocked:2, energyFaced:1, energyBlocked:0};
 const neutral = {physicalBias:0, physicalStops:0, energyStops:0};
 
-async function fixture(options={}) {
+async function fixture(options={},storage=new Map()) {
   const db=lobby(), sockets=[], updates=[];
   const community={
     fetch:async()=>Response.json({user:null}),
@@ -100,7 +100,8 @@ async function fixture(options={}) {
   };
   let ready,room;
   const ctx={
-    storage:{get:async()=>null,put:async()=>{},setAlarm:async()=>{},deleteAll:async()=>{}},
+    storage:{get:async key=>structuredClone(storage.get(key)),put:async(key,value)=>storage.set(key,structuredClone(value)),
+      setAlarm:async()=>{},deleteAll:async()=>storage.clear()},
     blockConcurrencyWhile(fn){ready=fn();}, setWebSocketAutoResponse(){},
     getWebSockets:()=>sockets.filter(ws=>ws.readyState===1),
     acceptWebSocket:ws=>sockets.push(ws)
@@ -118,7 +119,8 @@ async function fixture(options={}) {
   assert.equal(created.status,200);
   const cookie=created.headers.get('Set-Cookie').split(';')[0];
   const {id,format}=await created.json();
-  return {room,id,format,updates,community,env,post,cookie,
+  return {get room(){return room;},id,format,updates,community,env,post,cookie,
+    async wake(){room=new GameRoom(ctx,env); await ready;},
     edit:(code,session=cookie)=>post('/api/room/'+id+'/invite',{code},{Cookie:session}),
     lookup:code=>post('/api/rooms/join',{code,name:'Guest'}),
     async connect(session=cookie) {
@@ -132,6 +134,147 @@ async function fixture(options={}) {
     list:(headers={})=>worker.fetch(new Request(origin+'/api/rooms',{headers}),env)
   };
 }
+
+async function rematchTable() {
+  const storage = new Map(), reports = [];
+  const f = await fixture({format:'z',visibility:'public'},storage);
+  f.community.recordArenaMatch = (counts,format) => reports.push(structuredClone({counts,format}));
+  const send = async (ws,action) => {
+    await f.room.webSocketMessage(ws,JSON.stringify(action));
+    return ws.messages.at(-1);
+  };
+  const host = await f.connect();
+  await send(host,{type:'load', deck:{...playtestDeck(),playmat:'gt-rivals',avatarId:'goku-ssj3-z',
+    senseiDeck:[{id:'frieza-013-empowerment'}]}});
+  const guestCookie = (await f.join()).headers.get('Set-Cookie').split(';')[0];
+  const guest = await f.connect(guestCookie);
+  await send(guest,{type:'load',deck:playtestDeck(true)});
+  await send(host,{type:'start'});
+  await send(host,{type:'senseiSwap',uids:[f.room.game.players[0].zones.senseiDeck[0].uid]});
+  await send(host,{type:'ready'});
+  await send(guest,{type:'ready'});
+  assert.equal(f.room.game.status,'playing');
+  const vote = (ready=true) => ({type:'rematch',matchId:f.room.game.matchId,version:f.room.game.version,ready});
+  return {f,host,guest,guestCookie,send,vote,reports,storage};
+}
+
+test('two distinct seats start one fresh setup in the authenticated room with the original decks',async()=>{
+  const {f,host,guest,send,vote,guestCookie,storage} = await rematchTable();
+  assert.equal((await send(host,vote())).action,'rematch');
+  await send(guest,{type:'concede'});
+  const before = structuredClone(f.room.game), request = vote();
+  const first = await send(host,request);
+  assert.deepEqual(first.game.rematch,{connected:[true,true],ready:[true,false]});
+  assert.deepEqual((await send(host,request)).game.rematch,first.game.rematch);
+  assert.deepEqual((await send(host,vote(false))).game.rematch.ready,[false,false]);
+  for (const change of [{ready:1},{seat:1},{matchId:'stale'},{version:0},{deck:playtestDeck()}]) {
+    const bad = await send(guest,{...request,...change});
+    assert.equal(bad.type,'error'); assert.equal(bad.action,'rematch');
+  }
+  await send(guest,request);
+  assert.deepEqual(f.room.game,before);
+  await f.wake(); // Open socket attachments survive hibernation.
+  assert.deepEqual(Array.from(f.room.snapshot(0).rematch.ready),[false,true]);
+  await Promise.all([send(host,request),send(guest,request)]);
+  const game = f.room.game;
+  assert.equal(game.status,'setup'); assert.notEqual(game.matchId,before.matchId);
+  assert.equal(game.matchId,storage.get('game').matchId);
+  assert.equal(game.publicRoomId,f.id); assert.equal(game.invite,undefined);
+  assert.equal(game.turnNumber,1); assert.equal(game.winner,undefined); assert.equal(game.undo,undefined);
+  assert.deepEqual(game.decklists,before.decklists);
+  assert.equal(game.players[0].zones.senseiDeck[0].id,'frieza-013-empowerment');
+  for (const [i,ws] of [host,guest].entries()) {
+    const p = game.players[i], old = before.players[i];
+    for (const key of ['token','name','playmat','avatarId','avatarUrl','alignment','advancement']) assert.equal(p[key],old[key]);
+    assert.notEqual(p.personalities[0].uid,old.personalities[0].uid);
+    const next = ws.messages.findLast(m=>m.type==='state').game;
+    assert.equal(next.matchId,game.matchId); assert.equal(next.rematch,undefined);
+    assert.equal(next.players[1-i].decklist,undefined);
+    assert.doesNotMatch(JSON.stringify(next),/"token"|"learningCounts"|"learningSent"/);
+    const response = await f.post('/api/room/'+f.id+'/resume',{},{Cookie:i?guestCookie:f.cookie});
+    assert.deepEqual(await response.json(),{id:f.id,seat:i});
+  }
+  assert.equal((await send(host,request)).type,'error');
+  assert.equal((await send(guest,request)).type,'error');
+  assert.equal(f.room.game.matchId,game.matchId);
+});
+
+test('disconnects and replacement tabs withdraw the departing seat’s consent',async()=>{
+  const {f,host,guest,guestCookie,send,vote} = await rematchTable();
+  await send(guest,{type:'concede'});
+  await send(host,vote());
+  const replacement = await f.connect();
+  assert.deepEqual(guest.messages.at(-1).game.rematch.ready,[false,false]);
+  await send(host,vote()); // a delayed command on the replaced socket
+  await send(guest,vote());
+  const stale = new Socket();
+  stale.serializeAttachment(host.deserializeAttachment());
+  assert.equal((await send(stale,vote())).action,'rematch');
+  assert.deepEqual(replacement.messages.at(-1).game.rematch.ready,[false,true]);
+  await f.room.webSocketClose(guest,1000);
+  assert.deepEqual(replacement.messages.at(-1).game.rematch,{connected:[true,false],ready:[false,false]});
+  assert.equal((await send(replacement,vote())).action,'rematch');
+  const returned = await f.connect(guestCookie);
+  assert.deepEqual(replacement.messages.at(-1).game.rematch,{connected:[true,true],ready:[false,false]});
+  await send(returned,vote());
+  await f.room.webSocketError(returned);
+  assert.deepEqual(replacement.messages.at(-1).game.rematch,{connected:[true,false],ready:[false,false]});
+  assert.equal(f.room.game.status,'finished');
+});
+
+test('a rematch finalizes a reversible win once and never carries a vote across Undo',async()=>{
+  const {f,host,guest,send,vote,reports,storage} = await rematchTable();
+  f.room.game.learningCounts={...physical};
+  f.room.game.players[0].zones.deck.length=1;
+  const lastMove = {type:'move',from:'deck',to:'removed'};
+  await send(host,lastMove);
+  const old = vote();
+  await send(guest,old);
+  assert.equal(reports.length,0);
+  await send(host,{type:'undo'}); assert.equal(f.room.game.status,'playing');
+  await send(host,lastMove);
+  assert.deepEqual(host.messages.at(-1).game.rematch.ready,[false,false]);
+  assert.equal((await send(guest,old)).action,'rematch');
+  await send(host,vote());
+  await send(guest,vote());
+  assert.equal(f.room.game.status,'setup');
+  assert.equal(storage.get('learningSent'),old.matchId);
+  assert.equal(reports.length,1);
+  for (const ws of [host,guest]) await send(ws,{type:'ready'});
+  f.room.game.learningCounts={...mixed};
+  await send(host,{type:'concede'});
+  assert.equal(reports.length,2); assert.equal(storage.get('learningSent'),f.room.game.matchId);
+  await f.wake();
+  await send(guest,vote()); await send(host,vote());
+  await f.room.alarm();
+  assert.equal(reports.length,2);
+});
+
+test('legacy sent markers protect only one game and incomplete or invalid decks keep the finished room',async()=>{
+  const {f,host,guest,send,vote,reports,storage} = await rematchTable();
+  await send(host,{type:'concede'});
+  storage.get('game').learningCounts={...physical};
+  storage.set('learningSent',true);
+  await f.wake();
+  assert.equal(storage.get('learningSent'),f.room.game.matchId);
+  const game = f.room.game, original = game.decklists[1];
+  delete game.decklists[1];
+  assert.equal(f.room.snapshot(0).rematch,undefined);
+  assert.equal((await send(host,vote())).type,'error');
+  game.decklists[1]={...original,cards:[]};
+  await send(host,vote());
+  assert.equal((await send(guest,vote())).action,'rematch');
+  assert.equal(f.room.game,game); assert.equal(game.status,'finished');
+  game.decklists[1]=original;
+  await send(guest,vote());
+  assert.equal(reports.length,0);
+  for (const ws of [host,guest]) await send(ws,{type:'ready'});
+  f.room.game.learningCounts={...mixed};
+  await send(guest,{type:'concede'});
+  assert.equal(reports.length,1);
+  host.serializeAttachment({...host.deserializeAttachment(),count:35,window:Date.now()});
+  assert.equal((await send(host,vote())).action,'rematch');
+});
 
 test('practice learning accepts only small same-origin requests and exposes no multiplayer write route',async()=>{
   const {post,env,community}=await fixture();

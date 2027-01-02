@@ -7,7 +7,7 @@ import {deckAvatars} from './decks/avatars.js?v=20261228-avatars';
 import {masteryCoverImage} from './decks/gallery.js?v=20261228-avatars';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
-import {setupMatchResults} from './arena-results.js?v=20270101-replay9';
+import {setupMatchResults} from './arena-results.js?v=20270101-result-menu10';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
@@ -24,13 +24,13 @@ import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=202612
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-playmats';
+import { PHASES, newGame, rematchGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-rematch10';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
-import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
+import { setupBattleLog } from './arena-battle-log.js?v=20270101-result-menu10';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
@@ -43,7 +43,10 @@ const cardImage = card => cardViewImage(gameCardImage(card));
 const battleLog = setupBattleLog(catalog, cardImage);
 const matchChat = setupMatchChat(catalog, () => room, toast);
 const matchup = setupMatchup(cardImage);
-const results = setupMatchResults(cardImage);
+const results = setupMatchResults(cardImage, {
+  rematch:requestRematch, lobby:returnToLobby,
+  canRematch:() => practiceGame ? canRematch() : !!game?.rematch && connected
+});
 let arenaProfile = null;
 const arenaFullscreen = setupArenaFullscreen(layoutPlayedCards);
 let lastBoardWidth = innerWidth, lastBoardLandscape = innerWidth > innerHeight, boardResizeFrame = 0;
@@ -327,13 +330,24 @@ function connect() {
     if (event.data === 'pong') return;
     const data = JSON.parse(event.data);
     if (data.type === 'error') {
+      if (data.action === 'rematch' && results.showError(data.error)) return;
       if (pendingLobbyLoad?.sent) { pendingLobbyLoad = null; if(game)render(); }
       if (['Draw','Power Up'].includes(game?.phase) && automaticStepKey) { automaticStepFailed = automaticStepKey; render(); }
       reports.recordError(data.error);
       return toast(data.error);
     }
     if (data.type === 'state') {
-      connected = true; seat = data.seat; game = data.game; status('● Connected'); render();
+      const restarted = game && game.matchId !== data.game.matchId;
+      if (restarted) {
+        // Keep the socket and seat. No selections, notices or overlays carry over.
+        selected = openPile = pendingLobbyLoad = null;
+        automaticStepKey = automaticStepFailed = '';
+        battleLog.close(); results.close(); matchup.close(true);
+        reports.reset(); resetTableMotion(); arenaAudio.stopAll();
+        for (const id of ['pile-dialog','card-zoom','table-chat','match-deck-image']) $(id)?.close();
+      }
+      connected = true; seat = data.seat; game = data.game; status('● Connected');
+      render(restarted && game.status === 'setup' ? game.lastShuffle : null);
       if (pendingLobbyLoad?.room === room) {
         if (game.players[seat].loaded || game.status !== 'waiting') pendingLobbyLoad = null;
         else if (!pendingLobbyLoad.sent) {
@@ -348,6 +362,7 @@ function connect() {
     if (event.target === socket) resetTableMotion();
     handAttackPicker.close();
     connected = false;
+    if (game?.status === 'finished') results.render(game,seat);
     if (pendingLobbyLoad?.room === room) pendingLobbyLoad.sent = false;
     automaticStepKey = automaticStepFailed = '';
     if (intentional) return;
@@ -392,10 +407,32 @@ async function practice() {
       act(next, 1, {type:'alignment', alignment:printedAlignment(computer.personalities[0]) || 'villain'});
     }
   } catch (e) { return toast(e.message); }
+  enterPracticeTable(next, openingShuffle);
+}
+function enterPracticeTable(next, openingShuffle) {
   resumeAttempt++; intentional = true; disconnect(); room = ''; location.hash = ''; seat = 0; pendingLobbyLoad = null;
   practiceGame = next;
   learningReady = preparePracticeLearning(next);
-  game = view(practiceGame, seat); selected = null; practiceStatus(); render(openingShuffle);
+  game = view(practiceGame, seat); selected = openPile = null; practiceStatus(); render(openingShuffle);
+}
+function canRematch() {
+  return practiceGame?.status === 'finished' && [0,1].every(i => practiceGame.decklists?.[i]);
+}
+function rematchPractice() {
+  if (!canRematch()) return;
+  const previous = practiceGame;
+  const next = rematchGame(previous);
+  finishPractice(previous);
+  void sharePractice(previous);
+  if (next.computerSeat === 1) next.computerMemory = practiceTendencies(next.format);
+  battleLog.close();
+  enterPracticeTable(next, next.lastShuffle);
+}
+function requestRematch() {
+  if (practiceGame) return rematchPractice();
+  if (game?.status !== 'finished' || !game.rematch) return;
+  if (!send({type:'rematch', matchId:game.matchId, version:game.version, ready:!game.rematch.ready[seat]}))
+    throw Error('Reconnect to the table to request a rematch.');
 }
 const labels = { deck: 'Life Deck', hand: 'Hand', combat: 'Combat cards', noncombat: 'Setups', drills: 'Drills', allies: 'Allies', dragonballs: 'Dragon Balls', location: 'Battleground / Location', discard: 'Discard', get removed() { return removedPileLabel(); }, senseiDeck: 'Sensei Deck', mp: 'Main Personality', mastery: 'Mastery', sensei: 'Sensei' };
 function startPracticeMatch() {
@@ -756,7 +793,7 @@ function render(openingShuffle = null) {
   } else if (computerMatch() && seat === 1 && playing) {
     actions += '<button class="arena-command" data-computer-seat>Resume Computer</button>';
   }
-  if(game.status === 'finished') actions = '<button type="button" class="arena-command" data-show-results>Match Results</button><button type="button" class="arena-command" data-return-lobby>Lobby</button>';
+  if(game.status === 'finished') actions = '<button type="button" class="arena-command" data-show-results>' + (game.rematch?.ready[1-seat] ? 'Rematch Request' : 'Match Results') + '</button><button type="button" class="arena-command" data-return-lobby>Lobby</button>';
   const bar = $('turn-bar');
   bar.hidden = preparing;
   bar.querySelector('h2').textContent = turnHeading;

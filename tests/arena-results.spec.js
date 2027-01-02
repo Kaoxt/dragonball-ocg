@@ -9,7 +9,9 @@ async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Gok
     contentType:'text/html',
     body:`<!doctype html><html data-site-design="v2" data-site-variant="v3">
       <link rel="stylesheet" href="/arena/arena.css">
+      <link rel="stylesheet" href="/surfaces-design.css">
       <link rel="stylesheet" href="/arena/experience.css">
+      <link rel="stylesheet" href="/news-theme.css">
       <link rel="stylesheet" href="/arena/results.css">
       <body class="arena-page arena-table-page"></body></html>`
   }));
@@ -20,8 +22,14 @@ async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Gok
       {name:'One', level:1, personalities:[card]},
       {name:'Two', level:1, personalities:[{id:'baby-m15-broly', name:'Broly'}]}
     ];
-    const results = setupMatchResults(() => null);
     const game = {matchId:'review', status:'finished', winner, players, log:[], turnNumber:3};
+    const results = setupMatchResults(() => null, {
+      canRematch:() => true,
+      rematch:() => { window.rematches++; },
+      lobby:() => { window.returned = true; results.close(); }
+    });
+    window.rematches = 0;
+    window.updateMatch = change => results.render(Object.assign(game,change),0);
     if (automatic) {
       const button = document.createElement('button');
       button.textContent = 'Match Results';
@@ -81,6 +89,67 @@ async function expectEnergyLayers(result, state) {
 }
 
 const illustrationSelector = '.result-scene[data-style="hd"] .result-illustration';
+
+test('online requests update the same result scene until both seats start a new match', async ({page}) => {
+  const result = await openResults(page,1,undefined,true);
+  await result.locator('.results-proceed').click();
+  const button = result.locator('[data-results="rematch"]');
+  const layer = await result.locator('.result-energy').elementHandle();
+  await expect(result.locator('.results-actions button')).toHaveText(['Rematch','Battle Log','View Table','Return to Lobby']);
+  await expect(result.locator('[data-results-pane=summary]')).toHaveCSS('border-top-width','0px');
+  for (const el of await result.locator('.results-actions button').all()) {
+    await expect(el).toHaveCSS('background-image','none');
+    const face = await el.evaluate(b => {
+      const css = getComputedStyle(b,'::before');
+      return {color:css.backgroundImage, transform:css.transform};
+    });
+    expect(face.color).toContain('rgb(44, 47, 55)');
+    expect(face.transform).not.toBe('none');
+  }
+  const state = (ready,connected = [true,true]) =>
+    page.evaluate(rematch => window.updateMatch({rematch}),{ready,connected});
+  await button.click();
+  await state([true,false]);
+  await expect(button).toHaveText('Cancel Request');
+  await state([true,false],[true,false]);
+  await expect(button).toBeEnabled();
+  await expect(result.locator('.rematch-status')).toHaveText('Your opponent disconnected.');
+  await button.click();
+  await state([false,false]);
+  await expect(button).toHaveText('Rematch');
+  await state([false,false],[true,false]);
+  await expect(button).toBeDisabled();
+  await state([false,true]);
+  await expect(button).toHaveText('Accept Rematch');
+  await result.locator('[data-results="log"]').click();
+  await state([false,true]);
+  await expect(result.locator('ol.results-log')).toBeVisible();
+  await result.getByRole('button',{name:'Back to Results'}).click();
+  await expect(result.locator('[data-results="log"]')).toBeFocused();
+  expect(await layer.evaluate(el => el.isConnected)).toBe(true);
+  await button.click();
+  expect(await page.evaluate(() => window.rematches)).toBe(3);
+  await page.evaluate(() => window.updateMatch({status:'setup',matchId:'next'}));
+  await expect(result).not.toBeVisible();
+  expect(await layer.evaluate(el => el.isConnected)).toBe(false);
+});
+
+test('the Battle Log and four actions fit a short landscape screen', async ({page}) => {
+  await page.setViewportSize({width:640,height:360});
+  const result = await openResults(page,0);
+  await result.locator('.results-proceed').click();
+  for (const b of await result.locator('.results-actions button').all()) {
+    await expect(b).toBeInViewport({ratio:1});
+  }
+  await result.locator('[data-results="log"]').click();
+  const log = result.locator('[data-results-pane=log]');
+  await expect(log.locator('.results-card')).toBeInViewport({ratio:1});
+  expect(await log.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await log.getByRole('button',{name:'Back to Results'}).click();
+  await result.locator('[data-results="lobby"]').click();
+  await expect(result).not.toBeVisible();
+  expect(await page.evaluate(() => window.returned)).toBe(true);
+});
 
 test('phone summary keeps its controls in view and follows device motion changes', async ({page}) => {
   await page.setViewportSize({width:320,height:568});

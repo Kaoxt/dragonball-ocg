@@ -100,6 +100,23 @@ function originalDecklist(deck) {
     cards:decklistPile(deck.cards), senseiDeck:decklistPile(deck.senseiDeck)
   };
 }
+// Rebuild from the two submitted lists before Sensei swaps. Only the room
+// and local practice have both lists. A seat's public view is insufficient.
+export function rematchGame(previous) {
+  check(previous?.status === 'finished' && previous.players.length === 2, 'Finish the current match first.');
+  check(previous.decklists?.[0] && previous.decklists[1], 'Both original decks are required for a rematch.');
+  const next = newGame(previous.format);
+  if (previous.publicRoomId) next.publicRoomId = previous.publicRoomId;
+  if (previous.computerSeat === 1) next.computerSeat = 1;
+  for (const {token, name, avatarUrl} of previous.players) addPlayer(next, token, name, avatarUrl);
+  for (const seat of [0, 1]) {
+    const {avatarId, playmat, advancement, alignment} = previous.players[seat];
+    const deck = {...previous.decklists[seat], avatarId, playmat, advancement, alignment};
+    act(next, seat, {type:'load', deck});
+  }
+  act(next, 0, {type:'start'});
+  return next;
+}
 function powerUpStep(g, seat, say) {
   const p = g.players[seat], mp = p.personalities[p.level - 1];
   // Persist the mandatory step so either phase path, reconnect or replay cannot

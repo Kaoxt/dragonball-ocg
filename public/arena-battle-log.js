@@ -1,4 +1,19 @@
 import {isLandscapeCard} from './cards/card-view.js';
+
+// Fixed paths keep the log symbols consistent across platforms and emoji fonts.
+const symbols = {
+  attack:'M4 20 20 4M8 4h12v12M3 13l4-4m4 12 4-4',
+  defense:'M12 2 4 5v6q0 6 8 11 8-5 8-11V5zM8 12l3 3 5-6',
+  damage:'M13 2 4 14h7l-1 8 10-13h-8z',
+  draw:'M8 6h12v15H8zM4 17V2h12',
+  power:'M5 12l7-7 7 7m-14 7 7-7 7 7',
+  recovery:'M4 11a8 8 0 1 1 2 7M4 4v7h7',
+  chat:'M3 4h18v13H9l-6 4zM7 10h.1m4.9 0h.1m4.9 0h.1',
+  turn:'M3 12h18m-7-7 7 7-7 7',
+  setup:'M4 6h5m4 0h7M4 17h10m4 0h2M9 4v4m5 7v4',
+  action:'M5 6h14M5 12h14M5 18h9',
+  result:'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v6m-4 0h8'
+};
 // Keep the existing log and chat mounted while the panel is tucked away.
 export function setupBattleLog(catalog = [], cardImage = card => card.image) {
   const panel = document.getElementById('battle-log');
@@ -65,7 +80,12 @@ export function setupBattleLog(catalog = [], cardImage = card => card.image) {
         item.append(art);
       } else {
         const icon = document.createElement('span'); icon.className = 'battle-entry-icon'; icon.setAttribute('aria-hidden','true');
-        icon.textContent = ({attack:'↗',defense:'◇',damage:'−',draw:'▤',power:'✦',recovery:'↺',chat:'…',turn:'→',setup:'◇',action:'•'})[kind];
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        const path = document.createElementNS(svg.namespaceURI,'path');
+        svg.setAttribute('viewBox','0 0 24 24');
+        path.setAttribute('d',symbols[kind]);
+        svg.append(path);
+        icon.append(svg);
         item.append(icon);
       }
       item.append(body); return item;
@@ -102,6 +122,7 @@ export function setupBattleLog(catalog = [], cardImage = card => card.image) {
 
 export function logKind(text) {
   if (/^:/.test(text)) return 'chat';
+  if (/^(wins by|conceded the game)/i.test(text)) return 'result';
   if (/^setup:|^loaded \d+ Life Deck|^finished setup|takes the first turn|goes first/i.test(text)) return 'setup';
   if (/damage.*applied|(?:life cards?|stages).*applied|took .*damage|life cards? .*damage/i.test(text)) return 'damage';
   if (/blocked|stopped|defen[cs]e|endurance prevented/i.test(text)) return 'defense';
