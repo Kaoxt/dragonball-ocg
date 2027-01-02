@@ -14971,6 +14971,1106 @@
         "size": 2872658,
         "sha256": "25543e1152b3db59d8dead7def6f05b4c8980002493cebf82b793119b6503765"
       }
+    },
+    {
+      "id": "babidi-035-majin-babidis-ship",
+      "display": {
+        "size": 1087224,
+        "sha256": "e231af08872703d208d824347a0ea082ef6450e67b63005aed40624219d229bc"
+      },
+      "download": {
+        "size": 3968136,
+        "sha256": "570900f9b379f6bdcd7dd9a642a64d49dfc93daeab3e275d197269b0f20b60c8"
+      }
+    },
+    {
+      "id": "babidi-036-black-backstab",
+      "display": {
+        "size": 1188114,
+        "sha256": "859dde4e31d6b7d41ddc864b506d523b3ac30508b653a674c98ac57eb6d49f15"
+      },
+      "download": {
+        "size": 4251162,
+        "sha256": "471507fe9638f0a219ac00154481e9713a780bf13820af7d80fdc1ea2a95a67c"
+      }
+    },
+    {
+      "id": "babidi-037-black-conservation-drill",
+      "display": {
+        "size": 967692,
+        "sha256": "f14d1d9f570684f1234dce6faf97fdef0c4a7876618386a76b9092bece3ed951"
+      },
+      "download": {
+        "size": 3374616,
+        "sha256": "4bab6ccbadbf4de6f383d86e3d7b468d6b274df96b82c2ea8966a64ba7d6c10b"
+      }
+    },
+    {
+      "id": "babidi-038-black-face-crush",
+      "display": {
+        "size": 1041550,
+        "sha256": "1b9712dd5ef05956cf8bcd90cb61726327a96c9e48bdd0c65ad2a1fc626fe53a"
+      },
+      "download": {
+        "size": 3979688,
+        "sha256": "18a107b4b0904f4f6db46dfde0d2d7148e0b3a11724d0051a1f0b47921d0958f"
+      }
+    },
+    {
+      "id": "babidi-039-black-pummeling-strike",
+      "display": {
+        "size": 1189218,
+        "sha256": "09ec53f595ceb04ef46e2e4c50a386a7656facfa5c34a702cecdef8874ce9193"
+      },
+      "download": {
+        "size": 4384530,
+        "sha256": "1fc965df1a7abc9436cf57ed43a001f8b378ddf1d8c6061e33ce2ac19a319a9d"
+      }
+    },
+    {
+      "id": "babidi-040-black-reverse-kick",
+      "display": {
+        "size": 982966,
+        "sha256": "b2e35e73f51333e26024f58a63c5830c176a085a2e6b0e8a8b6eb5810fac7054"
+      },
+      "download": {
+        "size": 3232848,
+        "sha256": "69b1c8ea88d2d37b939b9240a895e037b1d49bc66afe2d822e194ebfcab9b064"
+      }
+    },
+    {
+      "id": "babidi-041-black-surprise-maneuver",
+      "display": {
+        "size": 1088636,
+        "sha256": "ced10f7a336ce9d1aa647a4a47b2b2cb364bbddba928b9731144d429c58cb3ed"
+      },
+      "download": {
+        "size": 3883418,
+        "sha256": "fd062b7b49e9e1031e4a44ddd2564ac8e47c496332edfc5e2a9b6304f49fe1bf"
+      }
+    },
+    {
+      "id": "babidi-042-blue-destruction-beam",
+      "display": {
+        "size": 1256706,
+        "sha256": "08f72f849c3ccea3bc8e6bd0590e4aaec9b6484e7611163ce106258a0b478d63"
+      },
+      "download": {
+        "size": 4591600,
+        "sha256": "fb499a7c8be9fa010a11f6872cf8e0b7efa0ec54e1cabb55bce1c844e2ff06ae"
+      }
+    },
+    {
+      "id": "babidi-043-blue-leverage",
+      "display": {
+        "size": 1166490,
+        "sha256": "069572be5106d413754c4675b9d47f99b9bd997129f6f70f32995971661bb9a9"
+      },
+      "download": {
+        "size": 4105094,
+        "sha256": "8a5918ecb73cd1d6c632b4f2e1f91300d1a4a768e28e199609fb505d4a4afc95"
+      }
+    },
+    {
+      "id": "babidi-044-blue-palm-sphere",
+      "display": {
+        "size": 1017024,
+        "sha256": "9fbcb29db8d3884f041b83e6760cfd2ef91b7410bb534fe0db177f566734d42b"
+      },
+      "download": {
+        "size": 3463780,
+        "sha256": "1b7e74a590285d51a7f914951e848c34a4cb5b3e3f788e8f4a9d4f342855bed6"
+      }
+    },
+    {
+      "id": "babidi-045-blue-prevention-drill",
+      "display": {
+        "size": 1099142,
+        "sha256": "5f673d197aa82120191af559f3fd78361673e0cf7a2c361a52727e1a7720e39c"
+      },
+      "download": {
+        "size": 4163756,
+        "sha256": "87aaee86c90254f4df09b0245500dc693fa0bf0297c4d1a9a6aabf726ed17cae"
+      }
+    },
+    {
+      "id": "babidi-046-blue-torso-strike",
+      "display": {
+        "size": 1209446,
+        "sha256": "3f3a3dac24ce20ea907ab1a77acefa8b9a7d72781a6e0be9f17fd1705a21b298"
+      },
+      "download": {
+        "size": 4469104,
+        "sha256": "b537adfe950b226fbcde14047221c108e94ba3956eb093eb1f2bac679134ea2f"
+      }
+    },
+    {
+      "id": "babidi-047-majin-vegeta",
+      "display": {
+        "size": 1030076,
+        "sha256": "20c6f86737ad773147af7932407530f403f44bd42ddacbdabd4a796278ce410d"
+      },
+      "download": {
+        "size": 3639624,
+        "sha256": "6a0d8c2beffaa51f2b4ffbe0888b55ec99d554804e3e99143788de77aaf3a193"
+      }
+    },
+    {
+      "id": "babidi-048-chi-chis-cheering-drill",
+      "display": {
+        "size": 1075132,
+        "sha256": "5bf49a76ef56909612ec51deb54fc1abc8c93914d1857c0386af3d8f558de5b7"
+      },
+      "download": {
+        "size": 4065906,
+        "sha256": "f1a2b93429025a26b36f81ab8ae510d13155bb56b693e39c3f4611b4b522d304"
+      }
+    },
+    {
+      "id": "babidi-049-majin-daburas-offensive-leverage",
+      "display": {
+        "size": 1206952,
+        "sha256": "c790398103df1d04d1e1d57e8851f5b83953de62a2270a48b64106e231c0f632"
+      },
+      "download": {
+        "size": 4493592,
+        "sha256": "800945dfef8e0153d8768664a293fa30d2c08233911352d3f8b8225b46611bb2"
+      }
+    },
+    {
+      "id": "babidi-050-majin-daburas-petrifying-spit",
+      "display": {
+        "size": 981642,
+        "sha256": "9612a0a031e4dd86e5b04b6665cb0f615b13ffad2456b3f35ea4c394653c3f9f"
+      },
+      "download": {
+        "size": 3331408,
+        "sha256": "9fc053530294b994b777277f6b73993f6ca29af0ab39ccc64412681682de7db6"
+      }
+    },
+    {
+      "id": "babidi-051-energy-empowerment-drill",
+      "display": {
+        "size": 968796,
+        "sha256": "4064c37d09cf1c702bc3636c400bcc08c8b263a002cc8eb12a55c67a9c91175e"
+      },
+      "download": {
+        "size": 3331280,
+        "sha256": "a476714683c04ed6638245b52924420826a0ce4344c529e261f6bd1066300ee3"
+      }
+    },
+    {
+      "id": "babidi-052-energy-storage-drill",
+      "display": {
+        "size": 925722,
+        "sha256": "5c8b527dac259a0cdf8a2873901ac129b3a09afbb5853679e44a17c6630978f0"
+      },
+      "download": {
+        "size": 3138694,
+        "sha256": "c0bfbc19fc92c89b924b0499e093ef7d2ea06f218f03765d37da811a55c87f3e"
+      }
+    },
+    {
+      "id": "babidi-053-gokus-berserk",
+      "display": {
+        "size": 1260110,
+        "sha256": "04c765f63de03664ed5212414d701c907576324c18ccac76891ba62ff32d3cd0"
+      },
+      "download": {
+        "size": 4671716,
+        "sha256": "62327dea153a3261824cc8dcd9d4f67994e7533be84d93e4d9bc11becdad1910"
+      }
+    },
+    {
+      "id": "babidi-054-gokus-shifted-balance-drill",
+      "display": {
+        "size": 1131612,
+        "sha256": "bfcf865af1892e2b61a57299bc535bd076e4f07e953c7cd7a4f4ed457e6092d4"
+      },
+      "download": {
+        "size": 4056516,
+        "sha256": "41b9b19fc95b531ac26b97434addf3790f123ee1d36c949e651a781353217514"
+      }
+    },
+    {
+      "id": "babidi-055-gotens-flying-drill",
+      "display": {
+        "size": 962566,
+        "sha256": "746deb0789f392a4b4725d06d96d212f2cf8ea0b032be41b79f5df202a43c7a8"
+      },
+      "download": {
+        "size": 3355568,
+        "sha256": "e13680ce68723fa45d1b294e9699e21209499bacbd55647c49d28b4906332ac9"
+      }
+    },
+    {
+      "id": "babidi-056-hercule-the-world-champion",
+      "display": {
+        "size": 937204,
+        "sha256": "64dee43c251dc3a31c30be7955fe8a3c46bedafa397428df5ca7b54f82bb58b3"
+      },
+      "download": {
+        "size": 3107814,
+        "sha256": "9e909d72d8547594d3b39e7de10cd36ba60534596d2f133bdf1f034bc1e2b524"
+      }
+    },
+    {
+      "id": "babidi-057-majin-vegeta-the-evil",
+      "display": {
+        "size": 1061314,
+        "sha256": "e94316073528d67846f0e561018f8e3da89541cd702e000d01096e903cf173f5"
+      },
+      "download": {
+        "size": 3672100,
+        "sha256": "9d4990466d213e06c3f9100a301e18abb9e82057172db7bcb41a08fae08db9e1"
+      }
+    },
+    {
+      "id": "babidi-058-in-the-groove",
+      "display": {
+        "size": 1008258,
+        "sha256": "4bdb0ca0d7c5a3dd0b8613bdd88a9625e21c08e7a02f6cdce0e53e4bddd0db52"
+      },
+      "download": {
+        "size": 3653080,
+        "sha256": "9de15eced6b9c66ab89a6ebaac869d42080c02de7b6923dfce1c29c243b2da2a"
+      }
+    },
+    {
+      "id": "babidi-059-majin-buus-egg-drill",
+      "display": {
+        "size": 1045656,
+        "sha256": "1030303a10ecdc414704cc8e40c7a8f30d14e5c7ae5f279d50d91b5e2f58a145"
+      },
+      "download": {
+        "size": 3720572,
+        "sha256": "d21733f0d4d10feaa9f0a7f1f51b1fcf2a2b5803b1d14a12ae6daafb26d35f73"
+      }
+    },
+    {
+      "id": "babidi-060-majin-defense-drill",
+      "display": {
+        "size": 1151834,
+        "sha256": "8bbe2f7774e536bef828a99aa0d067602177d199099b254d77239b8cb6986db9"
+      },
+      "download": {
+        "size": 4297784,
+        "sha256": "6add9802ae639cca456a6a23f992eb5ab3ac9b77768bfc617f3429ff53160431"
+      }
+    },
+    {
+      "id": "babidi-061-majin-lightning-hit",
+      "display": {
+        "size": 1196098,
+        "sha256": "1a15ad78a9538111d16b40eb066ebfdcf115f6c0cd59f8985769d3f386b5fcb1"
+      },
+      "download": {
+        "size": 4366602,
+        "sha256": "53a6ebe8bfb438e09faee837b770d5d8333ed22f6835f0b72eaf13432a6c675c"
+      }
+    },
+    {
+      "id": "babidi-062-majin-power-deflection",
+      "display": {
+        "size": 1305774,
+        "sha256": "7dab491532fe79e01dbd899fde1010882f7e269e0b9a0a9600750eacf296c97d"
+      },
+      "download": {
+        "size": 5111168,
+        "sha256": "ea7a6d26b2fef197e7de348a5c91cb9ca1c0ae5cf92db36f8df1b03c29262293"
+      }
+    },
+    {
+      "id": "babidi-063-majin-power-drill",
+      "display": {
+        "size": 1162544,
+        "sha256": "5e94cbf5d650262652c8b33e368de9a414e49878f9cdf91775df6a46808f779d"
+      },
+      "download": {
+        "size": 4216982,
+        "sha256": "0c91298982b6eb2831698c8fced3f208541181708ee72f0cad41fcafe1b44e7f"
+      }
+    },
+    {
+      "id": "babidi-064-majin-power-shift",
+      "display": {
+        "size": 1167440,
+        "sha256": "ab3419015e9f2d033675b41e03b4f840b4fcf5f7cdb436f4279f578aa7b0202e"
+      },
+      "download": {
+        "size": 4382944,
+        "sha256": "223a90c4a9337a852e1238a33cd144be8f0a4b644182a3445276bbb58f6f1adf"
+      }
+    },
+    {
+      "id": "babidi-065-majin-pui-pui",
+      "display": {
+        "size": 854552,
+        "sha256": "da35f9f920ff9cf5a22251c95ca3cbe7f99e0cd9afadb56ae83b70e3f792a134"
+      },
+      "download": {
+        "size": 2973750,
+        "sha256": "a222f613609cd136210a6d7dda365ad3220d35f4ff5ecd1d0dbd5bad4e9479f2"
+      }
+    },
+    {
+      "id": "babidi-066-majin-pui-pui-the-henchman",
+      "display": {
+        "size": 885596,
+        "sha256": "72c523e25ab2766118acd78fb8eaef2f4debafa6795c04f8e5210932facd8662"
+      },
+      "download": {
+        "size": 2876430,
+        "sha256": "7c46bcde19772f9204a80c57278eea4061e851d53e87b7af3ef8762fb8aab909"
+      }
+    },
+    {
+      "id": "babidi-067-majin-babidi",
+      "display": {
+        "size": 1080854,
+        "sha256": "91484417c26bafcca770683b9a6c42539dbd53969fba435cfd3b116340a5355f"
+      },
+      "download": {
+        "size": 3872428,
+        "sha256": "b0f1b2eff9c530cad74deebb78998fb5da6c202c542e7d6964a67d8b15a5fc7a"
+      }
+    },
+    {
+      "id": "babidi-068-majin-vegetas-frantic-attack",
+      "display": {
+        "size": 1234078,
+        "sha256": "87b5688783d9fe98cd387db7d098c8719865b1e4bc0ed1e175a77469ecdb6bdf"
+      },
+      "download": {
+        "size": 4542492,
+        "sha256": "effab186df97ea256da7659529ac749d6fcb6c8110ada76c2a97081ea4f3a683"
+      }
+    },
+    {
+      "id": "babidi-069-majin-vegetas-powerful-drill",
+      "display": {
+        "size": 993204,
+        "sha256": "843ecc4542b1384a853c70cea999259ed7f5ca67e9a01a95f73a9af763eb8ef7"
+      },
+      "download": {
+        "size": 3660152,
+        "sha256": "7ddcfb841133f8384df0b072f390ba77bb5706671c71ca5b2460b38e2ea4e934"
+      }
+    },
+    {
+      "id": "babidi-070-majin-yakon",
+      "display": {
+        "size": 1041872,
+        "sha256": "d4ede4419e45a5da4262bb5c432e42e4258c159f19bdf97ba2ffeba7a1a09f6f"
+      },
+      "download": {
+        "size": 3603128,
+        "sha256": "5f50a5d316b58a44a850234b430da1774da8d3d5217fcfb0ea2f35bc454d791e"
+      }
+    },
+    {
+      "id": "babidi-071-majin-yakon-the-monster",
+      "display": {
+        "size": 908974,
+        "sha256": "92c38e9a5f99ed93171a2aa8884c544a0187453929d1b73bdd5a96b2d697b446"
+      },
+      "download": {
+        "size": 2825278,
+        "sha256": "f9154becfdfaad0ddd66bb3b14b4a5977070eae5b7d55e2aa345e936b0e92690"
+      }
+    },
+    {
+      "id": "babidi-072-majin-babidi-the-wizard",
+      "display": {
+        "size": 1083230,
+        "sha256": "eca32f0e824f8a5f9d8816f993e3016f31957c2f14731a232fcb4b9bfdf940e1"
+      },
+      "download": {
+        "size": 3827784,
+        "sha256": "6b3b589e682b649b282ebe90c98b9dfcd5741b423b70fe2cf8c2aea1b4db5073"
+      }
+    },
+    {
+      "id": "babidi-073-majin-dabura",
+      "display": {
+        "size": 967156,
+        "sha256": "3afe8c9a8f871cff326b3f9c880957bbc0e814b3d7f6fb482c13b5d52fc4136b"
+      },
+      "download": {
+        "size": 3213934,
+        "sha256": "c902dbc38b101f52280a3e901a3c4febcad6fde9bfe7a870dbd0eb7a8b18ae48"
+      }
+    },
+    {
+      "id": "babidi-074-orange-critical-hit",
+      "display": {
+        "size": 1017114,
+        "sha256": "1a0d3ad81b8a30c763db7162b987857b0b9acb57024f95e7cff807998b988586"
+      },
+      "download": {
+        "size": 3360720,
+        "sha256": "ebfcf8818e3400c72497fb3c29bdda03d382f18878d9edbce28a635f0d6a0f76"
+      }
+    },
+    {
+      "id": "babidi-075-orange-high-block",
+      "display": {
+        "size": 1422674,
+        "sha256": "54bf023b5c4ba09fb6749d018d2f084d394688d58007f5dbf3a95f5f21f9db6b"
+      },
+      "download": {
+        "size": 5337844,
+        "sha256": "7ec0cae317abc2e24bb6df3adf19dc7d34308810e5a3612fa27991739ce4d30f"
+      }
+    },
+    {
+      "id": "babidi-076-orange-body-kick",
+      "display": {
+        "size": 1085482,
+        "sha256": "e64457fb8510e42bdcb8c3ecc7eed99afc7f87eb5b5e932630f23eae772a7ca2"
+      },
+      "download": {
+        "size": 3613658,
+        "sha256": "7d4219fea184eb19074ffec1681a49872d4415c1562c80ee55e8096c7d872359"
+      }
+    },
+    {
+      "id": "babidi-077-orange-surprise-reaction",
+      "display": {
+        "size": 1099944,
+        "sha256": "9cdb1402f7f283cdd9e2016c8d8085f1eff1bc180f272a652d659d6061869b79"
+      },
+      "download": {
+        "size": 3662488,
+        "sha256": "eef4ea50817e40cf93582d3ce02d1e43de9b3cbdfe9ba93e9574026acbafae32"
+      }
+    },
+    {
+      "id": "babidi-078-orange-temple-strike",
+      "display": {
+        "size": 1155482,
+        "sha256": "324ac294e8c8e735b2faf5de76c1d4ac7e2811c673ec465a00e153466ded5f6d"
+      },
+      "download": {
+        "size": 3929586,
+        "sha256": "7aa99fa83b32d0dc0df10d062855a833e79c7d704b21939ca1d1962523bc0eba"
+      }
+    },
+    {
+      "id": "babidi-079-paper-rock-scissors",
+      "display": {
+        "size": 865154,
+        "sha256": "2ad4dfd8f479223d9e3cad1b4acee636e8aa4b3c1a4ef19580e32d92066df272"
+      },
+      "download": {
+        "size": 2832298,
+        "sha256": "5c0eaf01557aa533b569cf6e31530580a82786a0e78a2b1941578b02ce36b1b8"
+      }
+    },
+    {
+      "id": "babidi-080-red-energy-outburst",
+      "display": {
+        "size": 1078002,
+        "sha256": "c0a89afd4dae96c0f7bf00bb53fd691652fb584269488b013ff8316b5e35be69"
+      },
+      "download": {
+        "size": 3905950,
+        "sha256": "708584432a7e2d1dcabecb0a2413d098c4bb761d8191d430d99eacd40814db18"
+      }
+    },
+    {
+      "id": "babidi-081-majin-dabura-king-of-fighting",
+      "display": {
+        "size": 1048720,
+        "sha256": "f8b744321f185ff6def83b8e1c4e106adf90a01aeff14652385e267920d8f331"
+      },
+      "download": {
+        "size": 3795316,
+        "sha256": "d72fea203507337c1ba2ce842e700cbeb1eaeeab536e36689d7d26bc5f4da583"
+      }
+    },
+    {
+      "id": "babidi-082-red-air-kick",
+      "display": {
+        "size": 1134442,
+        "sha256": "0f8e555709ccd2fac31a95ce2a80247df7fd7482cd1477a1a01525fe9c4f85ba"
+      },
+      "download": {
+        "size": 3899844,
+        "sha256": "7ea89616607c92e414e591a16c8587dc37bb5fd6a9f901d0fe821da340068985"
+      }
+    },
+    {
+      "id": "babidi-083-red-physical-drill",
+      "display": {
+        "size": 1105746,
+        "sha256": "9f275cd4c98556431862060d08890a33cf4c6e59a0cf89745540e7c4db80a9a8"
+      },
+      "download": {
+        "size": 3858062,
+        "sha256": "4d58b99890ffbcc6abcb2cf0b32a18d1b9cd912adbd894fc998d29169394a7ba"
+      }
+    },
+    {
+      "id": "babidi-084-splash-damage-drill",
+      "display": {
+        "size": 1246444,
+        "sha256": "1afa669523391e00aeaab7df557d09dca23da9aac1ee8de526f65f3ec961c2e9"
+      },
+      "download": {
+        "size": 4785776,
+        "sha256": "365380952154808b21567dc8d45fdaefe85fc34e1d77bab9a846f3f4d22e9365"
+      }
+    },
+    {
+      "id": "babidi-085-surprising-strength-drill",
+      "display": {
+        "size": 1000090,
+        "sha256": "2803e160de59faab9bb1eda53b1e5c3bee5870d3d43229304dfb61de46945bd5"
+      },
+      "download": {
+        "size": 3447916,
+        "sha256": "40c2a9e65f0d27aa9238c13538a781696ab43731dc8b607504739aedf15f3799"
+      }
+    },
+    {
+      "id": "babidi-086-red-tilted-punch",
+      "display": {
+        "size": 1279460,
+        "sha256": "c2892f38289b19355e25cc5ca29eb98bc89119979ac0bb92fd1d1f04d2392f8c"
+      },
+      "download": {
+        "size": 4837212,
+        "sha256": "cd663c38f74ab2115a4b7479cd5cec785de70632abf7869a545af853e6a70a46"
+      }
+    },
+    {
+      "id": "babidi-087-saiyan-chin-kick",
+      "display": {
+        "size": 1009542,
+        "sha256": "c9b74ebd4a35451a7f643f401d3a4b28a9d301785ac654ecabd7ac6bf47a3919"
+      },
+      "download": {
+        "size": 3336648,
+        "sha256": "19ac64d41f2b2d317262538aed099e2a534e4b083281855d9bd096d3f140e5ba"
+      }
+    },
+    {
+      "id": "babidi-088-saiyan-movement",
+      "display": {
+        "size": 1135762,
+        "sha256": "c96870285eecb4fdef1f99e28da7bb8d34772630d1fe0fda85afa71a2bf46f71"
+      },
+      "download": {
+        "size": 4228286,
+        "sha256": "1a27d1d6dc62d732f226dcb3dcea497f7dee5d7629e83e309ea26b1e86984183"
+      }
+    },
+    {
+      "id": "babidi-089-saiyan-aura-blast",
+      "display": {
+        "size": 1152652,
+        "sha256": "1cff1f56fd55ea696b27f0e2ffb80d0317b3daa8eb2c2663cbc5ecae57056421"
+      },
+      "download": {
+        "size": 4145258,
+        "sha256": "87f6e5f8afa93997296965965fa47ce8bea9c926a89184a97ed463162bef407f"
+      }
+    },
+    {
+      "id": "babidi-090-saiyan-suspended-blast",
+      "display": {
+        "size": 1078392,
+        "sha256": "e8ca1936de3e9f8bc10c281bfea3d17ba46b17a6be427a8b56fbf6db4ac3aeec"
+      },
+      "download": {
+        "size": 3723854,
+        "sha256": "9027f98ba95beb3e0a2c1b0ab869b3cb0ba24f2bb500ed32e27297064ba6d58a"
+      }
+    },
+    {
+      "id": "babidi-091-majin-vegetas-rage",
+      "display": {
+        "size": 1172986,
+        "sha256": "f3f27666a7dfbe9442673032ac7d6ba606dbbf8cdf66787c3766ebb32016ab17"
+      },
+      "download": {
+        "size": 4099574,
+        "sha256": "cc511985c2a37d2b59e6c6e58bf115587f24592c84f1ff8e2d05ecab73f3e8fb"
+      }
+    },
+    {
+      "id": "babidi-092-videl-tournament-ready",
+      "display": {
+        "size": 950818,
+        "sha256": "dcf54e6fd266f8e511148f42941e280383d103a6e5e1291296ed6a2b5333523b"
+      },
+      "download": {
+        "size": 3185902,
+        "sha256": "fd81c9af255cbdc04763b2f010cfd7c8868625b37982e5ed68faa9c0d4c03898"
+      }
+    },
+    {
+      "id": "babidi-093-android-18-the-mom",
+      "display": {
+        "size": 943432,
+        "sha256": "09bac08c756d608dc6f12f07661cda731c07b36f16f5c2d3d72afea346f66858"
+      },
+      "download": {
+        "size": 3227852,
+        "sha256": "3aeb22e0e210f0e0e72f78085b90418fefc39c2bd46a310d5b48737f6fc59593"
+      }
+    },
+    {
+      "id": "babidi-094-majin-babidis-power-extension",
+      "display": {
+        "size": 926644,
+        "sha256": "12674a310ee78f304309f04d81853ec06752a5c62846880ebbe779ba6b0ba526"
+      },
+      "download": {
+        "size": 2943110,
+        "sha256": "de59033e79cd6e007f45cacd011c11e8ef55f95f84e4f7addc8a156819b29e30"
+      }
+    },
+    {
+      "id": "babidi-095-black-pivot-kick",
+      "display": {
+        "size": 1303794,
+        "sha256": "61c9b334c2b4b0b16aede5c291e66c5cac321ce9067122e373a7cfa53f44a63f"
+      },
+      "download": {
+        "size": 4804248,
+        "sha256": "2a8e2ebe0a90d9a8ac316915c6c73069f6c9d97425ed4e7737eada82b10799be"
+      }
+    },
+    {
+      "id": "babidi-096-blue-energy-dive",
+      "display": {
+        "size": 1092774,
+        "sha256": "920796068c34ae0067f50cb3e1e1cd058b7c8cb07c3e9b0869d777c9c6cc0685"
+      },
+      "download": {
+        "size": 3822906,
+        "sha256": "548681789dd61d8df6949e62cbdf66b6dfd3d0023c17f50d965211f023f60b7a"
+      }
+    },
+    {
+      "id": "babidi-097-daughters-joy",
+      "display": {
+        "size": 1059742,
+        "sha256": "a3334aed0fe88d3ca51469bb3a3cf871c47b183a03a1a60c79940d6450017b7c"
+      },
+      "download": {
+        "size": 3637322,
+        "sha256": "940ecd10b4adf8dfc5d807e5e9101e16e92f80d8de88029f899d44cdf75cbae8"
+      }
+    },
+    {
+      "id": "babidi-098-gohan-energized",
+      "display": {
+        "size": 1090666,
+        "sha256": "95c53e3038b5732b1cbbde752d4ec94490ba33bc27da3d91378736ead6486ad6"
+      },
+      "download": {
+        "size": 3880416,
+        "sha256": "e58e12bf1c36f52f9087d4e4c938311212f22925523134b928171396f7fe7a39"
+      }
+    },
+    {
+      "id": "babidi-099-goku-the-legendary",
+      "display": {
+        "size": 1018234,
+        "sha256": "3344094c1350b0688dbd9f1260ffc51fc020ee9f00299cc964054de10c60f682"
+      },
+      "download": {
+        "size": 3618308,
+        "sha256": "a066b7d83bfcfa152f2fc5e7641b30e78bc22f4c0db82c09f284af77ac407a2b"
+      }
+    },
+    {
+      "id": "babidi-100-hercules-close-save",
+      "display": {
+        "size": 1239614,
+        "sha256": "172b62735830f3fa751c16131c2568bc1c1f31d6cc792301215298c2a7be1e27"
+      },
+      "download": {
+        "size": 4517720,
+        "sha256": "0c0498b36c2929b725f055373ba5fee5cc68a3dff1b37b862d2db378b2ef9974"
+      }
+    },
+    {
+      "id": "babidi-101-heroic-force",
+      "display": {
+        "size": 1267960,
+        "sha256": "a26d9b1c491b101170ef3ddf0fb5031d02540ddad3a82c0432674a6639af95ad"
+      },
+      "download": {
+        "size": 4652494,
+        "sha256": "970bd29205620b2388d278f0e8e6408747591b91db4290324d314475b2e0356f"
+      }
+    },
+    {
+      "id": "babidi-102-initiative",
+      "display": {
+        "size": 1227200,
+        "sha256": "ee42d45dc26ac41d5fd6042d58a95fd2810c44776a876a5fed286fe59c5ae5b0"
+      },
+      "download": {
+        "size": 4529148,
+        "sha256": "3edfba2f46fb2134689169ed1928839faa7505fbb578916d9b8e19da7ac7bb4a"
+      }
+    },
+    {
+      "id": "babidi-103-m",
+      "display": {
+        "size": 868860,
+        "sha256": "276fb3abc7ffe470b457fcc5edbed966a4501f580791d6fa18c602d969536b22"
+      },
+      "download": {
+        "size": 2785618,
+        "sha256": "bc1ed50055e01ff5c93d293097f1852efda1524f5f5e53af7d0fc4f8181616e8"
+      }
+    },
+    {
+      "id": "babidi-104-majin-pui-pui-the-flashy",
+      "display": {
+        "size": 859662,
+        "sha256": "edea0c085e9fb470ebcb1dc744c6ad709cfbfa96588657bd98b1cca038e870d5"
+      },
+      "download": {
+        "size": 2840492,
+        "sha256": "51c44bc8032ce8087d633cb3b4fa117b3718f234de5ecc2fc9d31edfdc3a8ba0"
+      }
+    },
+    {
+      "id": "babidi-105-majin-yakon-the-absorber",
+      "display": {
+        "size": 1017508,
+        "sha256": "17a23b7275ec3a4ea90533d1469fed2f8878f2ba55d6b0e66b187a2294e5defb"
+      },
+      "download": {
+        "size": 3320640,
+        "sha256": "ff4d5755505bc69222de0e70d26271439b0dbf820799deec730e6d66310d46b7"
+      }
+    },
+    {
+      "id": "babidi-106-majin-babidi-the-evil-genius",
+      "display": {
+        "size": 984992,
+        "sha256": "0f76c21c60ef207bba24c5d088923d2a2aebf524676a70433386ee6c00577faf"
+      },
+      "download": {
+        "size": 3448312,
+        "sha256": "9211f6a0c601445b6fcf3f08cd11468628de804d874aea2ba2e43ad7d206cd8a"
+      }
+    },
+    {
+      "id": "babidi-107-orange-backstab",
+      "display": {
+        "size": 1267114,
+        "sha256": "cc8c3101baa550f55017a702edc94071c585953176966f5446fe1f089cb2ab37"
+      },
+      "download": {
+        "size": 4596538,
+        "sha256": "28271c030fd5ed58b186fb2a559d2bf6c0207322dad1a6b24d91b51b52cecf74"
+      }
+    },
+    {
+      "id": "babidi-108-red-face-slap",
+      "display": {
+        "size": 1213436,
+        "sha256": "1fb7a0c66c242ffc9cb86bd760a9ee0b332e47e557345b3dd2630522dc7de675"
+      },
+      "download": {
+        "size": 4519548,
+        "sha256": "b51ec42c5ed757df4ede9ba8c9ae72804661186e716ba601bc9f778624f0dc00"
+      }
+    },
+    {
+      "id": "babidi-109-majin-dabura-meditated",
+      "display": {
+        "size": 987816,
+        "sha256": "50b26369bdd80027c1fab805daf3864a2467bd66d7d63e582afe9ee74658b5dc"
+      },
+      "download": {
+        "size": 3405420,
+        "sha256": "1f2212ecad1b5ad079906bd9251f25149b727cefd9437a3043742844a665de89"
+      }
+    },
+    {
+      "id": "babidi-110-majin-quickness",
+      "display": {
+        "size": 1253342,
+        "sha256": "2c7a81868dddce04e4f1a1edff5b3fe9202e220a11f62871505f93493282961e"
+      },
+      "download": {
+        "size": 4741160,
+        "sha256": "01e8bc121ae2553aa28eef8f408ab9de4340ef4dec8da845e542cb6b3c6dad73"
+      }
+    },
+    {
+      "id": "babidi-111-blue-trapped-strike",
+      "display": {
+        "size": 1362360,
+        "sha256": "89eaf861934e6a47e1170c443697c778452b18d37fcfc602497ac7c00adcd0ba"
+      },
+      "download": {
+        "size": 5082396,
+        "sha256": "d653a839b831a7d69bb66f719a1f857696ef6845273d328cb91284c75ed30c4f"
+      }
+    },
+    {
+      "id": "babidi-112-heroic-sword-catch",
+      "display": {
+        "size": 1032584,
+        "sha256": "574e425d7f642697427a56d2958c666e2a5aabeb8849ef2642ab4232477b402c"
+      },
+      "download": {
+        "size": 3471470,
+        "sha256": "51f4a75767aaae586d585fb7e2f471d4d73b147b8e62a49209e55873f57fd624"
+      }
+    },
+    {
+      "id": "babidi-113-majin-vegeta-uncontrollable",
+      "display": {
+        "size": 1045134,
+        "sha256": "20568fc1eefa2efd77da699cb835aea3ed2e2a14dabd99c787f93f646399cc7d"
+      },
+      "download": {
+        "size": 3518096,
+        "sha256": "d876724cf5cf13dcc7bf27466a069430bac45ef0a2f5761ccab49358fd792697"
+      }
+    },
+    {
+      "id": "babidi-114-majin-vegeta-the-malicious",
+      "display": {
+        "size": 1092642,
+        "sha256": "b4ff4ce17989dc2673097e908d1981c3e16d445ef827ab31298d1aab75c19083"
+      },
+      "download": {
+        "size": 3849830,
+        "sha256": "4c27f3ae8b3e3fb2e76c0c0e033517f21edfbde9bc1de68f94c0f98b89c23573"
+      }
+    },
+    {
+      "id": "babidi-115-orange-rapid-attack",
+      "display": {
+        "size": 1370880,
+        "sha256": "40916c2a7c24c77657b72787bba7b966c0fa7d5cafc15680e3aa94e7b34fac0a"
+      },
+      "download": {
+        "size": 5090072,
+        "sha256": "86e1ee99e7f9d85207c11b56e53769e50902afb2a2532c6212b16fb7855fb1a2"
+      }
+    },
+    {
+      "id": "babidi-116-red-energy-rings",
+      "display": {
+        "size": 1099170,
+        "sha256": "f598f062df9a6829dbc2a4fb40feef189f748695d4e81f579ab23351318ca613"
+      },
+      "download": {
+        "size": 3778824,
+        "sha256": "0097ca29f24063080e3a2eb503074fd0c1090701e24448b3c21e9360ac5c0a44"
+      }
+    },
+    {
+      "id": "babidi-117-red-meditation-drill",
+      "display": {
+        "size": 864562,
+        "sha256": "34678b5c4ee82ee587faf33e610cf885e0bd6b8be0b7e9839a4f2492a64a1966"
+      },
+      "download": {
+        "size": 2805572,
+        "sha256": "d01c6828b2c045c65ab77a0bd46c42cc24440b13f9c1b69c601100f5581f010b"
+      }
+    },
+    {
+      "id": "babidi-118-red-sniping-shot",
+      "display": {
+        "size": 1240256,
+        "sha256": "f9ca86457842c47b1fde8bfd59c937aa49bc4a46b259011caddf57b6ba81c350"
+      },
+      "download": {
+        "size": 4518108,
+        "sha256": "a9346c530d6487c46fdd5b5ce0e15343382549585b73b64745eea794ecc90a7e"
+      }
+    },
+    {
+      "id": "babidi-119-risky-maneuver",
+      "display": {
+        "size": 1082352,
+        "sha256": "85b66a9cfc7de9917b120706d7aaf6802050af7d20df552c70b7a988f9ac5b8b"
+      },
+      "download": {
+        "size": 3770970,
+        "sha256": "61ae70149aa6db1ad580b9d8102a114c495dbd442170fb3f58161bda91fbf87f"
+      }
+    },
+    {
+      "id": "babidi-120-saiyan-headshot",
+      "display": {
+        "size": 1157902,
+        "sha256": "fc861641cc156bf2ceb1c0931217867a89184920752caa7edc20632bcb2a7094"
+      },
+      "download": {
+        "size": 4206428,
+        "sha256": "95c58ce3d45ba8988c579cb4e4338cc51394004faa83f95da6aa8a04e700ab0b"
+      }
+    },
+    {
+      "id": "babidi-121-supreme-kai-the-mentor",
+      "display": {
+        "size": 853460,
+        "sha256": "000aa3ffc5f5faddf73a0d567068a22b4a75a76a6b8c8f2366987a6ae453852e"
+      },
+      "download": {
+        "size": 2777636,
+        "sha256": "c61ee848601b47fce91b34afbe40abe24aeced74229ed709c3e6d785bb11b766"
+      }
+    },
+    {
+      "id": "babidi-122-majin-vegeta",
+      "display": {
+        "size": 974122,
+        "sha256": "67b907b32f1ad9e6a4b516f5b986366ba752cbbc88094eb38805c280c7d21889"
+      },
+      "download": {
+        "size": 3186386,
+        "sha256": "5970567a8e3859764b7d7666b0f21c92221cdbae4d002d2edd72a279534b5721"
+      }
+    },
+    {
+      "id": "babidi-123-majin-vegeta-the-malevolent",
+      "display": {
+        "size": 1115042,
+        "sha256": "9046dca10fa5ae578b263ccc4647d3056af7a7f8ea191e3240d6d9f0f21e0a65"
+      },
+      "download": {
+        "size": 3784228,
+        "sha256": "483d8798c9bbaa55df24000664069dd71be3c03aac4c21e6179fe2b055af080a"
+      }
+    },
+    {
+      "id": "babidi-p1-majin-babidi-s-magic",
+      "display": {
+        "size": 1202728,
+        "sha256": "c3ecd9900bbba6fbd8f3bbb38a66a461d8e281b931463c804efaf1ece6d5aecb"
+      },
+      "download": {
+        "size": 4503060,
+        "sha256": "9e546a1f78e544dafe1e8dcc44cbf5c64654bf7245250b9d2b11957b1413079a"
+      }
+    },
+    {
+      "id": "babidi-p2-power-through-might",
+      "display": {
+        "size": 1152898,
+        "sha256": "f1d94c509b344bc1dd12f77be2f52dc2b81155cbfc9793d194da291d1626551c"
+      },
+      "download": {
+        "size": 4262336,
+        "sha256": "45b1f44073f05c3c1cbee6a49d7fd4772026ef6e66763d3e5b160c76074c688f"
+      }
+    },
+    {
+      "id": "babidi-p3-goku-s-energy-clash",
+      "display": {
+        "size": 1030636,
+        "sha256": "0c54009162230f93cd90d10a894bea56f0ca94d348a0c8983625095794634d5a"
+      },
+      "download": {
+        "size": 3488688,
+        "sha256": "91c7510850029294f4d7f3d0faa4aafbe798c2e72d2dd3a1064d819333cdd0e6"
+      }
+    },
+    {
+      "id": "babidi-p4-goku-s-energy-explosion",
+      "display": {
+        "size": 1148628,
+        "sha256": "4e5a4f2869d686cdf36877bf800e3ff83fc290a6250c1b4a79cd90332107585b"
+      },
+      "download": {
+        "size": 4110140,
+        "sha256": "c7fe01c06c33def8964bb575d959ffd2f32a8bae7875dcf8ab4bcd36c5ee0cc3"
+      }
+    },
+    {
+      "id": "babidi-p5-jewel",
+      "display": {
+        "size": 959494,
+        "sha256": "5caf6fd27e1262955f28146739a2099c4116d0fd97a42e9db4b69e8a98aea2a8"
+      },
+      "download": {
+        "size": 3304518,
+        "sha256": "764790cc682c36e03133c59849eb3b68700f6ffcf7037dd6a8aa4dfea3b5a9d2"
+      }
+    },
+    {
+      "id": "babidi-p6-majin-strength-maneuver",
+      "display": {
+        "size": 1220722,
+        "sha256": "793c1b496a96ac716f0d23d615836beaf037c33c4eda63723bc0ca2a4283e242"
+      },
+      "download": {
+        "size": 4402176,
+        "sha256": "dc9d386de6f7aaef7a516f40c6ccc07f2c2d8efb1b64a349827152fb36a8dcad"
+      }
+    },
+    {
+      "id": "babidi-p7-master-roshi-s-makeshift-background",
+      "display": {
+        "size": 1206770,
+        "sha256": "bec52091892e0fb6d316bcf2d239f407d48efd6c5133d567b180bfc1eab81acc"
+      },
+      "download": {
+        "size": 4455522,
+        "sha256": "bf1ebeb4d544382177cce54f23f2f1ce3be8b7839f06f460937645d7fa4ca9f0"
+      }
+    },
+    {
+      "id": "babidi-p8-outer-space",
+      "display": {
+        "size": 1081440,
+        "sha256": "05edd0fe8dbffaa79fa760d0338d1fb90f244f877ef98ee18a26c7b3cd7d2843"
+      },
+      "download": {
+        "size": 3842416,
+        "sha256": "e752062cb992f17f7524068ad9eb23f0129b50995226c8b3e57e7b40eb788ac0"
+      }
+    },
+    {
+      "id": "babidi-p9-gohan-s-hidden-power",
+      "display": {
+        "size": 1060510,
+        "sha256": "d8dc04652334b1d50c1a286881101ab275be59cd50559f5b0632a2d431310da6"
+      },
+      "download": {
+        "size": 3704780,
+        "sha256": "c6fc804ef7d5fa7b4eac6d87c3fb5a242583aa401108be3d379f9dc232b385a8"
+      }
+    },
+    {
+      "id": "babidi-p10-total-defense-drill",
+      "display": {
+        "size": 895964,
+        "sha256": "d51c0c36b0781b6d18dde41b59c466a8980ce25d4d3dee1b247976480c3e0dd5"
+      },
+      "download": {
+        "size": 2934066,
+        "sha256": "6a87ca7d3ace50c70593a1844a3e5ede50ceed384b19f5da73736b23f40b0fda"
+      }
+    },
+    {
+      "id": "babidi-pre1-orange-headbutt",
+      "display": {
+        "size": 919150,
+        "sha256": "2fbb5a8b8e172c41f7ee33e21200b9e8b4bb8884d9cbf0db1cf2ecfacc585c5c"
+      },
+      "download": {
+        "size": 3166584,
+        "sha256": "c7f3300b717c677e798375c6c9b2314149e9f57318cf766a1cb2dc651dd881dc"
+      }
     }
   ]
 }
