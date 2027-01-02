@@ -1,5 +1,3 @@
-@import url('/arena-report-thread.css?v=20261231-forum-reports');
-
 #arena-details-dialog {
   --report-pad:clamp(14px,3vw,22px);
   width:min(720px,calc(100% - 24px));max-width:none;max-height:90vh;max-height:90dvh;

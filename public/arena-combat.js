@@ -1,6 +1,6 @@
-import { combatCardName, combatCardsIn, combatZones, defensePower } from './card-play.js?v=20261230-arena-reports';
+import { combatCardName, combatCardsIn, combatZones, defensePower } from './card-play.js?v=20270101-crd';
 
-import { damageLabel } from './attack-damage.js?v=20261230-arena-reports';
+import { damageLabel } from './attack-damage.js?v=20261231-gohan-crd';
 
 const $ = id => document.getElementById(id);
 const zones = {hand:'Hand', mp:'Main Personality', mastery:'Mastery', noncombat:'Setup', drills:'Drill', allies:'Ally', combat:'In play'};

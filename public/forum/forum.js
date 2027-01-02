@@ -169,10 +169,41 @@
     if(menu&&event.key==='Escape'){event.preventDefault();menu.open=false;menu.querySelector('summary').focus();}
   });
   document.addEventListener('focusin',event=>closeMenus(event.target.closest(menuSelector)));
-  const editedNote=(post,kind)=>post.edited_at&&!post.edit_hidden&&!(kind==='topic'&&post.category_id===4)?`<p class="forum-edited-note">Edited <time datetime="${esc(post.edited_at)}">${esc(new Date(post.edited_at).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</time></p>`:'';
-  function roleBadge({member_group}) {
-    if(member_group!=='Administrator' && member_group!=='Moderator')return '';
-    return `<span class="forum-role-badge">${member_group}</span>`;
+  function editedNote(post,kind){
+    if(!post.edited_at||post.edit_hidden||(kind==='topic'&&post.category_id===4))return '';
+    const day=new Date(post.edited_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+    // Older posts only record a timestamp. The editor may have been a moderator.
+    const byline=post.edited_by?` by <bdi>${esc(post.edited_by)}</bdi>`:'';
+    return `<p class="forum-edited-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path d="M9.5 4.5H5a3.5 3.5 0 0 0-3.5 3.5v11A3.5 3.5 0 0 0 5 22.5h11a3.5 3.5 0 0 0 3.5-3.5v-4.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <path d="m16.5 3.7 3.8 3.8-8.6 8.6-4.1 1a.8.8 0 0 1-1-1l1-4.1Zm1.1-1.1L19 .9a2 2 0 0 1 2.8 0l1.3 1.3a2 2 0 0 1 0 2.8l-1.7 1.4Z"/>
+      </svg>
+      <span>Edited <time datetime="${esc(post.edited_at)}" title="${esc(date(post.edited_at))}">${day}</time>${byline}</span>
+    </p>`;
+  }
+  function postHeader(post,d,kind){
+    const name=`<a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a>`;
+    const avatar=author(post,{avatarOnly:true});
+    const actions=postActions(post,d,kind);
+    const role=post.member_group==='Administrator'?'admin':post.member_group==='Moderator'?'mod':'';
+    // The legacy News article has its own two-column layout.
+    if(newsPage){
+      return `<header class="forum-post-bar">${name}<div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${actions}</div></header><aside class="forum-post-author">${avatar}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${role?`<span class="forum-role-badge">${post.member_group}</span>`:''}</aside>`;
+    }
+    const badge=role?`<img class="forum-role-badge" src="/forum/staff-${role}.svg" alt="${post.member_group}">`:'';
+    const posted=new Date(post.created_at).toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+    return `<header class="forum-post-bar">
+      <div class="forum-post-author">
+        ${avatar}
+        <div class="forum-post-byline">
+          <div class="forum-post-name">${name}${badge}</div>
+          <time class="forum-post-date" datetime="${esc(post.created_at)}">${esc(posted)}</time>
+          ${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}
+        </div>
+      </div>
+      ${actions}
+    </header>`;
   }
   function manageTopic(post,d){
     if(!d.isAdmin&&!post.can_manage_topics)return '';
@@ -184,7 +215,7 @@
         ${status}<button class="forum-management-save">Save changes</button>
       </form></section>`;
   }
-  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}"><header class="forum-post-bar"><a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a><div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${kind==='reply'&&post.hidden?'<span class="issue-badge">Hidden</span>':''}${postActions(post,d,kind)}</div></header><aside class="forum-post-author">${author(post,{avatarOnly:true})}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${roleBadge(post)}</aside><div class="forum-post-main">${kind==='topic'?manageTopic(post,d):''}
+  const postHtml=(post,d,kind)=>`<article class="forum-post" id="${kind}-${post.id}">${postHeader(post,d,kind)}<div class="forum-post-main">${kind==='topic'?manageTopic(post,d):''}
     ${kind==='reply'?`<span class="solution-badge" ${d.topic.solution_id===post.id?'':'hidden'}>✓ Solution</span>`:''}
     <div class="forum-rich">${rich(post.body)}</div>${kind==='topic'?`<div data-release-link>${releaseLink(post)}</div>`:''}<div data-edited-note>${editedNote(post,kind)}</div>${socialFooter(post,d,kind)}</div></article>`;
   const postUrl=(kind,id,topicId)=>location.origin+'/forums/topic/'+topicId+(kind==='reply'?'?reply='+id:'');
@@ -219,23 +250,33 @@
   const myReaction=post=>post.reaction ?? (post.liked?'like':null);
   function reactionContent(post,d,kind){
     const selected=myReaction(post);
-    const badges=Object.keys(reactions).filter(key=>post.reactions?.includes(key)||selected===key);
+    const badges=Object.keys(reactions).filter(key=>post.reaction_counts
+      ?post.reaction_counts[key]>0:post.reactions?.includes(key)||selected===key);
     const count=post.like_count||badges.length;
-    const preview=(post.reactors||[]).map(person=>
-      `<button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">${esc(person.author)}</button>`
-    ).join(', ');
-    const summary=badges.map(key=>reactions[key][0]).join(', ');
-    const received=`
-      ${preview?`<span class="reaction-people">${preview}${count>post.reactors.length?' and others':''}</span>`:''}
-      ${summary?`<button type="button" class="reaction-summary" data-kind="${kind}" data-id="${post.id}" data-breakdown="${badges.length===1?badges[0]:''}" aria-haspopup="dialog"
-        aria-label="See who reacted to this (${count}): ${summary}" title="See who reacted to this">
-        <span class="reaction-pill"><span class="reaction-badges">${badges.map(reactionIcon).join('')}</span>${count}</span>
-      </button>`:''}`;
-    if(d.myMemberId&&d.myMemberId===post.member_id)return received;
+    const people=(post.reactors||[]).slice(0,3);
+    const extra=count-people.length;
+    const names=people.map((person,i)=>{
+      const separator=!i?'':i===people.length-1&&!extra?' and ':', ';
+      return separator+`<button type="button" data-reactor="${esc(person.member_id)}" aria-haspopup="dialog">${esc(person.author)}</button>`;
+    }).join('');
+    const target=`data-kind="${kind}" data-id="${post.id}" aria-haspopup="dialog"`;
+    const others=extra>0?` <span>and <button type="button" class="reaction-others" ${target} data-breakdown="">${extra} ${extra===1?'other':'others'}</button></span>`:'';
+    const preview=names?`<span class="reaction-people">${names}${others}</span>`:'';
+    function pill(keys,n){
+      const label=keys.map(key=>reactions[key][0]).join(', ');
+      return `<button type="button" class="reaction-summary" ${target} data-breakdown="${keys.length===1?keys[0]:''}"
+        aria-label="See who reacted to this (${n}): ${label}" title="See who reacted to this">
+        <span class="reaction-pill"><span class="reaction-badges">${keys.map(reactionIcon).join('')}</span>${n}</span>
+      </button>`;
+    }
+    // Cached topic responses from before per-type counts only have the total.
+    const totals=post.reaction_counts?badges.map(key=>pill([key],post.reaction_counts[key])).join('')
+      :badges.length?pill(badges,count):'';
+    const own=d.myMemberId&&d.myMemberId===post.member_id;
     const blocked=!d.authenticated?'Sign in to react':
       !d.canPost||post.hidden||d.topic.hidden?'Reactions unavailable':'';
     const label=blocked||(selected?'Change reaction ('+reactions[selected][0]+')':'React to this post');
-    return received+`
+    const picker=own?'':`
       <button type="button" class="reaction-trigger" data-react="${kind}" data-id="${post.id}" aria-label="${label}" title="${label}" aria-expanded="false" ${blocked?'disabled':''}>
         <svg class="reaction-ball" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
           <circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/>
@@ -243,6 +284,7 @@
         </svg>
         <svg width="7" height="4" viewBox="0 0 7 4" aria-hidden="true" fill="currentColor"><path d="M.6 0h5.8q1 0 .3.8L4 3.7q-.5.6-1 0L.3.8Q-.4 0 .6 0Z"/></svg>
       </button>`;
+    return preview+(totals||picker?`<span class="reaction-totals">${totals}${picker}</span>`:'');
   }
 
   const reactionControl=(post,d,kind)=>`<div class="post-reactions">${reactionContent(post,d,kind)}</div>`;
@@ -317,7 +359,7 @@
         const group=trigger.closest('.post-reactions');
         const focused=document.activeElement===trigger;
         group.innerHTML=reactionContent(post,d,kind);
-        if(choice)group.querySelector('.reaction-pill')?.classList.add('reaction-added');
+        if(choice)group.querySelector(`[data-breakdown="${choice}"] .reaction-pill`)?.classList.add('reaction-added');
         if(focused)group.querySelector('[data-react]').focus({preventScroll:true});
       }catch(error){
         if(trigger.isConnected){$('forum-error').textContent=error.message;$('forum-error').focus();}
@@ -353,7 +395,7 @@
         if(detail.hasAttribute('aria-busy'))return;
         detail.setAttribute('aria-busy','true');
         try{
-          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-details');
+          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-counts');
           if(!detail.isConnected||document.querySelector('dialog[open]'))return;
           if(detail.dataset.reactor)return showReactorProfile(detail.dataset.reactor,detail);
           showReactionList(detail,detail.dataset.kind,detail.dataset.id,reactions,reactionIcon);
@@ -442,7 +484,7 @@
     }
     form.querySelector('[data-cancel-edit]').onclick=closeEditor;
     bindPost(form,f=>({...f,hideEdit:f.hideEdit==='on',action:kind+'Edit',id:post.id}),async result=>{
-      Object.assign(post,Object.fromEntries(new FormData(form)),{edited_at:result.edited_at,edit_hidden:result.edit_hidden});
+      Object.assign(post,Object.fromEntries(new FormData(form)),{edited_at:result.edited_at,edited_by:result.edited_by,edit_hidden:result.edit_hidden});
       if(result.body!==undefined)post.body=result.body;
       if(result.title!==undefined)post.title=result.title;
       if(post.deck)post.deck_body_override=result.deck_body_override;
@@ -1139,10 +1181,12 @@
       if(!d.hasMore&&!form?.dataset.busy)readNext().catch(()=>{}); // Retry on the next visit.
     };
     more.onclick=async()=>{
+      const label=more.textContent;
+      more.innerHTML=`<span class="page-loader" role="status" aria-label="${newsPage?'Loading comments':'Loading replies'}"></span>`;
       try{await readNext();}
       catch(e){
         if(route===version){$('forum-error').textContent=e.message;$('forum-error').focus();}
-      }
+      }finally{more.textContent=label;}
     };
     bindPost(form,f=>({...f,body:quoting?.message(f.body)??f.body,action:'reply',id:t.id,
       ...(d.autoReply&&!$('reply-follow').checked?{followTopic:false}:{})}),async result=>{
@@ -1250,6 +1294,15 @@
     const busyRegion=newsHome && !view && newsHome.isConnected ? newsHome.querySelector('.latest-track') : root;
     root.removeAttribute('aria-busy');
     busyRegion.setAttribute('aria-busy','true');
+    // Preserve the current page until the new one is ready. Initial loads,
+    // messages and the member rank transition already have a loading area.
+    const changingPage=!newsPage&&current>1;
+    if(changingPage){
+      root.querySelector('#forum-transition')?.remove();
+      if(view!=='messages'&&!(view==='member'&&params.get('content')==='ranks')&&!root.querySelector('.page-loader')){
+        root.insertAdjacentHTML('afterbegin','<div id="forum-transition" class="page-loader" role="status" aria-label="Loading forum content"></div>');
+      }
+    }
     const applyLayout=()=>{
       forumPage?.classList.toggle('forum-topic-page',view==='topic');
       forumPage?.classList.toggle('forum-list-page',view==='list'||view==='followed'||view==='search');
@@ -1328,6 +1381,8 @@
       const requestParams=Object.fromEntries(params);
       let rankPanel,rankTransition;
       if(!newsPage && view==='member'){
+        if(!window.DragonMemberProfile)await import('./profile.js?v=20270101-reactions');
+        if(current!==version)return;
         delete requestParams.preview;
         delete requestParams.edit;
         // Old paged profile links pointed to the member's topics.
@@ -1402,7 +1457,12 @@
         root.innerHTML=back()+'<p><button id="retry-forum">Try again</button> '+reset+'</p>';
         $('retry-forum').onclick=load;
       }
-    }finally{if(current===version)busyRegion.removeAttribute('aria-busy');}
+    }finally{
+      if(current===version){
+        if(changingPage)root.querySelector('#forum-transition')?.remove();
+        busyRegion.removeAttribute('aria-busy');
+      }
+    }
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDiscussion?.();});
   window.addEventListener('pageshow',event=>{if(event.persisted)refreshDiscussion?.();});

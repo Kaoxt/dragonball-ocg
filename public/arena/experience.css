@@ -469,6 +469,9 @@ ol.results-log{list-style:none;margin:0;overflow:auto;overscroll-behavior:contai
 /* Reserve a separate strip below the art so even long GT ratings clear the face. */
 .shared-playmat .player-badge .character-avatar {width:74px;height:59px}
 .shared-playmat .player-badge .character-art {width:auto;height:calc(100% - 20px);left:50%;bottom:20px;transform:translateX(-50%)}
+/* Let the transparent padding on cutouts extend behind the tilted power strip. */
+.shared-playmat .player-badge .character-cutout .character-art {mask:none;overflow:visible}
+.shared-playmat .player-badge .character-cutout .player-avatar {transform:scale(1.2);transform-origin:center top}
 .shared-playmat .player-badge .character-avatar::before,
 .shared-playmat .player-badge .character-avatar::after {left:-3%;width:108%;bottom:13px}
 .character-power {
@@ -1010,9 +1013,19 @@ html[data-site-design=v2] #card-zoom .level-arrow:not([hidden]) {
   --paint:#0cc4a0;--deep:#009e8e;--light:#24d4ad;--spark:#bcfff3;
 }
 #arena-phase-notice[data-phase=Turn] {width:min(77%,760px,105dvh)}
+/* Keep the divider, but don't let fragments of the mat logo show through the ink. */
+html[data-site-variant=v3] #board:has(:is(#arena-phase-notice,#arena-combat-notice):not([hidden])) .player-field.opponent::after {
+  background-size:0 0,100% 100%;
+}
 /* Save the rotation for Draw so the wide turn title cannot hide it. */
 .mat-controls:has(#arena-phase-notice[data-phase=Turn]:not([hidden])) .phase-strip > span {animation-play-state:paused}
-.mat-controls:has(#arena-phase-notice[data-phase=Turn]:not([hidden])) .turn-status {opacity:0}
+.mat-controls:has(#arena-phase-notice[data-phase=Turn]:not([hidden])) :is(.turn-status,.turn-commands > [role=status]) {opacity:0}
+/* Keep a gap beside the 38% command column without moving an active button. */
+@container (max-width:920px) {
+  #turn-bar:has(.turn-commands button:nth-child(2)) ~ :is(#arena-phase-notice:not([data-phase=Turn]),#arena-combat-notice) {
+    left:41.5%;width:min(39%,75dvh);
+  }
+}
 @container (max-width:700px) {
   .mat-controls:has(:is(#arena-phase-notice,#arena-combat-notice):not([hidden])) :is(.turn-auto-status,.turn-commands > [role=status]) {opacity:0}
   /* Leave the middle clear for the title while the strip turns above it. */
@@ -1033,7 +1046,7 @@ html[data-site-design=v2] #card-zoom .level-arrow:not([hidden]) {
   position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible
 }
 #arena-phase-notice strong,#arena-combat-notice strong {
-  --stretch:1;--tracking:.125em;transform:scaleX(var(--stretch));
+  --stretch:1;--tracking:.125em;transform:scaleX(var(--stretch));z-index:1;
   font:italic 900 11.4cqw/1.04 'Arena Impact',var(--arena-headline);color:#040305;
   letter-spacing:var(--tracking);padding-left:var(--tracking);white-space:pre-line;
   text-transform:uppercase;text-shadow:.018em .035em #fff,.024em .04em .025em #fff;paint-order:stroke fill;-webkit-text-stroke:.018em white;
@@ -1042,10 +1055,12 @@ html[data-site-design=v2] #card-zoom .level-arrow:not([hidden]) {
   font-size:1.115em;
 }
 #arena-phase-notice[data-phase=Turn] strong {
-  --tracking:.027em;font-size:13.3cqw;line-height:1.21;
-  color:white;text-shadow:.012em .025em black,.033em .048em black,.051em .067em black;
+  --stretch:1.06;--tracking:.032em;translate:-.65cqw -.7cqw;
+  font:italic 900 14.8cqw/1.07 'M PLUS 1 Heading','Arena Impact',var(--arena-headline);
+  color:white;-webkit-text-stroke:.02em white;
+  text-shadow:.014em .025em black,.03em .05em black,.048em .073em black,.057em .083em black;
 }
-#arena-phase-notice[data-phase=Turn][data-side=opponent] strong {--stretch:.925}
+#arena-phase-notice[data-phase=Turn][data-side=opponent] strong {--stretch:.875}
 #arena-phase-notice[data-phase=Planning] strong,#arena-phase-notice[data-phase="Power Up"] strong {--stretch:.94}
 #arena-phase-notice[data-phase=Rejuvenation] strong {--stretch:.7;--tracking:.05em}
 #arena-combat-notice {--notice-duration:1350ms}
@@ -1070,15 +1085,15 @@ html[data-site-design=v2] #card-zoom .level-arrow:not([hidden]) {
     10%,83% {opacity:1}
   }
   @keyframes notice-paint {
-    from {clip-path:polygon(0 88%,0 88%,6% 100%,0 100%);transform:scale(.9)}
-    72% {transform:scale(1.03)}
-    to {clip-path:polygon(0 -5%,105% -5%,112% 105%,0 105%)}
+    from {transform:translate(-6%,5%) scale(.76) rotate(-4deg);opacity:0}
+    72% {transform:scale(1.03);opacity:1}
+    to {transform:none;opacity:1}
   }
   @keyframes notice-type {
-    from {transform:scale(.42,.92);letter-spacing:-.52em;opacity:0}
-    27% {transform:scale(.82,1.03);letter-spacing:-.45em;opacity:1}
-    76% {transform:scale(calc(var(--stretch) * 1.04),1.025);letter-spacing:calc(var(--tracking) + .012em)}
-    to {transform:scaleX(var(--stretch));letter-spacing:var(--tracking)}
+    from {transform:scale(calc(var(--stretch) * .78),.86);opacity:0}
+    27% {transform:scale(calc(var(--stretch) * .94),1.01);opacity:1}
+    76% {transform:scale(calc(var(--stretch) * 1.035),1.025)}
+    to {transform:scaleX(var(--stretch))}
   }
   @keyframes notice-sparks {
     0% {transform:scale(.36,.1);opacity:0}

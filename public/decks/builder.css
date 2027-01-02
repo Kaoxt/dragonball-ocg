@@ -262,3 +262,61 @@
   #builder-view #deck-panel .deck-section>summary {padding-right:136px}
   #deck-workspace #deck-panel #add-life {padding-inline:10px;font-size:14px}
 }
+
+/* The art is chosen per deck. Keep the full gallery out of card search. */
+#builder-view .deck-playmat {
+  display:grid;grid-template-columns:clamp(56px,18cqi,76px) 1fr auto;align-items:center;
+  gap:clamp(8px,2.5cqi,12px);margin-bottom:8px;padding-bottom:8px;border-bottom:var(--builder-line);
+}
+#playmat-preview,#playmat-options img {
+  display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;
+  border-radius:5px;box-shadow:0 2px 6px #0007;
+}
+#builder-view .deck-playmat strong,#playmat-dialog h2 {
+  display:block;font:700 18px/1.1 var(--builder-font);text-transform:uppercase;color:#fff;letter-spacing:.4px;
+}
+#playmat-name {display:block;margin-top:2px;font:400 13px/1.2 var(--font-ui);color:#c7cbd4}
+#deck-workspace #builder-view :is(#choose-playmat,#apply-playmat,#cancel-playmat) {
+  background:transparent;height:44px;padding-inline:20px;font-size:16px;
+}
+body.deck-builder #playmat-dialog {
+  box-sizing:border-box;width:min(736px,94vw);max-height:90dvh;overflow:auto;
+  padding:clamp(12px,2.5vw,18px);margin:auto;border:1px solid #434651;border-top:4px solid var(--builder-red);
+  background:repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 6px),#16181c;
+  color:#fff;box-shadow:0 16px 48px #000a;
+}
+#playmat-dialog::backdrop {background:#030406ce}
+#playmat-dialog h2 {font-size:22px;margin:0}
+#playmat-note {font:400 14px/1.4 var(--font-ui);color:#c7cbd4;margin:3px 0 12px}
+#playmat-dialog[open] {display:flex}
+#playmat-form {display:grid;width:100%;grid-template-rows:auto auto minmax(80px,1fr) auto}
+#playmat-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:auto;padding:7px;margin:-7px}
+#playmat-options label {
+  position:relative;display:grid;align-content:start;gap:5px;cursor:pointer;margin:0;padding:4px 4px 6px;
+  font:500 14px/1.2 var(--font-ui);text-align:center;text-wrap:balance;color:white;letter-spacing:0;text-transform:none;
+  border:1px solid #424651;border-radius:6px;background:#23252b;
+}
+#playmat-options input {position:absolute;opacity:0;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;cursor:pointer}
+#playmat-options label:hover {border-color:#afb3bd}
+#playmat-options label:has(:checked) {background:#555b64;border-color:#858b94}
+#playmat-options label:has(:checked)::after {
+  content:"✓";position:absolute;top:-6px;right:-6px;pointer-events:none;background:var(--builder-red);
+  border-radius:50%;height:20px;width:20px;font:bold 14px/20px sans-serif;box-shadow:0 1px 4px #0009;
+}
+#playmat-options label:has(:focus-visible) {outline:2px solid white;outline-offset:3px}
+#playmat-dialog .playmat-actions {display:flex;gap:4px;justify-content:flex-end;border-top:var(--builder-line);margin-top:12px;padding-top:10px}
+#deck-workspace #apply-playmat::before {background:var(--action-red-face);border-color:var(--action-red-border);box-shadow:var(--action-red-shadow)}
+@media(min-width:640px) {
+  #playmat-options {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:580px) {
+  #playmat-options {gap:8px}
+  #playmat-options label {font-size:clamp(12px,3vw,14px);padding:3px 3px 5px}
+  #playmat-dialog .playmat-actions button {flex:1}
+}
+@media(max-width:379px) {
+  #playmat-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:375px) {
+  #builder-view .deck-playmat strong {font-size:17px}
+}

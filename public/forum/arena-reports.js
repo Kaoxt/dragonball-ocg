@@ -109,6 +109,13 @@ export function openArenaReports({admin=false,ids=[],action='details',trigger,to
   const close=button('Close','close-report',()=>dialog.close());
   const status=node('p',null,'report-status'), body=node('div',null,'report-detail');
   status.setAttribute('role','status');
+  function loading(label){
+    const loader=node('span');
+    loader.className='page-loader';
+    loader.setAttribute('role','img');
+    loader.setAttribute('aria-label',label);
+    status.replaceChildren(loader);
+  }
   head.append(title,close);
   dialog.append(head,status,body);
   function cleanup(){
@@ -167,7 +174,8 @@ export function openArenaReports({admin=false,ids=[],action='details',trigger,to
     const view=show(admin?'Private reports':'My reports',list,more);
     async function load(){
       more.disabled=true;
-      status.textContent='Loading reports…';
+      more.hidden=!list.childElementCount;
+      loading('Loading reports');
       try{
         const {reports,nextBefore}=await request(before?{before}:null);
         if(screen!==view||!dialog.open)return;
@@ -189,6 +197,7 @@ export function openArenaReports({admin=false,ids=[],action='details',trigger,to
       }catch(error){
         if(screen!==view||!dialog.open)return;
         status.textContent=error.message;
+        more.hidden=false;
         more.textContent='Try again';
       }finally{more.disabled=false;}
     }
@@ -198,7 +207,7 @@ export function openArenaReports({admin=false,ids=[],action='details',trigger,to
     const view=show('Arena report #'+id);
     const active=()=>dialog.open&&screen===view;
     if(ids.length>1||!topicId)body.append(button('All reports','back-to-reports',ids.length>1?choose:historyList));
-    status.textContent='Loading report…';
+    loading('Loading report');
     try{
       const pending=request({id}).then(data=>{
         if(!active()||!data.report)throw Error('Report unavailable.');

@@ -16,24 +16,27 @@ function reactionTarget(db,kind,post) {
   return target;
 }
 
-// Rank only reactions for the requested posts, then load at most two public
-// display names per post. Replies share the same query as the topic.
+// Count every public reaction, but look up only the newest three names per post.
+// The topic and the visible replies share one query.
+const badgeCounts=choices.map(key=>`COUNT(*) FILTER (WHERE reaction='${key}') AS n_${key}`).join(',');
 function reactionSummaries(db,viewer,condition,values) {
   return db.prepare(`WITH ranked AS (
       SELECT l.kind,l.post_id,l.member_id,l.reaction,m.author,m.user_id,
         ROW_NUMBER() OVER (PARTITION BY l.kind,l.post_id ORDER BY ${newest}) AS position
       ${publicReactions} WHERE ${condition}
     )
-    SELECT kind,post_id,COUNT(*) AS like_count,GROUP_CONCAT(DISTINCT reaction) AS badges,
+    SELECT kind,post_id,COUNT(*) AS like_count,${badgeCounts},
       MAX(CASE WHEN member_id=? THEN reaction END) AS reaction,
       json_group_array(json_object('member_id',member_id,'author',COALESCE(NULLIF(p.display_name,''),author))
-        ORDER BY position) FILTER (WHERE position<=2) AS reactors
-    FROM ranked r LEFT JOIN account_preferences p ON position<=2 AND p.user_id=r.user_id
+        ORDER BY position) FILTER (WHERE position<=3) AS reactors
+    FROM ranked r LEFT JOIN account_preferences p ON position<=3 AND p.user_id=r.user_id
     GROUP BY kind,post_id`).bind(...values,viewer?.id || '').all().results;
 }
 
 function summary(row) {
-  return {reaction:row?.reaction ?? null, reactions:row?.badges?.split(',') || [],
+  const reactions=choices.filter(key=>row?.['n_'+key]>0);
+  return {reaction:row?.reaction ?? null, reactions,
+    reaction_counts:Object.fromEntries(reactions.map(key=>[key,row['n_'+key]])),
     reactors:row ? JSON.parse(row.reactors) : [],liked:!!row?.reaction,like_count:row?.like_count || 0};
 }
 

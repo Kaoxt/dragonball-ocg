@@ -222,7 +222,7 @@ export function setupLobbyChat(targetId) {
     const follow = sent || following();
     const {canPost,signedIn,online:count} = data;
     lobby.classList.add('connected');
-    online.textContent = count + ' online across the site';
+    online.textContent = count + ' online';
     renderMembers(data);
     form.hidden = !canPost;
     login.hidden = signedIn;

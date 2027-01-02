@@ -62,10 +62,11 @@
     // Only the fresh public page may supply names, avatars and dates. The
     // aggregate number also includes people who chose to follow privately.
     async function load(page){
-      list.textContent='Loading followers…';
+      list.innerHTML='<div class="page-loader" role="status" aria-label="Loading followers"></div>';
       try{
         const result=await window.DragonForum.api({view:'followers',scope:category?'category':'topic',id,page});
-        if(!dialog.open||!button.isConnected)return;
+        if(!dialog.open)return;
+        if(!button.isConnected)return dialog.close();
         page=result.page||page;
         const rows=result.publicFollowers.map(member=>
           `<li><a href="/forums/#member/${encodeURIComponent(member.memberId)}" aria-label="${esc(member.author)}">

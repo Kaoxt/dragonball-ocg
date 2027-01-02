@@ -258,7 +258,7 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
     }});
   });
   dropdown('Emoji',async()=>{
-    panel.textContent='Loading…';
+    panel.innerHTML='<div class="page-loader" role="status" aria-label="Loading emoji"></div>';
     try {
       const {symbolPicker}=await import('./editor-symbols.js?v=20261231-shared-editor');
       if (!active || !panel.classList.contains('pm-emoji-panel')) return;

@@ -69,7 +69,15 @@
   // Catch failures that preceded this script without waiting for slow images.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recoverAssets, {once:true});
   else recoverAssets();
-  window.addEventListener('load', recoverAssets, {once:true});
+  window.addEventListener('load', () => {
+    recoverAssets();
+    // Only a failed forum bootstrap leaves the loader next to the public post.
+    const intro = document.querySelector?.('#forum-content > [data-forum-loading] + [data-topic-intro]');
+    if (intro) {
+      intro.previousElementSibling.remove();
+      intro.parentElement.removeAttribute('aria-busy');
+    }
+  }, {once:true});
   window.addEventListener('pageshow', recoverAssets);
   // A stalled stylesheet can also hold up DOMContentLoaded. Bound these scans
   // and the per-asset retry count so a persistent outage cannot loop forever.

@@ -83,10 +83,7 @@ export async function showReactorProfile(id,trigger){
     content.innerHTML='<div class="page-loader" role="status" aria-label="Loading member preview"></div>';
     try{
       // Only the full profile records visits. This preview is read-only.
-      const [data]=await Promise.all([
-        window.DragonForum.api({view:'member',id,content:'recent'}),
-        new Promise(resolve=>setTimeout(resolve,160))
-      ]);
+      const data=await window.DragonForum.api({view:'member',id,content:'recent'});
       if(!dialog.open)return;
       content.innerHTML=preview(data);
       const image=content.querySelector('.reactor-cover img');

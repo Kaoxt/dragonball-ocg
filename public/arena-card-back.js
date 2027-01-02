@@ -1,6 +1,6 @@
 // The reverse is a viewer preference, independent of the concealed card or deck.
 const standard = '/assets/dragon-ball-online-card-back.webp?v=burnt-red-1';
-const original = '/assets/score-dbz-shenron-r01.webp';
+const original = '/assets/score-dbz-shenron-r02.webp';
 
 export function arenaCardBack(view = globalThis.document?.documentElement?.dataset?.cardView) {
   return view === 'classic' ? original : standard;

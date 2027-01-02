@@ -16,8 +16,9 @@ import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, 
 import {deckAvatars} from './avatars.js?v=20261228-avatars';
 import {portrait,portraitCover} from './presentation.js?v=20270101-deck-ball';
 import {validateFormat} from '../arena-formats.js?v=20270101-crd';
-import {parseDeck} from '../game.js?v=20261231-gohan-crd';
-import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20270101-crd';
+import {parseDeck} from '../game.js?v=20270101-playmats';
+import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata, deckPlaymat} from './store.js?v=20270101-playmats';
+import {PLAYMATS} from '../arena-playmats.js';
 import {backerOptions, moveToBacker} from './backer-options.js?v=20261231-folders';
 const catalogById = new Map(catalog.map(card => [card.id, card]));
 const $ = id => document.getElementById(id);
@@ -106,6 +107,7 @@ function library(focusDeckId){
 }
 function closeMenus(){for(const id of ['share-menu','tools-menu'])$(id).open=false;}
 function showView(view,updateURL=true){
+ if($('playmat-dialog').open)$('playmat-dialog').close();
  if(view==='builder'&&!data.decks.some(d=>d.id===deck.id)){
   showView('library',false);
   history.replaceState(null,'',folders.url);
@@ -398,7 +400,27 @@ function renderBacker(){
  }
  $('gt-backer-note').textContent=deck.backer?'This Backer uses no Life or Sensei Deck slot. Extra copies count normally.':options.length?'Choose one Backer for all GT Hi-Tech levels. It uses no Life or Sensei Deck slot.':'No Backers match this Main Personality and Tokui-Waza.';
 }
+function renderPlaymat(){
+ const mat=deckPlaymat(deck);
+ $('playmat-preview').src=mat.src;
+ $('playmat-name').textContent=mat.name;
+ $('choose-playmat').setAttribute('aria-label','Change Arena playmat, '+mat.name);
+}
+function openPlaymats(){
+ closeMenus();
+ const selected=deckPlaymat(deck);
+ $('playmat-options').replaceChildren(...PLAYMATS.map(mat=>{
+  const choice=node('label'),radio=node('input'),image=node('img');
+  radio.type='radio';radio.name='playmat';radio.value=mat.id;radio.checked=mat.id===selected.id;
+  image.src=mat.src;image.alt='';
+  choice.append(radio,image,node('span',mat.name));
+  return choice;
+ }));
+ $('playmat-dialog').showModal();
+ $('playmat-options').querySelector(':checked').focus();
+}
 function renderDeck(){
+ renderPlaymat();
  $('builder-format').textContent=deckFormatLabel(deck);
  const {choices,selected}=deckAvatars(deck);
  const action=choices.length===1?'View avatar':'Change avatar';
@@ -529,6 +551,16 @@ if(new URLSearchParams(location.search).get('import')==='1'){
 }
 $('save-deck').onclick=()=>{save(false);clearTimeout(syncTimer);syncDecks();};
 $('choose-cover').onclick=openCover;
+$('choose-playmat').onclick=openPlaymats;
+$('cancel-playmat').onclick=()=>$('playmat-dialog').close();
+$('playmat-form').onsubmit=()=>{
+ const selected=$('playmat-form').elements.playmat.value;
+ if(selected===deckPlaymat(deck).id)return;
+ if(selected==='classic')delete deck.playmat;
+ else deck.playmat=selected;
+ renderPlaymat();
+ save();
+};
 $('close-cover').onclick=()=>$('cover-dialog').close();
 $('close-tile-actions').onclick=()=>$('tile-actions-dialog').close();
 for(const action of ['edit','cover','move','share','qr','duplicate','delete'])$('tile-'+action).onclick=()=>{

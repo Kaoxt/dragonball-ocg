@@ -1,8 +1,8 @@
 import {tendencies} from './arena-computer-memory.js?v=20261231-table';
-import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20261230-arena-reports';
-import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261230-arena-reports';
-import {attackTable, sameDragonBall} from './attack-damage.js?v=20261230-arena-reports';
-import {attackStageCost, cannotWinByAnger, personalityPur} from './table-powers.js?v=20261230-arena-reports';
+import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20270101-crd';
+import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261231-gohan-crd';
+import {attackTable, sameDragonBall} from './attack-damage.js?v=20261231-gohan-crd';
+import {attackStageCost, cannotWinByAnger, personalityPur} from './table-powers.js?v=20270101-cell-prepare';
 
 export const count = pile => pile.count ?? pile.length;
 export const mp = player => player.personalities[player.level-1];
