@@ -24,22 +24,24 @@ import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=202612
 import { catalog } from './cards/catalog.js';
 import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-accessories';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-accessories';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-attack-table';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20270102-accessories';
 import {setupMatchChat} from './arena-match-chat.js?v=20270102-accessories';
+import {setupArenaAttackTable} from './arena-attack-table.js';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-accessories';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-attack-table';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
 import { handCardType } from './arena-hand-types.js?v=20270101-clean-hand';
 const $ = id => document.getElementById(id);
 const cardImage = card => cardViewImage(gameCardImage(card));
+const syncAttackTable = setupArenaAttackTable();
 const battleLog = setupBattleLog(catalog, cardImage);
 const matchChat = setupMatchChat(catalog, () => room, toast);
 const matchup = setupMatchup(cardImage);
@@ -230,7 +232,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20270102-north-kai').catch(() => null);
+  const ready = import('./arena-computer.js?v=20270102-attack-table').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -710,6 +712,7 @@ function render(openingShuffle = null) {
   if (!practiceGame) matchChat.render(game, seat, !!pendingLobbyLoad, formats[game.format]?.name);
   if (changeScreen) window.scrollTo(0, 0);
   // The host starts setup for both seats. Nothing on the mat runs before then.
+  syncAttackTable(game);
   if (waiting) return;
   turnConfirmation.sync(game, seat); senseiSetup.sync(); handAttackPicker.sync();
   const battle = captureBattleEffects(game, seat);

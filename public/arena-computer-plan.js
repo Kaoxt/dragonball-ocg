@@ -1,7 +1,7 @@
 import {tendencies} from './arena-computer-memory.js?v=20261231-table';
 import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20270101-crd';
-import {cardData, compileCard, namedForPersonality, playerCondition} from './card-rules.js?v=20261231-gohan-crd';
-import {attackTable, sameDragonBall} from './attack-damage.js?v=20261231-gohan-crd';
+import {cardData, compileCard, namedForPersonality, playerCondition} from './card-rules.js?v=20270102-attack-table';
+import {attackTable, physicalAttackTable, allyPowerRating, sameDragonBall} from './attack-damage.js?v=20270102-attack-table';
 import {attackStageCost, cannotWinByAnger, personalityPur, protectedDrills} from './table-powers.js?v=20270101-cell-prepare';
 
 export const count = pile => pile.count ?? pile.length;
@@ -15,6 +15,8 @@ export function assess(game, seat, memory) {
   const {physicalBias,physicalStops,energyStops}=tendencies(memory);
   const us = game.players[seat], them = game.players[1-seat];
   const actor = controller(us), defender = controller(them);
+  const table = game.physicalAttackTable ?? physicalAttackTable(game);
+  const defendingPower = defender === mp(them) ? them.power : allyPowerRating(defender);
   const stages = actor === mp(us) ? us.stages : actor.stages;
   const opposingStages = defender === mp(them) ? them.stages : defender.stages;
   const afterPowerUp = Math.min(mp(us).maxStages, us.stages + (personalityPur(game,seat,mp(us)) || 0) + (us.tokui ? 1 : 0));
@@ -138,7 +140,8 @@ export function assess(game, seat, memory) {
     const preview = game.attackPreviews?.[card.uid];
     const exact = preview?.startsWith('If unblocked');
     const text = exact ? preview : attack.damage || (attack.type==='energy'?'4 life cards':'AT stages');
-    const at = attackTable(us.power,them.power) ?? 1;
+    const performer = from === 'allies' ? card : actor;
+    const at = attackTable(performer === mp(us) ? us.power : allyPowerRating(performer), defendingPower, table, game.format) ?? 1;
     const amount = unit => {
       const match = text.match(new RegExp('(?:(?:P?AT)(?: *([+-]) *(\\d+))?|(\\d+)) '+unit,'i'));
       if (!match) return 0;

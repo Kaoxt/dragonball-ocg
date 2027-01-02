@@ -4,9 +4,13 @@ import assert from 'node:assert/strict';
 import {catalog} from '../public/cards/catalog.js';
 import {newGame,addPlayer,act,view} from '../public/game.js';
 import {computerActions} from '../public/arena-computer.js';
+import {assess} from '../public/arena-computer-plan.js';
 import {practiceDeck} from '../public/practice-deck.js';
 import {attackPower,defensePower} from '../public/card-play.js';
+import {compileCard} from '../public/card-rules.js';
+import {supportedConstant} from '../public/card-effects.js';
 import {attackTable,attackDamage,enduranceValue,printedRules} from '../public/attack-damage.js';
+import {activeAttackTable,powerBand,powerBands,tableDamage} from '../public/physical-attack-table.js';
 const lookup=id=>{const c=catalog.find(c=>c.id===id);assert.ok(c,id);return c;};
 const copy=id=>({...lookup(id),uid:crypto.randomUUID(),faceDown:false});
 function table(vegeta=false) {
@@ -32,6 +36,175 @@ test('Score AT uses rating bands, equal ratings, the I/A cap and Z special ratin
  assert.equal(attackTable(7300000,0),8);assert.equal(attackTable(7300000,1),8);
  assert.equal(attackTable(6000000,7300000),0);assert.equal(attackTable('Z',0),2);
  assert.equal(attackTable(null,1000),null);
+});
+test('Focused Z and legacy rooms use the Buu Saga bands, including for Table B in Expanded',()=>{
+ const rows=['353125233','424154662','321443136','126514536','513122526','563413414','454655126','235516641','154426626'];
+ assert.deepEqual(powerBands,[0,1,350000,1300000,2400000,3550000,4750000,6000000,7300000]);
+ for(const [a,min] of powerBands.entries()){
+  assert.equal(powerBand(min),a);
+  assert.equal(powerBand(min-1),a===0?null:a-1);
+  assert.equal(powerBand(min,'B','expanded'),a);
+  assert.equal(powerBand(min-1,'B','expanded'),a===0?null:a-1);
+  for(const [d,defender] of powerBands.entries()){
+   const b=Number(rows[a][d]);
+   assert.equal(tableDamage(a,d,'B'),b);
+   assert.equal(attackTable(min,defender,'B'),b);
+   assert.equal(attackTable(min,defender,'B','expanded'),b);
+   assert.equal(attackTable(min,defender,'A','z'),attackTable(min,defender));
+   assert.equal(attackTable(min,defender),Math.min(8,Math.max(0,a-d+1)));
+  }
+ }
+ assert.equal(powerBand('Z'),9);
+ for(const variant of ['A','B']){
+  assert.equal(attackTable('Z',0,variant),2);
+  assert.equal(attackTable(7300000,'Z',variant),2);
+  assert.equal(attackTable(null,'Z',variant),2);
+  for(const unknown of [null,undefined,NaN,Infinity,-1,'0']){
+   assert.equal(powerBand(unknown),null);
+   assert.equal(attackTable(unknown,0,variant),null);
+  }
+ }
+});
+test('Expanded CRD §11 and the Shadow Dragon GT scouter agree at every band boundary and intersection',()=>{
+ const minima=[0,1,1500000,3650000,5800000,8550000,11300000,14650000,18000000];
+ const damageByLead=[1,3,5,7,9,11,13,15,17];
+ for(const format of ['expanded','gt']){
+  for(const [a,min] of minima.entries()){
+   assert.equal(powerBand(min,'A',format),a);
+   assert.equal(powerBand(min-1,'A',format),a===0?null:a-1);
+   for(const [d,defender] of minima.entries()){
+    const expected=damageByLead[a-d]??0;
+    assert.equal(tableDamage(a,d,'A',format),expected);
+    assert.equal(attackTable(min,defender,'A',format),expected);
+   }
+  }
+  assert.equal(attackTable(6000000,2000000,'A',format),5);
+  assert.equal(attackTable(9000000,2000000,'A',format),7);
+  assert.equal(attackTable('Z',0,'A',format),2);
+  assert.equal(attackTable(18000000,'Z','A',format),2);
+  assert.equal(attackTable(null,1,'A',format),null);
+ }
+ // Even a stale Table B request cannot substitute the Buu ranges in GT.
+ assert.equal(attackTable(5800000,1500000,'B','gt'),5);
+});
+const buuHouse='majin-buu-073-majin-buu-s-house';
+test('the field switches the ratings, previews, CPU fallback and resolved damage together in every format',()=>{
+ for(const format of ['z','expanded','gt']){
+  const g=table(),[p,q]=g.players,gt=format==='gt';
+  g.format=format;g.turn=g.combatActor=0;
+  p.mastery=q.mastery=null;
+  // The same printed powers are G vs D in Buu, E vs C in Expanded and GT.
+  p.personalities[0]=copy(gt?'super-17-101-vegeta-combat-ready':'babidi-099-goku-the-legendary');
+  q.personalities[0]=copy(gt?'baby-254-baby':'android-115-android-17');
+  p.stages=gt?7:8;q.stages=gt?13:10;
+  const card=copy(gt?'baby-067-red-blindside':'saiyan-006-red-lunge-punch');
+  const bonus=gt?2:0,normal=format==='z'?4:5;
+  p.zones.hand=[card];q.zones.hand=[];
+  const check=(variant,base)=>{
+   const v=view(g,0);
+   assert.deepEqual(v.players.map(player=>player.power),[5800000,1500000]);
+   assert.equal(activeAttackTable(g),variant);
+   assert.equal(v.physicalAttackTable,variant);
+   assert.equal(v.handAttackOption.stages,base);
+   assert.equal(v.attackPreviews[card.uid],'If unblocked · '+(base+bonus)+' stages');
+   const plan=assess({...v,attackPreviews:{}},0);
+   assert.equal(plan.attackInfo(card,'hand',attackPower(card,'hand')).stageDamage,base+bonus);
+  };
+  const resolve=(game,base)=>{
+   const defender=game.players[1],before=defender.stages;
+   act(game,0,{type:'attack',from:'hand',uid:card.uid});
+   assert.equal(view(game,1).pendingAttack.damageEstimate.stages,base+bonus);
+   act(game,1,reply(game,'take'));
+   assert.equal(defender.stages,before-base-bonus);
+  };
+  check('A',normal);
+  q.zones.location=[copy(buuHouse)];
+  // A malformed GT room containing this Z-only card must stay on Table A.
+  check(gt?'A':'B',gt?normal:6);
+  resolve(structuredClone(g),gt?normal:6);
+  q.zones.location=[];
+  check('A',normal);
+  resolve(g,normal);
+ }
+});
+test('Majin Buu’s House is a shared constant that tracks play, replacement and undo',()=>{
+ const g=table(),[p,q]=g.players,house=copy(buuHouse),next=copy('android-008-gravity-chamber');
+ g.phase='Planning';g.turn=0;
+ p.zones.hand=[house];q.zones.hand=[next];
+ const program=compileCard(house);
+ assert.deepEqual(program.warnings,[]);
+ assert.equal(supportedConstant(program.constants[0].text),true);
+ const checkTable=expected=>{
+  assert.equal(activeAttackTable(g),expected);
+  for(const seat of [0,1])assert.equal(view(g,seat).physicalAttackTable,expected);
+ };
+ checkTable('A');
+ act(g,0,{type:'play',uid:house.uid});
+ assert.equal(g.pendingPower,undefined);
+ checkTable('B');
+ g.turn=1;g.turnNumber++;
+ act(g,1,{type:'play',uid:next.uid});
+ checkTable('A');
+ act(g,1,{type:'undo'});
+ checkTable('B');
+});
+test('face-down, blanked and suppressed fields leave the normal table active',()=>{
+ const g=table(),[p,q]=g.players,house=copy(buuHouse);
+ p.mastery=q.mastery=null;
+ p.zones.hand=[copy('saiyan-006-red-lunge-punch')];
+ q.zones.location=[house];
+ const checkTable=expected=>{
+  const v=view(g,0);
+  assert.equal(v.physicalAttackTable,expected);
+  assert.equal(v.handAttackOption.stages,expected==='B'?2:1);
+ };
+ house.faceDown=true;checkTable('A');
+ house.faceDown=false;house.blankTurn=g.turnNumber;checkTable('A');
+ g.turnNumber++;checkTable('B');
+ p.zones.drills=[{...copy('cell-games-111-caught-off-guard-drill'),namedCard:house.name}];
+ checkTable('A');
+ p.zones.drills=[];checkTable('B');
+ q.zones.location=[copy('fusion-109-majin-buus-new-house')];checkTable('A');
+});
+test('Table B applies before bonuses and overflow for both seats, without changing fixed attacks',()=>{
+ for(const seat of [0,1])for(const [id,stages,life] of [
+  ['saiyan-006-red-lunge-punch',5,0],
+  ['saiyan-007-red-reverse-punch',5,3],
+  ['cell-019-black-power-punch',4,0]
+ ]){
+  const g=table(),p=g.players[seat],q=g.players[1-seat],card=copy(id);
+  g.turn=g.combatActor=seat;
+  p.mastery=q.mastery=null;
+  p.stages=0; // A attacking B is 5 on Table B, 0 on Table A.
+  p.zones.hand=[card];q.zones.hand=[];
+  q.zones.location=[copy(buuHouse)];
+  const v=view(g,seat);
+  assert.equal(v.handAttackOption.stages,5);
+  assert.equal(v.attackPreviews[card.uid],'If unblocked · '+stages+' stages'+(life?' + '+life+' life cards':''));
+  const estimate=assess({...v,attackPreviews:{}},seat).attackInfo(card,'hand',attackPower(card,'hand'));
+  assert.deepEqual([estimate.stageDamage,estimate.life],[stages,life]);
+  act(g,seat,{type:'attack',from:'hand',uid:card.uid});
+  const preview=view(g,1-seat).pendingAttack.damageEstimate;
+  assert.deepEqual([preview.stages,preview.life],[stages,life]);
+  act(g,1-seat,reply(g,'take'));
+  assert.equal(q.stages,5-stages);
+  assert.equal(q.zones.deck.length,30-life);
+ }
+});
+test('Table B uses the controlling Ally’s printed power in the preview and computer estimate',()=>{
+ const g=table(),[p,q]=g.players,card=copy('saiyan-006-red-lunge-punch');
+ p.mastery=q.mastery=null;
+ p.stages=0;
+ p.zones.location=[copy(buuHouse)];
+ p.zones.hand=[card];
+ const ally={...copy('saiyan-171-raditz'),stages:3,maxStages:10};
+ p.zones.allies=[ally];
+ assert.equal(view(g,0).handAttackOption.stages,5);
+ act(g,0,{type:'usePower',key:'control',from:'allies',uid:ally.uid,previousUse:0});
+ const v=view(g,0);
+ assert.equal(v.handAttackOption.stages,2);
+ const plan=assess({...v,attackPreviews:{}},0);
+ assert.equal(plan.attackInfo(card,'hand',attackPower(card,'hand')).stageDamage,2);
 });
 test('GT Atari A1 Gohan deals 10 fixed stages after the discard and Gohan Named search',()=>{
  const id='gt-atari-a1-gohan-ascended-super-saiyan';

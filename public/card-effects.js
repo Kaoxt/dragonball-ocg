@@ -1508,6 +1508,7 @@ export function supportedConstant(text) {
     "Your opponent's non-damage card effects cannot discard or banish cards from your Life Deck",
     'Your personality powers do not discard cards from your Life Deck',
     'Physical attacks against you deal a maximum of 3 stages of damage',
+    'While this Battleground is in play, use Physical Attack Table B instead of the normal Physical Attack Table',
     'Damage from your attacks cannot be prevented by Endurance',
     'When your MP advances or loses a level, discard no Drills other than this Drill and Orange Focusing Drill',
     'Prevent 2 life cards of damage from each attack performed against you',

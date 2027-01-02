@@ -699,6 +699,10 @@ export function compileCard(card) {
       result.unique=true;
       if(d.id.endsWith('-brolys-evil-drill'))result.entry[0].defendingMP='broly';
       break;
+    case 'majin-buu-073-majin-buu-s-house':
+      result.immediate=[];
+      result.constants=sentences.map((text,index)=>({text,index}));
+      break;
     case 'cosmic-anthology-ca20-tree-of-might':
       result.immediate=[];
       result.constants=[{text:'All attacks deal +2 stages'}];

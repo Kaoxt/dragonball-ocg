@@ -40,10 +40,16 @@ function alignNotice() {
   if (notice.hidden) return;
   const mat = document.querySelector('.shared-playmat').getBoundingClientRect();
   const view = visibleViewport();
-  notice.style.visibility = mat.bottom <= view.top || !mat.width ? 'hidden' : '';
-  notice.style.setProperty('--notice-x', Math.max(mat.left, view.left) + 'px');
-  notice.style.setProperty('--notice-y', Math.max(mat.top, view.top) + 'px');
-  notice.style.setProperty('--mat-width', mat.width + 'px');
+  // Both tabs stay on the mat edge, independent of the activity animation.
+  const left = Math.max(mat.left, view.left) + 'px';
+  for (const tab of [notice, byId('open-attack-table')]) {
+    if (!tab) continue;
+    tab.style.visibility = mat.bottom <= view.top || !mat.width ? 'hidden' : '';
+    tab.style.setProperty('--notice-x', left);
+    tab.style.setProperty('--notice-y', Math.max(mat.top, view.top) + 'px');
+    tab.style.setProperty('--mat-width', mat.width + 'px');
+  }
+  byId('attack-table-drawer')?.style.setProperty('--notice-x', left);
 }
 function repositionNotice() {
   if (!noticeFrame && !byId('arena-effect-notice').hidden) noticeFrame = requestAnimationFrame(alignNotice);
