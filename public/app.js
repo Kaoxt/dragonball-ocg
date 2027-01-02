@@ -30,13 +30,13 @@ import { startPracticeLearning, observePractice, decisionMemory, sharePractice }
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20270102-accessories';
 import {setupMatchChat} from './arena-match-chat.js?v=20270102-accessories';
-import {setupArenaAttackTable} from './arena-attack-table.js?v=20270102-slide';
+import {setupArenaAttackTable} from './arena-attack-table.js?v=20270102-sensei';
 import { setupBattleLog } from './arena-battle-log.js?v=20270102-log-fit';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-attack-table';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-sensei';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
 import { handCardType } from './arena-hand-types.js?v=20270101-clean-hand';
 const $ = id => document.getElementById(id);

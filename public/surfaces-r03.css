@@ -503,7 +503,7 @@ html:root[data-site-variant=v3] body .ocg-hero {
       gap:8px;flex-wrap:wrap
     }
     & #attack-table-drawer {
-      outline:none;box-sizing:border-box;border-radius:0 12px 12px 0;
+      outline:none;box-sizing:border-box;border-radius:12px 0 0 12px;
       & .at-heading {background:var(--ocg-panel);border-color:var(--ocg-stroke)}
       & .at-heading::before {content:none}
       & .at-main {background:var(--ocg-inset)}

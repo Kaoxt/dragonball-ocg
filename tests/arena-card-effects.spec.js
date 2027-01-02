@@ -326,11 +326,13 @@ test('a public Drill slides onto both mats during Planning without a second phas
  try {
   await Promise.all(run.pages.map(pauseArenaClock));
   const docked=await Promise.all(run.pages.map(expectDockedTab));
+  for(const page of run.pages)await expect(page.locator('#arena-effect-notice')).toHaveCSS('background-color','rgb(255, 129, 0)');
   act(run.game,1,{type:'play',uid:drill.uid});run.broadcast();
   await Promise.all(run.pages.map(async(page,seat)=>{
    const activity=page.locator('#arena-effect-notice');
    await expect(activity).toBeVisible();
    await expect(activity).toHaveAttribute('data-side',seat===1?'self':'opponent');
+   await expect(activity).toHaveCSS('background-color',seat===1?'rgb(255, 129, 0)':'rgb(23, 199, 164)');
    await expect(activity.locator('#arena-effect-title')).toHaveText(drill.name);
    await expect(activity.locator('#arena-effect-detail')).toContainText('-1 life card');
    await expect(page.locator('#arena-phase-notice')).toBeHidden();
@@ -360,6 +362,7 @@ test('a public Drill slides onto both mats during Planning without a second phas
    await page.clock.fastForward(3900);
    await expectDockedTab(page);
    await expect(activity).toHaveAttribute('data-side',seat===1?'self':'opponent');
+   await expect(activity).toHaveCSS('background-color',seat===1?'rgb(255, 129, 0)':'rgb(23, 199, 164)');
   }));
   act(run.game,1,{type:'undo'});run.broadcast();
   for(const page of run.pages) await expectDockedTab(page);

@@ -40,16 +40,29 @@ function alignNotice() {
   if (notice.hidden) return;
   const mat = document.querySelector('.shared-playmat').getBoundingClientRect();
   const view = visibleViewport();
-  // Both tabs stay on the mat edge, independent of the activity animation.
-  const left = Math.max(mat.left, view.left) + 'px';
-  for (const tab of [notice, byId('open-attack-table')]) {
-    if (!tab) continue;
-    tab.style.visibility = mat.bottom <= view.top || !mat.width ? 'hidden' : '';
-    tab.style.setProperty('--notice-x', left);
-    tab.style.setProperty('--notice-y', Math.max(mat.top, view.top) + 'px');
-    tab.style.setProperty('--mat-width', mat.width + 'px');
-  }
-  byId('attack-table-drawer')?.style.setProperty('--notice-x', left);
+  const top = Math.max(mat.top, view.top);
+  const bottom = Math.min(mat.bottom, view.top + view.height);
+  const sensei = document.querySelector('#board .player-field:not(.opponent) .sensei-pile .pile-open')?.getBoundingClientRect();
+  const visibility = bottom <= top || !mat.width ? 'hidden' : '';
+  notice.style.visibility = visibility;
+  notice.style.setProperty('--notice-x', Math.max(mat.left, view.left) + 'px');
+  notice.style.setProperty('--notice-y', top + 'px');
+  notice.style.setProperty('--mat-width', mat.width + 'px');
+
+  // The local Sensei moves as either player adds or removes cards. Follow
+  // that slot, keeping the handle reachable when only part of the mat fits.
+  const tab = byId('open-attack-table');
+  if (!tab) return;
+  const drawer = byId('attack-table-drawer');
+  const right = document.documentElement.clientWidth - Math.min(mat.right, view.left + view.width);
+  tab.style.visibility = visibility;
+  tab.style.setProperty('--mat-width', mat.width + 'px');
+  tab.style.setProperty('--pat-right', right + 'px');
+  tab.style.setProperty('--pat-top', top + 'px');
+  tab.style.setProperty('--pat-end', bottom + 'px');
+  tab.style.setProperty('--pat-y', (sensei ? sensei.top + sensei.height / 2 : bottom) + 'px');
+  drawer.style.setProperty('--pat-right', right + 'px');
+  drawer.style.setProperty('--pat-bottom', (document.documentElement.clientHeight - bottom) + 'px');
 }
 function repositionNotice() {
   if (!noticeFrame && !byId('arena-effect-notice').hidden) noticeFrame = requestAnimationFrame(alignNotice);
@@ -59,13 +72,17 @@ for (const target of [globalThis, globalThis.visualViewport]) {
   target?.addEventListener?.('scroll', repositionNotice, {passive:true});
 }
 const matObserver = globalThis.ResizeObserver && new ResizeObserver(repositionNotice);
-function mountNotice(turn) {
+function mountNotice() {
   const notice = byId('arena-effect-notice');
   if (!notice.hidden) return;
-  notice.dataset.side = turn == null || turn === viewingSeat ? 'self' : 'opponent';
+  // Start orange for each viewer, then retain the most recent actor's color.
+  notice.dataset.side = 'self';
   notice.hidden = false;
   alignNotice();
   matObserver?.observe(document.querySelector('.shared-playmat'));
+  // A late-loading account menu can shift the whole mat without resizing it.
+  const header = document.querySelector('.site-header');
+  if (header) matObserver?.observe(header, {box:'border-box'});
   notice.showPopover?.();
 }
 // A delayed reveal also enters the top layer. Keep the activity strip over
@@ -364,9 +381,10 @@ export function captureTableEffect(game, seat, sound, cardImage, revealed) {
   if (viewingSeat !== seat || matchId !== game.matchId || lastVersion < 0 || game.version < lastVersion) {
     resetTableEffects(); viewingSeat = seat; matchId = game.matchId;
     lastVersion = noticeVersion = game.version;
-    mountNotice(game.turn);
+    mountNotice();
     return;
   }
+  if (matObserver) repositionNotice();
   const previous = lastVersion, fresh = event && event.version > previous;
   lastVersion = Math.max(lastVersion, game.version);
   if (document.hidden || game.status !== 'playing') { clearEffects(); return; }

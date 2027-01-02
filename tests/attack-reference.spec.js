@@ -61,7 +61,24 @@ test('Chapter 6 compares both tables with the same ratings, including Z',async (
   }
 });
 
-for (const width of [1440,390]) test(`Arena slide-out follows the field and keeps previews local at ${width}px`,async ({page},testInfo)=>{
+async function expectDockedTable(page) {
+  const open=page.locator('#open-attack-table');
+  await expect(open).toBeInViewport({ratio:.99});
+  await expect.poll(()=>open.evaluate(button=>{
+    const tab=button.getBoundingClientRect();
+    const mat=document.querySelector('.shared-playmat').getBoundingClientRect();
+    const sensei=document.querySelector('#board .player-field:not(.opponent) .sensei-pile .pile-open').getBoundingClientRect();
+    const middle=sensei.top+sensei.height/2;
+    const y=Math.max(0,mat.top,Math.min(middle-tab.height/2,Math.min(mat.bottom,innerHeight)-tab.height));
+    return {
+      overlap:Math.max(0,sensei.right-tab.left),
+      edgeError:Math.abs(tab.right-mat.right),
+      verticalError:Math.abs(tab.top-y),
+    };
+  })).toEqual({overlap:0,edgeError:expect.closeTo(0,0),verticalError:expect.closeTo(0,0)});
+}
+
+for (const width of [1440,800,390,320]) test(`Arena slide-out follows the field and keeps previews local at ${width}px`,async ({page},testInfo)=>{
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.setViewportSize({width,height:880});
@@ -87,22 +104,40 @@ for (const width of [1440,390]) test(`Arena slide-out follows the field and keep
   await expect(open.locator('b')).toHaveText('B');
   const notice=page.locator('#arena-effect-notice');
   await expect(notice).toBeVisible();
+  await expect(notice).toHaveCSS('background-color','rgb(255, 129, 0)');
+  await expectDockedTable(page);
   const tab=await open.boundingBox(), orange=await notice.boundingBox();
   expect(tab.height).toBeCloseTo(orange.height,1);
-  await expect(open).toHaveCSS('border-radius','0px 5px 5px 0px');
-  const count=await page.locator('.opponent [data-zone=removed] .pile-count-badge').boundingBox();
-  expect(tab.x+tab.width).toBeLessThanOrEqual(count.x);
+  await expect(open).toHaveCSS('border-radius','5px 0px 0px 5px');
+  await expect(open).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(open).toHaveCSS('background-image',/rgb\(226, 16, 59\)/);
   expect(tab.width).toBeCloseTo(orange.width*.105,1);
-  expect(tab.y).toBeCloseTo(orange.y+orange.height+6,1);
-  expect(tab.x).toBeCloseTo(orange.x+orange.width-tab.width,1);
-  await expect(open).toBeInViewport({ratio:.99});
   await page.screenshot({path:testInfo.outputPath('tabs.png')});
+  if(width===800) {
+    // Signing in can grow the header after the match has been restored.
+    const header=page.locator('.site-header');
+    await header.evaluate(el=>el.style.minHeight=el.offsetHeight+8+'px');
+    await expect.poll(async()=>(await open.boundingBox()).y).toBeCloseTo(tab.y+8,0);
+    await header.evaluate(el=>el.style.removeProperty('min-height'));
+    await expectDockedTable(page);
+    await page.setViewportSize({width,height:390});
+    await expectDockedTable(page);
+    await page.evaluate(()=>scrollTo(0,200));
+    await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+    await expectDockedTable(page);
+    await page.evaluate(()=>scrollTo(0,0));
+    await page.setViewportSize({width,height:880});
+    await expectDockedTable(page);
+  }
   await open.click();
   await expect(drawer).toBeVisible();
   await expect(drawer.locator('.at-match')).toContainText('Table B in play');
   await expect(drawer.locator('td.selected-damage')).toHaveText('5');
   await expect(drawer.locator('[data-table="B"]')).toHaveAttribute('aria-pressed','true');
   await page.evaluate(()=>document.fonts.ready);
+  const panel=await drawer.boundingBox(), mat=await page.locator('.shared-playmat').boundingBox();
+  expect(panel.x).toBeCloseTo(Math.max(0,mat.x+mat.width-panel.width),0);
+  expect(panel.y).toBeCloseTo(Math.max(0,Math.min(880,mat.y+mat.height)-panel.height),0);
   expect(await drawer.locator('[data-table="B"]').evaluate(b=>getComputedStyle(b,'::before').backgroundImage)).toContain('gradient');
   expect(await drawer.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await drawer.screenshot({path:testInfo.outputPath('arena-b.png')});
@@ -128,10 +163,11 @@ for (const width of [1440,390]) test(`Arena slide-out follows the field and keep
   });
   await page.reload();
   await expect(open.locator('b')).toHaveText('A');
+  await expectDockedTable(page);
   await open.click();
   await expect(drawer.locator('.selected-damage')).toHaveText('0');
   if (width>1000) {
-    await page.mouse.click(width-12,200);
+    await page.mouse.click(12,200);
     await expect(drawer).toBeHidden();
   }
   expect(errors).toEqual([]);
