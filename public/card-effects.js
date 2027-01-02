@@ -1,12 +1,12 @@
 import {randomInt} from './arena-shuffle.js?v=20261228-regional-deck';
 import {runEventEffect, returnTrainedCards} from './arena-event-effects.js?v=20261230-arena-reports';
 import {gtRules} from './arena-formats.js?v=20261231-expanded-rules';
-import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20261231-gohan-crd';
+import { arenaCatalog as catalog, cardData, cardRules, cardName, compileCard, defenseShieldRule, playerCondition, isMajinPersonality, farewellDrill } from './card-rules.js?v=20270102-trunks-pausing';
 import { attackPower, cardPlayPlan, handAttackRestriction } from './card-play.js?v=20270101-crd';
 import { endsCombat } from './decks/eligibility.js?v=20270101-crd';
 import { personalityMetadata, personalityCharacter } from './cards/personality-identity.js';
 import {dragonBallEffects, dragonBallKey} from './dragon-ball-effects.js';
-import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20270101-cell-prepare';
+import { attackStageCost, attackStagePayers, tableAttackRestrictions, activeMastery, activeSensei, opposingDiscardCount, concealedMaskedAttack, choose, pick, cardOptions, event, note, once, drawCards, shuffle, gainStages, levelUp, changeAnger, moveForPower, enqueuePower, queueEntryMastery, drainPowers, controlledPersonality, validDrills, protectedDrills, nonDamageProtection, discardDrillsOnLevelChange, validateTablePlay, advanceAttackPhase } from './table-powers.js?v=20270102-trunks-pausing';
 const require=(ok,message)=>{if(!ok)throw new Error(message);};
 const mp=p=>p.personalities[p.level-1];
 const gohanSwordplay = 'majin-buu-065-gohan-s-swordplay-drill';
@@ -1333,7 +1333,16 @@ export function afterCardAttack(g,attack,blocked) {
   // A next-attack effect is consumed by the actual attack, never a preview.
   const defender=g.players[1-attack.owner].cardEffects;
   if (defender?.reductions) defender.reductions=defender.reductions.filter(r=>!r.next);
-  const seat=attack.owner,c=find(g,seat,attack.zone,attack.uid)||{id:attack.cardId,uid:attack.uid};
+  const seat=attack.owner,c=attack.copy?.source||find(g,seat,attack.zone,attack.uid)||{id:attack.cardId,uid:attack.uid};
+  // A copied Remain attack is a floating permission. It never enters a pile.
+  if (attack.copy) {
+    const p=g.players[seat], program=compileCard(c), use=p.cardEffects.uses[c.uid];
+    if (program.remain && use.count<useLimit(g,seat,program,use) &&
+        (!attack.empowered || cardRules(c).indexOf('Remain')<attack.empowerOffset)) {
+      (p.repeatCounters ||= []).push(attack.copy);
+      note(g,{owner:seat,source:c},attack.name+' can be used again this Combat.');
+    } else delete p.cardEffects.uses[c.uid];
+  }
   if(!blocked){queuePassiveTriggers(g,seat,'afterHit',attack);if((attack.resolution?.stages||0)+(attack.resolution?.dealt||0)>0)queuePassiveTriggers(g,1-seat,'afterDamaged',attack);}
   else queuePassiveTriggers(g,1-seat,'afterBlock',attack);
   if(!blocked && attack.type==='energy'){
@@ -1437,6 +1446,8 @@ export function cardPhaseTriggers(g,previous) {
   }
   if(which==='endCombat')for(const owner of [0,1])for(const c of [...g.players[owner].zones.combat])if(compileCard(c).remain)finishCardUse(g,{owner,source:source(c,'combat'),context:{forceCleanup:true}});
   if(which==='endCombat')for(const p of g.players){
+    for (const copy of p.repeatCounters||[]) delete p.cardEffects.uses[copy.source.uid];
+    delete p.repeatCounters;
     delete p.finalPhysicalUsed;
     if(p.cardEffects){
       delete p.cardEffects.berserkCombat;

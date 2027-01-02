@@ -127,3 +127,57 @@ for (const mode of ['banish', 'keep', 'computer']) {
   expect(errors).toEqual([]);
  });
 }
+
+for(const cpu of [false,true]) test('Trunks shows a block, then a counterattack before '+(cpu?'computer':'human')+' defense',async({page},info)=>{
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize(cpu?{width:390,height:844}:{width:800,height:1140});
+  if(cpu) await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/arena/');
+  await page.evaluate(async cpu=>{
+    const {newGame,addPlayer,act}=await import('/game.js');
+    const {practiceDeck}=await import('/practice-deck.js');
+    const {catalog}=await import('/cards/catalog.js');
+    const card=id=>({...catalog.find(c=>c.id===id),uid:crypto.randomUUID()});
+    const g=newGame('z');
+    for (const i of [0,1]){
+      addPlayer(g,String(i),i?(cpu?'Computer':'Nova'):'Kaoxt');
+      act(g,i,{type:'load',deck:practiceDeck(!!i)});
+    }
+    act(g,0,{type:'start'});act(g,0,{type:'ready'});act(g,1,{type:'ready'});
+    g.phase='Combat';g.combatId=1;g.combatSequence=0;g.turn=g.combatActor=1;
+    if(cpu)g.computerSeat=1;
+    const [p,q]=g.players,attack=card('saiyan-006-red-lunge-punch');
+    p.zones.hand=[card('trunks-099-trunks-swiftly-moving')];q.zones.hand=[attack];
+    p.stages=q.stages=5;
+    act(g,1,{type:'attack',from:'hand',uid:attack.uid});
+    sessionStorage.setItem('score-arena-session-v1',JSON.stringify({kind:'practice',game:g,seat:0,version:1}));
+  },cpu);
+  await page.reload();
+  await page.locator('#choose-defense').click();
+  await page.locator('.defense-option').filter({hasText:'Swiftly Moving'}).click();
+  const word=page.locator('#arena-action-word');
+  await expect(word).toHaveText('BLOCK');
+  await expect(page.locator('#arena-play-reveal-destination')).toContainText('Stopped Red Lunge Punch');
+  await expect(word).toHaveText('COUNTERATTACK',{timeout:10000});
+  await expect(page.locator('#arena-play-reveal-name')).toHaveText('Red Lunge Punch');
+  await expect(page.locator('#arena-play-reveal-image')).toHaveAttribute('src',/trunks-099/);
+  await expect(page.locator('#combat-response')).toBeHidden();
+  const state=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('score-arena-session-v1')).game);
+  expect((await state()).pendingAttack.counterattack).toBe(true);
+  await page.screenshot({path:info.outputPath('counterattack.png'),animations:'disabled'});
+  await expect(page.locator('#arena-play-reveal')).toBeHidden({timeout:10000});
+  if(!cpu){
+    await expect(page.locator('#combat-response-status')).toHaveText('Your counterattack');
+    await page.locator('#combat-switch-seat').click();
+    await expect(page.locator('#combat-response-status')).toHaveText('Kaoxt counterattacked');
+    await expect(page.locator('#combat-response-name')).toHaveText('Red Lunge Punch');
+    await expect(page.locator('#combat-response-note')).toContainText('Trunks’ Swiftly Moving');
+    await expect(page.locator('#combat-response-detail')).toContainText('If unblocked');
+    await page.screenshot({path:info.outputPath('defense.png')});
+    await page.locator('#take-hit').click();
+  }
+  await expect.poll(async()=>(await state()).lastDamage?.owner,{timeout:12000}).toBe(1);
+  await expect(page.locator('#log')).toContainText('counterattacked with Red Lunge Punch');
+  expect(errors).toEqual([]);
+});

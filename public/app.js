@@ -20,11 +20,11 @@ import {readDecks, exportDeck, deckSize, count as countCards} from './decks/stor
 import {formats, gtRules, validateFormat} from './arena-formats.js?v=20270101-crd';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20270101-crd';
-import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261230-arena-reports';
+import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20270102-trunks-pausing';
 import { catalog } from './cards/catalog.js';
-import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-accessories';
-import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-attack-table';
+import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-trunks-pausing';
+import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20270102-trunks-pausing';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-trunks-pausing';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
@@ -232,7 +232,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20270102-attack-table').catch(() => null);
+  const ready = import('./arena-computer.js?v=20270102-trunks-pausing').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -744,6 +744,10 @@ function render(openingShuffle = null) {
     else if (game.phase === 'Combat') {
       actions = action('Pass','passAttack');
       const option = game.handAttackOption;
+      if (game.repeatCounters?.length && !blocked) {
+        const names=game.repeatCounters.map(copy=>copy.name).join(', ');
+        actions += action('Repeat attack','repeatCounterattack','title="'+esc(names)+'" aria-label="Repeat copied attack · '+esc(names)+'"');
+      }
       if (game.assaultAttackOption && !blocked) actions += action('Orange Vegeta’s Assault','assaultAttack');
       if (option && !blocked) actions += action(esc(option.label), option.final ? 'finalPhysicalAttack' : 'berserkAttack', 'aria-haspopup="dialog" aria-controls="hand-attack-picker"');
     }
@@ -812,7 +816,7 @@ function render(openingShuffle = null) {
       // The defender already sees hand attacks beside their response options.
       // Show table attacks to both seats, and never replay an activated power.
       const handResponse = motion?.play.from === 'hand' && motion.play.cue?.kind === 'attack' && !motion.mine;
-      animatePlayMotion(handResponse || revealed?.has(motion?.play.uid) ? null : motion, arenaAudio.play);
+      animatePlayMotion(handResponse || revealed?.has(motion?.play.uid) ? motion?.followUp : motion, arenaAudio.play);
       animateBattleEffects(battle, snapshot, cardImage);
       if (game === snapshot) {
         turnNotices.presentPhase();
@@ -1025,7 +1029,7 @@ document.addEventListener('click', e => {
       return;
     }
     const next = action.dataset.action === 'draw3' ? {type:'draw', count:3} : {type:action.dataset.action,
-      ...(['turnAction','assaultAttack'].includes(action.dataset.action) ? {expectedVersion:game.version} : {}),
+      ...(['turnAction','assaultAttack','repeatCounterattack'].includes(action.dataset.action) ? {expectedVersion:game.version} : {}),
       ...(action.dataset.combat !== undefined ? {combat:action.dataset.combat === 'true'} : {})};
     if (next.type === 'turnAction' && (['Discard','Rejuvenation'].includes(game.phase) || game.phase === 'Declare' && next.combat === false)) {
       turnConfirmation.ask(game, seat, next); return;

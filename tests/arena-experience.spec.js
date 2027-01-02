@@ -173,6 +173,40 @@ test('the turn lights the acting player’s panel and long usernames fit both si
  await expect(page.locator('#arena-results')).toBeVisible();await expect(active).toHaveCount(0);
 });
 
+test('Battle Pausing in Playtest draws two discards, raises the opposing MP and banishes automatically',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await start(page);
+ const event='saiyan-204-battle-pausing', lower='saiyan-006-red-lunge-punch', upper='frieza-005-red-energy-disk';
+ await page.evaluate(async({event,lower,upper})=>{
+  const {catalog}=await import('/cards/catalog.js');
+  const key='score-arena-session-v1',saved=JSON.parse(sessionStorage.getItem(key)),game=saved.game;
+  const card=id=>({...catalog.find(c=>c.id===id),uid:crypto.randomUUID()});
+  Object.assign(game,{phase:'Combat',turn:0,combatActor:0,combatPasses:0});
+  const [player,opponent]=game.players;
+  player.zones.hand=[card(event)];
+  player.zones.discard=[card(lower),card(upper)];
+  opponent.zones.hand=[];
+  opponent.stages=2;
+  sessionStorage.setItem(key,JSON.stringify(saved));
+ },{event,lower,upper});
+ await page.reload();
+ const stages=page.locator('.opponent .mp-readout strong');
+ await expect(stages).toHaveText('2');
+ await page.locator('#hand .card').click();
+ await page.locator('#inspect [data-card-action="play"]').click();
+ await expect(page.locator('#hand .card')).toHaveCount(2);
+ const result=await page.evaluate(()=>{
+  const {game}=JSON.parse(sessionStorage.getItem('score-arena-session-v1'));
+  const {hand,discard,removed}=game.players[0].zones;
+  return {hand:hand.map(c=>c.id),discard:discard.length,removed:removed.map(c=>c.id),
+    stages:game.players[1].stages,prompt:game.pendingPower?.prompt};
+ });
+ expect(result).toEqual({hand:[upper,lower],discard:0,removed:[event],stages:7,prompt:undefined});
+ await expect(stages).toHaveText('7');
+ await expect(page.locator('#power-response')).toBeHidden();
+});
+
 test('legal cards pulse, used Mastery stops, upright attacks show damage',async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await start(page);
  await page.evaluate(async()=>{

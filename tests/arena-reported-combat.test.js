@@ -157,6 +157,42 @@ test('Super Saiyan Effect blocks opposing physical attack cards in hand and repe
   }
 });
 
+test('Battle Pausing returns up to two discards, raises only the opposing MP and banishes itself',()=>{
+  for (const owner of [0,1]) for (const count of [0,1,2,3]) {
+    const g=table(owner),p=g.players[owner],q=g.players[1-owner];
+    const ally={...card('saiyan-170-raditz'),stages:2};
+    q.zones.allies=[ally];
+    q.tablePowers={allyControl:{combat:g.combatId,uid:ally.uid,forced:true}};
+    q.stages=owner===0?1:8;
+    const from=[physical,block,energy].slice(0,count).map(card);
+    p.zones.discard=[...from];
+    const event=play(g,'saiyan-204-battle-pausing');
+    assert.ok(!g.pendingPower);
+    assert.deepEqual(p.zones.hand.map(c=>c.uid),from.slice(-2).reverse().map(c=>c.uid));
+    assert.deepEqual(p.zones.discard.map(c=>c.uid),from.slice(0,-2).map(c=>c.uid));
+    assert.equal(q.stages,owner===0?6:10);
+    assert.equal(ally.stages,2);
+    assert.equal(p.stages,8);
+    assert.deepEqual(p.zones.removed.map(c=>c.uid),[event.uid]);
+    assert.equal(g.combatActor,1-owner);
+  }
+});
+
+test('Energy Sphere stops Battle Pausing before either player benefits',()=>{
+  const g=table(),[p,q]=g.players;
+  p.zones.discard.push(card(physical),card(energy));
+  q.zones.hand.push(card(sphere));
+  q.stages=2;
+  const event=play(g,'saiyan-204-battle-pausing');
+  assert.match(g.pendingPower.prompt,/Energy Sphere/);
+  answer(g,'yes');
+  assert.equal(p.zones.hand.length,0);
+  assert.deepEqual(p.zones.discard.map(c=>c.id),[physical,energy,event.id]);
+  assert.equal(q.stages,2);
+  assert.equal(p.zones.removed.length,0);
+  assert.ok(!g.pendingPower);
+});
+
 test('Sphere waits for the opponent’s Event, negates it before revealing hands and spends both cards',()=>{
   const g=table(),p=g.players[0],q=g.players[1],counter=card(sphere),secret=card(energy);
   p.zones.hand.push(counter);

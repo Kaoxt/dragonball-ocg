@@ -1,7 +1,7 @@
 import {defensePower} from './card-play.js?v=20270101-crd';
-import {cardData, compileCard} from './card-rules.js?v=20261231-gohan-crd';
-import {damageTraits} from './attack-damage.js?v=20261231-gohan-crd';
-import {assess,count} from './arena-computer-plan.js?v=20261230-arena-reports';
+import {cardData, compileCard} from './card-rules.js?v=20270102-trunks-pausing';
+import {damageTraits} from './attack-damage.js?v=20270102-trunks-pausing';
+import {assess,count} from './arena-computer-plan.js?v=20270102-trunks-pausing';
 
 const blue = card => cardData(card).style === 'Blue';
 
@@ -31,7 +31,7 @@ function afterReduction(attack, reductions, stagesAvailable) {
 
 function hitRisk(game,attack) {
   if (!attack.cardId || attack.hitAsSecondary || attack.masked) return 0;
-  const hit = compileCard({id:attack.cardId}).hit;
+  const hit = compileCard(attack.copy?.source || {id:attack.cardId}).hit;
   // Evaluate the printed HIT from the attacker's perspective using exactly
   // the same redacted board. No opponent hand or future draws are required.
   return hit.length ? assess(game,attack.owner).effectValue(hit) : 0;

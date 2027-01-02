@@ -188,7 +188,9 @@ export function compileClause(input) {
   if((m=text.match(/^(?:Prevent (?:up to )?\d+ (?:stages?|life cards?) of damage from (?:a physical|an energy) attack|Reduce damage from (?:a physical|an energy) attack (?:against you )?by \d+ (?:stages?|life cards?))$/i)))return [];
   if((m=text.match(/^(?:Lose|Pay) (\d+) stages?$/i)))return [{op:'stages',target:'performer',amount:-Number(m[1]),cost:/^Pay/i.test(text)}];
   if((m=text.match(/^One of your personalities gains (\d+) stages?, up to its highest stage$/i)))return [{op:'stages',target:'ownPersonality',amount:Number(m[1])}];
-  if((m=text.match(/^Your Main Personality gains (\d+) stages?$/i)))return [{op:'stages',target:'mp',amount:Number(m[1])}];
+  // Battle Pausing (Saiyan #204) names the opposing MP, even if an Ally is in control.
+  if((m=text.match(/^Your (opponent's )?(?:Main Personality|MP) gains (\d+) (?:power )?stages?$/i)))
+    return [{op:'stages',target:m[1]?'opponent':'mp',amount:Number(m[2])}];
   if((m=text.match(/^Banish (?:up to )?(\d+) cards? from your opponent's discard pile$/i)))return [{op:'move',target:'opponent',from:'discard',to:'removed',choose:true,optional:/up to/i.test(text),amount:Number(m[1])}];
   if((m=text.match(/^Shuffle the (top|bottom) (\d+) cards? of your discard pile into your Life Deck$/i)))return [{op:'move',target:'self',from:'discard',to:'deck',edge:m[1],amount:Number(m[2]),shuffle:true}];
   if((m=text.match(/^Look at your opponent's hand$/i)))return [{op:'lookHand',target:'opponent'}];
@@ -294,6 +296,10 @@ export function supportedCondition(text) {
   return /^(?:hero|villain|(?:saiyan|namekian)Heritage|named:.+|your opponent has \d+ or (?:fewer|more) cards in (?:their|his|her) (?:hand|life deck)|(?:you|your opponent) (?:have|has) an ally in play|you have no cards in your hand|your opponent has no cards in their hand|your (?:main personality|mp) is (?:a )?(?:hero|villain|piccolo or nail|piccolo|nail|goku|gohan|vegeta|cell|majin buu)|you (?:have|control) at least \d+ (?:dragon balls|(?:black|blue|red|orange|saiyan|namekian) setups)(?: in play)?)$/i.test(text);
 }
 export function compileCard(card) {
+  // Preserve card-specific implementations without inheriting the printed
+  // card's name, Style, type or other identity for gameplay checks.
+  if (card.id==='trunks-counterattack' && card.copyOf)
+    return compileCard({id:card.copyOf, rules:card.rules, gtPower:card.gtPower});
   const rules=normalize(cardRules(card)),key=card.id+'\0'+rules;if(cache.has(key))return cache.get(key);
   const d=cardData(card),result={rules,immediate:[],hit:[],afterHit:[],afterBlock:[],afterDamaged:[],onAttack:[],onPlay:[],entry:[],turnStart:[],rejuvenation:[],endTurn:[],endCombat:[],constants:[],empower:[],warnings:[],limit:'combat',uses:1,remain:Number(rules.match(/\bRemain:? (\d+)/i)?.[1]||rules.match(/(?:Remains|This (?:card|attack) stays) in play to be used (\d+) more times? this Combat/i)?.[1]||0)};
   if(/once per (?:game|turn)/i.test(rules))result.limit=rules.match(/once per (game|turn)/i)[1].toLowerCase();
@@ -531,6 +537,11 @@ export function compileCard(card) {
       result.immediate=[{op:'optional',text:'Pay 4 additional stages to replace Orange Reflex with an energy attack from your Life Deck?',ops:[
         {op:'stages',target:'performer',amount:-4,cost:true},{op:'reflex'}
       ]}];
+      break;
+    case 'trunks-099-trunks-swiftly-moving':
+      // The response handler must know whether this actually stopped the attack.
+      result.immediate=[];
+      result.copyOnBlock=true;
       break;
     case 'trunks-070-orange-resistance':
     case 'world-games-081-orange-close-call':

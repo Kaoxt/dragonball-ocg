@@ -1,9 +1,9 @@
 import {catalog} from './cards/catalog.js';
 import {cardPlayPlan, attackPower, defensePower, combatZones, combatCardsIn} from './card-play.js?v=20270101-crd';
-import {compileCard} from './card-rules.js?v=20261231-gohan-crd';
-import {canWaiveGohanCost, nextBlockAttack, attackPhasePlacement, canPlaceInAttackPhase, validateCardUse, validateCardPlacement, setupUseCost, cardPowerPlan, allyControlPlan} from './card-effects.js?v=20261231-gohan-crd';
-import {powerPlan, validateTablePlay, tableAttackRestrictions, controlledPersonality, attackStageCost, attackStagePayers, blackFocusedDefense} from './table-powers.js?v=20261231-gohan-crd';
-import {damageTraits, sameDragonBall} from './attack-damage.js?v=20261231-gohan-crd';
+import {compileCard} from './card-rules.js?v=20270102-trunks-pausing';
+import {canWaiveGohanCost, nextBlockAttack, attackPhasePlacement, canPlaceInAttackPhase, validateCardUse, validateCardPlacement, setupUseCost, cardPowerPlan, allyControlPlan} from './card-effects.js?v=20270102-trunks-pausing';
+import {powerPlan, validateTablePlay, tableAttackRestrictions, controlledPersonality, attackStageCost, attackStagePayers, blackFocusedDefense} from './table-powers.js?v=20270102-trunks-pausing';
+import {damageTraits, sameDragonBall} from './attack-damage.js?v=20270102-trunks-pausing';
 const byId = new Map(catalog.map(c => [c.id,c]));
 const attempt = check => { try { return check() !== false; } catch { return false; } };
 

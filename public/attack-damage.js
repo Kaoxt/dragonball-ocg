@@ -1,7 +1,7 @@
-import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20261231-gohan-crd';
-import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20270102-attack-table';
+import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20270102-trunks-pausing';
+import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20270102-trunks-pausing';
 import {dragonBallKey} from './dragon-ball-effects.js';
-import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20261231-gohan-crd';
+import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20270102-trunks-pausing';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { personalityPower, powerChart } from './personality-power.js';
 import { personalityCharacter } from './cards/personality-identity.js';
@@ -39,6 +39,7 @@ function attacker(g, attack) {
   return attack.from === 'allies' ? p.zones.allies.find(c => c.uid === attack.uid) : controlledPersonality(g,attack.owner);
 }
 function attackCard(g, attack) {
+  if (attack.copy) return attack.copy.source;
   const p=g.players[attack.owner];
   const source=[...p.personalities,p.mastery,...Object.values(p.zones).flat()].find(c=>c?.uid===attack.uid);
   return source || {id:attack.cardId};

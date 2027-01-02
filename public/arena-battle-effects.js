@@ -1,7 +1,7 @@
 import {removedPileLabel} from './arena-pile-label.js';
 import {setArenaBackImage} from './arena-card-back.js?v=20270102-accessories';
 import {isLandscapeCard} from './cards/card-view.js';
-import {damageLabel} from './attack-damage.js?v=20261231-gohan-crd';
+import {damageLabel} from './attack-damage.js?v=20270102-trunks-pausing';
 
 const byId = id => document.getElementById(id);
 const names = {discard:'Discarded', get removed() { return removedPileLabel(); }};
@@ -49,7 +49,10 @@ export function captureBattleEffects(game, seat) {
     for (const item of active.cards) if (!inPile(item.move)) item.node.remove();
     if (active.damage && !game.lastDamage) active.damage.remove();
   }
-  const damage = game.lastDamage?.version > previous ? game.lastDamage : null;
+  // The Block reveal already tells players the first attack was stopped.
+  // A late “Blocked” badge would read as the outcome of the counterattack.
+  const copied = game.lastDamage?.blocked && game.lastCounterattack?.version === game.lastDamage.version;
+  const damage = !copied && game.lastDamage?.version > previous ? game.lastDamage : null;
   // Resolution can move the attack straight to discard. Capture its public
   // position before the board redraw, without retaining any art or hand data.
   let strike;

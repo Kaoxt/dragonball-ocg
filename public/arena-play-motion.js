@@ -18,8 +18,9 @@ function currentPublicZone(play) {
 }
 // A power snapshots the public source at activation. It can finish resolving
 // after the Personality levels up or the Drill leaves play.
-const stillPublic = motion => !!motion.power ||
-  (motion.play.version !== currentGame?.undonePlayVersion && !!currentPublicZone(motion.play));
+const stillPublic = motion => motion.power === 'counterattack'
+  ? currentGame?.lastCounterattack?.version === motion.play.version
+  : !!motion.power || (motion.play.version !== currentGame?.undonePlayVersion && !!currentPublicZone(motion.play));
 const destinationFor = play => {
   const to=currentPublicZone(play)||play.to;
   return cardNode(play.owner,to,play.uid)||document.querySelector(`[data-owner="${play.owner}"][data-zone="${to}"] .pile-cover`);
@@ -28,11 +29,29 @@ const destinationFor = play => {
 // The server commits once. This small client-only queue presents confirmed public plays
 // to both seats without timers, extra messages or animation work on the server.
 export function capturePlayMotion(game, seat, imageFor = card => card.image) {
+  const before = currentGame;
   currentGame = game;
-  const play = game.lastPlay;
-  if (!initialized) { initialized = true; lastVersion = game.version ?? play?.version ?? -1; return null; }
+  if (!initialized) { initialized = true; lastVersion = game.version ?? game.lastPlay?.version ?? -1; return null; }
   if (document.hidden || game.status !== 'playing') { clearVisuals(); lastVersion = game.version; return null; }
   if (active && !stillPublic(active.motion)) finish(active);
+  const motion = captureCardPlay(game, seat, imageFor);
+  const copy = game.lastCounterattack;
+  if (!(copy?.version > before.version) || game.matchId !== before.matchId) return motion;
+
+  // The block and copy can arrive together or be separated by another power.
+  // The copy has no physical card to fly to a pile. Show the public source
+  // with the copied attack's name, then leave the response tray on screen.
+  const mine = copy.owner === seat;
+  const detail = [mine ? 'Your copy' : 'Opponent’s copy', copy.damage].filter(Boolean).join(' · ');
+  const counter = {power:'counterattack', mine, player:game.players[copy.owner].name, name:copy.name,
+    image:imageFor({id:'trunks-099-trunks-swiftly-moving'}),
+    play:{version:copy.version, cue:{kind:'attack', label:'Counterattack', detail}}};
+  if (!motion) return counter;
+  return {...motion, followUp:counter};
+}
+
+function captureCardPlay(game, seat, imageFor) {
+  const play = game.lastPlay;
   if (!play || play.version <= lastVersion) return null;
   lastVersion = play.version;
   const zone = currentPublicZone(play);
@@ -197,11 +216,12 @@ function showNext() {
   else overlay.removeAttribute('data-power');
   // Keep the actor and specific attack type in the live region. A defense
   // that failed to stop an attack must never display the Block graphic.
-  $('arena-action-word').textContent = {attack:'ATTACK',block:'BLOCK',defense:'DEFENSE'}[cue?.kind] || '';
+  const counter = motion.power === 'counterattack';
+  $('arena-action-word').textContent = counter ? 'COUNTERATTACK' : {attack:'ATTACK',block:'BLOCK',defense:'DEFENSE'}[cue?.kind] || '';
   $('arena-play-reveal-player').textContent = cue ? `${who} · ${cue.label}` : `${who} ${motion.play.from === 'hand' ? 'played' : 'used'}`;
   $('arena-play-reveal-name').textContent = motion.name;
   $('arena-play-reveal-destination').textContent = cue
-    ? (cue.kind === 'attack' && cue.detail ? 'Damage · ' : '') + cue.detail
+    ? (cue.kind === 'attack' && !counter && cue.detail ? 'Damage · ' : '') + cue.detail
     : motion.play.to === 'discard' ? 'Discarded' : motion.play.to === 'removed' ? removedPileLabel() : `Next: ${areas[motion.play.to]}`;
   image.hidden = !motion.image;
   const hold = () => {
@@ -228,7 +248,7 @@ function showNext() {
       overlay.classList.add('is-revealing');
     }
     // An activated card stays on the table. Only a played card flies to a zone.
-    state.timer = motion.power ? setTimeout(() => finish(state), 2100)
+    state.timer = motion.power ? setTimeout(() => finish(state), counter ? 2600 : 2100)
       : setTimeout(() => flyToDestination(state), cue ? 1650 : 2200);
   };
   image.onload = hold;
@@ -244,6 +264,7 @@ function showNext() {
 }
 export function animatePlayMotion(motion, sound) {
   if (motion) queue.push({...motion, sound});
+  if (motion?.followUp) queue.push({...motion.followUp, sound});
   syncDestinations(); showNext();
 }
 

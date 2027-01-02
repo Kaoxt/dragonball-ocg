@@ -1326,3 +1326,162 @@ test('computer avoids a futile mastery discard against an unstoppable attack',()
  act(g,1,move);
  assert.equal(q.zones.hand.length,1);
 });
+
+const swiftlyMoving='trunks-099-trunks-swiftly-moving';
+function counterTable(seat=0) {
+ const g=table();
+ Object.assign(g,{format:'z',combatActor:seat,combatSequence:0,combatId:1,turn:seat});
+ for(const p of g.players){p.mastery=null;p.zones.hand=[];}
+ return g;
+}
+
+test('Trunks copies the power for either seat, reversing AT, keeping the printed bonus and HIT but losing Blue style',()=>{
+ for(const seat of [0,1]) {
+  const g=counterTable(seat),p=g.players[seat],q=g.players[1-seat];
+  const strike=copy('cell-104-blue-straight-jab'),block=copy(swiftlyMoving);
+  p.zones.hand=[strike];q.zones.hand=[block];p.anger=q.anger=3;
+  q.personalities[0]=copy('majin-buu-154-gotenks');
+  q.mastery=copy('majin-buu-128-blue-style-mastery');q.tokui='Blue';
+  act(g,seat,{type:'attack',from:'hand',uid:strike.uid});
+  const original=reply(g,'card',{from:'hand',uid:block.uid});
+  act(g,1-seat,original);
+  assert.ok(!g.pendingPower && g.pendingAttack?.counterattack);
+  assert.equal(g.lastDamage.blocked,true);
+  assert.equal(g.lastPlay.cue.kind,'block');
+  assert.equal(g.combatActor,1-seat);
+  const counter=view(g,seat).pendingAttack;
+  assert.equal(counter.owner,1-seat);
+  assert.equal(counter.name,strike.name);
+  assert.equal(counter.cardId,'trunks-counterattack');
+  assert.equal(counter.from,'rule');
+  assert.notEqual(counter.uid,strike.uid);
+  assert.notEqual(counter.version,original.attackVersion);
+  assert.equal(view(g,seat).lastCounterattack.name,strike.name);
+  assert.equal(counter.damageEstimate.stages,5);
+  assert.equal(counter.damageEstimate.life,7); // H vs B = 7, +5 printed, 5 stages absorbed. No Blue Mastery bonus.
+  assert.deepEqual([p.anger,q.anger],[3,3]);
+  const lost=p.zones.deck.slice(0,7);
+  act(g,seat,reply(g,'take'));
+  assert.deepEqual([p.anger,q.anger],[1,3]);
+  assert.equal(p.zones.deck.length,23);
+  assert.equal(g.combatActor,seat);
+  assert.deepEqual(p.zones.discard,[strike,...lost]);
+  assert.deepEqual(q.zones.discard,[block]);
+  for(const player of [p,q])assert.equal(player.zones.removed.length+player.zones.combat.length,0);
+ }
+});
+
+test('Trunks replays immediate effects, can be copied again, and accepts a normal block',()=>{
+ const g=counterTable(),[p,q]=g.players,second=copy(swiftlyMoving);
+ p.zones.hand=[second];
+ const attackCard=attack(g,'saiyan-007-red-reverse-punch');
+ const block=defend(g,swiftlyMoving);
+ assert.deepEqual([p.anger,q.anger],[1,1]);
+ act(g,1,{type:'undo'});
+ assert.equal(g.pendingAttack.uid,attackCard.uid);
+ assert.deepEqual(g.players.map(x=>x.anger),[1,0]);
+ act(g,1,reply(g,'card',{from:'hand',uid:block.uid}));
+ act(g,0,reply(g,'card',{from:'hand',uid:second.uid}));
+ assert.equal(g.pendingAttack.name,attackCard.name);
+ assert.equal(g.pendingAttack.owner,0);
+ assert.deepEqual(g.players.map(x=>x.anger),[2,1]);
+ defend(g,'cell-015-saiyan-counterstrike');
+ assert.equal(g.lastDamage.blocked,true);
+ assert.ok(!g.pendingAttack&&!g.pendingPower);
+});
+
+test('Trunks pays the printed stage cost separately and keeps the block when the copy is unaffordable',()=>{
+ for(const stages of [2,3]) {
+  const g=counterTable(),[p,q]=g.players;
+  q.stages=stages;
+  attack(g,'frieza-085-straining-outburst-move');
+  defend(g,swiftlyMoving);
+  assert.equal(g.lastDamage.blocked,true);
+  assert.equal(p.stages,2);
+  assert.equal(q.stages,stages===3?0:2);
+  assert.equal(!!g.pendingAttack,stages===3);
+  assert.equal(g.combatActor,1);
+  if(stages===2) assert.match(g.log.at(-1).text,/could not counterattack.*Not enough power stages/);
+  else assert.equal(view(g,0).pendingAttack.damageEstimate.life,5);
+ }
+});
+
+test('Trunks forfeits a skipped counterattack, cannot copy Rebellion, and must actually stop the attack',()=>{
+ for(const mode of ['skip','rebellion','unstoppable']){
+  const g=counterTable(),q=g.players[1];
+  if(mode==='skip')q.tablePowers={skipNextAttack:true};
+  if(mode==='rebellion'){
+   for(const player of g.players){player.personalities[0]=copy('majin-buu-189-majin-vegeta');player.alignment='villain';}
+   attack(g,'android-107-rebellion');
+   if(g.pendingPower)act(g,0,{type:'powerChoice',id:g.pendingPower.id,values:['resolved']});
+  } else attack(g,'cell-054-saiyan-strike');
+  if(mode==='unstoppable')g.pendingAttack.unstoppable=true;
+  defend(g,swiftlyMoving);
+  assert.ok(!g.pendingAttack&&!g.pendingPower,mode);
+  assert.equal(g.lastDamage.blocked,mode!=='unstoppable');
+  assert.equal(q.stages,mode==='unstoppable'?0:5);
+  if(mode==='skip'){
+   assert.equal(g.combatActor,0);
+   act(g,0,{type:'passAttack'});
+   assert.equal(g.combatActor,1);
+   assert.ok(!g.pendingAttack&&!g.pendingPower);
+  }
+  assert.ok(!g.lastCounterattack);
+ }
+});
+
+test('The computer can block with Trunks and the original attacker can defend the counterattack',()=>{
+ const g=counterTable(),[p,q]=g.players;
+ const block=copy(swiftlyMoving),defense=copy('cell-015-saiyan-counterstrike');
+ p.zones.hand=[defense];q.zones.hand=[block];q.stages=0;
+ attack(g,'cell-054-saiyan-strike');
+ const [move]=computerActions(view(g,1),1);
+ assert.deepEqual(move,reply(g,'card',{from:'hand',uid:block.uid}));
+ act(g,1,move);
+ assert.ok(g.pendingAttack?.counterattack);
+ assert.equal(view(g,0).pendingAttack.damageEstimate.stages,5);
+ const [response]=computerActions(view(g,0),0);
+ assert.deepEqual(response,reply(g,'card',{from:'hand',uid:defense.uid}));
+ act(g,0,response);
+ assert.ok(g.lastDamage.blocked&&!g.pendingAttack);
+});
+
+test('A copied Remain power can be repeated for its remaining uses without creating a discard',()=>{
+ for(const count of [1,2]){
+  const g=counterTable(),[p,q]=g.players;
+  const strike=attack(g,count===1?'baby-162-saiyan-destiny':'baby-p1-black-machine-gun');
+  const block=defend(g,swiftlyMoving);
+  const uid=g.pendingAttack.uid;
+  assert.equal(view(g,1).repeatCounters.length,0);
+  for(let i=0;i<count;i++){
+   act(g,0,reply(g,'take'));
+   assert.equal(view(g,1).repeatCounters.length,0);
+   act(g,0,{type:'passAttack'});
+   assert.deepEqual(view(g,1).repeatCounters,[{name:strike.name,uid}]);
+   const repeat={type:'repeatCounterattack',uid,expectedVersion:g.version};
+   act(g,1,repeat);
+   assert.equal(g.pendingAttack.uid,uid);
+   assert.throws(()=>act(g,1,repeat),/table changed/i);
+  }
+  act(g,0,reply(g,'take'));
+  act(g,0,{type:'passAttack'});
+  assert.deepEqual(view(g,1).repeatCounters,[]);
+  assert.deepEqual(q.zones.discard.map(c=>c.uid),[block.uid]);
+  assert.equal(q.zones.combat.length+q.zones.removed.length,0);
+  assert.equal(p.zones.combat[0].uid,strike.uid);
+ }
+});
+
+test('Trunks can copy a Final Physical Attack without copying its discard or defense lock',()=>{
+ const g=counterTable(),[p,q]=g.players, cost=copy('saiyan-006-red-lunge-punch');
+ p.zones.hand=[cost];
+ act(g,0,{type:'finalPhysicalAttack',uid:cost.uid,expectedVersion:g.version});
+ const block=defend(g,swiftlyMoving);
+ assert.equal(g.pendingAttack.name,'Final Physical Attack');
+ assert.ok(g.pendingAttack.counterattack&&!g.pendingPower&&!q.finalPhysicalUsed);
+ assert.equal(view(g,0).players[0].availableCards.length,0);
+ act(g,0,reply(g,'take'));
+ assert.deepEqual(q.zones.discard.map(c=>c.uid),[block.uid]);
+ assert.ok(!g.pendingAttack);
+ assert.equal(g.combatActor,1);
+});

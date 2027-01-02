@@ -172,6 +172,7 @@ body.arena-table-page :is(.shared-playmat,#arena-matchup,#arena-results) :is(.ch
 }
 #arena-play-reveal[data-combat=block] .arena-action-title {font-size:140px}
 #arena-play-reveal[data-combat=defense] .arena-action-title {font-size:116px}
+#arena-play-reveal[data-power=counterattack] .arena-action-title {font-size:66px}
 /* Reserve room for two lines each of name and result on compact phones. */
 @media (min-height:501px) and (max-aspect-ratio:3/4) {
  #arena-play-reveal:is([data-combat=attack],[data-combat=block],[data-combat=defense]) {
@@ -1137,6 +1138,7 @@ html[data-site-variant=v3] #board:has(:is(#arena-phase-notice,#arena-combat-noti
   #combat-response:not([data-defending]):has(#combat-switch-seat[hidden]),
 .shared-playmat:has(#arena-combat-notice:not([hidden])) #combat-response,
 .arena-table-page:has(#arena-play-reveal[data-combat=power]:not([hidden])) #combat-response,
+.arena-table-page:has(#arena-play-reveal:not([hidden])) #combat-response[data-counterattack],
 .arena-table-page:has(#arena-play-reveal[data-combat=attack]:not([hidden])) #combat-response[data-defending] {visibility:hidden}
 .shared-playmat #combat-response[data-defending] {
   background:linear-gradient(105deg,#0a0a1266,transparent 48%,#0a0a124d);
@@ -1203,7 +1205,7 @@ html:root[data-site-design=v2] body.arena-table-page #table #combat-response :is
 .shared-playmat:has(#combat-response:not([hidden])) .mat-controls .turn-commands {visibility:hidden}
 
 /* Keep Pass in its usual spot. The discard attack needs a separate confirmation. */
-html[data-site-design=v2] body.arena-table-page main .mat-controls #turn-bar button:is([aria-controls="hand-attack-picker"],[data-computer-seat],[data-action="assaultAttack"]) {
+html[data-site-design=v2] body.arena-table-page main .mat-controls #turn-bar button:is([aria-controls="hand-attack-picker"],[data-computer-seat],[data-action="assaultAttack"],[data-action="repeatCounterattack"]) {
  max-width:100%;white-space:normal;text-wrap:balance;
 }
 @container (min-width:571px) {
@@ -1388,7 +1390,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby #open-tables button 
   --command-paper:#ca1033;--command-dots:#890a23;--command-ink:#fff;
 }
 @container (max-width:940px) {
-  .mat-controls .turn-commands:has([data-action="assaultAttack"]) {flex-direction:column;align-items:flex-end;gap:3px}
-  html[data-site-variant=v3] #board:has([data-action="assaultAttack"]) .player-field.opponent {padding-bottom:90px}
-  html[data-site-variant=v3] #board:has([data-action="assaultAttack"]) .player-field:not(.opponent) {padding-top:90px}
+  .mat-controls .turn-commands:has(:is([data-action="assaultAttack"],[data-action="repeatCounterattack"])) {flex-direction:column;align-items:flex-end;gap:3px}
+  html[data-site-variant=v3] #board:has(:is([data-action="assaultAttack"],[data-action="repeatCounterattack"])) .player-field.opponent {padding-bottom:90px}
+  html[data-site-variant=v3] #board:has(:is([data-action="assaultAttack"],[data-action="repeatCounterattack"])) .player-field:not(.opponent) {padding-top:90px}
 }

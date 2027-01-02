@@ -1,7 +1,7 @@
-import {availableCards} from './arena-availability.js?v=20261231-gohan-crd';
+import {availableCards} from './arena-availability.js?v=20270102-trunks-pausing';
 import {attackPower, cardPlayPlan} from './card-play.js?v=20270101-crd';
-import {cardPowerPlan, isNamedByGuard} from './card-effects.js?v=20270101-cell-prepare';
-import {compileCard, playerCondition, supportedCondition} from './card-rules.js?v=20261231-gohan-crd';
+import {cardPowerPlan, isNamedByGuard} from './card-effects.js?v=20270102-trunks-pausing';
+import {compileCard, playerCondition, supportedCondition} from './card-rules.js?v=20270102-trunks-pausing';
 import {emptyCounts} from './arena-learning.js?v=20261231-table';
 
 // Use the same visible context for teaching and planning. Neither card names
