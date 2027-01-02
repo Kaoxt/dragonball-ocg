@@ -184,13 +184,7 @@
   background:none;border:0;padding:0;display:grid;place-items:center;color:#fff;
   margin:-3px -7px -3px 0;width:38px;min-height:34px;
 }
-#builder-view #deck-panel #choose-personality[hidden],#builder-view #deck-panel #expand-life[hidden] {display:none}
-#deck-workspace #deck-panel #expand-life {
-  display:flex;align-items:center;gap:10px;justify-content:center;background:transparent;border:none;margin:8px auto -10px;
-  padding:8px 12px;min-height:42px;font:600 14px/1.2 var(--font-ui);color:#d2d6e0;
-}
-#deck-panel #expand-life::after {content:"";width:16px;height:16px;background:url('/assets/icons/chevron-down.svg') center/contain no-repeat}
-#deck-panel #expand-life[aria-expanded=true]::after {transform:rotate(180deg)}
+#builder-view #deck-panel #choose-personality[hidden] {display:none}
 #builder-view #deck-panel .list-empty {grid-column:1/-1;line-height:1.5;font-size:14px;color:#c3c8cf}
 #builder-view #deck-panel .deck-checks :is(ul,p) {font-size:14px}
 #builder-view #deck-panel .row-name {color:#f6f7fa}
@@ -205,10 +199,6 @@
 #builder-view #deck-panel[data-layout=list] .deck-groups {column-gap:20px}
 
 /* Render the same rows as a card gallery with the controls below each card. */
-#deck-panel[data-layout=grid] {
-  --builder-columns:5;
-  --slot-width:calc((100cqi + var(--builder-gap)) / var(--builder-columns) - var(--builder-gap));
-}
 #deck-panel[data-layout=grid] .starting-lineup {
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--builder-gap);align-items:start;
 }
@@ -225,11 +215,22 @@
   font-size:clamp(12px,2.15cqi,14px);font-weight:600;color:#dce0e9;
 }
 #builder-view #deck-panel[data-layout=grid] .level-number,#builder-view #deck-panel[data-layout=grid] .backer-label {left:3px;bottom:4px;font:600 14px/24px var(--font-ui);color:#dce0e9}
-#deck-panel[data-layout=grid] .deck-groups {display:grid;gap:20px var(--builder-gap);grid-template-columns:repeat(var(--builder-columns),minmax(0,1fr))}
-#deck-panel[data-layout=grid] .deck-groups .deck-category {grid-column:1/-1;margin-top:0}
-#deck-panel[data-layout=grid] .deck-groups[data-compact=true] .deck-category {grid-column:span var(--slots)}
-#deck-panel[data-layout=grid] .category-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--slot-width) - .5px),1fr));gap:18px var(--builder-gap);padding-top:11px}
-#deck-panel[data-layout=grid] .category-cards>.deck-row {width:100%}
+/* Flow across type boundaries in each deck. List view keeps the type headings. */
+#deck-panel[data-layout=grid] .deck-groups {
+  --builder-columns:5;
+  display:grid;grid-template-columns:repeat(var(--builder-columns),minmax(0,1fr));
+  gap:18px var(--builder-gap);
+}
+#deck-panel[data-layout=grid] .deck-groups :is(.deck-category,.category-cards) {display:contents}
+#builder-view #deck-panel[data-layout=grid] .deck-groups h3 {
+  position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+@container (max-width:580px) {
+  #deck-panel[data-layout=grid] .deck-groups {--builder-columns:4}
+}
+@container (max-width:440px) {
+  #deck-panel[data-layout=grid] .deck-groups {--builder-columns:3}
+}
 #deck-panel[data-layout=grid] .deck-row .row-name {
   max-width:none;min-height:0;aspect-ratio:5/7;overflow:hidden;background:none;
   padding:0;border:none;border-radius:6.3% / 4.5%;box-shadow:0 4px 8px #0009;
@@ -253,8 +254,6 @@
   #deck-panel[data-layout=grid] .extra-row>.extra-label {width:calc(100% - 8px)}
   #deck-panel[data-layout=grid] .extra-row>.deck-row,#deck-panel[data-layout=grid] .extra-row .empty-slot {width:80%}
   #deck-panel[data-layout=grid] .extra-row[data-caption]::after {left:11%;right:calc(10% + 29px)}
-  #deck-panel[data-layout=grid] .deck-groups {--builder-columns:3;--slot-width:calc((100cqi + var(--builder-gap)) / 3 - var(--builder-gap))}
-  #deck-panel[data-layout=grid] .deck-groups[data-compact=true] .deck-category {grid-column:1/-1}
   #builder-view #deck-panel details>summary {font-size:21px;gap:6px}
   #builder-view #deck-panel .starting-details>summary {padding-right:130px}
   #builder-view #deck-panel .deck-section>summary {padding-right:156px}

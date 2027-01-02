@@ -1543,7 +1543,54 @@ for(const width of [320,390,800,960,1440])test(`public deck lists, tiles, search
  await expect(page.locator('#directory-order')).toHaveAttribute('aria-pressed','true');
 });
 
-test('Builder fits five starters and previews a full Life Deck without changing what gets saved', async({page})=>{
+test('Builder fills consecutive rows across card types in both decks under the site security policy',async({page})=>{
+  const policy=(await readFile(new URL('../public/_headers',import.meta.url),'utf8')).match(/Content-Security-Policy: (.+)/)[1];
+  await page.route('**/decks/?view=builder',async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,headers:{...response.headers(),'content-security-policy':policy}});
+  });
+  const deck=createDeck('expanded');
+  const copies=(id,qty=1)=>({...snapshot(byId.get(id)),qty});
+  const combat=(type,n)=>catalog.filter(c=>c.set==='Baby Saga'&&c.type===type).slice(0,n);
+  const ground='android-007-blasted-land';
+  deck.cards=[copies(ground,2),copies('baby-112-black-star-dragon-ball-3'),copies('baby-184-black-star-dragon-ball-5'),
+    copies('baby-186-black-star-dragon-ball-7'),...combat('Energy Combat',7).map((c,i)=>copies(c.id,i===0?1:3)),
+    ...combat('Physical Combat',18).map((c,i)=>copies(c.id,i===0?2:3))];
+  deck.senseiDeck=[copies(ground),copies('baby-185-black-star-dragon-ball-6'),copies('shadow-dragon-239-majin-destruction'),
+    copies('majin-buu-105-saiyan-ki-ball'),copies('movie7-m19-straining-spirit-bomb-move'),
+    ...combat('Physical Combat',26).slice(18).map(c=>copies(c.id))];
+  const state=await account(page,{active:deck.id,decks:[deck]});
+  await page.route('**/assets/cards/**',route=>route.fulfill({path:'public/apple-touch-icon.png'}));
+  await page.goto('/decks/?view=builder');
+  await expect(page.locator('#life-count')).toHaveText('77');
+  await expect(page.locator('#sensei-count')).toHaveText('13');
+  const life=page.locator('#life-list .deck-row'),side=page.locator('#sensei-list .deck-row');
+  await expect(life).toHaveCount(deck.cards.length);
+  await expect(side).toHaveCount(deck.senseiDeck.length);
+  await expect(life.last()).toBeVisible();
+  await expect(side.last()).toBeVisible();
+  for(const [width,columns] of [[320,3],[390,3],[540,4],[800,5],[1440,5]]){
+    await page.setViewportSize({width,height:1000});
+    for(const rows of [life,side]){
+      const boxes=await rows.evaluateAll(all=>all.map(el=>el.getBoundingClientRect().toJSON()));
+      for(const [i,box] of boxes.entries()){
+        expect(box.x).toBeCloseTo(boxes[i%columns].x,1);
+        expect(box.y).toBeCloseTo(boxes[i-i%columns].y,1);
+        if(i%columns)expect(box.x).toBeGreaterThan(boxes[i-1].right);
+        else if(i)expect(box.y).toBeGreaterThan(boxes[i-1].bottom);
+      }
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.locator('#builder-list').click();
+  await expect(page.locator('#sensei-list h3').first()).toBeVisible();
+  await page.locator('#builder-grid').click();
+  await expect(life).toHaveCount(deck.cards.length);
+  await expect(side).toHaveCount(deck.senseiDeck.length);
+  expect(state.posts).toBe(0);
+});
+
+test('Builder fits five starters and shows the full Life Deck without changing what gets saved', async({page})=>{
   const deck=createDeck('expanded');
   deck.name='2003 Expanded Regional Winner List';
   const mp=['ca1','ca2','ca3'].map(n=>snapshot(byId.get('cosmic-anthology-'+n+'-supreme-west-kai')));
@@ -1567,12 +1614,9 @@ test('Builder fits five starters and previews a full Life Deck without changing 
   expect(Math.min(...widths)).toBeGreaterThan(120);
   expect(Math.max(...widths)-Math.min(...widths)).toBeLessThan(1);
   const visible=page.locator('#life-list .deck-row');
-  await expect(visible).toHaveCount(5);
-  const more=page.locator('#expand-life');
-  await more.click();
   await expect(visible).toHaveCount(deck.cards.length);
-  await more.click();
-  await expect(visible).toHaveCount(5);
+  await expect(visible.last()).toBeVisible();
+  await expect(page.locator('#expand-life')).toHaveCount(0);
   await page.locator('.deck-section summary').click();
   await expect(visible.first()).toBeHidden();
   await page.locator('#add-life').click();
@@ -1580,6 +1624,7 @@ test('Builder fits five starters and previews a full Life Deck without changing 
   await expect(page.locator('#destination')).toHaveValue('cards');
   await page.locator('#deck-tab').click();
   await page.locator('.deck-section summary').click();
+  await expect(visible.last()).toBeVisible();
   await expect(page.locator('#sensei-list')).toBeHidden();
   await page.locator('#sensei-section summary').click();
   await expect(page.locator('#sensei-list')).toBeVisible();

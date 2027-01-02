@@ -319,21 +319,9 @@ function row(c,zone,index){
  }else controls.append(button('×',zone==='backer'?'Clear GT Backer':`Remove ${c.name}`,()=>remove(zone,c,index),'small-control'));
  el.append(controls);return el;
 }
-// Keep the first row compact until the player asks for all the Life Deck cards.
-// Limit displayed rows only. Totals, checks and saving always use the full deck.
-const previewSize=5;
-let fullLife=false;
-function renderLife(){
- const toggle=$('expand-life');
- toggle.hidden=deck.cards.length<=previewSize||$('deck-panel').dataset.layout==='list';
- toggle.setAttribute('aria-expanded',String(fullLife));
- toggle.textContent=fullLife?'Show fewer cards':`Show all ${count(deck.cards)} cards`;
- renderGroups('cards',$('life-list'),'Add cards from Search to start your Life Deck.',!toggle.hidden&&!fullLife);
-}
-$('expand-life').onclick=()=>{fullLife=!fullLife;renderLife();if(!fullLife)$('expand-life').scrollIntoView({block:'nearest'});};
 $('choose-personality').onclick=()=>chooseDestination('personalities',true);
 $('add-life').onclick=()=>chooseDestination('cards',true);
-function renderGroups(zone,container,empty,compact=false){
+function renderGroups(zone,container,empty){
  const categories=new Map();
  for(const card of deck[zone]){
   const type=cardTypeLabel(catalogById.get(card.id)?.type||card.type);
@@ -341,20 +329,12 @@ function renderGroups(zone,container,empty,compact=false){
   if(!categories.has(label))categories.set(label,[]);
   categories.get(label).push(card);
  }
- container.dataset.compact=String(compact);
- let remaining=previewSize;
  const groups=[];
  for(const label of [...categories.keys()].sort()){
-  if(compact&&!remaining)break;
   const cards=categories.get(label).sort((a,b)=>a.name.localeCompare(b.name));
   const section=node('section',undefined,'deck-category');
   const rows=node('div',undefined,'category-cards');
-  const visibleCards=compact?cards.slice(0,remaining):cards;
-  if(compact){
-   section.setAttribute('style','--slots:'+visibleCards.length);
-   remaining-=visibleCards.length;
-  }
-  rows.append(...visibleCards.map(c=>row(c,zone)));
+  rows.append(...cards.map(c=>row(c,zone)));
   section.append(node('h3',`${label} (${count(cards)})`),rows);
   groups.push(section);
  }
@@ -426,8 +406,8 @@ function renderDeck(){
  const side=count(deck.senseiDeck);
  const senseiSection=$('sensei-section');
  if(senseiSection.dataset.deck!==deck.id){
-  senseiSection.open=false;
-  fullLife=false;
+  $('life-section').open=true;
+  senseiSection.open=side>0;
  }else if(side&&!Number($('sensei-count').textContent))senseiSection.open=true;
  senseiSection.dataset.deck=deck.id;
  $('sensei-count').textContent=side;
@@ -445,7 +425,7 @@ function renderDeck(){
   el.append(node('span',label,'extra-label'),deck[key]?row(deck[key],key):button(`Choose a ${key}`,`Choose a ${label}`,()=>chooseDestination(key,true),'row-name empty-slot'));
   return el;
  }));
- renderLife();
+ renderGroups('cards',$('life-list'),'Add cards from Search to start your Life Deck.');
  renderGroups('senseiDeck',$('sensei-list'),'Open a card in Search and choose “Add to Sensei Deck”.');
  const checks=hiTechAllies(deck).map(({card,zone})=>`${card.name}: remove this Hi-Tech Personality from the ${zone==='cards'?'Life Deck':'Sensei Deck'}; it cannot be an Ally.`);
  try{gtBackers.validateDeck(deck,{required:true});}catch(e){checks.push(e.message);}
@@ -510,7 +490,6 @@ setDeckLayout('grid');
 try{if(localStorage.getItem(layoutKey)==='list')setDeckLayout('list');}catch{ /* Storage may be disabled. */ }
 for(const layout of ['grid','list'])$('builder-'+layout).onclick=()=>{
  setDeckLayout(layout);
- renderLife();
  try{localStorage.setItem(layoutKey,layout);}catch{ /* Keep the choice for this page. */ }
 };
 for(const view of ['cards','deck'])$(view+'-tab').onclick=()=>{

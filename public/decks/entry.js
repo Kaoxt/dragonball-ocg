@@ -30,7 +30,7 @@ async function openWorkspace(){
     if(!result.userId)throw Error('Unable to verify your account.');
     await window.DragonSession?.ready;
     if(pending.signal.aborted)return;
-    const {initialize}=await import('./decks.js?v=20270102-accessories');
+    const {initialize}=await import('./decks.js?v=20270102-full-grid');
     if(!pending.signal.aborted)return initialize(result,showLogin);
   }catch(error){
     if(!pending.signal.aborted)throw error;
