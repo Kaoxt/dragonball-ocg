@@ -4,7 +4,7 @@ const landscape = {width:960, height:540};
 const portrait = {width:390, height:844};
 test.use({viewport:landscape, deviceScaleFactor:1, reducedMotion:'no-preference'});
 
-async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Goku'}) {
+async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Goku'}, automatic = false) {
   await page.route('**/arena/results-fixture.html', route => route.fulfill({
     contentType:'text/html',
     body:`<!doctype html><html data-site-design="v2" data-site-variant="v3">
@@ -14,14 +14,25 @@ async function openResults(page, winner, card = {id:'saiyan-158-goku', name:'Gok
       <body class="arena-page arena-table-page"></body></html>`
   }));
   await page.goto('/arena/results-fixture.html');
-  await page.evaluate(async ({winner,card}) => {
+  await page.evaluate(async ({winner,card,automatic}) => {
     const {setupMatchResults} = await import('/arena-results.js');
     const players = [
       {name:'One', level:1, personalities:[card]},
       {name:'Two', level:1, personalities:[{id:'baby-m15-broly', name:'Broly'}]}
     ];
-    setupMatchResults(() => null).open({status:'finished', winner, players, log:[]}, 0, true);
-  }, {winner,card});
+    const results = setupMatchResults(() => null);
+    const game = {matchId:'review', status:'finished', winner, players, log:[], turnNumber:3};
+    if (automatic) {
+      const button = document.createElement('button');
+      button.textContent = 'Match Results';
+      button.setAttribute('data-show-results','');
+      button.onclick = () => results.open(game,0);
+      document.body.append(button);
+      results.render(game,0);
+    } else {
+      results.open(game,0,true);
+    }
+  }, {winner,card,automatic});
   return page.locator('#arena-results');
 }
 
@@ -71,6 +82,48 @@ async function expectEnergyLayers(result, state) {
 
 const illustrationSelector = '.result-scene[data-style="hd"] .result-illustration';
 
+test('phone summary keeps its controls in view and follows device motion changes', async ({page}) => {
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const result = await openResults(page,0);
+  const painting = result.locator(illustrationSelector);
+  await result.locator('.results-proceed').click();
+  await expect(result.locator('[data-results="log"]')).toBeInViewport({ratio:1});
+  await expect(result.locator('[data-results="close"]')).toBeInViewport({ratio:1});
+  await expectIllustrationMotion(painting,'clear');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expectIllustrationMotion(painting,'moving');
+  await result.locator('[data-results="log"]').click();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expectIllustrationMotion(painting,'clear');
+  await result.getByRole('button',{name:'Back to Results'}).click();
+  await expectIllustrationMotion(painting,'clear');
+  await page.keyboard.press('Escape');
+  await expect(result).not.toBeVisible();
+  await expect(result.locator('canvas')).toHaveCount(0);
+});
+
+for (const [seat, outcome] of [[0,'WIN'],[1,'LOSE']]) {
+  test('Match Results replays '+outcome+' without auto-replaying on reload', async ({page}) => {
+    // Restore the same finished match in a new document, preserving sessionStorage.
+    let result = await openResults(page,seat,undefined,true);
+    await expect(result.locator('h2')).toHaveText(outcome);
+    await expect(result.locator(illustrationSelector)).toHaveCount(1);
+    result = await openResults(page,seat,undefined,true);
+    await expect(result.locator('.results-details')).toBeVisible();
+    await expectIllustrationMotion(result.locator(illustrationSelector), 'moving');
+    await result.locator('[data-results="close"]').click();
+    await page.locator('[data-show-results]').click();
+    await expect(result.locator('h2')).toHaveText(outcome);
+    await expectIllustrationMotion(result.locator(illustrationSelector), 'moving');
+    await result.locator('.results-proceed').click();
+    await expect(result.locator('.results-details')).toBeVisible();
+    await expectIllustrationMotion(result.locator(illustrationSelector), 'moving');
+    await result.locator('[data-results="close"]').click();
+    await expect(result.locator('canvas')).toHaveCount(0);
+  });
+}
+
 async function expectIllustrationMotion(illustration, state) {
   for (const selector of ['canvas.result-attenuation', 'canvas.result-energy']) {
     const layer = illustration.locator(selector);
@@ -110,7 +163,7 @@ test('HD Goku keeps the whole painting and both beam layers aligned through rota
   }
 });
 
-test('HD beam lighting responds to motion and tab visibility and stops on Continue', async ({page}) => {
+test('HD beam lighting responds to motion and tab visibility, persists in menus and stops on close', async ({page}) => {
   const result = await openResults(page, 0);
   const illustration = result.locator(illustrationSelector);
   await expect(illustration.locator('img.result-subject')).toBeVisible();
@@ -140,6 +193,17 @@ test('HD beam lighting responds to motion and tab visibility and stops on Contin
   const layers = await illustration.locator('canvas').elementHandles();
   await result.locator('.results-proceed').click();
   await expect(result.locator('.results-details')).toBeVisible();
+  await expect(result.locator('.results-proceed')).toBeHidden();
+  for (const layer of layers) expect(await layer.evaluate(node => node.isConnected)).toBe(true);
+  await expectIllustrationMotion(illustration, 'moving');
+  await result.locator('[data-results="log"]').click();
+  await expect(result.locator('.results-log-heading')).toBeVisible();
+  for (const layer of layers) expect(await layer.evaluate(node => node.isConnected)).toBe(true);
+  await expectIllustrationMotion(illustration, 'moving');
+  await page.keyboard.press('Escape');
+  await expect(result.locator('.results-details')).toBeVisible();
+  await expectIllustrationMotion(illustration, 'moving');
+  await result.locator('[data-results="close"]').click();
   await expect(result.locator('canvas, .result-illustration')).toHaveCount(0);
   // A detached canvas can still be painted if a frame callback leaked.
   for (const layer of layers) {
@@ -201,6 +265,8 @@ for (const [card, style, file] of [
       await expectIllustrationMotion(result.locator(illustrationSelector), 'clear');
     }
     await result.locator('.results-proceed').click();
+    await expect(surface).toBeVisible();
+    await result.locator('[data-results="close"]').click();
     await expect(result.locator('.result-sampling')).toHaveCount(0);
   });
 }
@@ -256,6 +322,8 @@ test('Goku switches painted fields on rotation and both energy layers follow mot
   await expectEnergyLayers(result, 'moving');
   await result.locator('.results-proceed').click();
   await expect(result.locator('.results-details')).toBeVisible();
+  await expectEnergyLayers(result, 'moving');
+  await result.locator('[data-results="close"]').click();
   await expect(result.locator('.result-energy, .result-foreground')).toHaveCount(0);
 });
 
@@ -285,6 +353,8 @@ test('LOSE illuminates the painted beams independently of the artwork', async ({
   await expect(plate.locator('.result-energy')).toHaveCSS('mix-blend-mode', 'screen');
   await expectIllustrationMotion(plate, 'moving');
   await result.locator('.results-proceed').click();
+  await expectIllustrationMotion(plate, 'moving');
+  await result.locator('[data-results="close"]').click();
   await expect(plate).toHaveCount(0);
 });
 
@@ -302,7 +372,7 @@ test('reduced motion keeps the painting visible and switches artwork on rotation
   }
 });
 
-test('LOSE animates on phones and tablets and stops on Continue', async ({page}) => {
+test('LOSE plays through the summary on phones and tablets and stops on close', async ({page}) => {
   const result = await openLegacyResults(page, 1);
   const canvas = result.locator('.result-energy');
   await expect(result.locator('h2')).toHaveText('LOSE');
@@ -313,6 +383,8 @@ test('LOSE animates on phones and tablets and stops on Continue', async ({page})
   }
   await result.locator('.results-proceed').click();
   await expect(result.locator('.results-details')).toBeVisible();
+  await expect.poll(() => energyState(canvas)).toBe('moving');
+  await result.locator('[data-results="close"]').click();
   await expect(canvas).toHaveCount(0);
 });
 
