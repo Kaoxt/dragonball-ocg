@@ -205,8 +205,9 @@
     const name=`<a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a>`;
     const avatar=author(post,{avatarOnly:true});
     const actions=postActions(post,d,kind);
-    const badge=post.member_group==='Administrator'||post.member_group==='Moderator'
-      ?`<span class="forum-role-badge">${post.member_group}</span>`:'';
+    const isAdmin=post.member_group==='Administrator';
+    const badge=isAdmin||post.member_group==='Moderator'
+      ?`<span class="forum-role-badge">${isAdmin&&!newsPage?'ADMIN':post.member_group}</span>`:'';
     // The legacy News article has its own two-column layout.
     if(newsPage){
       return `<header class="forum-post-bar">${name}<div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${actions}</div></header><aside class="forum-post-author">${avatar}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${badge}</aside>`;
