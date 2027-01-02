@@ -401,11 +401,18 @@ test('level arrows browse either MP stack outside the card without changing the 
   await expect(dialog.locator('.level-arrow:visible')).toHaveCount(0);
 });
 
-// The lobby can shift as Firefox finishes loading fonts and the profile.
-// Activate the focused button and wait for the saved table before inspecting it.
+// A keypress can run while the lobby is still inert. Wait for Playtest to
+// become visible before using the keyboard to open the practice dialog.
+async function openPracticeDialog(page) {
+  const trigger=page.locator('#open-practice');
+  await expect(trigger).toBeVisible();
+  await trigger.press('Enter');
+  await expect(page.locator('#practice')).toBeVisible();
+}
+
 async function openPracticeTable(page) {
   await page.goto('/arena/');
-  await page.locator('#open-practice').press('Enter');
+  await openPracticeDialog(page);
   await page.selectOption('#arena-format','z');
   await page.locator('#practice').press('Enter');
   await expect(page.locator('#start-practice-match')).toBeVisible();
@@ -483,7 +490,7 @@ test('Arena waits for the account before loading any backs and updates the deck 
   await expect(thumbnail).toHaveAttribute('src',classic);
   await thumbnail.evaluate(img=>img.decode());
   expect(requests).toEqual([classic]);
-  await page.locator('#open-practice').press('Enter');
+  await openPracticeDialog(page);
   await page.locator('#practice').press('Enter');
   await expect(page.locator('#start-practice-match')).toBeVisible();
   for(const [view,src] of [['classic',classic],['v3',standard],['classic',classic]]){
@@ -1004,7 +1011,7 @@ test('Expanded setup keeps both choices together and clear of the cards and logo
   await page.route('**/api/decks',r=>r.fulfill({json:{data:{active:deck.id,decks:[deck]}}}));
   await page.goto('/arena/');
   await expect(page.locator('#lobby-deck')).toHaveValue(deck.id);
-  await page.locator('#open-practice').press('Enter');
+  await openPracticeDialog(page);
   await page.locator('#practice').press('Enter');
   const panel=page.getByRole('group',{name:'Match setup'});
   await expect(panel.locator('.setup-format')).toHaveText('Expanded');
