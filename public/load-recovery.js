@@ -66,9 +66,11 @@
     document.querySelectorAll('link[rel=stylesheet]').forEach(node => { if (!node.sheet) recover(node); });
     document.querySelectorAll('img').forEach(node => { if (node.complete && !node.naturalWidth) recover(node); });
   }
-  // Catch failures that preceded this script without waiting for slow images.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recoverAssets, {once:true});
-  else recoverAssets();
+  // An async script can see "interactive" while stylesheets are still loading.
+  // Scan for missed errors after DOMContentLoaded, without cancelling slow CSS.
+  const navigation = window.performance?.getEntriesByType?.('navigation')?.[0];
+  if (document.readyState === 'complete' || navigation?.domContentLoadedEventStart) recoverAssets();
+  else document.addEventListener('DOMContentLoaded', recoverAssets, {once:true});
   window.addEventListener('load', () => {
     recoverAssets();
     // Only a failed forum bootstrap leaves the loader next to the public post.
