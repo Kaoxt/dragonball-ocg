@@ -149,8 +149,11 @@ for(const width of [390,800,1280])test(`Cards and Public Decks use one red field
   const search=page.locator(wrapper),input=search.locator('input');
   for(const field of [search,page.locator(sort)]){
    const control=field===search?input:field;
+   // The directory hides its search field until its module has initialized.
+   await expect(control).toBeVisible();
    await expect(field).toHaveCSS('border-radius','7px');
    await control.focus();
+   await expect(control).toBeFocused();
    await expect(field).toHaveCSS('outline-color','rgb(202, 16, 51)');
    await expect(field).toHaveCSS('outline-style','solid');
    await expect(field).toHaveCSS('outline-width','2px');
