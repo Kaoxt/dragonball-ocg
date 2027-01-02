@@ -17,6 +17,11 @@ body.arena-table-page #attack-table-drawer {
   box-shadow:14px 0 48px #0009;
 }
 #attack-table-drawer::backdrop {background:rgb(2 3 6 / 58%)}
+#attack-table-drawer .at-heading .site-close::before {
+  width:10px;height:10px;background:none;border:solid currentColor;border-width:0 0 2px 2px;
+  transform:translate(2px,3px) rotate(45deg);
+}
+#attack-table-drawer .site-close::after {content:"Hide";font:600 16px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference) {
   #attack-table-drawer[open] {animation:at-slide-in .25s ease-out}
   @keyframes at-slide-in {from {transform:translateX(-100%);clip-path:inset(0 0 0 100%)} to {transform:translateX(0);clip-path:inset(0)}}

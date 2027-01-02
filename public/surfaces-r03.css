@@ -78,7 +78,7 @@
     color:var(--ocg-copy);
   }
   html:root[data-site-variant=v3] body.arena-page .forum-shell :is(
-    .issue-results,.issue-card:not(.forum-list-heading),.forum-navigation-row,
+    .issue-results,.issue-card:not(.forum-list-heading),:where(#admin-tools) .forum-navigation-row,
     .forum-topic-heading,.forum-post,#reply-form,#pm-compose,
     .forum-dialog,.forum-action-menu,.forum-sort-options,.forum-management,
     .forum-mention-picker,.forum-editor-preview,.forum-report-fields
@@ -262,6 +262,11 @@
     #lobby.arena-lobby,.forum-shell,.manual,.mail-main,.home-page #news-home,#deck-workspace
   ) :is(.issue-note,.pm-preview,.notice-when,.time,.pd-by,small,.latest-story-meta time,.profile-crumbs) {
     color:var(--ocg-dim);
+  }
+  html:root[data-site-variant=v3][data-theme=light] #forum-content .forum-breadcrumbs {
+    color:var(--ocg-dim);
+    & a {color:var(--ocg-copy)}
+    & [aria-current] {color:inherit}
   }
   html:root[data-site-variant=v3][data-theme=light] :is(#messenger .pm-row:is(.pm-current,:has(input:checked)),#messenger .pm-row:is(.pm-current,:has(input:checked)) *) {color:white}
 }

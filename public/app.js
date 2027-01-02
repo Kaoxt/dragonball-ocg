@@ -10,9 +10,9 @@ import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-charact
 import {setupMatchResults} from './arena-results.js?v=20270102-series12';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
-import {setupMatchup} from './arena-matchup.js?v=20270102-accessories';
+import {setupMatchup} from './arena-matchup.js?v=20270102-polish';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
-import {setupTablePowerChoices} from './arena-powers.js?v=20270101-cell-prepare';
+import {setupTablePowerChoices} from './arena-powers.js?v=20270102-prompts';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {setupTurnPlaymat} from './arena-playmat-transition.js';
@@ -30,7 +30,7 @@ import { startPracticeLearning, observePractice, decisionMemory, sharePractice }
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20270102-accessories';
 import {setupMatchChat} from './arena-match-chat.js?v=20270102-accessories';
-import {setupArenaAttackTable} from './arena-attack-table.js';
+import {setupArenaAttackTable} from './arena-attack-table.js?v=20270102-slide';
 import { setupBattleLog } from './arena-battle-log.js?v=20270102-log-fit';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';

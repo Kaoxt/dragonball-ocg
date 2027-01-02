@@ -262,6 +262,19 @@ for (const width of [390, 1440]) test('Arena accessories stay with the selected 
  await choose('score-gt');
  await tab('coin').click();
  await expect(choices.locator('.accessory-choice')).toHaveCount(9);
+ // The reflections must follow the circular artwork, not the rectangular selection frame.
+ for(const face of [choices.locator('.accessory-choice[value="four-star"] > span'),strip.locator('.coin-finish')]){
+  await face.locator('img').evaluate(img=>img.decode());
+  const finish=await face.evaluate(el=>{
+   const image=el.querySelector('img').getBoundingClientRect();
+   return ['::before','::after'].map(part=>{
+    const layer=getComputedStyle(el,part);
+    return layer.backgroundImage.includes('gradient') && layer.pointerEvents==='none' &&
+     Math.abs(parseFloat(layer.width)-image.width)<1 && Math.abs(parseFloat(layer.height)-image.height)<1;
+   });
+  });
+  expect(finish).toEqual([true,true]);
+ }
  await choices.getByRole('button',{name:'Favorite Four-Star'}).click();
  await picker.locator('#accessory-favorites').click();
  await expect(choices.locator('.accessory-choice')).toHaveCount(1);

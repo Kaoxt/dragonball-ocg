@@ -965,12 +965,15 @@ html[data-site-design=v2] #card-zoom .level-arrow:not([hidden]) {
 #table #open-attack-table:not([hidden]) {
   position:fixed;z-index:45;left:var(--notice-x,0px);top:calc(var(--tab-top) + var(--tab-body) + 8px);
   font-size:var(--tab-size);width:calc(var(--notice-width) * .105);height:calc(var(--tab-body) + 2px);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   box-sizing:border-box;margin:0;padding:0;min-width:0;border:1px solid #fffd;border-inline-start:none;
   border-radius:0 5px 5px 0;box-shadow:0 3px 9px #0004;background:var(--action-red-face,#c91035);color:white;
 }
-#open-attack-table svg {width:60%;height:auto}
-#open-attack-table b {font:600 18px/1 "Barlow Condensed",sans-serif}
+#open-attack-table span {font:600 clamp(13px,1.8vw,17px)/1 'Teko',sans-serif;letter-spacing:0}
+#open-attack-table b {font:600 22px/1 'Teko',sans-serif}
+#open-attack-table svg {width:16px;height:16px}
+/* Widen the tap target only into the margin before the first pile counter. */
+#open-attack-table::before {content:"";position:absolute;inset:0 auto 0 0;width:max(100%,min(36px,7.5vw))}
 #open-attack-table:hover {filter:brightness(1.2)}
 #open-attack-table:focus-visible {outline:2px solid white;outline-offset:2px}
 @container (max-width:760px) {

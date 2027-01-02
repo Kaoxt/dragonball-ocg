@@ -366,7 +366,7 @@ test('forum category titles and Follow share a solid panel above a transparent t
   for(const width of [320,390,700,701,800,1280]){
     await page.setViewportSize({width,height:900});
     await expect(trail).toHaveCSS('background-image','none');
-    await expect(trail).toHaveCSS('background-color','rgb(33, 34, 40)');
+    await expect(trail).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(trail).toHaveCSS('border-bottom-width','0px');
     await expect(actions).toHaveCSS('background-image','none');
     await expect(actions).toHaveCSS('background-color','rgba(0, 0, 0, 0)');

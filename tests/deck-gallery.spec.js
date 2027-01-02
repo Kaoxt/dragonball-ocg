@@ -1490,25 +1490,30 @@ for(const width of [320,390,800,960,1440])test(`public deck lists, tiles, search
  const list=page.locator('article.pd-row'),tiles=page.locator('.directory-tile');
  const views=page.getByRole('group',{name:'Public deck display'});
  const listView=views.getByRole('button',{name:'List view'}),gridView=views.getByRole('button',{name:'Grid view'});
+ const layout=()=>new URL(page.url()).searchParams.get('layout');
  await expect(listView).toHaveAttribute('aria-pressed','true');
  await expect(list).toHaveCount(8);
+ expect(layout()).toBeNull();
  await expect(list.first().locator('.pd-by')).toContainText('Kai');
  await expect(list.first().locator('.pd-comments')).toHaveAttribute('href','/forums/topic/1');
  await expect(list.first().locator('.pd-art img')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const toolbar=page.locator('.directory-toolbar'),bounds=await toolbar.boundingBox();
- for(const selector of ['.directory-new','.directory-search','#directory-sort','#directory-order','#directory-toggle']){
+ await expect(page.locator('.directory-new')).toHaveCSS('height',width<=600?'38px':'44px');
+ await expect(page.locator('.directory-search')).toHaveCSS('height',width<=700?'46px':'50px');
+ for(const selector of ['#directory-sort','#directory-order','#directory-toggle']){
   await expect(page.locator(selector)).toHaveCSS('height','44px');
  }
  await gridView.click();
  await expect(gridView).toHaveAttribute('aria-pressed','true');
+ expect(layout()).toBe('grid');
  await expect(tiles).toHaveCount(8);
  expect(await toolbar.boundingBox()).toEqual(bounds);
  await expect(tiles.first().locator('.pd-art img')).toHaveAttribute('srcset',/goku.webp 512w/);
  await expect(page.locator('#directory-filters')).toBeHidden();
- await expect(page.locator('.directory-new')).toHaveCSS('text-transform','uppercase');
+ await expect(page.locator('.directory-new')).toHaveCSS('text-transform','none');
  await page.evaluate(()=>document.fonts.ready);
- expect(await page.evaluate(()=>document.fonts.check('600 17px "Barlow Condensed"'))).toBe(true);
+ expect(await page.evaluate(()=>document.fonts.check('700 15px "JetBrains Sans"'))).toBe(true);
  const columns=await page.locator('.pd-results').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
  expect(columns).toBe(width<=680?2:width<=820?3:4);
  await page.getByRole('button',{name:/load more \(2\)/i}).click();
@@ -1535,9 +1540,14 @@ for(const width of [320,390,800,960,1440])test(`public deck lists, tiles, search
  await page.locator('#directory-filters button').click();
  await expect(page.locator('#directory-toggle span')).toBeHidden();
  await expect(field).toHaveValue('deck 4');
+ expect(layout()).toBe('grid');
  await page.reload();
+ await expect(gridView).toHaveAttribute('aria-pressed','true');
  await expect(tiles.locator('.pd-open')).toHaveText('Public deck 4');
  await listView.click();
+ expect(layout()).toBeNull();
+ await page.reload();
+ await expect(listView).toHaveAttribute('aria-pressed','true');
  await expect(list.locator('.pd-open')).toHaveText('Public deck 4');
  await expect(field).toHaveValue('deck 4');
  await expect(page.locator('#directory-order')).toHaveAttribute('aria-pressed','true');

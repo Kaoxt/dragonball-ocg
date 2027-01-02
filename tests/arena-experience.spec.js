@@ -46,6 +46,34 @@ async function start(page,testInfo) {
  await expect(page.locator('#arena-matchup')).toBeHidden();await expect(page.locator('#hand .card')).toHaveCount(3);
  await expect(page.locator('#arena-draw-layer')).toBeHidden();
 }
+test('physical attack tab shows the current table and slides back without leaving the mat',async({page},testInfo)=>{
+ test.setTimeout(60000);
+ await page.setViewportSize({width:800,height:1140});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await start(page);
+ const tab=page.locator('#open-attack-table'),drawer=page.locator('#attack-table-drawer');
+ await expect(tab).toBeInViewport({ratio:.99});
+ await expect(tab).toHaveText('PAT A');
+ await expect(tab.locator('svg')).toBeVisible();
+ await expect(tab).toHaveAttribute('aria-expanded','false');
+ await page.screenshot({path:testInfo.outputPath('attack-tab-tablet.png')});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await tab.click();
+ await expect(tab).toHaveAttribute('aria-expanded','true');
+ await expect(drawer).toBeVisible();
+ await expect(drawer).toHaveCSS('animation-name','at-slide-in');
+ const hide=drawer.getByRole('button',{name:'Hide Physical Attack Table'});
+ await expect(hide).toBeFocused();
+ await hide.click();
+ await expect(drawer).toBeHidden();
+ await expect(tab).toHaveAttribute('aria-expanded','false');
+ await expect(tab).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(drawer).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(drawer).toBeHidden();
+ await expect(tab).toBeFocused();
+});
 for(const width of [320,390,1440])test(`character HUD, card proportions and neutral hand at ${width}px`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await start(page,width===390?testInfo:null);
  const mat=page.locator('.shared-playmat');

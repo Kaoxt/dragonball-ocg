@@ -22,7 +22,11 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
     panel.style.setProperty('--picker-x', (viewport.offsetLeft + viewport.width / 2) / zoom + 'px');
     panel.style.setProperty('--picker-y', (viewport.offsetTop + viewport.height / 2) / zoom + 'px');
   }
+  function revealPrompt() {
+    if (panel.classList.contains('power-prompt')) panel.scrollIntoView({block:'nearest'});
+  }
   viewport?.addEventListener('resize', fitPicker);
+  viewport?.addEventListener('resize', revealPrompt);
   viewport?.addEventListener('scroll', fitPicker);
   let discard = null;
   function markHand() {
@@ -58,13 +62,18 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
   function render(game, seat, practice) {
     const power = game?.pendingPower;
     const ownDiscard = power?.sourceName === 'Discard Step' && power.sourceType === 'hand' && power.chooser === seat;
-    // Keep public waits on the mat. Interactive pickers and the practice
-    // seat switch stay outside it so they remain usable when the mat is inert.
+    // Anchor short decisions at the seam. Full pickers stay outside the
+    // playmat, which becomes inert during draw ordering.
+    const options = power?.options || [];
+    const prompt = power && !ownDiscard && !power.drawOrder && (power.chooser !== seat
+      ? practice
+      : power.min === 1 && power.max === 1 && options.length <= 3 && options.every(o => !o.card));
     const waiting = power && power.chooser !== seat && !practice;
-    const target = ownDiscard ? mat : waiting ? controls : null;
+    const target = ownDiscard ? mat : (waiting || prompt) ? controls : null;
     if (target && panel.parentElement !== target) target.append(panel);
     if (!target && mat.contains(panel)) mat.before(panel);
     panel.classList.toggle('arena-power-response', !ownDiscard);
+    panel.classList.toggle('power-prompt', Boolean(prompt));
     panel.classList.toggle('arena-play-target', Boolean(ownDiscard));
     panel.classList.toggle('discard-target', Boolean(ownDiscard));
     if (!ownDiscard && discard) { discard = null; markHand(); }
@@ -92,6 +101,7 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
     title.textContent = power.sourceName;
     description.textContent = power.prompt;
     panel.append(title, description);
+    if (prompt) requestAnimationFrame(revealPrompt);
     if (power.chooser !== seat) {
       if (practice) {
         const button = document.createElement('button');
@@ -101,8 +111,7 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
       }
       return;
     }
-    const options = power.options || [],
-      id = power.id,
+    const id = power.id,
       answer = values => send({
         type: 'powerChoice',
         id,
@@ -168,15 +177,13 @@ export function setupTablePowerChoices(send, switchSeat, imageFor) {
       markHand();
       return;
     }
-    if (options.length <= 3 && options.every(o => !o.card) && power.min === 1 && power.max === 1) {
-      requestAnimationFrame(() => {
-        if (id === currentId && key === lastView) panel.scrollIntoView({block:'nearest'});
-      });
+    if (prompt) {
       const row = document.createElement('div');
       row.className = 'toolbar';
       for (const o of options) {
         const b = document.createElement('button');
         b.type = 'button';
+        if (o.value === 'yes') b.className = 'primary';
         b.textContent = o.label;
         b.onclick = () => answer([o.value]);
         row.append(b);

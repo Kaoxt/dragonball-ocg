@@ -903,6 +903,10 @@ test(`deliberate play target, compact log and controls at ${viewport.width}px`,a
   });
   await page.reload();await expect(page.locator('#hand .card')).toHaveCount(3);
   await expect(page.locator('.player-field:not(.opponent) .player-badge #arena-anger-0 > strong')).toHaveText('0');
+  // Empty rows keep only the same clearance on phones and tablets as on desktop.
+  const fields=page.locator('#board .free-table');
+  await expect(fields).toHaveCount(2);
+  for(const field of await fields.all())await expect(field).toHaveCSS('height','2px');
   const handLabel=page.locator('.player-field:not(.opponent) .hand-size');
   expect(await handLabel.evaluate(el=>getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
   expect(Number(await handLabel.evaluate(el=>getComputedStyle(el).fontWeight))).toBeGreaterThanOrEqual(700);
@@ -940,7 +944,9 @@ test(`deliberate play target, compact log and controls at ${viewport.width}px`,a
   await expect(hand.locator('.card')).toHaveCount(2);
   await expect(page.locator('#arena-play-reveal')).toBeHidden();
   const played=page.locator('.player-field:not(.opponent) .free-table .card');await expect(played).toHaveCount(1);
+  await expect(page.locator('.player-field.opponent .free-table')).toHaveCSS('height','2px');
   const playedBox=await played.boundingBox(),dock=await page.locator('.player-field:not(.opponent) .arena-dock').boundingBox();
+  expect(playedBox.y).toBeGreaterThan((await page.locator('.mat-controls').boundingBox()).y);
   expect(dock.y-playedBox.y-playedBox.height).toBeGreaterThanOrEqual(18);
   await page.locator('#battle-log-toggle').click();
   const row=page.locator('#log .battle-entry').filter({hasText:'played Empowerment'});
@@ -1781,9 +1787,16 @@ test('regional deck changes eligibility with the format and reaches the Expanded
   await page.getByRole('button',{name:'Skip Swaps & Start'}).click();
   const panel=page.locator('#power-response');
   await expect(panel.locator('h3')).toHaveText("You're Invited",{timeout:12000});
+  const seam=await page.locator('.mat-controls').boundingBox();
+  const prompt=await panel.boundingBox();
+  expect(Math.abs(prompt.x+prompt.width/2-seam.x-seam.width/2)).toBeLessThan(1);
+  expect(Math.abs(prompt.y+prompt.height/2-seam.y)).toBeLessThan(1);
+  await expect(panel).toHaveCSS('position','absolute');
+  await expect(panel.getByRole('button',{name:'Skip'})).toBeInViewport();
   await panel.getByRole('button',{name:'Use effect'}).click();
   await expect(panel.locator('h3')).toHaveText('Victorious Drill');
   await panel.getByRole('button',{name:'Use effect'}).click();
+  await expect(page.locator('.shared-playmat #power-response')).toHaveCount(0);
   await panel.getByRole('radio',{name:'Victorious Drill'}).check();
   await panel.getByRole('button',{name:'Confirm Choice'}).click();
   await expect(page.locator('.draw-order button')).toHaveCount(6,{timeout:12000});

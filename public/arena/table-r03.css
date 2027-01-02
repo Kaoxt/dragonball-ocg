@@ -1,7 +1,51 @@
+/* Use the zero-height divider between players so short decisions never
+   create an extra row above or below the playmat. */
+.mat-controls > #power-response.power-prompt {
+  inset:0 auto auto 50%;
+  translate:-50% -50%;
+  width:min(100% - 24px,390px);
+  max-width:none;
+  max-height:70dvh;
+  scroll-margin-block:16px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  pointer-events:auto;
+  text-align:center;
+  z-index:1;
+}
+.mat-controls > #power-response.power-prompt .toolbar {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:0;
+}
+@container (max-width:760px) {
+  .mat-controls:has(> .power-prompt:not([hidden])) .turn-status {visibility:hidden}
+}
+
 /* The playmat owns its own grid. Keep all controls in the existing tool row
    and leave the seat indicators, card layout and match effects untouched. */
 @media screen and (forced-colors:none) {
   html:root[data-site-variant=v3] body.arena-table-page #table {
+    & .mat-controls > #power-response.power-prompt {
+      padding:clamp(10px,2cqw,16px);
+      background:rgb(15 16 21 / .74);
+      backdrop-filter:blur(5px);
+      border:1px solid #ffffff38;
+      border-radius:12px;
+      box-shadow:0 8px 26px #0005;
+      color:white;
+      & h3 {margin:0 0 5px;font:750 16px/1.2 var(--font-ui)}
+      & p {margin:0 0 12px;font:500 13px/1.4 var(--font-ui);color:#f1f1f4}
+      & button {
+        min-height:44px;max-width:100%;padding:8px 18px;
+        font:700 14px/1.2 var(--font-ui);white-space:normal;overflow-wrap:anywhere;
+        color:white;background:#363842;border:1px solid #ffffff26;border-radius:8px;
+        &.primary {background:var(--news-red)}
+        &:enabled:hover {filter:brightness(1.18)}
+        &:focus-visible {outline:2px solid white;outline-offset:2px}
+      }
+    }
     & .arena-table-tools {
       gap:8px;
       & button:is(#arena-sound,#concede,#report-error,.arena-fullscreen-toggle) {

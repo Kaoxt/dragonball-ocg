@@ -112,11 +112,11 @@ export function showDirectory(params){
   }
   function updateURL(query){
     const url=new URLSearchParams(query);
-    if(results.dataset.layout==='list')url.set('layout','list');
+    if(results.dataset.layout==='grid')url.set('layout','grid');
     else url.delete('layout');
     history.replaceState(null,'','/decks/?'+url);
   }
-  setLayout(params.get('layout')==='list'?'list':'grid');
+  setLayout(params.get('layout')==='grid'?'grid':'list');
   for(const button of views)button.onclick=()=>{
     if(button.dataset.view===results.dataset.layout)return;
     setLayout(button.dataset.view);
