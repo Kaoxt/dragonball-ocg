@@ -89,13 +89,9 @@ body.community-page main .forum-shell :is(.forum-post-footer button,.forum-topic
  font-size:13px;font-weight:600;line-height:16px;font-variant-numeric:tabular-nums;
 }
 
-/* Forum links use the same semibold weight as News actions.
-   Hover changes color only; links retain their original underline visibility. */
+/* Forum links use the same semibold weight as News actions. */
 body.community-page main .forum-shell a[href]:any-link{
- color:#fff;font-weight:600;text-decoration:none;transition:color .15s ease;
-}
-body.community-page main .forum-shell a[href]:any-link:hover{
- color:#c9c9cd;
+ color:#fff;font-weight:600;text-decoration:none;
 }
 
 body.community-page main .forum-shell :is(h1,h2,h3) a[href]:any-link,
@@ -114,14 +110,7 @@ body.community-page main .forum-shell .forum-rich a[href]:any-link{
  color:var(--content-link);font-weight:700;text-decoration:underline;
  text-decoration-color:#ffffff80;text-decoration-thickness:1px;text-underline-offset:3px;
 }
-body.community-page main .forum-shell .forum-rich a[href]:any-link:hover{
- color:#fff;text-decoration-color:currentColor;
-}
 body.community-page main .forum-shell .forum-rich a[href]:any-link :is(strong,b){font-weight:inherit}
-body.community-page main .forum-shell .forum-latest a[href]:any-link:hover,
-body.community-page main .forum-shell .forum-topic-row h3>a[href]:any-link:hover{
- color:#fff;
-}
 
 /* Keep category activity on one row, using the space below the post count. */
 .forum-shell .forum-category{grid-template-columns:42px minmax(0,1fr) max-content;row-gap:10px}

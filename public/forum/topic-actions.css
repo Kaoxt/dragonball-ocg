@@ -265,7 +265,6 @@ body.community-page #forum-content .forum-topic-footer nav > * {
   display:inline-flex;gap:7px;align-items:center;min-height:44px;
   color:#f4f6f9;text-decoration:none;font:600 14px/1.3 var(--font-ui)
 }
-body.community-page #forum-content .forum-topic-footer nav a:hover {color:var(--action-red,#ca1033)}
 #forum-content .forum-topic-footer nav .topic-action-icon {display:block;flex:none}
 .forum-topic-footer nav > :nth-child(2) {text-align:right}
 #forum-content .issue-card:has(>#new-topic-form) {

@@ -1022,6 +1022,34 @@ test('compact post reactions keep the full tap area and all five choices',async(
   }
 });
 
+test('post links and mentions keep their appearance on hover and press',async({page})=>{
+  await page.setViewportSize({width:800,height:1050});
+  const id='12345678-1234-4123-8123-123456789012';
+  const body=`@[Player](member:${id}) See https://example.org/details`;
+  await forums(page,{path:'#topic/15',replies:[{...topic,id:8,body}]});
+  const links=page.locator('#reply-8 .forum-rich a');
+  await expect(links).toHaveCount(2);
+  await expect(links.first()).toHaveAttribute('href','/forums/#member/'+id);
+  const appearance=link=>link.evaluate(el=>{
+    const style=getComputedStyle(el);
+    return [style.color,style.backgroundColor,style.textDecoration];
+  });
+  for(const link of await links.all()){
+    const initial=await appearance(link);
+    await link.hover();
+    await link.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
+    expect(await appearance(link)).toEqual(initial);
+    await page.mouse.down();
+    expect(await appearance(link)).toEqual(initial);
+    await page.mouse.move(1,1);
+    await page.mouse.up();
+  }
+  await links.first().focus();
+  await page.keyboard.press('Tab');
+  await expect(links.last()).toBeFocused();
+  await expect(links.last()).toHaveCSS('outline-style','solid');
+});
+
 test('footer navigation opens the unread discussion and returns to its topic listing',async({page})=>{
   await page.setViewportSize({width:800,height:600});
   const replies=Array.from({length:9},(_,i)=>({...topic,id:i+1,body:'Reply '+i}));

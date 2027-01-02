@@ -256,7 +256,6 @@
   .news-comment>.issue-avatar {width:36px;height:36px}
   .news-comment-info {display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap}
   .news-comment-info a:any-link {font-weight:700;color:#fff;text-decoration:none}
-  .news-comment-info a:hover {text-decoration:underline}
   .news-comment-info time {color:var(--issue-muted);font-size:12px;line-height:1.5}
   .news-comment-actions {display:flex;align-items:center;margin-right:-8px}
   .news-comment-actions .forum-post-actions>summary {color:var(--issue-muted)}
@@ -833,7 +832,6 @@
     content:"";width:.56em;height:.56em;transform:rotate(-135deg);
     border:solid currentColor;border-width:3px 3px 0 0;
   }
-  .latest-archive-heading a:hover span {text-decoration:underline}
   .latest-carousel.archive-spotlight {
     --news-gutter:clamp(40px,10.6vw,86px);
     margin:0 auto clamp(16px,2vw,28px);max-width:872px;
