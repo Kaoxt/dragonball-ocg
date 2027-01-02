@@ -356,12 +356,12 @@
     {
       "id": "frieza-033-jeice-flash-attack",
       "display": {
-        "size": 583814,
-        "sha256": "546eec92c9b73fb0d9e01bf7ac1d5aba03565ecb26ddb22d6c0c2c188998c206"
+        "size": 799900,
+        "sha256": "4420a244152886d5cc3855f720822109b659b1981efbd084dd7068ff4a37fee3"
       },
       "download": {
-        "size": 1769656,
-        "sha256": "c8dd24c9adfbf736ec1587f88d5f908d72d960eaec709a8964ef154d57fcd26d"
+        "size": 2481448,
+        "sha256": "d37e74aac5f3bf54073304981345406589466b317c2765274c58eff5322479e0"
       }
     },
     {
@@ -400,12 +400,12 @@
     {
       "id": "frieza-037-jeice",
       "display": {
-        "size": 767392,
-        "sha256": "78997cca4951285f8422c6292543fbc60274d0148fcfcf195279011e4305466d"
+        "size": 984204,
+        "sha256": "e1d8d48bd0256211bca0f5d4ad158ec6a22976d5928932da9dbb335cffe90d81"
       },
       "download": {
-        "size": 2375002,
-        "sha256": "cd5a0f3feb309fbe5845d0f8a40316bf87ec681c24bd37739ffd91f0535933da"
+        "size": 3405944,
+        "sha256": "afb81c3fb95f389cefad800d7df9c2ce5167f6e53d0399aa5b93af577b3d69ac"
       }
     },
     {
@@ -554,23 +554,23 @@
     {
       "id": "frieza-051-jeice-shouts",
       "display": {
-        "size": 594554,
-        "sha256": "1a82336517272a04f88d6515235174e8be88161cdf9e03a93897d1ada6af108a"
+        "size": 748670,
+        "sha256": "e275fea82dddf780a787235ef7418e718ae65edd1be4cbbbcbd400dd2b17764d"
       },
       "download": {
-        "size": 1805222,
-        "sha256": "9da7e1f60a851fa9b1f6ca7cccd58d7038726e9562e0aaa36542aa862750be9b"
+        "size": 2348524,
+        "sha256": "b6eb8d37b6c18d61aa21db758fe4a9e9057c11048cc05c721ee4ce9a4ca129a7"
       }
     },
     {
       "id": "frieza-052-jeice-comet-attack",
       "display": {
-        "size": 590326,
-        "sha256": "1dd2aec0dafa01162b0cd82c0e3f3a95eb66042167b7adc477796044ec1747cf"
+        "size": 749430,
+        "sha256": "9476f7a077dc64762f33b3e11918d4c74b9c8db825716d8ccab049993d7dc1e8"
       },
       "download": {
-        "size": 1754606,
-        "sha256": "d4160f6aa0960b3e51303230ffc134a4454f723e8d70941db07d1e58bae86c14"
+        "size": 2289742,
+        "sha256": "f966302fbc2c9dc6da9053974a32955a8a061f72d32f3f6db5f3eebe16755ecd"
       }
     },
     {
@@ -818,12 +818,12 @@
     {
       "id": "frieza-075-jeices-style-drill",
       "display": {
-        "size": 581408,
-        "sha256": "9945fd2f3d4f174d3375417f2c0b37f1deec8f9f59fc6a8a5979fd2a1fc1b1fa"
+        "size": 724832,
+        "sha256": "727108425f24198d78e5dff7361dc8521c902f1b9bdfdfc519127986b9d7d46f"
       },
       "download": {
-        "size": 1745712,
-        "sha256": "909de35fd13337341f18dee8d4a90035a834a82c69d1fe1b27332988459de222"
+        "size": 2265870,
+        "sha256": "c40c50aa4f34c68be363cf20a2452adea07ec5fe376fad340bca21e71cecc456"
       }
     },
     {
@@ -2391,67 +2391,67 @@
     {
       "id": "saiyan-082-tien",
       "display": {
-        "sha256": "d1b1d1165ec7a27f970e29ae5e4b5db9ef138bbaa6f4ed88894596c277ce9fcc",
-        "size": 652012
+        "size": 679262,
+        "sha256": "896b838927f934a4c10860d664ed41fe51dea5087387bbde63b1a8dfd91b101f"
       },
       "download": {
-        "sha256": "a54472e3f5567734c96644ac25b45c462f2a34c049616c5cbea4c409ccbf7633",
-        "size": 1978450
+        "size": 2050294,
+        "sha256": "61928161dcb3a1e552e72e94d0c4dd8a6d327ec14aaee13d1c4723ba465d240a"
       }
     },
     {
       "id": "saiyan-083-tien",
       "display": {
-        "sha256": "f6dd52369caf2c5b66076599348795a4372574fea3c61e8e4fc492f5ebbc50b2",
-        "size": 571986
+        "size": 731108,
+        "sha256": "6b4ca2db5d6894600d736b0355841ba7d5e0ae75b052cb6f94ba0bc648e74ccb"
       },
       "download": {
-        "sha256": "7091c970e3a34506094269518d5dc0409c5bf529f12a89de03168d57a760badc",
-        "size": 1648610
+        "size": 2154498,
+        "sha256": "4d0b0025829780e5552b51537d873d6de248e15e8567dc1c7a94f0908cfd09c4"
       }
     },
     {
       "id": "saiyan-084-yamcha",
       "display": {
-        "sha256": "6415799b37aea0d4d16108567e13d9d8cd8bbbba6bc0ad0de6e2f22fb3b12af8",
-        "size": 601922
+        "size": 740540,
+        "sha256": "d7bb55da8697d53f63e39bd2112ef57ed25fbe9df04a15b31c7fa75f5dcf84bb"
       },
       "download": {
-        "sha256": "82eb364487e44fb82e3a040429ed87c1beb901bb33e1fe9a41672cce3d52e156",
-        "size": 1765942
+        "size": 2288004,
+        "sha256": "50b812c950ee17e9959534113cc0efeb0ed40764484277a54c743f691a82faad"
       }
     },
     {
       "id": "saiyan-085-yamcha",
       "display": {
-        "sha256": "c67c918871d091a0e93eb476b6d21f22dfad7b70a1e1393a4e35f9eacac5a96f",
-        "size": 563516
+        "size": 701356,
+        "sha256": "4d542c623d0c244bffddbf4b3604fa50d4a2d37a5bafb133bd44c11481f6bea7"
       },
       "download": {
-        "sha256": "dceb34895d09d3d9f9766e011379e7f31d2c6e471fc9ccab9404a4d3d4a27a82",
-        "size": 1611464
+        "size": 2140538,
+        "sha256": "dc2fb8e8ed2cf5577acb1821043950a81daaac9ba7df4358856010c3736d126a"
       }
     },
     {
       "id": "saiyan-086-chi-chi",
       "display": {
-        "sha256": "b3e0c4f2d1f211b3650b379da4c4ea0c9bb2b228c2e293c37a1896c0053f8486",
-        "size": 621468
+        "size": 755870,
+        "sha256": "46af0ad73f30a19878721d88174d618bcfc6a6f93665ca2e977322479fe97231"
       },
       "download": {
-        "sha256": "1d285110b21eb5cf375d8c541a03e0f0f9e19e3aaf1e2318bbf75f1812df94c1",
-        "size": 1872832
+        "size": 2363906,
+        "sha256": "43ca3e659b5a7c46ef015618863a2d72ec2801c342ad703e451705700437962f"
       }
     },
     {
       "id": "saiyan-087-bulma",
       "display": {
-        "sha256": "02f49aa131378c2e3614e5a8e42cbda04b56a73ffc28cfa7d599b967d4c8465e",
-        "size": 571464
+        "size": 719946,
+        "sha256": "475eb48482250bbb6a39661262ed757530b41a4ca153a94953b02ce3a8a4d7f7"
       },
       "download": {
-        "sha256": "ea6359365b6262952fe60940f7b174c6b1582bfc8c0c0f8b24f4eb60311ffd4b",
-        "size": 1649958
+        "size": 2187394,
+        "sha256": "63093cca0966531e64006764b90b23fc8033d799990849ffc008219d75571ca2"
       }
     },
     {
@@ -2589,78 +2589,78 @@
     {
       "id": "saiyan-0P1-goku-silver-variant",
       "display": {
-        "sha256": "97fc5aac17dc7cb302115a50f2d8fbcc1320b06976334708c8a792304c558583",
-        "size": 666260
+        "size": 818008,
+        "sha256": "c2b69e1c19793bf95d6ac009c16e8537abcc50d878292aee651e59d7e10d53e7"
       },
       "download": {
-        "sha256": "ffc81ff5a41d75c82e4a98df8c094d9518e12040b9713e9ed887fe50a6a2629d",
-        "size": 2109468
+        "size": 2780486,
+        "sha256": "e2b5973edc35370e43bc3784768bfc8e7968c4045dfe27d1e700e8993dc0324a"
       }
     },
     {
       "id": "saiyan-0P2-piccolo-silver-variant",
       "display": {
-        "sha256": "7a9aab13d7aee0a67c6063019deb2c5d8b18c3142a3977c2d954c0c1b2a011e5",
-        "size": 664572
+        "size": 803482,
+        "sha256": "50652c6edf8e8e815ec1d297dce1b8d6de7792f7d76c4052e10c9dc449d3a4eb"
       },
       "download": {
-        "sha256": "b0bb87227168f849a90dd5f8efb5112f59dc2ce58815f9ffbcb3663cec46a9f9",
-        "size": 2160212
+        "size": 2721510,
+        "sha256": "22b513451bb711eb60b15d03e30e55e7facb6e5da319d95d18c3d5972b751e4d"
       }
     },
     {
       "id": "saiyan-0P3-vegeta-silver-variant",
       "display": {
-        "sha256": "0d756acb06ce43bf35a4fb186f5e29e091d6a3b08d072aacc4d9facfb73b406a",
-        "size": 646542
+        "size": 803574,
+        "sha256": "b25fdc605c320169bb993c753ba0ac966c1f34664808c41993b5a7a8c4f91a74"
       },
       "download": {
-        "sha256": "0b166bf70e0b2697fce2268740011c572b363adfa7f4a32cf20e081de040413a",
-        "size": 2082914
+        "size": 2700736,
+        "sha256": "f86d169052de9d42570ad5353626b43b0367e89c7e6031ec5f3674f8fa79c5d6"
       }
     },
     {
       "id": "saiyan-0P4-raditz-silver-variant",
       "display": {
-        "sha256": "8aedd47d11524b796275a7eac45fa09eb44bc10ca9cf2118ef325bb10a8ad7a6",
-        "size": 811640
+        "size": 952584,
+        "sha256": "94067b237ed72a015887160c87bb040c926f83dcdca274def18d2feda157e3a6"
       },
       "download": {
-        "sha256": "d1180275dc9a2bcce00b9b88134dbd14d98b37b6c44ed20d6bfa43a1a176eab2",
-        "size": 2652796
+        "size": 3391816,
+        "sha256": "07b6d0d193fdd6f32a9a2a97f79a57b8a7a3335512997fe23cb70ff17d9b6ec3"
       }
     },
     {
       "id": "saiyan-0P5-gohan-silver-variant",
       "display": {
-        "sha256": "88ea6f2a84e4419334eb00845d114df99fc58b5ffcb5898f5b55fe11919d8177",
-        "size": 741536
+        "size": 878372,
+        "sha256": "0ce2dfcdaa4fd5f409845e753dfccf8acd48779285c3ac13e37a4d09ad10ac10"
       },
       "download": {
-        "sha256": "df65703d5d9b49b0fb7c246df2be072f7c76c4f875024e01e68adf218cf3806b",
-        "size": 2306384
+        "size": 2965520,
+        "sha256": "64ef527aeb8840fd31a0ddb60934e9fa55a89def45ecbc9a25817e046666962a"
       }
     },
     {
       "id": "saiyan-0P6-krillin-silver-variant",
       "display": {
-        "sha256": "09e2a70c11d8b8d1594de24b9bb7e5ba9300ee0a3a6ea8081f96ab60cd466dda",
-        "size": 753368
+        "size": 895220,
+        "sha256": "6885ca5e6b41d3f2a7d66de5894ed68a70136779584c29e1f5001227a8202191"
       },
       "download": {
-        "sha256": "9e5165239a74ef1abb55ceb20123059244f4b8deb73f9895915dff2b46e2cd34",
-        "size": 2334820
+        "size": 3030790,
+        "sha256": "841b93f0f8055ccf59b11a134f93328ed888e2eb25742ac8e1227d17d66fd924"
       }
     },
     {
       "id": "saiyan-0P7-nappa-silver-variant",
       "display": {
-        "sha256": "6533aadb038b789afaa0ba12b75ed191f5d2ea72f8a8bc3616d323d52fb25a05",
-        "size": 684602
+        "size": 812758,
+        "sha256": "96e4387019fb9ee1d8f67aac166360cc456c0cadb10e63cc1c1f8df252bf0674"
       },
       "download": {
-        "sha256": "8b20110e5e8437e19df11a5aabafcf5591c7d24a30cd87567e4bbf536dbb36b1",
-        "size": 2164220
+        "size": 2751780,
+        "sha256": "76708ee3b15f2cf524722eebc4e17b04b8fde5f5be226fdd47b30afcb0eb302d"
       }
     },
     {
@@ -2710,45 +2710,45 @@
     {
       "id": "saiyan-104-chiaotzu",
       "display": {
-        "sha256": "c0948fde294857818e5ed10850576f52cd9fc625ea1f774c3371477296ca5d74",
-        "size": 589496
+        "size": 614094,
+        "sha256": "f3eaa1b416187a7a7ecc7bdc569cd4c1f33b843ff1ead14df284b7f8254c69b9"
       },
       "download": {
-        "sha256": "e069b83bcfaa8b0631dc4006699190e1bb8bd43b5b028337c48d11d8dcd3fa9e",
-        "size": 1732844
+        "size": 1798588,
+        "sha256": "82636e8fe69dab4a9defa0c471640a77ddc130c60ba9798c1801ef18f9217dcb"
       }
     },
     {
       "id": "saiyan-105-chiaotzu",
       "display": {
-        "sha256": "8ca223b821b834e82262861dfb25edf95ffcc364c284a67acf1b09812f3ab0dd",
-        "size": 643964
+        "size": 794264,
+        "sha256": "9623f3cb5386455a81b43cdaea263225332156c7e113b6c483d54c35a8448eb5"
       },
       "download": {
-        "sha256": "a81c48e9fda6dc388c751626db19766505d933d8a035b259c0507100a8cff7b0",
-        "size": 1981314
+        "size": 2562992,
+        "sha256": "664734f4529606ab30d31526f762f7d4adb00731d8416b4b666ec1ea02c7a363"
       }
     },
     {
       "id": "saiyan-106-yajirobe",
       "display": {
-        "sha256": "3461e76a70eefa5976466d4c4fee3e5a3b9aa9e20f6bd8f9ec0a63f4614f250e",
-        "size": 666880
+        "size": 713102,
+        "sha256": "747b78520d728a92f96e7a533cf69b7b57c541652f974040c470410078da5f1f"
       },
       "download": {
-        "sha256": "605e051a0b64fc827543ab0a2e5c62dbb2d7abbc964f8eacd83e8a9e7cdb57a3",
-        "size": 2116836
+        "size": 2185126,
+        "sha256": "7e5433070c8f1186d8bdccebaa0122c1095bfa003afe339d85b62aeaa7df4f85"
       }
     },
     {
       "id": "saiyan-107-yajirobe",
       "display": {
-        "sha256": "2dcbe308edfcfcc89ffc084e0929cb94627785afef62ed7a6518a3737d90ce92",
-        "size": 604516
+        "size": 751500,
+        "sha256": "eb17c9954f3814db20a6d13f9e57fe6cb45add6b58fa7245285bd826f12031c6"
       },
       "download": {
-        "sha256": "c25adde9a136cf31220e0a5194aa69b816394dc45e45a752f70ad837f8ce2feb",
-        "size": 1749574
+        "size": 2267350,
+        "sha256": "ed27b2898f84117e85bf46532bd5dd2a9f5c03678f49318ff24dc7e6e5a6b19a"
       }
     },
     {
@@ -3304,232 +3304,232 @@
     {
       "id": "saiyan-158-goku",
       "display": {
-        "sha256": "d1c6d55f704174970f0e483b438e700bdc1468e14d604e13962d35a9d2d2dd8e",
-        "size": 695242
+        "size": 726666,
+        "sha256": "07f9c7c300f32ae9db0280f1b07d36588cc79748ba9aeedf70cad7fe7ed443e9"
       },
       "download": {
-        "sha256": "775d6a7e94f276eaaa60f8f635ca6ae22d1ef3457ab9b8c317e783d85b48b422",
-        "size": 2027116
+        "size": 2094218,
+        "sha256": "55a9b6507053f54662ff78b711f21f6ef958cfe3106dc06557ffbe0e7c4a7b1a"
       }
     },
     {
       "id": "saiyan-159-goku",
       "display": {
-        "sha256": "ef60dae28799de1ae47609e6d4e5b0a789f619450ee2ab04c6332621201c109e",
-        "size": 662914
+        "size": 802118,
+        "sha256": "718c33f05758ee0067441d7781b2f61d858968cc4e22d868b2b2f03aea9f7089"
       },
       "download": {
-        "sha256": "689e6c95c86db304f4afc0d4973e2ef0fb1d1e9c20aaf46f794c2fb8cf3cdb47",
-        "size": 1930262
+        "size": 2496858,
+        "sha256": "c3d7fb1ea6db65c57b6226d2782cb5be3349e7b5254898d6df818c83ca274dd8"
       }
     },
     {
       "id": "saiyan-160-goku",
       "display": {
-        "sha256": "522ccf6c28d6aff5ad2298ccc2a64c9e1035b87112052b4d7e87973889eebac7",
-        "size": 741494
+        "size": 887586,
+        "sha256": "3dbf69723eef3e9aaff98bd3d5638c4657aa0fb7c42c04e2e64f016fd827abca"
       },
       "download": {
-        "sha256": "181565b95aab55e42dba278f20b598756d6ca095acace26678468ecf1a2b47b2",
-        "size": 2268770
+        "size": 2960890,
+        "sha256": "126874ea91373017ee80a9048c20a934e460cdde9dac440114177485348f0ee5"
       }
     },
     {
       "id": "saiyan-161-piccolo",
       "display": {
-        "sha256": "c288b5af1875a3baceb070f162de4434d2e02809644ea8c7ced32e555b03d0c8",
-        "size": 621686
+        "size": 769452,
+        "sha256": "86526466a565606b6f38f73dbfc93ae5d35d7d46eef0e832605ab7d4bfe86ab5"
       },
       "download": {
-        "sha256": "918cb5412ae0359f41bc2d9d05129187f191db95502faa5adb968d168f7ed51c",
-        "size": 1895470
+        "size": 2413594,
+        "sha256": "3dff0db82b88178460960d35632f2c431c2c24b1cb5c46495d97f1eb255a06d2"
       }
     },
     {
       "id": "saiyan-162-piccolo",
       "display": {
-        "sha256": "0aae49e9625f3030f8e077592740e914c97c41c0458f804da0d1d8e8516a61fb",
-        "size": 696196
+        "size": 862874,
+        "sha256": "09f66367c6b4aaa7fcd4388b99f74388950a31c072958c353158a2099117ca0a"
       },
       "download": {
-        "sha256": "4af43b6f3aad3c6c834d1b9c1d428d3d026bcbdecb03e87ec6580daa54dd99d0",
-        "size": 2119448
+        "size": 2740934,
+        "sha256": "2108c8ab1f92902c84f9b12bc7f3818b31324f232f2c81c14a86d6599cf92002"
       }
     },
     {
       "id": "saiyan-163-piccolo",
       "display": {
-        "sha256": "c4f75436040f347577ed166ef5e6790e8ac346f0fa8d1509be7eb3055172a47e",
-        "size": 826900
+        "size": 983378,
+        "sha256": "cfb8f0b9254183b457320724f1c693ba7f1c28b51643752448820e58b1094e22"
       },
       "download": {
-        "sha256": "fd6b8888f4a3d05e9e8dd1adce355c4a74eed80ada1d243053f9287e7c374064",
-        "size": 2641944
+        "size": 3421970,
+        "sha256": "d1cab854615b597730ff6b9c06caf9c037ce9206cb1495abbc8aab5c697b1eae"
       }
     },
     {
       "id": "saiyan-164-gohan",
       "display": {
-        "sha256": "5e0b5ee1c47195f016f2a6d12dea9a4d339249093adb574aeed32439a04c9e8e",
-        "size": 682184
+        "size": 707494,
+        "sha256": "8ce0d1095e895997624d7402f5272a07b0fba681da25be71f6cb2530e18e01d6"
       },
       "download": {
-        "sha256": "f5bca6ece2423805a4bb2baadfc45ec43be7b4f8b89db3cd98166480675744f5",
-        "size": 2072354
+        "size": 2133672,
+        "sha256": "0c4b92c21f63220a83da36356c43642414ad03f2c57c2cd785ab27577d0a31d9"
       }
     },
     {
       "id": "saiyan-165-gohan",
       "display": {
-        "sha256": "e2321b2f157880b9c0062ce47001078efb47209c3a8ee3ba7e24a4c135f88521",
-        "size": 802938
+        "size": 944508,
+        "sha256": "117eaeddf4e613a70b1918e8da36678b259775f577c202f58d7356a49eb67e8e"
       },
       "download": {
-        "sha256": "c7e580d78b652b33d71bd524c4f607fe0902ad03b2f75e48f42c2b92b8f233f6",
-        "size": 2528662
+        "size": 3198260,
+        "sha256": "b5210c355e181225a4ead831dd4be5931b8d8480205315bd5aafdf5b39ef9e3b"
       }
     },
     {
       "id": "saiyan-166-gohan",
       "display": {
-        "sha256": "08dec511252d4b9995cf7901c319d9e8fa8676eebc06143773e4145c0a116d6e",
-        "size": 717202
+        "size": 850822,
+        "sha256": "46a77e6059359f8713ea8345d60dbaa486c322222535a8a5b356e2a2a104771f"
       },
       "download": {
-        "sha256": "475369bcd1e198bc72c86284d72d6ecb49964a53d680bb122e0d81cb17f1091d",
-        "size": 2252460
+        "size": 2855836,
+        "sha256": "4f2a08d31fc0fddc3ce718ceb1c1a61ae9b29f4009b83248ea658e6c7ec97960"
       }
     },
     {
       "id": "saiyan-167-krillin",
       "display": {
-        "sha256": "590b5f2dc3d34b2b3faad3b0ac829cd8ecbf3efe7aa8a63a6d2f35070fb8124f",
-        "size": 611772
+        "size": 634540,
+        "sha256": "4d6eb383213fbaf424cb0fb4c8f8e7090d98b9ff24a2c1e082a6f12a2de5ab38"
       },
       "download": {
-        "sha256": "6d669de97163b084cd462dd9fa9c2cf0ff17db4babae6792ed516f628002d84a",
-        "size": 1845020
+        "size": 1901034,
+        "sha256": "da9409c9220d3b69e22812c372be2c2d77a275ace4e85ccca5f546d6f5834c4a"
       }
     },
     {
       "id": "saiyan-168-krillin",
       "display": {
-        "sha256": "738b7cb5e45c9a243bb8603358537a4cddf4bd58d0cd25cbeff4d370f6636b60",
-        "size": 666270
+        "size": 809232,
+        "sha256": "ae486f3d41dfb3e4cef222e98607286661e9ea13c37147163ea4b33d232a3ca2"
       },
       "download": {
-        "sha256": "f37128f22829236e5ff667c6047cc82e168135118735680c6ff66decfe0f956c",
-        "size": 2011524
+        "size": 2563758,
+        "sha256": "a67ad0ce3ba3b6890170b655ff8ed1fd5e2cd7f62ffcdc6a0860a7916ca3e126"
       }
     },
     {
       "id": "saiyan-169-krillin",
       "display": {
-        "sha256": "46c17f8a07be1a546addfc2af0231512e887b7df6a64bf103f7c0d8015c3a413",
-        "size": 672396
+        "size": 822268,
+        "sha256": "86b45631e08076ad15d5a31473f5f855dd1369a7a7c8b5a42279a3a16d2c57bc"
       },
       "download": {
-        "sha256": "bf5c778ea3f68a7126bf8663cb4cb64a01ca88c8fb8e59b4ebbde7c77bb82c9f",
-        "size": 2075528
+        "size": 2643976,
+        "sha256": "e9d602a690c7a10b21ffa7bd9aa98abe7cecbcf55fe0003cbdf770e6ae4308ae"
       }
     },
     {
       "id": "saiyan-170-raditz",
       "display": {
-        "sha256": "7b01ec0adaa6eb5f4ba0391d50c36d20d46e006e5033113b40d006023cf0c20b",
-        "size": 680064
+        "size": 696426,
+        "sha256": "262055a66752b41d67328f2dbc2f7453178463e276dcca7c934fb0449428df72"
       },
       "download": {
-        "sha256": "6eb0a02ea36ebd0e3435e52dc2df43613c2dccb451cd0415f4ce6a3e8259904d",
-        "size": 2065696
+        "size": 2105912,
+        "sha256": "f8054a0053fe8379b117399869fcb9195ab55e36d2e09f22ec488b87155db8f2"
       }
     },
     {
       "id": "saiyan-171-raditz",
       "display": {
-        "sha256": "17789c5382800055f849453466958245fd7496992d2b1d85fe1e4a3fdfe35622",
-        "size": 643542
+        "size": 794282,
+        "sha256": "2ff7d80d07310b9b4dbdb4dc08e77198304d2427e4e3a265066dc62db7be510c"
       },
       "download": {
-        "sha256": "5c8edafed67f0787646e12df008959cf677eda4fe352b9a96de0d8c6216e6e2b",
-        "size": 1956436
+        "size": 2488914,
+        "sha256": "87e4a6bd6294518418a2c68eb170a8a97a1a07d7130fe5af3887bb3ced297800"
       }
     },
     {
       "id": "saiyan-172-raditz",
       "display": {
-        "sha256": "e2bd24ed58e101a997efb7e21176bc5fea7385ee07f7f599b820e9f5c634f32d",
-        "size": 686126
+        "size": 831448,
+        "sha256": "b25256f9737b992fb67a131046128d2c41b6c555f0bd4cf1fafc9027fe0cc6dc"
       },
       "download": {
-        "sha256": "8f6dce837fb5adceca0ec96b172ac3d79a4417130db537b391d2d23e1e9a6d53",
-        "size": 2142368
+        "size": 2790392,
+        "sha256": "08b937661d30943f1f031918783766e1a59877008c2b2dd95ef0c7d2b6347e42"
       }
     },
     {
       "id": "saiyan-173-vegeta",
       "display": {
-        "sha256": "ee4f1358a09f2d782c81a4b042a07d1079af7fed5df5d4d51a0d5d83bb049176",
-        "size": 723920
+        "size": 743734,
+        "sha256": "83aeb51eaccf80e5cd2d9ee25551462665d284279772f37422090680f427b707"
       },
       "download": {
-        "sha256": "df26e50be363a8fb327fa4125ce6d6fc20e962fe09becf1e62cfda41677e7be8",
-        "size": 2310546
+        "size": 2357122,
+        "sha256": "bb4ec99dbdebf73b2fcbb4ae85f3cfc1126aff71af844a675bb068e2eabf0e33"
       }
     },
     {
       "id": "saiyan-174-vegeta",
       "display": {
-        "sha256": "d7e408eb23fd49b24db86a23f4bef016e6eb647b75396da3189eb0c3d2e4eb35",
-        "size": 714286
+        "size": 857816,
+        "sha256": "68c15d1331dc96a36fb3883708f0b210aeb58122c5838dd2c21afa1ae86f3cc0"
       },
       "download": {
-        "sha256": "208cd214a87938f9d1e5ea545cb6bbf44f829120f66a361440dafd8674b829c1",
-        "size": 2149284
+        "size": 2764918,
+        "sha256": "f20a4e3151570d040a0e110a8a31cda444a6bd9f2108e4f021f55b27e0e41e5f"
       }
     },
     {
       "id": "saiyan-175-vegeta",
       "display": {
-        "sha256": "832d6c91feec9b16d394752f8a13100a97018b54bda04e24599dadfd3f0e7f6e",
-        "size": 729562
+        "size": 868784,
+        "sha256": "590e256dbaf4df9ae8bd985072b5dc4d5c32d901bf9b69228358cb2845bc074f"
       },
       "download": {
-        "sha256": "edee3c9e75d6aa11d437e888e4d24446663cd21a425975dcb50c9c3f20311194",
-        "size": 2195308
+        "size": 2828118,
+        "sha256": "42851810ccd9176dcfe4c1bfd8fed11b334dda00327244373468ebf88616664c"
       }
     },
     {
       "id": "saiyan-176-nappa",
       "display": {
-        "sha256": "38c62aed379eec501078084e3c1b1f1a75e727ddd4477fb465eaf0f450f8cc76",
-        "size": 722800
+        "size": 740274,
+        "sha256": "ec1a4e082a24dca9d93179d1fc1901ad0dc9b643e6a221e9eb6eb302d66635ae"
       },
       "download": {
-        "sha256": "c1b9f81f1303bca3f89aaddbdce9fbe4f99fc1e5f68d2c46bc3b7f091e5fd291",
-        "size": 2204724
+        "size": 2250502,
+        "sha256": "95eaf152e82a3a764cad16e3b4315e09e1df10fdde724c527defe7ad78502acd"
       }
     },
     {
       "id": "saiyan-177-nappa",
       "display": {
-        "sha256": "33b3501aa90f8a25a895e8eba84022d17839acdfa7d10f93bd056f3636f76f28",
-        "size": 640090
+        "size": 783676,
+        "sha256": "bbf75f93392aa3bbbd80002c04183b05dd8460671c363f3a8a9128efa208a006"
       },
       "download": {
-        "sha256": "1b7b240cb35bbaa5b569da146bf5c881b62b0267018710a5a9f9d50041ef2732",
-        "size": 1882466
+        "size": 2376950,
+        "sha256": "aee2069d0c35e441c55e3c5def12b4ddb4c1639f3fff722216160e01dff85f37"
       }
     },
     {
       "id": "saiyan-178-nappa",
       "display": {
-        "sha256": "a3ec1424bc64d2b6709a8bf3a5c4292d64c7406028997b41fdc2f014c0781f74",
-        "size": 800220
+        "size": 964366,
+        "sha256": "e520031b84e61c4fb03f1f0fdbed100f7285f68805a1ea359ef06f8f5e97bf2f"
       },
       "download": {
-        "sha256": "1ed9f5bf91a983be76eb70e6baa4ed9da4a78d451faaf4f049f58d954cdd294c",
-        "size": 2506458
+        "size": 3168756,
+        "sha256": "1d92ade89feb1bbc511ffcde3f2f5080a7daa15331d1cbc7b7c170632f929b12"
       }
     },
     {
@@ -3667,23 +3667,23 @@
     {
       "id": "saiyan-191-a-beginners-heart-is-dedicated",
       "display": {
-        "size": 731896,
-        "sha256": "9a2285d58ef1ab32be5dfa37fe833e6a38e07f9ae70cf4fae46117b0e2de019c"
+        "size": 839488,
+        "sha256": "1dde6855ca26e04b018fc452ea5ffa5d7a1f381a56d4d07d7062379d3f2cd349"
       },
       "download": {
-        "size": 2217840,
-        "sha256": "8cc8617baf683650829166d44127ae0a28f451c331a5cb5ec10221b4e08c141f"
+        "size": 2819360,
+        "sha256": "3c53143d098154f78af3d8693aa05feb56048be5d73e1d724e0f574c9e40a4d9"
       }
     },
     {
       "id": "saiyan-192-teaching-the-unteachable-forces-observation",
       "display": {
-        "size": 846450,
-        "sha256": "4f43dd3603c3be58b4be735536f9d1be0eaff445e929c649602153efaf622aa1"
+        "size": 991808,
+        "sha256": "ba6a795e581fedcaa80891b0e1a5e9f3055c359e514d2cedb101f6cad95896a0"
       },
       "download": {
-        "size": 2819404,
-        "sha256": "a0dfb76e18c5d280d44121f4e8c75a513ab7258852dd9596b85761b203d87400"
+        "size": 3567242,
+        "sha256": "28267fc26fc2c54a2deadabe6bb801fbf83f37010e2be0173727eacd7fbf4040"
       }
     },
     {
@@ -3788,12 +3788,12 @@
     {
       "id": "saiyan-202-gokus-lucky-break",
       "display": {
-        "size": 643538,
-        "sha256": "3a2c0b1eedfc69018162204643e89244a2f7e5f02adc1abff96407265a46a067"
+        "size": 744944,
+        "sha256": "24d7bed7697227e4ef7bfc2868d2527cc8475a31b96673a076283d0568b821d2"
       },
       "download": {
-        "size": 1947482,
-        "sha256": "70b9dece46f3febde04c99913a1e9ad21e0af90b062cd00ca7ab031e15c0cae0"
+        "size": 2391952,
+        "sha256": "4723fcf53cec5ecc8590db35ab3367d01d15964ca5d9046de1e8433d249c388c"
       }
     },
     {
@@ -3865,12 +3865,12 @@
     {
       "id": "saiyan-209-broken-scouter",
       "display": {
-        "size": 612326,
-        "sha256": "ef8e79356ff6d2ae8004a8b5e1d80370785a88b43301950f07f43e4b5af6dfef"
+        "size": 713402,
+        "sha256": "c2419636d824e46f79b2c9e3566c91734bb7842e4c3c9a3239a52144742d6308"
       },
       "download": {
-        "size": 1823246,
-        "sha256": "3cc5ea66ef3d90aed5a33547ffe842004ae03d9535c14f12c495ebd9ef283aeb"
+        "size": 2257480,
+        "sha256": "9b02a80090e40adcc49e9efc820972c3c199a7c22c5acf18ec02107f67a513b1"
       }
     },
     {
@@ -3920,12 +3920,12 @@
     {
       "id": "saiyan-214-gohans-father-save",
       "display": {
-        "size": 637106,
-        "sha256": "253d847e295ecbee96aec3539730b9977c83d32fe6b8aece08bc0637cf46222c"
+        "size": 742986,
+        "sha256": "20faa275e24bdd3ae61c68faa2d5a6574c064678554836453f3495aa8c244826"
       },
       "download": {
-        "size": 1892214,
-        "sha256": "7563652b94dd83c347ee38ef07fd09935f765b54f22a806232e885b4e30278b8"
+        "size": 2351880,
+        "sha256": "b55e7b5d2e18f0844d8c84597d493ac4c7fd2085ed04930466e41d3bc6759a9a"
       }
     },
     {
@@ -3953,23 +3953,23 @@
     {
       "id": "saiyan-217-ribs-broken",
       "display": {
-        "size": 686016,
-        "sha256": "09cfeca7260053ea12ff521aebc4e889593c669bceab03ec6e44ed94d06203e5"
+        "size": 797278,
+        "sha256": "323fb6ece7de720cd405e5062fb73ce9a68081ef8cdf36e2a235a1bcd616e366"
       },
       "download": {
-        "size": 2026072,
-        "sha256": "f73b87b2e753073235f7e7e9c31985f8b80cfb35e7de4fda3b8c6e9bf54d5650"
+        "size": 2532438,
+        "sha256": "38f9551c0bff999d72922ce44eb7711e44ddc0de74e7a62472b28a5c11f4dc4e"
       }
     },
     {
       "id": "saiyan-218-unexpected-allies",
       "display": {
-        "size": 543054,
-        "sha256": "a38a599d00662e5683d924556005922e471f9b4803b0687ab66d00b4c423edbd"
+        "size": 648730,
+        "sha256": "ea0c482fe9a8def7d0f60eecc019f1927e066c0337839a930a8010b0f027920d"
       },
       "download": {
-        "size": 1562676,
-        "sha256": "fd620e44645048155e950a1c8335ad0b99b78c950f91c18fa363716447ca9a47"
+        "size": 1952720,
+        "sha256": "85d5a529e9afa9e0b3cf4872afee4a49ad15d4d3bdc5459b237d70a74dcec9b3"
       }
     },
     {
@@ -3986,23 +3986,23 @@
     {
       "id": "saiyan-220-vegetas-stance",
       "display": {
-        "size": 564108,
-        "sha256": "ec3be59329f6a3e296023721c505995d872cde8f27ea1ba38395f14e6bbffe3c"
+        "size": 658680,
+        "sha256": "e6cc747cad0c5190d8082eedcae730568efea5810e301c620322e6fcd028cbb9"
       },
       "download": {
-        "size": 1644082,
-        "sha256": "c304d497ab182fea3d5239ed1d98e570c4a7bb97f90850dea6cf95de862dffc8"
+        "size": 2045230,
+        "sha256": "2dd1c2f376f6a092bde924e86e97dd746d33a6a30aa2228bbb1dc4f8f986c8e9"
       }
     },
     {
       "id": "saiyan-221-vegetas-quickness-drill",
       "display": {
-        "size": 628240,
-        "sha256": "f7312c75d695abb70fb7fb9fdc05461fc7ca51e1ecef91e3632c08919470b10e"
+        "size": 750212,
+        "sha256": "54a2a83e7d4ba40b108c4e4ddcb0517c008e88ddfbefd5228b2e822d29626b5d"
       },
       "download": {
-        "size": 1825884,
-        "sha256": "75243ce20d66541318e4e136970aa5d750266e6a6b3bc6ed0be994f99621f1ca"
+        "size": 2379644,
+        "sha256": "9ec3db646dcda609cb10a5ebb31587ddfb43579f15a10991114bf4aff822adc2"
       }
     },
     {
@@ -4030,56 +4030,56 @@
     {
       "id": "saiyan-224-baba-witch-viewing-drill",
       "display": {
-        "size": 592652,
-        "sha256": "644ec6c17ca0079375bce0017cba970cd483999daadf7cb5ce4f4ba6a6abed27"
+        "size": 688080,
+        "sha256": "65f4acc7a442f00413addc7894276a32cbf7bc70bd39764365e9e786a74a69ad"
       },
       "download": {
-        "size": 1738910,
-        "sha256": "8483c9d3e10e1f0ee58f29bdd58cb517811857758b882702096c355f60d0f968"
+        "size": 2155938,
+        "sha256": "cf1fb2d4753edf5859f4f9172fd351eca67083ad390fa780d3f25b86b8532412"
       }
     },
     {
       "id": "saiyan-225-babas-energy-blast",
       "display": {
-        "size": 686290,
-        "sha256": "d645ff4b935f8aa8dce5079912382fb07d8168486c57ffdf026cce4b47dd1e84"
+        "size": 775538,
+        "sha256": "d1ab67b8f13476d3468a7c40d22e86bc0c84f9e0ebf58de0ab229e1be656f1b2"
       },
       "download": {
-        "size": 2087500,
-        "sha256": "f46d8970a634e5e410fc8bbf23c92e3b751af891e0b34a904e72f15cd98d0119"
+        "size": 2550700,
+        "sha256": "fdf239a42a1e4f4cae33dae510043c24b8f5eba1b3d2470cd95cd44a5efa6af7"
       }
     },
     {
       "id": "saiyan-226-t-rex-defense",
       "display": {
-        "size": 678552,
-        "sha256": "21cf441f4467a5a34ca48e4079fd541eba860be0274cb198694240031f565155"
+        "size": 778892,
+        "sha256": "73a95d4ca5b24dee7b25423eb2061416e8af5ec6ab248b6ef7ba81ee31c053a1"
       },
       "download": {
-        "size": 2066498,
-        "sha256": "53df85b6a08538585ca428abd896607008dfa3d1e2fd82073ffd2f3fbc5d8045"
+        "size": 2506048,
+        "sha256": "24db7837520a5b6ba90be5c458fbd5279d67a9033c77f70462f10d13ef74d188"
       }
     },
     {
       "id": "saiyan-227-t-rex-offense",
       "display": {
-        "size": 607396,
-        "sha256": "22b3f7a15cfbc6b172245231df181aa4c3ebe86a902cd5646090d9b565a448ee"
+        "size": 724778,
+        "sha256": "7f742411437d334971a4e7f37df409a71ac6d4be73cea61f389b1e52b12ccbef"
       },
       "download": {
-        "size": 1759682,
-        "sha256": "ca7a4fe4ac6d4c9794abb21a637605e28724aecab97ba56a1a63d5d52496b5d7"
+        "size": 2262106,
+        "sha256": "c5090f8096dc0401bddb818129acfeea1694ce8cc14904f1ba88ce228f0a2bbe"
       }
     },
     {
       "id": "saiyan-228-vegetas-plans",
       "display": {
-        "size": 620400,
-        "sha256": "908f9cdf70b3c2c4b6122779a2a7901b472eb326ceb1d3d41d280102ee8f9f9a"
+        "size": 726094,
+        "sha256": "1cc71d6ab1785bd75e09481b9d6c967b681c69dd34deba0084a0680c2379cd1f"
       },
       "download": {
-        "size": 1821956,
-        "sha256": "7fb9f71ab25fe3d62d7cb898133aba1e863281d3b5954582e6a08b62174b172f"
+        "size": 2257192,
+        "sha256": "b2079ea3c58a11032cc9a5ce47278455f8a232f9fc326c705e57132d1deca880"
       }
     },
     {
@@ -4107,23 +4107,23 @@
     {
       "id": "saiyan-231-gokus-mixing-drill",
       "display": {
-        "size": 539990,
-        "sha256": "42bed4d0a7b191dbbbe89321b42f11f4c3b1b981482bae8df05b879337e82412"
+        "size": 645588,
+        "sha256": "dd9b2ae92939febe5d51f9391147785b61cd1991bb2c7880db92e047c9c2de57"
       },
       "download": {
-        "size": 1525760,
-        "sha256": "f31dacef3f79ef3e2774d032d868cf01fe98fcb31f0c670ee8dc7e0b6fb0db48"
+        "size": 1937976,
+        "sha256": "8416d8739720eec8dbf1fed4d6ea2e14baf197d6e91531f88cbe3c97bf1dd5f3"
       }
     },
     {
       "id": "saiyan-232-red-life-attack-drill",
       "display": {
-        "size": 575830,
-        "sha256": "f17f57e5746b11d5b7db0831740ec21de71d2cc973e3b6b64895df30b70198ef"
+        "size": 675400,
+        "sha256": "7cb3ad0550ff53b3baafd183d5cd7e542bc3de49ed40750ff8271d0a420acbc4"
       },
       "download": {
-        "size": 1683452,
-        "sha256": "58c3d82037a93219ac54ff5696a77b9f08a6be31d9628355f49c7b270b645cc4"
+        "size": 2100912,
+        "sha256": "052f303a96d68eaa7ce7b1cb8b873e9206d239ed215b15f2b2138d6205089324"
       }
     },
     {
@@ -4140,12 +4140,12 @@
     {
       "id": "saiyan-234-orange-focusing-drill",
       "display": {
-        "size": 651520,
-        "sha256": "e7edf0fe460444f1f946c8a03bcfd2a35dfecec3a5913c3b62a213935d35e9dc"
+        "size": 776154,
+        "sha256": "42f85f70d982dc6a56116583d745016312cebf8072f0c78b90c756fee1f1b378"
       },
       "download": {
-        "size": 1942558,
-        "sha256": "1889e3e4d34ccb833a423f8e441778a3be44f6649ed58170ef97869123b9be53"
+        "size": 2469316,
+        "sha256": "af6359ebf487e3c578e97efd5556af12c0af7b129cd997ba5add57487baf0996"
       }
     },
     {
@@ -4173,144 +4173,144 @@
     {
       "id": "saiyan-237-gokus-capturing-drill",
       "display": {
-        "size": 633572,
-        "sha256": "dbc774bcdbb724090c0cdf994025a66ceb0d9586d504440d41b8e78585c3ede5"
+        "size": 737446,
+        "sha256": "df8d71912495fe9876a579ca87d246e8386974310da152b7f224cf1a7d386df8"
       },
       "download": {
-        "size": 1880570,
-        "sha256": "f2ee02749b7c0c6ece29545c5ef7205bd5264a2743357a57bfd80673ca5b9de4"
+        "size": 2360554,
+        "sha256": "68732b683f1bd07d072b1c9b4eab0a18202f3151012be8c9cc1e2b6cae0fe06f"
       }
     },
     {
       "id": "saiyan-238-king-kais-calming",
       "display": {
-        "size": 602452,
-        "sha256": "5c412f0268e3b5bb13349b931790011e14d67bf8b9089973a56b7aea736a2a56"
+        "size": 721774,
+        "sha256": "38db5bfde2b9df7acdeba3ef4de539075f2f2d9089a307a9cbb24ff8f81536af"
       },
       "download": {
-        "size": 1739300,
-        "sha256": "29aef26d723e5295003c006387e78c5a7a2b99ab020f8c801cd8b767ba28df8d"
+        "size": 2190074,
+        "sha256": "0783d93f5a419316401d3be9d98cd9f380998ae02e93fd208d448db97496fedc"
       }
     },
     {
       "id": "saiyan-239-roshis-calming",
       "display": {
-        "size": 631112,
-        "sha256": "d413fe4c28c901294239c46a00fb2a5507a509b8572f0bc6ad461aa3ad89ddc1"
+        "size": 735362,
+        "sha256": "221b84dc126b3e926d4d39572a4b1c4b02a5535bedebb8f2b16fdf1c72f3f0ce"
       },
       "download": {
-        "size": 1846694,
-        "sha256": "c9521998e28cf07eece33d0c17e3bbcbfd9f36b7c37cbd96336191e7f65cd3f3"
+        "size": 2273758,
+        "sha256": "b8613523f28d25f2778a9de5371f86dcae01191cf2671e1ec61bce999953a47e"
       }
     },
     {
       "id": "saiyan-240-vegetas-trick",
       "display": {
-        "size": 712678,
-        "sha256": "c399a0fe94030e04c69c8249add3534143d67b2b2b27fb923da7ac8b923cf8e5"
+        "size": 848620,
+        "sha256": "6985ab3372e55b129b9c4e9ba5f249a4457c8c193ec57bfca162a995200bb2ff"
       },
       "download": {
-        "size": 2179318,
-        "sha256": "7033dbde567294d47631a985c7938cacb26d694079b1906cdcd86cfc4c148df3"
+        "size": 2773458,
+        "sha256": "c749bb66605600d3f1aa6b2bdfe44f0596af702b377d134b4043d2e41ece9883"
       }
     },
     {
       "id": "saiyan-241-vegetas-dragonball-capture",
       "display": {
-        "size": 598444,
-        "sha256": "09c2b7978728b43cf5a7c2af5ba73076c30ae733b154a617b67a41f74f0a63c3"
+        "size": 698854,
+        "sha256": "bd51c9d4ad9ada3e10be4d769d420f535444230e37a3028ac29795f86857529a"
       },
       "download": {
-        "size": 1719578,
-        "sha256": "5119f0b6551ad5e5ceafce5e943cbb21456fd59a0f4d93d360c91f6d3cd2a708"
+        "size": 2119290,
+        "sha256": "e14dddba7554fab12f51b88e720a8e1b1a63c50c6eb838d020db49fea16bc60d"
       }
     },
     {
       "id": "saiyan-242-dream-machine-battle",
       "display": {
-        "size": 587054,
-        "sha256": "ea2f6032d916a0f3150f661ba5994fa1c5f06f83b89b17322b3d1f769033c963"
+        "size": 685736,
+        "sha256": "0ea23903d71fed0b282683f5f5cb18d891f4c8d2a2ed8df5f342bde8a73a3149"
       },
       "download": {
-        "size": 1697260,
-        "sha256": "d6da899553c0e3dc77e1a3e3bed8b7bb10a351156b6289240c81d90970f787c3"
+        "size": 2101960,
+        "sha256": "dcfaba3f03644c151d040ee1aabbf877c190443a9cd01e0bb33d9643d255e710"
       }
     },
     {
       "id": "saiyan-243-saibaimen",
       "display": {
-        "size": 775434,
-        "sha256": "3a3e2f73f66ab2769e5a0a33d5bafc42449b269d74e2439889807b4861c8adfa"
+        "size": 974732,
+        "sha256": "0193e8094d85bc3b2d614ec4edfb3b0e0784c0ee667d8c62794e0c7c0ab6fca0"
       },
       "download": {
-        "size": 2396074,
-        "sha256": "21f417ef84927267bac9568040dd20b7539dd3f1aa6db7f0b25405d18c012511"
+        "size": 3206784,
+        "sha256": "b8312f357887c153ccb2a9fd91bd3ca07b08b0023efa774791ea5e7e73c77161"
       }
     },
     {
       "id": "saiyan-244-saibaimen",
       "display": {
-        "size": 678594,
-        "sha256": "b6f97250ca8066b219a8a642d2c7fc041922afa059d780a21e32d5192f431a27"
+        "size": 860412,
+        "sha256": "c7bddd9cf2c96285041c374d237e36d3500970602df5276753748022b7f681f6"
       },
       "download": {
-        "size": 2082550,
-        "sha256": "1288902c4283e4f532c3b5272e85ccde893d263eced389495fbaa6f29255ad84"
+        "size": 2746934,
+        "sha256": "73a6607dc655655c3250d5fc945977a7dd564a0fa6e93b1f1acac88c12f3d10c"
       }
     },
     {
       "id": "saiyan-245-saibaimen",
       "display": {
-        "size": 712448,
-        "sha256": "d64bcba3d22a75a595c9e51e7d6256bd10c4838a4719a821aa69695c7f0bd76c"
+        "size": 881552,
+        "sha256": "1f90b1b8d29ed2cd783f27482ee9cfb0a3bc5542e03714128301f2e000de4b7c"
       },
       "download": {
-        "size": 2222802,
-        "sha256": "335d72edac191c62f0881a4dc4a6776a14c23a6d75d4a0978a478931576336f0"
+        "size": 2935194,
+        "sha256": "5ff833c58d8d7c7114d37f9794fb1fb9ce03c4b8f5666423f342e327fbd9bf0d"
       }
     },
     {
       "id": "saiyan-246-saibaimen",
       "display": {
-        "size": 788342,
-        "sha256": "48636ce541fa634904f7b4b0929e5f651564a769f58999efdf93dfef9bf25a5a"
+        "size": 947208,
+        "sha256": "f474db0f5a6b8cde22587d3c280539df1607f240d0cf4b300fd10b00d8b5e59c"
       },
       "download": {
-        "size": 2578740,
-        "sha256": "6cfb8533520b9b84a37bf51be41c2e2b2a34e13127402a97f9cdfa451c7f2d07"
+        "size": 3306188,
+        "sha256": "e3b85998516325b9e488373965d1270bad5d220a4273e934d7c982acbfb7554c"
       }
     },
     {
       "id": "saiyan-247-gokus-truce",
       "display": {
-        "size": 518668,
-        "sha256": "aa8e0857683a35064f2b41781cdfc27415e4a64db02602f16f44ef8f31c80083"
+        "size": 616938,
+        "sha256": "23db6ea1f23f95686fdbfa196a96171e693e30bfc5c40e2bcd2f8641191f9f14"
       },
       "download": {
-        "size": 1533464,
-        "sha256": "7be1badee72477b85bdde3e242b1c42f044457dcfa6f66f02ec8c0124293276c"
+        "size": 1974252,
+        "sha256": "c71ac31c6d87a72ae6d3b29c036d44910c7ab7a2709f4885469208ccde424580"
       }
     },
     {
       "id": "saiyan-248-gokus-plan",
       "display": {
-        "size": 691130,
-        "sha256": "65fb1613d84bc72a09ad43ded23e95c529965d1570a84684144380219d0e7ec4"
+        "size": 786222,
+        "sha256": "0c9f3dac7b4c9b64229ba86b5b466b556cdcefa88e208452a15f56bd095298f0"
       },
       "download": {
-        "size": 2129520,
-        "sha256": "91b4d6b58ef561f10fa9ce425274a49777d80f3ac40bff42bf7efb86d2aeac47"
+        "size": 2632262,
+        "sha256": "5541092c6ae757e80fcf0b907a98ff2247fb0c643dbcb97535f5debe00e29353"
       }
     },
     {
       "id": "saiyan-249-medic-kit",
       "display": {
-        "size": 561490,
-        "sha256": "0988ad94912cc5f9289416fb173220267ddbb6f5c5ab70401bb14733c17cd18b"
+        "size": 668530,
+        "sha256": "eed28438f8b93e51e83446834a4582ea5312a2c1cebb2d36f29f40190e26feba"
       },
       "download": {
-        "size": 1637444,
-        "sha256": "f931505cf9eefbff235c41efb356419ac417fe4bfeb954fb8348871d246d27b9"
+        "size": 2056164,
+        "sha256": "845e67afeac58f8b8c604644790d19b7f4a293b39823cc10620f6356a89eb2f7"
       }
     },
     {
@@ -4437,23 +4437,23 @@
     {
       "id": "trunks-011-red-implosion-lunge",
       "display": {
-        "size": 723522,
-        "sha256": "f1cbec8a46ebbbe475cd3a8f41841f3452b817034d42a2dee6d2285410c8c03d"
+        "size": 742270,
+        "sha256": "b601d8562e0931b5b0a9619e1539de8beff9a8f22914b6d044362b537ad63d43"
       },
       "download": {
-        "size": 2270530,
-        "sha256": "9721bceecbd20e6694b9f199a37c4f11ebbcf58ef05936df79ceecf015272afb"
+        "size": 2298860,
+        "sha256": "3ad5109a6e12c3d25b065f0e178bf1f357751ef9605951d97e77b9d2466029ab"
       }
     },
     {
       "id": "trunks-012-blue-stomach-eruption",
       "display": {
-        "size": 815460,
-        "sha256": "b691adb5d32f6c124ed5fea18b3b3354f268ea78f648ad290efffedcf92f15e4"
+        "size": 832300,
+        "sha256": "8113a8317c1b5e02281239ccf9cb97b471d7fa1086360631756e2911d875ca96"
       },
       "download": {
-        "size": 2582930,
-        "sha256": "31544ce2e131810aa92b0cab194bd30d557eaf0dd2a05b8646a7b4b50601c753"
+        "size": 2610864,
+        "sha256": "70c9cedace4138adb80f2aaedbdad6d3fb57836441f5650f22b81e916810ac2a"
       }
     },
     {
@@ -4525,12 +4525,12 @@
     {
       "id": "trunks-019-black-finger-block",
       "display": {
-        "size": 744182,
-        "sha256": "19f7e68b2054b5298afa1dedb9a711fe7bd26204d23360515422de9bb7187615"
+        "size": 755078,
+        "sha256": "0ce8491f067386593586a00a82990605b234d87fc88eae47dc8110c7c0633a79"
       },
       "download": {
-        "size": 2323770,
-        "sha256": "c642be13e3b34ae2fdbf3381d424ec7d29867688393f48a57c055ef05e888aeb"
+        "size": 2341908,
+        "sha256": "01f5ecb8e4b706d07e2dc7d4a8afd3496186cfaf075d7b1e54c66204e15a14de"
       }
     },
     {
@@ -4602,23 +4602,23 @@
     {
       "id": "trunks-026-spice-and-his-friends",
       "display": {
-        "size": 761988,
-        "sha256": "4a0b46fb41f5ffadcdae924db1763df28e62b551273a76d6f237ad34e6860aee"
+        "size": 789022,
+        "sha256": "a5afbe644f9f44f42685484623df51102426843d8c802cbb35c7e07542aed767"
       },
       "download": {
-        "size": 2387180,
-        "sha256": "71ba7f5589a586a9be978ba1c2e9c7d9747f9bebe439c650a455f2b116f7136c"
+        "size": 2433194,
+        "sha256": "1213ea49d926beb3581802acf2d57b07aaf51b152178b60725cc7ad436fd0cf7"
       }
     },
     {
       "id": "trunks-027-spice-prepares-an-energy-blast",
       "display": {
-        "size": 655742,
-        "sha256": "d787d6a76459c16018726bacf1ae9ed1caaeec27693917b117a8d5cc40fa8b48"
+        "size": 681986,
+        "sha256": "fd920a2bc51f631f862bc80a34068b2b0c7e2c823e2280cbd5769cdf388eef01"
       },
       "download": {
-        "size": 1984688,
-        "sha256": "3920df59eb5d86795b7ebc9d61cad00b382ebe6499e5a163ba2a214bf021ec23"
+        "size": 2029264,
+        "sha256": "b187bb1bc7ed2dca0d4a24f5a4300031e27d2148f7df1dfd2aea2c9320f84c5c"
       }
     },
     {
@@ -4745,12 +4745,12 @@
     {
       "id": "trunks-039-goku-s-ready",
       "display": {
-        "size": 623550,
-        "sha256": "4c41c94b1875e4feb65ba030aa6ced51c7fea1dd1662a08254f3d3a5f2f988d1"
+        "size": 644184,
+        "sha256": "f9d094f96dfffcc2a33f1cb9f26027497f3e68bba2531ef5175a1b3e9a05fa3f"
       },
       "download": {
-        "size": 1825904,
-        "sha256": "36c6809c379812c1b4865a10c75bda49f8d7abab0532a36475214d38ba740930"
+        "size": 1851578,
+        "sha256": "c0fda4b50d4e6093bf20195a9ccaabe28fdf277f05a22de1049ef02747275c8b"
       }
     },
     {
@@ -4811,12 +4811,12 @@
     {
       "id": "trunks-045-black-head-strike",
       "display": {
-        "size": 706026,
-        "sha256": "82741cbec1aa4747b7f5266ae22c7faa349852accaa92a4147d58eff51506e6a"
+        "size": 717746,
+        "sha256": "299fdc3787b676fda0afe2d6aed4409ff9550e82ec79772494519ba165943e5c"
       },
       "download": {
-        "size": 2239226,
-        "sha256": "0247356fedb31efe3f72376bccb08d4127d6b1e33cf8762e94b70084771ec4ee"
+        "size": 2258900,
+        "sha256": "e9e895052a551bc21e650e0643fa369e531c774123b8adec2216d5320d96c43e"
       }
     },
     {
@@ -5053,23 +5053,23 @@
     {
       "id": "trunks-067-red-knee-eruption",
       "display": {
-        "size": 907624,
-        "sha256": "a05d3ecb2246be8dacc5f746f795707761bd6b98f26b2aad7d345ac409b3ae97"
+        "size": 925876,
+        "sha256": "2fc346bdbb6d76252a4b34fd40559e9a2916c20e461bb47eedb70bc57613a72d"
       },
       "download": {
-        "size": 3039250,
-        "sha256": "7788bc5deefc7989d4b6146fc0ff6679c432bf0ba01e00b7e0740527b569ddff"
+        "size": 3066328,
+        "sha256": "9735ca1da1e35347a2697572821463872c04f2c61f758980053082ec9ad80e8c"
       }
     },
     {
       "id": "trunks-068-red-face-upheaval",
       "display": {
-        "size": 694680,
-        "sha256": "d7d51269c98070b98ca37f77d1a94e4f6afe7679fadfffddee06d77f2e3e2ae8"
+        "size": 713256,
+        "sha256": "fbe81d304b62ce5d7f361044e9113bfb3ee84ea57498019da73f0fe5243f32d0"
       },
       "download": {
-        "size": 2150684,
-        "sha256": "b2bc33dae01d2f6e418553be8d2a12e5a2dbda0d7723f0d3369d2b38f2acdfaa"
+        "size": 2177600,
+        "sha256": "0f471be267a78c3b42a39ee99562269dbf1b7843baf9541fa3c4df9b21131d35"
       }
     },
     {
@@ -5119,12 +5119,12 @@
     {
       "id": "trunks-073-black-energy-blasts",
       "display": {
-        "size": 681382,
-        "sha256": "89a516122fae4fba799e2a7c2f833c4b61ae43acbf274805b2815cd264f63032"
+        "size": 698196,
+        "sha256": "356d9c7c931ad1a633a1181b700abf53d5166739d75f996ed945c91e5c621a67"
       },
       "download": {
-        "size": 2158234,
-        "sha256": "ce3110794a2679d43c8dd2a9d38ff59cc6ad77b1f11e4d5438e255ed41c95ad0"
+        "size": 2190856,
+        "sha256": "40d561df9d8439fd1b9799a57e5f012c6fe42a6acbf79d39cb665e1475821b60"
       }
     },
     {
@@ -5372,12 +5372,12 @@
     {
       "id": "trunks-096-blue-awakening",
       "display": {
-        "size": 879198,
-        "sha256": "dd09cc7b9fff57ec1a1a13bd16e6fb5b891d40e45d00521e18a67255c15848a7"
+        "size": 896994,
+        "sha256": "877f2cfcd483866d1511b573a3a881d81514afe9d86b92180981b2280dd79294"
       },
       "download": {
-        "size": 2927614,
-        "sha256": "c381452862767a918e41e20843048bc081a44e2acafd22414ccc8f6e9c6ad66a"
+        "size": 2954872,
+        "sha256": "65922a9d4c59ccae5af8c2ee22aebbfbc9c15d2909e09e0224eafda9a5769fc5"
       }
     },
     {
@@ -5438,12 +5438,12 @@
     {
       "id": "trunks-102-spice-the-punisher",
       "display": {
-        "size": 659334,
-        "sha256": "44d6be5ee59d774344f9f8887207e1a98c8afd75bcd58966cc57b82a2d7d33e2"
+        "size": 730428,
+        "sha256": "a7e2bab91ce58f1ffc977178afbf9dd689ef0ef71b118311d0d55df2e9189aea"
       },
       "download": {
-        "size": 1910096,
-        "sha256": "455f099a71a636b8621ad07124ea353cdf2864c70260051bc2e257716ca54751"
+        "size": 2048430,
+        "sha256": "886d2f790712ffabd528d8db4a700119f06ddd3088bf9b8c0f48344a8cbff46a"
       }
     },
     {
@@ -5713,12 +5713,12 @@
     {
       "id": "trunks-127-gokus-battle-ready",
       "display": {
-        "size": 698832,
-        "sha256": "19fbeb8a8934b43b5541c62d61799d337f56e09585baf19b141c568f9316fc4b"
+        "size": 719232,
+        "sha256": "ee4fdbf3de0e1336c04e10f824b4675ba0dd72d29e433b88bdac464d8a8ff26e"
       },
       "download": {
-        "size": 2107668,
-        "sha256": "913a9fcddeb07000ee30fb0b8a98f5b45227c245a7ec715b6d2ef082b0a50b8c"
+        "size": 2137498,
+        "sha256": "1eebd8b1da15082c303e7b80d744fe1020e555e1da1ee99938af114a636d5e86"
       }
     },
     {
@@ -5900,67 +5900,67 @@
     {
       "id": "trunks-144-red-style-mastery",
       "display": {
-        "size": 558444,
-        "sha256": "772d5dfe045076d1c8a5c5e1f420b80e46ea68313858c8b44f3147cbbebeb615"
+        "size": 698058,
+        "sha256": "35cc0e8b8e7ea5601ca933e9f8c401a4d7b743246e2b519c35aa909725c7490b"
       },
       "download": {
-        "size": 1622052,
-        "sha256": "2a845e52ff4642ef428ef3aba2a163d05a8bbd24f5c70dbc0da848b00486ef31"
+        "size": 2002572,
+        "sha256": "6098d0fb35c10656edbd43f19de7bcfe4feeb69f668b41b6ccf32a2787521365"
       }
     },
     {
       "id": "trunks-145-black-style-mastery",
       "display": {
-        "size": 517070,
-        "sha256": "4dc3e5f2ec73d0a6bbd9873f539218cb4ff498da1438f2ea0ef1f9ac196f2f7b"
+        "size": 816960,
+        "sha256": "0c18fe4097d05ac8c22d28be4c10de79880c03959bd72d5dffa430c2b8832ea3"
       },
       "download": {
-        "size": 1566234,
-        "sha256": "ad32ce10e7096c454e8c8047daad08ab9d8fea726ed36e1dd317a73b347d79de"
+        "size": 2716678,
+        "sha256": "52451f5d288861fe08436c92e4b7077aec9f0c14f8f424397e5e48c2a5d56d42"
       }
     },
     {
       "id": "trunks-146-orange-style-mastery",
       "display": {
-        "size": 615862,
-        "sha256": "3aec2f2bb7a8e902dce82b334813096953f1dc72db0d7ab0d0942b81bc7b42c0"
+        "size": 919850,
+        "sha256": "7279b18b8f431f37afb5d2e4a41100dac37ba79f0f28889a5f5bebd3c9d72b6e"
       },
       "download": {
-        "size": 1824756,
-        "sha256": "2f1615dcc9b8fa13a7bcb9f5e4877338ab9b76d9232ce72dac1e30dc4f013eb8"
+        "size": 2987410,
+        "sha256": "30e2d1f4a743f881b25710664b6d01dcc2647c35cfc15b530b89b2c0120232e4"
       }
     },
     {
       "id": "trunks-147-namekian-style-mastery",
       "display": {
-        "size": 603972,
-        "sha256": "85c9f9f22d2b607456685e3daa3b4e4a8f46242829da2d134a0d1ac42e421417"
+        "size": 740628,
+        "sha256": "840efd9e3d6b6819a46d743c4734c633ae84e36c03a26d58f11f3f01e4403172"
       },
       "download": {
-        "size": 1737610,
-        "sha256": "17011d12858ade7dc421fe583244afd52d62d12c69dbf901df6e8a2960fe9561"
+        "size": 2094516,
+        "sha256": "59ede71ffba0b91af6af0272ad02ca6309068b1248764b19348f377f5d9e7554"
       }
     },
     {
       "id": "trunks-148-saiyan-style-mastery",
       "display": {
-        "size": 514934,
-        "sha256": "2724002feeb088c1e6c1b194ec40be92fe08178f28ad7b1628e86229867c99e4"
+        "size": 808578,
+        "sha256": "cdd547cd8ceacd27cb9d4a3ab8ba09f20ec215e7d0213d12e465e81bbcf694c7"
       },
       "download": {
-        "size": 1465646,
-        "sha256": "898755fec7ed1ce0b1493c1378327a297ff8f5b6cdcf95ba67ff7ef58b7239d9"
+        "size": 2497502,
+        "sha256": "4db421cd877498d420a544842fbfc0fdcfa996db74f322e6129e358d311c54b6"
       }
     },
     {
       "id": "trunks-149-blue-style-mastery",
       "display": {
-        "size": 519762,
-        "sha256": "2f4b0df7b87689ece69ad5ddafac8dddd1afa3be90931a3df36b9db78e35a4d0"
+        "size": 653888,
+        "sha256": "2cbbfd15079eeb37da9752db8645a61969cad444c85c43e3c8f27b68c2db3e4c"
       },
       "download": {
-        "size": 1499184,
-        "sha256": "43a0f04800a1f5c0fff29c7fdfb85dbd5ffa86daa132b2f1c6c093d6b0815be4"
+        "size": 1837946,
+        "sha256": "2af0f7965f06e1beeb429c196bd1b159cfe1b076a0464c34a2913049754384e6"
       }
     },
     {
@@ -5988,12 +5988,12 @@
     {
       "id": "trunks-152-gohan-empowered",
       "display": {
-        "size": 632932,
-        "sha256": "1d9224611457a5c6c530c8ae849db98fde1c9e4d04e0c888807288e47893eafd"
+        "size": 738236,
+        "sha256": "6ad9d7a76e3bcec3df5313e95eeed859c4d2d3717a1a4d9111117a3b88c1017d"
       },
       "download": {
-        "size": 1815812,
-        "sha256": "ea6835c2d9007d823a89a8cc1cdd254186ec7fc3199e866c600c6cb2a82696d8"
+        "size": 2202516,
+        "sha256": "e52a4a7a1e4b4bf3f18948515146fce04e2a532427226c7890e820dfcd5be338"
       }
     },
     {
@@ -6065,12 +6065,12 @@
     {
       "id": "trunks-159-goku-the-unbeatable",
       "display": {
-        "size": 764180,
-        "sha256": "41c09bf89077b35b202f08a16744a2eb95e9637f75aa31c7dc1e896ff4183613"
+        "size": 834586,
+        "sha256": "b2de4d8e3c413d5e255e1877ce54d8748c64403762112c586d45c7bf9243a797"
       },
       "download": {
-        "size": 2310626,
-        "sha256": "6c5ed890e3c58526300fe6c289adbe0aad50e0110963b3c21b82b6ec743b6126"
+        "size": 2473702,
+        "sha256": "61dc312747f754848705cad165653faa0b772ad49a5da5e156d1b35931f93c10"
       }
     },
     {
@@ -6120,34 +6120,34 @@
     {
       "id": "trunks-164-goku-the-leader",
       "display": {
-        "size": 664408,
-        "sha256": "9060afeda170ae8db2ca8faa55eeb338b43d1f4a7641a1b18de9c6f2217bdf53"
+        "size": 733916,
+        "sha256": "a8f236a61b5a6d7b2107a2db79d8233791c72e7021476725414cb5ce524935d6"
       },
       "download": {
-        "size": 1943848,
-        "sha256": "0b829e236fc8cd7a9998a97fda75c3760e08bf6f7e3179759308dec226d27750"
+        "size": 2109360,
+        "sha256": "426324816032e9d1adf1314cb00536da7f8e047d75420bb3284167ce3493a498"
       }
     },
     {
       "id": "trunks-165-goku-the-defender",
       "display": {
-        "size": 656766,
-        "sha256": "16890306f46a53479a28f8cd8570dd49a53b186ba0c0c4151ab8cc03b8806861"
+        "size": 726468,
+        "sha256": "3d8fb61443ab5a0a604f9e6a96c5ae276c682b915c17699226a1391d7e89bfdc"
       },
       "download": {
-        "size": 1901096,
-        "sha256": "c76585fd9563efe2030db181a70c97a5bf790953ada1637545d549a336f4e837"
+        "size": 2067944,
+        "sha256": "512fe5e9e63f8b170b0ae280149e6c54a059eeb4ac08226196b8f6fa775d72d0"
       }
     },
     {
       "id": "trunks-166-goku-the-protector",
       "display": {
-        "size": 575840,
-        "sha256": "1d0a74f34c1e1b941fb9512d4f0fd3ca6f2346e6ec7b7be6f3d45c2e411baf7f"
+        "size": 646402,
+        "sha256": "b2962de508e6fc38674c2dc83b1c1d7b07fbf7f56aa3ce0f06e888fe69ee9e4f"
       },
       "download": {
-        "size": 1573154,
-        "sha256": "c27bc05e3a8ae446e640d4fc5b61e5950d19444304249525920da3c7d74d3ecc"
+        "size": 1721564,
+        "sha256": "0f18e22196b59d5bfe3b8ce54bea511ced5fa8c5280c49943a0e744eefaa9c86"
       }
     },
     {
@@ -6285,34 +6285,34 @@
     {
       "id": "trunks-179-spice",
       "display": {
-        "size": 624402,
-        "sha256": "751f5c875ba49c0bc1df4459a0e66945003301a2dc71c201ce3cf3933cafdf85"
+        "size": 696166,
+        "sha256": "a49a6a6220fec70549da881a59a68fb235607f23366b7ebb1df69992022d1ffb"
       },
       "download": {
-        "size": 1789724,
-        "sha256": "7f1ebb627e954316b3a03c3256e92234e62a9e305db98e4bdd8003565544c0bf"
+        "size": 1926488,
+        "sha256": "44ba52fca6b5f81bcef8513c9cda0680c1f9d41b94df85e56b0034fd0588aaf0"
       }
     },
     {
       "id": "trunks-180-spice-the-leader",
       "display": {
-        "size": 617032,
-        "sha256": "e3bb603fbc4e99d63eee9fbe3e1655406c217c57ee6408cc63462c86bb284be7"
+        "size": 687892,
+        "sha256": "8da5ea56c917e8c4a36eeb9daa07322af11abda72e30bf30209cdbb10cb0a58d"
       },
       "download": {
-        "size": 1776756,
-        "sha256": "55a46a25e5834fa198378be49f6c5688d49ab884059700763252b9dc0c4ae380"
+        "size": 1915316,
+        "sha256": "f1d0d5b3617cae193c3825c3729873ab7f41cee3bd31fcbcf42b3ba7a9163368"
       }
     },
     {
       "id": "trunks-181-spice-the-warrior",
       "display": {
-        "size": 564946,
-        "sha256": "9d346c0f9086a648c59eaab1d22b2819caf787915901d4178adcf0e0d65b9286"
+        "size": 635050,
+        "sha256": "deacb79f4fd791dfeb9829be60f3de63133e934bdc1b425cf4cb6b61df2ea9ea"
       },
       "download": {
-        "size": 1634402,
-        "sha256": "ed365680fdbf3725f9242b90a99abab660181617e702d025dfd057b7cc51ae3d"
+        "size": 1773894,
+        "sha256": "e49ad8c5822f8c73fcae197d487c9b984b1cd75d15aadaa572df263e58e51bba"
       }
     },
     {
@@ -8518,12 +8518,12 @@
     {
       "id": "cell-024-saiyan-palm-blast",
       "display": {
-        "size": 719616,
-        "sha256": "f22d43f9d3015420c53d34f6f87c23041b7807affd6386e7fe83bed678f8bfc3"
+        "size": 716262,
+        "sha256": "b97cca13dd00cb6e348ef8402407a4b8d4615c450dcb29ceded97f3644d86a7e"
       },
       "download": {
-        "size": 2261472,
-        "sha256": "10e4eb519d5ce71495fa444dbea647577433b9218a9d8b6b14eb531101359e1b"
+        "size": 2249112,
+        "sha256": "1ab4139e96742fa8db8857036057c479fd265fb588cf20ed3e937ad95df28bb5"
       }
     },
     {
@@ -8848,12 +8848,12 @@
     {
       "id": "cell-054-saiyan-strike",
       "display": {
-        "size": 788318,
-        "sha256": "34ca3ab241d88427f15d8a39a3f4e6f063560ce3cbcef912849eec291df6510f"
+        "size": 784250,
+        "sha256": "50fc3b7783ee199abf314bc12f9daa3a11f17640a496b27c6cd9a1575953e258"
       },
       "download": {
-        "size": 2586282,
-        "sha256": "c598609aa5cce63ff073186aab1248098b9608792f79a35512c73a78d7c82694"
+        "size": 2573494,
+        "sha256": "557b6847ff0077e3be5f9acb856231bf2ccac4040d88d18263570cc069aff2b7"
       }
     },
     {
@@ -9134,12 +9134,12 @@
     {
       "id": "cell-080-gohan-s-stance",
       "display": {
-        "size": 688976,
-        "sha256": "123499bee1e598bf7cf1923367070a0a2812d288beafee7aa4abc94a6f6924a1"
+        "size": 685260,
+        "sha256": "4dd2dfcf3d92d755a05d225c869298113b5104688879eea67afede0372a12a12"
       },
       "download": {
-        "size": 2191778,
-        "sha256": "b5ee9f393981b80301a04292abe0fb8a3790c9d777ccc889d587adfdbd517fea"
+        "size": 2181424,
+        "sha256": "11b397ce58f9ec2d178756166aafaef9d7b6bba76571c1777cd64edbdfa5b2ae"
       }
     },
     {
@@ -9640,12 +9640,12 @@
     {
       "id": "cell-126-blue-style-mastery",
       "display": {
-        "size": 645784,
-        "sha256": "a8f3a2b9a9020623bd67f62bd5b9c52124334beb840f92f694a0b145cdf75666"
+        "size": 809226,
+        "sha256": "7ecd1111866afee5f33c8f6806f8d2dcdc913ae43bc35c8459ab076a0e6e570b"
       },
       "download": {
-        "size": 1968228,
-        "sha256": "1552dd6b50946e3f9035f419c8d0e37cfcdd4cfc05cf9531c33c225f30e92046"
+        "size": 2684502,
+        "sha256": "3338ccfbf931b9c43f05c146a726e8203b71690a63d486f424c9d11acd568eb8"
       }
     },
     {
@@ -9673,34 +9673,34 @@
     {
       "id": "cell-129-black-style-mastery",
       "display": {
-        "size": 875466,
-        "sha256": "af6a7cc48d7a712a398abb7224295694a89bcff9ed37a2961324ed8e8d6b9920"
+        "size": 1062350,
+        "sha256": "5d0d3d2da3edd7ec79ba1ecab7befa75cfbc6353d737e7f3b21f81b9dbd1eb42"
       },
       "download": {
-        "size": 2968154,
-        "sha256": "ea6e15adba893ecf2aba41d9bfb86acdd382eef0a2179798e1aa8657011d7cb4"
+        "size": 3810490,
+        "sha256": "2b3da2c4e29e5fb79a273eaf0fb95445e6a7e6a9288bbd34521fff6c257af40a"
       }
     },
     {
       "id": "cell-130-saiyan-style-mastery",
       "display": {
-        "size": 786244,
-        "sha256": "f1d7acad039ce852cdd691f85795bd55c951ff45367d4bc77352f588ab77f688"
+        "size": 939362,
+        "sha256": "8ef95d63a5e370d5de805eedb156b2b673f9e6831dfa825a8490714a587da951"
       },
       "download": {
-        "size": 2405116,
-        "sha256": "3fe7d6b1773db1058a7b4aed3850dc79860ae45144ee4a1d0cf9c752d095b616"
+        "size": 2992984,
+        "sha256": "a89d742fc1a1fb64b134ea5ebd0514531e9e2770b4d80c39f4f74a7b8e131f5d"
       }
     },
     {
       "id": "cell-131-red-style-mastery",
       "display": {
-        "size": 825606,
-        "sha256": "02420ff09a72886457777cb3f18484f1eb0a8edaa382a3a96bed54863966897f"
+        "size": 985716,
+        "sha256": "8ad45a8fb3df7bfac4cae507223ba447076137cdde4c963e0c90e300cd486da9"
       },
       "download": {
-        "size": 2596890,
-        "sha256": "088c3734fccc7913bdfe662ad1ebeab1728fe8482b34833cc17ba80b8300d452"
+        "size": 3279174,
+        "sha256": "5c766d34c0cc12184887c788e6221427854a9f090eb7668a6ca78adfb5c9aa57"
       }
     },
     {
@@ -9728,12 +9728,12 @@
     {
       "id": "cell-134-gohan-the-winner",
       "display": {
-        "size": 886154,
-        "sha256": "60bfdea0b8d05a259a427417940c238808e46e076ad5e2aced8320107046114b"
+        "size": 882394,
+        "sha256": "0f4a6f48f8482cc58b66817403309da78a642bcbbbeaf0c85f5fc76797f9fbea"
       },
       "download": {
-        "size": 2759264,
-        "sha256": "ca974d7c23c42799cd6ebeb24c449cd911586baaa3bf40e32652b195f0cc65df"
+        "size": 2748848,
+        "sha256": "6b7a916981f050fed4549999a7230f9537a3326aa26385e6aec24e7e77612fca"
       }
     },
     {
@@ -9772,12 +9772,12 @@
     {
       "id": "cell-138-gohan-ascendant",
       "display": {
-        "size": 798862,
-        "sha256": "5b21c849d15a6059db07c24f0e43b6559765c1de6b4562c69797df9aa39a3def"
+        "size": 795572,
+        "sha256": "0f2fc6f90baff3986ba4c9f2ff51d16a640b80e2e5829e938c891c88125c56cd"
       },
       "download": {
-        "size": 2411204,
-        "sha256": "4ce5b39eca76df6f727e762257656f815bf2c5d60ac09e2700ef2e4a639668b9"
+        "size": 2401322,
+        "sha256": "fc591e372d69f4eef623e320d113594481231e4c355c109c03f218454788be54"
       }
     },
     {
@@ -9794,23 +9794,23 @@
     {
       "id": "cell-140-orange-style-mastery",
       "display": {
-        "size": 694024,
-        "sha256": "8ccaa8e9e9fe855f48251116bda9c24769d1b99db7bef3162a0cb45076dd7942"
+        "size": 884686,
+        "sha256": "93773efcc71c2c7a4e1ef2e0cdffb836653650be06da2d097c21b89e99ec592c"
       },
       "download": {
-        "size": 2012934,
-        "sha256": "e31876a88f8717f4d83326053d82463d7b0bf8e6c9e6c9cbc6de908595b4c939"
+        "size": 2740652,
+        "sha256": "99c88f1851ff34e70d625034cd965adb57161b17c30cd20033892d21a6fd440c"
       }
     },
     {
       "id": "cell-141-namekian-style-mastery",
       "display": {
-        "size": 673394,
-        "sha256": "4c7b0400055c8ab54e03c9577fdca62626a932b8cb080cb6c29025f7d026ddc8"
+        "size": 848746,
+        "sha256": "2e8e766a5c96ff1febc46c7fa5258e10519d906cac6871be8087e95a3192353f"
       },
       "download": {
-        "size": 2004972,
-        "sha256": "4ccba7a4ea94ea16418756e4e16b4526be5c189c55c4807a585656ac2b4a81ff"
+        "size": 2747934,
+        "sha256": "2ca81e5441faa379846205c15976e5134ccec1f9a6bb605b50b2c44f560cb99c"
       }
     },
     {
@@ -10058,34 +10058,34 @@
     {
       "id": "cell-164-gohan-the-champion",
       "display": {
-        "size": 796536,
-        "sha256": "91708dbb05002261215162bb51f88fd1770871b162f4b41690784ebb3404c5f9"
+        "size": 793448,
+        "sha256": "7af77589c758f47680867cb8118fd51fc5cc9f32506022fb45cefc9f6bba629e"
       },
       "download": {
-        "size": 2498160,
-        "sha256": "2c35fe6c47515167e74d5da5ed5754e1a42e767edd4a199ff49d36581551dd1a"
+        "size": 2489620,
+        "sha256": "95c59a8adf62fb561972d412e5a0f64fa97891cc6aecc99fd241167c8e51c2c0"
       }
     },
     {
       "id": "cell-165-gohan-the-swift",
       "display": {
-        "size": 749238,
-        "sha256": "f1fd5e017cd33ebf6064fb7a62eeb3659120788211f3f06bf5f01a0fcc7afc5a"
+        "size": 745448,
+        "sha256": "aa240fe31f23ed82618ec05cc96328c222d572d2d14c42941875f46e683c4c9d"
       },
       "download": {
-        "size": 2200046,
-        "sha256": "d1d29abea749be264b30b5fc521cf97faf964810e5b758c8b3c4a149ab5330d7"
+        "size": 2189752,
+        "sha256": "836ec148937dd0c1833f4c0ef0b3dd1fabf7fa0baa0ec4c04a8c857e4cd9c17e"
       }
     },
     {
       "id": "cell-166-gohan-the-mighty",
       "display": {
-        "size": 756434,
-        "sha256": "9270e45a1f6727a28876e84c9c0dc8959664a7fe0af53a197968055b9f6adab9"
+        "size": 752900,
+        "sha256": "c791d499f768abef6041375fe6ebbcdc2a662679800c7adc993580bd06801d75"
       },
       "download": {
-        "size": 2293038,
-        "sha256": "879e447e8dd4ede4a13edbcdfd5fcdfe09662f4342a77770688088c3b7efe1a4"
+        "size": 2283908,
+        "sha256": "7ace2a554a75947306c7fa99d609002488ab297af37e57910d60c33af42e1b00"
       }
     },
     {
@@ -10982,12 +10982,12 @@
     {
       "id": "cell-games-032-black-anticipation-drill",
       "display": {
-        "size": 784608,
-        "sha256": "f1a86fe3435343b708a5485b621c1adb25f8db74bab0be51fdde4401a075f427"
+        "size": 925472,
+        "sha256": "6f50cc0b91c28fd960a0457d700863026e14a16ac87c9a9c0a38e8daaedb7ae0"
       },
       "download": {
-        "size": 2480266,
-        "sha256": "f721d586fd048b7b2796c015d30427a5f1fd29b206e7d11e38aed567acf81a00"
+        "size": 3162352,
+        "sha256": "eb115fff62e1839e7cde19ea573eb13b829194b0d50520cb906502eef3645fdd"
       }
     },
     {
@@ -11004,12 +11004,12 @@
     {
       "id": "cell-games-034-black-double-attack-drill",
       "display": {
-        "size": 859772,
-        "sha256": "9c019f2495f390d4ab7c0ee801bc00bd7b7b1861991f817ec5bdc02ffe0c880f"
+        "size": 861198,
+        "sha256": "a70974037d209b31afacde3ecb3d63230f881e4462614a689aff6975b9575204"
       },
       "download": {
-        "size": 2898876,
-        "sha256": "6778b47c404be4a22c5e62ffb411bedc19be4c1c329e46b5127252e997760b14"
+        "size": 2909250,
+        "sha256": "581e9d6f447e9a01d037362a2ecdb80e113bcc4d3617c717aa6834200eccadd0"
       }
     },
     {
@@ -11125,12 +11125,12 @@
     {
       "id": "cell-games-045-blue-prepared-drill",
       "display": {
-        "size": 851034,
-        "sha256": "20289f89123239bc551bac8970bcad2b5f25f9cf90c7d7f22afa6315d6ea9498"
+        "size": 852322,
+        "sha256": "6145fbb4c3affeb9c3b76cbb01d7bb901cb6e992d6b74e2f53dfd806ac9c7b7b"
       },
       "download": {
-        "size": 2613694,
-        "sha256": "dd7b3c15073e4e22152f677a31395d3f324db0ee6567f26cc478306795723472"
+        "size": 2629038,
+        "sha256": "fbbf1d6489b9b7205e7d394d9b518d494344e8452d320b731918ae49fc67acb1"
       }
     },
     {
@@ -11334,12 +11334,12 @@
     {
       "id": "cell-games-064-namekian-power-stance-drill",
       "display": {
-        "size": 807560,
-        "sha256": "4eb6bafa3d52ecf7e67943a887aeb603595c6c578beac0f1eaeb110da82d7058"
+        "size": 930464,
+        "sha256": "3b046c33d1990685b57c589971fe6061e0a0f4b33647910f5249c86d47711265"
       },
       "download": {
-        "size": 2483188,
-        "sha256": "fbb9fb42ecd3e7eb43bd28dc9dc829c3aba605a5bc90f5a5dda28b2cfa98b15f"
+        "size": 3066548,
+        "sha256": "ed2400e1e049e1c722da3e674c98c278f4667e54113bf67d99b9aa8538b321db"
       }
     },
     {
@@ -11400,12 +11400,12 @@
     {
       "id": "cell-games-070-orange-burning-aura-drill",
       "display": {
-        "size": 912582,
-        "sha256": "ef670f64a53c7af644895ac02a0dcb1e8ecec48f9fafca6a183eb5e0f3c9d7bd"
+        "size": 914138,
+        "sha256": "808e0f0dde266e5127d4e4891a8ab59614e586e415c68d40d0422e32043df246"
       },
       "download": {
-        "size": 2828886,
-        "sha256": "6ff212e40a51b13e4a9bcfe38be76f1f654bd23e3b18320fbf37586b85ff6b9f"
+        "size": 2842116,
+        "sha256": "992a35249784d6cc6711b66eb84f1ff42851b06a7e07de1e39750b6aab880b3b"
       }
     },
     {
@@ -11466,12 +11466,12 @@
     {
       "id": "cell-games-076-orange-steady-drill",
       "display": {
-        "size": 838048,
-        "sha256": "1d214f5ca61b45a0f8784b2cf4eb07fea8a441d392488ba548c8c3cb5dba58a6"
+        "size": 840230,
+        "sha256": "765aedc702b52aa1fe0bc9db163baa274289c4163dd34556ac14d758e49cce06"
       },
       "download": {
-        "size": 2639322,
-        "sha256": "4f7bb2b464a6e356652c244653693bf83845c219a1fb4f1e810427970959df4f"
+        "size": 2654880,
+        "sha256": "2a6157ca012c6e3081a04bddcda8859e587e88543bdd5bb6613e0eee05abaaec"
       }
     },
     {
@@ -11510,23 +11510,23 @@
     {
       "id": "cell-games-080-quick-combat-drill",
       "display": {
-        "size": 916600,
-        "sha256": "f8ace62761cd0ae71da7855e5c9d02a63330dc96b07c127615e93e8bfba0f71c"
+        "size": 1027714,
+        "sha256": "cfa524ff40145fc8d5fc4adf7eded1c41b88fa1609e687d8dc01a072e8d4b306"
       },
       "download": {
-        "size": 2895874,
-        "sha256": "d5efd8f15b2b56575f2828eaeb0421941dea02ba43d5afe1b8c8e39bb13a7644"
+        "size": 3436528,
+        "sha256": "3061795c201a76f863df25a0304d57a3edc77ec6c6b560a11b1bebf15df17e23"
       }
     },
     {
       "id": "cell-games-081-red-energy-gathering-drill",
       "display": {
-        "size": 848356,
-        "sha256": "ab92996436efcab47304804fa46f545a2cb92ad91234accd38eb0326dfe4dfdd"
+        "size": 987764,
+        "sha256": "92849cc4a2e0c46707ba2381d6290c8eee3f08ec6abbb22d858bc793a8d740d7"
       },
       "download": {
-        "size": 2660762,
-        "sha256": "10b117ec8890231304ae4d88e0938090f8d11083b138b7d0d38cc66fc38ad723"
+        "size": 3391226,
+        "sha256": "90abf53b60fdd331ee5c611e55fcac5c4a62b13fbf178c94a341f3dc08566e29"
       }
     },
     {
@@ -11598,12 +11598,12 @@
     {
       "id": "cell-games-088-saiyan-protection-drill",
       "display": {
-        "size": 854234,
-        "sha256": "374017a85b80d6dc4e229734873610aeac87e1d3a433c2667bcb8becb43f607c"
+        "size": 1003104,
+        "sha256": "6e0850cc5d7cb53b0754e8ca0a5080942f9cbe7c22032276825042b89b028f6c"
       },
       "download": {
-        "size": 2628844,
-        "sha256": "3c65222d929a782a92334954eb5cf1ac916b439304c94ea7e3fba691cb837902"
+        "size": 3335208,
+        "sha256": "8333cbbb3e873d89756457c1d8d09c928be76bba49cf69b8a10a2e423baaf419"
       }
     },
     {
@@ -11620,12 +11620,12 @@
     {
       "id": "cell-games-090-senzu-drill",
       "display": {
-        "size": 902854,
-        "sha256": "e9904bc25d2c4c6f7da68437243d446208bb767303a12256442c52dfc138deed"
+        "size": 1052878,
+        "sha256": "cc4512894d5943cfd4d08003ae9004e77f4615afe0ca90e7e4614dad23e0879c"
       },
       "download": {
-        "size": 2923450,
-        "sha256": "3ce0520b67743c78fbad4c9ca40c5074e8430108ae9bac1c017a41cd0c3265db"
+        "size": 3605576,
+        "sha256": "40dd8704149ca760a90ca7360b09243a898ddaba8513c95a22304869aac51f95"
       }
     },
     {
@@ -11851,12 +11851,12 @@
     {
       "id": "cell-games-111-caught-off-guard-drill",
       "display": {
-        "size": 858980,
-        "sha256": "18fe6c8ef2add9c347928fcf9202aff6388217e510bd8ec11c28e5c07323c988"
+        "size": 959814,
+        "sha256": "384ada21ff0175412bac2f57a50ab098288317e370b614827907c6b8624a8572"
       },
       "download": {
-        "size": 2714552,
-        "sha256": "34c2b86a304cc1ac5dcf5fe3ccc4d84abd27d83a2666bf03fcaeced957ef8164"
+        "size": 3182192,
+        "sha256": "14d30942a2a78e8bacf6f9d7deed5c527ef4578e5413e4b5f70a0fd9ed02988f"
       }
     },
     {
@@ -13039,67 +13039,67 @@
     {
       "id": "world-games-182-maraikoh-the-vicious",
       "display": {
-        "size": 961838,
-        "sha256": "1c3ca0b969a3b28dae7924486aae507172a796d7ef882ae42a8f88543631d202"
+        "size": 1056540,
+        "sha256": "3bc1502dacddca1ded67d3f96ed53a628a3a8934317cd5e5f01bc771163e6b4d"
       },
       "download": {
-        "size": 3039278,
-        "sha256": "fba8e184abd36d9ef573ef72fb2c24b8b8de305f185029f2359d2b94f303b3ff"
+        "size": 3577880,
+        "sha256": "d015b2a6d73fb4b8d3e170af9867c43aa3081f9e81fba6224b86d7081229205e"
       }
     },
     {
       "id": "world-games-183-maraikoh-the-strong",
       "display": {
-        "size": 846758,
-        "sha256": "04fb909f47f6fbeea8b5607c90b81fdf6f9bb73900a23863c76d2c27aac8fd40"
+        "size": 948852,
+        "sha256": "b4fa6caefa03cbe60b27d4d2176a8fd463c124d473d47e37d91f64242e6f19ba"
       },
       "download": {
-        "size": 2522816,
-        "sha256": "4c6035b2af647acb494bbbd2d9a099842eeb6174da8c119d292c765307f43f92"
+        "size": 3026172,
+        "sha256": "c8f932c3dee141a856c268c0eb1a7ba89821559ec30ff91a140ab9b417ef7a09"
       }
     },
     {
       "id": "world-games-184-maraikoh-the-mighty",
       "display": {
-        "size": 935218,
-        "sha256": "4eef4d4ff4a0ad6031809080c36c6dc106545122098fc381a4b315705598e653"
+        "size": 1050144,
+        "sha256": "9f45388552dfe31a731a947d6bb504a6a1216b073ca68ea73c70b08c507c7846"
       },
       "download": {
-        "size": 2859606,
-        "sha256": "b316571cb9d2fee312a7319d25fb31bae89cfa38bcddb583f9900d88e9aa141a"
+        "size": 3417156,
+        "sha256": "e52426b3a1294332685687fa19e369146e20e9c5449f1004492780802ca68fce"
       }
     },
     {
       "id": "world-games-186-olibu-the-mythical-hero",
       "display": {
-        "size": 970184,
-        "sha256": "8286e83f550429336362e9de0e45681a2de63c5451c6a0a8ae18764e02a571b5"
+        "size": 978450,
+        "sha256": "a70507af12276d2283fd46396aa19153a42fe4ff3b844e1cf414e92222a207b1"
       },
       "download": {
-        "size": 2998696,
-        "sha256": "550fb6253562d16a51888df9f807a34af378cb8945359e77418e2c9303930613"
+        "size": 3034108,
+        "sha256": "dab7da3369e02bd3bdcb55607f7058cd566d85bd83a2268eb206b9bf8f3a5e12"
       }
     },
     {
       "id": "world-games-187-olibu-the-courageous",
       "display": {
-        "size": 992414,
-        "sha256": "e8ac74c57582498e765e9c3bf5bce471b499e3b8e208714e828277f6b7adc07f"
+        "size": 1000120,
+        "sha256": "c68d234e80b3814a96e48112da19cae6b3548f6734d294d88cb1b9cfce6a7016"
       },
       "download": {
-        "size": 3114312,
-        "sha256": "d4c238c8ca87b83d7da4b2ed37d8d947e1185f9b94a0036e308014f2fbcb3ea2"
+        "size": 3151674,
+        "sha256": "556c3e0224d020dd72dc2ed26cad07931ec7ff00611457ed158e2fded410c6b9"
       }
     },
     {
       "id": "world-games-188-olibu-the-powerful",
       "display": {
-        "size": 1003386,
-        "sha256": "b904e4addb46b74baa3f739756287db1d76dbea5195462ccf1a5ad46d65bc89d"
+        "size": 1010970,
+        "sha256": "ab5ac2b6b5ff7c1a890b3db6b8688393953efb1f1e969aa1863b60b25e168099"
       },
       "download": {
-        "size": 3108716,
-        "sha256": "5ccb2a669b68c19cc15eea1ef2ecfb2fff495e9ba92255c6110d00ea89b4c959"
+        "size": 3145488,
+        "sha256": "0bd994d18e1e0fe1ac137fd5a663ffaf9cbeb48c9e16af4b04dd9cbe2a9d8dfc"
       }
     },
     {
@@ -13369,12 +13369,12 @@
     {
       "id": "world-games-pr6-supreme-kai",
       "display": {
-        "size": 732572,
-        "sha256": "e9a95b264604f57c421a04ce40e31d90287575a188fab1bcb30f0c42fba41088"
+        "size": 835646,
+        "sha256": "dc874cebdc9667dc1f792085cf51d37cc0d49f8241507136f61a8394fea33f29"
       },
       "download": {
-        "size": 2233608,
-        "sha256": "d005e90e07ed8bd6db92acae2533a9c3c728c5cfb09ad92222580b85c0d87d1e"
+        "size": 2798148,
+        "sha256": "2ca9be37b98c81900cd22290972b6f1df3fb1fc6c7ed0fcf51e974fd1b86e16a"
       }
     },
     {
@@ -14843,12 +14843,12 @@
     {
       "id": "world-games-141-olibu-the-honorable",
       "display": {
-        "size": 1018664,
-        "sha256": "0cbf47bf396592abe76c8d02479050a3b000333b0d28108afee585ead132ff8f"
+        "size": 1026372,
+        "sha256": "17a554415d5cc3cc892dd555f2da13415afbbc5e18b969f6b6bd7318f4522012"
       },
       "download": {
-        "size": 3287136,
-        "sha256": "076de1faa5940f7e7024baa01370c79403deaf8b8d1726049ad2f076e4907fb1"
+        "size": 3322954,
+        "sha256": "b19823c55eee72a90c3a97f0e9028d396a2c007023385d4b5f7352793b5f23f5"
       }
     },
     {
@@ -15723,12 +15723,12 @@
     {
       "id": "babidi-103-m",
       "display": {
-        "size": 868860,
-        "sha256": "276fb3abc7ffe470b457fcc5edbed966a4501f580791d6fa18c602d969536b22"
+        "size": 875460,
+        "sha256": "4d195e4e9a1b091e96ca207590d0d2bde60e9dad8edecb8538ba3586e6184231"
       },
       "download": {
-        "size": 2785618,
-        "sha256": "bc1ed50055e01ff5c93d293097f1852efda1524f5f5e53af7d0fc4f8181616e8"
+        "size": 2820846,
+        "sha256": "018ed96a5fb766cf1a1195e0481f23dcd552ffc5bfec43136ee012dd563407a0"
       }
     },
     {
@@ -15921,12 +15921,12 @@
     {
       "id": "babidi-121-supreme-kai-the-mentor",
       "display": {
-        "size": 853460,
-        "sha256": "000aa3ffc5f5faddf73a0d567068a22b4a75a76a6b8c8f2366987a6ae453852e"
+        "size": 857516,
+        "sha256": "0337cb2e13d345743e9c2e74ba8b969667d5837ccb58b9b896d972dd091d4a92"
       },
       "download": {
-        "size": 2777636,
-        "sha256": "c61ee848601b47fce91b34afbe40abe24aeced74229ed709c3e6d785bb11b766"
+        "size": 2778384,
+        "sha256": "783402306f5a9d13be1228a499e3b42945257c34e8257fb6d5826b318a1deb8a"
       }
     },
     {

@@ -1,0 +1,12 @@
+{
+  "AGENTS.md": {
+    "before_sha256": "b80d437b8b7f417369d3c999f69d357b6ee7b738e2414b252aefbd26b5bc8cc0",
+    "after_sha256": "4383f8ab58021e425d07d2ce8e43bca3926a613d2ebaccdb990975890285a3eb",
+    "edits": [
+      {
+        "before": "",
+        "after": "\n## Original Template visual review before every publication\n\nCheck new cards, replacements, shared portrait changes and both final WebPs using tools/original-template-qa/README.md. Check the full main illustration and each small headshot separately. Inspect hair, ears, horns, halos, clothing and faces after all frames and labels are composited. Compare the original print at matching scale. Preserve deliberate close-ups where the printed composition calls for them. Check placement, palette, vertical highlights, frame texture, corner insets, power boxes, footer, lettering, black edges and card identity. Inspect every affected use of a shared asset. Review both template editions independently when a source is shared. Maintain the owner's separate Hi-Tech approval step.\n\nKeep source files, proof images and visual review pages outside Git. Only record completed review decisions. Require the exact kit receipt for uploads and matching version-specific evidence under tools/original-template-qa/receipts for registry changes. Never regenerate baseline.json as a shortcut. Retain earlier receipts. Never remove a finding without checking it against the print. Fix genuine defects in the editable source, export both sizes again, and rerun review before release.\n"
+      }
+    ]
+  }
+}

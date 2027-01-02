@@ -44,6 +44,13 @@ export async function transferTemplates({ directory, manifest, registry, score, 
     return data;
   }
   for (const item of files) await local(item);
+  if (mode === '--upload') {
+    const { default: qa } = await import('../original-template-qa/gate.cjs');
+    const receipt = qa.json(join(directory, 'site', 'qa-receipt.json'));
+    qa.verifyKit(directory, manifest, receipt);
+    const proof = new URL('../original-template-qa/receipts/' + receipt.batchFingerprint + '.json', import.meta.url);
+    if (!isDeepStrictEqual(qa.json(proof), receipt)) throw new Error('Review evidence does not match this upload');
+  }
   let uploaded = 0;
   if (mode !== '--dry-run') {
     for (const item of files) {

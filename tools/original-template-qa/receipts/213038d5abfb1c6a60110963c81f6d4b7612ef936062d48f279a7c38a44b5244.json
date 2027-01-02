@@ -1,0 +1,1424 @@
+{
+  "schema": 1,
+  "policy": "original-template-v1",
+  "batchFingerprint": "213038d5abfb1c6a60110963c81f6d4b7612ef936062d48f279a7c38a44b5244",
+  "reviewer": "Codex visual review with individual card checks",
+  "cards": [
+    {
+      "id": "cell-126-blue-style-mastery",
+      "hashes": {
+        "display": "7ecd1111866afee5f33c8f6806f8d2dcdc913ae43bc35c8459ab076a0e6e570b",
+        "hd": "3338ccfbf931b9c43f05c146a726e8203b71690a63d486f424c9d11acd568eb8",
+        "master": "f8f2e5ca59bf6a31cd0102650a40e7bc5f881cb7586780b2bf99d69a6f501d93",
+        "print": "79ea9d955fe6da2faf1205ec520c140980455d95e4f2027e6995c6cb2bd62fb8"
+      },
+      "fingerprint": "7dc90d19da27436d5dd1a32289d60c3af4f5c91036b54d248a2289b81c928744",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette.",
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Both rails are blue with vertical silver streaks. The brighter finish and removal of the printed silver foil glare explain the two side warnings. Trunks stands clear of the sunset rim. His lavender corner hair is intact. Rechecked the shifted 7 of 20 and name clear of the C crest at both sizes."
+    },
+    {
+      "id": "cell-129-black-style-mastery",
+      "hashes": {
+        "display": "5d0d3d2da3edd7ec79ba1ecab7befa75cfbc6353d737e7f3b21f81b9dbd1eb42",
+        "hd": "2b3da2c4e29e5fb79a273eaf0fb95445e6a7e6a9288bbd34521fff6c257af40a",
+        "master": "d37dca6d842f74c21ce8d123c92afc97c225e89674a33293b906ea5e9f6d1910",
+        "print": "cdfb547ae8cb57aec0edcd5cf833b1ba10f2162ab2e6807e0a7c154d632ae59f"
+      },
+      "fingerprint": "d4c24f734ea783bf7328cf3d3ff297cb13018a5266edca0119a12484f19abae8",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The left warning tracks the light gray field and edge of the black diamond on the dark foil scan. The black rail, silver vertical grain and yellow diagonal blast remain distinct. Both fighters and the separate lavender portrait read clearly. The round orange emblem clears 6 of 20."
+    },
+    {
+      "id": "cell-130-saiyan-style-mastery",
+      "hashes": {
+        "display": "8ef95d63a5e370d5de805eedb156b2b673f9e6831dfa825a8490714a587da951",
+        "hd": "a89d742fc1a1fb64b134ea5ebd0514531e9e2770b4d80c39f4f74a7b8e131f5d",
+        "master": "5119916d001a7846c283db6184a064e8549343a5d56d74232701a66cc91e5594",
+        "print": "95f996b1af7deb3fe8114a78c6bca7cefacf47cb4444081c43cc73e3a1ab1fdf"
+      },
+      "fingerprint": "798e9e6967c993a4bfffd74a96686159f81ade25cd17da19a6d19c939880e53d",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette.",
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Both side strips include bright green streaks against deep green edging, matching the print under different illumination. The upper cut across the gold hair is the original glove-forward close-up. Corner Trunks has a complete crown. The corrected 8 of 20 and name now have a silver gap beside the crest."
+    },
+    {
+      "id": "cell-131-red-style-mastery",
+      "hashes": {
+        "display": "8ad45a8fb3df7bfac4cae507223ba447076137cdde4c963e0c90e300cd486da9",
+        "hd": "5c766d34c0cc12184887c788e6221427854a9f090eb7668a6ca78adfb5c9aa57",
+        "master": "9371b2b371adad0a281eb0fb4052dcae0786d24158f276487f6c3267bf0e2151",
+        "print": "77f106a98f3d9760540324b1b07290b56422419e4b94875228ba60648a684d9e"
+      },
+      "fingerprint": "847b80783c29236bfd584c0d622a2ca114b463c318e3f3155b8045a487491dce",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The left color sample crosses the large red style mark. The metallic red edge, salmon field and vertical bands are visible in both sizes. The top crop above the column follows the original action shot. The small golden spikes clear the rules and the angled gi ends at the tab. The 4 of 11 label is clear."
+    },
+    {
+      "id": "cell-140-orange-style-mastery",
+      "hashes": {
+        "display": "93773efcc71c2c7a4e1ef2e0cdffb836653650be06da2d097c21b89e99ec592c",
+        "hd": "99c88f1851ff34e70d625034cd965adb57161b17c30cd20033892d21a6fd440c",
+        "master": "b635c121042e05f27659a548439d4bce3f5dc399427031069b4fdf12b4ea4fe2",
+        "print": "1f8ce0ef4a6b8e6fa8415098ede453a3424dd50991ea24cba89bc2128f6405be"
+      },
+      "fingerprint": "21dd2e135a0b48ead8e9b1062bdc8b6630f5c0a2ae947aba4150c80af781e7c8",
+      "portrait": "review",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette.",
+        "A broad flat contour touches the top of the portrait source. Check for trimmed hair or head."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Krillin has a continuous curved bald scalp, six forehead marks and a complete ear. The flat-contour alert picks up the tangent at the crown. The left warning is the brighter gold rail and orange diamond over vertical amber streaks. Blue speed lines surround the flying figure. Rechecked 3 of 17 after clearing the crest."
+    },
+    {
+      "id": "cell-141-namekian-style-mastery",
+      "hashes": {
+        "display": "2e8e766a5c96ff1febc46c7fa5258e10519d906cac6871be8087e95a3192353f",
+        "hd": "2ca81e5441faa379846205c15976e5134ccec1f9a6bb605b50b2c44f560cb99c",
+        "master": "41310b06da1a3e8c590dd7434961533b11e738b4a91cf174256823c75aeebe74",
+        "print": "ae5c76ecf3d500287cf46401acb3a3ef148c17dfea3843e29afd1c7a6aecb2b9"
+      },
+      "fingerprint": "bedaed0a5e32ed543bc4caea35c199e4cc2eac99378b2be0122984a5b1a25f60",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette.",
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The print is darker on both sides. Deep teal rails and fine aqua highlights remain continuous around the cloud scene. Both tips of Cell’s crown clear the top rule. Piccolo’s wrap and both pointed ears are intact. Moved 6 of 32 and Piccolo together to give the blue crest clearance."
+    },
+    {
+      "id": "saiyan-082-tien",
+      "hashes": {
+        "display": "896b838927f934a4c10860d664ed41fe51dea5087387bbde63b1a8dfd91b101f",
+        "hd": "61928161dcb3a1e552e72e94d0c4dd8a6d327ec14aaee13d1c4723ba465d240a",
+        "master": "0475f9b2a4377bdf85f541979b617b74d4dce27e030e9966e60531760a8e6fcc",
+        "print": "9012791e548e755b1ac6fc43604d69a7c63f22044f05c0b436a329e538d2458a"
+      },
+      "fingerprint": "9e90e264ce7781bf4823a4905fbbeb73605103ee9d0a4824a3a56b586c8c268b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Tien's corner scalp and third eye sit below the rules panel with blue visible above. The main crown fits closely between the yellow sparks, both wrists cross as printed and the boots exit below. The reworded Multi-Form text, blue stages from 1000 and 1 of 7 remain clear."
+    },
+    {
+      "id": "saiyan-083-tien",
+      "hashes": {
+        "display": "6b4ca2db5d6894600d736b0355841ba7d5e0ae75b052cb6f94ba0bc648e74ccb",
+        "hd": "4d0b0025829780e5552b51537d873d6de248e15e8567dc1c7a94f0908cfd09c4",
+        "master": "708afb6c250ff4b6c0ae9db2a87d68749ca0a62226f1959c7a2a0db1a7849713",
+        "print": "2f7eee1590050666a4799e20e866e4cd8d14147d4655b57fc5e2bb7cca727ab3"
+      },
+      "fingerprint": "93c73d3b4a7084a0da3b71236a5dd3bc230647820c215877a74112309db2f2e0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The corner ear and full curved scalp clear the blue striped field and 2 of 7 marker. Both raised fists fit beside the three-eyed face against black. The 1400 column and updated Solar Flare lines are distinct from the lower quote and Score logo."
+    },
+    {
+      "id": "saiyan-084-yamcha",
+      "hashes": {
+        "display": "d7bb55da8697d53f63e39bd2112ef57ed25fbe9df04a15b31c7fa75f5dcf84bb",
+        "hd": "50b812c950ee17e9959534113cc0efeb0ed40764484277a54c743f691a82faad",
+        "master": "6a070ea5e38cd56326644783ea741f00e21546784896487f6c7910272d3b3c12",
+        "print": "07085bdadcee40b3f8d714525c15fae99c0f325b4d685aa30995f4f6929f1cf8"
+      },
+      "fingerprint": "83d2744d92f9b571a72583fb97d41c76a5454ebd7365d76d701c8b1696f9678e",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Yamcha's swept hair has room on the left and under the panel. The smiling profile and cheek scar remain visible above 1 of 6. The close baseball pose keeps the cap and hand intact as the arms reach the sides. Blue-white accents and the Spirit Ball text read clearly."
+    },
+    {
+      "id": "saiyan-085-yamcha",
+      "hashes": {
+        "display": "4d542c623d0c244bffddbf4b3604fa50d4a2d37a5bafb133bd44c11481f6bea7",
+        "hd": "dc2fb8e8ed2cf5577acb1821043950a81daaac9ba7df4358856010c3736d126a",
+        "master": "3ca80d51f6c541502a73450d2a8929b059c55701bedb1717934a920e9037dc3c",
+        "print": "9e7e58b0c0ca44d421a3c6dc6d04df353f3071bc1c6019166343ec13472aa21c"
+      },
+      "fingerprint": "1e9ebebd17e3f8a4af69982922a0b8d769922d8a59df3c61663aff87c38e7434",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The black locks clear both the left border and the panel above 2 of 6. Yamcha's inverted legs extend past the top as printed, with the supporting finger and shadow in view. The three-line quote fits between the portrait and Score logo under the blue stage track."
+    },
+    {
+      "id": "saiyan-086-chi-chi",
+      "hashes": {
+        "display": "46af0ad73f30a19878721d88174d618bcfc6a6f93665ca2e977322479fe97231",
+        "hd": "43ca3e659b5a7c46ef015618863a2d72ec2801c342ad703e451705700437962f",
+        "master": "d7dee3248e5431f954b466eb23cfa3a77bff0882a9026cb3cafa294e19b4d856",
+        "print": "6f10ea366b6ab5dce0ae412eced1c22c810b6add22bb39ce7bd77df50fe2b589"
+      },
+      "fingerprint": "035a56f241cecdb18b176a28dadc19e278647b465020f51e9659aceeadb924f6",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "In the revised main picture a narrow band of wall separates Chi-Chi's rounded bun from the top in display and HD. Both hands, the duck and the TV remain in place. The separate bun and gold earring are clear above 1 of 5. Blue streaks, the three-star ball, 1000 track and once-per-turn Mother's Defense wording are distinct."
+    },
+    {
+      "id": "saiyan-087-bulma",
+      "hashes": {
+        "display": "475eb48482250bbb6a39661262ed757530b41a4ca153a94953b02ce3a8a4d7f7",
+        "hd": "63093cca0966531e64006764b90b23fc8033d799990849ffc008219d75571ca2",
+        "master": "98d9317e2fc30f44c798391329b647e8e62313d8d7788d092914ce6e95a170b0",
+        "print": "7f353cd792fd0fb9d454fc339b31077816ced983ddb362c043082031f82e0fdf"
+      },
+      "fingerprint": "448cba56c576eedd34681007259046f5c1cadeb0c5c6a912fe7d7f7e47915d89",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Bulma's profile deliberately fills the main window, with hair continuing through its upper edge as in the original. The corner bob, eye and pink earring are complete. The blue streaks, 1 of 8 plaque, Scientific Defense lines and long quote remain distinct."
+    },
+    {
+      "id": "saiyan-0P1-goku-silver-variant",
+      "hashes": {
+        "display": "c2b69e1c19793bf95d6ac009c16e8537abcc50d878292aee651e59d7e10d53e7",
+        "hd": "e2b5973edc35370e43bc3784768bfc8e7968c4045dfe27d1e700e8993dc0324a",
+        "master": "3f190f2a22cb7bf5e06083c9afefff0e2744a58cedaf1ca11365a9abfb990dc2",
+        "print": "803647a374f1256c952bda797103712491b4b79f3182f926a50058e1ecd13aea"
+      },
+      "fingerprint": "ea8cbafd668461e7f44b01321e68d3876cc40aaf75b8a86f98f003fe83f89833",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The full figure fits from the tallest spike to both boots against the pink and yellow sky. The corner profile has a strip of blue above the hair and an unobstructed eye. Spirit bomb text, P1 and the 32000 track are clear. The silver bar is unnumbered as printed."
+    },
+    {
+      "id": "saiyan-0P2-piccolo-silver-variant",
+      "hashes": {
+        "display": "50652c6edf8e8e815ec1d297dce1b8d6de7792f7d76c4052e10c9dc449d3a4eb",
+        "hd": "22b513451bb711eb60b15d03e30e55e7facb6e5da319d95d18c3d5972b751e4d",
+        "master": "dd9ada2fce9fd7535f848946af39bfbcc41c3217cc6a37f7bf8e97e505090ada",
+        "print": "5b84d9178d9ea9a2614f14e4c99e0b0fe2b5a92650cc1346399e40ade47458d2"
+      },
+      "fingerprint": "119092bc3440b3161182b6e91666d4fa65b4579cb51cc4398e4a61f1c1f9a761",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The revised pink shoulder curves down to the blank silver label in both sizes. The scalp, ears and antennae sit clear on blue. The standing figure is visible from turban to boots, with the white cape sweeping right against a purple sky. Level 4, P2, the 12500 rail and the choice of two powers are clear."
+    },
+    {
+      "id": "saiyan-0P3-vegeta-silver-variant",
+      "hashes": {
+        "display": "b25fdc605c320169bb993c753ba0ac966c1f34664808c41993b5a7a8c4f91a74",
+        "hd": "f86d169052de9d42570ad5353626b43b0367e89c7e6031ec5f3674f8fa79c5d6",
+        "master": "14be522c415f4ff59f41c64bd2806feb1c988a4779cada994391cbe027243e40",
+        "print": "104c862fe9ca90fe33e35bd50612dbc7316d3f84ae855f66c5d7b1d8ff6fa73a"
+      },
+      "fingerprint": "16654296460f2e0d11e169233769ce0218a8c31a9111b5beef01b1fe0d613677",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The left color warning follows the print's narrower inset. The sample reaches farther into the cyan sky on the print than on either export. Both keep a red left rail and fine vertical highlights above and below the ivory panel, darkening to the right. The scouter and pointed hair clear the panel. The yellow energy arc, glove, P3, 38000 to 0000 stages and blank silver plaque match the printed design."
+    },
+    {
+      "id": "saiyan-0P4-raditz-silver-variant",
+      "hashes": {
+        "display": "94067b237ed72a015887160c87bb040c926f83dcdca274def18d2feda157e3a6",
+        "hd": "07b6d0d193fdd6f32a9a2a97f79a57b8a7a3335512997fe23cb70ff17d9b6ec3",
+        "master": "8957a4d1bfbfc1e8ffe752c3591513ac29c6ca72bfb9d927044bd854a00293f8",
+        "print": "982f90c14c71c3460d9015134860aa359aff65b4488d4a3c24d342ae6174f6d5"
+      },
+      "fingerprint": "bb119b30adf5bac2a9e536ae8916226ad4430b704464eadefc6173a76a874bdf",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Raditz's green scouter, ear and long hair sit inside the red striped field above the silver label. The open kick, outstretched fists and lower boot fit the main scene. The printed 18000 to 000 stages and Saiyan Throat Strike text are distinct."
+    },
+    {
+      "id": "saiyan-0P5-gohan-silver-variant",
+      "hashes": {
+        "display": "0ce2dfcdaa4fd5f409845e753dfccf8acd48779285c3ac13e37a4d09ad10ac10",
+        "hd": "64ef527aeb8840fd31a0ddb60934e9fa55a89def45ecbc9a25817e046666962a",
+        "master": "9634c0000f82a0da29e81bb190d6d3df8e7bf2c8882297dbbbdd1eb5b2e8891b",
+        "print": "0cd1c55a9b2af449e0ad819b7370f02f71a68455f11e7df61ccc68fc24da7919"
+      },
+      "fingerprint": "9d7f69d0a0a86d580e441ecc466f3271499606fc0651ea680efcc423183c28ed",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Gohan's corner hair peak has visible space beneath the panel, with the ear and fist clear. The main laughing pose shows all loose upper strands against yellow and both feet over grass. The discard text, blue highlights and 7700 top stage are clear."
+    },
+    {
+      "id": "saiyan-0P6-krillin-silver-variant",
+      "hashes": {
+        "display": "6885ca5e6b41d3f2a7d66de5894ed68a70136779584c29e1f5001227a8202191",
+        "hd": "841b93f0f8055ccf59b11a134f93328ed888e2eb25742ac8e1227d17d66fd924",
+        "master": "799b02989fa87e8d1a3c5d7010bc651dd1ace37705723630ef8b7c6f08f9517b",
+        "print": "ff1b2b9fea1da598f6a5d7d38da9939e5cc097d69f0c77f5468e2abfacb39f0b"
+      },
+      "fingerprint": "df65a4edd05bca10c9b09e44cc0e7bf2295669d58d35e44b4fb5de77103197c4",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Krillin's six forehead marks and both ears are clear on the small portrait and the standing figure. The grass and blue sky remain distinct from the blue streaks behind the lettering. P6, 7700 through 000, the discard power and the silver bar are clear."
+    },
+    {
+      "id": "saiyan-0P7-nappa-silver-variant",
+      "hashes": {
+        "display": "96e4387019fb9ee1d8f67aac166360cc456c0cadb10e63cc1c1f8df252bf0674",
+        "hd": "76708ee3b15f2cf524722eebc4e17b04b8fde5f5be226fdd47b30afcb0eb302d",
+        "master": "430a4eda1152b47fde94fc0b22ca6ec204d36cc703a79b53d4bc1f2077aa0d87",
+        "print": "cc5980ec39d4b94ee5347888f012978286a54bff970913d1da7823c058bcd27a"
+      },
+      "fingerprint": "8a5fdc9cb53bde1969988a39ffc2d57a63b59f34b4bb213eedd95cb353b15d2e",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Nappa's scalp, ears and moustache stand clear above the silver label. The bust ends at the gold shoulder plates as in the compact print composition. In the airborne scene, both fists fit and the forward boot meets the lower edge as printed. Red accents, 23000 and the negation power read cleanly."
+    },
+    {
+      "id": "saiyan-104-chiaotzu",
+      "hashes": {
+        "display": "f3eaa1b416187a7a7ecc7bdc569cd4c1f33b843ff1ead14df284b7f8254c69b9",
+        "hd": "82636e8fe69dab4a9defa0c471640a77ddc130c60ba9798c1801ef18f9217dcb",
+        "master": "a5f01e17ec4177fe649b90e24d2f09724563385a20c39e0a8255dfaba1522edf",
+        "print": "049aea7ab1d04d137fd6b2a5ed00aab9653d93ff9e62f2381536c6b5f924ee5e"
+      },
+      "fingerprint": "1d8b738d6fb920ac7ad7df744346c97f5313b10240609b21dc43fb46856c8d83",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small red pompom is whole beneath the rules panel. Chiaotzu's ears and red cheeks sit above 1 of 5. Both outstretched hands and the falling debris remain clear against blue. The Power Blast cost and 1000 track are legible."
+    },
+    {
+      "id": "saiyan-105-chiaotzu",
+      "hashes": {
+        "display": "9623f3cb5386455a81b43cdaea263225332156c7e113b6c483d54c35a8448eb5",
+        "hd": "664734f4529606ab30d31526f762f7d4adb00731d8416b4b666ec1ea02c7a363",
+        "master": "cb53b3870fc1363e3d7840ee48fdaae83e8a3b719048a071782c80dcc99c1119",
+        "print": "e6e40f22728d762e7d7b4adb598b3b66cbdc1f74c89e4540c76462f33900f4ac"
+      },
+      "fingerprint": "303ed955acb69fe0d7c4ff8268d21e10d5a322586937a6abce3e1e5a86254e6a",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The cap ornament, both ears and eyes clear the blue striped surround and 2 of 5 label. The yellow blast overlaps the main pose as intended. The four rules lines keep the six-card effect and removal cost visible, including the Main Personality loss condition."
+    },
+    {
+      "id": "saiyan-106-yajirobe",
+      "hashes": {
+        "display": "747b78520d728a92f96e7a533cf69b7b57c541652f974040c470410078da5f1f",
+        "hd": "7e5433070c8f1186d8bdccebaa0122c1095bfa003afe339d85b62aeaa7df4f85",
+        "master": "26cff491e0912b44d07066a24e166d41a17069ec536a6e824d5c2b4e856611e9",
+        "print": "b64de4a4351a942053d13f55f3c699787edf98a95496b46e4988a3aaa1138668"
+      },
+      "fingerprint": "cc98b50a34ad1294f738b00701da94d2ebbaeaeed96b3f2f5811ac0f63729d3a",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The seated Yajirobe and his food, crossed legs and hair fit within the scene. The corner has clear tips against blue, with the snack visible over 1 of 10. The short Physical Attack line leaves open panel space as printed. The footer quote clears the logo."
+    },
+    {
+      "id": "saiyan-107-yajirobe",
+      "hashes": {
+        "display": "eb17c9954f3814db20a6d13f9e57fe6cb45add6b58fa7245285bd826f12031c6",
+        "hd": "ed27b2898f84117e85bf46532bd5dd2a9f5c03678f49318ff24dc7e6e5a6b19a",
+        "master": "7336193fc8eb590b625b40071f8e68470895f87a780ab0060f3a30a5453c7ace",
+        "print": "9004587f5f21b30aaf5328cb1855a29cf4cdd697e2e2ce6b8029889b7ea64601"
+      },
+      "fingerprint": "a5b615367380277f31d1a829c2aaeec0ebca2796910bb1177a6d8731514b936e",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Dark blue separates the standing figure's upper tuft from the picture border. The clasped hands and sandals fit. The smiling corner portrait preserves its full hair outline above 2 of 10. The three-stage cost and long footer quote fit their panels."
+    },
+    {
+      "id": "saiyan-158-goku",
+      "hashes": {
+        "display": "07f9c7c300f32ae9db0280f1b07d36588cc79748ba9aeedf70cad7fe7ed443e9",
+        "hd": "55a9b6507053f54662ff78b711f21f6ef958cfe3106dc06557ffbe0e7c4a7b1a",
+        "master": "dff6e8ef98f9615be7b1d818ba353c58545922e716010434f730af7a0354dec6",
+        "print": "9126084b85e38230a8cdf333f8d1653b42fb6640242932c2160ba55e38ae5751"
+      },
+      "fingerprint": "96390f2b511851af15b8935c3a17e3aa82cc32327418ae782b9c7207c6dc5600",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The corner Goku has a visible blue gap above both tallest spikes in display and HD. The ear, side locks and orange shoulder clear the 1 of 38 plaque. Both raised and forward hands fit the mountain scene. Blue streaks, four-star ball, 1400 to 00 column and Kamehameha lettering are intact."
+    },
+    {
+      "id": "saiyan-159-goku",
+      "hashes": {
+        "display": "718c33f05758ee0067441d7781b2f61d858968cc4e22d868b2b2f03aea9f7089",
+        "hd": "c3d7fb1ea6db65c57b6226d2782cb5be3349e7b5254898d6df818c83ca274dd8",
+        "master": "c06d2b716f651c29c204b407074344081d45f120f521c07e9307555c9a1d96ad",
+        "print": "efd30ab9398a8832780b4d22bad7357443af8d0260ae59f5930b02de2fbe37e6"
+      },
+      "fingerprint": "8c3440b3babf18264a448107415a73fb0f5e1c2009e93067f0f7f100cb881b3f",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The running close-up follows the printed crop through the high central lock and foreground hand, keeping the face and ears in view. The separate corner spikes end below a narrow blue gap. Kaio-Ken text, 7700 and 2 of 38 are clear."
+    },
+    {
+      "id": "saiyan-160-goku",
+      "hashes": {
+        "display": "3dbf69723eef3e9aaff98bd3d5638c4657aa0fb7c42c04e2e64f016fd827abca",
+        "hd": "126874ea91373017ee80a9048c20a934e460cdde9dac440114177485348f0ee5",
+        "master": "a277054800aa3d7ad5c02a17d8c5fcdbecbf354cd0ccf3a73e777893909c246a",
+        "print": "0f8c0aac1f3348eba46b83334c98cdf5ec63b52fb5ce2dbf7c3289ce32c45b5f"
+      },
+      "fingerprint": "0fec36d88fe9fdd104c943675a0e0ed190238a42a094fd7f3a025fc7ff413079",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "In the desert scene the upper spike reaches the picture edge and the boot runs out at the lower right, consistent with the wide stance in print. The corner Goku has complete spikes against blue streaks. The four-star ball, 12500 track, prevention text and 3 of 38 are legible."
+    },
+    {
+      "id": "saiyan-161-piccolo",
+      "hashes": {
+        "display": "86526466a565606b6f38f73dbfc93ae5d35d7d46eef0e832605ab7d4bfe86ab5",
+        "hd": "3dff0db82b88178460960d35632f2c431c2c24b1cb5c46495d97f1eb255a06d2",
+        "master": "ab8fe7708b77d6f6abbf7ce9dd89b97a3dd91e1efef8f6160aca424ac4618f44",
+        "print": "7bf8fcc87399a4cb64ca040afa5d2e850f96c6eb72a579a1d519e012e3421faa"
+      },
+      "fingerprint": "d238d3a729e8f8341a781bf278a54b56e4ef522b1b800c6b5e58626ec0f2ac7d",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The rounded shoulder now ends behind the 1 of 23 label. Both antenna tips and the scalp have room on the blue striped field. In the main portrait there is blue above the turban, and the broad white cape extends through both sides as in print. The four-star ball, 1400 column and Screw Blast Energy remain sharp."
+    },
+    {
+      "id": "saiyan-162-piccolo",
+      "hashes": {
+        "display": "09f66367c6b4aaa7fcd4388b99f74388950a31c072958c353158a2099117ca0a",
+        "hd": "2108c8ab1f92902c84f9b12bc7f3818b31324f232f2c81c14a86d6599cf92002",
+        "master": "363e57cd4cb16da9af0fdfcee9bec1644d93f80f9655b22f92ad58266e4b05e7",
+        "print": "365182fd5ec14e102aa1e896aeefdfc2d363f4eb3d8f1c7777381eaea6da6276"
+      },
+      "fingerprint": "cf3691e95be77ce39e2c6d532c75eaa85d83bc8de6012ca0d391989ba7b324e2",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The revised small shoulder ends in a clean arc at 2 of 23 and clears the long quote. Both antennae on the corner face fit. The large tilted head, ear and hand over the opposite shoulder remain against blue sky, with the outer arms meeting the picture edges. The 3200 track and one-stage Beam Cannon cost are clear."
+    },
+    {
+      "id": "saiyan-163-piccolo",
+      "hashes": {
+        "display": "cfb8f0b9254183b457320724f1c693ba7f1c28b51643752448820e58b1094e22",
+        "hd": "d1cab854615b597730ff6b9c06caf9c037ce9206cb1495abbc8aab5c697b1eae",
+        "master": "cd9cfe2b9ed39bdead9a30b5faf15d1a69f036d2c31bbdf2613eec0e1e779b17",
+        "print": "b52e9cec23bb7cf9dc8fb37aa91e398e31a7c1e92e2dab08bc12e1637764237b"
+      },
+      "fingerprint": "b8b6b2c768c24adab67cc7a27567bee7f042c32b2052432fb39cfb336e3da769",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The revised shoulder curves into 3 of 23 without touching the three-line quote. Both ears and antennae clear the panel. The mountain scene shows the wide stance from head to boots within the yellow glow, with the starburst over the hands. The blue 7700 track and the two Multi-Form options fit cleanly."
+    },
+    {
+      "id": "saiyan-164-gohan",
+      "hashes": {
+        "display": "8ce0d1095e895997624d7402f5272a07b0fba681da25be71f6cb2530e18e01d6",
+        "hd": "0c4b92c21f63220a83da36356c43642414ad03f2c57c2cd785ab27577d0a31d9",
+        "master": "3890c94b6d7dcb2db065660f7078bc9ef4e3e2e00cd88b92545278f3b8cb6163",
+        "print": "df8c85d34395bb4444a31bb60d854f03fe9d4ab099d283439b81b3c9e9416689"
+      },
+      "fingerprint": "35fd8a90bae8e1caf816e3c869e0bde718a08789ebdfd9109c79ebe3da4f5074",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Blue sky separates the high tuft from the picture edge even at its closest point. The left shoe meets the border in this tighter stance. The small angular crown clears the rules panel, with the ear and fist intact. The 1000 column, anger effect and 1 of 12 are clear."
+    },
+    {
+      "id": "saiyan-165-gohan",
+      "hashes": {
+        "display": "117eaeddf4e613a70b1918e8da36678b259775f577c202f58d7356a49eb67e8e",
+        "hd": "b5210c355e181225a4ead831dd4be5931b8d8480205315bd5aafdf5b39ef9e3b",
+        "master": "fd290cf176da4735341bec71b34496f9e1ad8260f7d5b3e642307bd384f8aeb3",
+        "print": "08bcfa58bfb7d24fe34a650202335291f417a556571b89cccbdb1d3cea544e7e"
+      },
+      "fingerprint": "2d43c41318fcc35e0d54e8a0fd77a883a8263efc8dd23df9a6633082540e9096",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The enlarged print confirms the main hair crosses the upper edge through the central crown and upright lock. The left point reaches the side and the forward boot exits below in this close stance. On the separate portrait both upper tips clear the panel. The physical attack, 1400 rail and 2 of 12 read cleanly."
+    },
+    {
+      "id": "saiyan-166-gohan",
+      "hashes": {
+        "display": "46a77e6059359f8713ea8345d60dbaa486c322222535a8a5b356e2a2a104771f",
+        "hd": "4f2a08d31fc0fddc3ce718ceb1c1a61ae9b29f4009b83248ea658e6c7ec97960",
+        "master": "7e1d53a788513a52edde465cae9392dcad7ede7d47c61761b94747ceb8d24c4a",
+        "print": "b85007863a3e506645a3ec69e797cf7575f320282c85cd8581660b553fb845c4"
+      },
+      "fingerprint": "b7e6d14613b74a87123a255d64762e985624c90971f744d4706275c980a41a62",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "A yellow band remains above all spikes. Both fists fit against the sky and mountain, with speed lines crossing the belt as printed. The small hair tips are complete against the blue streaks above 3 of 12. The 3200 rail, three-life-card attack and one-stage cost remain clear."
+    },
+    {
+      "id": "saiyan-167-krillin",
+      "hashes": {
+        "display": "4d6eb383213fbaf424cb0fb4c8f8e7090d98b9ff24a2c1e082a6f12a2de5ab38",
+        "hd": "da9409c9220d3b69e22812c372be2c2d77a275ace4e85ccca5f546d6f5834c4a",
+        "master": "2671243d74b9a3f763a8cedd5cc5087530507ce0b839242dbc05179b9bc52da8",
+        "print": "0e2efd79ecaff911b60fa5a396920554c0a3c45ad5896659d946e0f1a9b3422b"
+      },
+      "fingerprint": "8babd1c861ed5f8a067099352177d7f95cf4576b9883e27e4e11a53b63a9c22f",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Krillin’s raised fist and the hand cupping his elbow match the pale blue scene. Both scalp arcs are complete and the six marks and ears clear on the corner portrait. Power Ball, 1000 to 00 and the two-line quote above 1 of 18 are legible."
+    },
+    {
+      "id": "saiyan-168-krillin",
+      "hashes": {
+        "display": "ae486f3d41dfb3e4cef222e98607286661e9ea13c37147163ea4b33d232a3ca2",
+        "hd": "a67ad0ce3ba3b6890170b655ff8ed1fd5e2cd7f62ffcdc6a0860a7916ca3e126",
+        "master": "c2172ccb877eeedd2c6a5ddb0ccc9ae5e9faf6dcfea7f17a30c0d0c5e4f0a6fc",
+        "print": "bc646b98739a2a9f96831c89913e630daf61e6afc04fbcf5b85725b305172ecd"
+      },
+      "fingerprint": "4426bf08f2e392e23a4adee036844b8ea4e47364234da8ce60bf3648ce04bca1",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The native HD crop shows a thin blue gap above the curved scalp. The kick is framed tightly at both sides. The small face, forehead marks and shoulders sit above 2 of 18. The 1400 track and Destructo-Disk are clear. The quote keeps the print’s hyphenated line break."
+    },
+    {
+      "id": "saiyan-169-krillin",
+      "hashes": {
+        "display": "86b45631e08076ad15d5a31473f5f855dd1369a7a7c8b5a42279a3a16d2c57bc",
+        "hd": "e9d602a690c7a10b21ffa7bd9aa98abe7cecbcf55fe0003cbdf770e6ae4308ae",
+        "master": "e6f715c62ce349be8dfb156f8dea7d85e1772417e48bf53d07ee940e70b6c687",
+        "print": "f9a3120f513e462caf9ca3e4b6ba6dc2d1f74979d19621186fe769256afae3a5"
+      },
+      "fingerprint": "4c30389ed94e2ff558c554df34591def4daf1e20e80b3cc408a0049a086a29d1",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The crouching pose keeps both open hands, shoe and rounded head visible against the tiled floor. The corner portrait has a blue gap above the scalp and clear ears. The 3200 rail, 3 of 18 marker, discard-to-deck effect and Master Roshi quote are distinct."
+    },
+    {
+      "id": "saiyan-170-raditz",
+      "hashes": {
+        "display": "262055a66752b41d67328f2dbc2f7453178463e276dcca7c934fb0449428df72",
+        "hd": "f8054a0053fe8379b117399869fcb9195ab55e36d2e09f22ec488b87155db8f2",
+        "master": "7cf5fefc7953ad5b0a276d9c2e9f857572f7572a422b9d666cbd2ebecebb8b44",
+        "print": "68bcb2d7bee5b640e4e9db80b54b6584b060ea0e0add952894fed636e66bb59a"
+      },
+      "fingerprint": "fac45aaeec1b767546375643bbdee8d1a06bf0bd74f32925ad3543a95bd59cb0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Raditz's reaching hand runs past the left edge and his long hair passes through the top and right in the tight action view. The main eyes and green scouter are visible above the arm. The separate profile has a red gap above all tips, with both shoulder guards visible. The 2000 rail, damage reduction and 1 of 44 read clearly."
+    },
+    {
+      "id": "saiyan-171-raditz",
+      "hashes": {
+        "display": "2ff7d80d07310b9b4dbdb4dc08e77198304d2427e4e3a265066dc62db7be510c",
+        "hd": "87e4a6bd6294518418a2c68eb170a8a97a1a07d7130fe5af3887bb3ced297800",
+        "master": "4b1e149ca9d7da2f9972e719cd85041e20f4937b16829aabef0f5abf077fa373",
+        "print": "bba9ed0ecb1fcaa98a65ec38f769509b85a6c2fd286f41e03b7290ccb1b9ad15"
+      },
+      "fingerprint": "11a4a1fa428965dc073540290decd4a244714275d3de4700e5a6c12a152f163a",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The large crossed-arm portrait intentionally extends the hair through the upper and left borders as printed. The smaller scouter, ear, full swept hair and armor clear the 2 of 44 bar. The red stage track from 3800, one-stage cost and two-line introduction are legible."
+    },
+    {
+      "id": "saiyan-172-raditz",
+      "hashes": {
+        "display": "b25256f9737b992fb67a131046128d2c41b6c555f0bd4cf1fafc9027fe0cc6dc",
+        "hd": "08b937661d30943f1f031918783766e1a59877008c2b2dd95ef0c7d2b6347e42",
+        "master": "cf03191b4b646c1055f19d9e0597988a5ecafd1e7fe6fce4cb46d03318953ce0",
+        "print": "ed62504620b4aaf0e091e2a6672d047d052cd1e65f8b7e543a50e647214ff5ab"
+      },
+      "fingerprint": "dc9a71a99f69abb211ec3d27792a1ac960ce4b436ba079030d9f30e815fb097d",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The pink glow surrounds all five fingers, with the purple ribbons crossing the body and the long hair extending through the left as printed. The small spikes fit between the red rail and panel over 3 of 44. The 8700 column, two power options and three-line quote are distinct."
+    },
+    {
+      "id": "saiyan-173-vegeta",
+      "hashes": {
+        "display": "83aeb51eaccf80e5cd2d9ee25551462665d284279772f37422090680f427b707",
+        "hd": "bb4ec99dbdebf73b2fcbb4ae85f3cfc1126aff71af844a675bb068e2eabf0e33",
+        "master": "23f224a5b75b160bed1a23c00242d8484c52f6b96775bede109455c2b3561220",
+        "print": "c3e10479585a618d5d81173608526dac502425375fa1928166e866c52e7d4792"
+      },
+      "fingerprint": "29d02637e31fa1e4fbfbcb3aec00866829842599bce30807b15f1cadc30920e1",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Vegeta’s hair extends into the dark upper edge in the tightly framed star field, with the forehead near the border and both boots still in view. The small black spikes show a red gap, with clear pink scouter and gold armor. Level 1, red 2, 3800 track and 1 of 20 match the print."
+    },
+    {
+      "id": "saiyan-174-vegeta",
+      "hashes": {
+        "display": "68c15d1331dc96a36fb3883708f0b210aeb58122c5838dd2c21afa1ae86f3cc0",
+        "hd": "f20a4e3151570d040a0e110a8a31cda444a6bd9f2108e4f021f55b27e0e41e5f",
+        "master": "3bc8d70a2fef7f0d2988f2120c9165691ad6b0a9e2ae37688bca43473a72f38b",
+        "print": "0a7b4b0d49f121878b1924313dc9c99026ab30f72aefd5033abfe462a31949a9"
+      },
+      "fingerprint": "aef1d78f703239a7eb30743c57526bb2b478b567f0ba9b29fa8005b3540b365b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The dramatic upper and right hair crop, twin blasts and purple diagonals follow the printed charge. The separate spiked portrait clears the panel on the red streaks. The green burst carries a red 4 under the level 2 marker as printed. The 8700 track, Saiyan Energy Blast and 2 of 20 are clear."
+    },
+    {
+      "id": "saiyan-175-vegeta",
+      "hashes": {
+        "display": "590e256dbaf4df9ae8bd985072b5dc4d5c32d901bf9b69228358cb2845bc074f",
+        "hd": "42851810ccd9176dcfe4c1bfd8fed11b334dda00327244373468ebf88616664c",
+        "master": "b763e1ea77cf0e70911e2b7c982621e9cd49bd64a9265ba19c5c831327127f62",
+        "print": "ab6a8c4eb246871f5e91160a58d3d4afe21c12c08cc061d69446cbc1b732b3d9"
+      },
+      "fingerprint": "bfd49e2c8934f09a3c3ed181c607b0f9a1b77b2353a82bc7b1fedd128e934042",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Vegeta's small spikes and scouter sit clear below the panel. The large crossed-arm pose repeats the print's deliberate top crop against violet cliffs. Red vertical accents, 18000–9000 and 000 stages, 3 of 20 and both corner symbols read cleanly."
+    },
+    {
+      "id": "saiyan-176-nappa",
+      "hashes": {
+        "display": "ec1a4e082a24dca9d93179d1fc1901ad0dc9b643e6a221e9eb6eb302d66635ae",
+        "hd": "95eaf152e82a3a764cad16e3b4315e09e1df10fdde724c527defe7ad78502acd",
+        "master": "4f73a04e7cbf337e8cd1e1bf6efdcacbf4410a431b58559f317c60a99c8b6ac9",
+        "print": "fd08635e04e7c25e4135d42e1a0daba2d2448e36ce77e863814ac5f93311b54d"
+      },
+      "fingerprint": "c9dbe7cf2de2a60c4bc331e857bf2178fbd9469f7651f486697320cda4b7d286",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small bald outline and ears fit under the panel with the shoulder inset behind 1 of 13. Nappa's main forehead meets the top of the blue scene as printed. Checked the forward fist, red frame highlights, 3800–2000 and 000 and the two-life-card reduction."
+    },
+    {
+      "id": "saiyan-177-nappa",
+      "hashes": {
+        "display": "bbf75f93392aa3bbbd80002c04183b05dd8460671c363f3a8a9128efa208a006",
+        "hd": "aee2069d0c35e441c55e3c5def12b4ddb4c1639f3fff722216160e01dff85f37",
+        "master": "b1cd795d93ad75864e178665a94d02682ece4e4c069eb5753c443c92454d3edc",
+        "print": "51dd9eb6cb07279ebd72405b347153bfdd923e77691421e7df02694afa585007"
+      },
+      "fingerprint": "cf6800c1a82d2393890b9b133d7101beb52c5ec3fe116be767a9c0ec26225a39",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The lower tilted head and ears clear the panel, with the shoulder stopping at the inset above 2 of 13. The main low-angle view has a smoother blue sky and the scalp outline just fits under the top. Red vertical bars, 8700–4200 and 000 and the six-stage attack are distinct."
+    },
+    {
+      "id": "saiyan-178-nappa",
+      "hashes": {
+        "display": "e520031b84e61c4fb03f1f0fdbed100f7285f68805a1ea359ef06f8f5e97bf2f",
+        "hd": "1d92ade89feb1bbc511ffcde3f2f5080a7daa15331d1cbc7b7c170632f929b12",
+        "master": "8fa4b82ce6629e52692050794048576c2b0ee9c46f10ea2e3450881628bf7e4b",
+        "print": "ef12a9d916ddffa746cb7b6f28a1b95e3bf57e07cbfba8956c3310a3276cc73c"
+      },
+      "fingerprint": "2bf455fd9afb8e614008027be4cf6da50d79a1aba8de9984a0131efe18817fa3",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Nappa's lower head has a narrow red gap above the scalp. The ears and mustache are clear over 3 of 13. The upper clenched fist and shouting face stand out against pink and gold streaks. The two-stage power, 13500–9000, 000 and logo remain distinct."
+    },
+    {
+      "id": "saiyan-191-a-beginners-heart-is-dedicated",
+      "hashes": {
+        "display": "1dde6855ca26e04b018fc452ea5ffa5d7a1f381a56d4d07d7062379d3f2cd349",
+        "hd": "3c53143d098154f78af3d8693aa05feb56048be5d73e1d724e0f574c9e40a4d9",
+        "master": "22270043498370fa134a37fbb66b670c2369c20a4c2be7011048a333f25cbf09",
+        "print": "9d4935bd46accc1da51856f76d4175f556577b51c31a1955dc347b045040323c"
+      },
+      "fingerprint": "870db3913e3a0651c6631cc9ff9e8db3de346a6c889d72cb714a2c4bc6d2a8c7",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The lower Goku silhouette fits below the sloping edge with the ear, eye and hair tips intact above 28 of 38. The bright blast surrounds five fingers and the blue wristband. The smooth blue-silver frame, anger text and corner marks are clear."
+    },
+    {
+      "id": "saiyan-192-teaching-the-unteachable-forces-observation",
+      "hashes": {
+        "display": "ba6a795e581fedcaa80891b0e1a5e9f3055c359e514d2cedb101f6cad95896a0",
+        "hd": "28267fc26fc2c54a2deadabe6bb801fbf83f37010e2be0173727eacd7fbf4040",
+        "master": "3c1e063bf691e9d89f59655982885165495a500879378064d76346cbe149356a",
+        "print": "01c71f9c03f6e511ad936ff84a694000be49be4747930446b30214ce1476a527"
+      },
+      "fingerprint": "4dc1cd5bc6431dea2763e9dd866c22a8f9eb192efe8594f543711725c2da1cb3",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The upper tips meet the main red aura image boundary as printed. Goku's separate lower portrait has all spikes clear of the sloped mask. The long title, six lines of power text, blue emblem and 29 of 38 remain separated in the silver frame."
+    },
+    {
+      "id": "saiyan-202-gokus-lucky-break",
+      "hashes": {
+        "display": "24d7bed7697227e4ef7bfc2868d2527cc8475a31b96673a076283d0568b821d2",
+        "hd": "4723fcf53cec5ecc8590db35ab3367d01d15964ca5d9046de1e8433d249c388c",
+        "master": "7c84d754e247ab73c81d5dfb258540f4fe7e306ed676a9d0d1b71738cc5e9e7f",
+        "print": "d462d10b6e81130fec46ac40359618557a39b68160e849ac1b0be57f7908a129"
+      },
+      "fingerprint": "7cb2e46a32a8f8810cf2dcf6ba341c331e799e431aa76712071bc3e2a881e078",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Goku's separate spikes clear the mask above 30 of 38. Vegeta's hair ends within the blue sky above the rocky grapple. The silver border, search text and logo are clear. The existing template wording retains Limit 1 per deck and omits the separate CRD removal sentence. This review covers the unchanged wording's legibility."
+    },
+    {
+      "id": "saiyan-209-broken-scouter",
+      "hashes": {
+        "display": "c2419636d824e46f79b2c9e3566c91734bb7842e4c3c9a3239a52144742d6308",
+        "hd": "9b02a80090e40adcc49e9efc820972c3c199a7c22c5acf18ec02107f67a513b1",
+        "master": "91117baffeb70778e2ec475177a71cd454576264edf830aeb4d913b2eaa11741",
+        "print": "54495f8b4f607876fec7b5cf781c3bcfd9d4a8abc2d8509382072f3efbc538b0"
+      },
+      "fingerprint": "0d71a29ec31312bc8f79e6e5e4d021257f4867ad5f20ec78e95d7a03e2ea703d",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The wide eyes and cropped ears belong to the printed extreme close-up. The separate scouter portrait has uncut hair points, ear and lens. Blue-silver panel, mis-counted line break, corner emblems and 13 of 20 are intact."
+    },
+    {
+      "id": "saiyan-214-gohans-father-save",
+      "hashes": {
+        "display": "20faa275e24bdd3ae61c68faa2d5a6574c064678554836453f3495aa8c244826",
+        "hd": "b55e7b5d2e18f0844d8c84597d493ac4c7fd2085ed04930466e41d3bc6759a9a",
+        "master": "f00248e3b8a4995bdc43206ab982e4b7fad978824e414a8ef4a266231c21568e",
+        "print": "7d84dba096401f3e56bd19c699cf9305d3741be46296385d3e7c2cdbf50f59c4"
+      },
+      "fingerprint": "6e03fb03dcba79aafc7554ee14e8a92a3d1aeb1d2c3cd44d6ee6734d76eecd20",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "A narrow gap remains above Gohan's highest hair point even at display size. Side spikes, raised fist and ear clear the sloped panel and 11 of 12. The fanged main close-up, blue streaks, green Combat field and ally text are distinct."
+    },
+    {
+      "id": "saiyan-217-ribs-broken",
+      "hashes": {
+        "display": "323fb6ece7de720cd405e5062fb73ce9a68081ef8cdf36e2a235a1bcd616e366",
+        "hd": "38f9551c0bff999d72922ce44eb7711e44ddc0de74e7a62472b28a5c11f4dc4e",
+        "master": "f9ab4d552a007272f846b667f29d58b544e94e82c7b093aa6ddbc428e490a9b4",
+        "print": "08be44f08a6ad08223d208aa115891ab4d4afd91cbc4c8ebc54719650511d226"
+      },
+      "fingerprint": "78410314f05b9411085f83a9396809d7427d85d9421c270cb00c7ed6a17f3a32",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The large grapple retains the print's tight hair crop, green scouter and mountain backdrop. The smaller Goku has clear spike ends above 31 of 38. Seven lines of CRD attack text fit the cool silver panel with space beside the blue symbol."
+    },
+    {
+      "id": "saiyan-218-unexpected-allies",
+      "hashes": {
+        "display": "ea0c482fe9a8def7d0f60eecc019f1927e066c0337839a930a8010b0f027920d",
+        "hd": "85d5a529e9afa9e0b3cf4872afee4a49ad15d4d3bdc5459b237d70a74dcec9b3",
+        "master": "e4292b0093a2993c3b7b176c98352e519bf4b024ec56293178e3a4b8db358d57",
+        "print": "88d19897dcb74f9c5102e85ae4eb04937b2deab65d3ac3f4f4534020abacea11"
+      },
+      "fingerprint": "f85178072e358aa06528595ab8358105a02c66075f2b8c6cc43dde0fd4fdf41d",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main art keeps the printed over-shoulder crop, outstretched fingers and blue sky. All spikes on the lower Goku clear the angled panel. The CRD Ally search, Combat label, 32 of 38 and corner marks read cleanly against the cool frame."
+    },
+    {
+      "id": "saiyan-220-vegetas-stance",
+      "hashes": {
+        "display": "e6cc747cad0c5190d8082eedcae730568efea5810e301c620322e6fcd028cbb9",
+        "hd": "2dd1c2f376f6a092bde924e86e97dd746d33a6a30aa2228bbb1dc4f8f986c8e9",
+        "master": "3dfccff82df756b717a65d9ad5cc2575042ca93450cdb515b8ef42221e748716",
+        "print": "1fb4864ced528dd9587da1872377e0ba91de16d14f3d359b4cd2513ecd8864d7"
+      },
+      "fingerprint": "649ffb8d980db2f7c974ab19062c6e0d41810ff79289329eaf1bced2222c1b59",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main pink lens and eye fill the image as printed. Vegeta's lower hair, ear and scouter are distinct beneath the angled edge. Five power lines fit inside the green field with the symbol, 14 of 20 and logo clear."
+    },
+    {
+      "id": "saiyan-221-vegetas-quickness-drill",
+      "hashes": {
+        "display": "54a2a83e7d4ba40b108c4e4ddcb0517c008e88ddfbefd5228b2e822d29626b5d",
+        "hd": "9ec3db646dcda609cb10a5ebb31587ddfb43579f15a10991114bf4aff822adc2",
+        "master": "fb2b2e3b722f8c2e16adf1ce848e34c010356d7897281ea9f0d79972f0a12e68",
+        "print": "e367dcb65bcf7c0de9b9c854c0e1ca97f8fa4dee6c0eec718745674bdc03ff9f"
+      },
+      "fingerprint": "30c764a9719921ceaca67cc792c56bc126d491ef1443cb66570a9b7e64bc4d4b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main reddish hair meets the top of the red sky as in the reference. All black points on the small Vegeta are visible below the green sloped panel. The draw instruction, 15 of 20 and quote remain clear of the shoulder armor."
+    },
+    {
+      "id": "saiyan-224-baba-witch-viewing-drill",
+      "hashes": {
+        "display": "65f4acc7a442f00413addc7894276a32cbf7bc70bd39764365e9e786a74a69ad",
+        "hd": "cf1fb2d4753edf5859f4f9172fd351eca67083ad390fa780d3f25b86b8532412",
+        "master": "263530b0dbec3a231f9a7c6d508c771cfeb9efa3718f2c78081c828296d5c3fc",
+        "print": "745a3251c920072ca9ff09aec158f13b82e388ace1689aceb6f17abfa73a0f65"
+      },
+      "fingerprint": "4b25caf85100722ff4076758833878a45e5fbc11b9532ce74284b7c6b0ba8dc6",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Baba's pointed hat ends just below the panel step. The wide brim and pink hair fit beside 2 of 3. The main face-to-face scene retains the lavender background. The split word opponent matches the print and clears the blue symbol."
+    },
+    {
+      "id": "saiyan-225-babas-energy-blast",
+      "hashes": {
+        "display": "d1ab67b8f13476d3468a7c40d22e86bc0c84f9e0ebf58de0ab229e1be656f1b2",
+        "hd": "fdf239a42a1e4f4cae33dae510043c24b8f5eba1b3d2470cd95cd44a5efa6af7",
+        "master": "fb28dad2cd42fb889fd065170cf3a57ec6294c25483c168090bedac9720b0e07",
+        "print": "762745727974035f332f9da13993f251c5dbc66ca83269935fe2fe38904dbf52"
+      },
+      "fingerprint": "e9b96c45d09e7ae552a5fdca46c5e0867bb2220bd371126b502e464ef6a583b1",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Hat tip, red band and brim are uncut, and the small fists stop above 3 of 3. The main group surrounds the pale blue orb with the upper and lower figures cropped as printed. The cool silver frame and CRD discard and removal text are clear."
+    },
+    {
+      "id": "saiyan-226-t-rex-defense",
+      "hashes": {
+        "display": "73a95d4ca5b24dee7b25423eb2061416e8af5ec6ab248b6ef7ba81ee31c053a1",
+        "hd": "24db7837520a5b6ba90be5c458fbd5279d67a9033c77f70462f10d13ef74d188",
+        "master": "e2c6d3320c2e52f119509f4fbc0185ae3ebacca83750b4a51de8201266e82b1d",
+        "print": "17cf27b4c37ea5a1f48b535abc12d5a0ef1b80a8178fa42835e87ea4d3095924"
+      },
+      "fingerprint": "6afbc4872af53905fb062f5893cbeec606bf6f6c8c3d1f704662cee0d40aac03",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The dinosaur's brow and snout fit beneath the angled silver-blue panel with both rows of teeth visible above 2 of 3. The startled faces retain the yellow background and white speed lines. Defense Shield text and logo are clear."
+    },
+    {
+      "id": "saiyan-227-t-rex-offense",
+      "hashes": {
+        "display": "7f742411437d334971a4e7f37df409a71ac6d4be73cea61f389b1e52b12ccbef",
+        "hd": "c5090f8096dc0401bddb818129acfeea1694ce8cc14904f1ba88ce228f0a2bbe",
+        "master": "53db9b7ffaff89e27eba4e33805063873b07ad0f893af4a5d0ea1880f3cb25fa",
+        "print": "94f282d034a1b31e9398dd046f8e4b1eceb359c8d839e7c67280e07cee4050ec"
+      },
+      "fingerprint": "852ec5ed849e9c776b4621ad08ea1c33d41a090f701461305164df696346b7e0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small dinosaur has ample brow clearance and the snout follows the panel slope without clipping. The large jaw crosses the bottom of the red and gold speed lines as printed. The +1 and discard clauses clear the blue emblem, with 3 of 3 legible."
+    },
+    {
+      "id": "saiyan-228-vegetas-plans",
+      "hashes": {
+        "display": "1cc71d6ab1785bd75e09481b9d6c967b681c69dd34deba0084a0680c2379cd1f",
+        "hd": "b2079ea3c58a11032cc9a5ce47278455f8a232f9fc326c705e57132d1deca880",
+        "master": "f9342364f2fef1767477b20bcdeea3db34be7c424ab0dbae0aee51ce733a3932",
+        "print": "ed317ecc6a277f3cc48a5edf4586e1c2781b7cb5398f54c10f04435a96627507"
+      },
+      "fingerprint": "627c3fe2aa9b895362518d620d9e0704258dee7fbf42f6caa1324e806315a32f",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The lower hair points and pink scouter clear the green corner above 16 of 20. Vegeta's upper hair is tight to the frame as printed, with a scuffed forehead and clenched glove against blue speed lines. The Dragon Ball search, removal, deck limit and three-line quote fit."
+    },
+    {
+      "id": "saiyan-231-gokus-mixing-drill",
+      "hashes": {
+        "display": "dd9b2ae92939febe5d51f9391147785b61cd1991bb2c7880db92e047c9c2de57",
+        "hd": "8416d8739720eec8dbf1fed4d6ea2e14baf197d6e91531f88cbe3c97bf1dd5f3",
+        "master": "96291d87b2e427a323ad175e9ee4318d74187d3c880d02496c41cede373a3d9c",
+        "print": "a98d35c23fd059cdcf378c1be56d8316a4676ca38eec4db614e636d7f99c08ca"
+      },
+      "fingerprint": "be30ad65a83469316f1e9cc345c1d32af444aef7c0cf6bce7fa27f0209981bd0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The highest spike of the small Goku sits just under the silver edge and the ear and orange sleeve are intact above 33 of 38. The upper hair meets the top and right as printed. Checked the eyes, green panel, multicolor Drill text and both corners."
+    },
+    {
+      "id": "saiyan-232-red-life-attack-drill",
+      "hashes": {
+        "display": "7cb3ad0550ff53b3baafd183d5cd7e542bc3de49ed40750ff8271d0a420acbc4",
+        "hd": "052f303a96d68eaa7ce7b1cb8b873e9206d239ed215b15f2b2138d6205089324",
+        "master": "bd2b34b615409a660eaf35ab31d161c2e85abaff5c2f98a0f581bfb421214705",
+        "print": "412ba1c4425be97dca3decd72aae3b47d825160fbef903d2452e049ec3e04c36"
+      },
+      "fingerprint": "ed647c9ffc4e840b2ba86cc26ffcea37a415e5754009474a6cfb766921df1ac2",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Yamcha's long hair fans out below the inset without hitting the left edge. The cheek scar and 5 of 6 are clear. The main hand meets the right border as printed and the scar across the eye is distinct. Three lines of damage text fit the red panel."
+    },
+    {
+      "id": "saiyan-234-orange-focusing-drill",
+      "hashes": {
+        "display": "42f85f70d982dc6a56116583d745016312cebf8072f0c78b90c756fee1f1b378",
+        "hd": "af6359ebf487e3c578e97efd5556af12c0af7b129cd997ba5add57487baf0996",
+        "master": "4b3d4708e77824f9a2a963ed75245d609da647f8359c63619089aa892aeaee65",
+        "print": "2210b9366946dbb13a4c56ddfdc85944477c03117076e08edfaf228e7e9c7395"
+      },
+      "fingerprint": "925e1cfbd2d9523458a043601858b17a56c58fd30be3174d1cabbe813192ee73",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Both the left and top hair points of the small smiling portrait clear the inset above 6 of 6. The grapple by the palm retains its narrow margin above Yamcha. The longer CRD text still leaves a gap before the orange symbol, with title and corners intact."
+    },
+    {
+      "id": "saiyan-237-gokus-capturing-drill",
+      "hashes": {
+        "display": "df8d71912495fe9876a579ca87d246e8386974310da152b7f224cf1a7d386df8",
+        "hd": "68732b683f1bd07d072b1c9b4eab0a18202f3151012be8c9cc1e2b6cae0fe06f",
+        "master": "cc995401c984cc4f047fd6bc5f6aa4af1f30318b621f55af7bbb331672223f2a",
+        "print": "f6bd8c9f07d2d8f91f83f74ef9553c3fb7c251c057994744b88dcf8126deb19c"
+      },
+      "fingerprint": "975444e92f6bacc600a86cdee1c0f03b5e361d13f842720e8c931f767d5f335a",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small Goku has a visible gap above both top spikes, with the sleeve behind 34 of 38. The large hands meet the edges against blue and white streaks as in the print. Both eyes and the CRD capture restriction read clearly inside the green frame."
+    },
+    {
+      "id": "saiyan-238-king-kais-calming",
+      "hashes": {
+        "display": "38db5bfde2b9df7acdeba3ef4de539075f2f2d9089a307a9cbb24ff8f81536af",
+        "hd": "0783d93f5a419316401d3be9d98cd9f380998ae02e93fd208d448db97496fedc",
+        "master": "dc03c7df6d841ccdea98461d36365f818928a39f26e44a803c22afc8bbf475b5",
+        "print": "93dea93826392ce4114bf74a68b2ced8df240a9c2b61d1079a3fe32d283cabdf"
+      },
+      "fingerprint": "f9daf84a1a0536dfca5dcd7e69aa5fdb4e77f928d0703aeba252bbd95919d965",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Checked both antenna arcs against the embedded portrait. The right touches the black slope and ends visibly below it. Both ears are clear. The left whisker tucks behind the existing 6 of 6 inset. Main antennae meet the top as printed against lilac. The CRD Level 3 and limit lines clear the blue mark."
+    },
+    {
+      "id": "saiyan-239-roshis-calming",
+      "hashes": {
+        "display": "221b84dc126b3e926d4d39572a4b1c4b02a5535bedebb8f2b16fdf1c72f3f0ce",
+        "hd": "b8613523f28d25f2778a9de5371f86dcae01191cf2671e1ec61bce999953a47e",
+        "master": "8e7bb189e688edc4c898d4d799142777a10351e985c736a8e039697d1bce5cc8",
+        "print": "7028a93c7cedee5ebf420eacb2a56d37aa107f07e617a0d77e9fc2724f1e5c64"
+      },
+      "fingerprint": "7d7cf17aabbf0ba08d81960d55e058d5ea7e3d627c628547e41a0a2f87aaa1d5",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Roshi's small scalp and brows now clear the slope. The unchanged 7 of 7 inset conceals the flat end of the source beard where the paper print had a small point. This keeps the footer clear. The large raised brow meets the frame against pink rays. Level 2 and deck limit text fit beside the red mark."
+    },
+    {
+      "id": "saiyan-240-vegetas-trick",
+      "hashes": {
+        "display": "6985ab3372e55b129b9c4e9ba5f249a4457c8c193ec57bfca162a995200bb2ff",
+        "hd": "c749bb66605600d3f1aa6b2bdfe44f0596af702b377d134b4043d2e41ece9883",
+        "master": "21c8ab4dd58f884a2f2a126032043a2a0d41fceff5306b98ab903011f1efb2ab",
+        "print": "328543ded1e274c2203239a224c28d57e1f2f3177cf3e04008efe8a74a5d4df3"
+      },
+      "fingerprint": "62567b1de41dd2d59f50fc9949fd9e7af436476061c297a5fcbafe1ee76fea1d",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The scouter, ear and every upper hair point are visible above 17 of 20. The blue and violet beams meet in a bright disk between the orange rock edges. The six CRD reveal and shuffle lines, blue mark and quote fit the silver frame."
+    },
+    {
+      "id": "saiyan-241-vegetas-dragonball-capture",
+      "hashes": {
+        "display": "bd51c9d4ad9ada3e10be4d769d420f535444230e37a3028ac29795f86857529a",
+        "hd": "e14dddba7554fab12f51b88e720a8e1b1a63c50c6eb838d020db49fea16bc60d",
+        "master": "79de3367383ed34c1878012659b65484bdb7d66ab60157bb81227f3deb452284",
+        "print": "e317f3b216e1d66610e150fa59894fbcf79ae4675c2619f8ebd7c3f4162fdb96"
+      },
+      "fingerprint": "eab2fa087bbb22a289836d00a6c4b5399e5482bdff2ceb048473b246598a0efc",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The narrow top margin leaves each small hair tip clear of the green sloping frame. The pale shoulder armor sits behind 18 of 20. The tight Great Ape eye and nose view matches the original. The long title and clauses on owners' decks and powers fit."
+    },
+    {
+      "id": "saiyan-242-dream-machine-battle",
+      "hashes": {
+        "display": "0ea23903d71fed0b282683f5f5cb18d891f4c8d2a2ed8df5f342bde8a73a3149",
+        "hd": "dcfaba3f03644c151d040ee1aabbf877c190443a9cd01e0bb33d9643d255e710",
+        "master": "56240f30dc1e2ce11122807b6eb49812fde2da38a6a1595faface5c4d958f166",
+        "print": "1d90fbc0a0abc0b28534a2151482e982c28c48061a7deb1c3299714671809872"
+      },
+      "fingerprint": "bc902596eea760f8816696bf880ff7aa1f919e48ed726eaf27594a11a9e65c5b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main ears and forehead meet the edges as in the print, with the small portrait separately retaining the ear, pink lens and pointed crown. The blue Combat panel, reset text and 19 of 20 read cleanly. The quote breaks your-self at the printed line break."
+    },
+    {
+      "id": "saiyan-243-saibaimen",
+      "hashes": {
+        "display": "0193e8094d85bc3b2d614ec4edfb3b0e0784c0ee667d8c62794e0c7c0ab6fca0",
+        "hd": "b8312f357887c153ccb2a9fd91bd3ca07b08b0023efa774791ea5e7e73c77161",
+        "master": "59088834286d4569fa7a1b75deb67cbd4530ad3270229c05af59550a163cc4d0",
+        "print": "be83a54ca33cb5ceef55894f1ebcc4e2ab5729c7fc0950ae0fb6dd559a9dd0ba"
+      },
+      "fingerprint": "3dcfb95102cbe878d2ec2f2b52fbfd9ab569666b7371dd7723352805148adb73",
+      "portrait": "review",
+      "findings": [
+        "The portrait-print clip hides 5290 opaque samples in the upper portrait. Inspect the hairline, head and upper accessories."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Checked the 5,290 masked samples against the source and print. Two claw tips reach past the left edge in the small picture. Both ears and the whole scalp clear the panel in display and HD. The large face, diagonal blue streaks, red frame bars, 2000–1100 and 000, CRD deflection text and 1 of 5 are clear."
+    },
+    {
+      "id": "saiyan-244-saibaimen",
+      "hashes": {
+        "display": "c7bddd9cf2c96285041c374d237e36d3500970602df5276753748022b7f681f6",
+        "hd": "73a6607dc655655c3250d5fc945977a7dd564a0fa6e93b1f1acac88c12f3d10c",
+        "master": "6fd536cd82893857b0fb6d471e04b2c939cc924901b732ed85aa24eaec9ddd48",
+        "print": "64cd1e07eba07e3c6547e4dff4e2bf62b6a8109d394dcef658463cd51aa9ab3f"
+      },
+      "fingerprint": "790f2f2cfc545bcb7df5c868cd879bc621f091115ed4b4903ba70f9ddc9e3ad2",
+      "portrait": "review",
+      "findings": [
+        "The portrait-print clip hides 5290 opaque samples in the upper portrait. Inspect the hairline, head and upper accessories."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "At both sizes the 5,290 hidden samples lie on the reaching hand, cropped left as printed. The small head and ears are complete. The separate sky close-up intentionally meets the top edge across the scalp as in the print. Red accents, 3800–2000 and 000, the CRD power and 2 of 5 remain legible."
+    },
+    {
+      "id": "saiyan-245-saibaimen",
+      "hashes": {
+        "display": "1f90b1b8d29ed2cd783f27482ee9cfb0a3bc5542e03714128301f2e000de4b7c",
+        "hd": "5ff833c58d8d7c7114d37f9794fb1fb9ce03c4b8f5666423f342e327fbd9bf0d",
+        "master": "ebaee12c1200908ad7c1e9409130974c615005f769ea6703d5dfcb4bfdb3b520",
+        "print": "a1e60b51eedcc8a44cf990f50816cd02cc8369ecdf46de8999e12894b2cbe526"
+      },
+      "fingerprint": "2bf0e988a3270fb3c1c097b40e374721e31f158067ec20cec504dbb3e33994e2",
+      "portrait": "review",
+      "findings": [
+        "The portrait-print clip hides 5290 opaque samples in the upper portrait. Inspect the hairline, head and upper accessories."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The left edge passes through the extended claws in the print and both lower portraits. The 5,290 samples fall there, well away from the ridged head and ear tips. Checked the full figure over the tilted green slope, red stripes, 8700–4200 and 000, CRD power, logo and 3 of 5."
+    },
+    {
+      "id": "saiyan-246-saibaimen",
+      "hashes": {
+        "display": "f474db0f5a6b8cde22587d3c280539df1607f240d0cf4b300fd10b00d8b5e59c",
+        "hd": "e3b85998516325b9e488373965d1270bad5d220a4273e934d7c982acbfb7554c",
+        "master": "844e4e2e33ab95b298f0655ba3d34192b6556ae2f4026b29cd1b369a28856e65",
+        "print": "df67beefc53f18afd70f3779a9028b6d2257f00e2f866f6d23f48a0f593765b8"
+      },
+      "fingerprint": "4044c4fd2b5ef0c1791948342a4f4f80e4cccd259d8a5856c2367668a366ee6d",
+      "portrait": "review",
+      "findings": [
+        "The portrait-print clip hides 5290 opaque samples in the upper portrait. Inspect the hairline, head and upper accessories."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 5,290 hidden samples are on the outstretched hand at the print's left edge. Both sizes preserve the small head outline and both pointed ears above 4 of 5. The main pose kicks up dust with a claw at the bottom edge as printed. Red streaks, 18000–9000 and 000, and the five-life-card power are clear."
+    },
+    {
+      "id": "saiyan-247-gokus-truce",
+      "hashes": {
+        "display": "23db6ea1f23f95686fdbfa196a96171e693e30bfc5c40e2bcd2f8641191f9f14",
+        "hd": "c71ac31c6d87a72ae6d3b29c036d44910c7ab7a2709f4885469208ccde424580",
+        "master": "9b75da8c6660517b7c137559b4c13bb2450b30a0ae91756c1a0efb3e3ab5f1f8",
+        "print": "8c4f76f76224a93d3731015ea35e7e672b31278c06a15014f970f7f3209150ee"
+      },
+      "fingerprint": "ca481209f6178b9c7a04cc110be796b76b73011061912da87cac1a0cb9cd9e4d",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The lower Goku's top and side points fit under the green panel above 35 of 38. Enlarged both versions of Piccolo's white eye to check the dark inner corner against the print. The face-to-face crop, soft mountain background, Combat label and two-line stop power are intact."
+    },
+    {
+      "id": "saiyan-248-gokus-plan",
+      "hashes": {
+        "display": "0c9f3dac7b4c9b64229ba86b5b466b556cdcefa88e208452a15f56bd095298f0",
+        "hd": "5541092c6ae757e80fcf0b907a98ff2247fb0c643dbcb97535f5debe00e29353",
+        "master": "06c9774c51cc2f0bef3b0463c7638f80a7476502cd48122ecf8a3dcb0cb33434",
+        "print": "f629de55104b3d9092008907668f0ae24df8bc708133497bd28028a3b2a31719"
+      },
+      "fingerprint": "224f7d384450296ba964f1ceb3f090a06c37ace3ff2a1b7c552f77dfe52ee909",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The separate Goku portrait retains the hair fan, ear and gi above 36 of 38. Checked both Goku faces and Piccolo's raised fist across the three intentionally narrow strips. The Energy Combat label, green sword, five-life-card text and Score mark are distinct."
+    },
+    {
+      "id": "saiyan-249-medic-kit",
+      "hashes": {
+        "display": "eed28438f8b93e51e83446834a4582ea5312a2c1cebb2d36f29f40190e26feba",
+        "hd": "845e67afeac58f8b8c604644790d19b7f4a293b39823cc10620f6356a89eb2f7",
+        "master": "3103834de9733fa733a77f05be1129d8a7930d1f51407d78de025b4247faf824",
+        "print": "eed8f579a9ea5e069393fc99ff6abf605f06b01260f75a4b246ed59e697c188b"
+      },
+      "fingerprint": "564c33f433a6f4b81f7bd651e5b4021006a037352dd6d6c0d61c6f45cc104713",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Goku's main hair reaches the upper and side edges as printed against the pink sky. Eyes and fist read clearly. The smaller portrait has a full silhouette under the blue-silver field with the sleeve behind 37 of 38. The three-card instruction and deck limit fit."
+    },
+    {
+      "id": "trunks-144-red-style-mastery",
+      "hashes": {
+        "display": "35cc0e8b8e7ea5601ca933e9f8c401a4d7b743246e2b519c35aa909725c7490b",
+        "hd": "6098d0fb35c10656edbd43f19de7bcfe4feeb69f668b41b6ccf32a2787521365",
+        "master": "005f8e23d5e0e383cf1afcbdf83309e8e0ea4516d27d6ea9405071fd683bcc7c",
+        "print": "8b37745998ce7c01ed85da2341669592f41ca5632958917775f09fcf9f7d0eba"
+      },
+      "fingerprint": "93f43a37d68f3a8824709a87723b3105ce243dfdb010d40b8778d569ad6546bf",
+      "portrait": "ok",
+      "findings": [
+        "Left frame has less texture than the print. Check highlights and streaks."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Approved red reference. The smoother left strip retains narrow burgundy streaks and peach highlights beside the beveled silver frame. Goku’s raised finger and tight gold hair crop match the print. The small top and side spikes are complete above 5 of 16, with the red Power mark and rule lines visible."
+    },
+    {
+      "id": "trunks-145-black-style-mastery",
+      "hashes": {
+        "display": "0c18fe4097d05ac8c22d28be4c10de79880c03959bd72d5dffa430c2b8832ea3",
+        "hd": "52451f5d288861fe08436c92e4b7077aec9f0c14f8f424397e5e48c2a5d56d42",
+        "master": "45f0e9a8a9404da120d0b7372a978c0c9768001c5402d3a72951442831c4f226",
+        "print": "780bb776ef9f28257a7e465e96b5660c4d3638ca68ac2fcf06f3f0591c885b98"
+      },
+      "fingerprint": "6ac3412e921dc65ab8cd9d8325b1fa532b4ff07710838ba9a042ddd0e1c256b8",
+      "portrait": "ok",
+      "findings": [
+        "Left frame has less texture than the print. Check highlights and streaks.",
+        "Left frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Left color and detail warnings checked against the print. Cool graphite rails and the fine silver grain remain visible without the scan’s green cast. Piccolo’s yellow aura and the two lights are distinct. Both small antennae and ear tips are present. Rechecked the outlined gray POWER lettering on both exports."
+    },
+    {
+      "id": "trunks-146-orange-style-mastery",
+      "hashes": {
+        "display": "7279b18b8f431f37afb5d2e4a41100dac37ba79f0f28889a5f5bebd3c9d72b6e",
+        "hd": "30e2d1f4a743f881b25710664b6d01dcc2647c35cfc15b530b89b2c0120232e4",
+        "master": "85ecf1b7a43c641dc2c3f0541dd22e4d28bbedefeef37ec85bd1dfdbdd639079",
+        "print": "23b8f7e75c711b5dc7e934f4cbf41251d260ce65c96b0ccadbfab6296d4aa353"
+      },
+      "fingerprint": "b996fcac5bef3630582edd5c04598945be16784970736134bbb2a29eaefbf9da",
+      "portrait": "ok",
+      "findings": [
+        "Left frame has less texture than the print. Check highlights and streaks."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The smoother left bronze rail has thin gold highlights and the original warm shading. The sword and Trunks stand out against the crater and clouds. Lavender hair and the small hilt clear the tab. The fine outline restores contrast to the orange POWER mark without affecting its background."
+    },
+    {
+      "id": "trunks-147-namekian-style-mastery",
+      "hashes": {
+        "display": "840efd9e3d6b6819a46d743c4734c633ae84e36c03a26d58f11f3f01e4403172",
+        "hd": "59ede71ffba0b91af6af0272ad02ca6309068b1248764b19348f377f5d9e7554",
+        "master": "c11cc9c12b6bba7a8b3e8128ae6557acbe2047d8fec8e10164b1781bc870d45e",
+        "print": "d9eb0191ad43f62e56bc47d65ffc6edd0033e25df219aed62ece2bc52e0b5212"
+      },
+      "fingerprint": "fa3b07d477ae26456b6be721f8c6e11f79a04304c021616b18df09e9c251fa45",
+      "portrait": "ok",
+      "findings": [
+        "Left frame has less texture than the print. Check highlights and streaks."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Left texture alert checked in both files. The turquoise banding remains distinct beneath the silver bevel. Piccolo’s scalp hugs the top as printed, with an unbroken outline and both antennae visible against the sunset. The smaller portrait has both ears and clear space beside the last rule lines and 9 of 15."
+    },
+    {
+      "id": "trunks-148-saiyan-style-mastery",
+      "hashes": {
+        "display": "cdd547cd8ceacd27cb9d4a3ab8ba09f20ec215e7d0213d12e465e81bbcf694c7",
+        "hd": "4db421cd877498d420a544842fbfc0fdcfa996db74f322e6129e358d311c54b6",
+        "master": "5fba7d59a3f824752482446a0d41c3977264ff2b2959105d79dbb0aa99d1d45c",
+        "print": "71696e5bd96d485432168b2789dc7d8e6f2c5449647550de9c327f2124886991"
+      },
+      "fingerprint": "c55b6a0aa247a1c202550b58b47a3120b332becaae0d71c6394919b3323de8ed",
+      "portrait": "ok",
+      "findings": [
+        "Left frame has less texture than the print. Check highlights and streaks."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The left olive streaks are finer than the scan grain. Their green highlights continue below the diamond. Vegeta’s hair fills the action crop as printed. All small black tips and the red scouter remain inside the corner. The restored POWER outline is readable above the four-stage instruction."
+    },
+    {
+      "id": "trunks-149-blue-style-mastery",
+      "hashes": {
+        "display": "2cbbfd15079eeb37da9752db8645a61969cad444c85c43e3c8f27b68c2db3e4c",
+        "hd": "2af0f7965f06e1beeb429c196bd1b159cfe1b076a0464c34a2913049754384e6",
+        "master": "ab322a40b11b6e79f1788b4172deee49a9204ea229eb67e24983ac82db9627d2",
+        "print": "3777bba575395e644b6f4909e653a9b97ac081d51d25b1cc6b282cb0c94cf916"
+      },
+      "fingerprint": "8606f996ab78acaac39e2f4c691db476a7f65cf014bf0adb6ca5efb722c4091c",
+      "portrait": "ok",
+      "findings": [
+        "Left frame has less texture than the print. Check highlights and streaks."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Checked vertical blue highlights on the smoother left strip, with the dark outer edge and pale lilac rules panel preserved. The close crop at Piccolo’s forehead and glowing fingers follows the print. Small antennae, pointed ears, 7 of 15 and blue label are clear at both sizes."
+    },
+    {
+      "id": "trunks-152-gohan-empowered",
+      "hashes": {
+        "display": "6ad9d7a76e3bcec3df5313e95eeed859c4d2d3717a1a4d9111117a3b88c1017d",
+        "hd": "e52a4a7a1e4b4bf3f18948515146fce04e2a532427226c7890e820dfcd5be338",
+        "master": "0ccc038f3da12be94bab3d3f3271b9577b58823849d6db9d1ba2a37d0745e5ba",
+        "print": "7133611704b963ee9bdf9b121448284b7761fe1eeeddcac8eb1ea753aa1c8b4e"
+      },
+      "fingerprint": "9c61bce6810a4d0bcdca08113eddc899c68072efddb8efc4a034097eab87c7a0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Gohan has green headroom over the large hair silhouette and a visible blue gap between the top of his small black locks and the silver panel. Both fists, mottled field, level 4, rating 5, 550,000 through 375,000 and 0000, footer and logo remain visible."
+    }
+  ]
+}

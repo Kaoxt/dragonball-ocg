@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import qa from '../tools/original-template-qa/gate.cjs';
 import test from 'node:test';
 import { registerRestored } from '../tools/deployment/upload-restored.mjs';
 import { transferTemplates } from '../tools/deployment/upload-original-template.mjs';
@@ -185,8 +187,44 @@ async function templateFixture(t) {
   }
   const registry = { schema: 1, cards: [card] };
   const score = { schema: 1, cards: [{ ...card, display: { ...card.display, sha256: 'a'.repeat(64) } }] };
-  const run = (mode, options) => transferTemplates({ directory, manifest, registry, score, storage, mode, ...options });
-  return { directory, run, manifest, objects, writes };
+  const inputs = { directory, manifest, registry, score, storage };
+  const run = (mode, options) => transferTemplates({ ...inputs, mode, ...options });
+  return { directory, run, manifest, objects, writes, inputs };
+}
+
+// Keep the white test images and their evidence entirely inside the temporary
+// fixture. Exercise the real upload hook without adding test receipts to Git.
+async function reviewedTemplateFixture(t) {
+  const { inputs, objects, writes, manifest, directory } = await templateFixture(t);
+  const tools = join(directory, 'tools');
+  const receipts = join(tools, 'original-template-qa', 'receipts');
+  await mkdir(receipts, { recursive: true });
+  await mkdir(join(tools, 'deployment'));
+  for (const file of [
+    'deployment/upload-original-template.mjs', 'deployment/restored-score.mjs',
+    'deployment/sync-card-assets.mjs', 'deployment/card-replacements.mjs',
+    'original-template-qa/gate.cjs', 'original-template-qa/blocked.json',
+  ]) await copyFile(new URL('../tools/' + file, import.meta.url), join(tools, file));
+  const uploader = await import(pathToFileURL(join(tools, 'deployment/upload-original-template.mjs')));
+  const run = (mode, options) => uploader.transferTemplates({ ...inputs, mode, ...options });
+  const master = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/></svg>';
+  await mkdir(join(directory, 'masters'));
+  await mkdir(join(directory, 'site'));
+  await writeFile(join(directory, 'masters', id + '.svg'), master);
+  const hashes = { master: checksum(master), display: checksum(display), hd: checksum(download), print: checksum(display) };
+  const card = { id, hashes, fingerprint: qa.cardFingerprint(id, hashes), portrait: 'none', findings: [],
+    headshot: true, mainArt: true, frame: true, legibility: true, notes: 'Solid white test fixture without a portrait.' };
+  const receipt = { schema: 1, policy: 'original-template-v1', reviewer: 'unit test only',
+    cards: [card], batchFingerprint: qa.batch([card]) };
+  const proof = join(receipts, receipt.batchFingerprint + '.json');
+  await assert.rejects(run('--upload'), /qa-receipt.json/);
+  await writeFile(join(directory, 'site', 'qa-receipt.json'), JSON.stringify(receipt));
+  await assert.rejects(run('--upload'), /ENOENT/);
+  await writeFile(proof, JSON.stringify({ ...receipt, reviewer: 'different' }));
+  await assert.rejects(run('--upload'), /evidence does not match/);
+  assert.equal(writes.length, 0);
+  await writeFile(proof, JSON.stringify(receipt));
+  return { run, objects, writes, manifest };
 }
 
 test('Original Template upload validates both exports and refuses redirected storage or missing fallbacks', async t => {
@@ -205,7 +243,7 @@ test('Original Template upload validates both exports and refuses redirected sto
 });
 
 test('Original Template uploads only absent objects and refuses corrupt R2 readbacks without overwriting', async t => {
-  const { run, objects, writes, manifest } = await templateFixture(t);
+  const { run, objects, writes, manifest } = await reviewedTemplateFixture(t);
   await assert.rejects(run('--verify'), /Missing R2/);
   assert.equal(writes.length, 0);
   assert.equal((await run('--upload')).uploaded, 2);

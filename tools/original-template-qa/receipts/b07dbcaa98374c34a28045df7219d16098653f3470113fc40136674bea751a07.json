@@ -1,0 +1,940 @@
+{
+  "schema": 1,
+  "policy": "original-template-v1",
+  "batchFingerprint": "b07dbcaa98374c34a28045df7219d16098653f3470113fc40136674bea751a07",
+  "reviewer": "Codex visual review with individual card checks",
+  "cards": [
+    {
+      "id": "babidi-103-m",
+      "hashes": {
+        "display": "4d195e4e9a1b091e96ca207590d0d2bde60e9dad8edecb8538ba3586e6184231",
+        "hd": "018ed96a5fb766cf1a1195e0481f23dcd552ffc5bfec43136ee012dd563407a0",
+        "master": "a05d355be78bee15fd513f4db23b61ca75e4de85fdf35c87bc12aeff1e29206c",
+        "print": "e30560f819d52337d3b5008ef5a3cd1062363a3a0b25910b0e8d57c9c2129660"
+      },
+      "fingerprint": "9369c706eb58fd4710c08ab1febb928afa1e8137a69bc3c390077ef3af1406bb",
+      "portrait": "ok",
+      "findings": [
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The right color flag reflects the brighter forehead, gold brow and blue rules field beside the dark print. The metallic rim follows both green eyes and the centered M is intact. Kai’s hair, ears and both earrings are free beside the M badge. Confirmed the revised spacing separates the y of “Personality” from the d of “and” in both exports. The 1 of 2 tab and footer are clear."
+    },
+    {
+      "id": "babidi-121-supreme-kai-the-mentor",
+      "hashes": {
+        "display": "0337cb2e13d345743e9c2e74ba8b969667d5837ccb58b9b896d972dd091d4a92",
+        "hd": "783402306f5a9d13be1228a499e3b42945257c34e8257fb6d5826b318a1deb8a",
+        "master": "4e13bccc614e5dd78c5047f3c2953f10ef646f68742b1a003195f02db0b1746b",
+        "print": "6239732025a86a0cd7dc9f0d650ab9f87dc17247ba3999522428c7b9f8cc3b7f"
+      },
+      "fingerprint": "b52e07f4e9f67ed5f4fd1bcbd9bb89eb0fcd4bceb1deaa0bc7a0fa715e9e09ac",
+      "portrait": "ok",
+      "findings": [
+        "Left frame differs in color. Check print alignment and palette.",
+        "Right frame has less texture than the print. Check highlights and streaks.",
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Checked the revised M badge beside “your hand.” in display and HD. Both words and the 2 of 2 label are clear. The small hair tips, ears and both gold earrings fit. The left color flag reflects brighter teal sleeves and blue sky below the printed top hair crop. The right color and texture flags match the lighter, smoother Z boxes. Highlights, pinstriped gaps, ten Z stages, 0000 and the star 3 remain distinct."
+    },
+    {
+      "id": "cell-024-saiyan-palm-blast",
+      "hashes": {
+        "display": "b97cca13dd00cb6e348ef8402407a4b8d4615c450dcb29ceded97f3644d86a7e",
+        "hd": "1ab4139e96742fa8db8857036057c479fd265fb588cf20ed3e937ad95df28bb5",
+        "master": "43a2a9ab427aebeff5475448c17477fc7befe17a26bcb96516e285391011f23f",
+        "print": "f40b390f581cce7f820c609c2748074c2475b942df8325bf4b7894ecf0ce05b6"
+      },
+      "fingerprint": "1d817b49e5f43252bfdeade7f2442628d1ef87e662ffe45575e5477e7b4f55d5",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Black hair, eyes and raised arms sit just inside the yellow blast arc. The small golden spikes cross the green panel border without being cut by it. The blue C sits tight to the legible 7 of 9. Green streaks, sword, style mark and both lines of the quote are intact."
+    },
+    {
+      "id": "cell-054-saiyan-strike",
+      "hashes": {
+        "display": "50fc3b7783ee199abf314bc12f9daa3a11f17640a496b27c6cd9a1575953e258",
+        "hd": "557b6847ff0077e3be5f9acb856231bf2ccac4040d88d18263570cc069aff2b7",
+        "master": "33b27cbe3b5f9d3cb455ef63d107f9041da71a41dd86c55224c6c3d6ee7ee240",
+        "print": "fe6f87ed324dd151db7d9f08e0eea301cdb932254a74a3d1d085156b4889d13c"
+      },
+      "fingerprint": "5f68dd51f4c49288f718572fb8f23782d8c8c535771c5ad2787ee5ce8dbb41bf",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The red wrist wrap and the extended thumb remain distinct among diagonal motion lines. Golden hair tips rise cleanly above the C badge with room below the five-stage attack. Green frame ribs, 8 of 9, number 54 and the Score mark read at both sizes."
+    },
+    {
+      "id": "cell-080-gohan-s-stance",
+      "hashes": {
+        "display": "4dd2dfcf3d92d755a05d225c869298113b5104688879eea67afede0372a12a12",
+        "hd": "11b397ce58f9ec2d178756166aafaef9d7b6bba76571c1777cd64edbdfa5b2ae",
+        "master": "ed47ad07854d1affe45af0aed834ee1f5e7bfb41a08fd3fbe3bb306dba306210",
+        "print": "2f947be2c86ca236d2e312b2152da99b35175bf62082441c5859983d8cfa8232"
+      },
+      "fingerprint": "ac56954af8c6ae51b1506b8da91a0aeaf832bd57d6a13c969f0343c7edfc5993",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The upper edge crosses the large black hair as in print. Both dark marks under the left brow also appear in the reference. Fists and eyes remain visible. The 6 of 9 Gohan has full blond tips above the beveled green corner. The +4 rule and right footer are clear."
+    },
+    {
+      "id": "cell-134-gohan-the-winner",
+      "hashes": {
+        "display": "0f4a6f48f8482cc58b66817403309da78a642bcbbbeaf0c85f5fc76797f9fbea",
+        "hd": "6b7a916981f050fed4549999a7230f9537a3326aa26385e6aec24e7e77612fca",
+        "master": "748322dd454aea807717877de6558c536d78f355d6f55d31737576f8aca9c2aa",
+        "print": "dcba7424eb40c48b518512ed03da2bc62a158e36e6fe01c1f5c9bb44ffce1169"
+      },
+      "fingerprint": "fb0a350d275f73e7bc1a613fa2c33f61f69409b279121f104cc4bda5f4bcd5bd",
+      "portrait": "ok",
+      "findings": [
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Right color flag reflects the deeper blue stage boxes over a vertically streaked field. Checked 5,000,000 down by 200,000 through 2,800,000, then 0000. The large gold hair disappears under the top gems as printed. The 5 of 9 portrait clears the gray panel. The C badge and Score logo are clear, with Score in the position of the print’s pink foil logo."
+    },
+    {
+      "id": "cell-138-gohan-ascendant",
+      "hashes": {
+        "display": "0f2fc6f90baff3986ba4c9f2ff51d16a640b80e2e5829e938c891c88125c56cd",
+        "hd": "fc591e372d69f4eef623e320d113594481231e4c355c109c03f218454788be54",
+        "master": "62e549aa69be3425dc511ad966005f079779fee2cb658acf48ad7c46df422b66",
+        "print": "c3c5eaa2ad12b9c944ff3c8234a6ab7ab52c60dac98782064a3c6f0cfaab391b"
+      },
+      "fingerprint": "971309afbed2566ad7f7c2165f7b9a71f8d8d81c15536ac6380594ae6bcefd6f",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main hair rises behind the gem bar against blue sky as in print. The forehead scrape and turquoise eyes stay clear. The small blond tips have a visible gap below the gray rules panel. Checked the 4 of 9 label, C emblem, blue frame streaks, 4,200,000 to 2,000,000 and 0000, and zero attack cost."
+    },
+    {
+      "id": "cell-164-gohan-the-champion",
+      "hashes": {
+        "display": "7af77589c758f47680867cb8118fd51fc5cc9f32506022fb45cefc9f6bba629e",
+        "hd": "95c59a8adf62fb561972d412e5a0f64fa97891cc6aecc99fd241167c8e51c2c0",
+        "master": "626aa4fcbfe559d908db8ca14573f58e3418553229f9b230b31a77b1bf3c6d7f",
+        "print": "14c2d64a588da4223137986e00f23d9d6e9f475603f4e5439f82c88dec7b52b7"
+      },
+      "fingerprint": "71d358f43c70648ed52505b23dd907e96fe4b1424af6c597272e301256cb93e0",
+      "portrait": "ok",
+      "findings": [
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The right color flag falls on deeper blue boxes with white numbers and silver-blue streaks between them. Every 100,000 step from 1,200,000 to 300,000 and 0000 is clear. The large black hair runs behind gems as printed, with white aura streaks beside the eyes. The small blond hair clears the panel above 1 of 9. The Attacker Attacks timing agrees with the CRD."
+    },
+    {
+      "id": "cell-165-gohan-the-swift",
+      "hashes": {
+        "display": "aa240fe31f23ed82618ec05cc96328c222d572d2d14c42941875f46e683c4c9d",
+        "hd": "836ec148937dd0c1833f4c0ef0b3dd1fabf7fa0baa0ec4c04a8c857e4cd9c17e",
+        "master": "37010fec1a550693b1b6b13478bcd59328ba079638d83a96c26bcf98fb4fdc03",
+        "print": "339e18376574a9b20fced62e271fdeb2480217cce91632714a5fcaf9a3eedee7"
+      },
+      "fingerprint": "9b11a704d6136b9adfc2aea1f127781d27e68656910cd91c506c8b9150f7feb1",
+      "portrait": "ok",
+      "findings": [
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Right color warning checked against the small, pale print. The darker gradient retains the blue rail, striped gaps and 2,200,000 to 200,000 steps, plus 0000. The raised fists fit inside the frame and the upper hair meets the gems as printed. The small spikes are separate from the panel, with 2 of 9, the search text and quote readable."
+    },
+    {
+      "id": "cell-166-gohan-the-mighty",
+      "hashes": {
+        "display": "c791d499f768abef6041375fe6ebbcdc2a662679800c7adc993580bd06801d75",
+        "hd": "7ace2a554a75947306c7fa99d609002488ab297af37e57910d60c33af42e1b00",
+        "master": "6ecbc341863a95dd7a0063fd621d82269c3e077a1ccc2ae9727e8237377f6d26",
+        "print": "22378e327be71264c536ba777d3546c40099ac49d88972deb4db37e0ce3fb788"
+      },
+      "fingerprint": "2ed5f82d0709fa4f570d7cf8d492097e6e961650a8a0a6d4ceb5feef83bce456",
+      "portrait": "ok",
+      "findings": [
+        "Right frame differs in color. Check print alignment and palette."
+      ],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Right frame warning checked against the print’s lighter stage strip. The blue gradient and vertical gray streaks remain continuous, with 3,800,000 down to 1,800,000 and 0000. Both gloves extend past the picture sides as printed. The highest lock sits tightly under the gems with its point visible. The 3 of 9 portrait has separate headroom and the +7 rule is clear."
+    },
+    {
+      "id": "cell-games-032-black-anticipation-drill",
+      "hashes": {
+        "display": "6f50cc0b91c28fd960a0457d700863026e14a16ac87c9a9c0a38e8daaedb7ae0",
+        "hd": "eb115fff62e1839e7cde19ea573eb13b829194b0d50520cb906502eef3645fdd",
+        "master": "fe92488bb67809a92b5b8a234b8477e0ecd70dc3f6fa166004899af813051260",
+        "print": "dd59f0e1c4f7881c01d1af4d4879c31230c90ede9f795c17be29186d174d7c14"
+      },
+      "fingerprint": "827c0b522e2abf992fffdbdaaad5ae923c94e401eb3ab3c7c24e32e601db11c6",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The new 1 of 6 portrait is Perfect Cell as printed, with a pale face, narrow mouth and both spotted crown tips crossing cleanly over the black rim. Checked separately that the large close-up still shows Semi-Perfect Cell with a printed upper crop, orange jaw, teeth and foreshortened fist. Black streaks, drill emblem, laurel and energy shield rule read clearly."
+    },
+    {
+      "id": "cell-games-034-black-double-attack-drill",
+      "hashes": {
+        "display": "a70974037d209b31afacde3ecb3d63230f881e4462614a689aff6975b9575204",
+        "hd": "581e9d6f447e9a01d037362a2ecdb80e113bcc4d3617c717aa6834200eccadd0",
+        "master": "7d281d444f7f69f3f77c522db05731d4be34cecdbdd23a1e64eb4e86ca0551c6",
+        "print": "0e525e023ca7de06fe8f8b5ebc61543292c0eba9a23dbab4cfdd38460ee416ab"
+      },
+      "fingerprint": "5fcca91f1bbe7465cbc47213f51791fb8b15db00b801ba155a6f256363163b68",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 1 of 5 blond tips clear “redirected” and the ear clears the laurel. The large rear view of Gohan shows his fist lifted between two blue Cell Juniors. The left figure runs behind the slanted frame in both versions. Black and silver streaks, +2 and Endurance 2 are clear."
+    },
+    {
+      "id": "cell-games-045-blue-prepared-drill",
+      "hashes": {
+        "display": "6145fbb4c3affeb9c3b76cbb01d7bb901cb6e992d6b74e2f53dfd806ac9c7b7b",
+        "hd": "fbbf1d6489b9b7205e7d394d9b518d494344e8452d320b731918ae49fc67acb1",
+        "master": "60b27d147cfa5b4cc979bdfc3080056afecd265cb05f2f9b878fad5d9e2650ac",
+        "print": "cc4f21b47db553fbafa4681a915d6eec46bf3794215308bbb273dca7b32e05dd"
+      },
+      "fingerprint": "98c172b41093e66a6c1462359929f11ed7393a42b05a1c9b8e0cc7447421ebbe",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Yellow tips on 2 of 5 rise to the left of “during Combat” and stop inside the side border. The large hair passes under the upper bar as printed, with both fists, the forehead scratch and teal eyes clear. Blue diamond, blue streaks and the energy shield rule all read."
+    },
+    {
+      "id": "cell-games-064-namekian-power-stance-drill",
+      "hashes": {
+        "display": "3b046c33d1990685b57c589971fe6061e0a0f4b33647910f5249c86d47711265",
+        "hd": "ed2400e1e049e1c722da3e674c98c278f4667e54113bf67d99b9aa8538b321db",
+        "master": "3d52bd9a84a2efc74a2c617bd1b99dbb43e94105d7dc51020f2cfb0682fab706",
+        "print": "091caf80cb62e18a9b7e20cad7ef53105d7c58e35d6b489684a63954398f15e2"
+      },
+      "fingerprint": "ad89843044ac3cdbd51feb431b240c7855e75a4bc0b1ec79f069d6fee3e1a4c7",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The new Perfect Cell has a pale face, dark chest and two intact points above the turquoise slant beside 3 of 6. The larger yellow-backed figure retains the printed tight crop at both fists and crown, with the shouting face clear between the shoulders. Teal frame streaks, laurel and physical shield text are clear."
+    },
+    {
+      "id": "cell-games-070-orange-burning-aura-drill",
+      "hashes": {
+        "display": "808e0f0dde266e5127d4e4891a8ab59614e586e415c68d40d0422e32043df246",
+        "hd": "992a35249784d6cc6711b66eb84f1ff42851b06a7e07de1e39750b6aab880b3b",
+        "master": "47660e7b4dd4c7b860820bd6bc1e27b398b7976fdf6fce2e419853737cc36c8e",
+        "print": "9a7daf42641da3657ac93676ca9decd0bb7522f86b1430fa0b85454f7bc23452"
+      },
+      "fingerprint": "6b7257a8a6da9147332e5e23cad5468d98a47437c88c2f6857b2c36805af1419",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 3 of 5 lower hair has visible space before the last line of the physical shield rule. Gohan’s larger golden hair sits behind the top rail. Cheek cuts, torn purple gi and yellow streaks remain distinct. Both orange style marks and the short quote fit."
+    },
+    {
+      "id": "cell-games-076-orange-steady-drill",
+      "hashes": {
+        "display": "765aedc702b52aa1fe0bc9db163baa274289c4163dd34556ac14d758e49cce06",
+        "hd": "2a6157ca012c6e3081a04bddcda8859e587e88543bdd5bb6613e0eee05abaaec",
+        "master": "d7dfb95c6c6f78e72a48462a839791199aaf050d03deda4c2ee9287f4c790e57",
+        "print": "5715f4cc76c206a19542fd349585f20d8c63b72866bce81d8234e1334153a6f6"
+      },
+      "fingerprint": "1e98ee754caa243ea8269cda3bfbe7223a4d76d8b5a3adc98beda43ea423922c",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 4 of 5 golden tips avoid the text and left border. Both pointed white shoulders fit inside a blue sky. The large top hair crop agrees with the print. The orange-striped frame, laurel, energy shield wording and two-line quote read clearly."
+    },
+    {
+      "id": "cell-games-080-quick-combat-drill",
+      "hashes": {
+        "display": "cfa524ff40145fc8d5fc4adf7eded1c41b88fa1609e687d8dc01a072e8d4b306",
+        "hd": "3061795c201a76f863df25a0304d57a3edc77ec6c6b560a11b1bebf15df17e23",
+        "master": "77ad54cc48973cbf664ab9db42b01742fcac89dd2ffb156f4b22aa9d47ba09e8",
+        "print": "50d9107de3feff5f25579926cb49472362813e7e84716ae7e5977955c2a34c97"
+      },
+      "fingerprint": "f8725bf90de837dd914a5a6feb6542b6e7126f8e47a26bc06789c3619965d479",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Both pale-faced Perfect Cell portraits match their corresponding forms. The 4 of 6 headshot has two free tips beside the final line. The large crown crop, contact with Gohan and yellow streaks match the print. The blue diamond is intentionally blank. Checked the tightly spaced “your” and “If” in HD. The letters remain separate throughout the Defender Draws 3 Cards rule."
+    },
+    {
+      "id": "cell-games-081-red-energy-gathering-drill",
+      "hashes": {
+        "display": "92849cc4a2e0c46707ba2381d6290c8eee3f08ec6abbb22d858bc793a8d740d7",
+        "hd": "90abf53b60fdd331ee5c611e55fcac5c4a62b13fbf178c94a341f3dc08566e29",
+        "master": "17369aa3a0cadc49f02be0e0e177b1fb3f9fb0dbec889b5b6a354f1918bbf1d7",
+        "print": "6e4882b0dd0bbe980324e7291e3f958f7f203b250503bc2322be3216cb288f32"
+      },
+      "fingerprint": "7aaae29e774ec21dcdb49d0c56069e057a66bba4f656680c8910245f2a999572",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 5 of 6 Perfect Cell portrait shows its full spotted crown, pale jaw and black chest beside the red stripes. Gohan’s larger hair goes behind the diagonal as printed. His eyes, yellow aura, red symbol and Defense Shield line are clear. The title uses the supplied Gathering name for #81. The CRD lists that name change for Red Energy Drill under #96."
+    },
+    {
+      "id": "cell-games-088-saiyan-protection-drill",
+      "hashes": {
+        "display": "6e0850cc5d7cb53b0754e8ca0a5080942f9cbe7c22032276825042b89b028f6c",
+        "hd": "8333cbbb3e873d89756457c1d8d09c928be76bba49cf69b8a10a2e423baaf419",
+        "master": "289f44801d145e2fecd234a22e7c7bb08a52a5c4a7cc839f3e61fd32ae4a5ca6",
+        "print": "2c215751ce41f89b704c3d1fe953d140fb8e341606be75730be483173baf957e"
+      },
+      "fingerprint": "1df1b7c5cc0c8e550d43ee4b5f05f8958bf6b0d464b706423a811f70d50856ca",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The replaced 6 of 6 portrait now has the pale face and narrow mouth beneath two uncut tips. The low-angle Perfect Cell has a dark chest and pale chin. His upper crown and the fist behind the green diamond meet the frame as printed. Green highlights, physical shield text and two-line quote are clear."
+    },
+    {
+      "id": "cell-games-090-senzu-drill",
+      "hashes": {
+        "display": "cc4512894d5943cfd4d08003ae9004e77f4615afe0ca90e7e4614dad23e0879c",
+        "hd": "40dd8704149ca760a90ca7360b09243a898ddaba8513c95a22304869aac51f95",
+        "master": "937442373628502bcb5da7faac4e1534851160a4b549d0dd729dd38f69ff10ba",
+        "print": "30fa789bc90206812cdc12ce07ceabb5b107d7f7663f2cbac2fdd05ec7f9fdf4"
+      },
+      "fingerprint": "416491bd76937fe95cc6b344e9714b27bb9bc969c347d208faa8a553079c77de",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The corrected main art now shows all five raised fingertips clear of the silver slant, with yellow and green rays extending to its edge. The pouch is complete and the large golden hair reaches behind the top bar as printed. The 5 of 5 tip stops before “place”. The blue ribs, blank diamond, Endurance 3 and Krillin quote read clearly."
+    },
+    {
+      "id": "cell-games-111-caught-off-guard-drill",
+      "hashes": {
+        "display": "384ada21ff0175412bac2f57a50ab098288317e370b614827907c6b8624a8572",
+        "hd": "14d30942a2a78e8bacf6f9d7deed5c527ef4578e5413e4b5f70a0fd9ed02988f",
+        "master": "a6f1fb260666ae4b5ca6d41141b961833262fea70d64111114983455104558c0",
+        "print": "990ababe340ddb26dcc7f2e7a8c0843a0321109a377be21a37f10c180c789564"
+      },
+      "fingerprint": "1520139fed6642d36c7dac4153ced8c5c539c9a256f3c371cae7688caaedb9d9",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The new 2 of 6 portrait shows Perfect Cell’s pale face, dark chest and both crown tips beside “is in play.” The larger Cell now has a band of blue sky separating his crown tips from the red gem and top rim. Checked the boot against his cheek and the extended sky at left. Blue streaks, blank diamond and laurel are clear. The two-copy limit and exclusions match the CRD."
+    },
+    {
+      "id": "frieza-033-jeice-flash-attack",
+      "hashes": {
+        "display": "4420a244152886d5cc3855f720822109b659b1981efbd084dd7068ff4a37fee3",
+        "hd": "d37e74aac5f3bf54073304981345406589466b317c2765274c58eff5322479e0",
+        "master": "8d01971daf90f79df4815702fa5c6f1a3dbfe0fcb2e315d2591964c36b5cf49f",
+        "print": "84e397d02d880020963c170047c2f4ba8de05a4f369b37059684f3858653c73a"
+      },
+      "fingerprint": "d4a6afb4a3778939ef2da3aeea030112389d7f357acdcb7c94891f00dbd30f53",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The raised Jeice’s jaw is now entirely above 4 of 5 with space for his collar and some green between his white hair and the silver panel. The purple disc meets the upper and lower curves as printed. The five green attack marks, energy restriction, two-line quote and footer are clear."
+    },
+    {
+      "id": "frieza-037-jeice",
+      "hashes": {
+        "display": "e1d8d48bd0256211bca0f5d4ad158ec6a22976d5928932da9dbb335cffe90d81",
+        "hd": "afb81c3fb95f389cefad800d7df9c2ce5167f6e53d0399aa5b93af577b3d69ac",
+        "master": "56bee49cc1c9c356b61268d6a83a386d3ab09812adf19ee6dd6941e0ef161a38",
+        "print": "fb8f9ed47db5321e55ebf41d9ad4696b48a5962b8558731537b805b68e8d95d9"
+      },
+      "fingerprint": "95e453c8f6c37e57e13e0dc314ae3965b7830a82c7bb71c8c4c8d157469b54d6",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 1 of 5 portrait shows the whole chin below the scouter with a narrow red gap over the white spikes. The large crouching figure has clear hair and armor. Boots and fists meet the frame sides as in print. Red streaks, 50,000 to 32,000 by 2,000 and 0000 are clear. The stopped attack discard rule agrees with the CRD."
+    },
+    {
+      "id": "frieza-051-jeice-shouts",
+      "hashes": {
+        "display": "e275fea82dddf780a787235ef7418e718ae65edd1be4cbbbcbd400dd2b17764d",
+        "hd": "b6eb8d37b6c18d61aa21db758fe4a9e9057c11048cc05c721ee4ce9a4ca129a7",
+        "master": "f1e398a9271113f0c8e2e1bf4cf187026b92dd01c052db4ab5442d9e2fb26b87",
+        "print": "6c2c4c2124336a06da9d2e91262fe5df9c6a3bbe93d38c5d447c4c019dd56bc4"
+      },
+      "fingerprint": "e73d41e16c9ed04ec8130883ca8d9439c7d7f218959c138227ee86a70b0f1ef9",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The white tufts and green lens now sit clear of both the silver panel and the 3 of 5 tab, with Jeice’s whole chin above it. His shouting mouth and eye fill the window with the same deliberate side crop as the print. White diagonal lines, green bands, two-stage loss and three quote lines remain clear."
+    },
+    {
+      "id": "frieza-052-jeice-comet-attack",
+      "hashes": {
+        "display": "9476f7a077dc64762f33b3e11918d4c74b9c8db825716d8ccab049993d7dc1e8",
+        "hd": "f966302fbc2c9dc6da9053974a32955a8a061f72d32f3f6db5f3eebe16755ecd",
+        "master": "56596ee5bacf0fd71108cb35b6f8f53e9a04823434024f96e33adc03ea3ab756",
+        "print": "a4e1012d8d7ccc53f749daf063ac57adfe43e5e0805096c9df3b7379e7d4724a"
+      },
+      "fingerprint": "63eb13ff55acbca2e87e9490d8b46baf82df1c8a0d3cf3fcbb0b4cb80947e6a5",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The revised chin ends above 2 of 5, with green space over the swept hair and the scouter clear. The large clenched teeth, green lens and dark diagonal streaks agree with the printed close-up. The green bars, 5 damage, cost 3 and full Ginyu Force quote are readable."
+    },
+    {
+      "id": "frieza-075-jeices-style-drill",
+      "hashes": {
+        "display": "727108425f24198d78e5dff7361dc8521c902f1b9bdfdfc519127986b9d7d46f",
+        "hd": "c40c50aa4f34c68be363cf20a2452adea07ec5fe376fad340bca21e71cecc456",
+        "master": "04744d1aa145628f913ad80dbfe53443f1c23cc9275967562717278c92c1a046",
+        "print": "1ca06fc03721199e0598844ab6b6c72fefe492f15f7c329c0905db3829509a22"
+      },
+      "fingerprint": "db12612234fb7a0bb09d3b47d883d74720112a7748ea4fcbb8d7fbb1446a2fe0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 5 of 5 Jeice now shows the full chin, scouter and tousled crown below the green bands. The raised fists and palms, black horn tips, both faces and boots fit within the purple radial picture. The Limit 1 rule, three-line scouter quote and SCORE logo stay separate."
+    },
+    {
+      "id": "trunks-011-red-implosion-lunge",
+      "hashes": {
+        "display": "b601d8562e0931b5b0a9619e1539de8beff9a8f22914b6d044362b537ad63d43",
+        "hd": "3ad5109a6e12c3d25b065f0e178bf1f357751ef9605951d97e77b9d2466029ab",
+        "master": "08177a9f378c97ab9157767be2fdb7038bc843f78fe6b46a8450a8599bd79233",
+        "print": "26d183069c8ce19bc05403370c108ea1db66403e3f22721df38f1f1cf920dd8d"
+      },
+      "fingerprint": "c4f62a795a4a3550203893b80fcc2d59439fffad7a239811f0172adb625857b0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small Goku’s highest golden point has a slim red gap below the silver strip, and the lower strands miss the Capsule emblem above 12 of 16. The large black hair and passing blue fist sit against green motion lines. Goku’s fists reach the lower frame as printed. The +3 rule, red mark and quote are clear."
+    },
+    {
+      "id": "trunks-012-blue-stomach-eruption",
+      "hashes": {
+        "display": "8113a8317c1b5e02281239ccf9cb97b471d7fa1086360631756e2911d875ca96",
+        "hd": "70c9cedace4138adb80f2aaedbdad6d3fb57836441f5650f22b81e916810ac2a",
+        "master": "52a1a959669abc4eea4d712a99b0f61a3760ce4ec94686123e28586c00b16d95",
+        "print": "80bc5a9b8adb66371aec12105fc6fd7664c9ca82ad52ac6c65e5d1ef06c89bcc"
+      },
+      "fingerprint": "8061c8027b1ede57afd5cccc24dcf6c53b4a2ec8e87ea9c893132e6a554e779b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 8 of 16 portrait has complete tips, ear and collar beneath the blue gap. The rear-facing black hair, rising fist and both of Burter’s hands are visible over rocky blue terrain. Checked the small gap after “1 level.” at native size in both exports. The period and blue style symbol stay separate."
+    },
+    {
+      "id": "trunks-019-black-finger-block",
+      "hashes": {
+        "display": "0ce8491f067386593586a00a82990605b234d87fc88eae47dc8110c7c0633a79",
+        "hd": "01f5ecb8e4b706d07e2dc7d4a8afd3496186cfaf075d7b1e54c66204e15a14de",
+        "master": "fe513c0c8a85184037a8e194d1dbbe6b3dfe15769ee89e93715c09f777422684",
+        "print": "72900223ddd58e4f9d5f6b7e6ee54a36a266037251ef0757f440b45abb02fae0"
+      },
+      "fingerprint": "6289ca4af4c89a32e3b0677cf4885787c2c1c1f1ca56f1967c0f16aa3a200bdc",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small blond crown clears the silver rail and the Capsule emblem sits left of 10 of 16. The larger gold hair meets the upper frame as printed. The blade point, raised finger and both eyes remain distinct against blue and yellow streaks. The gray ribs, black style mark and 3-stage gain are clear."
+    },
+    {
+      "id": "trunks-026-spice-and-his-friends",
+      "hashes": {
+        "display": "a5afbe644f9f44f42685484623df51102426843d8c802cbb35c7e07542aed767",
+        "hd": "1213ea49d926beb3581802acf2d57b07aaf51b152178b60725cc7ad436fd0cf7",
+        "master": "250d14db567944cf193efafb85d052e04014e5a1a140a73aee74855625e62f99",
+        "print": "9b21f5002eb55b6afbac24e96e6db933d55ff370f595d5c3dc3f4ba40431fdff"
+      },
+      "fingerprint": "bb4cf02698d1726abf11528a8ba5f9b025ec4d4e226b50004021f1ae96c019ea",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Spice’s pointed ears and white tufts clear the dark green ribs above 6 of 8. Larger hair runs under the upper rim as printed. His companion’s hand touches the column and both faces are distinct. The green frame, two-stage ally text and Capsule mark are clear."
+    },
+    {
+      "id": "trunks-027-spice-prepares-an-energy-blast",
+      "hashes": {
+        "display": "fd920a2bc51f631f862bc80a34068b2b0c7e2c823e2280cbd5769cdf388eef01",
+        "hd": "b187bb1bc7ed2dca0d4a24f5a4300031e27d2148f7df1dfd2aea2c9320f84c5c",
+        "master": "3d60ca678876415e89dc1d363da9fa849dc4e80aa21038b5514a580b735f4ad3",
+        "print": "8f3b875c49b0ca949872895e25f9e6eb4dc1863759f591c3a26ea35edc2e87b8"
+      },
+      "fingerprint": "48166ec90403f7daea9cf483d9142bf2701f8ce9853cac45a0e93b2e9cbfa041",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small 7 of 8 ears and upper white tufts clear the silver panel. Spice stands on purple with yellow cape and magenta cuffs. Checked the embedded source. Its rightmost fist reaches past the lower image edge in this tighter redraw. The full face, green streaks, 7 damage and anger rule remain clear."
+    },
+    {
+      "id": "trunks-039-goku-s-ready",
+      "hashes": {
+        "display": "f9d094f96dfffcc2a33f1cb9f26027497f3e68bba2531ef5175a1b3e9a05fa3f",
+        "hd": "c0fda4b50d4e6093bf20195a9ccaabe28fdf277f05a22de1049ef02747275c8b",
+        "master": "a1434d32f4b88a41ae004497959253a9e7a900673aa7fa03b67dbedd7a093a7e",
+        "print": "a6537989fec059430dee7c875c3bfdda9591c397c430c989f8f3a8fe4094a88c"
+      },
+      "fingerprint": "2ca5f8d81092bc4f66dc7a871ff57e9775a30bfdab6d06435934c82ae15ae723",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small golden hair above 6 of 16 is fully outlined with a narrow green gap at the top. The black hair in the large picture extends past the upper and right edges like the reference. Both ears, collar and smile remain visible. Green vertical highlights, Limit 1 and the secrets quote fit."
+    },
+    {
+      "id": "trunks-045-black-head-strike",
+      "hashes": {
+        "display": "299fdc3787b676fda0afe2d6aed4409ff9550e82ec79772494519ba165943e5c",
+        "hd": "e9e895052a551bc21e650e0643fa369e531c774123b8adec2216d5320d96c43e",
+        "master": "eca45d63d246b9d2f134d0c98d47c162cb7d5148795f4eb7420393877b60fc95",
+        "print": "63484c6ede4fd741ecbf8521f36865b9d7a3cf2e4d393cb3a98798c8930b17bb"
+      },
+      "fingerprint": "38a3ce6ad3ac8c000fba09f259a5eda151de2480b0a5e0f0eb6262989c53a961",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 13 of 16 golden tips are separate from the top silver edge. The main golden spikes go through the top as on the print. Frieza’s red eyes and forehead scratches are sharp, with Goku’s near eye still visible behind him. Silver streaks, black symbol and the +2 versus +3 condition read."
+    },
+    {
+      "id": "trunks-067-red-knee-eruption",
+      "hashes": {
+        "display": "2fc346bdbb6d76252a4b34fd40559e9a2916c20e461bb47eedb70bc57613a72d",
+        "hd": "9735ca1da1e35347a2697572821463872c04f2c61f758980053082ec9ad80e8c",
+        "master": "22ed44059b464ed481a24d851b1a29f634aff4fff9fcd8852e6eee130db9d6c6",
+        "print": "af4db16b2378b31f51d2937a6416cd0c8b30475e7203c93e3212d4e03096d2ab"
+      },
+      "fingerprint": "3d64578920ae09c35831662a1d25fe9d5c999483117ba363c587fc655d2dd477",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small golden hair and ear fit between the angled silver and 9 of 16 tab. The three successive Goku poses, obscured faces and motion lines echo the print. Burter’s face and Jeice’s green lens remain distinct. Red ribs, the opponent’s Drill instruction and both quote lines are clear."
+    },
+    {
+      "id": "trunks-068-red-face-upheaval",
+      "hashes": {
+        "display": "fbe81d304b62ce5d7f361044e9113bfb3ee84ea57498019da73f0fe5243f32d0",
+        "hd": "0f471be267a78c3b42a39ee99562269dbf1b7843baf9541fa3c4df9b21131d35",
+        "master": "30f7f5db8ca361eaf427fd1697451b5994bd117e8e652aa8dc6f3048af018c28",
+        "print": "1ac0cabcc0bb61682c2a9c91214ad67e40dccb528130c295ec47b7f3a295642c"
+      },
+      "fingerprint": "f8b4ff341edf3affa03a66ab264767774c80f09273ae082192f90537bdd1dee4",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Two views of Goku dodging the three gloved blows and the tight cut on the black hair agree with the print. Both expressions are clear. Golden spikes and chin sit above 11 of 16 with thin red clearance below the silver. The anger clause stays separate from the red kanji."
+    },
+    {
+      "id": "trunks-073-black-energy-blasts",
+      "hashes": {
+        "display": "356d9c7c931ad1a633a1181b700abf53d5166739d75f996ed945c91e5c621a67",
+        "hd": "40d561df9d8439fd1b9799a57e5f012c6fe42a6acbf79d39cb665e1475821b60",
+        "master": "54d25014b841da6bd986556ad0882188e19b5329d6359b7fe32f9b48c11386e1",
+        "print": "5aa8af00c0d2da60af9324c73f5491bd0f133dd94384f7cbd0fb785f80b659f9"
+      },
+      "fingerprint": "9b67903ad79243ceb5fd1462381c53b92464ee1ee74a726489660d1a783d2dbd",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The white points and both ears of the 5 of 8 Spice are visible below the charcoal streaks. All three figures and white blasts are present. The rightmost fighter’s hair, hand and boots reach the frame as printed. The black diamond sits clear of the 4 damage, cost 2 and gain 4 text."
+    },
+    {
+      "id": "trunks-096-blue-awakening",
+      "hashes": {
+        "display": "877f2cfcd483866d1511b573a3a881d81514afe9d86b92180981b2280dd79294",
+        "hd": "65922a9d4c59ccae5af8c2ee22aebbfbc9c15d2909e09e0224eafda9a5769fc5",
+        "master": "2c0c1539666cb5b77cb89ca3bded01e6477ac3f048cbfe70c7e4e4608b47d4ec",
+        "print": "2cad4458a772f6e1836557ae983b6fe95f34f628a90641d261ca503add8f075f"
+      },
+      "fingerprint": "66ffb9168cae713e7c0cd3092e8e73427c11a37e006cf483794f63dfe2967b7c",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Both the large glowing hair and the 7 of 16 portrait have a narrow gap at their highest points. Trunks’s sword remains distinct against the rock. The boots meet the lower edge as in print. The striped blue corners, sword, blue mark, anger and 3-card instruction read clearly."
+    },
+    {
+      "id": "trunks-102-spice-the-punisher",
+      "hashes": {
+        "display": "a7e2bab91ce58f1ffc977178afbf9dd689ef0ef71b118311d0d55df2e9189aea",
+        "hd": "886d2f790712ffabd528d8db4a700119f06ddd3088bf9b8c0f48344a8cbff46a",
+        "master": "07690be797c7be7cd335903ba5a2d96cb19ed6659dacbfba7db66e6835a17073",
+        "print": "541eb405150ea384bd6391300073887e4995df7e2970d4fbe41b48fafdf21b7d"
+      },
+      "fingerprint": "0c9baf6a40985197f952b898e1584bcbf62d8c64980493eb2e6538fdae0f5153",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 4 of 8 portrait’s white hair, dark part and pointed ears clear the red frame. Larger white hair and reaching fist extend under the curved border as printed. Both long ears and the smile are visible. Checked level 4, 3, +1, 500,000 through 320,000 by 20,000 and 0000."
+    },
+    {
+      "id": "trunks-127-gokus-battle-ready",
+      "hashes": {
+        "display": "ee4fdbf3de0e1336c04e10f824b4675ba0dd72d29e433b88bdac464d8a8ff26e",
+        "hd": "1eebd8b1da15082c303e7b80d744fe1020e555e1da1ee99938af114a636d5e86",
+        "master": "279d6e8a0f4f9398c1e46752219a874282920442313df34160dfafc557a02942",
+        "print": "7b983cb898aa16dc22865d42a6116e6dbb86c41094ecc686ac06597443421911"
+      },
+      "fingerprint": "9c312020d6fb6ee01cc10d74361a33398fbd61e5c8bd77afb6614d871769fc39",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The 15 of 16 golden points clear the silver shape by a thin strip of green. All the airborne figure’s hair, fists and boots are inside the yellow aura. Its top meets the rim as in print. Green streaks, sword, seven-stage attack, anger reduction and fight quote are clear."
+    },
+    {
+      "id": "trunks-159-goku-the-unbeatable",
+      "hashes": {
+        "display": "b2de4d8e3c413d5e255e1877ce54d8748c64403762112c586d45c7bf9243a797",
+        "hd": "61dc312747f754848705cad165653faa0b772ad49a5da5e156d1b35931f93c10",
+        "master": "3550750d33683bf63303ac2baa3cbb10cf4c42dc86fb06e0aa73fde20992e2b8",
+        "print": "af349b292d819eacec4c57390e2aeb525a739c022a7b0f0c69e9ca0ceba19a6c"
+      },
+      "fingerprint": "1717e3e6460699f91a06b7b0dceac45ffc96518ca160a77302a64b241fddba59",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The small golden hair has room below the panel and above 4 of 16. The blade crosses the face as printed, with the raised finger now visible and both teal eyes discernible. The large hair runs behind the top curve. Checked level 4, 3, 1,600,000 through 700,000 by 100,000 and 0000. The blue dot clears the footer and the two-card damage rule reads cleanly."
+    },
+    {
+      "id": "trunks-164-goku-the-leader",
+      "hashes": {
+        "display": "a8f236a61b5a6d7b2107a2db79d8233791c72e7021476725414cb5ce524935d6",
+        "hd": "426324816032e9d1adf1314cb00536da7f8e047d75420bb3284167ce3493a498",
+        "master": "b1a93e9b6ca7d1fb108e47ca48da426f11ad649f4816a21d4c78f8b261f330bd",
+        "print": "ae11697e87be3399af893bd0274d513e3502f4b521721d7a5460c63715968eec"
+      },
+      "fingerprint": "73768b8ae335f64e4a6e1c614f05cb6a8f5108f0263cc955fd72b26e094d8c5b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Gold corner spikes, ear and blue collar clear the curved panel and 1 of 16. Goku’s outstretched arm and black hair intentionally run to the printed flight scene edges. Blue streaks, one-million top stage, rating 1, action and quote are intact."
+    },
+    {
+      "id": "trunks-165-goku-the-defender",
+      "hashes": {
+        "display": "3d8fb61443ab5a0a604f9e6a96c5ae276c682b915c17699226a1391d7e89bfdc",
+        "hd": "512fe5e9e63f8b170b0ae280149e6c54a059eeb4ac08226196b8f6fa775d72d0",
+        "master": "225e56d628e691888d49b6816fe6594f2e25d90add1eed598a9f0787d1032630",
+        "print": "9181814a74a96afe4ba23dc079dda86a3b23bf4eca03978ca0a32f2cd77c850d"
+      },
+      "fingerprint": "791e73db5d06da98054ebcf0845c575b63040a17fce7ef62845e6ee526475bfc",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The portrait has clear space over the upper gold point and a full profile above 2 of 16. Main black spikes and far hand meet the edges in the printed close-up. The sky, blue highlights, 1,200,000 top stage and anger text are clean."
+    },
+    {
+      "id": "trunks-166-goku-the-protector",
+      "hashes": {
+        "display": "b2962de508e6fc38674c2dc83b1c1d7b07fbf7f56aa3ce0f06e888fe69ee9e4f",
+        "hd": "0f18e22196b59d5bfe3b8ce54bea511ced5fa8c5280c49943a0e744eefaa9c86",
+        "master": "768d0b59d5c2ee965f7b186e5abcf226db56bebdeb43c316794120915b812b27",
+        "print": "cba04a53940dd7946d159ecb9c52b3823c94cee2f9c9c9d3cf80e09ae96747fb"
+      },
+      "fingerprint": "1cb1758f57178af74012fb4c11c8d3521fe474045953cf067dcc22f4fee840e2",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The face-filling blond close-up continues off frame as the print does. The small version retains every high point, both sides and the collar. Level 3, 1,500,000, the Defense Shield text, 3 of 16 and lower marks are legible."
+    },
+    {
+      "id": "trunks-179-spice",
+      "hashes": {
+        "display": "a49a6a6220fec70549da881a59a68fb235607f23366b7ebb1df69992022d1ffb",
+        "hd": "44ba52fca6b5f81bcef8513c9cda0680c1f9d41b94df85e56b0034fd0588aaf0",
+        "master": "c73e013f4579568b5e9843269504df4640587dca5d2507023d3493de45552672",
+        "print": "a7e7fdec7b642549b0ac67f7de239492b8be5911f36f5ef030d7fd4a95af67e2"
+      },
+      "fingerprint": "ea1f052f6b370075815166dd5fc3a5d397425214171c70ab610a13cfb69f3808",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main white crest fills the high edge of the purple scene as printed. A red gap separates the complete small crest and two green ear tips from the rules. The gold scarf, red streaks, rating 2, 200,000 scale and 1 of 8 read cleanly."
+    },
+    {
+      "id": "trunks-180-spice-the-leader",
+      "hashes": {
+        "display": "8da5ea56c917e8c4a36eeb9daa07322af11abda72e30bf30209cdbb10cb0a58d",
+        "hd": "f1d0d5b3617cae193c3825c3729873ab7f41cee3bd31fcbcf42b3ba7a9163368",
+        "master": "12fe622e5572af62d704ae098051bc495ccf056f2ca23bb9d36cf3c4d3311050",
+        "print": "e31d3fec1d3b5f49016441edb9c77e93bc88096926365271a318575277f96190"
+      },
+      "fingerprint": "063244b4e11955395d66a0e3189f3502f9cb50c6208161fef280ac0c2f87e351",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The reaching hand, face and partial main ears follow the original tight angle. Both pointed ears and the entire white crown of the lower figure remain distinct. Checked crimson rails, 300,000 top stage, rating 3 and the attack text above 2 of 8."
+    },
+    {
+      "id": "trunks-181-spice-the-warrior",
+      "hashes": {
+        "display": "deacb79f4fd791dfeb9829be60f3de63133e934bdc1b425cf4cb6b61df2ea9ea",
+        "hd": "e49ad8c5822f8c73fcae197d487c9b984b1cd75d15aadaa572df263e58e51bba",
+        "master": "44108fb541b85672b0614706c261bfd31e18fa8f40f5b7bae7c3c80b24337712",
+        "print": "fd762edb1b632f838e1b581b4f3ea2076be253c037004ea88ee5762c7bc7d8e7"
+      },
+      "fingerprint": "a1cc16a30417ea0183fa16b694f1db543c77caf2dbde1b6ce49c40479383420b",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The main face is an intentional extreme close-up with fangs intact. The separate small profile has white spikes below the panel, two ear tips and a full chin. The 400,000 column, rating 4, eight-life-card text, 3 of 8 and footer are clear."
+    },
+    {
+      "id": "world-games-141-olibu-the-honorable",
+      "hashes": {
+        "display": "17a554415d5cc3cc892dd555f2da13415afbbc5e18b969f6b6bd7318f4522012",
+        "hd": "b19823c55eee72a90c3a97f0e9028d396a2c007023385d4b5f7352793b5f23f5",
+        "master": "4753e0f1f2ee015290d2789a76fc2c2600067a12bae21eedf2e7d700510942c5",
+        "print": "f47d9532fce22d7daa994271792548be33dba88958b0d4af06cd456bd4400aac"
+      },
+      "fingerprint": "a97c20bf4d1bd5660a9e28d0465de6ed2e9ad702706b1402e0780e0364dc3e18",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Main curls rise under the header as in the printed stadium portrait. The corner has a complete blond part and curls with visible air above the head. The hair overlaps only unused stage shading. All orange values, top 3,600,000, rating 4, and the removal text are clear."
+    },
+    {
+      "id": "world-games-182-maraikoh-the-vicious",
+      "hashes": {
+        "display": "3bc1502dacddca1ded67d3f96ed53a628a3a8934317cd5e5f01bc771163e6b4d",
+        "hd": "d015b2a6d73fb4b8d3e170af9867c43aa3081f9e81fba6224b86d7081229205e",
+        "master": "cdb2747a7120fa3e114447ec05150267399a435633f89617835c2fc925049c15",
+        "print": "37061cc5c14df32c3d20d0b1424f9df3eb984f49eacab14e511117704bbf2c6f"
+      },
+      "fingerprint": "e66212935edd52926c93505bbad80a102559fa8652cb8101f2e6db4732ef0ccb",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Replaced the incorrect corner face with the supplied #183 muzzle, nasal horn and yellow jaw. Both head horns clear the lettering. The shoulder overlaps the empty left of the 0000 band as printed. Full halo and fists in the star field, 1,390,000 top stage and seven-life-card attack checked in both sizes."
+    },
+    {
+      "id": "world-games-183-maraikoh-the-strong",
+      "hashes": {
+        "display": "b4fa6caefa03cbe60b27d4d2176a8fd463c124d473d47e37d91f64242e6f19ba",
+        "hd": "c8f932c3dee141a856c268c0eb1a7ba89821559ec30ff91a140ab9b417ef7a09",
+        "master": "6686652ff56e873b47fe0cde0e4fb76b0ef582ff8938f9b3e2f3613aa9ad3331",
+        "print": "366eecd3c27ad1c09097bfa8ab69663c927f63aa066a7b5a93104e6b002561f9"
+      },
+      "fingerprint": "fcfba6afde3106fc56d90a664ca5bdaa689bc5717bc401eaf46289a5bf412609",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Restored the small portrait from the large figure on this card. Both white points, nasal horn and yellow jaw are complete. The emblem crosses only the lower arm. Stage digits from 2,200,000 through 0000, rules, violet glow, rating 2 and Score are clear."
+    },
+    {
+      "id": "world-games-184-maraikoh-the-mighty",
+      "hashes": {
+        "display": "9f45388552dfe31a731a947d6bb504a6a1216b073ca68ea73c70b08c507c7846",
+        "hd": "e52426b3a1294332685687fa19e369146e20e9c5449f1004492780802ca68fce",
+        "master": "01c937ac73aa03bb103416395f46f5026bc37bb3d3e8d462e96e83a2fb7f0059",
+        "print": "11427569aeac4907b2047ad041a0fd1cd7ecbb6f6fe3c6e78f3cf79bf82db41a"
+      },
+      "fingerprint": "4a497f5f1713b81c1403183b67c230f04235b87ae3c289c26ada88095d84ed53",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The revised #183 inset has three distinct horns and a broad yellow jaw. Both upright horns of the frontal main view are inside the purple aura. The corner sits beside the last line without hiding it or the zeros. The ten-stage attack and 3,000,000 top stage are clear."
+    },
+    {
+      "id": "world-games-186-olibu-the-mythical-hero",
+      "hashes": {
+        "display": "a70507af12276d2283fd46396aa19153a42fe4ff3b844e1cf414e92222a207b1",
+        "hd": "dab7da3369e02bd3bdcb55607f7058cd566d85bd83a2268eb206b9bf8f3a5e12",
+        "master": "6c9e2cb1198a1c26ee74ac9472beb0edc48a673addfb4d3008565664c066769a",
+        "print": "f12648e0c3982847b2aa0b80e1cb46af0a6e11700948d3028e01dffd378c4fb5"
+      },
+      "fingerprint": "617b2d00584589e6e39a1be5827839ce6c65d14d98435928287734a49fd102f4",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The full-width mane beneath the header matches the print’s close crop. All small waves, hairband and both clasps fit above the copyright strip. The gold inset crosses the shoulder. Checked stage scale from 1,500,000 to 0000 and discard instruction."
+    },
+    {
+      "id": "world-games-187-olibu-the-courageous",
+      "hashes": {
+        "display": "c68d234e80b3814a96e48112da19cae6b3548f6734d294d88cb1b9cfce6a7016",
+        "hd": "556c3e0224d020dd72dc2ed26cad07931ec7ff00611457ed158e2fded410c6b9",
+        "master": "6eb8a08b19af6cb611be78576683492dd058a783a0f3486a0a62fd87ae2e6fc2",
+        "print": "8e647f913db5b64264792b401471ea7f0319aa8c06c11abef393fd496bdb47b2"
+      },
+      "fingerprint": "e9d9f5b23e126734d196b9f3b3cda513ada91d9cffb1cf7a584fdc5e0c7f9af7",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The turned head has purple space above the hair and the arm extends off the right like the print. Corner curls remain clear of the title, final lines and stage digits. Rating 2, 2,300,000 top, 2 of 5 and the lower logo are intact."
+    },
+    {
+      "id": "world-games-188-olibu-the-powerful",
+      "hashes": {
+        "display": "ab5ac2b6b5ff7c1a890b3db6b8688393953efb1f1e969aa1863b60b25e168099",
+        "hd": "0bd994d18e1e0fe1ac137fd5a663ffaf9cbeb48c9e16af4b04dd9cbe2a9d8dfc",
+        "master": "6f0ad7a8f26e4b522545407d075e3ecb5253942d3875f0753233d5e3324a9882",
+        "print": "acf32a2a8497ba0a95c70108f718ba60b900e36f6613843111957592f9a7e86d"
+      },
+      "fingerprint": "e619a9b270a2cbfb5deaffb3af495fc304177ca4cc6d202e5723c0c0875a93f0",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "The luminous halo has visible space on all sides above the main curls. The smaller head is complete, and neither the stage numbers nor the last line touches its waves. Verified the purple field, rating 3, 3,100,000 top and Constant Combat Power."
+    },
+    {
+      "id": "world-games-pr6-supreme-kai",
+      "hashes": {
+        "display": "dc874cebdc9667dc1f792085cf51d37cc0d49f8241507136f61a8394fea33f29",
+        "hd": "2ca9be37b98c81900cd22290972b6f1df3fb1fc6c7ed0fcf51e974fd1b86e16a",
+        "master": "4e4120db6da15277ae8e8062edd9f3b3284f707110f35dd584d4dbf0df33e337",
+        "print": "da87807cfc4159ddfbf1071f895df9404772db779a880cd752a6fb564fea2750"
+      },
+      "fingerprint": "59d9c0c96a839d91104371a2257ed7d08a22f2cbe3059a3105136aafffdadf45",
+      "portrait": "ok",
+      "findings": [],
+      "headshot": true,
+      "mainArt": true,
+      "frame": true,
+      "legibility": true,
+      "notes": "Repositioned the small portrait to keep the M badge clear of the right ear and earring. Both ear tips and all swept hair points are now fully visible. The main white hair meets the top gradient as printed. Crimson clouds, Z stages, 0000, preview number and draw text remain legible."
+    }
+  ]
+}

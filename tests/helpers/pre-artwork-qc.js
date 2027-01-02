@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import templateQA from './original-template-qa-revisions.json' with {type:'json'};
 import scoreGuidance from './score-imprint-revisions.json' with {type:'json'};
 import event from './frieza-023-revisions.json' with {type:'json'};
 import atariA1 from './atari-a1-revisions.json' with {type:'json'};
@@ -23,7 +24,7 @@ function beforeTextEdits(absolute) {
   const name = path.relative(root,absolute);
   let current = readFileSync(absolute);
   // A1 and the earlier Frieza relabel both changed the catalog. Check each link.
-  for (const revisions of [atariA1, event, scoreGuidance]) {
+  for (const revisions of [templateQA, atariA1, event, scoreGuidance]) {
     if (Object.hasOwn(revisions,name)) current = undoTextEdit(current,name,revisions[name]);
   }
   return current;
