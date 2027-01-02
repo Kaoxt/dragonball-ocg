@@ -326,7 +326,7 @@ export function setupLobbyChat(targetId) {
       active?.abort();
       active = null;
     }
-    if (visible()) update();
+    if (visible()) return update();
   }
   function accountChanged() {
     closeActions();
@@ -348,5 +348,5 @@ export function setupLobbyChat(targetId) {
     if (owner !== undefined && owner !== current) accountChanged();
     owner = current;
   });
-  refresh();
+  return refresh();
 }

@@ -1,4 +1,9 @@
 /* Only the Arena lobby. Leave navigation, Match Chat and the playmat alone. */
+/* Keep the chat measurable for its initial scroll, without showing placeholder data. */
+#lobby[inert] {visibility:hidden}
+#arena-loading {position:absolute;inset-inline:0;text-align:center}
+@media (scripting:none) {#arena-loading {display:none}}
+
 html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
   --line:rgb(212 222 235 / 15%);
   --edge:#ffffff26;
@@ -171,7 +176,7 @@ html:root[data-site-design=v2] body.arena-table-page #lobby.arena-lobby {
     contain:size;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
     display:flex;flex-direction:column;gap:28px;padding:0;list-style:none;margin:0;
   }
-  & #lobby-messages:empty::before {content:"Start a conversation or find an opponent.";color:var(--dim);font-size:13px;margin:auto;text-align:center}
+  &.connected #lobby-messages:empty::before {content:"Start a conversation or find an opponent.";color:var(--dim);font-size:13px;margin:auto;text-align:center}
   & .message {display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;flex:none;overflow-wrap:anywhere}
   /* Keep the sticky actions inside the visible log, including its end gaps. */
   & .message:first-child {margin-top:24px}

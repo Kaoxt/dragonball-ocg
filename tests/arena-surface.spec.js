@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {practiceDeck} from '../public/practice-deck.js';
 
 async function expectCloseIcon(control){
   await expect(control).toBeVisible();
@@ -409,6 +410,56 @@ async function openPracticeTable(page) {
   await page.locator('#practice').press('Enter');
   await expect(page.locator('#start-practice-match')).toBeVisible();
 }
+
+test('Arena refresh keeps the lobby inert until the saved deck, tables and chat are ready',async({page},info)=>{
+  await page.setViewportSize({width:800,height:1100});
+  const script=Promise.withResolvers(),chat=Promise.withResolvers();
+  const deck={...practiceDeck(),id:'saved',name:'My saved deck',senseiDeck:[]};
+  await page.route('**/api/decks',r=>r.fulfill({json:{data:{decks:[deck]}}}));
+  await page.route('**/api/rooms',r=>r.fulfill({json:{tables:[]}}));
+  await page.route('**/api/arena-lobby',async r=>{
+    await chat.promise;
+    await r.fulfill({json:{online:2,signedIn:true,canPost:true,members:[],messages:[]}});
+  });
+  await page.route('**/app.js*',async r=>{await script.promise;await r.continue();});
+  const loading=page.getByRole('status',{name:'Loading Arena'}),lobby=page.locator('#lobby');
+  await page.goto('/arena/',{waitUntil:'commit'});
+  try {
+    await expect(loading).toBeVisible();
+    await expect(lobby).toBeHidden();
+    await expect(lobby).toHaveJSProperty('inert',true);
+    await expect(page.locator('#lobby-deck-name')).toBeHidden();
+    await page.screenshot({path:info.outputPath('arena-loading.png')});
+    script.resolve();
+    await expect(page.locator('#lobby-deck-name')).toHaveText(deck.name);
+    await expect(page.locator('#tables-status')).toContainText('No open tables');
+    await expect(loading).toBeVisible();
+    await expect(lobby).toBeHidden();
+  } finally {script.resolve();chat.resolve();}
+  await expect(loading).toHaveCount(0);
+  await expect(lobby).toBeVisible();
+  await expect(lobby).toHaveJSProperty('inert',false);
+  await expect(page.locator('#lobby-online')).toHaveText('2 online');
+  await expect(page.locator('#lobby-deck-name')).toHaveText(deck.name);
+});
+
+test('Arena offers a reload on a failed module and keeps Playtest available if chat stalls',async({page})=>{
+  const chat=Promise.withResolvers();
+  // Block both the preload and any browser retry until the user reloads.
+  await page.route('**/arena-lobby-chat.js*',r=>r.abort());
+  await page.route('**/api/arena-lobby',async r=>{await chat.promise;await r.abort().catch(()=>{});});
+  await page.goto('/arena/');
+  const retry=page.getByRole('button',{name:'Try again'});
+  await expect(retry).toBeVisible();
+  await expect(page.locator('#lobby')).toBeHidden();
+  await page.unroute('**/arena-lobby-chat.js*');
+  await retry.click();
+  try {
+    await expect(page.locator('#open-practice')).toBeVisible({timeout:10000});
+    await page.locator('#open-practice').click();
+    await expect(page.locator('#practice')).toBeVisible();
+  } finally {chat.resolve();}
+});
 
 test('Arena waits for the account before loading any backs and updates the deck thumbnail and the board',async({page})=>{
   const classic='/assets/score-dbz-shenron-r02.webp';

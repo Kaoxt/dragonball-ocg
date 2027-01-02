@@ -1,8 +1,8 @@
 import {removedPileLabel} from './arena-pile-label.js';
 import {tapLifeDeck} from './arena-life-deck-tap.js';
 import {arenaCardBack, setArenaBackImage, setArenaBackStyle} from './arena-card-back.js?v=20270102-accessories';
-import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20270102-accessories';
-import {setupLobbyChat} from './arena-lobby-chat.js?v=20270101-lobby';
+import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20270102-lobby-start';
+import {setupLobbyChat} from './arena-lobby-chat.js?v=20270102-lobby-start';
 import {deckAvatars} from './decks/avatars.js?v=20261228-avatars';
 import {masteryCoverImage} from './decks/gallery.js?v=20261228-avatars';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
@@ -1271,11 +1271,11 @@ window.visualViewport?.addEventListener('resize',resizeCardDrag);
 $('room-form').onsubmit = e => { e.preventDefault(); join(true); };
 $('join-form').onsubmit = e => { e.preventDefault(); join(false); };
 $('room-code').oninput = () => { $('join-error').textContent = ''; };
-const refreshTables = setupPublicTables(join);
+const {refresh:refreshTables, ready:tablesReady} = setupPublicTables(join);
 const showLobbyOptions = setupLobbyOptions();
 const chatLink = new URLSearchParams(location.search).get('lobbyMessage');
 const lobbyMessageId = !location.hash && /^[1-9]\d{0,14}$/.test(chatLink) ? Number(chatLink) : null;
-setupLobbyChat(lobbyMessageId);
+const chatReady = setupLobbyChat(lobbyMessageId);
 $('practice').onclick = practice;
 $('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
 $('concede').onclick = () => {
@@ -1563,7 +1563,24 @@ $('card-zoom').addEventListener('close', () => {
 });
 // The artwork can change after Arena restores the board and open preview.
 window.addEventListener('dragon:card-view-change', () => { if (game) render(); });
-restoreTable();
+startArena();
+
+async function startArena() {
+  const decksReady = refreshLobbyDecks();
+  await restoreTable();
+  // Restored games bypass the lobby. Slow polls must never lock out Playtest.
+  const lobby = $('lobby');
+  if (!lobby.hidden) {
+    let timer;
+    await Promise.race([
+      Promise.allSettled([decksReady, tablesReady, chatReady]),
+      new Promise(resolve => { timer = setTimeout(resolve, 2000); })
+    ]);
+    clearTimeout(timer);
+  }
+  $('arena-loading').remove();
+  lobby.inert = false;
+}
 
 // Use the same account snapshot as the card art, including on a fast practice
 // start. Fetch saved decks in parallel while navigation checks the session.
@@ -1573,7 +1590,6 @@ function syncArenaProfile(){
 }
 syncArenaProfile();
 window.addEventListener('dragon:session-member',syncArenaProfile);
-refreshLobbyDecks();
 window.addEventListener('dragon:auth-signed-in',refreshLobbyDecks);
 window.addEventListener('dragon:auth-signed-out',()=>{
   arenaProfile=null;lobbyDecks=[];lobbyDeck=null;chosenDeckId='';chosenFormat='';

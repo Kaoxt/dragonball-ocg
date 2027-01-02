@@ -117,8 +117,7 @@ export function setupPublicTables(join) {
   document.addEventListener('visibilitychange', update);
   setInterval(updateWaits, 1000);
   setInterval(update, 20000);
-  update();
-  return update;
+  return {refresh:update, ready:update()};
 }
 
 // The same fields serve the three workflows, so switching modes preserves
