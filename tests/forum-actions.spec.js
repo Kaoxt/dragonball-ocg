@@ -215,7 +215,7 @@ test('desktop topics align the pin with the title and keep both action groups on
   }
 });
 
-test('topic and reply bylines sit above full-width posts without moving the actions menu',async({page})=>{
+test('topic and reply bylines keep the three dots in the same corner even when names wrap',async({page})=>{
   const reply={...topic,id:16,author:'Player with a longer display name',body:'A reply'};
   await forums(page,{path:'#topic/15',replies:[reply]});
   const posts=page.locator('.forum-post');
@@ -236,14 +236,48 @@ test('topic and reply bylines sit above full-width posts without moving the acti
       expect(body.x).toBeCloseTo(avatar.x,1);
       expect(menu.width).toBe(44);
       expect(menu.height).toBe(44);
-      const right=width>700?19:Math.min(22,Math.max(14,width*.04))-8;
-      expect(menu.y-box.y).toBeCloseTo(width>700?1:12.5,1);
-      expect(box.x+box.width-menu.x-menu.width).toBeCloseTo(right,1);
+      expect(menu.y+menu.height/2-box.y).toBeCloseTo(37,1);
+      expect(box.x+box.width-menu.x-menu.width/2).toBeCloseTo(36,1);
+      const dots=await post.locator('.forum-action-icon').evaluate(el=>{
+        const style=getComputedStyle(el,'::before');
+        return [style.width,style.height,style.boxShadow];
+      });
+      expect(dots.slice(0,2)).toEqual(['3px','3px']);
+      expect(dots[2]).toContain('-5px');
     }
   }
   const last=posts.last();
   await last.locator('.forum-post-actions summary').click();
   await expect(last.locator('[data-share="reply"]')).toBeVisible();
+});
+
+test('post menu fits above the bottom edge, respects reduced motion and keeps focus',async({page})=>{
+  await page.setViewportSize({width:800,height:650});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await forums(page,{path:'#topic/15',replies:[{...topic,id:16,body:'Another post'}]});
+  const menu=page.locator('#topic-15 .forum-post-actions');
+  const trigger=menu.locator('summary'),panel=menu.locator('.forum-action-menu');
+  await expect(trigger).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  await trigger.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().bottom-innerHeight+30,behavior:'instant'}));
+  await trigger.click();
+  await expect(panel).toHaveCSS('animation-name','forum-post-menu-in');
+  await expect(panel).toHaveCSS('animation-duration','0.12s');
+  await expect(menu).toHaveClass(/opens-up/);
+  await expect(panel).toBeInViewport({ratio:1});
+  await trigger.press('Tab');
+  await expect(panel.getByRole('button',{name:'Report',exact:true})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await trigger.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await trigger.press('Enter');
+  await expect(panel).toBeVisible();
+  await expect(menu).not.toHaveClass(/opens-up/);
+  await expect(panel).toHaveCSS('animation-name','none');
+  await page.mouse.click(5,120);
+  await expect(panel).toBeHidden();
 });
 
 test.describe('compact forum controls',()=>{

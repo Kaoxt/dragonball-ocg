@@ -11,8 +11,7 @@
 .forum-topic-page #forum-content .topic-header-wrap {display:contents}
 .forum-topic-page #forum-content :is(.mobile-topic-only,.topic-action-icon) {display:none}
 
-/* One full-width post. The menu is anchored to the original post corner,
-   independently of the avatar size or the number of lines in the byline. */
+/* One full-width post. Keep a stable corner for actions on wrapped bylines. */
 .forum-topic-page #forum-content .forum-post {
   display:block;
   --post-avatar:56px;
@@ -21,7 +20,7 @@
 }
 .forum-topic-page #forum-content .forum-post-bar {
   display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;min-height:0;
-  padding:18px 18px 0 24px;border:0;background:transparent;
+  padding:18px 13px 0 24px;border:0;background:transparent;
 }
 .forum-topic-page #forum-content :is(.forum-post-bar,.forum-post-author)::before {content:none}
 .forum-topic-page #forum-content .forum-post-author {
@@ -46,7 +45,39 @@
   display:block;margin-top:2px;color:var(--issue-muted);font:500 13px/1.4 var(--font-ui);
 }
 .forum-topic-page #forum-content .forum-post-byline>.issue-badge {margin-top:4px}
-.forum-topic-page #forum-content .forum-post-bar>.forum-post-actions {margin:-18px 0 0 auto}
+.forum-topic-page #forum-content .forum-post-bar>.forum-post-actions {margin:-4px 0 0 auto}
+.forum-topic-page #forum-content .forum-post-bar:has(>.forum-post-actions[open]) {z-index:5}
+/* The dots sit 36px from the outer edge and 37px down. Keep the 44px hit area. */
+.forum-topic-page #forum-content .forum-post-actions>summary {
+  color:var(--issue-muted);border-radius:6px;
+}
+.forum-topic-page #forum-content .forum-action-icon {
+  display:grid;place-items:center;opacity:.7;
+}
+.forum-topic-page #forum-content .forum-action-icon::before {
+  position:static;width:3px;height:3px;box-shadow:-5px 0 currentColor,5px 0 currentColor;
+}
+.forum-topic-page #forum-content .forum-post-actions:is([open],:focus-within,:hover) .forum-action-icon {
+  opacity:1;color:#fff;
+}
+.forum-topic-page #forum-content .forum-post-actions>summary:focus-visible {
+  outline:2px solid #fff;outline-offset:-4px;
+}
+.forum-topic-page #forum-content .forum-post-actions>.forum-action-menu {
+  top:calc(100% + 2px);overflow-y:auto;overscroll-behavior:contain;
+  max-height:min(70dvh,430px,var(--menu-room,100dvh));
+}
+.forum-topic-page #forum-content .forum-post-actions.opens-up>.forum-action-menu {
+  top:auto;bottom:calc(100% + 2px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .forum-topic-page #forum-content .forum-action-icon {transition:opacity .12s,color .12s,transform .12s}
+  .forum-topic-page #forum-content summary:active .forum-action-icon {transform:scale(.9)}
+  .forum-topic-page #forum-content .forum-post-actions[open]>.forum-action-menu {
+    animation:forum-post-menu-in .12s ease-in;
+  }
+  @keyframes forum-post-menu-in {from {opacity:0;transform:translateY(20px)}}
+}
 .forum-topic-page #forum-content .forum-post-main {padding-top:17px}
 
 /* Keep the existing spacing and alignment of Quote and reactions. */
@@ -224,8 +255,7 @@
   .forum-topic-page #forum-content .forum-post-author {gap:10px}
   .forum-topic-page #forum-content .forum-post-bar-author {font-size:16px}
   .forum-topic-page #forum-content .forum-post-date {font-size:12px}
-  .forum-topic-page #forum-content .forum-post-bar>.forum-post-actions {margin:-4.5px -8px 0 auto}
-  .forum-topic-page #forum-content .forum-post-actions .forum-action-icon {color:var(--issue-muted);transform:scale(.75)}
+  .forum-topic-page #forum-content .forum-post-bar>.forum-post-actions {margin:-2px calc(14px - var(--topic-pad)) 0 auto}
   .forum-topic-page #forum-content .forum-post-main {padding-top:14px;padding-inline:2px}
   .forum-topic-page #forum-content .forum-post-footer {padding-top:24px}
   .forum-topic-page #forum-content .forum-post-main>.forum-rich {font-size:15px;line-height:1.63}
