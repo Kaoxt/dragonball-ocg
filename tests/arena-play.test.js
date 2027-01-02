@@ -64,12 +64,24 @@ test('Z Focused draws the next three in order for either player and the defender
   }
  }
 });
-test('Battle Log labels distinguish public damage, defense, draw and chat',()=>{
+test('Battle Log distinguishes attacks, blocks, damage, Setup cards and Mastery powers',()=>{
  for(const [message,kind] of [
   ['used Red Energy Disk for an energy attack. Bob may respond.','attack'],
   ['blocked with Blue Sliding Dodge.','defense'],['took the hit. 2 life cards applied.','damage'],
   ['drew 3 cards.','draw'],['raised anger 2 levels.','power'],
-  ['played Empowerment! from hand to Setups.','action'],
+  ['played Empowerment! from hand to Setups.','placement'],
+  ['moved Empowerment! from discard pile to Setups.','placement'],
+  ['· Red Style Mastery: Used power.','mastery'],
+  ['activated Orange Style Mastery.','mastery'],
+  ['blocked Red Energy Disk with Blue Sliding Dodge. 0 damage applied.','defense'],
+  ['stopped the attack. 0 damage applied.','defense'],
+  ["used Goku's Endurance to prevent 1 life card of damage.",'defense'],
+  ['took the hit from Red Lunge Punch. 1 stage applied.','damage'],
+  ['took the hit. 2 stages and 3 life cards applied · Endurance prevented 2.','damage'],
+  ['declared a Masked physical attack.','attack'],
+  ['discarded a card for a Final Physical Attack. They must pass and cannot actively defend for the rest of Combat.','attack'],
+  ['passed their Attack Phase.','turn'],
+  [': blocked Red Energy Disk with Blue Sliding Dodge. 0 damage applied.','chat'],
   ['loaded 50 Life Deck cards and 4 MP levels.','setup'],
   ['Double Power: Kaoxt takes the first turn. Draw three cards in the Draw Step.','setup'],
   ['rejuvenated the top card.','recovery'],[': I drew an attack.','chat']

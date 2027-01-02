@@ -243,18 +243,24 @@ for(const win of [true,false])test(`match ${win?'victory':'defeat'} opens celebr
  // the winning seat in the saved state to exercise the winner's live view too.
  if(win){await page.evaluate(()=>{const k='score-arena-session-v1',s=JSON.parse(sessionStorage.getItem(k));s.seat=0;sessionStorage.setItem(k,JSON.stringify(s));});await page.reload();}
  const result=page.locator('#arena-results');await expect(result).toBeVisible();await expect(result.locator('h2')).toHaveText(win?'WIN':'LOSE');await expect(result.locator('.results-heading>p')).toHaveText('Kaoxt');
+ const scores=result.locator('.results-heading .series-wins'), expected=win?['1','0']:['0','1'];
+ await expect(scores).toHaveText(expected);
  const title=result.locator('#match-result-title img');
  await expect(title).toHaveAttribute('src',win?'/arena/result-win.svg':'/arena/result-lose.svg');
  await expect.poll(()=>title.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  await expect(title).toBeInViewport({ratio:1});
  await expect(result.locator('.results-proceed')).toBeInViewport({ratio:1});
  await result.screenshot({path:testInfo.outputPath(win?'victory.png':'defeat.png'),animations:'disabled'});
- await result.locator('[data-results=summary]').click();await expect(result.locator('.results-details')).toContainText('Turns played');
+ await result.locator('.results-proceed').click();await expect(result.locator('.results-details > span').first()).toHaveText(/^\d+ turns?$/);
+ await expect(scores).toHaveText(expected);
  await result.screenshot({path:testInfo.outputPath('results-summary.png'),animations:'disabled'});
  await result.getByRole('button',{name:'Battle Log',exact:true}).click();await expect(result.locator('.results-log')).toContainText('conceded the game');
- await result.getByRole('button',{name:'Back to Results'}).click();await result.getByRole('button',{name:'Return to Table'}).click();await expect(result).toBeHidden();
- await page.getByRole('button',{name:'Match Results',exact:true}).click();await expect(result.locator('.results-details')).toBeVisible();
+ await result.getByRole('button',{name:'Back to Results'}).click();await result.getByRole('button',{name:'View Table'}).click();await expect(result).toBeHidden();
+ await page.getByRole('button',{name:'Match Results',exact:true}).click();await expect(result.locator('.results-proceed')).toBeVisible();
+ await expect(scores).toHaveText(expected);
  await page.reload();await expect(result.locator('.results-details')).toBeVisible();
+ await expect(result.locator('.results-proceed')).toBeHidden();
+ await expect(scores).toHaveText(expected);
 });
 
 async function issueBoard(page,admin=true){

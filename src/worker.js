@@ -2,7 +2,7 @@ export { Community } from './community/worker.js';
 import { API_SECURITY_HEADERS } from './community/security.js';
 import { inviteCode, inviteLifetime } from './community/arena-lobby.js';
 import { DurableObject } from 'cloudflare:workers';
-import { newGame, addPlayer, act, view } from '../public/game.js';
+import { newGame, addPlayer, act, view, rematchGame } from '../public/game.js';
 import { recordBattle, tableVotes } from '../public/arena-learning.js';
 import { observeHandChoice } from '../public/arena-hand-learning.js';
 import { observeTableChoice } from '../public/arena-table-learning.js';
@@ -167,7 +167,13 @@ export default {
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.arenaEnv = env; this.game = null;
-    ctx.blockConcurrencyWhile(async () => { this.game = await ctx.storage.get('game') || null; });
+    ctx.blockConcurrencyWhile(async () => {
+      this.game = await ctx.storage.get('game') || null;
+      const sent = await ctx.storage.get('learningSent');
+      // A legacy true applies only to the match that occupied this room.
+      this.learningSent = sent === true ? this.game?.matchId : sent;
+      if (sent === true && this.learningSent) await ctx.storage.put('learningSent',this.learningSent);
+    });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
   async save() { await this.ctx.storage.put('game', this.game); await this.ctx.storage.setAlarm(Date.now() + 7 * 86400000); }
@@ -178,7 +184,52 @@ export class GameRoom extends DurableObject {
   snapshot(seat) {
     const game = view(this.game, seat);
     if (seat === 0 && game.status === 'waiting' && game.players.length === 1) game.inviteCode = this.currentCode();
+    if (this.canRematch()) game.rematch = this.rematchStatus();
     return game;
+  }
+  canRematch() {
+    const g = this.game;
+    return g?.status === 'finished' && !!g.matchId && Number.isSafeInteger(g.version) &&
+      g.players.length === 2 && [0,1].every(i => g.decklists?.[i]);
+  }
+  // Consent belongs to the live socket and this specific result. A replacement
+  // tab, a disconnect, or Undo followed by another finish must not reuse it.
+  rematchStatus() {
+    const ready = [false,false], connected = [false,false];
+    for (const socket of this.ctx.getWebSockets()) {
+      if (socket.readyState !== 1) continue;
+      const {seat,rematch} = socket.deserializeAttachment();
+      connected[seat] = true;
+      ready[seat] = rematch?.matchId === this.game.matchId && rematch.version === this.game.version;
+    }
+    return {ready,connected};
+  }
+  async voteRematch(ws, info, action) {
+    const prior = this.game;
+    if (![0,1].includes(info.seat) || !this.ctx.getWebSockets().includes(ws))
+      throw Error('Reconnect to your seat before requesting a rematch.');
+    if (!this.canRematch() || action.matchId !== prior.matchId || action.version !== prior.version)
+      throw Error('That match is no longer available for a rematch.');
+    if (typeof action.ready !== 'boolean' || Object.keys(action).length !== 4)
+      throw Error('Invalid rematch request.');
+    const peer = 1 - info.seat;
+    const {ready,connected} = this.rematchStatus();
+    if (action.ready && !connected[peer]) throw Error('Your opponent is no longer connected.');
+    if (!action.ready || !ready[peer]) {
+      if (action.ready) info.rematch = {matchId:prior.matchId,version:prior.version};
+      else delete info.rematch;
+      ws.serializeAttachment(info);
+      this.broadcast();
+      return;
+    }
+    // Validate both stored decks before committing either seat. Swap matches
+    // before yielding so a duplicate vote cannot start a second game.
+    try { this.game = rematchGame(prior); }
+    catch { throw Error('The original decks could not be loaded. Please return to the lobby.'); }
+    const reporting = this.shareResult(prior);
+    await this.save();
+    this.broadcast();
+    await reporting;
   }
   async assignInvite(id, code = null) {
     const expires = Date.now() + inviteLifetime;
@@ -240,7 +291,8 @@ export class GameRoom extends DurableObject {
       for (const ws of this.ctx.getWebSockets()) if (ws.deserializeAttachment()?.seat === seat) ws.close(4001, 'Opened in another tab');
       const [client, server] = Object.values(new WebSocketPair());
       this.ctx.acceptWebSocket(server); server.serializeAttachment({ seat, window: Date.now(), count: 0 });
-      server.send(JSON.stringify({ type: 'state', seat, game: this.snapshot(seat) }));
+      if (this.canRematch()) this.broadcast();
+      else server.send(JSON.stringify({ type: 'state', seat, game: this.snapshot(seat) }));
       if (seat === 0 && this.publicSeatAvailable()) await this.syncListing();
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -300,11 +352,14 @@ export class GameRoom extends DurableObject {
     } catch (e) { return json({ error: e.message || 'Unable to join.' }, 400); }
   }
   async webSocketMessage(ws, message) {
+    let action;
     try {
       if (typeof message !== 'string' || message.length > 48000) throw new Error('Message too large.');
+      if (ws.readyState !== 1) return;
       const info = ws.deserializeAttachment(), now = Date.now();
       if (now - info.window > 10000) { info.window = now; info.count = 0; }
       info.count++; ws.serializeAttachment(info);
+      if (message !== 'listing') action = JSON.parse(message);
       if (info.count > 35) throw new Error('Slow down for a moment.');
       if (message === 'listing') {
         if (info.seat === 0 && this.publicSeatAvailable() && (!info.listedAt || now - info.listedAt >= 20000)) {
@@ -313,7 +368,11 @@ export class GameRoom extends DurableObject {
         }
         return;
       }
-      const next = structuredClone(this.game), action = JSON.parse(message);
+      if (action?.type === 'rematch') {
+        await this.voteRematch(ws,info,action);
+        return;
+      }
+      const next = structuredClone(this.game);
       act(next, info.seat, action);
       // The reducer snapshots these counters for Undo. Never trust a player's
       // description of the attack, its result, or the identity of either seat.
@@ -325,22 +384,22 @@ export class GameRoom extends DurableObject {
       this.game = next; await this.save(); this.broadcast();
       if (next.status === 'finished' && !next.undo) await this.shareResult();
       if (hostLoaded && this.publicSeatAvailable()) await this.syncListing();
-    } catch (e) { ws.send(JSON.stringify({ type: 'error', error: e.message || 'Action failed.' })); }
+    } catch (e) {
+      ws.send(JSON.stringify({ type:'error', ...(action?.type === 'rematch' ? {action:'rematch'} : {}), error:e.message || 'Action failed.' }));
+    }
   }
   broadcast() {
     for (const ws of this.ctx.getWebSockets()) {
       try { const seat = ws.deserializeAttachment().seat; ws.send(JSON.stringify({ type: 'state', seat, game: this.snapshot(seat) })); } catch { /* closed connection */ }
     }
   }
-  async shareResult() {
-    const game = this.game;
-    if (game?.status !== 'finished' || !game.learningCounts || this.learningSent) return;
+  async shareResult(game = this.game) {
+    if (game?.status !== 'finished' || !game.learningCounts || this.learningSent === game.matchId) return;
     // Claim once across simultaneous closes, reconnects and room hibernation.
     // A separate flag survives Undo without writing a second copy of the game.
-    this.learningSent = true;
+    this.learningSent = game.matchId;
     try {
-      if (await this.ctx.storage.get('learningSent')) return;
-      await this.ctx.storage.put('learningSent',true);
+      await this.ctx.storage.put('learningSent',game.matchId);
       const {table,...counts} = game.learningCounts;
       const votes = tableVotes(table,game.winner);
       if (votes) counts.table = votes;
@@ -350,6 +409,7 @@ export class GameRoom extends DurableObject {
   }
   async webSocketClose(ws, code) {
     ws.close(code === 1005 || code === 1006 ? 1000 : code);
+    if (this.canRematch()) this.broadcast();
     // An ending blow can still be undone. Wait until both players have left.
     if (!this.ctx.getWebSockets().some(other => other !== ws && other.readyState === 1))
       await this.shareResult();
@@ -370,6 +430,7 @@ export class GameRoom extends DurableObject {
   }
   async webSocketError(ws) {
     ws.close(1011, 'Connection error');
+    if (this.canRematch()) this.broadcast();
     if (ws.deserializeAttachment()?.seat === 0 && this.game?.players.length === 1) await this.syncListing(ws);
   }
   async alarm() {

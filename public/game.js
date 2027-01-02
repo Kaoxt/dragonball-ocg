@@ -105,6 +105,33 @@ function originalDecklist(deck) {
     cards:decklistPile(deck.cards), senseiDeck:decklistPile(deck.senseiDeck)
   };
 }
+// Only earlier games are stored. Derive the current win from the board so
+// reconnects, repeated snapshots and Undo all show the same seat-ordered score.
+function seriesWins(g) {
+  return [0,1].map(seat => {
+    const prior = g.priorSeriesWins?.[seat];
+    const wins = Number.isSafeInteger(prior) && prior > 0 ? prior : 0;
+    return g.status === 'finished' && g.winner === seat ? wins + 1 : wins;
+  });
+}
+// Rebuild from the two submitted lists before Sensei swaps. Only the room
+// and local practice have both lists. A seat's public view is insufficient.
+export function rematchGame(previous) {
+  check(previous?.status === 'finished' && previous.players.length === 2, 'Finish the current match first.');
+  check(previous.decklists?.[0] && previous.decklists[1], 'Both original decks are required for a rematch.');
+  const next = newGame(previous.format);
+  next.priorSeriesWins = seriesWins(previous);
+  if (previous.publicRoomId) next.publicRoomId = previous.publicRoomId;
+  if (previous.computerSeat === 1) next.computerSeat = 1;
+  for (const {token, name, avatarUrl} of previous.players) addPlayer(next, token, name, avatarUrl);
+  for (const seat of [0, 1]) {
+    const {avatarId, playmat, cardBack, coin, advancement, alignment} = previous.players[seat];
+    const deck = {...previous.decklists[seat], avatarId, playmat, cardBack, coin, advancement, alignment};
+    act(next, seat, {type:'load', deck});
+  }
+  act(next, 0, {type:'start'});
+  return next;
+}
 function powerUpStep(g, seat, say) {
   const p = g.players[seat], mp = p.personalities[p.level - 1];
   // Persist the mandatory step so either phase path, reconnect or replay cannot
@@ -1217,7 +1244,7 @@ export function view(g, seat) {
     const detail = g.pendingPower ? 'After card effects' : damageEstimate.reason ? (pending.damage || 'Resolve on the table') : damageLabel(damageEstimate);
     lastPlay = {...lastPlay, cue:{...lastPlay.cue, detail}};
   }
-  return { format:g.format, publicTable:!!g.publicRoomId, chat:chatHistory(g), combatSkipReason:combatSkipReason(g), forceDeclaration:g.forcedDeclarationTurn===g.turnNumber, lastTriggers:g.lastTriggers || null,
+  return { format:g.format, publicTable:!!g.publicRoomId, seriesWins:seriesWins(g), chat:chatHistory(g), combatSkipReason:combatSkipReason(g), forceDeclaration:g.forcedDeclarationTurn===g.turnNumber, lastTriggers:g.lastTriggers || null,
     physicalAttackTable:physicalAttackTable(g),
     lastCounterattack:pending?.counterattack && g.lastCounterattack && !g.pendingPower && damageEstimate && !damageEstimate.reason ?
       {...g.lastCounterattack,damage:damageLabel(damageEstimate)} : g.lastCounterattack || null,
