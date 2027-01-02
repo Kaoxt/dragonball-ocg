@@ -979,6 +979,42 @@ test('account decks are private, persistent, origin-checked and versioned',async
  assert.equal((await call('alice')).data.data.decks.length,0);
 });
 
+test('Arena accessories save, change and reset per deck without accepting arbitrary artwork', async () => {
+ const {createDeck, exportDeck} = await import('../public/decks/store.js');
+ const f = await fixture();
+ await f.register('alice');
+ const request = async body => {
+  const options = {headers:{Cookie:f.cookies.alice, Origin:'https://dragonball.test', 'Content-Type':'application/json'}};
+  if (body) Object.assign(options, {method:'POST', body:JSON.stringify(body)});
+  const response = await decksRequest(new Request('https://dragonball.test/api/decks', options), f.env);
+  assert.equal(response.status, 200);
+  return response.json();
+ };
+ const {userId} = await request();
+ const first = createDeck(), second = {...createDeck(), cardBack:'ocg', coin:'one-star'};
+ let version = 0;
+ const save = async choices => {
+  const data = {decks:[{...first,...choices}, second], active:first.id};
+  version = (await request({userId,version,data})).version;
+  const {data:{decks}} = await request();
+  assert.deepEqual(decks[1], second);
+  return decks[0];
+ };
+ for (const choices of [
+  {cardBack:'score-gt', coin:'four-star', playmat:'gohan-storm'},
+  {cardBack:'shenron-z', coin:'majin', playmat:'buu-candy'},
+  {cardBack:'ocg', coin:'one-star'},
+  {}
+ ]) {
+  const restored = await save(choices);
+  assert.deepEqual(restored, {...first,...choices});
+  assert.deepEqual(exportDeck(restored), {...exportDeck(first),...choices});
+ }
+ const invalid = await save({cardBack:'https://example.test/track', coin:{id:'majin'}, playmat:['gohan-storm']});
+ assert.deepEqual(invalid, {...first, cardBack:'default', coin:'default', playmat:'classic'});
+ assert.deepEqual(exportDeck(invalid), exportDeck(first));
+});
+
 test('My Decks saves 100 full decks and rejects a 101st without changing the library',async()=>{
  const {createDeck,addCard}=await import('../public/decks/store.js');
  const {collection}=await import('../src/community/official-deck-lists.js');

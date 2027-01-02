@@ -2,6 +2,7 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import {gatefoldPair,gatefoldStackError} from '../../public/cards/gatefolds.js';
 import {gtBackers} from '../../public/cards/gt-backers.js';
 import {normalizePlaymat} from '../../public/arena-playmats.js';
+import {normalizeCardBack, normalizeCoin} from '../../public/arena-accessories.js';
 import {assertNoHiTechAllyAdditions, assertNoBannedCards, assertTokuiRestrictions} from '../../public/decks/eligibility.js';
 import {assertBuilderFormat, isDeckFormat} from '../../public/decks/format.js';
 import {readSession,assertSameOrigin} from './session.js';
@@ -26,6 +27,12 @@ function decodeLibrary(value){
   if(!value.startsWith('gzip:'))return JSON.parse(value);
   const bytes=Buffer.from(value.slice(5),'base64');
   return JSON.parse(gunzipSync(bytes,{maxOutputLength:maxLibraryBytes}).toString());
+}
+
+function normalizeAccessories(deck) {
+  if (Object.hasOwn(deck,'playmat')) deck.playmat = normalizePlaymat(deck.playmat);
+  if (Object.hasOwn(deck,'cardBack')) deck.cardBack = normalizeCardBack(deck.cardBack);
+  if (Object.hasOwn(deck,'coin')) deck.coin = normalizeCoin(deck.coin);
 }
 
 function collectionFolders(data, saved, previous) {
@@ -82,6 +89,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
    // Before the directory, share links were the only audience promised.
    for(const deck of data.decks){
     normalizeDeckAvatar(deck);
+    normalizeAccessories(deck);
     if (!isDeckFormat(deck.format)) delete deck.format;
     if(deck.visibility==='public'&&!Object.hasOwn(topics,deck.id))deck.visibility='unlisted';
    }
@@ -106,7 +114,7 @@ export async function decksRequest(request,env,{backers=gtBackers}={}){
    if(d.visibility!==undefined&&!['private','unlisted','public'].includes(d.visibility))throw new IssueError('Invalid deck visibility.');
    d.visibility=d.visibility||'private';
    normalizeDeckAvatar(d);
-   if(Object.hasOwn(d,'playmat'))d.playmat=normalizePlaymat(d.playmat);
+   normalizeAccessories(d);
    try {
     if(d.personalities.length===6&&!backers.supportsSixthLevel(d))throw new Error('Six levels require a GT Main Personality stack.');
     const backer=backers.validateDeck(d);

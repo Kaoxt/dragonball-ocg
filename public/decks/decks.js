@@ -16,9 +16,9 @@ import {assertBuilderFormat, builderCards, builderFormatError, deckFormatLabel, 
 import {deckAvatars} from './avatars.js?v=20261228-avatars';
 import {portrait,portraitCover} from './presentation.js?v=20270101-deck-ball';
 import {validateFormat} from '../arena-formats.js?v=20270101-crd';
-import {parseDeck} from '../game.js?v=20270101-playmats';
-import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata, deckPlaymat} from './store.js?v=20270101-playmats';
-import {PLAYMATS} from '../arena-playmats.js';
+import {parseDeck} from '../game.js?v=20270102-accessories';
+import {createDeck, readDecks, snapshot, count, exportDeck, addCard, selectBacker, removePersonality, removalTarget, deckSize, deckLimit, refreshPersonalityMetadata} from './store.js?v=20270102-accessories';
+import {setupAccessories} from './accessories.js';
 import {backerOptions, moveToBacker} from './backer-options.js?v=20261231-folders';
 const catalogById = new Map(catalog.map(card => [card.id, card]));
 const $ = id => document.getElementById(id);
@@ -30,7 +30,7 @@ const {data,userId:syncUser}=result;
 let shares=result.shares||{},topics=result.topics||{};
 let syncVersion=result.version,syncBusy=false,syncDirty=false,syncBlocked=false,syncTimer;
 let visible=48,previewCard,messageTimer,destinationType='',browserReady=false;
-function lockBuilder(){syncBlocked=true;syncDirty=false;clearTimeout(syncTimer);for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();showLogin();}
+function lockBuilder(){accessories.close();syncBlocked=true;syncDirty=false;clearTimeout(syncTimer);for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();showLogin();}
 window.addEventListener('dragon:auth-signed-out',lockBuilder);
 for(const saved of data.decks){
  refreshPersonalityMetadata(saved);
@@ -107,7 +107,7 @@ function library(focusDeckId){
 }
 function closeMenus(){for(const id of ['share-menu','tools-menu'])$(id).open=false;}
 function showView(view,updateURL=true){
- if($('playmat-dialog').open)$('playmat-dialog').close();
+ accessories.close();
  if(view==='builder'&&!data.decks.some(d=>d.id===deck.id)){
   showView('library',false);
   history.replaceState(null,'',folders.url);
@@ -116,6 +116,7 @@ function showView(view,updateURL=true){
  }
  closeMenus();
  $('deck-gallery').hidden=view!=='library';$('builder-view').hidden=view!=='builder';
+ $('builder-back').hidden=view!=='builder';
  for(const name of ['public','library','builder'])$(name+'-tab').setAttribute('aria-current',name===view?'page':'false');
  document.title=(view==='library'?'My Decks':deck.name||'Untitled deck')+' | Dragon Ball OCG';
  if(updateURL){const url=view==='library'?folders.url:'/decks/?view=builder&deck='+encodeURIComponent(deck.id);history.pushState(null,'',url);window.scrollTo(0,0);}
@@ -248,6 +249,7 @@ function chooseDestination(destination, reveal=false){
  visible=48;browse();
  if(previewCard)updatePreviewEligibility();
  if(reveal){
+  accessories.close();
   $('cards-tab').click();
   if(type)searchPanel.showFilters(true);
   $(type?'type':'query').focus({preventScroll:true});
@@ -400,27 +402,9 @@ function renderBacker(){
  }
  $('gt-backer-note').textContent=deck.backer?'This Backer uses no Life or Sensei Deck slot. Extra copies count normally.':options.length?'Choose one Backer for all GT Hi-Tech levels. It uses no Life or Sensei Deck slot.':'No Backers match this Main Personality and Tokui-Waza.';
 }
-function renderPlaymat(){
- const mat=deckPlaymat(deck);
- $('playmat-preview').src=mat.src;
- $('playmat-name').textContent=mat.name;
- $('choose-playmat').setAttribute('aria-label','Change Arena playmat, '+mat.name);
-}
-function openPlaymats(){
- closeMenus();
- const selected=deckPlaymat(deck);
- $('playmat-options').replaceChildren(...PLAYMATS.map(mat=>{
-  const choice=node('label'),radio=node('input'),image=node('img');
-  radio.type='radio';radio.name='playmat';radio.value=mat.id;radio.checked=mat.id===selected.id;
-  image.src=mat.src;image.alt='';
-  choice.append(radio,image,node('span',mat.name));
-  return choice;
- }));
- $('playmat-dialog').showModal();
- $('playmat-options').querySelector(':checked').focus();
-}
+const accessories=setupAccessories({getDeck:()=>deck, userId:syncUser, save, closeMenus});
 function renderDeck(){
- renderPlaymat();
+ accessories.render();
  $('builder-format').textContent=deckFormatLabel(deck);
  const {choices,selected}=deckAvatars(deck);
  const action=choices.length===1?'View avatar':'Change avatar';
@@ -536,7 +520,7 @@ for(const view of ['cards','deck'])$(view+'-tab').onclick=()=>{
  for(const v of ['cards','deck'])$(v+'-tab').setAttribute('aria-pressed',String(v===view));
  if(window.matchMedia?.('(max-width: 1100px)').matches)window.scrollTo(0,0);
 };
-$('library-tab').onclick=e=>{
+$('builder-back').onclick=$('library-tab').onclick=e=>{
  e.preventDefault();
  // Leave through the same workspace so a pending autosave keeps its draft.
  if(syncDirty&&!syncBusy&&!syncBlocked){clearTimeout(syncTimer);void syncDecks();}
@@ -551,16 +535,6 @@ if(new URLSearchParams(location.search).get('import')==='1'){
 }
 $('save-deck').onclick=()=>{save(false);clearTimeout(syncTimer);syncDecks();};
 $('choose-cover').onclick=openCover;
-$('choose-playmat').onclick=openPlaymats;
-$('cancel-playmat').onclick=()=>$('playmat-dialog').close();
-$('playmat-form').onsubmit=()=>{
- const selected=$('playmat-form').elements.playmat.value;
- if(selected===deckPlaymat(deck).id)return;
- if(selected==='classic')delete deck.playmat;
- else deck.playmat=selected;
- renderPlaymat();
- save();
-};
 $('close-cover').onclick=()=>$('cover-dialog').close();
 $('close-tile-actions').onclick=()=>$('tile-actions-dialog').close();
 for(const action of ['edit','cover','move','share','qr','duplicate','delete'])$('tile-'+action).onclick=()=>{

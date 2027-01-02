@@ -90,6 +90,7 @@ async function builder(deck=store.createDeck(),browserDecks=[]){
   Option:class{constructor(text,value){this.text=text;this.value=value;}},
   account:{userId:'test-user',version:1,data},assertBuilderFormat,builderCards,builderFormatError,isDeckFormat,
   readDecks:()=>({decks:browserDecks}),setupLibrary(){return {id:null,url:'/decks/?view=library',list:()=>data.decks}},
+  setupAccessories(){return {render(){},close(){}}},
   setTimeout(){},clearTimeout(){},parseDeck:()=>({warnings:[]}),validateFormat(){},setupDeckImages(){},setupDeckTools(){}});
  await vm.runInContext(`(async()=>{${source} await initialize(account,()=>{});})()`,context);
  assert.equal(elements['deck-workspace'].hidden,false);

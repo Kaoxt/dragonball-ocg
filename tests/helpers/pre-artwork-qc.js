@@ -10,6 +10,7 @@ import {revisionReader} from './read-card-revision.js';
 import history from '../../tools/card-corrections/artwork-qc/integration-files.json' with {type:'json'};
 // The sparse audit includes tests, but loads only card snapshots from tools.
 import originalTemplate from './original-template-revisions.json' with {type:'json'};
+import accessoryRevisions from './arena-accessory-revisions.json' with {type:'json'};
 import playmatRevisions from './arena-playmat-revisions.json' with {type:'json'};
 import crdFormats from './crd-format-revisions.json' with {type:'json'};
 import expandedDecks from './expanded-deck-revisions.json' with {type:'json'};
@@ -40,7 +41,8 @@ function undoTextEdit(current,name,revision) {
 }
 
 // Verify the current hash before exposing the original pre-QC snapshot.
-const beforePlaymats = revisionReader(playmatRevisions, beforeTextEdits);
+const beforeAccessories = revisionReader(accessoryRevisions, beforeTextEdits);
+const beforePlaymats = revisionReader(playmatRevisions, beforeAccessories);
 const beforeFormatRules = revisionReader(crdFormats, beforePlaymats);
 export const beforeArtworkQC = revisionReader(history, revisionReader(avatars, revisionReader(formats, revisionReader(originalTemplate, revisionReader(expandedDecks, beforeFormatRules)))));
 export function preQCCatalog() {

@@ -1,4 +1,4 @@
-import {arenaCardBack} from '../public/arena-card-back.js';
+import {setArenaBackImage} from '../public/arena-card-back.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +7,7 @@ import {newGame,addPlayer,act,view} from '../public/game.js';
 import {practiceDeck} from '../public/practice-deck.js';
 
 const source = readFileSync(new URL('../public/arena-shuffle-motion.js',import.meta.url), 'utf8')
-  .replace("import {arenaCardBack} from './arena-card-back.js';", '').replaceAll('export function','function');
+  .replace("import {setArenaBackImage} from './arena-card-back.js?v=20270102-accessories';", '').replaceAll('export function','function');
 function table({setup=false}={}) {
   const g = newGame(); addPlayer(g,'a','Alice'); addPlayer(g,'b','Bob');
   for (const seat of [0,1]) {
@@ -25,11 +25,11 @@ function harness({reduced=false}={}) {
   const timers=new Map(), events={}, cards=[], animations=[];
   const pile=()=>({cards:[],classList:{values:new Set(),add(c){this.values.add(c);},remove(c){this.values.delete(c);}},append(card){this.cards.push(card);}});
   const piles=[pile(),pile()];
-  const document={documentElement:{dataset:{}},hidden:false,addEventListener:(name,fn)=>{events[name]=fn;},
+  const document={documentElement:{dataset:{cardView:"v3"}},hidden:false,addEventListener:(name,fn)=>{events[name]=fn;},
     querySelector:selector=>piles[Number(selector.match(/data-owner="([01])"/)[1])],
-    createElement(tag){assert.equal(tag,'img');const card={attrs:{},setAttribute(k,v){this.attrs[k]=v;},remove(){this.removed=true;},
+    createElement(tag){assert.equal(tag,'img');const card={ownerDocument:document,attrs:{},dataset:{},setAttribute(k,v){this.attrs[k]=v;},remove(){this.removed=true;},
       animate(frames,options){const animation={frames,options,cancel(){this.cancelled=true;}};animations.push(animation);return animation;}};cards.push(card);return card;}};
-  const context=vm.createContext({document,arenaCardBack:()=>arenaCardBack(document.documentElement.dataset.cardView),performance:{now:()=>now},matchMedia:()=>({matches:reduced}),
+  const context=vm.createContext({document,setArenaBackImage,performance:{now:()=>now},matchMedia:()=>({matches:reduced}),
     setTimeout(fn,delay){const id=++nextTimer;timers.set(id,{fn,at:now+delay});return id;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(source,context);
   function advance(ms){now+=ms;for(const [id,timer] of [...timers])if(timer.at<=now){timers.delete(id);timer.fn();}}
@@ -85,6 +85,20 @@ test('each player sees their own card view even when the opponent shuffles',()=>
   clients.forEach((h,i)=>h.render(g,i));
   assert.deepEqual(clients[0].visible().map(card=>card.src),Array(3).fill('/assets/dragon-ball-online-card-back.webp?v=burnt-red-1'));
   assert.deepEqual(clients[1].visible().map(card=>card.src),Array(3).fill('/assets/score-dbz-shenron-r02.webp'));
+});
+
+test('a deck accessory overrides both viewers’ templates, including during a shuffle rerender',()=>{
+  const g=table(),clients=[harness(),harness()];
+  g.players[1].cardBack='score-gt';
+  clients[1].document.documentElement.dataset.cardView='classic';
+  clients.forEach((h,i)=>h.render(g,i));
+  act(g,1,{type:'shuffle'});
+  for(const [i,h] of clients.entries()){
+    h.render(g,i);
+    h.advance(200);h.replaceBoard();h.render(g,i);
+    assert.deepEqual(h.visible().map(card=>card.src),Array(3).fill('/arena/accessories/back-score-gt.webp'));
+    assert.ok(h.visible().every(card=>card.dataset.arenaBack==='score-gt'));
+  }
 });
 
 test('playing, drawing and moving cards never starts a shuffle animation',()=>{

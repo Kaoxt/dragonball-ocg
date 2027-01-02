@@ -1,5 +1,5 @@
 import {removedPileLabel} from './arena-pile-label.js';
-import {arenaCardBack} from './arena-card-back.js';
+import {setArenaBackImage} from './arena-card-back.js?v=20270102-accessories';
 import {isLandscapeCard} from './cards/card-view.js';
 import {damageLabel} from './attack-damage.js?v=20261231-gohan-crd';
 
@@ -93,10 +93,15 @@ function pileFlight(layer, move, card, imageFor, delay, count) {
   const front = document.createElement('img'), reverse = document.createElement('img'), label = document.createElement('span');
   node.className = 'arena-pile-flight'; node.dataset.to = move.to; node.style.width = width + 'px';
   front.alt = reverse.alt = ''; front.referrerPolicy = 'no-referrer';
-  front.onerror = () => { front.onerror = null; front.src = arenaCardBack(); };
-  front.src = card.faceDown ? arenaCardBack() : imageFor(card) || arenaCardBack();
-  if (isLandscapeCard(front.src)) front.classList.add('arena-landscape-thumb');
-  reverse.src = arenaCardBack(); reverse.className = 'pile-flight-back';
+  const destinationBack = current.players[move.owner].cardBack;
+  const face = !card.faceDown && imageFor(card);
+  if (face) {
+    front.onerror = () => { front.onerror = null; setArenaBackImage(front, destinationBack); };
+    front.src = face;
+    if (isLandscapeCard(face)) front.classList.add('arena-landscape-thumb');
+  } else setArenaBackImage(front, destinationBack);
+  setArenaBackImage(reverse, current.players[move.fromOwner ?? move.owner].cardBack);
+  reverse.className = 'pile-flight-back';
   const hiddenOrigin = ['deck','senseiDeck'].includes(move.from) || (move.from === 'hand' && (move.fromOwner ?? move.owner) !== viewer);
   turn.className = 'pile-flight-turn'; turn.append(front, reverse);
   label.textContent = names[move.to] + (count > 1 ? ' ×' + count : '');

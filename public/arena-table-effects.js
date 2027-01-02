@@ -1,7 +1,7 @@
-import {arenaCardBack} from './arena-card-back.js';
+import {setArenaBackImage} from './arena-card-back.js?v=20270102-accessories';
 import {isLandscapeCard} from './cards/card-view.js';
 import {cardData, cardRules} from './card-rules.js?v=20261231-expanded-rules';
-import { animateMasteryEffect, syncMasteryEffect, resetMasteryEffects } from './arena-mastery-effects.js?v=20261229-score-back';
+import { animateMasteryEffect, syncMasteryEffect, resetMasteryEffects } from './arena-mastery-effects.js?v=20270102-accessories';
 
 // Present only confirmed actions. A fresh connection or a practice seat change
 // starts at the current version and never replays a previous private draw.
@@ -227,7 +227,7 @@ function flyCard(state, job) {
   const ghost = document.createElement('div'), turn = document.createElement('div');
   ghost.className = 'arena-draw-card'; turn.className = 'arena-draw-turn';
   const reverse = document.createElement('img');
-  reverse.className = 'arena-draw-back'; reverse.alt = ''; reverse.src = arenaCardBack();
+  reverse.className = 'arena-draw-back'; reverse.alt = ''; setArenaBackImage(reverse, state.cardBack);
   turn.append(reverse); ghost.append(turn);
   job.ghost = ghost;
   byId('arena-draw-layer').append(ghost);
@@ -407,7 +407,7 @@ function captureEvent(game, seat, sound, cardImage, revealed, fresh) {
   if (!player) return;
   const actor = mine ? 'You' : player.name;
   if (event.type !== 'draw') {
-    return {present: () => presentEffect(event, owner, player, actor, sound, cardImage, revealed)};
+    return {present: () => presentEffect(event, owner, game.players, actor, sound, cardImage, revealed)};
   }
   if (![1, 2, 3].includes(event.count)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
@@ -416,7 +416,7 @@ function captureEvent(game, seat, sound, cardImage, revealed, fresh) {
   }))
     : Array.from({length:event.count}, () => ({}));
   if (!jobs.length) return;
-  const state = {owner, mine, jobs, reduced, sound, ready:false};
+  const state = {owner, mine, cardBack:player.cardBack, jobs, reduced, sound, ready:false};
   draws.add(state);
   syncHand();
   return {
@@ -435,7 +435,8 @@ function captureEvent(game, seat, sound, cardImage, revealed, fresh) {
   };
 }
 
-function presentEffect(event, owner, player, actor, sound, cardImage, revealed) {
+function presentEffect(event, owner, players, actor, sound, cardImage, revealed) {
+  const player = players[owner];
   if (event.type === 'powerUp') {
     const allies = event.allies || [];
     showNotice(event, player.name, 'Power Up', [`MP +${event.gain} stages`, ...allies.map(ally =>
@@ -457,7 +458,7 @@ function presentEffect(event, owner, player, actor, sound, cardImage, revealed) 
   if (event.type === 'mastery') {
     const source=event.sourceType==='sensei'?player.sensei:player.mastery;
     const presented = event.triggered || revealed?.has(event.sourceUid);
-    animateMasteryEffect(event, player, cardImage);
+    animateMasteryEffect(event, players, cardImage);
     const card = document.querySelector(`[data-card="${CSS.escape(owner + ':' + (event.sourceType||'mastery') + ':' + (event.sourceUid||source?.uid))}"]`);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       card?.animate?.([{filter:'brightness(1)'},{filter:'brightness(1.45)',offset:.4},{filter:'brightness(1)'}],

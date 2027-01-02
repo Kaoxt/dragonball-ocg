@@ -1,0 +1,9 @@
+[
+  {
+    "path": "public/decks/store.js",
+    "before_file": "tools/site-revisions/arena-accessories-20270101/before/public/decks/store.js",
+    "before_encoding": "raw",
+    "before_sha256": "f3eae4beda6bdd29f1f52e0f28fea4d5aaba0a418f7fbb5b0423334baa76e0ff",
+    "after_sha256": "fa741e4f009d98bc88d02f9f2e5f677917c6ce46938d1e1009c1071d8d15bd57"
+  }
+]

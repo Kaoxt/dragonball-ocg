@@ -12,6 +12,7 @@ import './card-replacements.test.mjs';
 import { replacementPath, replacementAssets } from '../tools/deployment/card-replacements.mjs';
 import { beforeArtworkQC } from './helpers/pre-artwork-qc.js';
 import originalTemplateRevisions from './helpers/original-template-revisions.json' with {type:'json'};
+import accessoryRevisions from './helpers/arena-accessory-revisions.json' with {type:'json'};
 import playmatRevisions from './helpers/arena-playmat-revisions.json' with {type:'json'};
 import crdFormats from './helpers/crd-format-revisions.json' with {type:'json'};
 import {revisionReader} from './helpers/read-card-revision.js';
@@ -21,7 +22,12 @@ import { checkPackageSize } from '../tools/deployment/package-size.mjs';
 import { auditFingerprint, compareInputs, isSiteFile, nodeTests, readArtworkTests, recoverProductionAudit, releasePlan, saveAudit, siteTests, sourceRecords, validateAudit, withVerifiedImages } from '../tools/deployment/site-release.mjs';
 
 test('the compact source can reproduce historical production guidelines, deck and avatar inputs before downloading artwork', () => {
-  const beforePlaymats=revisionReader(playmatRevisions);
+  const beforeAccessories=revisionReader(accessoryRevisions);
+  for (const row of accessoryRevisions) {
+    const prior=beforeAccessories(new URL('../'+row.path,import.meta.url));
+    assert.equal(createHash('sha256').update(prior).digest('hex'),row.before_sha256,row.path);
+  }
+  const beforePlaymats=revisionReader(playmatRevisions,beforeAccessories);
   for (const row of playmatRevisions) {
     const prior=beforePlaymats(new URL('../'+row.path,import.meta.url));
     assert.equal(createHash('sha256').update(prior).digest('hex'),row.before_sha256,row.path);

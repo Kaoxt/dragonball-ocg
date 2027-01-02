@@ -438,20 +438,21 @@ for(const width of [360,390,768,1280])test(`deck gallery and builder persist ava
  await page.screenshot({path:`test-results/decks-builder-${width}.png`,fullPage:true});
  if(width<=1000){
   await expect(page.locator('.site-footer')).toBeHidden();
-  const selectedFill='rgba(0, 0, 0, 0)',selectedInk='rgb(255, 75, 100)';
-  await expect(page.locator('#deck-tab')).toHaveCSS('box-shadow',/inset.*-4px|-4px.*inset/);
-  await expect(page.locator('#deck-tab')).toHaveCSS('background-color',selectedFill);
-  await expect(page.locator('#deck-tab')).toHaveCSS('color',selectedInk);
-  await expect(page.locator('#cards-tab')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  for(const tab of ['#deck-tab','#cards-tab'])await expect(page.locator(tab)).toHaveCSS('width',width/2+'px');
+  const face=tab=>page.locator(tab).evaluate(button=>getComputedStyle(button,'::before').backgroundColor);
+  const active='rgb(85, 91, 100)';
+  expect(await face('#deck-tab')).toBe(active);
+  expect(await face('#cards-tab')).not.toBe(active);
+  for(const tab of ['#deck-tab','#cards-tab']){
+   await expect(page.locator(tab)).toHaveCSS('height','44px');
+   await expect(page.locator(tab)).toHaveCSS('color','rgb(255, 255, 255)');
+   await expect(page.locator(tab)).toHaveCSS('text-transform','uppercase');
+  }
+  expect((await page.locator('#deck-tab').boundingBox()).width).toEqual((await page.locator('#cards-tab').boundingBox()).width);
   await page.locator('#cards-tab').click();
   await expect(page.locator('#browse-panel')).toBeVisible();
   await expect(page.locator('#deck-panel')).toBeHidden();
-  await expect(page.locator('#cards-tab')).toHaveCSS('background-color',selectedFill);
-  await expect(page.locator('#cards-tab')).toHaveCSS('color',selectedInk);
-  await expect(page.locator('#cards-tab')).toHaveCSS('box-shadow',/inset.*-4px|-4px.*inset/);
-  await expect(page.locator('#deck-tab')).toHaveCSS('box-shadow','none');
-  await expect(page.locator('#deck-tab')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  expect(await face('#cards-tab')).toBe(active);
+  expect(await face('#deck-tab')).not.toBe(active);
  }
  await page.locator('#destination').selectOption('mastery');
  await expect(page.locator('#type')).toHaveValue('Mastery');

@@ -1,5 +1,6 @@
 import {characterHTML, styleCharacterPortraits} from './arena-character.js?v=20261228-avatars';
 import {portraitCharacter, portraitUrl} from './arena-portraits.js?v=20261228-avatars';
+import {coinSrc} from './arena-accessories.js';
 export function setupMatchup(imageFor) {
   const dialog = document.createElement('dialog');
   dialog.id = 'arena-matchup';
@@ -89,7 +90,18 @@ export function setupMatchup(imageFor) {
         for (const depth of [-1.5, -.5, .5, 1.5]) {
           const edge = document.createElement('i'); edge.className = 'coin-edge'; edge.style.setProperty('--coin-depth', depth + 'px'); rotor.append(edge);
         }
-        for (const side of ['front', 'back']) { const surface = document.createElement('div'); surface.className = 'coin-face coin-' + side; rotor.append(surface); }
+        // The visible coin belongs to this viewer. The shared server result
+        // still determines the rotation, winning face and opening player.
+        for (const side of ['front', 'back']) {
+          const surface = document.createElement('div');
+          surface.className = 'coin-face coin-' + side;
+          const art = coinSrc(game.players[seat].coin, side === 'front' ? 'heads' : 'tails');
+          if (art) {
+            surface.style.backgroundImage = `url("${art}")`;
+            surface.style.backgroundSize = '100% 100%';
+          }
+          rotor.append(surface);
+        }
         launch.append(rotor);
         const result = document.createElement('p'); result.className = 'coin-result'; result.setAttribute('role', 'status'); result.textContent = 'Flipping…';
         panel.append(title, launch, result); dialog.append(panel);

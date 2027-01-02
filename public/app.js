@@ -1,7 +1,7 @@
 import {removedPileLabel} from './arena-pile-label.js';
 import {tapLifeDeck} from './arena-life-deck-tap.js';
-import {arenaCardBack} from './arena-card-back.js';
-import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20270101-lobby';
+import {arenaCardBack, setArenaBackImage, setArenaBackStyle} from './arena-card-back.js?v=20270102-accessories';
+import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20270102-accessories';
 import {setupLobbyChat} from './arena-lobby-chat.js?v=20270101-lobby';
 import {deckAvatars} from './decks/avatars.js?v=20261228-avatars';
 import {masteryCoverImage} from './decks/gallery.js?v=20261228-avatars';
@@ -10,32 +10,32 @@ import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-charact
 import {setupMatchResults} from './arena-results.js?v=20270101-kamehameha';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
-import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
+import {setupMatchup} from './arena-matchup.js?v=20270102-accessories';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
 import {setupTablePowerChoices} from './arena-powers.js?v=20270101-cell-prepare';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {setupTurnPlaymat} from './arena-playmat-transition.js';
-import {readDecks, exportDeck, deckSize, count as countCards} from './decks/store.js?v=20270101-playmats';
+import {readDecks, exportDeck, deckSize, count as countCards} from './decks/store.js?v=20270102-accessories';
 import {formats, gtRules, validateFormat} from './arena-formats.js?v=20270101-crd';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20270101-crd';
 import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261230-arena-reports';
 import { catalog } from './cards/catalog.js';
-import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
+import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-accessories';
 import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-playmats';
+import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-accessories';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
-import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
-import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
-import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
+import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
+import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20270102-accessories';
+import {setupMatchChat} from './arena-match-chat.js?v=20270102-accessories';
 import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-card-events';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-accessories';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
 import { handCardType } from './arena-hand-types.js?v=20270101-clean-hand';
 const $ = id => document.getElementById(id);
@@ -435,7 +435,7 @@ function zoneHTML(p, owner, zone) {
   if (zone === 'senseiDeck') {
     const top = p.sensei || (!hidden ? data.at(-1) : null), image = top && cardImage(top);
     const inspectSensei = p.sensei && !(owner === seat && needsSenseiChoice(game, seat));
-    const cover = top ? image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top.name)}</span>` : count ? `<img src="${arenaCardBack()}" alt="">` : '<span>Empty</span>';
+    const cover = top ? image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top.name)}</span>` : count ? `<img src="${arenaCardBack(undefined,p.cardBack)}" alt="">` : '<span>Empty</span>';
     return `<div class="zone compact-pile sensei-pile" data-zone="senseiDeck" data-owner="${owner}"><button class="pile-open ${p.sensei && owner === seat && p.availableCards?.includes(`sensei:${p.sensei.uid}`) ? 'is-available' : ''}" ${inspectSensei ? `data-inspect-sensei="${owner}"` : `data-pile="${owner}:senseiDeck"`} aria-haspopup="dialog" aria-label="View ${owner === seat ? 'your' : 'opponent’s'} ${inspectSensei ? 'Sensei' : 'Sensei Deck, ' + count + ' deck cards'}${p.senseiDisabled ? ' · ' + esc(p.senseiDisabled) : ''}"><span class="pile-cover ${(p.sensei && count || count > 1) ? 'stacked' : ''} ${!top && !count ? 'empty-cover' : ''}">${cover}${p.senseiDisabled ? disabledMark : ''}</span></button></div>`;
   }
   const key = `${owner}:${zone}`, isDeck = zone === 'deck', canInspect = !isDeck && !hidden && count > 0;
@@ -446,7 +446,7 @@ function zoneHTML(p, owner, zone) {
     cover = `<span class="card ${count ? 'back life-deck-stack deck-depth-' + depth : 'life-deck-empty'}" aria-hidden="true"></span>`;
   } else {
     const top = !hidden && data.at(-1), concealed = top?.faceDown && owner !== seat;
-    const image = concealed ? arenaCardBack() : top && cardImage(top);
+    const image = concealed ? arenaCardBack(undefined,p.cardBack) : top && cardImage(top);
     cover = `<span class="pile-cover ${count > 1 ? 'stacked' : ''} ${count ? '' : 'empty-cover'}">${image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top?.name || 'Empty')}</span>`}</span>`;
   }
   return `<div class="zone ${isDeck ? '' : 'compact-pile'}" data-zone="${zone}" data-owner="${owner}">
@@ -676,7 +676,7 @@ function mpReadout(p,owner) {
  return `<div class="mp-readout"><div class="power-readout" id="arena-stages-${owner}">${powerIcon}<strong role="img" aria-label="${esc(p.stages)} ${p.stages===1?'stage':'stages'} above 0" title="Stages above 0">${esc(p.stages)}</strong>${!known&&owner===seat&&['setup','playing'].includes(game.status)?'<button data-edit-power aria-label="Set power for an uncharted card">Edit power</button>':''}</div></div>`;
 }
 function badgeStats(p, owner) {
-  return `<span class="badge-stats"><span class="hand-size" id="arena-hand-count-${owner}" aria-label="Hand: ${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}" title="Hand"><img class="hand-count-icon" src="${arenaCardBack()}" alt="" aria-hidden="true"><b>${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}</b></span><span class="anger-readout" id="arena-anger-${owner}" title="Anger: ${p.anger}" aria-label="Anger ${p.anger}"><svg class="anger-aura" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 8 11 4 7 5 17 1 15 4 23 12 27 20 23 23 15 19 17 20 7 16 11Z" fill="#e83e4d"/><path d="m12 10-3 9-2-2 1 7 4 2 4-2 1-7-2 2Z" fill="#ffd1bd"/></svg><strong>${p.anger}</strong></span></span>`;
+  return `<span class="badge-stats"><span class="hand-size" id="arena-hand-count-${owner}" aria-label="Hand: ${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}" title="Hand"><img class="hand-count-icon" src="${arenaCardBack(undefined,p.cardBack)}" alt="" aria-hidden="true"><b>${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}</b></span><span class="anger-readout" id="arena-anger-${owner}" title="Anger: ${p.anger}" aria-label="Anger ${p.anger}"><svg class="anger-aura" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 8 11 4 7 5 17 1 15 4 23 12 27 20 23 23 15 19 17 20 7 16 11Z" fill="#e83e4d"/><path d="m12 10-3 9-2-2 1 7 4 2 4-2 1-7-2 2Z" fill="#ffd1bd"/></svg><strong>${p.anger}</strong></span></span>`;
 }
 // The far edge shows card backs based only on the publicly visible hand count.
 function opponentHandBacks(hand) {
@@ -767,6 +767,10 @@ function render(openingShuffle = null) {
   board.querySelectorAll(':scope > .player-field').forEach(field=>field.remove());
   board.insertAdjacentHTML('afterbegin',fieldHTML(opponent,1-seat,turnOwner));
   board.insertAdjacentHTML('beforeend',fieldHTML(p,seat,turnOwner));
+  setArenaBackStyle(board.firstElementChild, opponent.cardBack);
+  setArenaBackStyle(board.lastElementChild, p.cardBack);
+  // Only an opposing player's face-down cards are concealed in the pile inspector.
+  setArenaBackStyle($('pile-cards'), opponent.cardBack);
   selfPanelSize.disconnect();
   selfPanelSize.observe(board.querySelector('.player-field:not(.opponent) .player-badge'));
   styleCharacterPortraits($('board'));
@@ -922,7 +926,7 @@ function renderInspector() {
   // Follow the card's tilt while keeping the right-hand pointer outside its
   // clipped artwork face. The physical card and foil keep their own clipping.
   if(scouter)image.closest?.('.card-object')?.append(scouter);
-  const source = hidden ? arenaCardBack() : c.image;
+  const source = hidden ? arenaCardBack(undefined,game.players[owner].cardBack) : c.image;
   $('card-zoom-art').hidden = !source;
   $('card-zoom-placeholder').hidden = !!source;
   if (source && image.getAttribute('src') !== source) { image.hidden = false; image.src = source; }
@@ -1435,6 +1439,7 @@ function renderLobbyDeck(deck,savedId) {
   edit.querySelector('span').textContent=savedId ? 'Edit Deck' : 'My Decks';
 
   const summary=$('lobby-deck-summary'),portrait=$('lobby-deck-portrait');
+  setArenaBackImage(document.querySelector('.deck-face [data-arena-back]'), deck?.cardBack);
   summary.replaceChildren();
   portrait.replaceChildren();
   if(!deck)return;

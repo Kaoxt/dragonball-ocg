@@ -5,6 +5,7 @@ import {personalityMetadata, currentPersonalityStack, samePersonalityCharacter, 
 import {deckAdditionError, startsInSenseiDeck} from './eligibility.js?v=20270101-crd';
 import {validPortraitId} from '../arena-portraits.js?v=20261228-avatars';
 import {PLAYMATS, normalizePlaymat} from '../arena-playmats.js';
+import {normalizeCardBack, normalizeCoin} from '../arena-accessories.js';
 import {builderFormatError, isDeckFormat} from './format.js?v=20270101-crd';
 
 export const STORAGE_KEY = 'score-builder-v1';
@@ -38,7 +39,16 @@ export function exportDeck(deck) {
   const personalities = currentPersonalityStack(deck.personalities).filter(Boolean);
   const avatarId = validPortraitId(personalities[0], deck.avatarId);
   const playmat = normalizePlaymat(deck.playmat);
-  return {name:deck.name, ...(isDeckFormat(deck.format) ? {format:deck.format} : {}), tokui:deck.tokui, advancement:deck.advancement ?? 'anger', ...(avatarId ? {avatarId} : {}), ...(playmat !== 'classic' ? {playmat} : {}), ...(deck.backer ? {backer:clean(deck.backer)} : {}), personalities:personalities.map(clean), mastery:deck.mastery ? clean(deck.mastery) : null, sensei:deck.sensei ? clean(deck.sensei) : null, cards:deck.cards.map(clean), senseiDeck:deck.senseiDeck.map(clean)};
+  const cardBack = normalizeCardBack(deck.cardBack);
+  const coin = normalizeCoin(deck.coin);
+  return {
+    name:deck.name, ...(isDeckFormat(deck.format) ? {format:deck.format} : {}), tokui:deck.tokui, advancement:deck.advancement ?? 'anger',
+    ...(avatarId ? {avatarId} : {}), ...(playmat !== 'classic' ? {playmat} : {}),
+    ...(cardBack !== 'default' ? {cardBack} : {}), ...(coin !== 'default' ? {coin} : {}),
+    ...(deck.backer ? {backer:clean(deck.backer)} : {}), personalities:personalities.map(clean),
+    mastery:deck.mastery ? clean(deck.mastery) : null, sensei:deck.sensei ? clean(deck.sensei) : null,
+    cards:deck.cards.map(clean), senseiDeck:deck.senseiDeck.map(clean)
+  };
 }
 export const deckLimit = deck => deck.tokui.toLowerCase() === 'namekian' ? 90 : 85;
 export const deckSize = deck => count(deck.cards) + deck.personalities.filter(Boolean).length + Number(!!deck.mastery) + Number(!!deck.sensei);
