@@ -1,21 +1,15 @@
 /* Forum directory, recent topics and followed topics share a single banner. */
 #forum-directory-hero[hidden], #forum-directory-bar[hidden] { display:none }
 #forum-directory-search {
-  box-sizing:border-box; display:flex; align-items:center; gap:12px;
-  width:min(43%,550px); margin:26px auto 0; height:50px; padding:0 6px 0 18px;
-  color:#d1d2da; background:#24252bec; border:1px solid #ffffff40; border-radius:9px;
+  width:min(44%,550px); margin:24px auto 0;
+  background:#24252bf5; border:1px solid #ffffff40;
 }
-#forum-directory-search:focus-within { border-color:#ff4864; outline:1px solid #ff4864 }
-#forum-directory-search input {
-  min-width:0; flex:1; font:400 16px var(--font-ui); padding:0;
-  color:white; background:transparent; border:none; box-shadow:none; outline:none;
-}
-#forum-directory-search input::placeholder { color:#b9bac4 }
 #forum-directory-search button {
   display:grid; place-items:center; color:white; background:transparent; border:0;
-  width:38px; height:38px; border-radius:6px; padding:0; cursor:pointer;
+  width:44px; border-radius:6px; padding:0; cursor:pointer;
 }
 #forum-directory-search button:hover { background:#ffffff16 }
+#forum-directory-search button:focus-visible { outline:2px solid currentColor; outline-offset:-4px }
 main.forum-layout { width:100%; max-width:none; padding:0 }
 #forum-directory-bar { background:var(--ocg-bar); border-block:1px solid var(--ocg-stroke) }
 .forum-browse-row, #forum-directory-bar:not([hidden]) + .forum-page {
@@ -77,6 +71,9 @@ html[data-theme=light] #forum-list .forum-category-icon { color:var(--ocg-copy) 
 #forum-list .forum-latest { display:grid; grid-template-columns:minmax(0,1fr); gap:3px }
 #forum-list .forum-latest a { font-size:15px; line-height:1.4; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 
+@media (max-width:1050px) {
+  #forum-directory-search { width:min(58%,510px) }
+}
 @media (max-width:1000px) {
   .forum-browse-row, #forum-directory-bar:not([hidden]) + .forum-page { width:92% }
   #forum-list .forum-category { padding:16px; gap:14px; grid-template-columns:44px minmax(0,1fr) 57px minmax(170px,29%) }
@@ -84,7 +81,7 @@ html[data-theme=light] #forum-list .forum-category-icon { color:var(--ocg-copy) 
   #forum-directory-bar nav a { min-height:66px }
 }
 @media (max-width:700px) {
-  #forum-directory-search { width:min(90%,470px); margin-top:18px; height:46px }
+  #forum-directory-search { width:min(92%,510px); margin-top:18px }
   #forum-directory-bar nav a { min-height:58px; font-size:14px }
   #forum-directory-bar:not([hidden]) + .forum-page { padding-top:24px }
   #forum-list.forum-sections { gap:26px }

@@ -109,7 +109,7 @@ export function render(root,data,params,{forumNavigation,searchIcon,pager,retry}
       ${query.get('q')?`<p class="search-description">Showing results for “${esc(query.get('q'))}”</p>`:''}
       <form class="issue-card" role="search" aria-label="Forum Search">
         <div class="search-entry">${searchIcon}<input type="search" name="q" aria-label="Search the forums" maxlength="100"
-          value="${esc(query.get('q'))}" placeholder="Search topics and replies…" enterkeyhint="search">
+          value="${esc(query.get('q'))}" placeholder="Search forums" enterkeyhint="search">
           <button type="submit">${searched?'Search again':'Search'}</button>
         </div>
         <div class="search-actions">
