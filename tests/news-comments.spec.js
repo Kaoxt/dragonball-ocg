@@ -458,6 +458,26 @@ test('a slow direct topic paints once and shares its early read with the rendere
   expect(reads).toBe(1);
 });
 
+test('mobile keeps the fallback text hidden until the forum script loads',async({page})=>{
+  const topic={id:51,title:'Topic',body:'Opening post',member_id:'reader',author:'Reader',
+    created_at:'2026-12-24T12:00:00Z',category_id:1,category_name:'General'};
+  const boot=Promise.withResolvers();
+  await page.setViewportSize({width:390,height:840});
+  await page.route('**/api/auth/session',r=>r.fulfill({json:{user:null}}));
+  await page.route('**/forums/topic/51',r=>serveForumTopic(r,topic));
+  await page.route('**/api/forum?*',r=>r.fulfill({json:{topic,replies:[],categories:[],sections:[]}}));
+  await page.route('**/forum/boot.js*',async r=>{await boot.promise;await r.continue();});
+  try{
+    await page.goto('/forums/topic/51',{waitUntil:'domcontentloaded'});
+    const body=page.locator('[data-topic-intro] .forum-topic-intro-body');
+    await expect(body).toHaveText(topic.body);
+    await expect(body).toBeHidden();
+    await expect(page.locator('[data-forum-loading]')).toBeVisible();
+  }finally{boot.resolve();}
+  await expect(page.locator('#topic-51')).toContainText(topic.body);
+  await expect(page.locator('[data-topic-intro]')).toHaveCount(0);
+});
+
 test('the public opening post is readable without JavaScript',async({browser,baseURL})=>{
   const page=await browser.newPage({baseURL,javaScriptEnabled:false});
   try{

@@ -4,9 +4,10 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 const source=fs.readFileSync(new URL('../public/load-recovery.js',import.meta.url),'utf8');
-function setup(fetch,{assets=[],readyState='loading'}={}){
+function setup(fetch,{assets=[],readyState='loading',domContentLoadedEventStart=0}={}){
  const listeners={},windowListeners={},timers=[];
  const context=vm.createContext({window:{fetch,addEventListener:(name,fn)=>windowListeners[name]=fn},location:{href:'https://example.com/',origin:'https://example.com'},document:{readyState,querySelectorAll:selector=>assets.filter(node=>selector==='img'?node.tagName==='IMG':node.tagName==='LINK'),addEventListener:(name,fn)=>listeners[name]=fn},URL,AbortController,DOMException,Error,setTimeout:(fn,ms)=>{const timer=()=>fn();timer.delay=ms;timers.push(timer);return timer;},clearTimeout:timer=>{const i=timers.indexOf(timer);if(i>=0)timers.splice(i,1);}});
+ context.window.performance={getEntriesByType:type=>type==='navigation'?[{domContentLoadedEventStart}]:[]};
  vm.runInContext(source,context);
  const flush=(delay=2000)=>{const due=timers.filter(fn=>fn.delay<=delay);due.forEach(fn=>{timers.splice(timers.indexOf(fn),1);fn();});};
  return {request:context.window.DragonNetwork.fetch,listeners,windowListeners,timers,flush};
@@ -42,9 +43,18 @@ test('missed stylesheet errors recover before images finish loading',()=>{
  s.listeners.DOMContentLoaded();s.flush();
  assert.match(css.href,/_load_retry=1/);assert.equal(image.src,'https://example.com/card.webp');
 });
+test('an interactive document can still be loading its first stylesheets',()=>{
+ const css={tagName:'LINK',rel:'stylesheet',href:'https://example.com/topic.css',isConnected:true,sheet:null};
+ const s=setup(async()=>({status:200}),{assets:[css],readyState:'interactive'});
+ s.flush();
+ assert.equal(css.href,'https://example.com/topic.css');
+ css.sheet={};
+ s.listeners.DOMContentLoaded();s.flush();
+ assert.equal(css.href,'https://example.com/topic.css');
+});
 test('late recovery script scans immediately, including restored pages',()=>{
  const css={tagName:'LINK',rel:'stylesheet',href:'https://example.com/rules.css',isConnected:true,sheet:null};
- const s=setup(async()=>({status:200}),{assets:[css],readyState:'interactive'});
+ const s=setup(async()=>({status:200}),{assets:[css],readyState:'interactive',domContentLoadedEventStart:100});
  s.flush();assert.match(css.href,/_load_retry=1/);
  s.windowListeners.pageshow();s.flush();assert.match(css.href,/_load_retry=2/);
 });
