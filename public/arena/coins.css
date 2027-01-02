@@ -11,35 +11,23 @@
   width:calc(min(100cqw,100cqh) - 2px);
   height:calc(min(100cqw,100cqh) - 2px);
 }
-[data-coin=one-star] {--rim:#ff8322}
-[data-coin=four-star] {--rim:#ffba25}
-[data-coin=turtle] {--rim:#ff6916}
-[data-coin=shenron] {--rim:#15db86}
-[data-coin=capsule] {--rim:#23b9ff}
-[data-coin=majin] {--rim:#ffce48}
-[data-coin=saiyan] {--rim:#447eff}
-[data-coin=ribbon] {--rim:#ff354e}
-[data-coin=ape] {--rim:#ba6ffa}
-:is(.coin-finish,#accessory-options[data-slot=coin] .accessory-choice>span) {
-  --edge:var(--rim,#ffa427);
-  filter:saturate(1.32) contrast(1.23);
-  &::before, &::after {
-    content:""; position:absolute; inset:0; margin:auto;
-    border-radius:50%; pointer-events:none; z-index:1;
-  }
-  /* Black keyline, raised colored lip and the dark edge underneath. */
-  &::before {
-    background:
-      radial-gradient(closest-side,transparent 80%,#070810 82% 88%,transparent 90% 97%,#090b1599 100%),
-      conic-gradient(from -45deg,color-mix(in srgb,var(--edge),white 58%),var(--edge) 14% 31%,
-        color-mix(in srgb,var(--edge),black 31%) 55%,var(--edge) 78%,color-mix(in srgb,var(--edge),white 58%));
-    mask-image:radial-gradient(closest-side,transparent 80%,#000 82%);
-  }
-  &::after {
-    background:
-      linear-gradient(138deg,transparent 10%,#ffffff39 24%,transparent 38% 62%,#ffffff15 74%,transparent 82%),
-      radial-gradient(closest-side at 47% 43%,transparent 64%,#0002 89%,#0005 100%);
-    box-shadow:0 2px #30303a,0 4px #101116,2px 6px 7px #0008;
-  }
+/* Cover the printed borders on both sides with a polished black rim. */
+:is([data-coin],.coin-face)::before,
+[data-coin]::after {
+  content:""; position:absolute; inset:0; margin:auto;
+  border-radius:50%; pointer-events:none; z-index:1;
 }
-.coin-front.coin-finish::after {box-shadow:inset 0 1px 1px #fff4}
+:is([data-coin],.coin-face)::before {
+  background:
+    radial-gradient(closest-side,#000 87%,transparent 90% 96%,#000 99%),
+    conic-gradient(from -45deg,#363639,#080809 12%,#000 46%,#27272a 53%,#000 62% 90%,#363639);
+  mask-image:radial-gradient(closest-side,transparent 80%,#000 82%);
+}
+[data-coin] {filter:saturate(1.32) contrast(1.23)}
+[data-coin]::after {
+  background:
+    linear-gradient(138deg,transparent 10%,#ffffff39 24%,transparent 38% 62%,#ffffff15 74%,transparent 82%),
+    radial-gradient(closest-side at 47% 43%,transparent 64%,#0002 89%,#0005 100%);
+}
+[data-coin]:not(.coin-face)::after {box-shadow:0 2px #232326,0 4px #000,2px 6px 7px #0008}
+.coin-rotor .coin-edge {background:#050505}
