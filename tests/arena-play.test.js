@@ -241,7 +241,13 @@ test('the defending seat chooses whether to block; no cards, stages or damage ar
  const g=table('saiyan-006-red-lunge-punch'), [alice,bob]=g.players;
  g.phase='Combat';
  const attack=alice.zones.hand[0], block=give(g,1,'frieza-p9-red-blocking-hand'), energy=give(g,1,'cell-001-blue-sliding-dodge');
- bob.zones.deck.unshift({...lookup('saiyan-006-red-lunge-punch'),uid:crypto.randomUUID()});
+ // The attack and the later manual flip both need ordinary damage cards.
+ // Pin the shuffled Dragon Ball behind them to exercise its separate rule.
+ const ballIndex=bob.zones.deck.findIndex(card=>card.id==='trunks-025-namek-dragon-ball-1');
+ assert.notEqual(ballIndex,-1);
+ const [ball]=bob.zones.deck.splice(ballIndex,1);
+ bob.zones.deck.unshift({...lookup('saiyan-006-red-lunge-punch'),uid:crypto.randomUUID()},
+  {...lookup('saiyan-007-red-reverse-punch'),uid:crypto.randomUUID()},ball);
  const before=structuredClone(bob);
  act(g,0,{type:'play',uid:attack.uid});
  const pending=view(g,0).pendingAttack;
@@ -269,6 +275,10 @@ test('the defending seat chooses whether to block; no cards, stages or damage ar
  assert.equal(view(g,0).pendingAttack,null);assert.equal(view(g,0).lastDamage.life,1);
  assert.equal(g.players[1].zones.deck.length,before.zones.deck.length-1,'Master Roshi adds one life card');
  act(g,1,{type:'damage'});assert.equal(g.players[1].zones.deck.length,before.zones.deck.length-2);
+ assert.equal(g.players[1].zones.discard.at(-1).id,'saiyan-007-red-reverse-punch');
+ act(g,1,{type:'damage'});
+ assert.equal(g.players[1].zones.deck.length,before.zones.deck.length-2,'A revealed Dragon Ball does not count as damage');
+ assert.equal(g.players[1].zones.deck.at(-1).id,ball.id);
 });
 
 test('a defender with no blocks gets the same prompt and can save, resume or undo a response', () => {
