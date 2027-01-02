@@ -82,7 +82,8 @@ test('Cell Black private choices survive reconnect without leaking the opposing 
   const wait=host.locator('.mat-controls > #power-response');
   await expect(wait).toBeVisible();
   await expect(wait).toHaveCSS('pointer-events','none');
-  expect(await wait.evaluate(el=>getComputedStyle(el).backgroundColor)).toMatch(/^rgba?\([0-9], [0-9], 10/);
+  await expect(wait).toHaveCSS('background-color','rgb(33, 34, 40)');
+  await expect(wait).toHaveCSS('background-image','none');
   await expect(guest.locator('.mat-controls > #power-response')).toHaveCount(0);
   await guest.reload();await expect(guest.locator('#power-response input[type=radio]')).toHaveCount(2);
   await selectVisibleCard(guest,'Red Blocking Hand');
@@ -101,7 +102,8 @@ test('East Kai stages, animation, usage limit and Undo reach both clients',async
   await expect(preview).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(preview.getByRole('button',{name:'View Sensei Deck',exact:true})).toBeVisible();
   const activate = preview.getByRole('button',{name:'Use Sensei Power',exact:true});
-  expect(await activate.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain('radial-gradient');
+  await expect(activate).toHaveCSS('background-image','linear-gradient(108deg, rgb(230, 19, 56), rgb(189, 9, 45))');
+  await expect(activate).toHaveCSS('color','rgb(255, 255, 255)');
   await activate.click();
   for(const page of run.pages)await expect(page.locator('.arena-power-counter')).toContainText('+10 Stages');expect(run.game.players[1].stages).toBe(10);
   await guest.locator('[data-inspect-sensei="1"]').click();await expect(guest.getByRole('button',{name:'Use Sensei Power',exact:true})).toHaveCount(0);

@@ -49,8 +49,10 @@ async function start(page,testInfo) {
 for(const width of [320,390,1440])test(`character HUD, card proportions and neutral hand at ${width}px`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await start(page,width===390?testInfo:null);
  const mat=page.locator('.shared-playmat');
- const background=width<900?'charcoal-brush-portrait.webp':'charcoal-brush-landscape.webp';
- expect(await page.locator('body').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain(background);
+ // The page stays flat at every breakpoint. The mat and portrait art are independent.
+ await expect(page.locator('body')).toHaveCSS('background-color','rgb(21, 22, 26)');
+ await expect(page.locator('body')).toHaveCSS('background-image','none');
+ expect(await page.locator('body').evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toBe('none');
  expect(await page.locator('body').evaluate(el=>getComputedStyle(el,'::after').content)).toBe('none');
  for(const side of await page.locator('.player-field').all()){
   const card=side.locator('.starting-slot[data-zone=mp]>.card'),readout=side.locator('.mp-readout');

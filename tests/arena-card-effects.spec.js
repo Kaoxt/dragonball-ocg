@@ -433,7 +433,8 @@ for (const owner of [0,1]) test('combat entry names seat ' + owner + ' before ei
   const art=defender.locator('#combat-response-art'),block=defender.locator('#choose-defense'),hit=defender.locator('#take-hit');
   await expect(art).toBeVisible();
   await expect(art).toHaveAttribute('src',/red-energy-disk/);
-  await expect(block).toHaveCSS('background-color','rgb(243, 102, 43)');
+  await expect(block).toBeVisible();
+  await expect(block).toHaveCSS('background-image','linear-gradient(108deg, rgb(230, 19, 56), rgb(189, 9, 45))');
   await expect(block).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(hit).toHaveCSS('background-color','rgb(213, 214, 216)');
   await expect(hit).toHaveCSS('color','rgb(21, 21, 24)');
