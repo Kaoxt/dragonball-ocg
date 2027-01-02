@@ -441,7 +441,7 @@ html:root[data-site-variant=v3] body .ocg-hero {
   html:root[data-site-variant=v3] body.arena-table-page {
     & :is(#deck-dialog,#pile-dialog,#sensei-setup,#arena-turn-confirm,#concede-dialog,
           #arena-report-dialog,#match-deck-image,#attack-table-drawer,#hand-attack-picker,#defense-picker,
-          #combat-response,#power-response,.arena-power-response,#card-zoom #inspect) {
+          #combat-response .combat-response-choice,#power-response,.arena-power-response,#card-zoom #inspect) {
       --ocg-panel:#212228;--ocg-stroke:#393b43;--ocg-copy:#fff;--ocg-dim:#c4c6cf;
       --ocg-field:#34363f;--ocg-inset:#15161a;--ocg-accent:#ff4a5e;
       --panel-stripes:none;--striped-panel:var(--ocg-panel);
@@ -486,7 +486,11 @@ html:root[data-site-variant=v3] body .ocg-hero {
       color:white;background:var(--ocg-field);
       &:is(.primary,#confirm-concede,#arena-report-send,[data-confirm-turn],[data-confirm-sensei],
             #choose-defense,.arena-play-card,.arena-choice-actions button) {background:linear-gradient(108deg,#e61338,#bd092d)}
-      &:enabled:hover {filter:brightness(1.18)}
+      &:enabled:hover {filter:none;background-color:#444753}
+      &:is(.primary,#confirm-concede,#arena-report-send,[data-confirm-turn],[data-confirm-sensei],
+            #choose-defense,.arena-play-card,.arena-choice-actions button):enabled:hover {
+        background:linear-gradient(108deg,#cc0e30,#a20727);
+      }
       &:focus-visible {outline:2px solid white;outline-offset:-5px}
       &:disabled {background:#34363f;color:#aeb0ba;opacity:.8}
     }
