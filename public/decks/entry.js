@@ -40,8 +40,11 @@ async function openWorkspace(){
 }
 
 if(view==='library'||view==='builder'||(!view&&accountAction)){
+  const heading=document.getElementById('deck-heading');
+  heading.firstChild.textContent='My ';
+  heading.nextElementSibling.textContent='Organize your decks, import a QR code or start a new deck.';
   await openWorkspace();
 }else{
-  const {showDirectory}=await import('./directory.js?v=20270101-deck-ball');
+  const {showDirectory}=await import('./directory.js?v=20270102-gallery-r03');
   showDirectory(params);
 }

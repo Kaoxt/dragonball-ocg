@@ -50,10 +50,9 @@ export async function topicPage(request, assets, lookup) {
   if (news) {
     html = html.replace('<div id="news-home">',()=>intro+'<div id="news-home" hidden>');
   } else {
-    // Start with the final layout. Narrow topics hide the banner and only
-    // clients without a working forum script need the public fallback.
+    // The directory banner starts hidden. Render the public fallback in the
+    // final topic layout without waiting for the forum scripts.
     html = html.replace('class="secondary-page forum-layout"','class="secondary-page forum-layout forum-topic-page"')
-      .replace('<img src="/assets/news/forum-banners/','<img loading="lazy" src="/assets/news/forum-banners/')
       .replace(/<div data-forum-loading\b[^>]*><\/div>/,loader=>loader+intro);
   }
   const headers = new Headers(shell.headers);

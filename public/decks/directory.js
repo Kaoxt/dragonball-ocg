@@ -22,8 +22,9 @@ function tile(deck){
   const info=byline(deck);
   open.title=[deck.title,info.textContent,cover.title].filter(Boolean).join('\n');
   const count=deck.card_count+(deck.card_count===1?' card':' cards');
-  const meta=element('span','directory-meta',[count,deck.format].filter(Boolean).join(' · '));
-  item.append(cover,open,meta,info);
+  const meta=element('span','directory-meta',count);
+  if(deck.format)meta.append(element('span','directory-format',deck.format));
+  item.append(cover,open,info,meta);
   if(deck.topic_id){
     const thread=comments(deck);
     thread.classList.toggle('has-replies',deck.comments>0);
@@ -44,10 +45,6 @@ export function showDirectory(params){
   create.innerHTML=icon('M12 5v14M5 12h14')+'New deck';
   workspace.querySelector('.builder-heading').append(create);
   root.innerHTML=`<div class="directory-toolbar">
-    <div class="directory-search search-entry">${icon('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5')}
-      <input type="search" maxlength="100" aria-label="Search decks or players" placeholder="Search decks or players" aria-keyshortcuts="/" autocomplete="off">
-      <kbd aria-hidden="true">/</kbd>
-    </div>
     <select id="directory-sort" aria-label="Sort public decks"><option value="">Newest first</option><option value="comments">Most replies</option><option value="name">Name</option></select>
     <button id="directory-order" class="directory-action" type="button" aria-label="Reverse sort order" title="Reverse sort order">${icon('M6 3v18m-4-4 4 4 4-4M13 5h9m-9 5h6m-6 5h3')}</button>
     <button id="directory-toggle" class="directory-action" type="button" aria-controls="directory-filters" aria-expanded="false">
@@ -61,14 +58,14 @@ export function showDirectory(params){
       <select aria-label="Filter by format"><option value="">All formats</option></select>
       <button class="directory-action" type="button">Reset filters</button>
     </div>
-  </div>
   <div class="directory-views" role="group" aria-label="Public deck display">
     <button class="directory-action" type="button" data-view="list" aria-label="List view" title="List view">${icon('M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01')}</button>
     <button class="directory-action" type="button" data-view="grid" aria-label="Grid view" title="Grid view">${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}</button>
-  </div>
+  </div></div>
   <div class="pd-status" role="status"></div><div class="pd-results"></div><nav class="pd-pages" aria-label="Public deck pages"></nav>`;
-  const [search,sort,style,format]=root.querySelectorAll('input,select');
-  root.querySelector('.directory-search').onclick=()=>search.focus();
+  const search=document.querySelector('.directory-search input');
+  const [sort,style,format]=root.querySelectorAll('select');
+  search.parentElement.onclick=()=>search.focus();
   const direction=root.querySelector('#directory-order'),toggle=root.querySelector('#directory-toggle');
   const filters=root.querySelector('#directory-filters'),badge=toggle.querySelector('span');
   for(const [key,label] of Object.entries(deckFormatLabels))format.add(new Option(label,key));
@@ -115,11 +112,11 @@ export function showDirectory(params){
   }
   function updateURL(query){
     const url=new URLSearchParams(query);
-    if(results.dataset.layout==='grid')url.set('layout','grid');
+    if(results.dataset.layout==='list')url.set('layout','list');
     else url.delete('layout');
     history.replaceState(null,'','/decks/?'+url);
   }
-  setLayout(params.get('layout')==='grid'?'grid':'list');
+  setLayout(params.get('layout')==='list'?'list':'grid');
   for(const button of views)button.onclick=()=>{
     if(button.dataset.view===results.dataset.layout)return;
     setLayout(button.dataset.view);

@@ -168,6 +168,8 @@ function openCard(c){
 }
 function showDirectory(directory){
  $('set-directory').hidden=!directory;
+ $('sets-tab').setAttribute('aria-current',directory?'page':'false');
+ $('gallery-tab').setAttribute('aria-current',directory?'false':'page');
  $('card-browser').hidden=directory;
  $('cards-breadcrumbs').hidden=directory;
  $('breadcrumb-current').textContent=activeSet||'All cards';

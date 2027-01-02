@@ -116,7 +116,14 @@ export function setupBattleLog(catalog = [], cardImage = card => card.image) {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', `${open ? 'Close' : 'Open'} Arena Menu`);
     content.hidden = !open;
-    if (open) log.scrollTop = log.scrollHeight;
+    if (open) {
+      log.scrollTop = log.scrollHeight;
+      // On a short screen the menu opens above its trigger, sometimes above
+      // the viewport. Reveal the panel without moving an already visible one.
+      if (compact.matches && content.getBoundingClientRect().top < 0) {
+        content.scrollIntoView({block:'nearest', behavior:'instant'});
+      }
+    }
     if (restoreFocus) toggle.focus({preventScroll: true});
   }
 
