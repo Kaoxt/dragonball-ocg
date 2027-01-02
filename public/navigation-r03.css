@@ -114,7 +114,7 @@
       content:"";position:absolute;inset:auto 3% 8%;height:3px;
       background:#ea1b41;transform:scaleX(0) skewX(-18deg);transition:transform .18s
     }
-    & #site-navigation>a:has(.nav-wordmark):is(:hover,:focus-visible)::after {transform:scaleX(1) skewX(-18deg)}
+    & #site-navigation>a:has(.nav-wordmark):is([aria-current=page],:hover,:focus-visible)::after {transform:scaleX(1) skewX(-18deg)}
     & #site-navigation #ocg-theme {margin-left:auto;margin-right:calc(14px - clamp(10px,2.1vw,34px))}
     & #site-navigation #account-nav-actions {margin-left:0;padding-left:0}
     & #site-navigation #account-nav-actions #account-nav.account-nav-link {min-height:44px;padding-inline:26px;font-size:16px}

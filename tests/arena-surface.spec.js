@@ -14,7 +14,7 @@ test.beforeEach(async({page})=>{
   await page.route('**/api/auth/session',r=>r.fulfill({json:{user:{displayName:'Kaoxt',avatarUrl:''}}}));
 });
 
-for(const width of [390,1440])test(`navigation uses chevrons on compact screens and interactive underlines on wide screens at ${width}px`,async({page})=>{
+for(const width of [390,1440])test(`navigation uses compact chevrons and keeps the active desktop page underlined at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.goto('/arena/');
   const nav=page.locator('#site-navigation'),toggle=page.locator('#nav-toggle');
@@ -37,16 +37,18 @@ for(const width of [390,1440])test(`navigation uses chevrons on compact screens 
   };
   await showLinks();
   await expect(nav.locator('a[aria-current=page]')).toHaveAttribute('aria-label','Arena');
+  await expect.poll(underlines).toEqual(width===390?[]:['Arena']);
   const cards=nav.getByRole('link',{name:'Cards',exact:true});
   await cards.hover();
-  await expect.poll(underlines).toEqual(width===390?[]:['Cards']);
+  await expect.poll(underlines).toEqual(width===390?[]:['Arena','Cards']);
   await cards.press('Enter');
   await page.waitForURL('**/cards/',{waitUntil:'load'});
   await showLinks();
   await expect(nav.locator('a[aria-current=page]')).toHaveAttribute('aria-label','Cards');
   await page.mouse.move(1,1);
+  await expect.poll(underlines).toEqual(width===390?[]:['Cards']);
   await nav.getByRole('link',{name:'Circuit',exact:true}).focus();
-  await expect.poll(underlines).toEqual(width===390?[]:['Circuit']);
+  await expect.poll(underlines).toEqual(width===390?[]:['Cards','Circuit']);
 });
 
 test('mobile navigation stays closed on Back, including restored and same-page history',async({page})=>{
