@@ -23,7 +23,7 @@ function preview({member,authenticated,myMemberId}){
     <div class="reactor-cover">${cover?`<img src="${esc(cover)}" alt="">`:''}</div>
     <div class="reactor-identity">
       ${window.DragonIssueMedia.avatar(member.author,member.avatar_url,member.avatar_color)}
-      <div><h2>${esc(member.author)}</h2><span>${esc(member.member_group||'Member')}</span></div>
+      <div><h2>${esc(member.author)}</h2><span>${window.DragonForum.memberLabel(member.member_group)}</span></div>
       ${options}
     </div>
     <dl class="reactor-dates">

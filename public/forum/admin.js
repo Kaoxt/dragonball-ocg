@@ -141,7 +141,7 @@
       return `<article class="admin-panel admin-member">
         <div class="admin-person">
           <div class="admin-identity">${author(m)}
-            <span class="admin-group${moderator?' staff':''}">${esc(m.member_group||'Member')}</span>
+            <span class="admin-group${moderator?' staff':''}">${window.DragonForum.memberLabel(m.member_group)}</span>
             ${m.banned?'<span class="issue-badge">Banned from forum</span>':''}
           </div>
           <p class="issue-note">${m.username?'@'+esc(m.username)+' · ':''}${m.topic_count+m.reply_count} posts · Joined ${date(m.created_at)}</p>

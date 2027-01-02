@@ -3,6 +3,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { hash, readSession, sessionToken, assertSameOrigin } from './session.js';
 import { IssueError, textField } from './issues.js';
 import { forumInput, ensureMember, selfMember } from './forum.js';
+import { forumPermissions } from './forum-permissions.js';
 import { OWNER_SETUP_HASH } from './owner-key.js';
 import { API_SECURITY_HEADERS } from './security.js';
 import { registrationEmail, rate } from './auth-validation.js';
@@ -86,7 +87,9 @@ export async function authRequest(request,env){
    if(action!=='session')throw new IssueError('Not found.',404);
    const user=await readSession(request,env),member=await selfMember(db,user);
    const cardView=user?db.prepare('SELECT design FROM account_card_views WHERE user_id=?').bind(user.id).first()?.design:null;
-   return reply({user:user?{id:user.id,cardView:cardView||'v3',username:user.username,displayName:user.display_name||user.username,avatarUrl:user.avatar_url||'',isAdmin:user.role==='admin',memberId:member?.id||null,about:member?.about||''}:null});
+   return reply({user:user?{id:user.id,cardView:cardView||'v3',username:user.username,displayName:user.display_name||user.username,avatarUrl:user.avatar_url||'',isAdmin:user.role==='admin',
+     isModerator:user.role!=='admin'&&forumPermissions(user,member).length>0,
+     memberId:member?.id||null,about:member?.about||''}:null});
   }
   if(request.method!=='POST')throw new IssueError('Method not allowed.',405);
   if(!assertSameOrigin(request))throw new IssueError('Invalid request origin.',403);

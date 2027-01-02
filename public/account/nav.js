@@ -110,7 +110,7 @@
    const avatarName=name;
    const avatar=safeAvatar(user.avatarUrl,avatarName);
    cachePreview({name,avatarName,avatar:avatar.startsWith('data:')?'':avatar,cardView:user.cardView});
-   const key=JSON.stringify([user.id,user.memberId,user.username,user.displayName,user.avatarUrl,user.isAdmin]);
+   const key=JSON.stringify([user.id,user.memberId,user.username,user.displayName,user.avatarUrl,user.isAdmin,user.isModerator]);
    if(identity!==key){
     identity=key;
     lastAlerts=null;
@@ -118,7 +118,7 @@
     actions.innerHTML=`<details class="account-dropdown">
      <summary id="account-nav" aria-label="Account: ${esc(name)}"><img class="account-trigger-avatar" src="${esc(avatar)}" width="30" height="30" alt="" referrerpolicy="no-referrer"><span class="account-trigger-name">${esc(name)}</span>${chevron}</summary>
      <div class="account-dropdown-panel">
-      <a class="account-menu-profile" href="${esc(publicProfile)}"><img src="${esc(avatar)}" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>${esc(name)}</strong><small>${user.isAdmin?'Administrator':'Member'}</small></span></a>
+      <a class="account-menu-profile" href="${esc(publicProfile)}"><img src="${esc(avatar)}" width="48" height="48" alt="" referrerpolicy="no-referrer"><span><strong>${esc(name)}</strong><small>${user.isAdmin?'ADMIN':user.isModerator?'MOD':'Member'}</small></span></a>
       <div class="account-menu-tools">
        <a class="account-settings" href="/account/">${settings}Settings</a>
       </div>

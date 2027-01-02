@@ -186,7 +186,7 @@ test('topic dates stay responsive while post bylines show the full date and loca
    assert.ok(detail.html.includes(`<time class="forum-post-date" datetime="${date.toISOString()}">${timestamp}</time>`));
  }
 });
-test('only staff receive forum post badges and profiles keep plain member groups', async () => {
+test('staff roles use matching short labels on post badges and plain profiles', async () => {
  const topic={id:5,member_id:'one',author:'One',member_group:'Administrator',title:'Roles',category_id:1,created_at:'2026-11-02',body:'Topic'};
  const reply={id:7,member_id:'two',author:'Two',member_group:'Member',created_at:'2026-11-03',body:'Reply'};
  const moderator={...reply,id:8,member_id:'three',author:'Three',member_group:'Moderator'};
@@ -196,12 +196,13 @@ test('only staff receive forum post badges and profiles keep plain member groups
  assert.doesNotMatch(detail.html,/forum-author-stats|<aside class="forum-post-author"/);
  for (const [index,member] of [topic,reply,moderator].entries()) {
    const profile=await render('#member/'+member.member_id,{member,isAdmin:true});
-   assert.ok(profile.html.includes(`<span>${member.member_group}</span>`));
+   const label=['ADMIN','Member','MOD'][index];
+   assert.ok(profile.html.includes(`<span>${label}</span>`));
    assert.doesNotMatch(profile.html,/forum-role-badge/);
    const header=headers[index][1];
    assert.ok(header.includes(`href="/forums/#member/${member.member_id}">${member.author}</a>`));
    if(member.member_group==='Member')assert.doesNotMatch(header,/forum-role-badge/);
-   else assert.ok(header.includes(`<span class="forum-role-badge">${member.member_group==='Administrator'?'ADMIN':'Moderator'}</span>`));
+   else assert.ok(header.includes(`<span class="forum-role-badge">${label}</span>`));
    assert.doesNotMatch(profile.html,/<dt>Member group<\/dt>/);
  }
 });
@@ -301,10 +302,12 @@ test('Forum AdminCP provides account lookup and limits moderator actions to elig
  const member={author:'A & B',username:'a-b',member_id:'ab',topic_count:1,reply_count:0,can_assign_moderator:true};
  const people=await render('#members?q=a-b',{members:[member,{...member,member_id:'admin',member_group:'Administrator',can_assign_moderator:false}]},true);
  assert.equal(people.requests[0].q,'a-b');
+ assert.match(people.html,/class="admin-group">ADMIN<\/span>/);
  assert.match(people.html,/data-permissions="ab"[^>]*>.*Make moderator/);
  assert.doesNotMatch(people.html,/data-(permissions|member)="admin"/);
  const mods=await render('#moderators?group=all',{members:[{...member,member_group:'Moderator',permissions:['issues','reports']}]},true);
  assert.equal(mods.requests[0].group,'moderators');
+ assert.match(mods.html,/class="admin-group staff">MOD<\/span>/);
  assert.match(mods.html,/Review reports · Manage issues/);
  assert.match(mods.html,/Edit permissions/);
 });

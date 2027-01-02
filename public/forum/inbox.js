@@ -4,7 +4,7 @@ async function render(root,view,params,current,quotes){
     if(current())await renderNotifications(root,params,current);
     return;
   }
-  const {renderMessenger}=await import('./messenger.js?v=20261231-shared-editor');
+  const {renderMessenger}=await import('./messenger.js?v=20270102-staff-star');
   if(current())await renderMessenger(root,params,current,quotes);
 }
 

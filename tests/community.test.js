@@ -3969,6 +3969,9 @@ test('explicit deck formats validate canonical printings in every zone before pu
 
 test('forum admins can search by login or display name and safely assign or revoke moderator grants',async()=>{
   const {forum,auth,db}=await reportFixture();
+  const isModerator=async name=>(await auth(name,'session')).data.user.isModerator;
+  assert.equal(await isModerator('staff'),false);
+  assert.equal(await isModerator('other'),false);
   const self=(await auth('staff','session')).data.user.memberId;
   const id=(await auth('other','session')).data.user.memberId;
   await auth('other','profile',{displayName:'Deck Expert'});
@@ -3999,6 +4002,7 @@ test('forum admins can search by login or display name and safely assign or revo
   assert.deepEqual(members.map(m=>m.member_id),[id]);
   assert.deepEqual(members[0].permissions,['edit','topics']);
   assert.equal(members[0].member_group,'Moderator');
+  assert.equal(await isModerator('other'),true);
   assert.equal((await profile()).member_group,'Moderator');
   assert.doesNotMatch(JSON.stringify(await profile()),/username|other|permissions/);
   const recipients=(await forum('player',null,{view:'messageMembers',q:'deck'})).data.members;
@@ -4008,12 +4012,15 @@ test('forum admins can search by login or display name and safely assign or revo
   assert.equal((await forum('other',null,{view:'admin'})).status,403);
   assert.equal((await forum('other',payload)).status,403);
   assert.equal((await grant([])).status,200);
+  assert.equal(await isModerator('other'),false);
   assert.equal((await profile()).member_group,'Member');
   db.prepare("UPDATE auth_accounts SET role='moderator' WHERE username='other'").run();
+  assert.equal(await isModerator('other'),true);
   assert.deepEqual((await find('other','moderators')).members[0].permissions,['edit','reports']);
   assert.equal((await grant(['reports'])).status,200);
   assert.deepEqual((await find('other','moderators')).members[0].permissions,['reports']);
   assert.equal((await restrict(true)).status,200);
+  assert.equal(await isModerator('other'),false);
   assert.equal((await find('','banned')).members[0].can_assign_moderator,false);
   assert.equal((await grant(['issues'])).status,409);
   assert.equal((await forum('other',null,{view:'reports'})).status,403);

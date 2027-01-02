@@ -717,7 +717,7 @@ test('a private notification link offers sign-in without exposing any settings',
   await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
-test('ADMIN and MODERATOR banners use the original white lettering and wrap safely beside names',async({page})=>{
+test('ADMIN and MOD banners pair the one-star logo with white lettering and wrap safely beside names',async({page})=>{
   const post={...topic,member_group:'Administrator'};
   const moderator={...topic,id:16,member_id:'staff',author:'MajinVegeta',member_group:'Moderator'};
   const long={...moderator,id:17,author:'LongModeratorName'.repeat(3)};
@@ -725,7 +725,7 @@ test('ADMIN and MODERATOR banners use the original white lettering and wrap safe
   await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator,long]}}));
   await page.goto('/forums/#topic/15');
   const badges=page.locator('.forum-post-author .forum-role-badge');
-  await expect(badges).toHaveText(['ADMIN','MODERATOR','MODERATOR'],{useInnerText:true});
+  await expect(badges).toHaveText(['ADMIN','MOD','MOD'],{useInnerText:true});
   expect(await page.evaluate(async()=>(await document.fonts.load('600 18px "Barlow Condensed"')).length)).toBeGreaterThan(0);
   await page.evaluate(()=>document.fonts.ready);
   for(const badge of await badges.all()){
@@ -734,8 +734,10 @@ test('ADMIN and MODERATOR banners use the original white lettering and wrap safe
     await expect(badge).toHaveCSS('color','rgb(255, 255, 255)');
     await expect(badge).toHaveCSS('-webkit-text-stroke-width','1px');
     await expect(badge).not.toHaveCSS('text-shadow','none');
+    const ball=await badge.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    expect(ball).toContain('/favicon.svg?v=20261029-optical-star');
   }
-  for(const [width,size,gap] of [[320,13.536,12],[390,16.2,14],[700,16.2,14],[701,18,18],[800,18,18],[1280,18,18]]){
+  for(const [width,size,gap] of [[320,13.536,12],[341,14.42,14],[390,16.2,14],[700,16.2,14],[701,18,18],[800,18,18],[1280,18,18]]){
     await page.setViewportSize({width,height:880});
     for(const [index,badge] of (await badges.all()).entries()){
       const box=await badge.boundingBox();
@@ -744,6 +746,12 @@ test('ADMIN and MODERATOR banners use the original white lettering and wrap safe
       const menu=await post.locator('.forum-post-actions summary').boundingBox();
       const date=await post.locator('.forum-post-date').boundingBox();
       expect(await badge.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(size,1);
+      const ball=await badge.evaluate(el=>{
+        const style=getComputedStyle(el,'::before');
+        return {width:parseFloat(style.width),height:parseFloat(style.height)};
+      });
+      expect(ball.width).toBeCloseTo(size*1.06,1);
+      expect(ball.height).toBe(ball.width);
       expect(box.x+box.width).toBeLessThanOrEqual(menu.x);
       expect(box.y+box.height).toBeLessThanOrEqual(date.y);
       if(index<2){
@@ -1744,7 +1752,7 @@ test('reaction counts open a filtered list and public member cards on posts and 
     }
     if(query.get('view')==='member'){
       expect(query.get('id')).toBe(person.member_id);
-      return route.fulfill({json:{member:{...person,reply_count:50,likes_received:10},authenticated:true}});
+      return route.fulfill({json:{member:{...person,member_group:'Moderator',reply_count:50,likes_received:10},authenticated:true}});
     }
     return route.fallback();
   });
@@ -1764,6 +1772,7 @@ test('reaction counts open a filtered list and public member cards on posts and 
   await list.getByRole('button',{name:/Ari & Jo/}).click();
   await expect(list).toHaveCount(0);
   await expect(card.getByRole('heading')).toHaveText(person.author);
+  await expect(card.locator('.reactor-identity h2 + span')).toHaveText('MOD');
   await expect(card.locator('.reactor-rank')).toContainText('Namekian');
   await expect(card.getByRole('link',{name:'View Profile'})).toHaveAttribute('href','/forums/#member/member-two');
   await page.keyboard.press('Escape');

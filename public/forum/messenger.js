@@ -1,4 +1,4 @@
-const {api,esc,date,submit}=window.DragonForum;
+const {api,esc,date,submit,memberLabel}=window.DragonForum;
 const {renderMessage:rich,plainMentions}=window.DragonForumFormat;
 const standardFolders={inbox:'Inbox',new:'New',drafts:'Drafts',all:'All messages'};
 const listLink=(folder,page=1,options={},member)=>{
@@ -407,7 +407,7 @@ function bindRecipient(form,myId,current){
         members=data.members.filter(m=>m.member_id!==myId&&!m.banned&&!m.blocked);
         notice.textContent=members.length?'':'No members found.';
         results.innerHTML=members.map((m,i)=>`<div role="option" id="pm-match-${i}" aria-selected="false">
-          ${avatar(m)}<span><strong>${esc(m.author)}</strong>${m.member_group?'<small>'+esc(m.member_group)+'</small>':''}</span></div>`).join('');
+          ${avatar(m)}<span><strong>${esc(m.author)}</strong>${m.member_group?'<small>'+memberLabel(m.member_group)+'</small>':''}</span></div>`).join('');
         results.hidden=!members.length;
         input.setAttribute('aria-expanded',String(!!members.length));
       }catch(error){

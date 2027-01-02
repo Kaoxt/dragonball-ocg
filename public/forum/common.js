@@ -106,7 +106,10 @@
     params.delete('design');
     return topic ? {view:'topic', key:topic[1], params} : {view:'', params:new URLSearchParams()};
   }
-  window.DragonForum={esc,api,date,author,flags,issueBadge,issueStatuses,rows,submit,stat,readRoute};
+  // Only shorten display labels. Permissions and member filters use the full group names.
+  const staffLabel=group=>group==='Administrator'?'ADMIN':group==='Moderator'?'MOD':'';
+  const memberLabel=group=>staffLabel(group)||esc(group||'Member');
+  window.DragonForum={esc,api,date,author,flags,issueBadge,issueStatuses,rows,submit,stat,readRoute,staffLabel,memberLabel};
 })();
 
 

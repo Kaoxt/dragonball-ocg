@@ -209,6 +209,22 @@ for(const width of [390,800])test(`compact account menu before and after sign ou
   expect(button.x+button.width).toBeCloseTo(footer.x+footer.width,0);
 });
 
+test('account menu and settings show short staff labels without giving moderators admin controls',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  const user={id:'staff',username:'reader',displayName:'Reader',memberId:'profile'};
+  await page.route('**/api/auth/session',route=>route.fulfill({json:{user}}));
+  await page.route('**/api/forum?view=alerts',route=>route.fulfill({json:{messages:0,notifications:0}}));
+  for(const [isAdmin,isModerator,label] of [[true,false,'ADMIN'],[false,true,'MOD'],[false,false,'Member']]){
+    Object.assign(user,{isAdmin,isModerator});
+    await page.goto('/account/');
+    await expect(page.locator('.settings-identity p')).toHaveText(label==='Member'?'@reader':'@reader · '+label);
+    await page.locator('summary#account-nav').click();
+    await expect(page.locator('.account-menu-profile small')).toHaveText(label);
+    await expect(page.locator('.account-menu-admin')).toHaveCount(isAdmin?1:0);
+    await expect(page.locator('.settings-shortcuts a[href="/forums/admin/"]')).toHaveCount(isAdmin?1:0);
+  }
+});
+
 test('desktop account menu keeps alerts in the header and uses plain action rows',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
   let user={id:'admin',username:'Reader',memberId:'test-id',isAdmin:true};
@@ -225,7 +241,7 @@ test('desktop account menu keeps alerts in the header and uses plain action rows
   await trigger.hover();
   await expect(trigger).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await trigger.click();
-  await expect(panel.locator('small')).toHaveText('Administrator');
+  await expect(panel.locator('small')).toHaveText('ADMIN');
   const links=panel.locator('#community-nav-alerts a');
   await expect(links).toHaveText(['Profile','Edit Profile','Account Settings','Followed Topics','Forum Search','Rules']);
   await expectWhiteMenuIcons(menu);

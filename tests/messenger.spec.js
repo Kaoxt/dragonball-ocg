@@ -597,6 +597,7 @@ test('recipient lookup ignores stale results and picks only an available member 
   const response=page.waitForResponse('**/api/forum?q=Jar&view=messageMembers');
   release();await response;
   await expect(dialog.getByRole('option')).toContainText('Shine <&>');
+  await expect(dialog.getByRole('option').locator('small')).toHaveText('MOD');
   await expect(dialog.getByRole('option').locator('.issue-avatar')).toBeVisible();
   await dialog.screenshot({path:test.info().outputPath('compose-results.png')});
   await to.press('ArrowDown');
