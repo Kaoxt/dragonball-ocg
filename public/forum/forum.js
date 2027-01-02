@@ -154,19 +154,38 @@
   };
   const menuSelector='.forum-post-actions, .forum-sort';
   function closeMenus(except=null){root.querySelectorAll(menuSelector).forEach(menu=>{if(menu.open&&menu!==except)menu.open=false;});}
+  // Fit the disclosure to the available side without scrolling the post away.
+  function fitPostMenu(menu){
+    const panel=menu.querySelector('.forum-action-menu');
+    const button=menu.querySelector('summary').getBoundingClientRect();
+    const header=document.querySelector('.site-header')?.getBoundingClientRect();
+    const above=button.top-Math.max(0,header?.bottom||0)-12;
+    const below=innerHeight-button.bottom-12;
+    const up=panel.scrollHeight+2>below && above>below;
+    menu.classList.toggle('opens-up',up);
+    menu.style.setProperty('--menu-room',Math.max(60,Math.floor(up?above:below))+'px');
+  }
+  root.addEventListener('toggle',event=>{
+    const menu=event.target;
+    if(menu.open&&menu.matches('.forum-topic-page .forum-post-bar>.forum-post-actions'))fitPostMenu(menu);
+  },true);
+  window.addEventListener('resize',()=>{
+    const menu=root.querySelector('.forum-topic-page .forum-post-bar>.forum-post-actions[open]');
+    if(menu)fitPostMenu(menu);
+  });
   document.addEventListener('click',event=>{
     const menu=event.target.closest(menuSelector);
     closeMenus(menu);
-    if(menu&&event.target.closest('summary')&&menu.querySelector('.forum-report-tools')){
-      requestAnimationFrame(()=>{
-        if(menu.open)menu.querySelector('.forum-action-menu').scrollIntoView({block:'nearest'});
-      });
-    }
     if(menu&&event.target.closest('button')){menu.open=false;if(menu.contains(document.activeElement))menu.querySelector('summary').focus();}
   });
   root.addEventListener('keydown',event=>{
     const menu=event.target.closest(menuSelector);
-    if(menu&&event.key==='Escape'){event.preventDefault();menu.open=false;menu.querySelector('summary').focus();}
+    if(menu?.open&&event.key==='Escape'){
+      event.preventDefault();
+      event.stopPropagation(); // The mobile navigation also handles Escape.
+      menu.open=false;
+      menu.querySelector('summary').focus({preventScroll:true});
+    }
   });
   document.addEventListener('focusin',event=>closeMenus(event.target.closest(menuSelector)));
   function editedNote(post,kind){
