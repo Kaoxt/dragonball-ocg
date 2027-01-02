@@ -1,4 +1,4 @@
-import {formattingTools} from './editor-tools.js?v=20270101-shared-loader';
+import {formattingTools} from './editor-tools.js?v=20270102-editor-shortcuts';
 
 export function createEditor(window, tools = formattingTools) {
   const {document, setTimeout, clearTimeout} = window;
@@ -26,6 +26,8 @@ export function createEditor(window, tools = formattingTools) {
     'Bulleted list': '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="3" cy="6" r=".7"/><circle cx="3" cy="12" r=".7"/><circle cx="3" cy="18" r=".7"/>',
     'Numbered list': '<path d="M10 6h11M10 12h11M10 18h11M3 3h1v6M2 9h4M2 14a2 2 0 0 1 4 0c0 2-4 3-4 6h4"/>',
     Code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+    Above: '<rect x="4" y="14" width="16" height="6" rx="1"/><path d="M12 11V2m-4 4 4-4 4 4"/>',
+    Below: '<rect x="4" y="4" width="16" height="6" rx="1"/><path d="M12 13v9m-4-4 4 4 4-4"/>',
     Strike: '<path d="M4 12h16M17 7c-1-6-12-5-10 1l2 2m6 4c7 6-7 10-9 3"/>',
     Sub: '<path d="m3 5 9 11M12 5 3 16m12 0c1-4 7-3 5 0l-5 5h6"/>',
     Sup: '<path d="m3 8 9 11M12 8 3 19m12-13c1-4 7-3 5 0l-5 5h6"/>',
@@ -35,7 +37,7 @@ export function createEditor(window, tools = formattingTools) {
     Preview: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   };
   const icon = name => '<svg class="forum-editor-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + icons[name] + '</svg>';
-  function canMentionAt(value, caret) {
+  function inProse(value, caret) {
     // Ignore backticks inside an already selected display name.
     const before = value.slice(0, caret).replace(new RegExp(MENTION, 'gi'), token => ' '.repeat(token.length));
     const lines = before.split('\n');
@@ -74,7 +76,7 @@ export function createEditor(window, tools = formattingTools) {
     const query = value.slice(at + 1, end);
     if (query.length > 50 || (query && !/^[\p{L}\p{M}\p{N}_]+(?:[.-][\p{L}\p{M}\p{N}_]+)*$/u.test(query))) return null;
     if (mentionContinuation.test(value.slice(end)) || /(?:https?:\/\/|www\.)\S*$/i.test(value.slice(0, at))) return null;
-    if (insideMention(value, end) || !canMentionAt(value, end)) return null;
+    if (insideMention(value, end) || !inProse(value, end)) return null;
     return { start: at, end, query, value: input.value };
   }
 
@@ -93,7 +95,7 @@ export function createEditor(window, tools = formattingTools) {
     // Reopen saved tags for editing without changing literal examples or quotes.
     let removed = 0;
     previous = previous.replace(new RegExp(MENTION, 'gi'), (token, label, id, index, value) => {
-      if (label.length > 160 || escapedAt(value, index) || !canMentionAt(value, index)) return token;
+      if (label.length > 160 || escapedAt(value, index) || !inProse(value, index)) return token;
       const text = plainMentions(token);
       remember(index - removed, text, token);
       removed += token.length - text.length;
@@ -134,7 +136,7 @@ export function createEditor(window, tools = formattingTools) {
       const prose = masked();
       let value = input.value;
       for (const tag of tags.slice().sort((a,b) => b.start - a.start)) {
-        if (canMentionAt(prose, tag.start)) value = value.slice(0,tag.start) + tag.token + value.slice(tag.end);
+        if (inProse(prose, tag.start)) value = value.slice(0,tag.start) + tag.token + value.slice(tag.end);
       }
       return value;
     };
@@ -398,7 +400,7 @@ export function createEditor(window, tools = formattingTools) {
         showStatus('Move outside the existing tag to add another member.');
         return;
       }
-      if (!canMentionAt(tags.masked(), start)) {
+      if (!inProse(tags.masked(), start)) {
         clear();
         showStatus('Move outside quoted text or code to tag a member.');
         return;
@@ -481,7 +483,11 @@ export function createEditor(window, tools = formattingTools) {
       bar.className = 'forum-editor-tools';
       bar.setAttribute('role', 'group');
       bar.setAttribute('aria-label', 'Message formatting');
-      editor.prepend(bar);
+      // Keep the tools and their dropdowns in the same sticky containing block.
+      const toolbar = document.createElement('div');
+      toolbar.className = 'forum-editor-toolbar';
+      toolbar.append(bar);
+      editor.prepend(toolbar);
       const preview = document.createElement('div');
       preview.className = 'forum-rich forum-editor-preview';
       preview.hidden = true;
@@ -504,7 +510,7 @@ export function createEditor(window, tools = formattingTools) {
         input.focus({preventScroll:true});
         input.setSelectionRange(...selection);
       }
-      tools({input, editor, bar, preview, mention, insertImage, icon, render, tags, fits, styles:window.DragonForumFormat.messageStyles});
+      tools({input, editor, bar, preview, mention, insertImage, icon, render, tags, fits, inProse, styles:window.DragonForumFormat.messageStyles});
     });
   }
   return {attach};

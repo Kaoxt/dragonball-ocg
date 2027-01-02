@@ -1422,6 +1422,45 @@ test('sign-in options respect setup and do not assume a provider succeeded after
   await expect(page.getByLabel('Username or email')).toBeVisible();
 });
 
+test('typing shortcuts format a draft while code and source edits stay literal',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await forums(page);
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form'),box=form.locator('.forum-visual'),input=form.locator('textarea');
+  const press=name=>form.getByRole('button',{name,exact:true}).click();
+  await expect(form.getByRole('button',{name:'Paragraph style'})).toBeVisible();
+  await input.focus();
+  await page.keyboard.type('### Welcome');
+  await expect(box.locator('h3')).toHaveText('Welcome');
+  await expect(input).toHaveValue('### Welcome');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Try `this` now');
+  await expect(box.locator('code')).toHaveText('this');
+  await expect(input).toHaveValue('### Welcome\nTry `this` now');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('```## literal');
+  await expect(box.locator('pre code')).toHaveText('## literal');
+  await expect(box.locator('h2')).toHaveCount(0);
+  await press('More formatting');
+  await press('Edit source');
+  await input.fill('');
+  await page.keyboard.type('## plain');
+  await expect(box).toBeHidden();
+  await expect(input).toHaveValue('## plain');
+  await input.selectText();
+  await press('Paragraph style');
+  await press('Code Block');
+  await expect(box.locator('pre code')).toHaveText('## plain');
+  await press('Insert');
+  await press('New line below');
+  await page.keyboard.type('After');
+  await box.locator('pre code').click();
+  await press('Insert');
+  await press('New line above');
+  await page.keyboard.type('Before');
+  await expect(input).toHaveValue('Before\n~~~\n## plain\n~~~\nAfter');
+});
+
 test('a shared toolbar edits a topic visually, posts safe source and keeps reply uploads below it', async ({page}) => {
   await page.setViewportSize({width:800,height:1030});
   const actions=await forums(page);
@@ -1457,6 +1496,34 @@ test('a shared toolbar edits a topic visually, posts safe source and keeps reply
   await page.keyboard.type('Second');
   await expect(reply.locator('.forum-visual li')).toHaveText(['First','Second']);
   await expect(reply.locator('textarea')).toHaveValue('- First\n- Second');
+});
+
+test('long drafts keep menus attached to the visible toolbar while scrolling',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await forums(page);
+  await page.locator('#new-topic').click();
+  const form=page.locator('#new-topic-form'),input=form.locator('textarea');
+  await input.fill('Writing a long draft.\n'.repeat(85));
+  await input.selectText();
+  await form.getByRole('button',{name:'Bold',exact:true}).click();
+  const bar=form.locator('.forum-editor-toolbar');
+  await bar.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top+350,behavior:'instant'}));
+  await expect.poll(async()=>Math.round((await bar.boundingBox()).y)).toBe(0);
+  const insert=bar.getByRole('button',{name:'Insert',exact:true});
+  await insert.click();
+  await page.evaluate(()=>window.scrollBy({top:180,behavior:'instant'}));
+  const menu=await bar.locator('.pm-format-panel').boundingBox(),button=await insert.boundingBox();
+  expect(menu.y-button.y-button.height).toBeCloseTo(3,0);
+  expect(menu.x+menu.width).toBeLessThanOrEqual(390);
+});
+
+test('text size scales with its heading and nested tags cannot multiply it',async({page})=>{
+  const body='### [size=150]Example [size=200]nested[/size][/size]';
+  await forums(page,{path:'#topic/15',replies:[{...topic,id:8,body}]});
+  const heading=page.locator('#reply-8 .forum-rich h3');
+  const base=await heading.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  await expect(heading.locator('.pm-size-150')).toHaveCSS('font-size',base*1.5+'px');
+  await expect(heading.locator('.pm-size-200')).toHaveCSS('font-size',base*1.5+'px');
 });
 
 test('Insert image uses the cursor, keeps visual edits and leaves Clear formatting in More',async({page})=>{

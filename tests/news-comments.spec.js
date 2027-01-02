@@ -159,7 +159,7 @@ test('an article and its forum topic read and write the same replies',async({pag
   await comments.locator('.news-comment summary').click();
   await expect(comments.getByRole('button',{name:'Share this post',exact:true})).toBeVisible();
   await page.goto('/forums/topic/4?comments=1');
-  await expect(page.locator('#forum-replies .forum-post-meta')).toHaveCSS('color','rgb(189, 189, 189)');
+  await expect(page.locator('#forum-replies .forum-post-date')).toHaveCSS('color','rgb(189, 189, 189)');
   await expect(page.locator('#forum-replies .forum-post-author')).toBeVisible();
   await expect(page.locator('#forum-replies')).toContainText('Posted from News');
   await expect(page.locator('#follow-topic')).toHaveAttribute('aria-pressed','true');

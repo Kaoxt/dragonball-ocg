@@ -1,4 +1,4 @@
-import {visualDraft} from './editor-visual.js?v=20261231-shared-editor';
+import {visualDraft} from './editor-visual.js?v=20270102-editor-shortcuts';
 
 const fontNames = {
   arial:'Arial', 'arial-black':'Arial Black', baskerville:'Baskerville', comic:'Comic Sans MS',
@@ -13,7 +13,7 @@ const strip = text => text.replace(/^(?:#{1,6} |>\s?|[-*] |\d+\. )/gm,'')
   .replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/\*([^*\n]+)\*/g,'$1')
   .replace(/\+\+([^+\n]+)\+\+/g,'$1').replace(/\x60([^\x60\n]+)\x60/g,'$1');
 
-export function formattingTools({input, editor, bar, preview, mention, insertImage, icon, render, tags, fits, styles}) {
+export function formattingTools({input, editor, bar, preview, mention, insertImage, icon, render, tags, fits, inProse, styles}) {
   const draft = visualDraft(input, render);
   const panel = document.createElement('div');
   panel.id = input.id + '-tools';
@@ -21,7 +21,7 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
   panel.hidden = true;
   panel.setAttribute('role','group');
   bar.after(panel);
-  let active, selection;
+  let active, selection, editingSource = false;
   const close = () => {
     active?.setAttribute('aria-expanded','false');
     active = null;
@@ -30,7 +30,7 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
   };
   const get = () => selection || draft.current();
   const selected = () => get().text.slice(get().start,get().end);
-  const remember = () => { selection = draft.current(); };
+  const remember = () => { selection = draft.current(true); };
   bar.addEventListener('pointerdown',()=>{
     if (!active) remember();
   });
@@ -101,6 +101,29 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
     const length = fallback && !selected() ? value.split(' | ')[0].length : value.length;
     replace(left+value+right,left.length,left.length+length,start,end,!value && !!suffix);
   }
+  // Use the same source and renderer as the toolbar. Only react to a single
+  // typed character, never pasted text, IME composition or manual source edits.
+  editor.addEventListener('beforeinput',event=>{
+    if (event.target!==input && event.target!==draft.surface) return;
+    if (event.defaultPrevented || !event.cancelable || event.isComposing || draft.blocked() ||
+        event.inputType!=='insertText' || (event.data!==' ' && event.data!=='`')) return;
+    if (editingSource && draft.surface.hidden) return;
+    const {text,start,end}=draft.current();
+    if (start!==end) return;
+    const from=text.slice(0,start).lastIndexOf('\n')+1;
+    const prefix=text.slice(from,start);
+    let value=event.data, offset=1;
+    if (event.data===' ') {
+      if (!/^(?:#{1,6}|>|[-*]|1\.)$/.test(prefix)) return;
+    } else if (prefix==='``' && (!text[start] || text[start]==='\n')) {
+      value='`\n\n```';
+      offset=2;
+    } else if (!/(?:^|[^\\`])`[^`]+$/.test(prefix)) return;
+    if (!inProse(text,from) || !fits(input,start,end,value)) return;
+    event.preventDefault();
+    selection=null;
+    replace(value,offset,offset,start,end);
+  });
   function control(parent,label,action,glyph) {
     const button=document.createElement('button');
     button.type='button';
@@ -116,9 +139,10 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
   const tool = (name,action) => control(bar,name,action,name);
   function position() {
     if (!active) return;
-    const box=editor.getBoundingClientRect(), trigger=active.getBoundingClientRect();
+    const toolbar=bar.parentElement;
+    const box=toolbar.getBoundingClientRect(), trigger=active.getBoundingClientRect();
     panel.style.top=trigger.bottom-box.top+3+'px';
-    panel.style.left=Math.max(0,Math.min(trigger.left-box.left,editor.clientWidth-panel.offsetWidth))+'px';
+    panel.style.left=Math.max(0,Math.min(trigger.left-box.left,toolbar.clientWidth-panel.offsetWidth))+'px';
   }
   function dropdown(name,populate,style='') {
     const button=tool(name,async()=>{
@@ -142,7 +166,7 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
     button.setAttribute('aria-expanded','false');
     button.setAttribute('aria-controls',panel.id);
   }
-  new ResizeObserver(position).observe(editor);
+  new ResizeObserver(position).observe(bar);
   editor.addEventListener('keydown',event=>{
     if (event.defaultPrevented) return;
     if ((event.target===input || event.target===draft.surface) && (event.ctrlKey||event.metaKey)) {
@@ -166,7 +190,8 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
       choices[(choices.indexOf(event.target)+step+choices.length)%choices.length]?.focus();
     }
   });
-  input.form.addEventListener('reset',()=>{close();selection=null;preview.hidden=true;preview.replaceChildren();});
+  input.form.addEventListener('reset',()=>{close();selection=null;editingSource=false;preview.hidden=true;preview.replaceChildren();});
+  const codeBlock = () => block('~~~\n','\n~~~');
   dropdown('Paragraph style',()=>{
     const current=lineRange().body.match(/^(#{1,6}) /)?.[1].length || 0;
     for (let level=0;level<=6;level++) {
@@ -175,12 +200,20 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
       choice.className='pm-heading-'+level;
       choice.setAttribute('aria-pressed',String(level===current));
     }
+    item('Code Block',codeBlock,'Code');
   },'pm-paragraph-panel');
   dropdown('Insert',()=>{
+    const bounds=get().block;
+    if (bounds) {
+      item('New line above',()=>replace('\n',0,0,bounds.start,bounds.start),'Above');
+      // Reuse the trailing blank line that Insert adds at the end of a draft.
+      const after=get().text.slice(bounds.end)==='\n' ? bounds.end+1 : bounds.end;
+      item('New line below',()=>replace('\n',1,1,bounds.end,after),'Below');
+    }
     const list=(line,i,number)=> (number?(i+1)+'. ':'- ')+line.replace(/^\s*(?:[-*]|\d+\.) /,'');
     item('Ordered List',()=>lines((line,i)=>list(line,i,true)),'Numbered list');
     item('Bullet List',()=>lines((line,i)=>list(line,i,false)),'Bulleted list');
-    item('Code Block',()=>block('~~~\n','\n~~~'),'Code');
+    item('Code Block',codeBlock,'Code');
     for (const label of ['Box','Spoiler']) {
       const key=label.toLowerCase();
       item(label,()=>block('['+key+']\n','\n[/'+key+']'),label);
@@ -327,7 +360,7 @@ export function formattingTools({input, editor, bar, preview, mention, insertIma
       if (!preview.hidden) preview.scrollIntoView({block:'nearest'});
       else draft.focus();
     },'Preview');
-    if (!draft.surface.hidden) item('Edit source',()=>{close();draft.plain();},'Code');
+    if (!draft.surface.hidden) item('Edit source',()=>{close();editingSource=true;draft.plain();},'Code');
   },'pm-more-panel');
   input.addEventListener('input',()=>{if (!preview.hidden) preview.innerHTML=render(tags.encoded());});
 }
