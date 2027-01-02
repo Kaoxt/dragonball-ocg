@@ -15,7 +15,7 @@ function commentRow(comment) {
   const row = node('li'), byline = node('div'), body = node('p', comment.body);
   byline.className = 'report-byline';
   byline.append(node('strong', comment.author));
-  if (comment.isAdmin) byline.append(node('b', 'Administrator'));
+  if (comment.isAdmin) byline.append(node('b', 'ADMIN'));
   byline.append(timestamp(comment.createdAt));
   body.dir = 'auto';
   row.append(byline, body);

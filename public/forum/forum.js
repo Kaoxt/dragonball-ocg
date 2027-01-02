@@ -205,9 +205,8 @@
     const name=`<a class="forum-post-bar-author" href="/forums/#member/${encodeURIComponent(post.member_id)}">${esc(post.author)}</a>`;
     const avatar=author(post,{avatarOnly:true});
     const actions=postActions(post,d,kind);
-    const isAdmin=post.member_group==='Administrator';
-    const badge=isAdmin||post.member_group==='Moderator'
-      ?`<span class="forum-role-badge">${isAdmin&&!newsPage?'ADMIN':post.member_group}</span>`:'';
+    const role=window.DragonForum.staffLabel(post.member_group);
+    const badge=role?`<span class="forum-role-badge">${role}</span>`:'';
     // The legacy News article has its own two-column layout.
     if(newsPage){
       return `<header class="forum-post-bar">${name}<div class="forum-post-meta"><span class="forum-post-date">${topicDate(post.created_at,'Posted ')}</span>${actions}</div></header><aside class="forum-post-author">${avatar}<div class="forum-author-stats">${stat('posts',post.post_count,'posts')}</div>${badge}</aside>`;
@@ -415,7 +414,7 @@
         if(detail.hasAttribute('aria-busy'))return;
         detail.setAttribute('aria-busy','true');
         try{
-          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270101-reaction-counts');
+          const {showReactorProfile,showReactionList}=await import('./reaction-details.js?v=20270102-staff-star');
           if(!detail.isConnected||document.querySelector('dialog[open]'))return;
           if(detail.dataset.reactor)return showReactorProfile(detail.dataset.reactor,detail);
           showReactionList(detail,detail.dataset.kind,detail.dataset.id,reactions,reactionIcon);
@@ -1401,7 +1400,7 @@
       const requestParams=Object.fromEntries(params);
       let rankPanel,rankTransition;
       if(!newsPage && view==='member'){
-        if(!window.DragonMemberProfile)await import('./profile.js?v=20270101-reactions');
+        if(!window.DragonMemberProfile)await import('./profile.js?v=20270102-staff-star');
         if(current!==version)return;
         delete requestParams.preview;
         delete requestParams.edit;

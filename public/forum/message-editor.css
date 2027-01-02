@@ -42,6 +42,9 @@
 @media(max-width:480px) {
   #forum-content #pm-compose .forum-editor :is(textarea,.forum-visual) {min-height:clamp(145px,26dvh,220px)}
 }
+#forum-content .forum-editor .forum-editor-toolbar {
+  position:sticky;top:0;z-index:12;background:var(--reply-paper,#151518);
+}
 #forum-content .forum-editor .forum-editor-tools {
   display:flex;flex-wrap:wrap;align-items:center;gap:1px;margin:0;padding:0 0 5px;
   overflow:visible;background:transparent;border:0;border-bottom:2px solid #303136;
@@ -115,13 +118,13 @@
 #forum-content :is(.pm-heading-4,.forum-rich h4) {--sample-size:19px}
 #forum-content :is(.pm-heading-5,.forum-rich h5) {--sample-size:16px}
 #forum-content :is(.pm-heading-6,.forum-rich h6) {--sample-size:14px}
-:is(.pm-size-80,.pm-size-small) {--sample-size:13px}
-.pm-size-90 {--sample-size:14px}
-:is(.pm-size-100,.pm-size-normal) {--sample-size:16px}
-:is(.pm-size-125,.pm-size-large) {--sample-size:20px}
-:is(.pm-size-150,.pm-size-larger) {--sample-size:24px}
-.pm-size-175 {--sample-size:28px}
-.pm-size-200 {--sample-size:32px}
+:is(.pm-size-80,.pm-size-small) {--sample-size:80%}
+.pm-size-90 {--sample-size:90%}
+:is(.pm-size-100,.pm-size-normal) {--sample-size:100%}
+:is(.pm-size-125,.pm-size-large) {--sample-size:125%}
+:is(.pm-size-150,.pm-size-larger) {--sample-size:150%}
+.pm-size-175 {--sample-size:175%}
+.pm-size-200 {--sample-size:200%}
 .pm-font-arial {--sample-font:Arial}
 .pm-font-arial-black {--sample-font:"Arial Black","DejaVu Sans"}
 .pm-font-baskerville {--sample-font:Baskerville,Georgia,serif}
@@ -147,6 +150,8 @@
 :is(.pm-color-indigo,.pm-color-purple,.pm-highlight-indigo) {--sample-color:#ac83ff}
 :is(.pm-color-violet,.pm-color-pink,.pm-highlight-violet) {--sample-color:#f36cea}
 #forum-content .forum-rich [class^=pm-size] {font-size:var(--sample-size)}
+/* Nested size tags in existing posts must not multiply the surrounding scale. */
+#forum-content .forum-rich [class^=pm-size] [class^=pm-size] {font-size:inherit}
 #forum-content .forum-rich [class^=pm-font] {font-family:var(--sample-font)}
 #forum-content .forum-rich [class^=pm-color] {color:var(--sample-color)}
 #forum-content .forum-rich [class^=pm-highlight] {background:var(--sample-color);color:#0c1015}

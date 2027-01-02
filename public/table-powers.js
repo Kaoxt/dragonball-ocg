@@ -1,9 +1,9 @@
 import {randomInt, shuffleLifeDeck as shuffle} from './arena-shuffle.js?v=20261228-regional-deck';
 import {gtRules} from './arena-formats.js?v=20270101-crd';
-import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20261231-gohan-crd';
+import {arenaCatalog as catalog, namedForPersonality, cardRules, compileCard, farewellDrill} from './card-rules.js?v=20270102-trunks-pausing';
 import {dragonBallKey} from './dragon-ball-effects.js';
 import {requiresFusion} from './decks/eligibility.js';
-import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20270101-cell-prepare';
+import {gohanProtectsHand, isNamedByGuard, validateCardPlacement, crescentProtected, queuePassiveTriggers, runCardEffectJob, afterCardAttack, recordEffectMove, captureDragonBall, cardPurBonus, ballEffect, bojackAllyControl, queueCardEffects, searchPlayZone} from './card-effects.js?v=20270102-trunks-pausing';
 import {
   personalityCharacter,
   personalityMetadata,

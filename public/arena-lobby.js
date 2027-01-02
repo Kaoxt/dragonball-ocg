@@ -1,5 +1,5 @@
 import {formats} from './arena-formats.js?v=20270101-crd';
-import {validRoom} from './arena-session.js?v=20261230-arena-reports';
+import {validRoom} from './arena-session.js?v=20270102-accessories';
 import {setArenaAvatar} from './arena-identity.js?v=20261229-avatar-colors';
 
 const $ = id => document.getElementById(id);
@@ -117,8 +117,7 @@ export function setupPublicTables(join) {
   document.addEventListener('visibilitychange', update);
   setInterval(updateWaits, 1000);
   setInterval(update, 20000);
-  update();
-  return update;
+  return {refresh:update, ready:update()};
 }
 
 // The same fields serve the three workflows, so switching modes preserves

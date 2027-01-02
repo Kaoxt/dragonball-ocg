@@ -1,10 +1,13 @@
-import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20261231-gohan-crd';
-import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20261231-gohan-crd';
+import {personalityPur, activeMastery, controlledPersonality, tableDamageModifiers, tablePrevention, masteryBanishesDamage} from './table-powers.js?v=20270102-trunks-pausing';
+import {arenaCatalog as catalog, cardRules,compileCard} from './card-rules.js?v=20270102-trunks-pausing';
 import {dragonBallKey} from './dragon-ball-effects.js';
-import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20261231-gohan-crd';
+import {inheritedGohan,isNamedByGuard,cardDamageModifiers,ballEffect,ballEffectCount,hasSwordOfTrunks,personalityPowersDisabled} from './card-effects.js?v=20270102-trunks-pausing';
 import { saiyanPlayRules } from './cards/saiyan-play-rules.js';
 import { personalityPower, powerChart } from './personality-power.js';
 import { personalityCharacter } from './cards/personality-identity.js';
+import { activeAttackTable, attackTable } from './physical-attack-table.js';
+
+export {attackTable};
 
 const byId = new Map(catalog.map(card => [card.id, card]));
 const current = card => byId.get(card?.id);
@@ -16,12 +19,8 @@ const mp = p => p.personalities[p.level - 1];
 const publicCards = p => [mp(p), p.mastery, p.sensei, ...['allies','noncombat','drills','dragonballs','location'].flatMap(zone => p.zones[zone] || [])].filter(c => c && !c.faceDown);
 const inPlay = g => g.players.flatMap(publicCards);
 
-// The Score table used by /rulebook/: attacker rows, defender columns; I/A caps at 8.
-export function attackTable(attacker, defender) {
-  if (attacker === 'Z' || defender === 'Z') return 2;
-  if (![attacker, defender].every(n => Number.isFinite(n) && n >= 0)) return null;
-  const band = n => [0, 1, 350000, 1300000, 2400000, 3550000, 4750000, 6000000, 7300000].filter(min => n >= min).length - 1;
-  return Math.min(8, Math.max(0, band(attacker) - band(defender) + 1));
+export function physicalAttackTable(g) {
+  return activeAttackTable(g, isNamedByGuard);
 }
 export function mainPowerRating(g, seat) {
   const p = g.players[seat];
@@ -29,16 +28,18 @@ export function mainPowerRating(g, seat) {
   if (typeof base !== 'number') return base;
   return Math.max(0, base - 2000000 * ballEffectCount(g, 1-seat, 'opponentPowerMinus2000000'));
 }
-function rating(g, seat, card) {
-  const p = g.players[seat];
-  if (card === mp(p)) return mainPowerRating(g,seat);
+export function allyPowerRating(card) {
   return powerChart(card)?.[card.stages] ?? current(card)?.powerStages?.slice().reverse()[card.stages] ?? null;
+}
+function rating(g, seat, card) {
+  return card === mp(g.players[seat]) ? mainPowerRating(g,seat) : allyPowerRating(card);
 }
 function attacker(g, attack) {
   const p = g.players[attack.owner];
   return attack.from === 'allies' ? p.zones.allies.find(c => c.uid === attack.uid) : controlledPersonality(g,attack.owner);
 }
 function attackCard(g, attack) {
+  if (attack.copy) return attack.copy.source;
   const p=g.players[attack.owner];
   const source=[...p.personalities,p.mastery,...Object.values(p.zones).flat()].find(c=>c?.uid===attack.uid);
   return source || {id:attack.cardId};
@@ -159,7 +160,8 @@ function resolveDamageText(g,attack,printed) {
 }
 function baseDamage(g, attack, card) {
   const p = g.players[attack.owner], q = g.players[1-attack.owner];
-  let at = attackTable(rating(g,attack.owner,attacker(g,attack)),rating(g,1-attack.owner,controlledPersonality(g,1-attack.owner)));
+  let at = attackTable(rating(g,attack.owner,attacker(g,attack)),
+    rating(g,1-attack.owner,controlledPersonality(g,1-attack.owner)),physicalAttackTable(g),g.format);
   if (at != null && attack.type === 'physical') {
     if (attacker(g,attack)?.id === 'majin-buu-193-majin-vegeta' && !personalityPowersDisabled(g,attack.owner)) at += 2;
     if (mp(q)?.id === 'majin-buu-193-majin-vegeta' && !personalityPowersDisabled(g,1-attack.owner)) at = clamp(at - 2);

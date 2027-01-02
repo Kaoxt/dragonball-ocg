@@ -490,14 +490,10 @@ html[data-site-design=v2] :where(a,button,summary,[role=button]) {
  }
 }
 
-/* One shared red for navigation feedback across News, Forums, Cards and Rules. */
+/* Keep feedback on controls and keyboard focus without recoloring text links. */
 @media screen{
- html[data-site-design=v2] body :is(main,footer) a[href]:is(:hover,:focus-visible),
- html[data-site-design=v2] body.community-page main .forum-shell a[href]:any-link:is(:hover,:focus-visible),
  html[data-site-design=v2] body.home-page .home-sidebar .hub-link:is(:hover,:focus-visible),
- html[data-site-design=v2] body.home-page main .news-post .post-actions a.news-comment-link:is(:hover,:focus-visible),
- html[data-site-design=v2] body.database-page .cards-breadcrumbs a:is(:hover,:focus-visible),
- html[data-site-design=v2] body.rulebook-page .manual .chapter-running a:is(:hover,:focus-visible){
+ html[data-site-design=v2] body.home-page main .news-post .post-actions a.news-comment-link:is(:hover,:focus-visible){
   color:var(--site-nav-red);text-decoration-color:var(--site-nav-red);
  }
  html[data-site-design=v2] body.home-page .home-sidebar .hub-link:is(:hover,:focus-visible){--hub-fill:#1b2126}

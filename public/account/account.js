@@ -381,7 +381,7 @@
    <section class="account-card" id="overview" aria-label="Overview">
     <div class="settings-identity">
      <img src="${esc(user.avatarUrl||defaultAvatar())}" alt="" width="62" height="62" referrerpolicy="no-referrer">
-     <div><strong>${esc(user.displayName)}</strong><p>@${esc(user.username)}${user.isAdmin?' · Administrator':''}</p></div>
+     <div><strong>${esc(user.displayName)}</strong><p>@${esc(user.username)}${user.isAdmin?' · ADMIN':user.isModerator?' · MOD':''}</p></div>
      ${user.memberId?`<a class="settings-public" href="${memberUrl}?preview=1">${icon('view')}Public profile</a>`:'<a class="settings-public" href="#community-profile">Set up profile</a>'}
     </div>
     <div class="settings-shortcuts">

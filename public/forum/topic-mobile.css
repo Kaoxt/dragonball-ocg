@@ -10,11 +10,13 @@
 /* Keep one Follow control and one reply target across both layouts. */
 .forum-topic-page #forum-content .topic-header-wrap {display:contents}
 .forum-topic-page #forum-content :is(.mobile-topic-only,.topic-action-icon) {display:none}
+.forum-topic-page #forum-content .forum-topic-byline>.issue-avatar {
+  width:21px;height:21px;flex-basis:21px;
+}
 
 /* One full-width post. Keep a stable corner for actions on wrapped bylines. */
 .forum-topic-page #forum-content .forum-post {
   display:block;
-  --post-avatar:56px;
   --post-role-gap:18px;
 }
 .forum-topic-page #forum-content .forum-post-bar {
@@ -28,17 +30,23 @@
 }
 .forum-topic-page #forum-content .forum-post-author>.forum-author {flex:none}
 .forum-topic-page #forum-content .forum-post-author .issue-avatar {
-  width:var(--post-avatar);height:var(--post-avatar);flex-basis:var(--post-avatar);
+  width:36px;height:36px;flex-basis:36px;
 }
 .forum-topic-page #forum-content .forum-post-byline {min-width:0}
 .forum-topic-page #forum-content .forum-post-name {
   display:flex;align-items:center;flex-wrap:wrap;gap:3px var(--post-role-gap);
 }
 .forum-topic-page #forum-content .forum-post-bar-author {
-  padding:0;overflow-wrap:anywhere;text-align:left;font:700 18px/1.3 var(--font-ui);
+  padding:0;overflow-wrap:anywhere;text-align:left;font:700 18px/1.15 var(--font-ui);
+}
+.forum-topic-page #forum-content .forum-role-badge::before {
+  content:"";display:inline-block;width:1.06em;height:1.06em;margin-inline-end:.21em;
+  /* Center on the uppercase letters, independent of the mobile line height. */
+  vertical-align:middle;vertical-align:calc(.5cap - .53em);
+  background:url("/favicon.svg?v=20261029-optical-star") center/contain no-repeat;
 }
 .forum-topic-page #forum-content .forum-post-date {
-  display:block;margin-top:2px;color:var(--issue-muted);font:500 13px/1.4 var(--font-ui);
+  display:block;margin-top:1px;color:var(--issue-muted);font:500 13px/1.2 var(--font-ui);
 }
 .forum-topic-page #forum-content .forum-post-byline>.issue-badge {margin-top:4px}
 .forum-topic-page #forum-content .forum-post-bar>.forum-post-actions {margin:-4px 0 0 auto}
@@ -232,7 +240,6 @@
   .forum-topic-page #forum-content .forum-topic-date {font-size:13px}
   .forum-topic-page #forum-content time .mobile-topic-only {display:inline}
   .forum-topic-page #forum-content .forum-topic-date a {font-weight:650;text-decoration:none}
-  .forum-topic-page #forum-content .forum-topic-byline>.issue-avatar {width:26px;height:26px;flex-basis:26px}
   .forum-topic-page #forum-content .topic-header-wrap .forum-reply-shortcut {
     order:2;display:flex;justify-content:center;align-items:center;gap:9px;margin:16px var(--topic-pad);
     min-height:44px;min-width:0;padding:10px 14px;border-radius:var(--action-radius);border:0;
@@ -243,15 +250,15 @@
   .forum-topic-page #forum-content .topic-header-wrap :is(button,a):focus-visible {outline:2px solid white;outline-offset:2px}
 
   .forum-topic-page #forum-content .forum-post {
-    --post-avatar:44px;--post-role-gap:14px;
+    --post-role-gap:14px;
     padding:16px var(--topic-pad) 0;margin:0 0 12px;
     border:0;border-block:var(--topic-rule);overflow:visible;
   }
   .forum-topic-page #forum-content .forum-post-bar {padding:0 0 0 2px;gap:6px}
   .forum-topic-page #forum-content .forum-post-author {gap:10px}
-  .forum-topic-page #forum-content .forum-post-bar-author {font-size:16px}
+  .forum-topic-page #forum-content .forum-post-bar-author {font-size:16px;line-height:1.3}
   .forum-topic-page #forum-content .forum-role-badge {font-size:clamp(13.5px,4.23vw,16.2px);line-height:14px}
-  .forum-topic-page #forum-content .forum-post-date {font-size:12px}
+  .forum-topic-page #forum-content .forum-post-date {font-size:12px;line-height:1.4}
   .forum-topic-page #forum-content .forum-post-bar>.forum-post-actions {margin:-2px calc(14px - var(--topic-pad)) 0 auto}
   .forum-topic-page #forum-content .forum-post-main {padding-top:14px;padding-inline:2px}
   .forum-topic-page #forum-content .forum-post-footer {padding-top:24px}
@@ -264,7 +271,7 @@
 
 @media(max-width:340px){
   .forum-topic-page #forum-content .forum-post {
-    --post-avatar:38px;--post-role-gap:12px;
+    --post-role-gap:12px;
   }
   .forum-topic-page #forum-content .forum-post-bar-author {font-size:15px}
 }

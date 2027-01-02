@@ -1,12 +1,12 @@
-import {assess, count, mp} from './arena-computer-plan.js?v=20270102-north-kai';
-import {powerChoice} from './arena-computer-choices.js?v=20270101-cell-prepare';
-import {defenseActions} from './arena-computer-defense.js?v=20261231-choices';
-import {protectedDrills} from './table-powers.js?v=20270101-cell-prepare';
+import {assess, count, mp} from './arena-computer-plan.js?v=20270102-trunks-pausing';
+import {powerChoice} from './arena-computer-choices.js?v=20270102-trunks-pausing';
+import {defenseActions} from './arena-computer-defense.js?v=20270102-trunks-pausing';
+import {protectedDrills} from './table-powers.js?v=20270102-trunks-pausing';
 import {attackPower, cardPlayPlan, combatCardsIn, defensePower} from './card-play.js?v=20270101-crd';
-import {availableCards} from './arena-availability.js?v=20261231-gohan-crd';
+import {availableCards} from './arena-availability.js?v=20270102-trunks-pausing';
 import {decisionSeat} from './arena-turn-flow.js?v=20270101-turn-ink';
-import {compileCard} from './card-rules.js?v=20261231-gohan-crd';
-import {requiresManualEffect, tableState} from './arena-table-learning.js?v=20261231-table';
+import {compileCard} from './card-rules.js?v=20270102-trunks-pausing';
+import {requiresManualEffect, tableState} from './arena-table-learning.js?v=20270102-trunks-pausing';
 
 const permanentZones = new Set(['allies', 'noncombat', 'drills', 'dragonballs', 'location']);
 
@@ -260,6 +260,8 @@ function combatActions(game,seat,options,plan,memory) {
   }
   const discard=discardAttack(game,seat,plan.keepValue);
   if (game.assaultAttackOption) add(6,{type:'assaultAttack',expectedVersion:game.version});
+  for (const copy of game.repeatCounters || [])
+    add(6,{type:'repeatCounterattack',uid:copy.uid,expectedVersion:game.version});
   // Do not spend the last card on a nonlethal play when discarding it wins.
   // Prefer an ordinary lethal attack that leaves the rest of combat available.
   if (discard && (!attacks.length || !game.handAttackOption.final ||

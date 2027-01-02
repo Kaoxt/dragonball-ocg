@@ -1,6 +1,6 @@
 import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20270101-crd';
-import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20261231-gohan-crd';
-import {mp} from './arena-computer-plan.js?v=20261230-arena-reports';
+import {cardData, cardName, cardRules, compileCard} from './card-rules.js?v=20270102-trunks-pausing';
+import {mp} from './arena-computer-plan.js?v=20270102-trunks-pausing';
 
 const permanent = card => ['drills','noncombat','dragonballs','allies','location'].includes(cardPlayPlan(card)?.to);
 
@@ -123,7 +123,7 @@ function chooseSingle(game, seat, options, {keepValue, angerValue, effectValue})
   }
   if (has('none') && game.pendingAttack?.cardId && prompt.includes('Empower')) {
     // Empower trades away effects printed after the selected damage bonus.
-    const program = compileCard({id:game.pendingAttack.cardId});
+    const program = compileCard(game.pendingAttack.copy?.source || {id:game.pendingAttack.cardId});
     let best = 'none', gain = 0;
     for (const option of options) {
       const choice = program.empower[Number(option.value)];

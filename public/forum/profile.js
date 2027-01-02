@@ -301,7 +301,7 @@
             ${window.DragonIssueMedia.avatar(m.author,m.avatar_url,m.avatar_color)}
             ${owner?`<button type="button" id="profile-camera" aria-label="Edit avatar" title="Edit avatar" aria-haspopup="dialog">${icon('camera')}</button>`:''}
           </div>
-          <div class="profile-name"><h1 id="profile-name" class="page-wordmark">${name}</h1><span>${esc(m.member_group||'Member')}</span></div>
+          <div class="profile-name"><h1 id="profile-name" class="page-wordmark">${name}</h1><span>${window.DragonForum.memberLabel(m.member_group)}</span></div>
           <a class="profile-action profile-switch" href="${esc(switchUrl)}">${switchLabel}</a>
         </div>
         <dl class="profile-facts">${facts}</dl>

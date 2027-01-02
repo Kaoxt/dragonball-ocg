@@ -1,4 +1,4 @@
-import {showReactorProfile} from './reactor-profile.js?v=20270101-reaction-counts';
+import {showReactorProfile} from './reactor-profile.js?v=20270102-staff-star';
 
 export {showReactorProfile};
 

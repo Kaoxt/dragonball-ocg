@@ -178,9 +178,23 @@ export function visualDraft(input, render) {
   return {
     surface, focus, plain, blocked,
     marks: () => marks(selection()),
-    current() {
+    current(withBlock = false) {
       const range = !surface.hidden && selection();
-      return range ? {...readDraft(surface,range),marks:marks(range)} : source();
+      if (!range) return source();
+      const draft = {...readDraft(surface,range),marks:marks(range)};
+      // Capture the whole outer block before a touch on the toolbar moves
+      // focus. Its source includes the fences, not just the visible text.
+      if (withBlock) {
+        let node = range.commonAncestorContainer;
+        while (node!==surface && node.parentNode!==surface) node=node.parentNode;
+        if (node!==surface && (node.matches?.('blockquote,pre,ul,ol,.pm-box,.pm-spoiler,.pm-table') || node.querySelector?.('img'))) {
+          const block = document.createRange();
+          block.selectNode(node);
+          const {start,end}=readDraft(surface,block);
+          draft.block={start,end};
+        }
+      }
+      return draft;
     },
     show(draft, transient = false) {
       if (!transient) write(draft);

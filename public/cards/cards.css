@@ -83,7 +83,7 @@ body.database-page #card-detail[data-layout=landscape] .detail-layout {
 .catalog-card{display:block;color:inherit;text-decoration:none}.catalog-card:focus-visible{outline:2px solid #ff949d;outline-offset:5px}.detail-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}#card-detail .detail-actions>:is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:12px 18px;font:600 13px/1.5 var(--font-ui);text-align:center;white-space:nowrap}#card-detail .detail-actions svg{display:block;flex:0 0 18px;width:18px;height:18px}#share-status{min-height:1.4em;text-align:center;overflow-wrap:anywhere;user-select:text}#card-link-error{padding:16px;border:1px solid #674147}
 
 .database-page [hidden]{display:none!important}
-.cards-breadcrumbs{display:flex;gap:12px;align-items:center;margin:0 0 24px;font-size:14px;color:#b9aeb0}.cards-breadcrumbs a{color:#ff949d;text-decoration:none}.cards-breadcrumbs a:hover{text-decoration:underline}
+.cards-breadcrumbs{display:flex;gap:12px;align-items:center;margin:0 0 24px;font-size:14px;color:#b9aeb0}.cards-breadcrumbs a{color:#ff949d;text-decoration:none}
 .cards-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;row-gap:6px;margin:24px 0}
 /* Angle the frame only, keeping labels upright and the full link tappable. */
 #cards-page .cards-pagination :is(a,span[aria-disabled]){
@@ -147,8 +147,8 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
 .set-directory-heading h2{margin:0;font-size:24px;letter-spacing:normal}
 .set-series-logo{display:block;width:auto;height:clamp(38px,4.5vw,48px)}
 #set-series-gt .set-series-logo{height:clamp(45px,5.3vw,58px)}
-.browse-all-cards{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#f5f6fa;text-decoration:none;font-size:14px}
-.browse-all-cards:hover{text-decoration:underline}
+.set-directory-heading :is(#card-count-label,.browse-all-cards){font:400 14px/1.2 var(--ui)}
+.browse-all-cards{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#f5f6fa;text-decoration:none}
 .set-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:28px 18px}
 .set-tile{display:block;min-width:0;color:#f5f6fa;text-decoration:none}
 .set-tile-art{display:flex;align-items:center;justify-content:center;aspect-ratio:5/7;overflow:hidden;border-radius:9px;background:linear-gradient(145deg,#303a43,#141a20);box-shadow:0 5px 14px #0005}
@@ -169,7 +169,7 @@ html[data-site-design=v2] #card-detail :is(#download,#share-card):hover{--downlo
  .set-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
  .set-directory-heading{gap:8px;margin-bottom:16px}
  .set-directory-heading h2{font-size:20px}
- .browse-all-cards{font-size:13px}
+ .set-directory-heading :is(#card-count-label,.browse-all-cards){font-size:13px}
  .set-tile h3{font-size:14px}
  .set-tile p{font-size:12px}
 }
@@ -180,7 +180,7 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
 #cards-page #cards-page-title{align-self:flex-start;margin:0;flex-shrink:0}
 #cards-page .collection-brand{flex-basis:228px}
 #cards-page .collection-brand img{width:100%;height:auto;max-height:100%;max-width:100%}
-#cards-page .card-total{margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
+#cards-page .card-total{margin-inline-start:auto;display:flex;align-items:center;gap:6px;white-space:nowrap;color:#c0c3ca;font:400 16px/1.1 var(--ui)}
 #cards-page #card-count{font:700 26px/1 'Barlow Condensed',sans-serif;color:white;font-variant-numeric:tabular-nums}
 .set-directory-heading .browse-all-cards{order:1}
 .set-directory-heading .card-total{padding-right:16px;border-right:1px solid #ffffff38;margin-right:4px}
@@ -188,7 +188,6 @@ body.database-page #cards-page{padding-bottom:54px;--ui:'JetBrains Sans',sans-se
 #cards-page :is(.visually-hidden,.results-bar){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
 #cards-page .cards-breadcrumbs{display:flex;align-items:center;gap:12px;margin:0 0 19px;color:#c3c6cf;font:600 16px/1.2 var(--ui)}
 #cards-page .cards-breadcrumbs a{display:flex;gap:5px;align-items:center;color:inherit;white-space:nowrap}
-#cards-page .cards-breadcrumbs a:hover{text-decoration:underline}
 #cards-page .cards-breadcrumbs svg{margin-left:-5px}
 #cards-page #breadcrumb-current{color:white;overflow-wrap:anywhere}
 

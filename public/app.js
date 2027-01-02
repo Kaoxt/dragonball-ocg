@@ -1,49 +1,54 @@
 import {removedPileLabel} from './arena-pile-label.js';
 import {tapLifeDeck} from './arena-life-deck-tap.js';
-import {arenaCardBack} from './arena-card-back.js';
-import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20270101-lobby';
-import {setupLobbyChat} from './arena-lobby-chat.js?v=20270101-lobby';
+import {arenaCardBack, setArenaBackImage, setArenaBackStyle} from './arena-card-back.js?v=20270102-accessories';
+import {setupPublicTables, setupLobbyOptions} from './arena-lobby.js?v=20270102-lobby-start';
+import {setupLobbyChat} from './arena-lobby-chat.js?v=20270102-lobby-start';
 import {deckAvatars} from './decks/avatars.js?v=20261228-avatars';
 import {masteryCoverImage} from './decks/gallery.js?v=20261228-avatars';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
-import {setupMatchResults} from './arena-results.js?v=20270101-kamehameha';
+import {setupMatchResults} from './arena-results.js?v=20270102-series12';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
-import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
+import {setupMatchup} from './arena-matchup.js?v=20270102-accessories';
 import {scouterHTML} from './arena-scouter.js?v=20261226-arena-effects';
 import {setupTablePowerChoices} from './arena-powers.js?v=20270101-cell-prepare';
 import {cardViewImage, isLandscapeCard} from './cards/card-view.js';
 import { powerChart, personalityPower } from './personality-power.js';
 import {setupTurnPlaymat} from './arena-playmat-transition.js';
-import {readDecks, exportDeck, deckSize, count as countCards} from './decks/store.js?v=20270101-playmats';
+import {readDecks, exportDeck, deckSize, count as countCards} from './decks/store.js?v=20270102-accessories';
 import {formats, gtRules, validateFormat} from './arena-formats.js?v=20270101-crd';
 import { practiceDeck, playtestDeck, gtPracticeDeck } from './practice-deck.js?v=20261227-arena-formats';
 import { attackPower, cardPlayPlan, defensePower, handAttackRestriction, isHandDefense } from './card-play.js?v=20270101-crd';
-import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20261230-arena-reports';
+import { setupCombatResponse, setupHandAttack } from './arena-combat.js?v=20270102-trunks-pausing';
 import { catalog } from './cards/catalog.js';
-import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20261231-turn-motion';
-import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20261231-reveal';
-import { PHASES, newGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270101-playmats';
+import { captureBattleEffects, animateBattleEffects, resetBattleEffects } from './arena-battle-effects.js?v=20270102-trunks-pausing';
+import { capturePlayMotion, animatePlayMotion, resetPlayMotion, revealPower } from './arena-play-motion.js?v=20270102-trunks-pausing';
+import { PHASES, newGame, rematchGame, addPlayer, act, view, parseDeck, cardImage as gameCardImage } from './game.js?v=20270102-series12';
 import { practiceTendencies, finishPractice } from './arena-computer-memory.js?v=20261231-table';
 import { startPracticeLearning, observePractice, decisionMemory, sharePractice } from './arena-practice-learning.js?v=20261231-table';
-import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
-import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
-import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
-import { setupBattleLog } from './arena-battle-log.js?v=20261226-wide-cards';
+import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20270102-accessories';
+import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20270102-accessories';
+import {setupMatchChat} from './arena-match-chat.js?v=20270102-accessories';
+import {setupArenaAttackTable} from './arena-attack-table.js';
+import { setupBattleLog } from './arena-battle-log.js?v=20270102-series12';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';
 import { setupArenaAudio } from './arena-audio.js?v=20261220-notices';
-import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20261231-card-events';
+import { afterTableDraws, captureTableEffect, resetTableEffects } from './arena-table-effects.js?v=20270102-attack-table';
 import { setupArenaHand } from './arena-hand.js?v=20261231-hand-icons';
 import { handCardType } from './arena-hand-types.js?v=20270101-clean-hand';
 const $ = id => document.getElementById(id);
 const cardImage = card => cardViewImage(gameCardImage(card));
+const syncAttackTable = setupArenaAttackTable();
 const battleLog = setupBattleLog(catalog, cardImage);
 const matchChat = setupMatchChat(catalog, () => room, toast);
 const matchup = setupMatchup(cardImage);
-const results = setupMatchResults(cardImage);
+const results = setupMatchResults(cardImage, {
+  rematch:requestRematch, lobby:returnToLobby,
+  canRematch:() => practiceGame ? canRematch() : !!game?.rematch && connected
+});
 let arenaProfile = null;
 const arenaFullscreen = setupArenaFullscreen(layoutPlayedCards);
 let lastBoardWidth = innerWidth, lastBoardLandscape = innerWidth > innerHeight, boardResizeFrame = 0;
@@ -230,7 +235,7 @@ function requestComputerMove(snapshot) {
   if (document.hidden || !computerPlaying() || game !== snapshot || decisionSeat(snapshot) !== 1 || computerPausedAt === practiceGame) return;
   const source = practiceGame;
   // Load during the notice and card animation, but keep the usual response delay.
-  const ready = import('./arena-computer.js?v=20270102-north-kai').catch(() => null);
+  const ready = import('./arena-computer.js?v=20270102-trunks-pausing').catch(() => null);
   computerTimer = setTimeout(async () => {
     if (game !== snapshot || !computerPlaying() || document.hidden) return;
     if (!snapshot.pendingAttack?.endurance && snapshot.phase === 'Combat' && (turnNotices.showing ||
@@ -327,13 +332,24 @@ function connect() {
     if (event.data === 'pong') return;
     const data = JSON.parse(event.data);
     if (data.type === 'error') {
+      if (data.action === 'rematch' && results.showError(data.error)) return;
       if (pendingLobbyLoad?.sent) { pendingLobbyLoad = null; if(game)render(); }
       if (['Draw','Power Up'].includes(game?.phase) && automaticStepKey) { automaticStepFailed = automaticStepKey; render(); }
       reports.recordError(data.error);
       return toast(data.error);
     }
     if (data.type === 'state') {
-      connected = true; seat = data.seat; game = data.game; status('● Connected'); render();
+      const restarted = game && game.matchId !== data.game.matchId;
+      if (restarted) {
+        // Keep the socket and seat. No selections, notices or overlays carry over.
+        selected = openPile = pendingLobbyLoad = null;
+        automaticStepKey = automaticStepFailed = '';
+        battleLog.close(); results.close(); matchup.close(true);
+        reports.reset(); resetTableMotion(); arenaAudio.stopAll();
+        for (const id of ['pile-dialog','card-zoom','table-chat','match-deck-image']) $(id)?.close();
+      }
+      connected = true; seat = data.seat; game = data.game; status('● Connected');
+      render(restarted && game.status === 'setup' ? game.lastShuffle : null);
       if (pendingLobbyLoad?.room === room) {
         if (game.players[seat].loaded || game.status !== 'waiting') pendingLobbyLoad = null;
         else if (!pendingLobbyLoad.sent) {
@@ -348,6 +364,7 @@ function connect() {
     if (event.target === socket) resetTableMotion();
     handAttackPicker.close();
     connected = false;
+    if (game?.status === 'finished') results.render(game,seat);
     if (pendingLobbyLoad?.room === room) pendingLobbyLoad.sent = false;
     automaticStepKey = automaticStepFailed = '';
     if (intentional) return;
@@ -392,10 +409,32 @@ async function practice() {
       act(next, 1, {type:'alignment', alignment:printedAlignment(computer.personalities[0]) || 'villain'});
     }
   } catch (e) { return toast(e.message); }
+  enterPracticeTable(next, openingShuffle);
+}
+function enterPracticeTable(next, openingShuffle) {
   resumeAttempt++; intentional = true; disconnect(); room = ''; location.hash = ''; seat = 0; pendingLobbyLoad = null;
   practiceGame = next;
   learningReady = preparePracticeLearning(next);
-  game = view(practiceGame, seat); selected = null; practiceStatus(); render(openingShuffle);
+  game = view(practiceGame, seat); selected = openPile = null; practiceStatus(); render(openingShuffle);
+}
+function canRematch() {
+  return practiceGame?.status === 'finished' && [0,1].every(i => practiceGame.decklists?.[i]);
+}
+function rematchPractice() {
+  if (!canRematch()) return;
+  const previous = practiceGame;
+  const next = rematchGame(previous);
+  finishPractice(previous);
+  void sharePractice(previous);
+  if (next.computerSeat === 1) next.computerMemory = practiceTendencies(next.format);
+  battleLog.close();
+  enterPracticeTable(next, next.lastShuffle);
+}
+function requestRematch() {
+  if (practiceGame) return rematchPractice();
+  if (game?.status !== 'finished' || !game.rematch) return;
+  if (!send({type:'rematch', matchId:game.matchId, version:game.version, ready:!game.rematch.ready[seat]}))
+    throw Error('Reconnect to the table to request a rematch.');
 }
 const labels = { deck: 'Life Deck', hand: 'Hand', combat: 'Combat cards', noncombat: 'Setups', drills: 'Drills', allies: 'Allies', dragonballs: 'Dragon Balls', location: 'Battleground / Location', discard: 'Discard', get removed() { return removedPileLabel(); }, senseiDeck: 'Sensei Deck', mp: 'Main Personality', mastery: 'Mastery', sensei: 'Sensei' };
 function startPracticeMatch() {
@@ -435,7 +474,7 @@ function zoneHTML(p, owner, zone) {
   if (zone === 'senseiDeck') {
     const top = p.sensei || (!hidden ? data.at(-1) : null), image = top && cardImage(top);
     const inspectSensei = p.sensei && !(owner === seat && needsSenseiChoice(game, seat));
-    const cover = top ? image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top.name)}</span>` : count ? `<img src="${arenaCardBack()}" alt="">` : '<span>Empty</span>';
+    const cover = top ? image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top.name)}</span>` : count ? `<img src="${arenaCardBack(undefined,p.cardBack)}" alt="">` : '<span>Empty</span>';
     return `<div class="zone compact-pile sensei-pile" data-zone="senseiDeck" data-owner="${owner}"><button class="pile-open ${p.sensei && owner === seat && p.availableCards?.includes(`sensei:${p.sensei.uid}`) ? 'is-available' : ''}" ${inspectSensei ? `data-inspect-sensei="${owner}"` : `data-pile="${owner}:senseiDeck"`} aria-haspopup="dialog" aria-label="View ${owner === seat ? 'your' : 'opponent’s'} ${inspectSensei ? 'Sensei' : 'Sensei Deck, ' + count + ' deck cards'}${p.senseiDisabled ? ' · ' + esc(p.senseiDisabled) : ''}"><span class="pile-cover ${(p.sensei && count || count > 1) ? 'stacked' : ''} ${!top && !count ? 'empty-cover' : ''}">${cover}${p.senseiDisabled ? disabledMark : ''}</span></button></div>`;
   }
   const key = `${owner}:${zone}`, isDeck = zone === 'deck', canInspect = !isDeck && !hidden && count > 0;
@@ -446,7 +485,7 @@ function zoneHTML(p, owner, zone) {
     cover = `<span class="card ${count ? 'back life-deck-stack deck-depth-' + depth : 'life-deck-empty'}" aria-hidden="true"></span>`;
   } else {
     const top = !hidden && data.at(-1), concealed = top?.faceDown && owner !== seat;
-    const image = concealed ? arenaCardBack() : top && cardImage(top);
+    const image = concealed ? arenaCardBack(undefined,p.cardBack) : top && cardImage(top);
     cover = `<span class="pile-cover ${count > 1 ? 'stacked' : ''} ${count ? '' : 'empty-cover'}">${image ? `<img${isLandscapeCard(image) ? ' class="arena-landscape-thumb"' : ''} src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(top?.name || 'Empty')}</span>`}</span>`;
   }
   return `<div class="zone ${isDeck ? '' : 'compact-pile'}" data-zone="${zone}" data-owner="${owner}">
@@ -676,7 +715,7 @@ function mpReadout(p,owner) {
  return `<div class="mp-readout"><div class="power-readout" id="arena-stages-${owner}">${powerIcon}<strong role="img" aria-label="${esc(p.stages)} ${p.stages===1?'stage':'stages'} above 0" title="Stages above 0">${esc(p.stages)}</strong>${!known&&owner===seat&&['setup','playing'].includes(game.status)?'<button data-edit-power aria-label="Set power for an uncharted card">Edit power</button>':''}</div></div>`;
 }
 function badgeStats(p, owner) {
-  return `<span class="badge-stats"><span class="hand-size" id="arena-hand-count-${owner}" aria-label="Hand: ${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}" title="Hand"><img class="hand-count-icon" src="${arenaCardBack()}" alt="" aria-hidden="true"><b>${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}</b></span><span class="anger-readout" id="arena-anger-${owner}" title="Anger: ${p.anger}" aria-label="Anger ${p.anger}"><svg class="anger-aura" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 8 11 4 7 5 17 1 15 4 23 12 27 20 23 23 15 19 17 20 7 16 11Z" fill="#e83e4d"/><path d="m12 10-3 9-2-2 1 7 4 2 4-2 1-7-2 2Z" fill="#ffd1bd"/></svg><strong>${p.anger}</strong></span></span>`;
+  return `<span class="badge-stats"><span class="hand-size" id="arena-hand-count-${owner}" aria-label="Hand: ${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}" title="Hand"><img class="hand-count-icon" src="${arenaCardBack(undefined,p.cardBack)}" alt="" aria-hidden="true"><b>${Array.isArray(p.zones.hand)?p.zones.hand.length:p.zones.hand.count}</b></span><span class="anger-readout" id="arena-anger-${owner}" title="Anger: ${p.anger}" aria-label="Anger ${p.anger}"><svg class="anger-aura" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 8 11 4 7 5 17 1 15 4 23 12 27 20 23 23 15 19 17 20 7 16 11Z" fill="#e83e4d"/><path d="m12 10-3 9-2-2 1 7 4 2 4-2 1-7-2 2Z" fill="#ffd1bd"/></svg><strong>${p.anger}</strong></span></span>`;
 }
 // The far edge shows card backs based only on the publicly visible hand count.
 function opponentHandBacks(hand) {
@@ -710,6 +749,7 @@ function render(openingShuffle = null) {
   if (!practiceGame) matchChat.render(game, seat, !!pendingLobbyLoad, formats[game.format]?.name);
   if (changeScreen) window.scrollTo(0, 0);
   // The host starts setup for both seats. Nothing on the mat runs before then.
+  syncAttackTable(game);
   if (waiting) return;
   turnConfirmation.sync(game, seat); senseiSetup.sync(); handAttackPicker.sync();
   const battle = captureBattleEffects(game, seat);
@@ -741,6 +781,10 @@ function render(openingShuffle = null) {
     else if (game.phase === 'Combat') {
       actions = action('Pass','passAttack');
       const option = game.handAttackOption;
+      if (game.repeatCounters?.length && !blocked) {
+        const names=game.repeatCounters.map(copy=>copy.name).join(', ');
+        actions += action('Repeat attack','repeatCounterattack','title="'+esc(names)+'" aria-label="Repeat copied attack · '+esc(names)+'"');
+      }
       if (game.assaultAttackOption && !blocked) actions += action('Orange Vegeta’s Assault','assaultAttack');
       if (option && !blocked) actions += action(esc(option.label), option.final ? 'finalPhysicalAttack' : 'berserkAttack', 'aria-haspopup="dialog" aria-controls="hand-attack-picker"');
     }
@@ -756,7 +800,7 @@ function render(openingShuffle = null) {
   } else if (computerMatch() && seat === 1 && playing) {
     actions += '<button class="arena-command" data-computer-seat>Resume Computer</button>';
   }
-  if(game.status === 'finished') actions = '<button type="button" class="arena-command" data-show-results>Match Results</button><button type="button" class="arena-command" data-return-lobby>Lobby</button>';
+  if(game.status === 'finished') actions = '<button type="button" class="arena-command" data-show-results>' + (game.rematch?.ready[1-seat] ? 'Rematch Request' : 'Match Results') + '</button><button type="button" class="arena-command" data-return-lobby>Lobby</button>';
   const bar = $('turn-bar');
   bar.hidden = preparing;
   bar.querySelector('h2').textContent = turnHeading;
@@ -767,6 +811,10 @@ function render(openingShuffle = null) {
   board.querySelectorAll(':scope > .player-field').forEach(field=>field.remove());
   board.insertAdjacentHTML('afterbegin',fieldHTML(opponent,1-seat,turnOwner));
   board.insertAdjacentHTML('beforeend',fieldHTML(p,seat,turnOwner));
+  setArenaBackStyle(board.firstElementChild, opponent.cardBack);
+  setArenaBackStyle(board.lastElementChild, p.cardBack);
+  // Only an opposing player's face-down cards are concealed in the pile inspector.
+  setArenaBackStyle($('pile-cards'), opponent.cardBack);
   selfPanelSize.disconnect();
   selfPanelSize.observe(board.querySelector('.player-field:not(.opponent) .player-badge'));
   styleCharacterPortraits($('board'));
@@ -805,7 +853,7 @@ function render(openingShuffle = null) {
       // The defender already sees hand attacks beside their response options.
       // Show table attacks to both seats, and never replay an activated power.
       const handResponse = motion?.play.from === 'hand' && motion.play.cue?.kind === 'attack' && !motion.mine;
-      animatePlayMotion(handResponse || revealed?.has(motion?.play.uid) ? null : motion, arenaAudio.play);
+      animatePlayMotion(handResponse || revealed?.has(motion?.play.uid) ? motion?.followUp : motion, arenaAudio.play);
       animateBattleEffects(battle, snapshot, cardImage);
       if (game === snapshot) {
         turnNotices.presentPhase();
@@ -922,7 +970,7 @@ function renderInspector() {
   // Follow the card's tilt while keeping the right-hand pointer outside its
   // clipped artwork face. The physical card and foil keep their own clipping.
   if(scouter)image.closest?.('.card-object')?.append(scouter);
-  const source = hidden ? arenaCardBack() : c.image;
+  const source = hidden ? arenaCardBack(undefined,game.players[owner].cardBack) : c.image;
   $('card-zoom-art').hidden = !source;
   $('card-zoom-placeholder').hidden = !!source;
   if (source && image.getAttribute('src') !== source) { image.hidden = false; image.src = source; }
@@ -1018,7 +1066,7 @@ document.addEventListener('click', e => {
       return;
     }
     const next = action.dataset.action === 'draw3' ? {type:'draw', count:3} : {type:action.dataset.action,
-      ...(['turnAction','assaultAttack'].includes(action.dataset.action) ? {expectedVersion:game.version} : {}),
+      ...(['turnAction','assaultAttack','repeatCounterattack'].includes(action.dataset.action) ? {expectedVersion:game.version} : {}),
       ...(action.dataset.combat !== undefined ? {combat:action.dataset.combat === 'true'} : {})};
     if (next.type === 'turnAction' && (['Discard','Rejuvenation'].includes(game.phase) || game.phase === 'Declare' && next.combat === false)) {
       turnConfirmation.ask(game, seat, next); return;
@@ -1267,11 +1315,11 @@ window.visualViewport?.addEventListener('resize',resizeCardDrag);
 $('room-form').onsubmit = e => { e.preventDefault(); join(true); };
 $('join-form').onsubmit = e => { e.preventDefault(); join(false); };
 $('room-code').oninput = () => { $('join-error').textContent = ''; };
-const refreshTables = setupPublicTables(join);
+const {refresh:refreshTables, ready:tablesReady} = setupPublicTables(join);
 const showLobbyOptions = setupLobbyOptions();
 const chatLink = new URLSearchParams(location.search).get('lobbyMessage');
 const lobbyMessageId = !location.hash && /^[1-9]\d{0,14}$/.test(chatLink) ? Number(chatLink) : null;
-setupLobbyChat(lobbyMessageId);
+const chatReady = setupLobbyChat(lobbyMessageId);
 $('practice').onclick = practice;
 $('switch-seat').onclick = () => { if (!practiceGame) return; clearTimeout(computerTimer); computerPausedAt = null; battleLog.close(); seat = 1 - seat; selected = null; game = view(practiceGame, seat); practiceStatus(); render(); };
 $('concede').onclick = () => {
@@ -1435,6 +1483,7 @@ function renderLobbyDeck(deck,savedId) {
   edit.querySelector('span').textContent=savedId ? 'Edit Deck' : 'My Decks';
 
   const summary=$('lobby-deck-summary'),portrait=$('lobby-deck-portrait');
+  setArenaBackImage(document.querySelector('.deck-face [data-arena-back]'), deck?.cardBack);
   summary.replaceChildren();
   portrait.replaceChildren();
   if(!deck)return;
@@ -1558,7 +1607,24 @@ $('card-zoom').addEventListener('close', () => {
 });
 // The artwork can change after Arena restores the board and open preview.
 window.addEventListener('dragon:card-view-change', () => { if (game) render(); });
-restoreTable();
+startArena();
+
+async function startArena() {
+  const decksReady = refreshLobbyDecks();
+  await restoreTable();
+  // Restored games bypass the lobby. Slow polls must never lock out Playtest.
+  const lobby = $('lobby');
+  if (!lobby.hidden) {
+    let timer;
+    await Promise.race([
+      Promise.allSettled([decksReady, tablesReady, chatReady]),
+      new Promise(resolve => { timer = setTimeout(resolve, 2000); })
+    ]);
+    clearTimeout(timer);
+  }
+  $('arena-loading').remove();
+  lobby.inert = false;
+}
 
 // Use the same account snapshot as the card art, including on a fast practice
 // start. Fetch saved decks in parallel while navigation checks the session.
@@ -1568,7 +1634,6 @@ function syncArenaProfile(){
 }
 syncArenaProfile();
 window.addEventListener('dragon:session-member',syncArenaProfile);
-refreshLobbyDecks();
 window.addEventListener('dragon:auth-signed-in',refreshLobbyDecks);
 window.addEventListener('dragon:auth-signed-out',()=>{
   arenaProfile=null;lobbyDecks=[];lobbyDeck=null;chosenDeckId='';chosenFormat='';

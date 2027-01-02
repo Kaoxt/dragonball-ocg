@@ -46,7 +46,6 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 .manual .chapter p{margin:0 0 17px}
 .manual .chapter b,.manual .chapter strong{font-weight:600}
 .manual .chapter a{color:#ffabbf;text-decoration:underline;text-underline-offset:3px}
-.manual .chapter a:hover{color:#ffceda}
 .manual .chapter .chapter-lead{color:#dbc4cc;font-size:17px;line-height:1.65;margin:0 0 21px}
 .manual .chapter .rule-source{font-size:10px;line-height:1.5;color:#af929e;margin:0 0 24px;letter-spacing:.3px}
 .manual .chapter ul,.manual .chapter ol:not(.turn-track){padding-left:23px;margin-top:15px;margin-bottom:22px}
@@ -302,10 +301,6 @@ html[data-card-view=classic] #guide-allies .pin-y76{--pin-y:min(64%,calc(72% - 2
   color:var(--content-link);font-weight:700;text-decoration:underline;
   text-decoration-color:#ffffff80;text-decoration-thickness:1px;text-underline-offset:3px;
  }
- body.rulebook-page .manual .chapter :is(p,li,dd) a[href]:any-link:hover,
- body.rulebook-page .manual .chapter .card-rule-link[href]:any-link:hover{
-  color:#fff;text-decoration-color:currentColor;
- }
  body.rulebook-page .manual .chapter a[href]:any-link :is(strong,b){font-weight:inherit}
 }
 
@@ -483,7 +478,6 @@ body.rulebook-page .manual .manual-video h2{margin:0 0 8px;color:var(--content-c
 .manual .manual-video iframe{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:8px;background:#080808}
 .manual .manual-video-links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}
 .manual .manual-video-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--content-copy,#f2f2f2);font-size:14px;text-underline-offset:4px}
-.manual .manual-video-links a:hover{color:#fff}
 .manual .manual-video :is(a,iframe):focus-visible{outline:2px solid #c8c8c8;outline-offset:4px}
 @media(max-width:700px){body.rulebook-page .manual .manual-video{padding:16px;margin-bottom:32px}}
 @media print{body.rulebook-page .manual .manual-video{display:none}}

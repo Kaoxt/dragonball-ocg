@@ -1,6 +1,6 @@
 import { combatCardName, combatCardsIn, combatZones, defensePower } from './card-play.js?v=20270101-crd';
 
-import { damageLabel } from './attack-damage.js?v=20261231-gohan-crd';
+import { damageLabel } from './attack-damage.js?v=20270102-trunks-pausing';
 
 const $ = id => document.getElementById(id);
 const zones = {hand:'Hand', mp:'Main Personality', mastery:'Mastery', noncombat:'Setup', drills:'Drill', allies:'Ally', combat:'In play'};
@@ -148,6 +148,7 @@ export function setupCombatResponse(send, switchSeat, imageFor) {
     tray.hidden = !attack;
     tray.toggleAttribute('data-endurance', !!attack?.endurance);
     tray.toggleAttribute('data-defending', !!attack && defending);
+    tray.toggleAttribute('data-counterattack', !!attack?.counterattack);
     if (!attack) {
       art.removeAttribute('src');
       art.hidden = true;
@@ -155,7 +156,7 @@ export function setupCombatResponse(send, switchSeat, imageFor) {
     }
     if (newChoice && defending) {
       const attacker = game.players[attack.owner];
-      const source = attack.zone === 'rule'
+      const source = attack.counterattack ? {id:'trunks-099-trunks-swiftly-moving'} : attack.zone === 'rule'
         ? attacker.zones.allies.find(c => c.uid === attack.performerUid) || attacker.personalities[attacker.level-1]
         : combatCardsIn(attacker, attack.zone).find(c => c.uid === attack.uid);
       const image = attack.masked && defending ? '' : imageFor(attack.endurance || source || {id:attack.cardId});
@@ -170,8 +171,8 @@ export function setupCombatResponse(send, switchSeat, imageFor) {
     const reveal = attack.endurance;
     const banish = reveal && reveal.zone !== 'removed' && !reveal.retain && !reveal.tien;
     const prevent = reveal?.preventAll ? attack.resolution.remaining : Math.min(reveal?.value||0,attack.resolution?.remaining||0);
-    const heading = defending ? reveal ? 'Your Endurance choice' : playerName + ' attacked'
-      : paused ? 'Computer needs a decision' : 'Waiting for ' + playerName;
+    const heading = defending ? reveal ? 'Your Endurance choice' : playerName + (attack.counterattack ? ' counterattacked' : ' attacked')
+      : paused ? 'Computer needs a decision' : attack.counterattack ? 'Your counterattack' : 'Waiting for ' + playerName;
     const estimate = attack.damageEstimate;
     const label = attack.from === 'rule' ? 'If unblocked' : attack.label;
     const description = attack.resolution
@@ -180,13 +181,14 @@ export function setupCombatResponse(send, switchSeat, imageFor) {
       : label + (estimate && !estimate.reason ? ' · ' + damageLabel(estimate) : attack.damage ? ' · ' + attack.damage : '');
     $('combat-response-detail').textContent = description;
     const detail = estimate?.reason || (estimate?.notes?.length ? 'Automatic: ' + estimate.notes.join(' · ') : '');
-    $('combat-response-note').textContent = !defending
+    const note = !defending
       ? reveal ? playerName + ' decides whether to use Endurance.' : playerName + ' may respond to the attack.'
       : reveal?.tien ? (reveal.zone==='removed'?'This card is banished.':'Return this card to your hand.') + ' Your opponent discards the top two Life Deck cards if you use Endurance.'
       : reveal ? (banish ? 'Banish the revealed card to prevent damage, or keep it in your discard pile.'
         : reveal.zone === 'removed' ? 'This card is already banished. You can still use its Endurance.' : 'You can use Endurance without banishing this card.')
       : player.finalPhysicalUsed && defending ? 'You can’t defend after a Final Physical Attack. Endurance and existing effects still apply. ' + detail
       : detail || (attack.passiveStop ? 'Continue to resolve the effect.' : 'Choose a block or take the hit. Damage resolves automatically.');
+    $('combat-response-note').textContent = attack.counterattack && !reveal ? 'Copied by Trunks’ Swiftly Moving. ' + note : note;
     $('choose-defense').hidden = !!attack.resolution || !!player.finalPhysicalUsed;
     $('take-hit').hidden = !!attack.resolution;
     $('take-hit').textContent = attack.passiveStop ? 'Continue' : estimate?.reason ? 'Resolve on the Table' : 'Take the Hit';

@@ -1,5 +1,5 @@
 import {removedPileLabel} from './arena-pile-label.js';
-import {arenaCardBack} from './arena-card-back.js';
+import {setArenaBackImage} from './arena-card-back.js?v=20270102-accessories';
 import {isLandscapeCard} from './cards/card-view.js';
 // Animate public movement metadata. Unrevealed draws always use the card back.
 const byId = id => document.getElementById(id);
@@ -59,7 +59,7 @@ export function syncMasteryEffect(game) {
       }
     }
 }
-export function animateMasteryEffect(event, player, cardImage) {
+export function animateMasteryEffect(event, players, cardImage) {
   resetMasteryEffects();
   const layer = byId('arena-mastery-layer');
   if (!layer) return;
@@ -155,9 +155,9 @@ export function animateMasteryEffect(event, player, cardImage) {
     ghost.style.width = Math.max(36, Math.min(82, from.getBoundingClientRect().width)) + 'px';
     img.alt = '';
     img.referrerPolicy = 'no-referrer';
-    img.src = move.hidden ? arenaCardBack() : cardImage?.({
-      id: move.id
-    }) || arenaCardBack();
+    const face = !move.hidden && cardImage?.({id: move.id});
+    if (face) img.src = face;
+    else setArenaBackImage(img, players[move.owner]?.cardBack);
     if (isLandscapeCard(img.src)) img.classList.add('arena-landscape-thumb');
     label.textContent = move.to === 'removed' ? removedPileLabel() : move.to === 'hand' ? 'Drawn' : move.to ===
       'discard' ? 'Discarded' : move.to === 'deck' ? 'Rejuvenated' : 'In play';

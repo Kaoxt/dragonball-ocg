@@ -122,7 +122,6 @@ html[data-theme=light] .forum-shell .forum-reply-shortcut{border-color:var(--iss
 
 /* Member suggestions stay within the editor so they remain usable on touch screens. */
 .forum-rich a.forum-mention{color:#ffc2d2;background:rgba(119,122,241,.12);border-radius:4px;padding:1px 3px;text-decoration:none;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.forum-rich a.forum-mention:hover{background:rgba(119,122,241,.2)}
 .forum-mention-picker{border-top:1px solid var(--issue-line);background:var(--issue-panel);padding:8px;min-width:0}
 .forum-mention-status{margin:0;padding:6px 8px 10px;color:var(--issue-muted);font-size:12px;line-height:1.5}
 .forum-mention-list{position:relative;display:grid;gap:3px;max-height:min(320px,40vh);overflow-y:auto;overscroll-behavior:contain;scroll-padding:4px}
@@ -132,7 +131,6 @@ html[data-theme=light] .forum-shell .forum-reply-shortcut{border-color:var(--iss
 .forum-mention-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#842a40;color:#fff;font-size:14px;font-weight:600;overflow:hidden}
 .forum-mention-avatar .issue-avatar{width:32px;height:32px;flex-basis:32px;font-size:14px}
 html[data-theme=light] .forum-rich a.forum-mention{color:#494bc0;background:rgba(132,42,64,.09)}
-html[data-theme=light] .forum-rich a.forum-mention:hover{background:rgba(132,42,64,.16)}
 
 /* Keep post editing actions separate from the release link and social footer. */
 .forum-shell :is(.forum-edit-form, #new-topic-form) { gap: 18px; }

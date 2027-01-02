@@ -1,4 +1,4 @@
-import {showThread} from '../arena-report-thread.js?v=20261231-forum-reports';
+import {showThread} from '../arena-report-thread.js?v=20270102-staff-star';
 
 const date = new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
 const formats = {z:'Z Focused',gt:'GT Focused',expanded:'Expanded',legacy:'Legacy'};
