@@ -195,6 +195,11 @@ for (const [card, style, file] of [
     await expect.poll(drift).toBeLessThan(1);
     const energy = scene.locator('canvas.result-energy');
     await expect.poll(() => energyState(energy), {timeout:12000}).toBe('moving');
+    if (style === 'hd') {
+      await expectIllustrationMotion(result.locator(illustrationSelector), 'moving');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await expectIllustrationMotion(result.locator(illustrationSelector), 'clear');
+    }
     await result.locator('.results-proceed').click();
     await expect(result.locator('.result-sampling')).toHaveCount(0);
   });
@@ -269,6 +274,18 @@ test('a failed wide Goku field uses the fallback aura and recovers on rotation',
   await expectGokuField(result, 'goku.webp');
   await expect(fallback).toHaveCount(0);
   await expectEnergyLayers(result, 'moving');
+});
+
+test('LOSE illuminates the painted beams independently of the artwork', async ({page}) => {
+  const result = await openResults(page, 1);
+  const plate = result.locator(illustrationSelector);
+  await expect(result.locator('h2')).toHaveText('LOSE');
+  await expect(plate.locator('img')).toHaveAttribute('src','/arena/results/hd/broly.webp');
+  await expect(plate.locator('.result-attenuation')).toHaveCSS('mix-blend-mode', 'multiply');
+  await expect(plate.locator('.result-energy')).toHaveCSS('mix-blend-mode', 'screen');
+  await expectIllustrationMotion(plate, 'moving');
+  await result.locator('.results-proceed').click();
+  await expect(plate).toHaveCount(0);
 });
 
 test('reduced motion keeps the painting visible and switches artwork on rotation', async ({page}) => {

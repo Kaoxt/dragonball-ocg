@@ -29,13 +29,9 @@ function paintSequence(canvas, id, fx, shadeCanvas) {
    return {a,b,full:strip(.005,.995),body:strip(.14,.86),line:strip(.42,.58),
     trace:strip(.22,.26),dist:d,delay:[0,.045,.019,.06,.049,.026][i],point:t=>mix(a,b,t)};
  }):[];
- const dark=main&&shadeCanvas?shadeCanvas.getContext('2d'):null;
+ const dark=shadeCanvas?shadeCanvas.getContext('2d'):null;
  // Two smooth charge fronts per six-second cycle, followed by a smaller echo.
  function lightBeams(u,pulse){
-   if(dark){
-    dark.setTransform(shadeCanvas.width/750,0,0,shadeCanvas.height/1000,0,0);
-    dark.clearRect(0,0,750,1000);
-   }
    for(const b of tubes){
      const time=2*u-.44-b.delay;
      const travel=.24+(b.dist-178)*.00042;
@@ -109,21 +105,43 @@ function paintSequence(canvas, id, fx, shadeCanvas) {
      path.lineTo(X-nx*width,Y-ny*width);
      path.lineTo(x-nx*width*.04,y-ny*width*.04);path.closePath();return path;
    };
-   return {x,y,X,Y,w,col,delay:(.12*i+.045*rand())%.28,core:brush(.52),edge:brush(1.1)};
+   // Pull a saturated version of the paint color into the beam between
+   // pulses. The colored inset stops short of the thin white borders.
+   const rgb=col.slice(1).match(/../g).map(pair=>parseInt(pair,16));
+   const floor=Math.min(...rgb),range=Math.max(...rgb)-floor;
+   const ink=range<36?tint:'#'+rgb.map(channel=>
+     Math.round(28+220*(channel-floor)/range).toString(16).padStart(2,'0')
+   ).join('');
+   return {x,y,X,Y,w,col,ink,delay:(.12*i+.045*rand())%.28,
+     travel:dark ? .24+Math.min(.19,length*.00038) : .35,inset:brush(.78),
+     core:brush(.52),edge:brush(1.1),line:brush(.15)};
  });
+ const opacity=a=>Math.round(255*Math.max(0,Math.min(1,a))).toString(16).padStart(2,'0');
  function animateFan(u,pulse){
    const phase=fx.beat*u-.44;
-   for(const {x,y,X,Y,w,col,delay,edge,core} of fan){
+   for(const {x,y,X,Y,w,col,ink,delay,travel,edge,inset,core,line} of fan){
      const t=phase-delay;
      const e=frac(t+.13)-.13;
      const shine=c.createLinearGradient(x,y,X,Y);
-     for(let k=0;k<=12;k++){
-        const f=k/12,bell=t-.35*f;
-        const amp=.08+.68*peak(bell,12)+.14*peak(bell-.24,28)+.15*pulse;
-        shine.addColorStop(f,col+Math.min(255,Math.round(amp*255)).toString(16).padStart(2,'0'));
+     const shadow=dark&&dark.createLinearGradient(x,y,X,Y);
+     const flash=dark&&c.createLinearGradient(x,y,X,Y);
+     const stops=dark?20:12;
+     for(let k=0;k<=stops;k++){
+        const f=k/stops,local=t-travel*f;
+        if(!dark){
+          const amp=.08+.68*peak(local,12)+.14*peak(local-.24,28)+.15*pulse;
+          shine.addColorStop(f,col+opacity(amp));
+          continue;
+        }
+        const charge=.76*peak(local,10)+.29*peak(local-.265,25)+.15*pulse;
+        shine.addColorStop(f,col+opacity(.04+charge));
+        flash.addColorStop(f,'#ffffff'+opacity(.87*peak(local,52)+.29*peak(local-.265,62)));
+        shadow.addColorStop(f,ink+opacity(.35-.55*charge-.07*pulse));
      }
+     if(dark){dark.fillStyle=shadow;dark.fill(inset)}
      c.fillStyle=shine;c.globalAlpha=.77;c.fill(edge);c.globalAlpha=.89;c.fill(core);
-     const s=e/.35;
+     if(flash){c.fillStyle=flash;c.globalAlpha=1;c.fill(line)}
+     const s=e/travel;
      if(s>-.1&&s<1.16){
         const m=x+(X-x)*s,n=y+(Y-y)*s,b=Math.max(0,Math.min(1,(s+.1)*5,(1.16-s)*6));
         glow(m,n,23+w*1.22,col,.65*b);glow(m,n,12+w*.4,'#fffaff',.73*b);
@@ -145,6 +163,10 @@ function paintSequence(canvas, id, fx, shadeCanvas) {
  }
  return function paint(u){
    u=frac(u);c.setTransform(canvas.width/750,0,0,canvas.height/1000,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,750,1000);c.globalCompositeOperation='lighter';
+   if(dark){
+     dark.setTransform(shadeCanvas.width/750,0,0,shadeCanvas.height/1000,0,0);
+     dark.clearRect(0,0,750,1000);
+   }
    const pulse=main?peak(u*2-.44,3)*.7+peak(u-.72,16)*.48:peak(u*fx.beat-.44,3)*(.73+.31*peak(u-.72,1));
    const gain=.19+.14*sin(tau*(u*2+.11))+pulse*.76;
    c.save();c.clip(boundary,'evenodd');

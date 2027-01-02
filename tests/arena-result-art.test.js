@@ -162,12 +162,13 @@ test('the MP display roster links each new painting to one resolved form and one
       forms.add(art(card.id, id).figureId);
     }
   }
-  const supported = new Set(['broly', ...mainCutouts, ...lighting.keys()]);
-  assert.equal(supported.size, 1 + mainCutouts.size + lighting.size);
+  const supported = new Set([...mainCutouts, ...lighting.keys()]);
+  assert.equal(supported.size, mainCutouts.size + lighting.size);
   assert.ok(supported.size >= 232);
   for (const id of supported) assert.ok(forms.has(id), id);
   const files = new Set();
-  assert.ok(lighting.size >= 37);
+  assert.ok([...lighting.values()].filter(p => !p.screenOnly).length >= 68);
+  const tracks = new Set();
   for (const [id, profile] of lighting) {
     assert.match(id, /^[a-z0-9-]+$/);
     assert.ok(profile.hot[0] >= 0 && profile.hot[0] <= 750, id);
@@ -175,6 +176,14 @@ test('the MP display roster links each new painting to one resolved form and one
     if (id !== 'goku') {
       assert.ok(profile.beat > 0 && profile.intensity > 0, id);
       assert.ok(profile.paths.length && profile.arcs.length, id);
+      const track = JSON.stringify(profile.paths);
+      assert.ok(!tracks.has(track), 'Repeated beam layout for '+id);
+      tracks.add(track);
+      for (const [x,y,X,Y,width,color] of profile.paths) {
+        assert.ok([x,y,X,Y,width].every(Number.isFinite), id);
+        assert.ok(width > 0 && Math.hypot(X-x,Y-y) > 0, id);
+        assert.match(color, /^#[0-9a-f]{6}$/i);
+      }
     }
     const file = new URL('../public/arena/results/hd/'+id+'.webp', import.meta.url);
     const data = readFileSync(file);

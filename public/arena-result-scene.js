@@ -3,7 +3,7 @@ import {startResultEffects} from './arena-result-effects.js?v=20270101-kamehameh
 import {finishFigure} from './arena-result-finish.js?v=20270101-aura3';
 import {cueFor} from './arena-result-cues.js?v=20270101-kamehameha';
 import {samplePainting} from './arena-result-sampling.js?v=20270101-result-hd';
-import {lighting, mainCutouts} from './arena-result-lighting.js?v=20270101-result-hd';
+import {lighting, mainCutouts} from './arena-result-lighting.js?v=20270101-beams8';
 
 const base = '/arena/results/';
 
@@ -101,7 +101,7 @@ export function mountResultScene(dialog, winner, cardArt) {
       scene.style.setProperty('--light-color', profile.tint);
       wrapper.append(img);
       let shade;
-      if (art.figureId === 'goku') {
+      if (!profile.screenOnly) {
         shade = document.createElement('canvas');
         shade.className = 'result-attenuation';
         shade.setAttribute('aria-hidden','true');
@@ -114,7 +114,7 @@ export function mountResultScene(dialog, winner, cardArt) {
       img.onload = async () => {
         releaseDisplay = samplePainting(img);
         try {
-          const {startPaintingLights} = await import('./arena-result-beams.js?v=20270101-result-hd');
+          const {startPaintingLights} = await import('./arena-result-beams.js?v=20270101-beams8');
           if (disposed || attempt !== current) return;
           stop = startPaintingLights(canvas, art.figureId, profile, shade);
         } catch {
@@ -125,6 +125,8 @@ export function mountResultScene(dialog, winner, cardArt) {
       return;
     }
     if (kind === 'painting') {
+      // Return the light pass to the full dialog before removing the HD wrapper.
+      dialog.querySelector('.result-shade').after(canvas);
       const picture = document.createElement('picture');
       const source = document.createElement('source');
       source.media = '(max-aspect-ratio: 11/10)';
@@ -136,7 +138,7 @@ export function mountResultScene(dialog, winner, cardArt) {
       scene.replaceChildren(environment(art),canvas,img);
       if (kind === 'figure') img.onload = () => {
         resetFinish = finishFigure(img, art.figureId);
-        if (mainCutouts.has(art.figureId)) releaseDisplay = samplePainting(img);
+        if (profile || mainCutouts.has(art.figureId)) releaseDisplay = samplePainting(img);
       };
     }
     img.src = src;

@@ -7,7 +7,7 @@ import {deckAvatars} from './decks/avatars.js?v=20261228-avatars';
 import {masteryCoverImage} from './decks/gallery.js?v=20261228-avatars';
 import {renderGatefoldDetail} from './cards/gatefold-detail.js';
 import {characterHTML, styleCharacterPortraits, powerIcon} from './arena-character.js?v=20261229-avatar-colors';
-import {setupMatchResults} from './arena-results.js?v=20270101-result-hd';
+import {setupMatchResults} from './arena-results.js?v=20270101-beams8';
 import {needsSenseiChoice, setupSenseiChoice} from './arena-sensei-setup.js?v=20261226-wide-cards';
 import {printedAlignment} from './arena-setup-rules.js?v=20261208-coin-flip';
 import {setupMatchup} from './arena-matchup.js?v=20261228-avatars';
