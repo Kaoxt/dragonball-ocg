@@ -30,7 +30,7 @@ import { startPracticeLearning, observePractice, decisionMemory, sharePractice }
 import { saveArenaSession, readArenaSession, clearArenaSession, sessionToRestore } from './arena-session.js?v=20261230-arena-reports';
 import { animateDeckShuffle, resetDeckShuffle } from './arena-shuffle-motion.js?v=20261229-score-back';
 import {setupMatchChat} from './arena-match-chat.js?v=20261229-invite-codes';
-import { setupBattleLog } from './arena-battle-log.js?v=20270101-result-menu10';
+import { setupBattleLog } from './arena-battle-log.js?v=20270101-log-icons11';
 import { setupArenaReports } from './arena-reports.js?v=20261231-issue-topics';
 import { setupArenaFullscreen } from './arena-fullscreen.js?v=20261214-mat-controls';
 import { automaticDrawAction, automaticPowerUpAction, decisionSeat, setupPhaseStrip, setupTurnNotices, setupTurnConfirmation } from './arena-turn-flow.js?v=20270101-turn-ink';

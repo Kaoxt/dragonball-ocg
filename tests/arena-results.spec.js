@@ -90,6 +90,47 @@ async function expectEnergyLayers(result, state) {
 
 const illustrationSelector = '.result-scene[data-style="hd"] .result-illustration';
 
+test('v3 action icons stay alongside card thumbnails in both Battle Logs', async ({page}) => {
+  await page.setViewportSize({width:320,height:700});
+  const dialog = await openResults(page,0);
+  await page.evaluate(async () => {
+    const {setupBattleLog} = await import('/arena-battle-log.js');
+    document.body.insertAdjacentHTML('beforeend', '<section id="battle-log"><button id="battle-log-toggle"></button><div id="battle-log-content"><ol id="log"></ol></div></section>');
+    const cards = [
+      {name:'Red Energy Disk',image:'/arena/portraits/goku.webp'},
+      {name:'Blue Sliding Dodge',image:'/arena/portraits/vegeta.webp'}
+    ];
+    setupBattleLog(cards).render({
+      matchId:'review',
+      players:['One','Two'].map(name => ({name,personalities:[],zones:{}})),
+      log:[
+        'One played Empowerment! from hand to Setups.',
+        'One · Red Style Mastery: Used power.',
+        'One used Red Energy Disk for an energy attack. Two may respond.',
+        'Two blocked Red Energy Disk with Blue Sliding Dodge. 0 damage applied.',
+        'Two took the hit. 3 life cards applied.',
+        'One : blocked Red Energy Disk with Blue Sliding Dodge.'
+      ].map(text => ({text,at:Date.now()}))
+    },0);
+  });
+  await dialog.locator('.results-proceed').click();
+  await dialog.locator('[data-results="log"]').click();
+  for (const list of [page.locator('#log'), dialog.locator('ol.results-log')]) {
+    await expect(list.locator('.battle-entry-icon svg')).toHaveCount(6);
+    const swords = list.locator('.battle-entry-attack path');
+    await expect(swords).toHaveCount(2);
+    await expect(swords.first()).toHaveAttribute('transform','rotate(-48)');
+    await expect(swords.last()).toHaveAttribute('transform','rotate(48)');
+    await expect(list.locator('.battle-entry-defense .battle-entry-icon path')).toHaveCount(1);
+    await expect(list.locator('.battle-entry-defense > img')).toHaveAttribute('src','/arena/portraits/vegeta.webp');
+    await expect(list.locator('.battle-entry-chat img')).toHaveCount(0);
+    await expect(list.locator('.battle-entry-placement .battle-entry-kind')).toHaveText('Setup');
+    await expect(list.locator('.battle-entry-mastery p')).toHaveText('Red Style Mastery: Used power.');
+    await expect(list.locator('.battle-entry-damage')).toHaveCount(1);
+    expect(await list.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});
+
 test('online requests update the same result scene until both seats start a new match', async ({page}) => {
   const result = await openResults(page,1,undefined,true);
   await result.locator('.results-proceed').click();
