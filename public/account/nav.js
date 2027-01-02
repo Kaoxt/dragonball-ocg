@@ -1,7 +1,7 @@
 (() => {
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icon=path=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
- const chevron=icon('m6 9 6 6 6-6'),message=icon('M21 11a8 8 0 0 1-8 8H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z'),bell=icon('M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4');
+ const chevron=icon('m6 9 6 6 6-6'),bell=icon('M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4');
  const search=icon('M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5');
  const book=icon('M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15');
  const settings=icon('M10 2h4l.5 2.6 2.6 1.5 2.5-.9 2 3.5-2 1.7v3.2l2 1.7-2 3.5-2.5-.9-2.6 1.5L14 22h-4l-.5-2.6-2.6-1.5-2.5.9-2-3.5 2-1.7v-3.2l-2-1.7 2-3.5 2.5.9 2.6-1.5ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z');
@@ -26,7 +26,7 @@
   const profileUrl=esc(menu.querySelector('.account-menu-profile').getAttribute('href'));
   const rulesLink='<a href="/rulebook/">'+book+'<span>Rules</span></a>';
   const searchLink='<a href="/forums/#search">'+search+'<span>Forum Search</span></a>';
-  const messages='<a href="/forums/#messages" title="Messages">'+(mobile?message:envelope)+'<span>Messages</span></a>';
+  const messages='<a href="/forums/#messages" title="Messages">'+envelope+'<span>Messages</span></a>';
   const notifications='<a href="/forums/#notifications" title="Notifications">'+bell+'<span>Notifications</span></a>';
   shortcuts.innerHTML=mobile?'':notifications+messages;
   if(!mobile){

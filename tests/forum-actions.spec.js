@@ -717,20 +717,25 @@ test('a private notification link offers sign-in without exposing any settings',
   await expect(center.locator('h1')).toHaveCSS('text-transform','none');
 });
 
-test('small staff wordmarks sit beside names and wrap safely for long names',async({page})=>{
+test('full staff banners use the original white lettering and wrap safely beside names',async({page})=>{
   const post={...topic,member_group:'Administrator'};
   const moderator={...topic,id:16,member_id:'staff',author:'MajinVegeta',member_group:'Moderator'};
   const long={...moderator,id:17,author:'LongModeratorName'.repeat(3)};
   await page.route('**/api/auth/session',route=>route.fulfill({json:{user:null}}));
   await page.route('**/api/forum**',route=>route.fulfill({json:{categories:[category],topic:post,replies:[moderator,long]}}));
   await page.goto('/forums/#topic/15');
-  const badges=page.locator('.forum-post-author img.forum-role-badge');
-  await expect(badges).toHaveCount(3);
-  await expect(badges.first()).toHaveAttribute('alt','Administrator');
-  await expect(badges.nth(1)).toHaveAttribute('alt','Moderator');
-  await badges.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
+  const badges=page.locator('.forum-post-author .forum-role-badge');
+  await expect(badges).toHaveText(['ADMINISTRATOR','MODERATOR','MODERATOR'],{useInnerText:true});
+  expect(await page.evaluate(async()=>(await document.fonts.load('600 18px "Barlow Condensed"')).length)).toBeGreaterThan(0);
   await page.evaluate(()=>document.fonts.ready);
-  for(const [width,height,gap] of [[320,14,12],[390,15,14],[700,15,14],[701,17,18],[1280,17,18]]){
+  for(const badge of await badges.all()){
+    await expect(badge).toHaveCSS('font-family',/Barlow Condensed/);
+    await expect(badge).toHaveCSS('font-weight','600');
+    await expect(badge).toHaveCSS('color','rgb(255, 255, 255)');
+    await expect(badge).toHaveCSS('-webkit-text-stroke-width','1px');
+    await expect(badge).not.toHaveCSS('text-shadow','none');
+  }
+  for(const [width,size,gap] of [[320,13.536,12],[390,16.2,14],[700,16.2,14],[701,18,18],[800,18,18],[1280,18,18]]){
     await page.setViewportSize({width,height:880});
     for(const [index,badge] of (await badges.all()).entries()){
       const box=await badge.boundingBox();
@@ -738,8 +743,7 @@ test('small staff wordmarks sit beside names and wrap safely for long names',asy
       const post=page.locator('.forum-post').nth(index);
       const menu=await post.locator('.forum-post-actions summary').boundingBox();
       const date=await post.locator('.forum-post-date').boundingBox();
-      await expect(badge).toHaveCSS('height',height+'px');
-      expect(box.height).toBeCloseTo(height,3);
+      expect(await badge.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(size,1);
       expect(box.x+box.width).toBeLessThanOrEqual(menu.x);
       expect(box.y+box.height).toBeLessThanOrEqual(date.y);
       if(index<2){
@@ -1539,6 +1543,12 @@ test('desktop bell opens a loaded dropdown, mobile opens the full inbox',async({
   },{times:1});
   await expect(page.locator('#topic-15')).toBeVisible();
   expect(await (await initial).headerValue('X-Notification-Visit')).toBe('1');
+  const shortcuts=page.locator('#account-nav-actions a[title="Messages"], #account-nav-actions a[title="Notifications"]');
+  const iconPaths=()=>shortcuts.evaluateAll(links=>Object.fromEntries(links.map(link=>[
+    link.title,link.querySelector('svg path').getAttribute('d')
+  ])));
+  const desktopIcons=await iconPaths();
+  await expect(shortcuts.locator('svg').first()).toHaveCSS('width','18px');
   // Test a background refresh without racing a full navigation that cancels it.
   const poll=alerts();
   await page.evaluate(()=>window.dispatchEvent(new Event('dragon:alerts')));
@@ -1580,6 +1590,10 @@ test('desktop bell opens a loaded dropdown, mobile opens the full inbox',async({
   await expect(panel).toHaveCount(0);
   await page.goto('/forums/#list?category=1');
   await page.locator('#nav-toggle').click();
+  await expect(shortcuts).toHaveCount(2);
+  expect(await iconPaths()).toEqual(desktopIcons);
+  const mobileIcons=page.locator('#community-nav-alerts a svg');
+  expect(await mobileIcons.evaluateAll(icons=>icons.map(icon=>getComputedStyle(icon).width))).toEqual(['20px','20px','20px','20px']);
   await page.locator('#community-nav-alerts a[href$="#notifications"]').click();
   await expect(page.locator('#forum-content [data-notification]')).toBeVisible();
   await expect(panel).toHaveCount(0);
