@@ -1,8 +1,8 @@
 import {tendencies} from './arena-computer-memory.js?v=20261231-table';
 import {attackPower, cardPlayPlan, defensePower} from './card-play.js?v=20270101-crd';
-import {cardData, compileCard, playerCondition} from './card-rules.js?v=20261231-gohan-crd';
+import {cardData, compileCard, namedForPersonality, playerCondition} from './card-rules.js?v=20261231-gohan-crd';
 import {attackTable, sameDragonBall} from './attack-damage.js?v=20261231-gohan-crd';
-import {attackStageCost, cannotWinByAnger, personalityPur} from './table-powers.js?v=20270101-cell-prepare';
+import {attackStageCost, cannotWinByAnger, personalityPur, protectedDrills} from './table-powers.js?v=20270101-cell-prepare';
 
 export const count = pile => pile.count ?? pile.length;
 export const mp = player => player.personalities[player.level-1];
@@ -22,14 +22,61 @@ export function assess(game, seat, memory) {
     c.blankTurn!==game.turnNumber && c.id==='android-093-winter-countryside'));
   const highest = Math.max(us.personalities.length, them.personalities.length);
 
+  function angerChange(p,q,amount) {
+    const goal = !q.masteryDisabled && blueMasteries.includes(q.mastery?.id) ? 6 : 5;
+    const delta = Math.max(-p.anger,Math.min(amount,goal-p.anger,winter ? 1 : Infinity));
+    return {goal,delta,raises:p.anger+delta>=goal};
+  }
+
+  // North Kai has only two uses. Judge the opposing Mastery from public
+  // resources in Planning, without assuming a future hit or a particular draw.
+  function useNorthKai() {
+    if (!them.mastery || them.masteryDisabled || game.combatSkipReason) return false;
+    const pile = them.zones.discard, top = pile.at(-1);
+    switch (them.mastery.id) {
+      case 'trunks-144-red-style-mastery': {
+        // A routine anger gain costs them an attack. Save the shutdown for
+        // an advancement (including a winning one) or a full stage refill.
+        if (!top || them.advancement==='discard' || them.zones.deck.count<=3) return false;
+        const gain = cardData(top).style==='Red' ? 2 : 1;
+        return angerChange(them,us,gain).raises &&
+          (them.level<them.personalities.length || them.stages<mp(them).maxStages);
+      }
+      case 'trunks-147-namekian-style-mastery':
+      case 'cell-131-red-style-mastery':
+      case 'cell-141-namekian-style-mastery':
+        return pile.length>0;
+      case 'world-games-126-freestyle-mastery':
+        return !!top && namedForPersonality(mp(them),top);
+      case 'world-games-119-black-style-mastery':
+        return us.zones.drills.some(c=>!protectedDrills(game,seat,c)) || us.zones.noncombat.length>0;
+      case 'majin-buu-142-orange-style-mastery':
+        return them.zones.drills.some(c=>!c.faceDown && cardData(c).style==='Orange' && !protectedDrills(game,1-seat,c));
+      case 'baby-221-orange-technique-mastery':
+        // The opening Drill search has already resolved before Planning.
+        return false;
+      case 'trunks-148-saiyan-style-mastery':
+      case 'cell-130-saiyan-style-mastery':
+      case 'world-games-139-namekian-style-mastery':
+      case 'world-games-148-saiyan-style-mastery':
+        // Denying extra entry draws can matter even in the first Combat.
+        // Don't save the opponent from exhausting their own Life Deck.
+        return them.zones.deck.count>4;
+      default:
+        // For uncertain payoffs like damage bonuses or hand-based blocks,
+        // wait for pressure on life, anger or Dragon Balls. The defender
+        // normally draws three before the first attack.
+        return us.zones.deck.count<=6 || them.zones.deck.count<=9 ||
+          [us,them].some(p=>p.zones.dragonballs.length>=6 || (p.advancement!=='discard' && p.anger>=3));
+    }
+  }
+
   function angerValue(amount, target='self') {
     const other = target==='opponent';
     const [p,q] = other ? [them,us] : [us,them];
     if (!amount || p.advancement==='discard' ||
         (other && amount<0 && !p.senseiDisabled && p.sensei?.id==='kid-buu-102-goku-sensei')) return 0;
-    const goal = !q.masteryDisabled && blueMasteries.includes(q.mastery?.id) ? 6 : 5;
-    const delta = Math.max(-p.anger,Math.min(amount,goal-p.anger,winter ? 1 : Infinity));
-    const raises = p.anger+delta>=goal;
+    const {goal,delta,raises} = angerChange(p,q,amount);
     const wins = p.level+1===highest && p.personalities.length===highest && !cannotWinByAnger(game,other?1-seat:seat);
     // Even at the last level, cycling anger can refill an exhausted MP.
     const pressure = p.level===p.personalities.length ? .25 : wins ? 2.8 : 1.8;
@@ -149,5 +196,5 @@ export function assess(game, seat, memory) {
     const stops=type==='physical' ? physicalStops : energyStops;
     return .72 - .26*stops;
   }
-  return {stages,afterPowerUp,actor,defender,angerValue,effectValue,attackInfo,keepValue,expectedHit};
+  return {stages,afterPowerUp,actor,defender,useNorthKai,angerValue,effectValue,attackInfo,keepValue,expectedHit};
 }
